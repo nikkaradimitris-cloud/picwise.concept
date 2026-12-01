@@ -25,7 +25,13 @@ receipt: one line in `docs/DAILY_REPORT_SENT.md`, the date and time only (the re
 is public), read at 16:00 by a second task, «PicWise — Φύλακας», which writes to the owner
 only when the day's line is missing. Its runs of 27/11 to 1/12 left no receipt; on 1/12
 the owner had the task made anew (the old one stopped on his word, not deleted); the note
-written by its run of 2/12. The social posts are paused on his word of 29/11 («Δεν
+written by its run of 2/12. **Seen on 2/12 in the scheduled tasks' list:** each of those
+runs ended its first turn after about 3 minutes, having set its wake-ups (08:00, 10:00,
+14:00, 14:50); every wake-up was delivered, yet no part followed (no health run started,
+no receipt): as far as can be seen, a run started by the schedule does not come back
+after its first turn ends.
+So a run keeps its first turn open, waiting between the parts, until the receipt is
+pushed; the wake-ups stay as a second chance only. The social posts are paused on his word of 29/11 («Δεν
 ποστάρουμε ακόμα τίποτα», «Ναι να σταματήσεις προσωρινά»): none is prepared until he says
 otherwise; on a post day the report's «Posts:» line says so.
 
