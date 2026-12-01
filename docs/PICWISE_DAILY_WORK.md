@@ -12,6 +12,23 @@ Every day at about 12:00 Greek time a scheduled task starts a new session of Cla
 on this repository. That session follows this file. Its last message is sent to the owner
 by email and to their phone. The owner answers in that session, once a day.
 
+**From 27/11 the day runs as one scheduled task, «PicWise — Ημερήσια αναφορά»** (owner,
+26/11: «Μπορούν όλες οι εργασίες να μαζεύονται σε μία αναφορά?», «Όλα σε 1
+νοικοκυρεμένα», «Ναι φτιάχτο»; his hours: «Στρογγυλή ώρα είναι 8 9 10»). It does the work
+of the five tasks that each sent their own email (the daily work above, the night scan,
+the email check, the social posts, the monthly check), paused, not deleted. Greek time:
+the work from 01:00; the night and the server at 08:00, with the monthly check on the 1st;
+the posts at 10:00 (Monday, Wednesday, Friday, Sunday); every email of the last 24 hours
+at 14:00; one report by 15:00, its layout set by the task's prompt, which also sets the
+day's hours and the notification (for the rest this file stands). After the report, a
+receipt: one line in `docs/DAILY_REPORT_SENT.md`, the date and time only (the repository
+is public), read at 16:00 by a second task, «PicWise — Φύλακας», which writes to the owner
+only when the day's line is missing. Its runs of 27/11 to 1/12 left no receipt; on 1/12
+the owner had the task made anew (the old one stopped on his word, not deleted); the note
+written by its run of 2/12. The social posts are paused on his word of 29/11 («Δεν
+ποστάρουμε ακόμα τίποτα», «Ναι να σταματήσεις προσωρινά»): none is prepared until he says
+otherwise; on a post day the report's «Posts:» line says so.
+
 ## How a day goes
 
 1. **Start.** Fetch `ccr-4f47068a-99ikwe` and work from it (fast-forward the session's
