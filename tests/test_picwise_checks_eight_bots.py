@@ -22,6 +22,7 @@ import unittest
 from collections import Counter
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 for path in (ROOT, ROOT / "src", ROOT / "deployment" / "bot", ROOT / "deployment" / "server"):
@@ -153,10 +154,13 @@ class EightBotsTests(unittest.TestCase):
     def _main(self, checks: Path, site: Site, *extra: str, now: datetime = MORNING, switch: Path | None = None,
               processes: str = "0") -> int:
         checks.mkdir(exist_ok=True)
-        return bot.main(["--catalogue", str(self.catalogue), "--checks", str(checks), "--processes", processes,
-                         "--shop-rule", "on", "--cache", str(self.folder / "cache"), *extra],
-                        fetch=site.fetch, sleep=site.sleep, clock=site.clock, now=now, environ={},
-                        switch=switch or self._switch(8, ()))
+        # A bot's day alone: the second asking (its own module) off, whatever the repository's switch
+        # says; with it on, a day of over 8 hours asks a shop's products again (the rules 23.7).
+        with mock.patch.object(bot, "second_on", return_value=False):
+            return bot.main(["--catalogue", str(self.catalogue), "--checks", str(checks), "--processes", processes,
+                             "--shop-rule", "on", "--cache", str(self.folder / "cache"), *extra],
+                            fetch=site.fetch, sleep=site.sleep, clock=site.clock, now=now, environ={},
+                            switch=switch or self._switch(8, ()))
 
     @staticmethod
     def _decisions(checks: Path) -> dict:
