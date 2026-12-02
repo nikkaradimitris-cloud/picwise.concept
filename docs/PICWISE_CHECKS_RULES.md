@@ -109,6 +109,12 @@ Each rule names whose it is:
   επιτρέπουν bot ξαναρωτιούνται μία φορά την εβδομάδα, τα τεχνικά κάθε νύχτα. Κατάστημα που δεν
   τελείωσε επειδή δεν πρόλαβαν τα bot συνεχίζει να μετρά (δικό μας θέμα). Τα 8 bot ανοίγουν όλα
   μαζί και αρκούν 2 σταθερές μέρες (απόφασή σου, 27/11).
+- **02/12: κανένα κατάστημα δεν σκανάρεται δύο φορές την ημέρα· όταν σκαναριστεί, τελειώνει
+  (απόφασή σου, ενότητα 24.1).** Ο δεύτερος έλεγχος της ίδιας μέρας δεν ανοίγει ποτέ· ο διακόπτης
+  του μένει κλειστός. Στο site δεν αλλάζει τίποτα, γιατί ο διακόπτης ήταν κλειστός από την αρχή.
+  **Και «ναι» στη ματιά στην πτώση της ποιότητας (ενότητα 24.2):** οι σωστές κάρτες στις 40
+  αναζητήσεις έπεσαν από 95,1% (27/11) σε 93,3% (29/11). Μόνο ανάγνωση: τίποτα δεν αλλάζει στο
+  site. Την κάνει η ημερήσια εργασία.
 
 ## 1. What the checks are for, and what they rest on
 
@@ -1973,7 +1979,8 @@ Greek and approved as he wrote it):
 1. «Προϊόντα ανά κατάστημα στο site: έως 10.000, αντί για 20.000.»
 2. «Έλεγχοι ανά κατάστημα: όσους αντέχει το κατάστημα, έως 20.000 τη μέρα. Τα γρήγορα καταστήματα
    ξαναελέγχουν ένα μέρος των προϊόντων τους και δεύτερη φορά μέσα στην ίδια μέρα. Μετράει ο πιο
-   πρόσφατος έλεγχος.»
+   πρόσφατος έλεγχος.» (Its second and third sentences reversed by him on 2/12: no shop is asked
+   twice a day; 24.1.)
 3. «8 bot αντί για 4, 2 σε κάθε πυρήνα. Κάθε bot είναι ξεχωριστό πρόγραμμα και αναλαμβάνει έως περίπου
    100 καταστήματα.»
 4. «Ανάθεση καταστημάτων: κάθε κατάστημα παίρνει σταθερό κωδικό από το όνομά του και πηγαίνει πάντα στο
@@ -2006,7 +2013,7 @@ day (Π6, 23.6).
 | 8 bots, a switch each | `picwise_checks.bot_rows`, the bot's `--clone`, `deploy.sh` | `data/checks_clones.json` `"bots": []`: the bot alone asks every shop | step 3: `"bots": [1, 2]`, then all eight |
 | Memory and cores | `picwisebots.slice`, the units, `system.slice.d/picwise-site-reserve.conf` | in force with the deployment of step 2 | the deployment |
 | The ledger lets go after 7 nights | `ledger.forget_unseen` | in force with the deployment of step 2 (the first 7 nights let nothing go) | the deployment |
-| The second asking | the bot's `_ask_again` | `data/checks_second_switch.json` `"on": false` | last, after 3 stable days |
+| The second asking | the bot's `_ask_again` | `data/checks_second_switch.json` `"on": false` | never: the owner's «όχι» of 2/12 (24.1) |
 
 ### 23.3 The bots
 
@@ -2094,7 +2101,7 @@ checked made the day not stable too; since 23.10 it is said beside the line ("se
 quarantine") and stops nothing. The site's speed is the workflow's own line (four searches from
 outside). The parts that are limits already pass their own; the line adds none.
 
-### 23.7 The second asking (behind `data/checks_second_switch.json`, false)
+### 23.7 The second asking (behind `data/checks_second_switch.json`, false): never turned on (owner, 2/12; 24.1)
 
 A shop whose day's asking ended asks again, from the round's eighth hour (`SECOND_AFTER_HOURS`,
 about 13:30 UTC), its shown products of the day's order, within the most it is asked a day less
@@ -2178,7 +2185,7 @@ with every shop.
   Read: the health run's lines of each bot (its day, systemd's restarts, its peak against 1.8 GB),
   the bots together, the night's `shop_rule.bots`.
 - **Then**: three stable days in a row (23.6). Then, on his word, `data/checks_second_switch.json`
-  true.
+  true. **2/12: never; he said no (24.1).**
 - **The standing texts** (`PROJECT_RULES.md` section 5's paragraph of the checks, beside "20,000 products
   the most"; `docs/PICWISE_DECISION_CONTRACT.md`; `docs/PICWISE_DAILY_WORK.md`, the health run's new
   lines) change with step 2's deployment, not before (as 19.9 for section 19).
@@ -2227,3 +2234,51 @@ checked: no day would ever have been stable.
   deployment prepares nothing again.
 - Not built: a shop that answers part of its products and then says to come back is not put in
   quarantine (its passes still count); it is set aside from the stable day only.
+
+## 24. The owner's answers of 2/12: no shop asked twice a day (the second asking never turned on); «ναι» to a read-only look at the quality's fall
+
+Given by the owner on 2026-12-02, in a conversation of his PicWise Project, to the day's report
+(14:05 Athens: the second asking, «Να το ανεβάσω;») and to the look left open on 30/11 (the
+handoff, 30/11 07:05). Written here the same day on his word («πέρασε στο GitHub τις αποφάσεις 21
+και 23»). In his Greek page of the checks (the Project's `PicWise-kanones-elegchon`) they are his
+decisions 21 and 23.
+
+### 24.1 No shop is asked twice a day; once asked, it is done (his decision 21)
+
+**His words.** «όχι — αλλάζει ο κανόνας, για να μη φορτώνουμε τον server: δεν σκανάρετε κανένα
+κατάστημα δύο φορές την ημέρα, όταν σκαναριστεί τελειώνει».
+
+**The rule.**
+
+- A shop is asked once in a day's round. When its asking of the day ends, it is done until the next
+  round (05:30 UTC); nothing of it is asked again that day. The reason is his: not to load the server.
+- It reverses the second and third sentences of his point 2 of 26/11 (23.1: «Τα γρήγορα καταστήματα
+  ξαναελέγχουν ένα μέρος των προϊόντων τους και δεύτερη φορά μέσα στην ίδια μέρα. Μετράει ο πιο
+  πρόσφατος έλεγχος.»). Its first sentence stands: as many as the shop bears, at most 20,000 asked a
+  day (23.2).
+- The second asking (23.7) is never turned on: `data/checks_second_switch.json` stays `"on": false`
+  for good, and is not put to him again. Its code stays as built, behind the switch; nothing is
+  deployed for this answer.
+- On the site nothing changes: the switch was false from the first, so the server already works so
+  (the site's branch `1e927e7`).
+- Not a second asking: a bot started again after a stop goes on from the answers it kept (23.3); a
+  technical shop in quarantine is asked by its few pages once a night (23.10).
+- What it leaves of 23: 23.2's last row, 23.7 and 23.9's "Then, on his word, ... true" lead nowhere
+  now; the stable day (23.6) and the quarantine (23.10) stand as written.
+
+### 24.2 A read-only look at the quality's fall (his decision 23)
+
+**His word.** «ναι» (2/12), to the look left open on 30/11: a read-only look at the 40 searches'
+quality, down three days.
+
+**What it is.**
+
+- The quality meter (task 6's, the same 40 searches each day: `docs/PICWISE_KIND_ITSELF_RULES.md`,
+  step 9) gave the right cards 95.1% on 27/11, 94.6% on 28/11, 93.3% on 29/11; then 93.1% (30/11),
+  93.4% (1/12), 93.0% (2/12) (the health runs; `PROGRESS.md`). The look finds why it fell: which
+  searches lost right cards, and what changed under them.
+- Read only: nothing changes on the site, nothing is deployed, no switch is turned; the server is
+  read only through the read-only workflows. A mend it points to is put to the owner, with its
+  numbers, before anything is built for the site.
+- Made by the daily scheduled task («PicWise — Ημερήσια αναφορά») as the next step of the day's
+  work; what it found goes in that day's report, in plain Greek.
