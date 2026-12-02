@@ -13,8 +13,10 @@ of any AI; nothing on the server or the site changes.
    title and its shop; a card whose price changed is the same product) by the first and the
    last day the meter saw it: the wrong ones and the right ones that came and went, by shop
    and by search;
-3. the 40 searches as the site answers them on the copy: each card the meter calls wrong, the
-   way it came and what the kind-itself answers kept say of it;
+3. the 40 searches as the site answers them on the copy: how many of their cards are products
+   the catalogue first kept after `--since` (its memory, when given); each card the meter calls
+   wrong, the way it came, the night its product was first kept and what the kind-itself
+   answers kept say of it;
 4. the same searches were the kind-itself answers read (`data/kind_itself_switch.json` on, no
    brake): the cards that would leave and come, each with the meter's verdict where it has
    one; and what an asking would ask now, and its cost by the trials of 22/11.
@@ -22,17 +24,18 @@ of any AI; nothing on the server or the site changes.
 Titles, shops, prices and kinds' names are printed, never a link, an id or a key. Exits 0.
 
     python3 deployment/server/look_quality.py CATALOGUE.json.gz --meter DIR [--since 2026-11-27] \
-        [--shelves SHELVES.jsonl.gz] [--itself ANSWERS.jsonl.gz] [--gone GONE.json] \
-        [--offers OFFERS.json] [--families FAMILIES.json]
+        [--shelves SHELVES.jsonl.gz] [--itself ANSWERS.jsonl.gz] [--memory MEMORY.sqlite] \
+        [--gone GONE.json] [--offers OFFERS.json] [--families FAMILIES.json]
 """
 from __future__ import annotations
 
 import argparse
 import os
+import sqlite3
 import sys
 import time
 from collections import Counter
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
@@ -225,6 +228,22 @@ def answers_said(by_key: Mapping[str, Sequence[Any]], key: str, kinds: Iterable[
     return "; ".join(parts) if parts else "kept for other kinds only: " + ", ".join(sorted(kept))
 
 
+def memory_reader(path: str) -> Callable[[Any], str]:
+    """The night a product was first kept in the catalogue, by the catalogue's memory
+    (`catalogue_memory`, read only): "" when it is not there, or no memory is given."""
+    if not path or not Path(path).is_file():
+        return lambda product: ""
+    from picwise_providers.catalogue_memory import product_key
+
+    connection = sqlite3.connect(f"file:{Path(path).resolve()}?mode=ro&immutable=1", uri=True)
+
+    def first_kept(product: Any) -> str:
+        row = connection.execute("SELECT first_seen FROM products WHERE key = ?", (product_key(product),)).fetchone()
+        return str(row[0]) if row else ""
+
+    return first_kept
+
+
 def _use(prepared: Any, path: Path) -> None:
     """`prepared` made this process's site catalogue, its kinds as it carries them (as
     `look_itself._load` does with the copy)."""
@@ -252,10 +271,12 @@ def catalogue_report(
     *,
     shelves: str = "",
     itself: str = "",
+    memory: str = "",
     gone: str = "",
     offers: str = "",
     families: str = "",
     today: str = "",
+    since: str = SINCE,
 ) -> list[str]:
     """Parts 3 and 4: the searches on the copy as the site answers them, then with the
     kind-itself answers read."""
@@ -276,6 +297,7 @@ def catalogue_report(
     for record in records.values():
         by_key.setdefault(record.key, []).append(record)
     read, counts = ask_itself.read_kinds(prepared)
+    first_kept = memory_reader(memory)
     index = {str(product.provider_product_id): place for place, product in enumerate(prepared.products)}
     by_q: dict[str, list[Seen]] = {}
     for item in seen.values():
@@ -306,23 +328,29 @@ def catalogue_report(
         return (f"{product.price_text} | {_short(product.title, 70)} | {_short(shop(place), 24)}"
                 f" | {look_itself.way_of(kinds[place], kind)}")
 
-    lines.append(f"look 3: the 40 searches on the copy as the site answers them; each card the meter called wrong on {latest}")
+    lines.append(f"look 3: the 40 searches on the copy as the site answers them; the cards first kept after {since};"
+                 f" each card the meter called wrong on {latest}")
     before: dict[str, tuple[str, list[int]]] = {}
     totals: Counter = Counter()
     for query in searches:
         kind, total, places, error = cards_of(query)
         before[query] = (kind, places)
         said = [verdict(query, place, True) or NOT_MATCHED for place in places]
+        kept = [first_kept(prepared.products[place]) for place in places]
         counted = Counter(said)
+        counted["new"] = sum(1 for day in kept if day > since)
+        counted["new wrong"] = sum(1 for day, one in zip(kept, said) if day > since and one == "no")
         totals.update(counted)
         lines.append(f'  "{query}" ({kind or "no kind"}, {total:,} products): {len(places)} cards; right {counted["yes"]},'
-                     f' wrong {counted["no"]}, cannot be told {counted["unsure"]}, {NOT_MATCHED} {counted[NOT_MATCHED]}'
-                     + (f"; the search failed ({error})" if error else ""))
-        for place, one in zip(places, said):
+                     f' wrong {counted["no"]}, cannot be told {counted["unsure"]}, {NOT_MATCHED} {counted[NOT_MATCHED]};'
+                     f' first kept after {since} {counted["new"]}' + (f"; the search failed ({error})" if error else ""))
+        for place, one, day in zip(places, said, kept):
             if one == "no":
-                lines.append(f"    {card(place, kind, prepared.kinds)} | {answers_said(by_key, read(place)[2], prepared.kinds[place], kind)}")
+                lines.append(f"    {card(place, kind, prepared.kinds)} | kept from {day or '?'}"
+                             f" | {answers_said(by_key, read(place)[2], prepared.kinds[place], kind)}")
     lines.append(f"  in all: right {totals['yes']}, wrong {totals['no']}, cannot be told {totals['unsure']},"
-                 f" {NOT_MATCHED} {totals[NOT_MATCHED]} ({_share(totals['yes'], totals['no'])} of those matched)")
+                 f" {NOT_MATCHED} {totals[NOT_MATCHED]} ({_share(totals['yes'], totals['no'])} of those matched);"
+                 f" first kept after {since} {totals['new']}, of them wrong {totals['new wrong']}")
 
     began = time.monotonic()
     items, night, kinds = ask_itself.name_round(records, prepared.products, read,
@@ -376,6 +404,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--since", default=SINCE, help="the day the changes are counted from")
     parser.add_argument("--shelves", default="")
     parser.add_argument("--itself", default="", help="the kind-itself answers kept")
+    parser.add_argument("--memory", default="", help="the catalogue's memory, read only")
     parser.add_argument("--gone", default="")
     parser.add_argument("--offers", default="")
     parser.add_argument("--families", default="")
@@ -400,7 +429,8 @@ def main(argv: list[str] | None = None) -> int:
         print(f"  {line}")
     try:
         lines = catalogue_report(args.catalogue, seen, SEARCHES, shelves=args.shelves, itself=args.itself,
-                                 gone=args.gone, offers=args.offers, families=args.families)
+                                 memory=args.memory, gone=args.gone, offers=args.offers, families=args.families,
+                                 since=args.since)
     except Exception as error:  # a look only
         lines = [f"look 3 and 4: failed: {type(error).__name__}: {error}"]
     for line in lines:

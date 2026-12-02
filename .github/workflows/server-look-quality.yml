@@ -3,16 +3,18 @@
 # docs/PICWISE_CHECKS_RULES.md, section 24). GitHub's runner copies the quality meter's days and
 # verdicts (/srv/picwise/assist/meter), the server's prepared catalogue and what the site reads
 # beside it (the AI's shelves and kind-itself answers, the gone photos, the offers, the families'
-# answers), and runs deployment/server/look_quality.py: the meter's days; which products came
-# into and went from the 40 searches' first 12 cards since 27/11, by shop and by search; the
-# searches as the site answers them on the copy, each wrong card with what the kind-itself
-# answers kept say of it; and the same searches were those answers read. Nothing is asked of any
+# answers) and the catalogue's memory, and runs deployment/server/look_quality.py: the meter's
+# days; which products came into and went from the 40 searches' first 12 cards since 27/11, by
+# shop and by search; the searches as the site answers them on the copy, each wrong card with the
+# night its product was first kept and what the kind-itself answers kept say of it; and the same
+# searches were those answers read. Nothing is asked of any
 # AI (no key is given to it), and nothing on the server or the site changes; the copies are
 # removed. The catalogue holds the shops' links: it is never uploaded anywhere. The log is
 # public: counts, titles, shops, prices and kinds' names only.
 #
 # On a push of its own branch that changes the script or this file.
-# Run: 2026-12-03 01:30 Athens (the first look; to run again, change this line and push the commit to its branch).
+# Run: 2026-12-03 01:55 Athens, with the catalogue's memory (the first look 01:30, run 46994432448; to run again,
+# change this line and push the commit to its branch).
 name: Server look at the quality's fall (read-only, nothing asked)
 on:
   push:
@@ -139,6 +141,9 @@ jobs:
           mkdir -p "$RUNNER_TEMP/site/meter"
           ssh -n picwise 'sudo cat /srv/picwise/shared/prepared/catalogue.json.gz' > "$RUNNER_TEMP/site/catalogue.json.gz"
           echo "the catalogue: $(( $(stat -c %s "$RUNNER_TEMP/site/catalogue.json.gz") / 1048576 )) MB"
+          # The memory is written only by the night's preparation (04:17 UTC): read whole, as it is.
+          ssh -n picwise 'sudo cat /srv/picwise/shared/prepared/catalogue_memory.sqlite' > "$RUNNER_TEMP/site/memory.sqlite"
+          echo "the memory: $(( $(stat -c %s "$RUNNER_TEMP/site/memory.sqlite") / 1048576 )) MB"
           for pair in \
             "/srv/picwise/assist/meter/days.jsonl meter/days.jsonl" \
             "/srv/picwise/assist/meter/verdicts.jsonl.gz meter/verdicts.jsonl.gz" \
@@ -161,7 +166,7 @@ jobs:
           /usr/bin/time -f "peak memory %M KB, %e s" python3 deployment/server/look_quality.py \
             "$RUNNER_TEMP/site/catalogue.json.gz" --meter "$RUNNER_TEMP/site/meter" --since 2026-11-27 \
             --shelves "$RUNNER_TEMP/site/shelves.jsonl.gz" --itself "$RUNNER_TEMP/site/itself.jsonl.gz" \
-            --gone "$RUNNER_TEMP/site/gone.json" --offers "$RUNNER_TEMP/site/offers.json" \
+            --memory "$RUNNER_TEMP/site/memory.sqlite" --gone "$RUNNER_TEMP/site/gone.json" --offers "$RUNNER_TEMP/site/offers.json" \
             --families "$RUNNER_TEMP/site/families.json"
       - name: Remove the key and the copies from the runner
         if: always()

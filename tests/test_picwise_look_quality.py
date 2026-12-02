@@ -33,6 +33,7 @@ for path in (HERE, ROOT, ROOT / "deployment" / "server", ROOT / "src"):
 import look_quality  # noqa: E402
 from fixture_support import fixture_description  # noqa: E402
 from picwise_providers.ai_shelves import key_of  # noqa: E402
+from picwise_providers.catalogue_memory import remember_night  # noqa: E402
 from picwise_providers.contracts import ProviderFeedStatus, ProviderProduct  # noqa: E402
 from picwise_providers.offer_health import build_feed_availability_context  # noqa: E402
 from picwise_providers.prepared_catalogue import PreparedCatalogue, write_prepared_catalogue  # noqa: E402
@@ -119,6 +120,13 @@ def _meter(folder: Path) -> None:
             handle.write(json.dumps(entry) + "\n")
 
 
+def _memory(path: Path, prepared: PreparedCatalogue) -> None:
+    """The kettles and the cordless drills kept from 20/11, the pilot drills from 29/11."""
+    older = [product for product in prepared.products if "Pilot Drill" not in product.title]
+    remember_night(path, older, prepared_at=datetime(2026, 11, 20, 4, 45, tzinfo=timezone.utc))
+    remember_night(path, list(prepared.products), prepared_at=datetime(2026, 11, 29, 4, 45, tzinfo=timezone.utc))
+
+
 def _answers(path: Path, prepared: PreparedCatalogue) -> None:
     pilot = next(product for product in prepared.products if "Pilot Drill" in product.title)
     key = key_of(pilot.title, pilot.brand, pilot.raw)
@@ -136,10 +144,12 @@ class LookQualityTests(unittest.TestCase):
         cls.prepared = _catalogue(cls.catalogue)
         _meter(folder / "meter")
         _answers(folder / "itself.jsonl.gz", cls.prepared)
+        _memory(folder / "memory.sqlite", cls.prepared)
         out = io.StringIO()
         with redirect_stdout(out):
             cls.status = look_quality.main([str(cls.catalogue), "--meter", str(folder / "meter"), "--since", "2026-11-27",
-                                            "--itself", str(folder / "itself.jsonl.gz")])
+                                            "--itself", str(folder / "itself.jsonl.gz"),
+                                            "--memory", str(folder / "memory.sqlite")])
         cls.printed = out.getvalue()
 
     @classmethod
@@ -192,11 +202,14 @@ class LookQualityTests(unittest.TestCase):
         self.assertEqual(look_quality.shop_name("Tooled Up"), "Tooled Up")
 
     def test_the_searches_on_the_copy_and_the_answers_kept(self) -> None:
-        self.assertIn('"drill" (drill, 13 products): 12 cards; right 8, wrong 4, cannot be told 0, not matched 0', self.printed)
-        self.assertIn("3.00 | Fixturon Pilot Drill 1 for hole saws | Fictional Store One | kind | drill: first accessory,"
-                      " second accessory", self.printed)
-        self.assertIn('"kettle" (kettle, 6 products): 6 cards; right 0, wrong 0, cannot be told 0, not matched 6', self.printed)
-        self.assertIn("in all: right 8, wrong 4, cannot be told 0, not matched 6 (66.7% of those matched)", self.printed)
+        self.assertIn('"drill" (drill, 13 products): 12 cards; right 8, wrong 4, cannot be told 0, not matched 0;'
+                      " first kept after 2026-11-27 4", self.printed)
+        self.assertIn("3.00 | Fixturon Pilot Drill 1 for hole saws | Fictional Store One | kind | kept from 2026-11-29"
+                      " | drill: first accessory, second accessory", self.printed)
+        self.assertIn('"kettle" (kettle, 6 products): 6 cards; right 0, wrong 0, cannot be told 0, not matched 6;'
+                      " first kept after 2026-11-27 0", self.printed)
+        self.assertIn("in all: right 8, wrong 4, cannot be told 0, not matched 6 (66.7% of those matched);"
+                      " first kept after 2026-11-27 4, of them wrong 4", self.printed)
 
     def test_with_the_answers_read(self) -> None:
         self.assertIn("would leave a kind: 4 products (accessory 4)", self.printed)
@@ -208,6 +221,11 @@ class LookQualityTests(unittest.TestCase):
         self.assertIn("cards that come 1: right 1, wrong 0, cannot be told 0, never judged 0", self.printed)
         self.assertIn("the 40 searches' cards right, of those judged: now 66.7%; with the answers read 100.0%,"
                       " 6 cards never judged left out", self.printed)
+
+    def test_no_memory_says_nothing_of_a_product(self) -> None:
+        self.assertEqual(look_quality.memory_reader("")(self.prepared.products[0]), "")
+        reader = look_quality.memory_reader(str(Path(self.folder.name) / "memory.sqlite"))
+        self.assertEqual(reader(self.prepared.products[0]), "2026-11-20")
 
     def test_no_answers_kept_say_so(self) -> None:
         self.assertEqual(look_quality.answers_said({}, "a key", {"drill"}, "drill"),
