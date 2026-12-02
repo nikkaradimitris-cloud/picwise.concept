@@ -13,7 +13,8 @@
 # public: counts, titles, shops, prices and kinds' names only.
 #
 # On a push of its own branch that changes the script or this file.
-# Run: 2026-12-03 01:55 Athens, with the catalogue's memory (the first look 01:30, run 46994432448; to run again,
+# Run: 2026-12-03 01:40 Athens, the nights each wrong card was kept (before: 01:25, run 46994432448; 01:30, run
+# 46995157805, its first night kept; to run again,
 # change this line and push the commit to its branch).
 name: Server look at the quality's fall (read-only, nothing asked)
 on:

@@ -228,20 +228,33 @@ def answers_said(by_key: Mapping[str, Sequence[Any]], key: str, kinds: Iterable[
     return "; ".join(parts) if parts else "kept for other kinds only: " + ", ".join(sorted(kept))
 
 
-def memory_reader(path: str) -> Callable[[Any], str]:
-    """The night a product was first kept in the catalogue, by the catalogue's memory
-    (`catalogue_memory`, read only): "" when it is not there, or no memory is given."""
+def memory_reader(path: str, since: str = SINCE) -> Callable[[Any], tuple[str, str]]:
+    """By the catalogue's memory (`catalogue_memory`, read only), the night a product was
+    first kept, and on which prepared nights from `since` it was kept, one mark a night ("+"
+    kept, "-" not): its `seen_nights` has bit 0 for its last night kept, bit 1 for the
+    prepared night before it, and so on. ("", "") when it is not there, or no memory is given."""
     if not path or not Path(path).is_file():
-        return lambda product: ""
+        return lambda product: ("", "")
     from picwise_providers.catalogue_memory import product_key
 
     connection = sqlite3.connect(f"file:{Path(path).resolve()}?mode=ro&immutable=1", uri=True)
+    nights = [str(row[0]) for row in connection.execute("SELECT night FROM nights ORDER BY night")]
+    place = {night: number for number, night in enumerate(nights)}
+    shown = [night for night in nights if night >= since]
 
-    def first_kept(product: Any) -> str:
-        row = connection.execute("SELECT first_seen FROM products WHERE key = ?", (product_key(product),)).fetchone()
-        return str(row[0]) if row else ""
+    def kept(product: Any) -> tuple[str, str]:
+        row = connection.execute("SELECT first_seen, last_seen, seen_nights FROM products WHERE key = ?",
+                                 (product_key(product),)).fetchone()
+        if row is None:
+            return "", ""
+        first, last, bits = str(row[0]), str(row[1]), int(row[2] or 1)
+        marks = "".join(
+            "+" if night <= last and last in place and bits >> (place[last] - place[night]) & 1 else "-"
+            for night in shown
+        )
+        return first, marks
 
-    return first_kept
+    return kept
 
 
 def _use(prepared: Any, path: Path) -> None:
@@ -297,7 +310,7 @@ def catalogue_report(
     for record in records.values():
         by_key.setdefault(record.key, []).append(record)
     read, counts = ask_itself.read_kinds(prepared)
-    first_kept = memory_reader(memory)
+    first_kept = memory_reader(memory, since)
     index = {str(product.provider_product_id): place for place, product in enumerate(prepared.products)}
     by_q: dict[str, list[Seen]] = {}
     for item in seen.values():
@@ -338,16 +351,17 @@ def catalogue_report(
         said = [verdict(query, place, True) or NOT_MATCHED for place in places]
         kept = [first_kept(prepared.products[place]) for place in places]
         counted = Counter(said)
-        counted["new"] = sum(1 for day in kept if day > since)
-        counted["new wrong"] = sum(1 for day, one in zip(kept, said) if day > since and one == "no")
+        counted["new"] = sum(1 for day, _marks in kept if day > since)
+        counted["new wrong"] = sum(1 for (day, _marks), one in zip(kept, said) if day > since and one == "no")
         totals.update(counted)
         lines.append(f'  "{query}" ({kind or "no kind"}, {total:,} products): {len(places)} cards; right {counted["yes"]},'
                      f' wrong {counted["no"]}, cannot be told {counted["unsure"]}, {NOT_MATCHED} {counted[NOT_MATCHED]};'
                      f' first kept after {since} {counted["new"]}' + (f"; the search failed ({error})" if error else ""))
-        for place, one, day in zip(places, said, kept):
+        for place, one, (day, marks) in zip(places, said, kept):
             if one == "no":
                 lines.append(f"    {card(place, kind, prepared.kinds)} | kept from {day or '?'}"
-                             f" | {answers_said(by_key, read(place)[2], prepared.kinds[place], kind)}")
+                             + (f", the nights from {since} {marks}" if marks else "")
+                             + f" | {answers_said(by_key, read(place)[2], prepared.kinds[place], kind)}")
     lines.append(f"  in all: right {totals['yes']}, wrong {totals['no']}, cannot be told {totals['unsure']},"
                  f" {NOT_MATCHED} {totals[NOT_MATCHED]} ({_share(totals['yes'], totals['no'])} of those matched);"
                  f" first kept after {since} {totals['new']}, of them wrong {totals['new wrong']}")

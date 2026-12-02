@@ -204,8 +204,8 @@ class LookQualityTests(unittest.TestCase):
     def test_the_searches_on_the_copy_and_the_answers_kept(self) -> None:
         self.assertIn('"drill" (drill, 13 products): 12 cards; right 8, wrong 4, cannot be told 0, not matched 0;'
                       " first kept after 2026-11-27 4", self.printed)
-        self.assertIn("3.00 | Fixturon Pilot Drill 1 for hole saws | Fictional Store One | kind | kept from 2026-11-29"
-                      " | drill: first accessory, second accessory", self.printed)
+        self.assertIn("3.00 | Fixturon Pilot Drill 1 for hole saws | Fictional Store One | kind | kept from 2026-11-29,"
+                      " the nights from 2026-11-27 + | drill: first accessory, second accessory", self.printed)
         self.assertIn('"kettle" (kettle, 6 products): 6 cards; right 0, wrong 0, cannot be told 0, not matched 6;'
                       " first kept after 2026-11-27 0", self.printed)
         self.assertIn("in all: right 8, wrong 4, cannot be told 0, not matched 6 (66.7% of those matched);"
@@ -222,10 +222,20 @@ class LookQualityTests(unittest.TestCase):
         self.assertIn("the 40 searches' cards right, of those judged: now 66.7%; with the answers read 100.0%,"
                       " 6 cards never judged left out", self.printed)
 
-    def test_no_memory_says_nothing_of_a_product(self) -> None:
-        self.assertEqual(look_quality.memory_reader("")(self.prepared.products[0]), "")
-        reader = look_quality.memory_reader(str(Path(self.folder.name) / "memory.sqlite"))
-        self.assertEqual(reader(self.prepared.products[0]), "2026-11-20")
+    def test_the_nights_a_product_was_kept(self) -> None:
+        self.assertEqual(look_quality.memory_reader("")(self.prepared.products[0]), ("", ""))
+        memory = str(Path(self.folder.name) / "memory.sqlite")
+        # A kettle kept on both nights; a pilot drill on the second only.
+        self.assertEqual(look_quality.memory_reader(memory, "2026-11-01")(self.prepared.products[0]), ("2026-11-20", "++"))
+        pilot = next(product for product in self.prepared.products if "Pilot Drill" in product.title)
+        self.assertEqual(look_quality.memory_reader(memory, "2026-11-01")(pilot), ("2026-11-29", "-+"))
+        with tempfile.TemporaryDirectory() as folder:
+            # Kept on the first and third nights, not on the second.
+            gaps = str(Path(folder) / "memory.sqlite")
+            for day, products in ((20, self.prepared.products), (21, self.prepared.products[1:]), (22, self.prepared.products)):
+                remember_night(Path(gaps), list(products), prepared_at=datetime(2026, 11, day, 4, 45, tzinfo=timezone.utc))
+            self.assertEqual(look_quality.memory_reader(gaps, "2026-11-20")(self.prepared.products[0]), ("2026-11-20", "+-+"))
+            self.assertEqual(look_quality.memory_reader(gaps, "2026-11-21")(self.prepared.products[1]), ("2026-11-20", "++"))
 
     def test_no_answers_kept_say_so(self) -> None:
         self.assertEqual(look_quality.answers_said({}, "a key", {"drill"}, "drill"),
