@@ -12,7 +12,7 @@
 # public: counts, titles, shops, prices and kinds' names only.
 #
 # On a push of its own branch that changes the script or this file.
-# Run: 2026-12-03 (the first look; to run again, change this line and push the commit to its branch).
+# Run: 2026-12-03 01:30 Athens (the first look; to run again, change this line and push the commit to its branch).
 name: Server look at the quality's fall (read-only, nothing asked)
 on:
   push:
