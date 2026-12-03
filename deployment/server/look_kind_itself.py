@@ -118,15 +118,28 @@ def kinds_report(
         words = f' ("{_short(reading.what, 50)}")' if reading is not None and reading.what else ""
         return f"{product.price_text} {_short(product.title, TITLE)} ({_short(shop_of(product), 20)}){words}"
 
+    def cheapest(places: Sequence[tuple[float, int]]) -> list[int]:
+        """The cheapest, one a title: a product's sizes and colours are one example."""
+        chosen: list[int] = []
+        titles: set[str] = set()
+        for _price, place in sorted(places, key=lambda pair: pair[0]):
+            title = " ".join(str(products[place].title or "").lower().split())
+            if title not in titles:
+                titles.add(title)
+                chosen.append(place)
+            if len(chosen) == examples:
+                break
+        return chosen
+
     order = sorted(table.items(), key=lambda pair: (-(sum(pair[1]["leave"].values()) + pair[1]["come"]), pair[0]))
     lines = [f"kinds that change: {len(table)}; the {min(listed, len(table))} that change the most:"]
     for kind, entry in order[:listed]:
         leave = sum(entry["leave"].values())
         how = ", ".join(f"{answer} {count:,}" for answer, count in entry["leave"].most_common())
         lines.append(f"  {kind}: leave {leave:,}" + (f" ({how})" if how else "") + f", come back {entry['come']:,}")
-        for _price, place in sorted(entry["left"], key=lambda pair: pair[0])[:examples]:
+        for place in cheapest(entry["left"]):
             lines.append(f"    leaves: {example(place, kind)}")
-        for _price, place in sorted(entry["came"], key=lambda pair: pair[0])[:examples]:
+        for place in cheapest(entry["came"]):
             lines.append(f"    comes back: {example(place, kind)}")
     return lines
 

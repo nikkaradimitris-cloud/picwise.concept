@@ -61,13 +61,16 @@ Each rule names whose it is:
   server από τις 23/11, με τον διακόπτη κλειστό. **Η πρώτη ερώτηση όλων των προϊόντων έγινε
   στις 23/11, μετά το πλαφόν ανά κατάστημα** (οι λέξεις σου: 22/11 «Μετά το πλαφόν», 23/11
   «Ξεκίνα»): 58.207 ερωτήσεις, καμία δεν έμεινε. Με αυτές τις απαντήσεις 1.766 προϊόντα θα
-  έβγαιναν από το είδος τους και 827 κρυμμένα θα γύριζαν. **Μένει η ματιά πριν από το
-  «ανέβασε» (δεν έχει χτιστεί):** σου δείχνω ανά είδος τι βγαίνει και τι γυρίζει, με
-  παραδείγματα, και ανεβαίνει μόνο με το «ανέβασε» σου.
+  έβγαιναν από το είδος τους και 827 κρυμμένα θα γύριζαν. **Στις 03/12, με το «Ναι και στα
+  τρία» σου, ρωτήθηκαν και τα νεότερα προϊόντα** (15.126 απαντήσεις, 1,85 $· καμία ερώτηση δεν
+  έμεινε) **και χτίστηκε και έτρεξε η ματιά:** με τον διακόπτη ανοιχτό θα έβγαιναν 993 προϊόντα
+  από το είδος τους και θα γύριζαν 390· στις 40 αναζητήσεις οι λάθος κάρτες από 26 σε 16 (93,5%
+  → 95,8% όσων έχουν κριθεί· 29 νέες κάρτες δεν έχουν κριθεί ακόμα). Ανεβαίνει μόνο με το
+  «ανέβασε» σου.
 - **Τι σημαίνει αυτό.** Τα αξεσουάρ μένουν μπροστά μέχρι τη ματιά και το «ανέβασε» σου: οι
   απαντήσεις υπάρχουν, αλλά κανένας κανόνας δεν τις διαβάζει ακόμα. Τα προϊόντα που μπαίνουν
-  στον κατάλογο μετά τις 23/11 δεν έχουν απάντηση· ρωτιούνται πριν από τη ματιά, με τη λέξη
-  σου για το κόστος τους.
+  στον κατάλογο μετά τις 03/12 δεν έχουν απάντηση μέχρι να ανοίξει ο διακόπτης (τότε ρωτιούνται
+  κάθε βράδυ, με λίγα σεντς).
 
 ## 1. What it is for, and what was measured
 
@@ -584,6 +587,24 @@ meter's line, the note's limits); `PROGRESS.md` and the handoff.
    and the switch on, as the server would; per kind, what leaves by answer and what comes
    back, with examples; the kinds a brake would hold; the meter on the 40 searches and every
    kind, before and after; the Recommended of each of the 40 searches before and after.
+
+   **The second asking and the look, 2026-12-03, on the owner's «Ναι και στα τρία»** (his
+   answer to that day's report, question 1). The asking (run 47119403020, on the catalogue of
+   3/12 04:45 UTC): two rounds, 13,422 then 72 questions, 15,126 readings, $1.85 of a $3 cap;
+   70,730 questions kept, none left. The look (`deployment/server/look_kind_itself.py`, run by
+   `.github/workflows/server-look-kind-itself.yml`, run 47121565385; the catalogue with every
+   answer read as on the switch's first night, so no brake holds, 7.5; nothing asked of the
+   meter, a card it never saw counted as never judged): **993 products would leave a kind**
+   (other 773, part 145, accessory 75) **and 390 come back**; 136 kinds change, the most toy 176
+   (tabletop miniatures), garden_hose 101 (pumps' lay-flat hoses), chair 75 (stools), monitor 53
+   (laptop panels, a motion sensor), steam_mop 52, docking_station 43 (M.2 drive docks), and
+   tyres +45 (scooter tyres), socks +42, camera +26 back. **The 40 searches:** wrong cards 26 ->
+   16 of those judged, 93.5% -> 95.8%, 29 new cards never judged. **Every kind's first name**
+   (312): 87.3% -> 90.6% of those judged, 416 never judged; 102 kinds' first 12 cards change.
+   Where the readings and the meter disagree, for the owner's word: the M.2 drive docks leave
+   "docking station" (9 cards the meter called right); laptop power adapters come into "phone
+   charger"; a stove-top sandwich toaster and kettle-and-toaster sets move in "toaster"; scooter
+   tyres come back to "tyres" (the "car tyres" search is task 8's).
 4. The owner's «ανέβασε»: the switch true with `looked_until` at the look's day, the units
    installed. (The code may be deployed before it with the switch false: then nothing is
    read, named or asked, and the catalogue is the lists'.)

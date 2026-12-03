@@ -70,6 +70,18 @@ class LookKindItselfTests(unittest.TestCase):
         # The cheapest three only.
         self.assertNotIn("leaves: 6.00 Fixturon Pilot Drill 4", self.printed)
 
+    def test_an_example_is_one_a_title(self) -> None:
+        from collections import Counter
+        from types import SimpleNamespace
+
+        products = [SimpleNamespace(title=title, price_text=price, raw={"merchant_name": "Fictional Store One"})
+                    for title, price in (("Hose - 10m", "9.00"), ("Hose - 10m", "9.50"), ("Hose - 20m", "12.00"))]
+        table = {"garden_hose": {"leave": Counter({"part": 3}), "come": 0, "left": [(9.0, 0), (9.5, 1), (12.0, 2)],
+                                 "came": []}}
+        lines = look_kind_itself.kinds_report(table, products, lambda place: "", {})
+        self.assertEqual([line.strip() for line in lines if "leaves:" in line],
+                         ["leaves: 9.00 Hose - 10m (Fictional Store One)", "leaves: 12.00 Hose - 20m (Fictional Store One)"])
+
     def test_the_40_searches_before_and_after(self) -> None:
         self.assertIn('"drill": 13 products -> 9; leave 4, come 1', self.printed)
         # The Recommended stays the same product: no line for it.
