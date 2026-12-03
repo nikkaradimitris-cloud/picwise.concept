@@ -1,0 +1,134 @@
+# The server's security updates not to restart the checks' bots in the middle of their day (the
+# owner's «Ναι και στα τρία», 2026-12-03, to the day's report, question 2). unattended-upgrades restart
+# every service using a library they updated (needrestart, run by the package manager); a bot is a
+# oneshot unit that runs all day, so a restart of one waits for its day to end and the update with
+# it: on 27/11 and 2/12 the update stood still for up to 21 hours (PROGRESS.md, 3/12 09:20; the look
+# .github/workflows/server-look-restarts.yml). This writes deployment/server/needrestart-picwise.conf
+# as /etc/needrestart/conf.d/50-picwise.conf, only when needrestart reads that folder, and checks
+# that it parses and which of PicWise's units it leaves to their next start. Nothing else on the
+# server changes; base_setup.sh writes the same file on a new server.
+#
+# On a push of its own branch that changes this file or the setting. The log is public: the
+# server's names are masked; it prints the settings' lines and the units' names only.
+#
+# Run: 2026-12-03 16:10 Athens (the first; to run again, change this line and push the commit to its branch).
+name: Server, what the updates restart (needrestart)
+on:
+  push:
+    branches: [claude/server-needrestart-2026-12-03]
+    paths:
+      - '.github/workflows/server-needrestart.yml'
+      - 'deployment/server/needrestart-picwise.conf'
+permissions:
+  contents: read
+# Shared with server-setup.yml and server-deploy.yml: never while the server is set up or
+# a release deployed.
+concurrency:
+  group: server-setup
+  cancel-in-progress: false
+jobs:
+  setting:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Connect with the key, check the server's identity, mask its names
+        id: connect
+        env:
+          SERVER_HOST: ${{ secrets.SERVER_HOST }}
+          SERVER_SSH_KEY: ${{ secrets.SERVER_SSH_KEY }}
+        run: |
+          install -m 700 -d ~/.ssh
+          # A key pasted on Windows may carry carriage returns, which ssh refuses.
+          printf '%s\n' "$SERVER_SSH_KEY" | tr -d '\r' > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          # As server-deploy.yml: the server must show a login the host key pinned in
+          # .github/server-host-key.pin, and every connection below accepts that key only.
+          seen="$RUNNER_TEMP/seen"
+          : > "$seen"
+          ssh -F /dev/null -o BatchMode=yes -o ConnectTimeout=15 -o HostKeyAlgorithms=ssh-ed25519 \
+            -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile="$seen" -o GlobalKnownHostsFile=/dev/null \
+            -o PubkeyAuthentication=no -o PasswordAuthentication=no -o KbdInteractiveAuthentication=no \
+            -o HostbasedAuthentication=no -o GSSAPIAuthentication=no -o LogLevel=QUIET \
+            "ubuntu@$SERVER_HOST" true 2>/dev/null || true
+          host_key=$(awk 'NF >= 3 {print $2, $3; exit}' "$seen")
+          rm -f "$seen"
+          [ -n "$host_key" ] || { echo "the server showed a login no host key"; exit 1; }
+          pin=$(HOST_KEY="$host_key" python3 .github/scripts/host_key_pin.py)
+          expected=$( (grep -v '^#' .github/server-host-key.pin || true) | tr -d '[:space:]')
+          if [ "$pin" != "$expected" ]; then
+            echo "the server does NOT match the pin (reinstalled, or not our server); its pin: $pin"
+            exit 1
+          fi
+          echo "the server matches the pin"
+          echo "picwise-server $host_key" > ~/.ssh/known_hosts_picwise
+          cat > ~/.ssh/config <<EOF
+          Host picwise
+            HostName $SERVER_HOST
+            HostKeyAlias picwise-server
+            UserKnownHostsFile ~/.ssh/known_hosts_picwise
+            StrictHostKeyChecking yes
+            User ubuntu
+            IdentityFile ~/.ssh/deploy_key
+            IdentitiesOnly yes
+            BatchMode yes
+            ConnectTimeout 15
+            ServerAliveInterval 15
+            ServerAliveCountMax 8
+            LogLevel ERROR
+          EOF
+          chmod 600 ~/.ssh/config
+          # The host name resolves to the address, so it is masked like the address.
+          names=$(ssh -n picwise 'hostname; hostname -f; hostname -I')
+          for name in $names; do echo "::add-mask::$name"; done
+          echo "connected"
+      - name: What restarts services after an update, as it is now
+        if: steps.connect.outcome == 'success'
+        run: |
+          ssh -n picwise 'dpkg-query -W -f "\${Package} \${Version}\n" needrestart unattended-upgrades 2>/dev/null || true;
+            echo "-- /etc/apt/apt.conf.d/99needrestart:"; cat /etc/apt/apt.conf.d/99needrestart 2>/dev/null || echo "(none)";
+            echo "-- needrestart.conf, its lines that read conf.d or name a restart rule:";
+            grep -n "conf\.d\|override_rc\|restart" /etc/needrestart/needrestart.conf 2>/dev/null | head -40 || echo "(none)";
+            echo "-- /etc/needrestart/conf.d:"; ls -l /etc/needrestart/conf.d 2>/dev/null || echo "(none)"'
+      - name: PicWise's setting written, only when needrestart reads its folder
+        id: write
+        if: steps.connect.outcome == 'success'
+        run: |
+          if ! ssh -n picwise 'sudo grep -q "/etc/needrestart/conf.d" /etc/needrestart/needrestart.conf'; then
+            echo "needrestart does not read /etc/needrestart/conf.d: nothing written"
+            exit 1
+          fi
+          ssh picwise 'sudo install -d -m 755 /etc/needrestart/conf.d && sudo tee /etc/needrestart/conf.d/50-picwise.conf.part > /dev/null' \
+            < deployment/server/needrestart-picwise.conf
+          ours=$(sha256sum deployment/server/needrestart-picwise.conf | cut -d' ' -f1)
+          theirs=$(ssh -n picwise 'sudo sha256sum /etc/needrestart/conf.d/50-picwise.conf.part' | cut -d' ' -f1)
+          if [ "$ours" != "$theirs" ]; then
+            ssh -n picwise 'sudo rm -f /etc/needrestart/conf.d/50-picwise.conf.part'
+            echo "the copy on the server differs: not put in place"
+            exit 1
+          fi
+          ssh -n picwise 'sudo chmod 644 /etc/needrestart/conf.d/50-picwise.conf.part && sudo mv -f /etc/needrestart/conf.d/50-picwise.conf.part /etc/needrestart/conf.d/50-picwise.conf && ls -l /etc/needrestart/conf.d/50-picwise.conf'
+          echo "written"
+      - name: Checked - the setting parses, and which of PicWise's units the updates leave to their next start
+        if: steps.write.outcome == 'success'
+        run: |
+          ssh picwise 'sudo perl -' <<'PERL'
+          our %nrconf;
+          do '/etc/needrestart/needrestart.conf';
+          die "needrestart.conf does not parse: $@" if $@;
+          my @units = map { "picwise-checks\@$_.service" } 1 .. 8;
+          push @units, qw(picwise-checks.service picwise-checks-record.service picwise-web.service picwise-assist.service
+                          picwise-families.service picwise-prepare.service picwise-meter.service);
+          for my $unit (@units) {
+            my $restarted = 1;
+            for my $rule (keys %{ $nrconf{override_rc} || {} }) {
+              if ($unit =~ /$rule/) { $restarted = $nrconf{override_rc}{$rule}; last; }
+            }
+            print "$unit: ", ($restarted ? "restarted by the updates" : "left to its next start"), "\n";
+          }
+          PERL
+      - name: Remove the key from the runner
+        if: always()
+        run: rm -f ~/.ssh/deploy_key ~/.ssh/config

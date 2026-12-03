@@ -5,7 +5,8 @@
 # Run as root by .github/workflows/server-setup.yml, which copies it to the server
 # over SSH. Safe to run again: each step leaves the same state.
 #   1. the system brought up to date; from then on, security updates installed every
-#      day by unattended-upgrades, with a reboot at 03:30 UTC when one needs it;
+#      day by unattended-upgrades, with a reboot at 03:30 UTC when one needs it; the
+#      checks' bots not restarted by them in the middle of their day (owner, 2026-12-03);
 #   2. SSH by key only: no password, no root login;
 #   3. a firewall that lets in SSH (22) and the site (80, 443) only;
 #   4. fail2ban, which bans an address after repeated failed logins.
@@ -40,6 +41,19 @@ Unattended-Upgrade::Automatic-Reboot "true";
 Unattended-Upgrade::Automatic-Reboot-Time "03:30";
 EOF
 systemctl enable --now apt-daily.timer apt-daily-upgrade.timer unattended-upgrades.service
+# The updates restart what uses a library they updated (needrestart), but not the checks' bots in
+# the middle of their day (deployment/server/needrestart-picwise.conf; owner, 2026-12-03).
+install -d -m 755 /etc/needrestart/conf.d
+cat > /etc/needrestart/conf.d/50-picwise.conf <<'EOF'
+# PicWise (the owner's «Ναι και στα τρία», 2026-12-03, to "the updates not to restart the eight bots in
+# the middle of their day"): the server's security updates restart every service that uses a library
+# they updated (needrestart, run by the package manager). The checks' bots are oneshot units that run
+# all day (05:30 to 03:05 UTC), so a restart of one waits for its day to end, and the update with it:
+# on 27/11 and 2/12 the update stood still for up to 21 hours. Each bot takes the new libraries at its
+# next start, the next morning. The site and the services that run all the time are still restarted
+# at once. Written by deployment/server/base_setup.sh and .github/workflows/server-needrestart.yml.
+$nrconf{override_rc}{qr(^picwise-checks(?:@\d+)?\.service$)} = 0;
+EOF
 
 echo "== rollback armed: SSH and firewall undone in 10 minutes unless cancelled"
 systemctl stop picwise-rollback.timer 2>/dev/null || true
