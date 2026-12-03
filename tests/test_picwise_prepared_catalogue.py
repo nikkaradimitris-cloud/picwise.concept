@@ -558,9 +558,10 @@ class PrepareToolTests(_PreparedMixin, unittest.TestCase):
         # No build before this one to compare each shop's feed with (2026-11-10;
         # `tests/test_picwise_feed_shrink_note.py`).
         self.assertEqual(note["intake_change"], {"compared_with": None})
-        # The question "is it the kind itself" (task 6, 2026-11-22): its switch is off, so
-        # no answer is read and nothing is kept for a next night's brakes.
-        self.assertEqual(note["itself"], {"applied": False, "why": "the switch is off"})
+        # The question "is it the kind itself" (task 6, 2026-11-22): its switch is on from the
+        # owner's «ανέβασε» of 2026-12-04, but no answers file is named here (as on Vercel's
+        # backup), so no answer is read and nothing is kept for a next night's brakes.
+        self.assertEqual(note["itself"], {"applied": False, "why": "no answers file named"})
         self.assertFalse((self.prepared_path.parent / "kind_itself_shown.json.gz").exists())
         # The pool Google may be given from (owner, 2026-10-30): counts only, never a row's id.
         self.assertEqual(

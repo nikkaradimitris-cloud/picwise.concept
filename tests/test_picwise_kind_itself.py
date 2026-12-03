@@ -266,10 +266,15 @@ class TheSwitch(unittest.TestCase):
     def setUp(self) -> None:
         self.addCleanup(kind_itself.reset_for_tests)
 
-    def test_the_repositorys_switch_is_off(self) -> None:
-        self.assertEqual(kind_itself.read_switch(), (False, ""))
-        self.assertIsNone(kind_itself.begin_night())
-        self.assertEqual(kind_itself.last_note(), {"applied": False, "why": "the switch is off"})
+    def test_the_repositorys_switch_is_on_from_the_look_of_4_12(self) -> None:
+        # Turned on the owner's «ανέβασε» to the report of 2026-12-04 (the rules' 12.4), the answers
+        # looked at up to that day (7.5). With no answers file named (a test, Vercel's backup), none
+        # is read and nothing changes.
+        self.assertEqual(kind_itself.read_switch(), (True, "2026-12-04"))
+        with mock.patch.dict(os.environ, {}, clear=False):
+            os.environ.pop(kind_itself.ANSWERS_FILE_ENV, None)
+            self.assertIsNone(kind_itself.begin_night())
+        self.assertEqual(kind_itself.last_note(), {"applied": False, "why": "no answers file named"})
         self.assertFalse(kind_itself.gate_on())
 
     def test_the_switch_and_the_day_of_the_last_look(self) -> None:
