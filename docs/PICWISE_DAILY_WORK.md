@@ -112,6 +112,16 @@ otherwise; on a post day the report's «Posts:» line says so.
    of a shop; N shops at once, pages read on N processes"). Its limit: the rule not worked
    out one night (every shop's products then went on to the cap of a category). What to
    compare the first mornings with: the rules' 20.8.
+   **The site's pages and its certificate, from outside** (owner, 2026-12-03, «Ναι και στα
+   τρία» to the report's question 3: the monthly check's pages and the certificate's expiry
+   every day, read only; a scheduled session reaches neither): after the health run, put the
+   branch `claude/site-pages` back at the work branch's head (`git push origin --delete
+   claude/site-pages`, then `git push origin HEAD:refs/heads/claude/site-pages`): its push
+   starts `.github/workflows/site-pages.yml` (`deployment/server/check_site_pages.py`, about
+   two minutes); read its job's log. A page that does not answer 200, or answers empty or with
+   an error page, and a certificate with fewer than 21 days left, each "over the limit: …", go
+   first in the report like every limit; else the report says nothing of them. On the 1st of
+   the month the monthly check's pages and certificate are this run's lines.
    **Whether the Sunday tidy-up of the branches ran** (owner, 2026-11-16: «Θέλω να
    λαμβάνω ενημέρωση να συμπεριλάβεις την αυτόματη εργασία»): on a Sunday, and on the
    first day after one whose session did not report it, read the last run of

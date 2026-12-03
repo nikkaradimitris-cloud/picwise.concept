@@ -1,0 +1,29 @@
+# The site's pages and its certificate, read from outside every day (the owner's «Ναι και στα τρία»,
+# 2026-12-03, to the day's report, question 3: the monthly check's pages and the certificate's expiry
+# in the daily check, read only). deployment/server/check_site_pages.py asks, as a browser with no
+# script, the monthly check's pages and every link of the home page to the site itself (never a
+# shop's link, never a form), then reads the certificate's last day. Nothing on the server or the
+# site changes; no secret is used.
+#
+# Started by a push of its branch: each morning the daily session puts the branch back at the work
+# branch's head (it deletes it, then pushes it), after the health run (docs/PICWISE_DAILY_WORK.md,
+# step 2). With no paths below, every push of the branch starts it.
+name: The site's pages and certificate, from outside (read-only)
+on:
+  push:
+    branches: [claude/site-pages]
+permissions:
+  contents: read
+concurrency:
+  group: site-pages
+  cancel-in-progress: true
+jobs:
+  pages:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: The pages and the certificate
+        run: python3 deployment/server/check_site_pages.py
