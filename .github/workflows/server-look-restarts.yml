@@ -1,0 +1,93 @@
+# Why the site started again with no deployment: a read-only look at the server's journal. The health
+# runs saw the site's service start again with no deployment on 2026-12-02 at 06:05:06 UTC (and the
+# checks' bots then running a second time) and on 2026-12-03 at 03:05:33 UTC; on 27/11 the site and
+# the bot together. deployment/server/print_restarts.py, this commit's, is read by the server's
+# python3 from the standard input: systemd's lines about PicWise's units and the system's reloads
+# in a window around each time, the site's own lines of its start and stop (never a request), the
+# updaters' and the kernel's lines, the package manager's runs (the packages by name only); it
+# changes nothing. Part of the day's look (docs/PICWISE_DAILY_WORK.md, step 2: "the server or the
+# site shows something unexpected").
+#
+# On a push of its own branch that changes the script or this file. The repository is public and so
+# is this log: the server's names are masked here, and the script masks every value of the server's
+# secret files, every link and every long token before a line leaves the server.
+#
+# Run: 2026-12-03 08:30 Athens (the first look; to run again, change this line and push the commit to its branch).
+name: Server look at the site's restarts (read-only)
+on:
+  push:
+    branches: [claude/look-restarts-2026-12-03]
+    paths:
+      - '.github/workflows/server-look-restarts.yml'
+      - 'deployment/server/print_restarts.py'
+permissions:
+  contents: read
+# Shared with server-setup.yml and server-deploy.yml: never while the server is set up or
+# a release deployed.
+concurrency:
+  group: server-setup
+  cancel-in-progress: false
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Connect with the key, check the server's identity, mask its names
+        id: connect
+        env:
+          SERVER_HOST: ${{ secrets.SERVER_HOST }}
+          SERVER_SSH_KEY: ${{ secrets.SERVER_SSH_KEY }}
+        run: |
+          install -m 700 -d ~/.ssh
+          # A key pasted on Windows may carry carriage returns, which ssh refuses.
+          printf '%s\n' "$SERVER_SSH_KEY" | tr -d '\r' > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          # As server-deploy.yml: the server must show a login the host key pinned in
+          # .github/server-host-key.pin, and every connection below accepts that key only.
+          seen="$RUNNER_TEMP/seen"
+          : > "$seen"
+          ssh -F /dev/null -o BatchMode=yes -o ConnectTimeout=15 -o HostKeyAlgorithms=ssh-ed25519 \
+            -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile="$seen" -o GlobalKnownHostsFile=/dev/null \
+            -o PubkeyAuthentication=no -o PasswordAuthentication=no -o KbdInteractiveAuthentication=no \
+            -o HostbasedAuthentication=no -o GSSAPIAuthentication=no -o LogLevel=QUIET \
+            "ubuntu@$SERVER_HOST" true 2>/dev/null || true
+          host_key=$(awk 'NF >= 3 {print $2, $3; exit}' "$seen")
+          rm -f "$seen"
+          [ -n "$host_key" ] || { echo "the server showed a login no host key"; exit 1; }
+          pin=$(HOST_KEY="$host_key" python3 .github/scripts/host_key_pin.py)
+          expected=$( (grep -v '^#' .github/server-host-key.pin || true) | tr -d '[:space:]')
+          if [ "$pin" != "$expected" ]; then
+            echo "the server does NOT match the pin (reinstalled, or not our server); its pin: $pin"
+            exit 1
+          fi
+          echo "the server matches the pin"
+          echo "picwise-server $host_key" > ~/.ssh/known_hosts_picwise
+          cat > ~/.ssh/config <<EOF
+          Host picwise
+            HostName $SERVER_HOST
+            HostKeyAlias picwise-server
+            UserKnownHostsFile ~/.ssh/known_hosts_picwise
+            StrictHostKeyChecking yes
+            User ubuntu
+            IdentityFile ~/.ssh/deploy_key
+            IdentitiesOnly yes
+            BatchMode yes
+            ConnectTimeout 15
+            ServerAliveInterval 15
+            ServerAliveCountMax 8
+            LogLevel ERROR
+          EOF
+          chmod 600 ~/.ssh/config
+          # The host name resolves to the address, so it is masked like the address.
+          names=$(ssh -n picwise 'hostname; hostname -f; hostname -I')
+          for name in $names; do echo "::add-mask::$name"; done
+          echo "connected"
+      - name: The journal around each restart, read once
+        if: steps.connect.outcome == 'success'
+        run: ssh picwise 'sudo python3 -' < deployment/server/print_restarts.py
+      - name: Remove the key from the runner
+        if: always()
+        run: rm -f ~/.ssh/deploy_key ~/.ssh/config
