@@ -10,12 +10,22 @@
 # removed. The catalogue holds the shops' links: it is never uploaded anywhere. The log is public:
 # counts, titles, shops, prices and kinds' names only.
 #
+#
+# Part 5 (2026-12-04, the handoff's next step of 3/12: "the cards the meter never judged, judged by the
+# meter's model on the runner, within the day's $2"): with JUDGE_BUDGET above '0', every card of the
+# 40 searches and of every kind's first name, before or after, that the meter never judged is judged
+# by the meter's own question and model (src/picwise_ai/meter.py, Claude Opus 5.5), one search a call,
+# stopped before JUDGE_BUDGET dollars; then counted again. The key is given to the look only then; the
+# SDK is installed from deployment/server/requirements-ai.txt, every package checked against its hash.
+# Its verdicts are printed only: nothing is put on the server, the meter's own files are untouched.
+# JUDGE_BUDGET '0' (the default) counts what it would ask and asks nothing.
+#
 # On a push of its own branch that changes the script or this file.
-# Run: 2026-12-03 16:10 Athens (the first look; to run again, change this line and push the commit to its branch).
-name: Kind itself, the look before its «ανέβασε» (read-only, nothing asked)
+# Run: 2026-12-04 02:00 Athens (part 5 counted, nothing asked; to run again, change this line and push the commit to its branch).
+name: Kind itself, the look before its «ανέβασε» (read-only; the meter's judge only with a budget)
 on:
   push:
-    branches: [claude/look-kind-itself-2026-12-03]
+    branches: [claude/look-kind-itself-2026-12-03, claude/look-kind-itself-2026-12-04]
     paths:
       - '.github/workflows/server-look-kind-itself.yml'
       - 'deployment/server/look_kind_itself.py'
@@ -28,6 +38,10 @@ jobs:
   look:
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    env:
+      # Part 5: the most the judging of the cards the meter never judged may cost, in dollars
+      # ('0': counted, nothing asked). Within the day's $2 for the AI in all; back to '0' after a run.
+      JUDGE_BUDGET: '0'
     steps:
       - uses: actions/checkout@v5
         with:
@@ -140,6 +154,7 @@ jobs:
           echo "the catalogue: $(( $(stat -c %s "$RUNNER_TEMP/site/catalogue.json.gz") / 1048576 )) MB"
           for pair in \
             "/srv/picwise/assist/meter/days.jsonl meter/days.jsonl" \
+            "/srv/picwise/assist/meter/day.json meter/day.json" \
             "/srv/picwise/assist/meter/verdicts.jsonl.gz meter/verdicts.jsonl.gz" \
             "/srv/picwise/assist/shelves/answers.jsonl.gz shelves.jsonl.gz" \
             "/srv/picwise/assist/itself/answers.jsonl.gz itself.jsonl.gz" \
@@ -151,17 +166,28 @@ jobs:
             echo "$2: $(stat -c %s "$RUNNER_TEMP/site/$2") bytes"
           done
           free -g | awk '/^Mem:/ {print "the runner: " $2 " GB of memory"}'
+      # The server's Python (Ubuntu 24.04), for which requirements-ai.txt is compiled.
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: The look (nothing asked of the AI)
+      - name: Install the SDK, every package checked against its hash
         if: steps.copy.outcome == 'success'
         run: |
-          /usr/bin/time -f "peak memory %M KB, %e s" python3 deployment/server/look_kind_itself.py \
+          python -m venv "$RUNNER_TEMP/ai"
+          "$RUNNER_TEMP/ai/bin/pip" install -q --disable-pip-version-check --no-cache-dir --require-hashes \
+            -r deployment/server/requirements-ai.txt
+          "$RUNNER_TEMP/ai/bin/python" -c "import anthropic, sys; print('anthropic', anthropic.__version__, 'on Python', sys.version.split()[0])"
+      - name: The look (the meter's judge asked only with a budget)
+        if: steps.copy.outcome == 'success'
+        env:
+          # Given only when part 5 has a budget.
+          ANTHROPIC_API_KEY: ${{ env.JUDGE_BUDGET != '0' && secrets.ANTHROPIC_API_KEY || '' }}
+        run: |
+          /usr/bin/time -f "peak memory %M KB, %e s" "$RUNNER_TEMP/ai/bin/python" deployment/server/look_kind_itself.py \
             "$RUNNER_TEMP/site/catalogue.json.gz" --meter "$RUNNER_TEMP/site/meter" \
             --itself "$RUNNER_TEMP/site/itself.jsonl.gz" --shelves "$RUNNER_TEMP/site/shelves.jsonl.gz" \
             --gone "$RUNNER_TEMP/site/gone.json" --offers "$RUNNER_TEMP/site/offers.json" \
-            --families "$RUNNER_TEMP/site/families.json"
+            --families "$RUNNER_TEMP/site/families.json" --judge-budget "$JUDGE_BUDGET"
       - name: Remove the key and the copies from the runner
         if: always()
         run: |

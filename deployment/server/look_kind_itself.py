@@ -17,21 +17,32 @@ Nothing on the server or the site changes.
    each with the reading's own words;
 3. the 40 searches before and after: the Recommended, the cards that leave and come, each with the
    meter's verdict of any day it saw it;
-4. every kind's first name searched before and after, counted by the meter's verdicts.
+4. every kind's first name searched before and after, counted by the meter's verdicts;
+5. with `--judge-budget` above 0 (the handoff's next step of 2026-12-03: "the cards the meter never
+   judged, judged by the meter's model on the runner, within the day's $2"): every card of parts 3
+   and 4, before or after, that the meter never judged is judged by the meter's own question and
+   model (`picwise_ai.meter`, Claude Opus 5.5), one search a call, the meter's twelve cards at most,
+   stopped before the budget as the meter stops; then both parts counted again with every card
+   judged, and the cards judged now named. Its verdicts are printed only: nothing is kept on the
+   server, and the meter's own days are untouched. With no budget it counts what it would ask.
 
 Titles, shops, prices and kinds' names are printed, never a link, an id or a key. Exits 0.
 
     python3 deployment/server/look_kind_itself.py CATALOGUE.json.gz --meter DIR --itself ANSWERS.jsonl.gz \
-        [--shelves SHELVES.jsonl.gz] [--gone GONE.json] [--offers OFFERS.json] [--families FAMILIES.json]
+        [--shelves SHELVES.jsonl.gz] [--gone GONE.json] [--offers OFFERS.json] [--families FAMILIES.json] \
+        [--judge-budget DOLLARS]
 """
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import sys
+import threading
 import time
 from collections import Counter
 from collections.abc import Callable, Mapping, Sequence
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 from datetime import datetime, timezone
 from pathlib import Path
@@ -50,6 +61,10 @@ CARDS = 12
 KINDS_LISTED = 40
 EXAMPLES = 3
 TITLE = 60
+# Part 5: calls out at once, as the meter's own (`meter_service.WORKERS`); the cards judged now
+# that a list names, at most.
+JUDGE_WORKERS = 4
+JUDGED_LISTED = 80
 
 
 def readings_report(records: Mapping[tuple[str, str], Any]) -> list[str]:
@@ -144,7 +159,101 @@ def kinds_report(
     return lines
 
 
-def main(argv: list[str] | None = None) -> int:
+def judge_card(product: Any) -> dict[str, str]:
+    """A card as part 5's judge is shown it: its title, its shop's name and its price, as the
+    look reads them from the copy (the page draws a product its shop lists in sizes without its
+    size, and its shop "via Awin": neither is what a verdict turns on)."""
+    from picwise_providers.catalogue_cap import shop_of
+    from picwise_surface.shop_names import shop_display_name
+
+    price = " ".join(str(product.price_text or "").split())
+    currency = str(getattr(product, "currency", "") or "").strip().upper()
+    try:
+        amount = float(price.replace(",", ""))
+    except ValueError:
+        amount = None
+    if amount is not None and currency in ("", "GBP"):
+        price = f"£{amount:,.2f}"
+    elif amount is not None:
+        price = f"{amount:,.2f} {currency}"
+    return {"title": " ".join(str(product.title or "").split()), "shop": shop_display_name(shop_of(product)),
+            "price": price}
+
+
+def judge_calls(wanted: Mapping[str, Sequence[int]], cards: int) -> list[tuple[str, list[int]]]:
+    """The calls part 5 makes: one search's cards never judged, at most `cards` a call."""
+    calls = []
+    for query, places in wanted.items():
+        for start in range(0, len(places), max(1, cards)):
+            calls.append((query, list(places[start:start + max(1, cards)])))
+    return calls
+
+
+def judge(
+    calls: Sequence[tuple[str, Sequence[int]]],
+    card_of: Callable[[int], dict[str, str]],
+    ask_fn: Callable[[dict[str, Any]], Any],
+    budget: float,
+    workers: int = JUDGE_WORKERS,
+) -> tuple[dict[tuple[str, int], tuple[str, str]], dict[str, Any]]:
+    """Each call's cards judged by the meter's own question (`picwise_ai.meter.request_kwargs`),
+    stopped before `budget` dollars as the meter stops (`meter_service.run`): a call is sent only
+    when its guessed cost fits beside what is spent; a call that failed leaves its cards with no
+    verdict. The verdicts by (search, place), and the run's counts."""
+    import meter_service
+    from picwise_ai import meter
+    from picwise_ai.client import Budget
+
+    spend = Budget(budget)
+    lock = threading.Lock()
+    state: dict[str, Any] = {"calls": 0, "failed": 0, "cost": 0.0, "stopped": "", "judged": 0}
+    found_all: dict[tuple[str, int], tuple[str, str]] = {}
+
+    def one(call: tuple[str, Sequence[int]]) -> None:
+        query, places = call
+        with lock:
+            if state["stopped"]:
+                return
+            guess = 1.5 * state["cost"] / state["calls"] if state["calls"] else meter_service.FIRST_GUESS_USD
+        if not spend.reserve(guess):
+            with lock:
+                state["stopped"] = state["stopped"] or f"its limit of ${budget:.2f}"
+            return
+        answer, cost = None, 0.0
+        try:
+            answer = ask_fn(meter.request_kwargs(query, [card_of(place) for place in places]))
+            cost = float(getattr(answer, "cost_usd", 0.0) or 0.0)
+        except Exception:  # a call that failed is a call with no verdict
+            answer = None
+        finally:
+            spend.settle(guess, cost)
+        found = meter.checked_verdicts(getattr(answer, "answer", None), len(places))
+        with lock:
+            state["calls"] += 1
+            state["cost"] += cost
+            state["failed"] += not found
+            for number, place in enumerate(places, 1):
+                if number in found:
+                    state["judged"] += 1
+                    found_all[(query, place)] = found[number]
+
+    with ThreadPoolExecutor(max_workers=max(1, workers)) as pool:
+        list(pool.map(one, calls))
+    return found_all, state
+
+
+def meter_rate(folder: Path) -> tuple[int, float] | None:
+    """The meter's last day as its note gives it: the cards it judged and what they cost; None
+    when the note is not there or judged nothing."""
+    try:
+        note = json.loads((folder / "day.json").read_text(encoding="utf-8"))
+        judged, cost = int(note.get("judged_today") or 0), float(note.get("cost_usd") or 0.0)
+    except (OSError, ValueError, TypeError, AttributeError):
+        return None
+    return (judged, cost) if judged > 0 and cost > 0 else None
+
+
+def main(argv: list[str] | None = None, ask_fn: Callable[[dict[str, Any]], Any] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("catalogue", type=Path, help="a copy of the server's prepared catalogue")
     parser.add_argument("--meter", type=Path, required=True, help="a copy of the meter's folder")
@@ -153,6 +262,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--gone", default="")
     parser.add_argument("--offers", default="")
     parser.add_argument("--families", default="")
+    parser.add_argument("--judge-budget", type=float, default=0.0,
+                        help="part 5: the most the judging of the cards never judged may cost, in dollars (0: count only)")
     args = parser.parse_args(sys.argv[1:] if argv is None else argv)
     try:
         sys.stdout.reconfigure(line_buffering=True)
@@ -286,8 +397,128 @@ def main(argv: list[str] | None = None) -> int:
           + (", ".join(f"{name} {count}" for name, count in wrong_gone.most_common(KINDS_LISTED)) or "none"))
     print("  the right cards that leave, by kind: "
           + (", ".join(f"{name} {count}" for name, count in right_gone.most_common(KINDS_LISTED)) or "none"))
+
+    def kind_places(name: str, when: str) -> list[int]:
+        found = ((before_searches.get(name) or before_kinds.get(name)) if when == "before"
+                 else (after_searches.get(name) or after_kinds.get(name)))
+        return list((found or {}).get("places", []))
+
+    look_judged(
+        searches=[(query, before_searches[query]["places"], after_searches[query]["places"]) for query in SEARCHES],
+        kinds=[(name, kind_places(name, "before"), kind_places(name, "after")) for _kind, name in names],
+        verdict=verdict, card=card, card_of=lambda place: judge_card(prepared.products[place]), by_q=by_q,
+        meter_folder=args.meter, budget=args.judge_budget, ask_fn=ask_fn,
+    )
     print(f"the look took {time.monotonic() - began:.0f} s")
     return 0
+
+
+def look_judged(
+    *,
+    searches: Sequence[tuple[str, Sequence[int], Sequence[int]]],
+    kinds: Sequence[tuple[str, Sequence[int], Sequence[int]]],
+    verdict: Callable[[str, int], str],
+    card: Callable[[int], str],
+    card_of: Callable[[int], dict[str, str]],
+    by_q: dict[str, list[Any]],
+    meter_folder: Path,
+    budget: float,
+    ask_fn: Callable[[dict[str, Any]], Any] | None,
+) -> None:
+    """Part 5: the cards of parts 3 and 4 (each search's first cards before and after) that the
+    meter never judged, judged now by its own question and model; then both parts counted again
+    with every card judged, and the cards judged now named. Its verdicts join `by_q` for this
+    run only."""
+    from picwise_ai import meter
+
+    wanted: dict[str, list[int]] = {}
+    for query, before, after in [*searches, *kinds]:
+        for place in [*before, *after]:
+            if verdict(query, place) == NEVER_JUDGED:
+                bucket = wanted.setdefault(query, [])
+                if place not in bucket:
+                    bucket.append(place)
+    count = sum(len(places) for places in wanted.values())
+    calls = judge_calls(wanted, meter.CARDS)
+    print(f"look 5: the cards of looks 3 and 4 the meter never judged, judged now by its own question and model"
+          f" ({meter.MODEL}, effort {meter.EFFORT}); the verdicts are printed only, nothing is kept on the server")
+    rate = meter_rate(meter_folder)
+    guess = (f"; by the meter's last day ({rate[0]:,} cards, ${rate[1]:.2f}) about ${count * rate[1] / rate[0]:.2f}"
+             if rate else "")
+    print(f"  never judged: {count:,} cards of {len(wanted):,} searches, {len(calls):,} calls{guess}")
+    if not calls:
+        return
+    if budget <= 0:
+        print("  not asked: no budget given (a count only)")
+        return
+    if ask_fn is None:
+        if not os.environ.get("ANTHROPIC_API_KEY"):
+            print("  no key in the environment: nothing is judged")
+            return
+        from picwise_ai.client import ask, make_client
+
+        client = make_client(timeout=120.0, max_retries=3)
+        ask_fn = lambda request: ask(request, client=client)  # noqa: E731
+    found, state = judge(calls, card_of, ask_fn, budget)
+    print(f"  judged now {state['judged']:,} of {count:,} cards in {state['calls']:,} calls ({state['failed']} failed);"
+          f" ${state['cost']:.4f} of the ${budget:.2f}" + (f"; stopped at {state['stopped']}" if state["stopped"] else ""))
+    today = datetime.now(timezone.utc).date().isoformat()
+    for (query, place), (said, why) in sorted(found.items(), key=lambda pair: (pair[0][0], pair[0][1])):
+        shown = card_of(place)
+        by_q.setdefault(_norm(query), []).append(
+            Seen(_norm(query), shown["title"], shown["shop"], today, today, said, shown["price"], why))
+
+    def said_now(query: str, place: int) -> str:
+        pair = found.get((query, place))
+        return f"{pair[0]}: {pair[1]}" if pair is not None else verdict(query, place)
+
+    for part, sets in (("the 40 searches", searches), ("every kind's first name", kinds)):
+        totals = {"before": Counter(), "after": Counter()}
+        for query, before, after in sets:
+            totals["before"].update(verdict(query, place) for place in before)
+            totals["after"].update(verdict(query, place) for place in after)
+        print(f"  {part}, with the cards judged now:")
+        for when in ("before", "after"):
+            counted = totals[when]
+            share = (f"{_share(counted['yes'], counted['no'])} of those judged" if counted["yes"] + counted["no"]
+                     else "none judged")
+            print(f"    {when}: right {counted['yes']:,}, wrong {counted['no']:,}, cannot be told {counted['unsure']:,},"
+                  f" {NEVER_JUDGED} {counted[NEVER_JUDGED]:,} ({share})")
+    print("  the 40 searches, the cards judged now that come or leave:")
+    named = 0
+    for query, before, after in searches:
+        for word, places, other in (("comes", after, before), ("leaves", before, after)):
+            for place in places:
+                if place not in other and (query, place) in found:
+                    print(f'    "{query}": {word}: {card(place)} | judged now: {said_now(query, place)}')
+                    named += 1
+    if not named:
+        print("    none")
+    moves: dict[str, Counter] = {"wrong that come": Counter(), "right that come": Counter(),
+                                 "wrong that leave": Counter(), "right that leave": Counter()}
+    wrong_came: list[tuple[str, int]] = []
+    for name, before, after in kinds:
+        for place in after:
+            if place not in before:
+                said = verdict(name, place)
+                if said in ("yes", "no"):
+                    moves["wrong that come" if said == "no" else "right that come"][name] += 1
+                if said == "no" and (name, place) in found:
+                    wrong_came.append((name, place))
+        for place in before:
+            if place not in after:
+                said = verdict(name, place)
+                if said in ("yes", "no"):
+                    moves["wrong that leave" if said == "no" else "right that leave"][name] += 1
+    print("  every kind, with the cards judged now:")
+    for title, counter in moves.items():
+        print(f"    the {title} ({sum(counter.values()):,}), by kind: "
+              + (", ".join(f"{name} {number}" for name, number in counter.most_common(KINDS_LISTED)) or "none"))
+    print(f"  every kind, the wrong cards judged now that come ({len(wrong_came):,}):")
+    for name, place in wrong_came[:JUDGED_LISTED]:
+        print(f'    "{name}": {card(place)} | {said_now(name, place)}')
+    if len(wrong_came) > JUDGED_LISTED:
+        print(f"    {len(wrong_came) - JUDGED_LISTED:,} more not named")
 
 
 if __name__ == "__main__":
