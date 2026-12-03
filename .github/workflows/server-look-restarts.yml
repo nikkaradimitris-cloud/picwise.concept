@@ -12,7 +12,8 @@
 # is this log: the server's names are masked here, and the script masks every value of the server's
 # secret files, every link and every long token before a line leaves the server.
 #
-# Run: 2026-12-03 08:30 Athens (the first look; to run again, change this line and push the commit to its branch).
+# Run: 2026-12-03 09:15 Athens, with the morning's update window of 3/12 (the first look 08:10, run 47047333729; to run
+# again, change this line and push the commit to its branch).
 name: Server look at the site's restarts (read-only)
 on:
   push:
