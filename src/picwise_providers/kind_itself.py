@@ -315,19 +315,15 @@ def settle(
     before: frozenset[str],
     after: frozenset[str],
     lookup: Callable[[str], Record | None],
-    closed: frozenset[str] = frozenset(),
 ) -> Settled:
     """A product's kinds from its own kinds (`before`), the kinds the lists leave it
     (`after`) and the records of its questions (`lookup`, by kind; None for a question
-    never asked). A kind the owner's category list closes (`closed`, `closed_kinds`) is
-    never brought back, and its question is not named for it."""
+    never asked)."""
     own = real_kinds(before)
     if not own:
         return Settled(after)
     left = set(real_kinds(after))
-    # The owner's list closes these kinds (2026-12-04): a product the category AI filed under
-    # another, open line is not brought back to one of them.
-    taken = set(own - left) - set(closed)
+    taken = set(own - left)
     final = set(left)
     out: list[tuple[str, str, str]] = []
     back: list[tuple[str, str]] = []
@@ -409,28 +405,6 @@ def settle(
                    tuple(consulted))
 
 
-def closed_kind(kind_lines: Sequence[tuple[tuple[str, ...], bool]], switches: Any) -> bool:
-    """A kind the owner's category list closes: every line the AI chose for it (`kind_lines.json`,
-    not those its check added alone), or every line when it has none of its own, closed."""
-    own = [levels for levels, alone in kind_lines if not alone] or [levels for levels, _alone in kind_lines]
-    return bool(own) and not any(switches.is_open(levels) for levels in own)
-
-
-def closed_kinds(lists: Mapping[str, Any] | None = None, switches: Any = None) -> frozenset[str]:
-    """The kinds the owner's category list closes (`category_scope`, his switches of 23/11:
-    «Καλώδια αντάπτορες φορτιστές ... έξω»), none of which an answer brings back (2026-12-04:
-    with every answer read, 103 products would have come back to closed kinds, socks, cables,
-    toner, phone chargers, shampoo..., filed by the category AI under other, open lines). None
-    while the list's own switch is off or the list cannot be read."""
-    from . import ai_shelves, category_scope
-
-    switches = category_scope.read_switches() if switches is None else switches
-    if switches is None or not switches.on:
-        return frozenset()
-    lists = ai_shelves.kind_lists() if lists is None else lists
-    return frozenset(kind for kind, kind_lines in lists.items() if kind_lines and closed_kind(kind_lines, switches))
-
-
 # --------------------------------------------------------------------------------------
 # The night: every product settled, the brakes, what waits
 # --------------------------------------------------------------------------------------
@@ -466,9 +440,6 @@ class Night:
     # What the catalogue of the night before showed (None: nothing kept), and tonight's day.
     shown: Shown | None = None
     today: str = ""
-    # The kinds the owner's category list closes, none brought back (`closed_kinds`); None:
-    # worked out from the list and the kinds' lines when first needed.
-    closed: frozenset[str] | None = None
     moved: dict[int, _Moved] = field(default_factory=dict)
     # Per place, the flags above: flags only, since most products a feed lists are never
     # shown and never asked (1.6 million rows on 22/11).
@@ -540,14 +511,9 @@ class Night:
             self.flags.extend(bytes(place + 1 - len(self.flags)))
         self.flags[place] |= flags
 
-    def closed_set(self) -> frozenset[str]:
-        if self.closed is None:
-            self.closed = closed_kinds()
-        return self.closed
-
     def settle(self, place: int, before: frozenset[str], after: frozenset[str], key: str) -> frozenset[str]:
         """One product's kinds after its answers; what moved, waits or was read is counted."""
-        settled = settle(before, after, self.lookup(key), self.closed_set())
+        settled = settle(before, after, self.lookup(key))
         flags = _ASKED
         if settled.want_first or settled.want_second:
             flags |= _WAITS

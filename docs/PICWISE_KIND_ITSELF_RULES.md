@@ -334,13 +334,7 @@ the kinds the lists leave it, and the second readings in force:
 3. **`other`**: the product leaves that kind. Its broader kinds stay as the lists read them
    until their own question (4.3.3) is answered.
 4. **`itself` for a kind the lists took from it**: the product is of that kind again, and of
-   the broader kinds the lists took with it. **Proposed on 2026-12-04, put to the owner with
-   the switch's «ανέβασε»:** never to a kind his category list closes (every line the AI chose
-   for the kind closed; `kind_itself.closed_kinds`), and no question is named for one. The look
-   of that day (run 47285688229, every answer read): 103 products would have come back to
-   closed kinds (socks 34, cable 17, toner 8, phone charger 6, shampoo 5, docking station 4,
-   makeup 4...), filed by the category AI under other, open lines, often far off (CAT6 cables
-   under fishing lines, toner under pagers, a backpack under food storage).
+   the broader kinds the lists took with it.
 5. **`set`, `unsure`, or no second reading**: nothing changes. (`unsure`: **Proposed.** A
    title like "MH22" or "Lasertec" tells no model what the product is; its shop's own
    category and the lists read it as a tyre, and they stand. `set`: the owner's, below.)
