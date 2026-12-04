@@ -302,6 +302,52 @@ class LookJudgedStopsTests(unittest.TestCase):
             ai_shelves.reset()
             self.assertEqual(look_kind_itself.ai_line_of(product), "")
 
+    def test_what_comes_back_to_a_kind_the_owners_list_closes(self) -> None:
+        import gzip
+        import json
+        from collections import Counter
+        from types import SimpleNamespace
+        from unittest import mock
+
+        from picwise_providers import ai_shelves, category_scope
+
+        def product(title: str, price: str) -> SimpleNamespace:
+            return SimpleNamespace(title=title, brand="Fixturon", price_text=price,
+                                   raw={"merchant_name": "Fictional Store One"})
+
+        products = [product("Fixturon Solid Shampoo Bar", "10.00"), product("Fixturon Shampoo 2", "12.00"),
+                    product("Fixturon Kettle", "20.00")]
+        table = {"shampoo": {"leave": Counter(), "come": 2, "left": [], "came": [(12.0, 1), (10.0, 0)]},
+                 "kettle": {"leave": Counter(), "come": 1, "left": [], "came": [(20.0, 2)]},
+                 "drill": {"leave": Counter({"other": 1}), "come": 0, "left": [(5.0, 2)], "came": []}}
+        lists = {"shampoo": ((("health & beauty", "personal care", "hair care"), False),),
+                 "kettle": ((("home & garden", "kitchen & dining"), False),)}
+        switches = category_scope._parse({"on": True, "lines": [
+            {"google": "Health & Beauty", "on": True}, {"google": "Health & Beauty > Personal Care", "on": True},
+            {"google": "Health & Beauty > Personal Care > Hair Care", "on": False},
+            {"google": "Home & Garden", "on": True}]})
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "shelves.jsonl.gz"
+            with gzip.open(path, "wt", encoding="utf-8") as handle:
+                handle.write(json.dumps({"k": ai_shelves.key_of(products[0].title, products[0].brand, products[0].raw),
+                                         "line": "Home & Garden > Lighting > Track Lighting"}) + "\n")
+            self.addCleanup(ai_shelves.reset)
+            with mock.patch.dict("os.environ", {ai_shelves.AI_SHELVES_FILE_ENV: str(path)}):
+                ai_shelves.reset()
+                lines = look_kind_itself.came_back_report(table, products, lists=lists, switches=switches)
+        self.assertEqual(lines, [
+            "come back to a kind whose every category line the owner's list closes: 2 (shampoo 2)",
+            "  shampoo: 10.00 Fixturon Solid Shampoo Bar (Fictional Store One) | the AI's line: Home & Garden > Lighting >"
+            " Track Lighting",
+            "  shampoo: 12.00 Fixturon Shampoo 2 (Fictional Store One)",
+        ])
+        # No list to read: nothing counted, and it says so.
+        with mock.patch.object(category_scope, "read_switches", return_value=None):
+            self.assertEqual(look_kind_itself.came_back_report(table, products, lists=lists),
+                             ["come back to a kind the owner's list closes: the list cannot be read, not counted"])
+        # The repository's own list closes Hair Care: a kind of its lines alone is counted.
+        self.assertTrue(category_scope.read_switches().closing(("health & beauty", "personal care", "hair care")))
+
     def test_the_calls_hold_the_meters_twelve_at_most(self) -> None:
         calls = look_kind_itself.judge_calls({"a": list(range(25)), "b": [3]}, 12)
         self.assertEqual([(query, len(places)) for query, places in calls], [("a", 12), ("a", 12), ("a", 1), ("b", 1)])

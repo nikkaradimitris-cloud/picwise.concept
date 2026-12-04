@@ -21,7 +21,7 @@
 # JUDGE_BUDGET '0' (the default) counts what it would ask and asks nothing.
 #
 # On a push of its own branch that changes the script or this file.
-# Run: 2026-12-04 08:55 Athens (the category AI's line beside each card that comes or leaves in look 3; part 5 counted only, JUDGE_BUDGET '0'; the run before it, 08:35, 47282226923, judged with $1.90 at most and spent $0.43; to run again, change this line and push the commit to its branch).
+# Run: 2026-12-04 09:25 Athens (look 2 counts what comes back to a kind the owner's list closes; look 3 the category AI's line beside each card that moves; part 5 counted only, JUDGE_BUDGET '0'; the judged run, 08:35, 47282226923, $0.43; to run again, change this line and push the commit to its branch).
 name: Kind itself, the look before its «ανέβασε» (read-only; the meter's judge only with a budget)
 on:
   push:

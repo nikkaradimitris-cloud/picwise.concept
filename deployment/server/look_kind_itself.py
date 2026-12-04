@@ -159,6 +159,46 @@ def kinds_report(
     return lines
 
 
+def came_back_report(
+    table: Mapping[str, Mapping[str, Any]],
+    products: Sequence[Any],
+    *,
+    lists: Mapping[str, Any] | None = None,
+    switches: Any = None,
+    listed: int = KINDS_LISTED,
+    examples: int = EXAMPLES,
+) -> list[str]:
+    """Of the products that come back to a kind, those of a kind whose every category line the
+    owner's list closes (2026-12-04: three shampoos come back to "shampoo" though the list closes
+    Hair Care: the category AI filed them under kitchen tools, track lighting and personal care, all
+    open), by kind, the cheapest named with the category AI's line. A product comes back where its
+    kind's answer is "itself" and the lists had taken the kind for the line the category AI gave it."""
+    from picwise_providers import ai_shelves, category_scope
+    from picwise_providers.catalogue_cap import shop_of
+    from picwise_surface.shop_names import shop_display_name
+
+    lists = ai_shelves.kind_lists() if lists is None else lists
+    switches = category_scope.read_switches() if switches is None else switches
+    if switches is None:
+        return ["come back to a kind the owner's list closes: the list cannot be read, not counted"]
+    closed: dict[str, list[tuple[float, int]]] = {}
+    for kind, entry in table.items():
+        came = list(entry.get("came") or ())
+        kind_lines = lists.get(kind) or ()
+        if came and kind_lines and not any(switches.is_open(levels) for levels, _alone in kind_lines):
+            closed[kind] = came
+    total = sum(len(came) for came in closed.values())
+    order = sorted(closed.items(), key=lambda pair: (-len(pair[1]), pair[0]))
+    lines_out = [f"come back to a kind whose every category line the owner's list closes: {total:,}"
+                 + (" (" + ", ".join(f"{kind} {len(came)}" for kind, came in order[:listed]) + ")" if order else "")]
+    for kind, came in order[:listed]:
+        for _price, place in sorted(came, key=lambda pair: pair[0])[:examples]:
+            product = products[place]
+            lines_out.append(f"  {kind}: {product.price_text} {_short(product.title, TITLE)}"
+                             f" ({_short(shop_display_name(shop_of(product)), 20)}){ai_line_of(product)}")
+    return lines_out
+
+
 def ai_line_of(product: Any) -> str:
     """The category AI's line of a card that comes or leaves, as look 3 prints it after the card
     (2026-12-04: three shampoos come to "shampoo" though the owner's list closes Hair Care); ""
@@ -349,6 +389,8 @@ def main(argv: list[str] | None = None, ask_fn: Callable[[dict[str, Any]], Any] 
     keys = lambda place: read(place)[2]  # noqa: E731
     table = changes_by_kind(prepared.products, prepared.kinds, kinds, keys, records)
     for line in kinds_report(table, prepared.products, keys, records):
+        print(f"  {line}")
+    for line in came_back_report(table, prepared.products):
         print(f"  {line}")
 
     switched = replace(prepared, kinds=tuple(kinds))
