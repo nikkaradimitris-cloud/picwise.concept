@@ -400,5 +400,6 @@ read-only, nothing asked of any AI, 124 s.
   the catalogue is cut, not judged again.
 - **Tests**: `tests/test_picwise_closed_kinds.py` 20; the fast suite 379 modules, every one passes but
   the two known (one more failed in the session's own clock only: `test_picwise_shop_catalogue`'s sold-out
-  test reads the date in the machine's time zone, Athens there, and the code in UTC; it fails the same on
-  the work branch before this change, between 00:00 and 02:00 Athens).
+  test read the date in the machine's time zone, Athens there, and the code in UTC; it failed the same on
+  the work branch before this change, between 00:00 and 02:00 Athens; mended the same night, the test
+  reading the date in UTC as the code does).

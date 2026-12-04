@@ -34,7 +34,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from unittest import mock
 from urllib.parse import quote
@@ -71,8 +71,15 @@ def _row(pid: str, title: str, *, shop: str = SHOP, category: str = "", url: str
     ]
 
 
+def _utc_today() -> date:
+    # The day as the code reads it (`shop_catalogue.CataloguesRun`: UTC), not the machine's
+    # own: in a session on Athens time, from 00:00 to 02:00, the two were a day apart and
+    # a reading 4 days old read as 3.
+    return datetime.now(timezone.utc).date()
+
+
 def _today() -> str:
-    return date.today().isoformat()
+    return _utc_today().isoformat()
 
 
 class _Feed:
@@ -307,7 +314,7 @@ class ShopTypeTests(unittest.TestCase):
 class ShopStockTests(unittest.TestCase):
     def test_the_shops_sold_out_holds_a_row_the_feed_calls_in_stock(self) -> None:
         today = _today()
-        old = (date.today() - timedelta(days=shop_catalogue.STOCK_DAYS + 1)).isoformat()
+        old = (_utc_today() - timedelta(days=shop_catalogue.STOCK_DAYS + 1)).isoformat()
         _Feed(
             self,
             [
