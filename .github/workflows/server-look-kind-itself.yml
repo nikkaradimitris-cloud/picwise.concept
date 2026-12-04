@@ -21,7 +21,7 @@
 # JUDGE_BUDGET '0' (the default) counts what it would ask and asks nothing.
 #
 # On a push of its own branch that changes the script or this file.
-# Run: 2026-12-04 09:40 Athens (look 2 counts the products of the kinds the owner's list closes, now and with the answers read; look 3 the category AI's line beside each card that moves; part 5 counted only, JUDGE_BUDGET '0'; the judged run, 08:35, 47282226923, $0.43; to run again, change this line and push the commit to its branch).
+# Run: 2026-12-04 09:55 Athens (the gate keeps the kinds the owner's list closes from coming back, proposed; part 5 judges again with $1.40 at most, the day's $2 with the $0.43 of the 08:35 run, 47282226923; JUDGE_BUDGET '0' again after it; to run again, change this line and push the commit to its branch).
 name: Kind itself, the look before its «ανέβασε» (read-only; the meter's judge only with a budget)
 on:
   push:
@@ -41,7 +41,7 @@ jobs:
     env:
       # Part 5: the most the judging of the cards the meter never judged may cost, in dollars
       # ('0': counted, nothing asked). Within the day's $2 for the AI in all; back to '0' after a run.
-      JUDGE_BUDGET: '0'
+      JUDGE_BUDGET: '1.40'
     steps:
       - uses: actions/checkout@v5
         with:
