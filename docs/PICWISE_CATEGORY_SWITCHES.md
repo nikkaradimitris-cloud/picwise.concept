@@ -49,6 +49,11 @@ Each rule names whose it is:
   bot, όχι την ίδια μέρα.
 - **Μέχρι το διαχειριστικό:** κάθε αλλαγή στη λίστα περνάει με ένα «ανέβασε», όπως οι άλλοι
   διακόπτες.
+- **Οι κλειστές κατηγορίες κλείνουν εντελώς (4/12: «Ωραία να κλείσουν εντελώς αυτές»· φτιάχτηκε
+  5/12, δεν έχει ανέβει):** ένα είδος που όλες οι κατηγορίες του είναι κλειστές (σάουνες, τόνερ,
+  χαλιά, φορτιστές, εκτυπωτές ετικετών...) δεν φαίνεται πουθενά, όποια κατηγορία κι αν του έδωσε το
+  AI, και η αναζήτησή του δεν δείχνει άλλα προϊόντα στη θέση του. Στον κατάλογο της 4/12 φεύγουν
+  557 (από 108.342), τα 394 εκτυπωτές ετικετών (ενότητα 11).
 
 ## 1. What it is for
 
@@ -294,3 +299,106 @@ built; he was told.
 - **The catalogue: 118,048 products of 109 shops** (199,771 of 132 that morning; the look of the
   list with sports and tyres closed had said 113,026 for the first night). The places the list
   frees fill as the bot checks its candidates, night by night.
+
+## 11. The closed categories close completely (2026-12-04, built 2026-12-05, not deployed)
+
+**Owner, 2026-12-04 17:08 Athens**, shown the closed categories (the 10 closed whole; beauty open for
+perfume only, the car for tyres only, software for video games only; the consumables and accessories:
+cables, chargers, ink and toner, phone cases, underwear and socks, linen, decor, plumbing, electrical;
+231 lines): «Ωραία να κλείσουν εντελώς αυτές». No product of a closed line shows, whatever line the
+category AI gave it.
+
+### 11.1 Why products of closed categories were shown
+
+The look of 4/12 (`deployment/server/look_kind_itself.py`, run 47288848739): 101 kinds every line the AI
+chose for which the list closes, 557 products of 23 of them on the site (label printers 394, docking
+stations 45, taps 33, saunas 18, toner 12, rugs 8...). The list reads one thing, the line the category
+AI gave a product. Two ways let them through:
+
+- **a far-off line, open**: saunas under "Sporting Goods > Exercise & Fitness > Exercise Bands", toner
+  under "Electronics > Video", rugs under "Furniture > ... > End Tables", power banks under "MP3 Players",
+  socks under "Horse Blankets & Sheets", a motorcycle helmet under "Climbing Harnesses";
+- **a line kept open for one narrower line**: "Health & Beauty > Personal Care" is open because perfume
+  under it is; a massager or a face cream filed at it is open with it.
+
+Each kept its kind because the kinds' lists keep such a line as the kind's own where their check found
+the kind's products there (`data/kind_lines/google_lines_by_kind.json`, `exact`: sauna holds "Exercise
+Bands", toner "Video"). Some lines are right for the product while its kind is closed: label printers
+under "Electronics > Print, Copy, Scan & Fax > Printers" (their kind's own line, "Label Makers", is in
+Office Supplies, closed whole), M.2 drive docks under "Hard Drive Docks", garden taps under "Garden Hose
+Fittings & Valves", a convex safety mirror under "Safety & Security Mirrors".
+
+### 11.2 The mend, by cause (**Proposed**, to the owner's word)
+
+- **The list's `kinds`** (beside `on`, in `data/category_switches.json`; true, his word, with
+  `kinds_why`): a kind is **closed whole** when every line the AI chose for it (its own and its
+  narrower kinds', not the lines its check added alone) is closed (`category_scope.closed_kind`); 101
+  kinds on the list as it is.
+- **In the night's preparation**, after each product's kinds are read and before the cap counts
+  products (`state.prepare_feed_catalogue`, `category_scope.settle_kinds`): a product whose narrowest
+  kinds are all closed kinds leaves, whatever line the AI gave it (a backpack is a bag: its narrowest
+  kind decides; a product read as a closed kind and an open one beside it stays). The catalogue is cut,
+  not judged again (the preparation stands near its 30 minutes). Nothing is decided without the AI's
+  answers or the kinds' lists; a failure keeps every product and is noted.
+- **The cut products the bot asks again** are not of them (`category_scope.passing`).
+- **The search** (`search_selection._select_products_for_concept`): a closed kind's own products are the
+  preparation's to leave out; no other product is put in its place: none of its broader kind ("backpack"
+  answered with 106 handbags when the guard of 74b7172 emptied it) and none found by its words. The page
+  says "No products found" and what PicWise covers (section 5).
+- **The night's note** (`prepared.json`, `categories.kinds`): the kinds closed, the products of them
+  closed, by kind and by shop; the preparation's log line, the health run's line "categories, the kinds
+  closed whole".
+- **Not closed**: a doubtful product (the kinds' lists took its kinds) whose own words read only as a
+  closed kind: the two readings disagree; it is found by no search for its kind (11.3 counts them).
+- **The way back**: `"kinds": false`, one commit and a deployment, only on his word; what it closed comes
+  back through the checks' gate.
+
+Built: `src/picwise_providers/category_scope.py`, `state.py`, `search_selection.py`,
+`tools/prepare_catalogue.py`, `deployment/server/print_health.py`; the look
+`deployment/server/look_closed_kinds.py` with `.github/workflows/server-look-closed-kinds.yml` (branch
+`claude/look-closed-kinds-2026-12-05`); `tests/test_picwise_closed_kinds.py`.
+
+### 11.3 What the look found (2026-12-05)
+
+Run 47449495396 (`claude/look-closed-kinds-2026-12-05`), the server's catalogue prepared 4/12 04:46 UTC,
+read-only, nothing asked of any AI, 124 s.
+
+- **Products of a kind the list closes whole, on the site: 557** of 108,342, in 23 of the 101 kinds:
+  label printers 394, docking stations 45, taps 33, saunas 18, toner 12, rugs 8, socks 6, mirrors 6, power
+  banks 6, phone chargers 4, bedding 3, water pumps 3, wireless chargers 3, fire pits 2, backpacks 2,
+  massagers 2, bed linen 2, towels 2, screen protectors 2, face cream, nail polish, hair dryer and
+  motorcycle helmet 1 each. By shop: PCHUB.UK 213, GamingKit 200, Back to the Office 53, InStock UK 43,
+  Steam & Oak 18, Tooled Up 15. None is read as a closed kind and an open one beside it.
+- **The category AI's lines behind them**: 527 under an open line, 30 under a line kept open for a
+  narrower one ("Printed Circuit Boards" 10, "Electronics > Audio" 7, "Hardware > Tools" 6, "Electronics
+  > Print, Copy, Scan & Fax" 5, "Health & Beauty > Personal Care" 2); every one a line the kinds' lists
+  keep as the kind's own (`exact`). **Most are lines that fit the product, not far-off ones:** 387 label
+  printers under "Printers, Copiers & Fax Machines", 42 M.2 drive docks under "Hard Drive Docks", 27
+  garden taps under "Garden Hose Fittings & Valves", 6 safety mirrors, 3 garden water pumps under
+  "Watering & Irrigation", 2 racket bags, 2 yoga towels, about 10 garden saunas under "Outdoor
+  Structures" and "Sheds": they leave because their kind is one he closed (label makers are in Office
+  Supplies, closed whole; docks are computer accessories; taps plumbing). **Far off, about 60:** toner
+  under "Printed Circuit Boards" and "Video", rugs under "End Tables", power banks under "MP3 Players",
+  chargers under "Electronics > Audio", screen protectors under "Microphones", socks under "Horse
+  Blankets", saunas under "Exercise Bands" and "Food Mixers", a motorcycle helmet under "Climbing
+  Harnesses", nail polish under "Inner Tents", a hair dryer under "Floor & Carpet Dryers".
+- **Doubtful products whose own words read only as a closed kind: 176** (socks 34, cables 25, curtains
+  17, docking stations 15, phone chargers 10...). They stay: many are not the closed kind (an LED light
+  curtain, gazebo curtains, a puzzle game named "Escape from the Aquarium", a toy pillow, a dressing
+  table with its mirror, a hammer tool set), the two readings disagreeing; no search for their kind finds
+  them.
+- **The catalogue with the mend**: 108,342 -> 107,785 products, 101 shops -> 101; 23 kinds left with no
+  product, all closed ones; the open kinds that lose products: "bag" 2 (the racket bags), "helmet" 1
+  (the motorcycle helmet).
+- **The 40 searches**: "phone charger" 5 -> 0, "backpack" 1 -> 0, the rest the same; right of those
+  judged 94.2% -> 94.3% (wrong 23 -> 22). **Every kind's first name** (312): 87.1% -> 87.7%; 30 change, 28
+  left with no product, all closed kinds, among them "label printer" 232 -> 0, "docking station" 33 -> 0,
+  "tap" 17 -> 0, "sauna" 16 -> 0, and "laptop bag" 106 -> 0, "car charger" 5 -> 0, "pillow", "duvet" and
+  "bedspread" 4 -> 0 each, which answered with another kind's products in their place (the bags, the
+  phone chargers, the bedding).
+- **The preparation's time**: `settle_kinds` on 1.3 million products about 1.4 s (measured offline);
+  the catalogue is cut, not judged again.
+- **Tests**: `tests/test_picwise_closed_kinds.py` 20; the fast suite 379 modules, every one passes but
+  the two known (one more failed in the session's own clock only: `test_picwise_shop_catalogue`'s sold-out
+  test reads the date in the machine's time zone, Athens there, and the code in UTC; it fails the same on
+  the work branch before this change, between 00:00 and 02:00 Athens).
