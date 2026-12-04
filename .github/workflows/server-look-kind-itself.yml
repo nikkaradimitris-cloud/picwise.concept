@@ -21,7 +21,7 @@
 # JUDGE_BUDGET '0' (the default) counts what it would ask and asks nothing.
 #
 # On a push of its own branch that changes the script or this file.
-# Run: 2026-12-04 08:35 Athens (part 5 with a budget of $1.90, on the catalogue of 4/12 04:46 UTC, after the meter's day; to run again, change this line and push the commit to its branch).
+# Run: 2026-12-04 08:35 Athens (part 5 with a budget of $1.90, on the catalogue of 4/12 04:46 UTC, after the meter's day: run 47282226923, $0.43; JUDGE_BUDGET '0' again; to run again, change this line and push the commit to its branch).
 name: Kind itself, the look before its «ανέβασε» (read-only; the meter's judge only with a budget)
 on:
   push:
@@ -41,7 +41,7 @@ jobs:
     env:
       # Part 5: the most the judging of the cards the meter never judged may cost, in dollars
       # ('0': counted, nothing asked). Within the day's $2 for the AI in all; back to '0' after a run.
-      JUDGE_BUDGET: '1.90'
+      JUDGE_BUDGET: '0'
     steps:
       - uses: actions/checkout@v5
         with:
