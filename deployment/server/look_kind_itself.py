@@ -159,6 +159,16 @@ def kinds_report(
     return lines
 
 
+def ai_line_of(product: Any) -> str:
+    """The category AI's line of a card that comes or leaves, as look 3 prints it after the card
+    (2026-12-04: three shampoos come to "shampoo" though the owner's list closes Hair Care); ""
+    when the shelves' answers are not copied or hold none for it."""
+    from picwise_providers import ai_shelves
+
+    found = ai_shelves.line_of(str(product.title or ""), str(product.brand or ""), product.raw)
+    return f" | the AI's line: {found}" if found else ""
+
+
 def judge_card(product: Any) -> dict[str, str]:
     """A card as part 5's judge is shown it: its title, its shop's name and its price, as the
     look reads them from the copy (the page draws a product its shop lists in sizes without its
@@ -324,6 +334,9 @@ def main(argv: list[str] | None = None, ask_fn: Callable[[dict[str, Any]], Any] 
         product = prepared.products[place]
         return f"{product.price_text} | {_short(product.title, TITLE)} | {_short(shop_display_name(shop_of(product)), 22)}"
 
+    def ai_line(place: int) -> str:
+        return ai_line_of(prepared.products[place])
+
     before_searches = search_all(SEARCHES)
     before_kinds = search_all([name for _kind, name in names if name not in SEARCHES])
     today = datetime.now(timezone.utc).date().isoformat()
@@ -360,9 +373,9 @@ def main(argv: list[str] | None = None, ask_fn: Callable[[dict[str, Any]], Any] 
                   + (card(old["recommended_place"]) if old["recommended_place"] is not None else "none")
                   + "  ->  " + (card(new["recommended_place"]) if new["recommended_place"] is not None else "none"))
         for place in left:
-            print(f"    leaves: {card(place)} | the meter: {verdict(query, place)}")
+            print(f"    leaves: {card(place)} | the meter: {verdict(query, place)}{ai_line(place)}")
         for place in came:
-            print(f"    comes: {card(place)} | the meter: {verdict(query, place)}")
+            print(f"    comes: {card(place)} | the meter: {verdict(query, place)}{ai_line(place)}")
     for when in ("before", "after"):
         counted = totals[when]
         print(f"  {when}: right {counted['yes']}, wrong {counted['no']}, cannot be told {counted['unsure']},"

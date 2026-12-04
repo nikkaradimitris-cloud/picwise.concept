@@ -278,6 +278,30 @@ class LookJudgedStopsTests(unittest.TestCase):
                                                            raw={"merchant_name": "Fictional Store One"}))
         self.assertEqual(euro["price"], "12.00 EUR")
 
+    def test_a_card_that_moves_says_the_category_ais_line(self) -> None:
+        import gzip
+        import json
+        from types import SimpleNamespace
+        from unittest import mock
+
+        from picwise_providers import ai_shelves
+
+        product = SimpleNamespace(title="Fixturon Solid Shampoo Bar", brand="Fixturon",
+                                  raw={"merchant_name": "Fictional Store One"})
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "shelves.jsonl.gz"
+            with gzip.open(path, "wt", encoding="utf-8") as handle:
+                handle.write(json.dumps({"k": ai_shelves.key_of(product.title, product.brand, product.raw),
+                                         "line": "Health & Beauty > Personal Care"}) + "\n")
+            self.addCleanup(ai_shelves.reset)
+            with mock.patch.dict("os.environ", {ai_shelves.AI_SHELVES_FILE_ENV: str(path)}):
+                ai_shelves.reset()
+                self.assertEqual(look_kind_itself.ai_line_of(product), " | the AI's line: Health & Beauty > Personal Care")
+                other = SimpleNamespace(title="Another Thing", brand="", raw={})
+                self.assertEqual(look_kind_itself.ai_line_of(other), "")
+            ai_shelves.reset()
+            self.assertEqual(look_kind_itself.ai_line_of(product), "")
+
     def test_the_calls_hold_the_meters_twelve_at_most(self) -> None:
         calls = look_kind_itself.judge_calls({"a": list(range(25)), "b": [3]}, 12)
         self.assertEqual([(query, len(places)) for query, places in calls], [("a", 12), ("a", 12), ("a", 1), ("b", 1)])
