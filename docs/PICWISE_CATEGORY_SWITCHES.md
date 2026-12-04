@@ -387,6 +387,17 @@ read-only, nothing asked of any AI, 124 s.
   curtain, gazebo curtains, a puzzle game named "Escape from the Aquarium", a toy pillow, a dressing
   table with its mirror, a hammer tool set), the two readings disagreeing; no search for their kind finds
   them.
+- **Look 2b, a second way through, not mended** (run 47450315476, the same catalogue): 1,877 products
+  are filed by the category AI at a line the list keeps open for narrower lines alone, the line itself
+  saying nothing of which one ("Electronics > Communications > Telephony" 265, "Computer Components" 253,
+  "Apparel & Accessories > Jewelry" 239, "Clothing" 142, "Electronics > Electronics Accessories" 113,
+  "Toys & Games > Toys" 91, "Hardware > Tools" 91, "Hardware", "Electronics", "Cameras & Optics"...).
+  1,286 of them have no kind (663) or a doubtful one (623): VoIP adapters, spare plastics, dust caps,
+  LED light bulbs under "Electronics", a chocolate bar and a cookbook under "Hardware", a perfume under
+  "Cameras & Optics", next to LED downlights and floodlights under "Home & Garden > Lighting"; the rest
+  have an open kind (desk phones 124, tyres 83, toys 65, bracelets 39, earrings 36...). Neither line nor
+  kind says whether such a product is of a closed line; a rule for them (shown only with an open kind,
+  say) is the owner's to decide, and is put to him.
 - **The catalogue with the mend**: 108,342 -> 107,785 products, 101 shops -> 101; 23 kinds left with no
   product, all closed ones; the open kinds that lose products: "bag" 2 (the racket bags), "helmet" 1
   (the motorcycle helmet).
