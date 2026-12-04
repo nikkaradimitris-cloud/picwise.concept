@@ -155,6 +155,13 @@ def main(argv: list[str] | None = None) -> int:
         )
     elif categories.get("why") or categories.get("error"):
         print(f"prepare_catalogue: the categories' list: {categories.get('why') or categories.get('error')}")
+    kinds_note = categories.get("kinds") if isinstance(categories.get("kinds"), dict) else None
+    if kinds_note is not None:
+        # The kinds the list closes whole (`category_scope.settle_kinds`; owner, 2026-12-04).
+        print("prepare_catalogue: the kinds the list closes whole: "
+              + (f"{kinds_note.get('closed_kinds', 0):,} kinds; {kinds_note.get('closed', 0):,} products of them"
+                 f" {'closed' if kinds_note.get('applied') else 'it would close'}"
+                 if kinds_note.get("closed") is not None else str(kinds_note.get("why") or kinds_note.get("error"))))
     _trace("the file written")
     intake = _intake(feed_config) if args.static_dir is not None else None
     _trace("the intake measured")

@@ -4,6 +4,8 @@
  "on": true,
  "set": "2026-11-23",
  "by": "the owner's «Ανέβασε ότι έχεις φτιάξει στο site ανέβασε όλες τις υλοποιήσεις», 2026-11-23 18:25 Athens",
+ "kinds": true,
+ "kinds_why": "The closed categories close completely: a kind every line the AI chose for it is closed here is closed whole, so a product read as one is not shown whatever line the AI gave it, and a search for it shows no product (picwise_providers.category_scope.settle_kinds, kind_closed). The owner, 2026-12-04 17:08 Athens, shown the closed categories: «Ωραία να κλείσουν εντελώς αυτές». Written 2026-12-05; on the site only with his «ανέβασε». False: only the lines decide, as before.",
  "lines": [
   {"google": "Home & Garden", "name": "Σπίτι & κήπος", "on": true, "site": "home & garden"},
   {"google": "Home & Garden > Household Appliances", "name": "Ηλεκτρικές συσκευές σπιτιού", "on": true, "min": 15},

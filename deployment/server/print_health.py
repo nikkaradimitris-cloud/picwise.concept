@@ -651,6 +651,17 @@ def look_at_categories(check: Health) -> None:
               f"can show {int(note.get('closed') or 0):,} {'closed' if applied else 'would be closed'}, "
               f"{int(note.get('open') or 0):,} open, {int(note.get('undecided') or 0):,} with no category from the AI yet"
               + (f"; most closed: {shops}" if shops else ""))
+    kinds = note.get("kinds") if isinstance(note.get("kinds"), dict) else None
+    if kinds is not None:
+        # The kinds the list closes whole (owner, 2026-12-04: «Ωραία να κλείσουν εντελώς αυτές»).
+        if kinds.get("closed") is None:
+            check.say(f"categories, the kinds closed whole: nothing decided ({kinds.get('why') or kinds.get('error')})")
+        else:
+            named = ", ".join(f"{item.get('kind')} {int(item.get('closed') or 0):,}"
+                              for item in (kinds.get("by_kind") or [])[:8])
+            check.say(f"categories, the kinds closed whole: {int(kinds.get('closed_kinds') or 0):,} kinds;"
+                      f" {int(kinds['closed']):,} products of them {'closed' if kinds.get('applied') else 'would be closed'}"
+                      + (f" ({named})" if named else ""))
 
 
 def _percent(share: object) -> str:

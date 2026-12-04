@@ -2495,10 +2495,18 @@ def _select_products_for_concept(
                 rows.append((product, fields))
         return rows
 
+    from . import category_scope
+
     concept_id = str(reading.concept_id)
     unmatched_name_words: tuple[str, ...] = tuple()
+    # A kind the owner's category list closes whole (`category_scope.kind_closed`; owner,
+    # 2026-12-04: «Ωραία να κλείσουν εντελώς αυτές»): the night's preparation leaves out its
+    # products (`category_scope.settle_kinds`), and no other product is put in its place, none
+    # of its broader kind ("backpack" is no search for bags) and none found by its words.
+    closed = category_scope.kind_closed(concept_id)
     members = members_for(concept_id)
-    if not members and reading.fallback_concept_id:
+    if (not members and reading.fallback_concept_id and not closed
+            and not category_scope.kind_closed(reading.fallback_concept_id)):
         # None of the narrower kind ("σκούπα ρομπότ"): answer with the broader kind it
         # belongs to and say which word of the name could not be honoured. One product
         # of the narrower kind is answer enough: fewer and right (owner, 2026-10-16).
@@ -2550,7 +2558,8 @@ def _select_products_for_concept(
     # the search is not for the kind: never its products (`_unexplained_words`).
     unexplained = _unexplained_words(reading, concept_id, units, haystacks, eligible_fields)
     if unexplained:
-        by_words = _doubtful_products_by_words(
+        # For a closed kind, none found by its words in its place: the question alone.
+        by_words = None if closed else _doubtful_products_by_words(
             reading,
             concept_id,
             filters,
@@ -2579,7 +2588,7 @@ def _select_products_for_concept(
     # Owner, 2026-11-05 (the decision contract, "The main kind only", point 7): a word of
     # the search no product of the kind carries ("vitamin tablets", "life jacket") may be
     # what the products set aside as doubtful are, and those are found by their words.
-    if any(not any(_carries(unit, haystack) for haystack in haystacks) for unit in units):
+    if not closed and any(not any(_carries(unit, haystack) for haystack in haystacks) for unit in units):
         by_words = _doubtful_products_by_words(
             reading,
             concept_id,

@@ -572,6 +572,27 @@ def _prepare_feed_catalogue(
             night, len(all_products), lambda place: kinds_read(all_products[place], all_fields[place]),
             lambda place: row_key(all_products[place]),
         )
+    # The kinds the list closes whole (`category_scope.settle_kinds`; the owner, 2026-12-04: «Ωραία
+    # να κλείσουν εντελώς αυτές»): a product read as one leaves here too, whatever line the AI gave
+    # it, before the cap counts products.
+    # Each product stays as judged: the catalogue is cut, not judged again (the preparation stands
+    # near its 30 minutes).
+    shut = category_scope.settle_kinds_or_keep(catalogue.products, kinds)
+    if shut is not None:
+        places = [place for place, kept in enumerate(shut) if kept]
+        gone = {id(catalogue.products[place]) for place, kept in enumerate(shut) if not kept}
+        new_rows = [(product, fields) for product, fields in zip(catalogue.new_products, catalogue.new_fields)
+                    if id(product) not in gone]
+        catalogue = replace(
+            catalogue,
+            products=tuple(catalogue.products[place] for place in places),
+            fields=tuple(catalogue.fields[place] for place in places),
+            new_products=tuple(product for product, _fields in new_rows),
+            new_fields=tuple(fields for _product, fields in new_rows),
+        )
+        kinds = tuple(kinds[place] for place in places)
+        del places, gone, new_rows
+    del shut
     if cap is not None:
         keep = cap(catalogue.products, kinds, pipeline.availability_context)
         if keep is not None and not all(keep):
