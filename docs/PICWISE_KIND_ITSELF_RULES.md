@@ -605,6 +605,20 @@ meter's line, the note's limits); `PROGRESS.md` and the handoff.
    "docking station" (9 cards the meter called right); laptop power adapters come into "phone
    charger"; a stove-top sandwich toaster and kettle-and-toaster sets move in "toaster"; scooter
    tyres come back to "tyres" (the "car tyres" search is task 8's).
+
+   **Every card judged, 2026-12-04** (the look's part 5, run 47282226923, the catalogue of 4/12
+   04:46 UTC: the 416 cards the meter never judged, judged by its own question and model, $0.43):
+   the 40 searches 94.2% -> 95.5% (wrong 23 -> 18), every kind's first name 87.0% -> 89.6%
+   (wrong 279 -> 229); 848 products leave a kind, 374 come back. Of those that come back, 103
+   come to a kind the owner's category list closes (socks 34, cable 17, toner 8, phone charger
+   6, shampoo 5...; run 47285688229): the category AI filed them under other, open lines, often
+   far off (CAT6 cables under fishing lines, toner under pagers, a backpack under food storage),
+   so the lists took the kind and the answers give it back; 557 products of closed kinds are on
+   the site already the same way. **A guard was tried and dropped the same day** (74b7172,
+   reverted): no product brought back to a closed kind. A kind left empty then falls back to
+   its broader one: "backpack" went from 1 product to 106 handbags and totes, and the 40
+   searches to 93.6% (run 47286958333). The cause is the category AI's wrong lines, to be
+   mended there, on the owner's word.
 4. The owner's «ανέβασε»: the switch true with `looked_until` at the look's day, the units
    installed. (The code may be deployed before it with the switch false: then nothing is
    read, named or asked, and the catalogue is the lists'.)
