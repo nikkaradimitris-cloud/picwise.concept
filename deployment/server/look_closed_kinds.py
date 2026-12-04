@@ -18,7 +18,8 @@ Nothing is asked of any AI; nothing on the server or the site changes.
    perfume; a line the kinds' lists keep as the kind's own, "exact"), by shop; the cheapest of each kind;
    the products read as a closed kind and an open one beside it, which stay;
 2. the doubtful products (the kinds' lists took every kind of theirs) whose own words read only as a
-   closed kind: the mend leaves them, and no search for their kind finds them;
+   closed kind: the mend leaves them, and no search for their kind finds them; 2b. the products filed
+   at a line the list keeps open for narrower lines alone, by line, kind and shop;
 3. the catalogue with the mend: products and shops before and after; the kinds left with none; the
    open kinds that lose products;
 4. the 40 searches before and after (the site as it is, then the mend), with the meter's verdict of any
@@ -174,6 +175,54 @@ def doubtful_now(
     return lines
 
 
+def parents_now(
+    products: Sequence[Any],
+    kinds: Sequence[frozenset[str]],
+    switches: Any,
+    line_of: Any,
+    shop_of: Any,
+) -> list[str]:
+    """Look 2b: the products the category AI filed at a line the list keeps open for narrower
+    lines alone ("Health & Beauty > Personal Care", open for perfume): by line, by their kind
+    (none, or doubtful), by shop, the cheapest of each line. A product of a closed narrower line
+    filed there is shown; one of a closed kind leaves with the mend."""
+    from picwise_providers import category_scope
+
+    held: dict[tuple[str, ...], str] = {}
+    by_line: Counter = Counter()
+    by_kind: Counter = Counter()
+    by_shop: Counter = Counter()
+    examples: dict[str, list[tuple[float, int]]] = {}
+    for place, (product, product_kinds) in enumerate(zip(products, kinds)):
+        line = line_of(product)
+        levels = category_scope.levels_of(line) if line else ()
+        if not levels:
+            continue
+        if levels not in held:
+            held[levels] = line_kind(levels, switches)
+        if held[levels] != "open for a narrower line":
+            continue
+        real = _real(product_kinds)
+        name = (", ".join(sorted(category_scope._narrowest(real))) if real
+                else "doubtful" if "__uncertain_kind__" in product_kinds else "no kind")
+        by_line[line] += 1
+        by_kind[name] += 1
+        by_shop[shop_of(product)] += 1
+        examples.setdefault(line, []).append((_price(product), place))
+    lines = [
+        f"products filed at a line kept open for narrower lines alone: {sum(by_line.values()):,}",
+        f"  by line: {counts(by_line, 25)}",
+        f"  by kind: {counts(by_kind, 30)}",
+        f"  by shop: {counts(by_shop, 15)}",
+    ]
+    for line, found in sorted(examples.items(), key=lambda pair: (-len(pair[1]), pair[0]))[:12]:
+        for _price_value, place in sorted(found)[:3]:
+            real = _real(kinds[place])
+            lines.append(f"  {line}: {_card(products[place], shop_of)} | kind: "
+                         f"{', '.join(sorted(real)) or ('doubtful' if '__uncertain_kind__' in kinds[place] else 'none')}")
+    return lines
+
+
 def _price(product: Any) -> float:
     from picwise_providers.decision_labels import parse_price_amount
 
@@ -257,6 +306,9 @@ def main(argv: list[str] | None = None) -> int:
         print(f"  {line}")
     print("look 2: the doubtful products of a closed kind (they stay; no search for their kind finds them)")
     for line in doubtful_now(prepared.products, prepared.search_fields, prepared.kinds, closed, line_of, shop_of):
+        print(f"  {line}")
+    print("look 2b: the products filed at a line the list keeps open for narrower lines alone")
+    for line in parents_now(prepared.products, prepared.kinds, switches, line_of, shop_of):
         print(f"  {line}")
 
     after = without(prepared, shut)

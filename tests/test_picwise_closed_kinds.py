@@ -387,6 +387,8 @@ class ThePreparationTests(unittest.TestCase):
         self.assertIn("kinds left with no product: 1 (laptop)", printed)
         self.assertIn(f'"laptop" (laptop): {laptops:,} products -> 0;', printed)
         self.assertIn("look 5: every kind's first name searched before and after (3 kinds)", printed)
+        # No fixture product is filed at a line kept open for narrower lines alone.
+        self.assertIn("products filed at a line kept open for narrower lines alone: 0", printed)
         self.assertNotIn("http", printed)
 
 

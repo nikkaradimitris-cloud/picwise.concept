@@ -13,7 +13,7 @@
 # counts, titles, shops, prices, kinds' names and the AI's lines only.
 #
 # On a push of its own branch that changes the script or this file.
-# Run: 2026-12-05 01:50 Athens (the first count and the mend's before and after, on the catalogue of 4/12; to run again, change this line and push the commit to its branch).
+# Run: 2026-12-05 02:00 Athens (look 2b added: the products filed at a line the list keeps open for narrower lines alone; the catalogue of 4/12; to run again, change this line and push the commit to its branch).
 name: The closed kinds, the look at the leak and the mend (read-only)
 on:
   push:
