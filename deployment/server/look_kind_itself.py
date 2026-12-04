@@ -160,10 +160,10 @@ def kinds_report(
 
 
 def closed_kind(kind_lines: Sequence[tuple[tuple[str, ...], bool]], switches: Any) -> bool:
-    """A kind the owner's category list closes: every line the AI chose for it (`kind_lines.json`,
-    not those its check added alone), or every line when it has none of its own, closed."""
-    own = [levels for levels, alone in kind_lines if not alone] or [levels for levels, _alone in kind_lines]
-    return bool(own) and not any(switches.is_open(levels) for levels in own)
+    """A kind the owner's category list closes (`kind_itself.closed_kind`, the gate's own)."""
+    from picwise_providers import kind_itself
+
+    return kind_itself.closed_kind(kind_lines, switches)
 
 
 def closed_kinds_report(
@@ -192,7 +192,9 @@ def closed_kinds_report(
     switches = category_scope.read_switches() if switches is None else switches
     if switches is None:
         return ["the kinds the owner's list closes: the list cannot be read, not counted"]
-    closed = {kind for kind, kind_lines in lists.items() if kind_lines and closed_kind(kind_lines, switches)}
+    from picwise_providers import kind_itself
+
+    closed = set(kind_itself.closed_kinds(lists, switches))
     now: dict[str, list[int]] = {}
     then: dict[str, list[int]] = {}
     places_now: set[int] = set()
