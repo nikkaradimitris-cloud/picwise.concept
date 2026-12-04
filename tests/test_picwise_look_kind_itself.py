@@ -302,7 +302,7 @@ class LookJudgedStopsTests(unittest.TestCase):
             ai_shelves.reset()
             self.assertEqual(look_kind_itself.ai_line_of(product), "")
 
-    def test_what_comes_back_to_a_kind_the_owners_list_closes(self) -> None:
+    def test_the_kinds_the_owners_list_closes_now_and_with_the_answers(self) -> None:
         import gzip
         import json
         from collections import Counter
@@ -316,16 +316,22 @@ class LookJudgedStopsTests(unittest.TestCase):
                                    raw={"merchant_name": "Fictional Store One"})
 
         products = [product("Fixturon Solid Shampoo Bar", "10.00"), product("Fixturon Shampoo 2", "12.00"),
-                    product("Fixturon Kettle", "20.00")]
-        table = {"shampoo": {"leave": Counter(), "come": 2, "left": [], "came": [(12.0, 1), (10.0, 0)]},
-                 "kettle": {"leave": Counter(), "come": 1, "left": [], "came": [(20.0, 2)]},
-                 "drill": {"leave": Counter({"other": 1}), "come": 0, "left": [(5.0, 2)], "came": []}}
-        lists = {"shampoo": ((("health & beauty", "personal care", "hair care"), False),),
+                    product("Fixturon Kettle", "20.00"), product("Fixturon Shampoo 3", "9.00")]
+        before = (frozenset(), frozenset(), frozenset({"kettle"}), frozenset({"shampoo"}))
+        after = (frozenset({"shampoo"}), frozenset({"shampoo"}), frozenset({"kettle"}), frozenset({"shampoo"}))
+        table = {"shampoo": {"leave": Counter(), "come": 2, "left": [], "came": [(12.0, 1), (10.0, 0)]}}
+        # Shampoo's own lines are closed; the one its check added alone is open, and does not count.
+        lists = {"shampoo": ((("health & beauty", "personal care", "hair care"), False),
+                             (("sporting goods", "equestrian"), True)),
                  "kettle": ((("home & garden", "kitchen & dining"), False),)}
         switches = category_scope._parse({"on": True, "lines": [
             {"google": "Health & Beauty", "on": True}, {"google": "Health & Beauty > Personal Care", "on": True},
             {"google": "Health & Beauty > Personal Care > Hair Care", "on": False},
-            {"google": "Home & Garden", "on": True}]})
+            {"google": "Home & Garden", "on": True}, {"google": "Sporting Goods", "on": True}]})
+        self.assertTrue(look_kind_itself.closed_kind(lists["shampoo"], switches))
+        self.assertFalse(look_kind_itself.closed_kind(lists["kettle"], switches))
+        # A kind with lines its check added alone is read by them.
+        self.assertFalse(look_kind_itself.closed_kind(((("sporting goods",), True),), switches))
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "shelves.jsonl.gz"
             with gzip.open(path, "wt", encoding="utf-8") as handle:
@@ -334,18 +340,22 @@ class LookJudgedStopsTests(unittest.TestCase):
             self.addCleanup(ai_shelves.reset)
             with mock.patch.dict("os.environ", {ai_shelves.AI_SHELVES_FILE_ENV: str(path)}):
                 ai_shelves.reset()
-                lines = look_kind_itself.came_back_report(table, products, lists=lists, switches=switches)
+                lines = look_kind_itself.closed_kinds_report(table, products, before, after, lists=lists,
+                                                             switches=switches)
         self.assertEqual(lines, [
-            "come back to a kind whose every category line the owner's list closes: 2 (shampoo 2)",
-            "  shampoo: 10.00 Fixturon Solid Shampoo Bar (Fictional Store One) | the AI's line: Home & Garden > Lighting >"
-            " Track Lighting",
-            "  shampoo: 12.00 Fixturon Shampoo 2 (Fictional Store One)",
+            "the kinds the owner's list closes (every line the AI chose for the kind closed): 1; with products now 1",
+            "products of a closed kind now: 1 (shampoo 1)",
+            "with the answers read: 3; come back to a closed kind 2 (shampoo 2); leave one 0 (none)",
+            "comes back  shampoo: 10.00 Fixturon Solid Shampoo Bar (Fictional Store One) | the AI's line: Home & Garden >"
+            " Lighting > Track Lighting",
+            "comes back  shampoo: 12.00 Fixturon Shampoo 2 (Fictional Store One)",
+            "shown now  shampoo: 9.00 Fixturon Shampoo 3 (Fictional Store One)",
         ])
         # No list to read: nothing counted, and it says so.
         with mock.patch.object(category_scope, "read_switches", return_value=None):
-            self.assertEqual(look_kind_itself.came_back_report(table, products, lists=lists),
-                             ["come back to a kind the owner's list closes: the list cannot be read, not counted"])
-        # The repository's own list closes Hair Care: a kind of its lines alone is counted.
+            self.assertEqual(look_kind_itself.closed_kinds_report(table, products, before, after, lists=lists),
+                             ["the kinds the owner's list closes: the list cannot be read, not counted"])
+        # The repository's own list closes Hair Care.
         self.assertTrue(category_scope.read_switches().closing(("health & beauty", "personal care", "hair care")))
 
     def test_the_calls_hold_the_meters_twelve_at_most(self) -> None:

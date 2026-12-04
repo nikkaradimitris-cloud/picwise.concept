@@ -159,20 +159,31 @@ def kinds_report(
     return lines
 
 
-def came_back_report(
+def closed_kind(kind_lines: Sequence[tuple[tuple[str, ...], bool]], switches: Any) -> bool:
+    """A kind the owner's category list closes: every line the AI chose for it (`kind_lines.json`,
+    not those its check added alone), or every line when it has none of its own, closed."""
+    own = [levels for levels, alone in kind_lines if not alone] or [levels for levels, _alone in kind_lines]
+    return bool(own) and not any(switches.is_open(levels) for levels in own)
+
+
+def closed_kinds_report(
     table: Mapping[str, Mapping[str, Any]],
     products: Sequence[Any],
+    before: Sequence[frozenset[str]],
+    after: Sequence[frozenset[str]],
     *,
     lists: Mapping[str, Any] | None = None,
     switches: Any = None,
     listed: int = KINDS_LISTED,
     examples: int = EXAMPLES,
 ) -> list[str]:
-    """Of the products that come back to a kind, those of a kind whose every category line the
-    owner's list closes (2026-12-04: three shampoos come back to "shampoo" though the list closes
-    Hair Care: the category AI filed them under kitchen tools, track lighting and personal care, all
-    open), by kind, the cheapest named with the category AI's line. A product comes back where its
-    kind's answer is "itself" and the lists had taken the kind for the line the category AI gave it."""
+    """The kinds the owner's category list closes (`closed_kind`; owner, 2026-11-22: «Καλώδια
+    αντάπτορες φορτιστές ... έξω»), and the products of them the catalogue holds now and with the
+    answers read: a product reaches the site under the line the category AI gave it, so one filed
+    under another, open line is shown in a closed kind (2026-12-04: three shampoos come back to
+    "shampoo" though the list closes Hair Care, filed under kitchen tools, track lighting and personal
+    care). Counts by kind; the cheapest of those that come back, and of the closed kinds that hold
+    the most now, named with the category AI's line."""
     from picwise_providers import ai_shelves, category_scope
     from picwise_providers.catalogue_cap import shop_of
     from picwise_surface.shop_names import shop_display_name
@@ -180,22 +191,46 @@ def came_back_report(
     lists = ai_shelves.kind_lists() if lists is None else lists
     switches = category_scope.read_switches() if switches is None else switches
     if switches is None:
-        return ["come back to a kind the owner's list closes: the list cannot be read, not counted"]
-    closed: dict[str, list[tuple[float, int]]] = {}
-    for kind, entry in table.items():
-        came = list(entry.get("came") or ())
-        kind_lines = lists.get(kind) or ()
-        if came and kind_lines and not any(switches.is_open(levels) for levels, _alone in kind_lines):
-            closed[kind] = came
-    total = sum(len(came) for came in closed.values())
-    order = sorted(closed.items(), key=lambda pair: (-len(pair[1]), pair[0]))
-    lines_out = [f"come back to a kind whose every category line the owner's list closes: {total:,}"
-                 + (" (" + ", ".join(f"{kind} {len(came)}" for kind, came in order[:listed]) + ")" if order else "")]
-    for kind, came in order[:listed]:
-        for _price, place in sorted(came, key=lambda pair: pair[0])[:examples]:
-            product = products[place]
-            lines_out.append(f"  {kind}: {product.price_text} {_short(product.title, TITLE)}"
-                             f" ({_short(shop_display_name(shop_of(product)), 20)}){ai_line_of(product)}")
+        return ["the kinds the owner's list closes: the list cannot be read, not counted"]
+    closed = {kind for kind, kind_lines in lists.items() if kind_lines and closed_kind(kind_lines, switches)}
+    now: dict[str, list[int]] = {}
+    then: dict[str, list[int]] = {}
+    places_now: set[int] = set()
+    places_then: set[int] = set()
+    for place, (old, new) in enumerate(zip(before, after)):
+        for kind in _real(old) & closed:
+            now.setdefault(kind, []).append(place)
+            places_now.add(place)
+        for kind in _real(new) & closed:
+            then.setdefault(kind, []).append(place)
+            places_then.add(place)
+    came = {kind: list(entry.get("came") or ()) for kind, entry in table.items() if kind in closed and entry.get("came")}
+    left = {kind: list(entry.get("left") or ()) for kind, entry in table.items() if kind in closed and entry.get("left")}
+
+    def counts(found: Mapping[str, Sequence[Any]]) -> str:
+        order = sorted(found.items(), key=lambda pair: (-len(pair[1]), pair[0]))
+        return ", ".join(f"{kind} {len(places):,}" for kind, places in order[:listed]) or "none"
+
+    def named(place: int, kind: str) -> str:
+        product = products[place]
+        return (f"  {kind}: {product.price_text} {_short(product.title, TITLE)}"
+                f" ({_short(shop_display_name(shop_of(product)), 20)}){ai_line_of(product)}")
+
+    lines_out = [
+        f"the kinds the owner's list closes (every line the AI chose for the kind closed): {len(closed):,};"
+        f" with products now {len(now):,}",
+        f"products of a closed kind now: {len(places_now):,} ({counts(now)})",
+        f"with the answers read: {len(places_then):,}; come back to a closed kind {sum(len(v) for v in came.values()):,}"
+        f" ({counts(came)}); leave one {sum(len(v) for v in left.values()):,} ({counts(left)})",
+    ]
+    for kind, found in sorted(came.items(), key=lambda pair: (-len(pair[1]), pair[0]))[:listed]:
+        for _price, place in sorted(found, key=lambda pair: pair[0])[:examples]:
+            lines_out.append("comes back" + named(place, kind))
+    from picwise_providers.kind_itself import _price
+
+    for kind, found in sorted(now.items(), key=lambda pair: (-len(pair[1]), pair[0]))[:listed]:
+        for place in sorted(found, key=lambda one: _price(products[one]))[:2]:
+            lines_out.append("shown now" + named(place, kind))
     return lines_out
 
 
@@ -390,7 +425,7 @@ def main(argv: list[str] | None = None, ask_fn: Callable[[dict[str, Any]], Any] 
     table = changes_by_kind(prepared.products, prepared.kinds, kinds, keys, records)
     for line in kinds_report(table, prepared.products, keys, records):
         print(f"  {line}")
-    for line in came_back_report(table, prepared.products):
+    for line in closed_kinds_report(table, prepared.products, prepared.kinds, kinds):
         print(f"  {line}")
 
     switched = replace(prepared, kinds=tuple(kinds))
