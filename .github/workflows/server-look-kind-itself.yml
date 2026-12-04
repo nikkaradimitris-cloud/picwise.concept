@@ -21,7 +21,7 @@
 # JUDGE_BUDGET '0' (the default) counts what it would ask and asks nothing.
 #
 # On a push of its own branch that changes the script or this file.
-# Run: 2026-12-04 09:55 Athens (the gate keeps the kinds the owner's list closes from coming back, proposed; part 5 judged again with $1.40 at most, run 47286958333; the 08:35 run, 47282226923, $0.43; JUDGE_BUDGET '0' again; to run again, change this line and push the commit to its branch).
+# Run: 2026-12-04 09:35 Athens (how many products the lists took out of a kind, with the gate as looked at, its guard reverted; part 5 counted only, JUDGE_BUDGET '0'; the judged runs 47282226923 ($0.43) and 47286958333 (with the guard, $0.37); to run again, change this line and push the commit to its branch).
 name: Kind itself, the look before its «ανέβασε» (read-only; the meter's judge only with a budget)
 on:
   push:

@@ -64,6 +64,8 @@ class LookKindItselfTests(unittest.TestCase):
         self.assertNotIn("failed", self.printed)
 
     def test_the_answers_kept(self) -> None:
+        self.assertIn(" 19 with a question, 0 taken out of a kind by the lists (the category AI's line off the kind's);",
+                      self.printed)
         self.assertIn("questions kept 1; first readings 1 (accessory 1)", self.printed)
         self.assertIn("second readings 1 (accessory 1)", self.printed)
 

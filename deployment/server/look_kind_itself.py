@@ -384,7 +384,8 @@ def main(argv: list[str] | None = None, ask_fn: Callable[[dict[str, Any]], Any] 
         by_q.setdefault(item.q, []).append(item)
     index = {str(product.provider_product_id): place for place, product in enumerate(prepared.products)}
     print(f"the copy, prepared at {prepared.prepared_at.isoformat()}: {len(prepared.products):,} products,"
-          f" {counts['with_a_question']:,} with a question; the meter's products {len(seen):,}; read in"
+          f" {counts['with_a_question']:,} with a question, {counts['taken_out_by_the_lists']:,} taken out of a kind by the"
+          f" lists (the category AI's line off the kind's); the meter's products {len(seen):,}; read in"
           f" {time.monotonic() - began:.0f} s")
 
     print("look 1: the answers kept")
