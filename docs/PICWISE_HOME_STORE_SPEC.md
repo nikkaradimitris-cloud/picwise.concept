@@ -57,7 +57,7 @@ Each rule names whose it is:
   banners αντί για 4, 14 ενότητες αντί για 6, τίποτα από τα παλιά δεν βγήκε)· είδος με
   λιγότερα από 2 προϊόντα κρύβεται μόνο του από την αρχική, όχι από το site. **Το PC μένει
   ακριβώς όπως ήταν** (είδες τρεις εκδοχές του και είπες «Το θέλω όπως ήταν πριν την
-  αλλαγή»). Γραφικά και χρώματα δεν αλλάχτηκαν. Δεν έχει ανέβει: περιμένει το «ανέβασε» σου.
+  αλλαγή»). Γραφικά και χρώματα δεν αλλάχτηκαν. Ανέβηκε στις 5/12.
 - **Τι δεν αλλάζει:** η αναζήτηση, οι κάρτες, η σειρά, το Recommended, οι τιμές. Τίποτα δεν
   δηλώνεται στη Google· οι νέες σελίδες μένουν κρυφές από αυτήν (`noindex`) μέχρι να πεις.
 
@@ -878,8 +878,9 @@ kinds are 207 since the look (9.1).
 ## 11. More kinds, the whole screen, the rows that slide (2026-11-27)
 
 Decided by the owner on 2026-11-27, in his PicWise Project, of the home page live since
-24/11; built the same day on its own branch (`claude/home-more-kinds`). **Not deployed**: at
-14:13 he said «Δεν ανεβάζουμε τίποτα τώρα» and asked to see it; it waits for his «ανέβασε».
+24/11; built the same day on its own branch (`claude/home-more-kinds`); at 14:13 he said «Δεν
+ανεβάζουμε τίποτα τώρα» and asked to see it. **Deployed 2026-12-05 06:52 UTC** (`d3f9a82`,
+release `20261205T065219Z-d3f9a82`), on his «Αναβάθμισε προχώρα στην υλοποίηση» (08:40 Athens).
 
 ### 11.1 His words
 
