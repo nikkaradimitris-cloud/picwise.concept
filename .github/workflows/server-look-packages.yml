@@ -1,0 +1,280 @@
+# The look before the feed is judged in packages every night (owner, 2026-12-05 16:52 Athens:
+# «Ναι άναψε τα πακέτα», after the check, put to him, that they give the catalogue of today;
+# docs/PICWISE_PACKAGES_PLAN.md; data/feed_packages.json). Read-only: nothing on the server or
+# the site changes, no shop is asked, nothing is asked of any AI.
+#
+# From copies of what the server prepared from (its feed copies, the night before's pool, the
+# shops' catalogues, the AI's lines, the checks' decisions), the catalogue is prepared twice on
+# GitHub's runner, never on the server, by the code the site runs (the head of the site's
+# branch): the feed read whole, as every night today, then judged in packages of rows on disk
+# (`feed_packages`). The two are set side by side: the catalogue in every field, the night's
+# note, the pool Google may be given from, the rows the checks' bot is given next. The trial of
+# 25/11 (run 45614883098) compared them on the links alone, without the checks, the shops'
+# rule or the AI's lines; this one has them all, as the server has them tonight.
+#
+# The copies hold the shops' links: they are never uploaded anywhere, and are removed. What is
+# kept of a run (this log, public like the repository): counts and the names of the parts that
+# differ, if any; never a link, an id or a key.
+#
+# Run: 2026-12-05, the first (to run again, change this line and push to claude/packages-look).
+name: The feed in packages, the look before it is turned on (read-only)
+on:
+  push:
+    branches: [claude/packages-look]
+    paths:
+      - '.github/workflows/server-look-packages.yml'
+permissions:
+  contents: read
+concurrency:
+  group: packages-look
+  cancel-in-progress: false
+jobs:
+  look:
+    name: The site's code, the feed whole and in packages, on the server's copies
+    runs-on: ubuntu-latest
+    timeout-minutes: 170
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      # The code the site runs, in a folder of its own: the preparation is run from it.
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          ref: ccr-1361f1a7-dcpo60
+          path: site-code
+      - name: The code that prepares
+        run: |
+          echo "CODE=$GITHUB_WORKSPACE/site-code" >> "$GITHUB_ENV"
+          echo "the catalogue is prepared by the site's branch: $(git -C site-code log -1 --format='%h %s' | cut -c1-120)"
+          echo "the packages' switch in that code: $(python3 -c 'import json; print(json.load(open("site-code/data/feed_packages.json")).get("on"))')"
+      - name: Connect with the key, check the server's identity, mask its names
+        id: connect
+        env:
+          SERVER_HOST: ${{ secrets.SERVER_HOST }}
+          SERVER_SSH_KEY: ${{ secrets.SERVER_SSH_KEY }}
+          AWIN_FEED_URL: ${{ secrets.AWIN_FEED_URL }}
+        run: |
+          install -m 700 -d ~/.ssh
+          # A key pasted on Windows may carry carriage returns, which ssh refuses.
+          printf '%s\n' "$SERVER_SSH_KEY" | tr -d '\r' > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          # The server must show a login the host key pinned in .github/server-host-key.pin
+          # (an HMAC under the deploy key: .github/scripts/host_key_pin.py), or prove below
+          # that it holds the feed link; every connection accepts the key it showed only.
+          # The key is the one a login's first step is shown: an ssh client offering no
+          # key or password writes it down, and the login ends there.
+          seen="$RUNNER_TEMP/seen"
+          : > "$seen"
+          ssh -F /dev/null -o BatchMode=yes -o ConnectTimeout=15 -o HostKeyAlgorithms=ssh-ed25519 \
+            -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile="$seen" -o GlobalKnownHostsFile=/dev/null \
+            -o PubkeyAuthentication=no -o PasswordAuthentication=no -o KbdInteractiveAuthentication=no \
+            -o HostbasedAuthentication=no -o GSSAPIAuthentication=no -o LogLevel=QUIET \
+            "ubuntu@$SERVER_HOST" true 2>/dev/null || true
+          host_key=$(awk 'NF >= 3 {print $2, $3; exit}' "$seen")
+          rm -f "$seen"
+          [ -n "$host_key" ] || { echo "the server showed a login no host key"; exit 1; }
+          pin=$(HOST_KEY="$host_key" python3 .github/scripts/host_key_pin.py)
+          expected=$( (grep -v '^#' .github/server-host-key.pin || true) | tr -d '[:space:]')
+          if [ "$pin" = "$expected" ]; then
+            echo "the server matches the pin"
+            echo "pinned=yes" >> "$GITHUB_OUTPUT"
+          else
+            echo "the server does NOT match the pin (reinstalled, or not our server); its pin: $pin"
+            echo "pinned=no" >> "$GITHUB_OUTPUT"
+          fi
+          # What a key scan is shown, only to report it.
+          scanned=$(ssh-keyscan -T 15 -t ed25519 "$SERVER_HOST" 2>/dev/null | awk 'NF >= 3 {print $2, $3; exit}')
+          scan_pin=""
+          if [ -n "$scanned" ]; then scan_pin=$(HOST_KEY="$scanned" python3 .github/scripts/host_key_pin.py); fi
+          if [ "$scan_pin" = "$pin" ]; then
+            echo "a key scan is shown the same key"
+            echo "scan_differs=no" >> "$GITHUB_OUTPUT"
+          else
+            echo "a key scan is shown another key (pin ${scan_pin:-none})"
+            echo "scan_differs=yes" >> "$GITHUB_OUTPUT"
+            echo "scan_pin=$scan_pin" >> "$GITHUB_OUTPUT"
+          fi
+          echo "picwise-server $host_key" > ~/.ssh/known_hosts_picwise
+          # The user is OVHcloud's for Ubuntu, written here rather than read from the
+          # SERVER_USER secret: GitHub masks a secret's value all over the log.
+          cat > ~/.ssh/config <<EOF
+          Host picwise
+            HostName $SERVER_HOST
+            HostKeyAlias picwise-server
+            UserKnownHostsFile ~/.ssh/known_hosts_picwise
+            StrictHostKeyChecking yes
+            User ubuntu
+            IdentityFile ~/.ssh/deploy_key
+            IdentitiesOnly yes
+            BatchMode yes
+            ConnectTimeout 15
+            ServerAliveInterval 15
+            ServerAliveCountMax 8
+            LogLevel ERROR
+          EOF
+          chmod 600 ~/.ssh/config
+          # Without the pin, the server must seal a random nonce under the feed link as
+          # GitHub does: only the nonce goes to it, only the seal comes back.
+          nonce=$(python3 -c 'import secrets; print(secrets.token_hex(32))')
+          ours=$(python3 .github/scripts/feed_seal.py "$nonce") || ours=""
+          unset AWIN_FEED_URL
+          if [ "$pin" != "$expected" ]; then
+            [ -n "$ours" ] || { echo "no feed link in GitHub's secrets: nothing can prove the server is ours"; exit 1; }
+            # What any visitor of port 22 is told first: its SSH software and system.
+            banner=$(timeout 10 bash -c 'exec 3<>"/dev/tcp/$1/22"; head -n 1 <&3' _ "$SERVER_HOST" 2>/dev/null \
+              | tr -cd '[:print:]' | cut -c1-80 || true)
+            echo "the server's SSH software says: ${banner:-nothing}"
+            # The server's own words are never printed: its errors are only sorted.
+            errors="$RUNNER_TEMP/seal-errors"
+            theirs=$(ssh picwise "sudo -n python3 - $nonce" < .github/scripts/feed_seal.py 2> "$errors") && status=0 || status=$?
+            if [ "$theirs" != "$ours" ]; then
+              if grep -q 'Permission denied' "$errors"; then why="it did not let the deploy key in"
+              elif grep -q 'Host key verification failed' "$errors"; then why="its host key changed again during the run"
+              elif [ "$status" = 255 ]; then why="the login did not complete"
+              elif grep -q 'sudo:' "$errors"; then why="the deploy key was let in, but sudo was refused"
+              elif grep -q 'feed_seal: no feed link' "$errors"; then why="the deploy key was let in, but the server holds no feed link"
+              elif [ "$status" = 0 ]; then why="the deploy key was let in, but its seal is not GitHub's (another feed link)"
+              else why="the deploy key was let in, but sealing failed (exit $status)"
+              fi
+              rm -f "$errors"
+              echo "the server could NOT prove it holds the feed link: $why; nothing is read"
+              exit 1
+            fi
+            rm -f "$errors"
+            echo "the server proved it holds the feed link: it is ours, with a new host key"
+          fi
+          # The host name resolves to the address, so it is masked like the address.
+          names=$(ssh -n picwise 'hostname; hostname -f; hostname -I')
+          for name in $names; do echo "::add-mask::$name"; done
+          echo "connected"
+      - name: Copy what the server prepared from
+        id: copy
+        env:
+          AWIN_FEED_URL: ${{ secrets.AWIN_FEED_URL }}
+          AWIN_FEED_URL_AWIN: ${{ secrets.AWIN_FEED_URL_AWIN }}
+        run: |
+          set -e
+          mkdir -p "$RUNNER_TEMP/look/run" "$RUNNER_TEMP/look/checks"
+          # The server keeps each link's copy under a name made of the link's hash
+          # (picwise_providers.awin_adapter._feed_cache_path): never printed.
+          # Each link as the deployment writes it for the server (server-deploy.yml).
+          clean() { printf '%s' "$1" | tr -d '\r\n' | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//'; }
+          name_of() { clean "$1" | python3 -c 'import hashlib, sys; print("picwise_awin_feed_" + hashlib.sha256(sys.stdin.read().encode("utf-8")).hexdigest()[:20] + ".bin")'; }
+          first=$(name_of "$AWIN_FEED_URL")
+          second=$(name_of "$AWIN_FEED_URL_AWIN")
+          ssh -n picwise "if sudo test -f /srv/picwise/shared/cache/$first; then sudo cat /srv/picwise/shared/cache/$first; fi" > "$RUNNER_TEMP/look/google.bin"
+          ssh -n picwise "if sudo test -f /srv/picwise/shared/cache/$second; then sudo cat /srv/picwise/shared/cache/$second; fi" > "$RUNNER_TEMP/look/awin.bin"
+          for pair in "google.bin AWIN_FEED_URL first" "awin.bin AWIN_FEED_URL_AWIN second"; do
+            set -- $pair
+            if [ -s "$RUNNER_TEMP/look/$1" ]; then
+              echo "the $3 link: the server's own copy, $(( $(stat -c %s "$RUNNER_TEMP/look/$1") / 1048576 )) MB ($(stat -c %s "$RUNNER_TEMP/look/$1") bytes)"
+            else
+              echo "the $3 link: no copy on the server under its name; downloaded here"
+              curl -sS --fail --max-time 900 -o "$RUNNER_TEMP/look/$1" "$(clean "${!2}")" || { echo "the $3 link could not be read"; exit 1; }
+              echo "the $3 link: $(( $(stat -c %s "$RUNNER_TEMP/look/$1") / 1048576 )) MB"
+            fi
+          done
+          ssh -n picwise 'sudo ls -l --time-style=+%Y-%m-%dT%H:%MZ /srv/picwise/shared/cache/ /srv/picwise/shared/prepared/ /srv/picwise/shared/checks/' 2> /dev/null \
+            | awk 'NF >= 7 {printf "on the server: %s %.1f MB %s\n", $6, $5 / 1048576, $7}' | sed -E 's/picwise_awin_feed_[0-9a-f]+/picwise_awin_feed_(a link)/' || true
+          for pair in \
+            "/srv/picwise/shared/prepared/google_pool.json.gz run/google_pool.json.gz" \
+            "/srv/picwise/shared/shops/catalogues.json.gz catalogues.json.gz" \
+            "/srv/picwise/assist/shelves/answers.jsonl.gz shelves.jsonl.gz" \
+            "/srv/picwise/shared/photos/gone.json gone.json" \
+            "/srv/picwise/shared/offers/offers.json offers.json" \
+            "/srv/picwise/assist/families/answers/families.json families.json" \
+            "/srv/picwise/shared/checks/decisions.json.gz checks/decisions.json.gz" \
+            "/srv/picwise/shared/checks/note.json checks/note.json"; do
+            set -- $pair
+            ssh -n picwise "if sudo test -f $1; then sudo cat $1; fi" > "$RUNNER_TEMP/look/$2"
+            echo "$2: $(stat -c %s "$RUNNER_TEMP/look/$2") bytes"
+            # A file the server does not have is not left empty in its place.
+            [ -s "$RUNNER_TEMP/look/$2" ] || rm -f "$RUNNER_TEMP/look/$2"
+          done
+          free -g | awk '/^Mem:/ {print "the runner: " $2 " GB of memory"}'; swapon --show=SIZE --noheadings | awk '{print "the runner: swap " $1}'
+          nproc | awk '{print "the runner: " $1 " processors"}'
+      - name: Prepare twice, the feed whole and then in packages (the site's code)
+        env:
+          AWIN_FEED_FILE_AWIN: ${{ runner.temp }}/look/awin.bin
+          PICWISE_SHOP_CATALOGUES: ${{ runner.temp }}/look/catalogues.json.gz
+          PICWISE_AI_SHELVES_FILE: ${{ runner.temp }}/look/shelves.jsonl.gz
+          PICWISE_CAP_SHARE: "0.15"
+          PICWISE_CAP_CATEGORY_MAX: "12000"
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          set -e
+          for way in whole packages; do
+            mkdir -p "$RUNNER_TEMP/look/$way/run" "$RUNNER_TEMP/look/$way/checks"
+            # Each run from the same copies: its own night before's pool and decisions, beside
+            # which it writes its own pool and candidates.
+            if [ -s "$RUNNER_TEMP/look/run/google_pool.json.gz" ]; then cp "$RUNNER_TEMP/look/run/google_pool.json.gz" "$RUNNER_TEMP/look/$way/run/"; fi
+            cp "$RUNNER_TEMP"/look/checks/* "$RUNNER_TEMP/look/$way/checks/" 2>/dev/null || true
+            if [ "$way" = packages ]; then folder="$RUNNER_TEMP/look/packages-disk"; mkdir -p "$folder"; else folder=""; fi
+            PICWISE_CHECKS_DECISIONS="$RUNNER_TEMP/look/$way/checks/decisions.json.gz" PICWISE_FEED_PACKAGES="$folder" \
+              /usr/bin/time -o "$RUNNER_TEMP/look/$way/time.txt" -f "%M %e" python3 "$CODE/tools/prepare_catalogue.py" --keep-going \
+              --feed-file "$RUNNER_TEMP/look/google.bin" --out "$RUNNER_TEMP/look/$way/run/catalogue.json.gz" \
+              --static-dir "$RUNNER_TEMP/look/$way/run" 2>&1 | grep -E "^prepare_catalogue: [0-9]|the feed judged in packages|the cap:" || true
+            awk -v way="$way" '{printf "the feed %s: peak memory %.2f GB, %.1f minutes\n", way, $1 / 1048576, $2 / 60}' "$RUNNER_TEMP/look/$way/time.txt"
+          done
+      - name: The two side by side
+        run: |
+          python3 - "$RUNNER_TEMP/look/whole" "$RUNNER_TEMP/look/packages" <<'PY'
+          import gzip
+          import json
+          import sys
+          from pathlib import Path
+
+          whole, packaged = (Path(folder) for folder in sys.argv[1:3])
+
+          def load(path):
+              if not path.exists():
+                  return None
+              opener = gzip.open if path.suffix == ".gz" else open
+              with opener(path, "rt", encoding="utf-8") as handle:
+                  return json.load(handle)
+
+          differ = []
+          a = load(whole / "run" / "catalogue.json.gz")
+          b = load(packaged / "run" / "catalogue.json.gz")
+          if a is None or b is None:
+              print("a catalogue was not written:", "whole" if a is None else "", "packages" if b is None else "")
+              sys.exit(1)
+          volatile = {"prepared_at", "code"}
+          keys = sorted(key for key in set(a) | set(b) if key not in volatile and a.get(key) != b.get(key))
+          print(f"the catalogue: {len(a.get('products', [])):,} products read whole, {len(b.get('products', [])):,} in packages;",
+                "the same in every field" if not keys else f"DIFFERENT in: {', '.join(keys)}")
+          differ += [f"catalogue.{key}" for key in keys]
+          del a, b
+          na = load(whole / "run" / "prepared.json") or {}
+          nb = load(packaged / "run" / "prepared.json") or {}
+          for key in sorted(set(na) | set(nb)):
+              if key in {"prepared_at", "packages"}:
+                  continue
+              same = na.get(key) == nb.get(key)
+              print(f"the note's {key}:", "the same" if same else "DIFFERENT")
+              if not same:
+                  differ.append(f"note.{key}")
+          print("how the feed was judged:", json.dumps(nb.get("packages")))
+          for name, path in (("the pool Google may be given from", Path("run") / "google_pool.json.gz"),
+                             ("the rows the checks' bot is given next", Path("checks") / "candidates.json.gz")):
+              pa, pb = load(whole / path), load(packaged / path)
+              if pa is None and pb is None:
+                  print(f"{name}: written by neither")
+                  continue
+              for item in (pa, pb):
+                  if isinstance(item, dict):
+                      item.pop("prepared_at", None)
+                      item.pop("written_at", None)
+              same = pa == pb
+              size = len(pa.get("keys") or pa.get("candidates") or ()) if isinstance(pa, dict) else 0
+              print(f"{name}: {size:,} entries;", "the same" if same else "DIFFERENT")
+              if not same:
+                  differ.append(name)
+          print("RESULT:", "the same catalogue both ways" if not differ else "DIFFERENT: " + "; ".join(differ))
+          sys.exit(1 if differ else 0)
+          PY
+      - name: Remove the key and the copies from the runner
+        if: always()
+        run: |
+          rm -rf ~/.ssh/deploy_key ~/.ssh/config "$RUNNER_TEMP/look"
