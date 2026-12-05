@@ -407,6 +407,10 @@ read-only, nothing asked of any AI, 124 s.
   "tap" 17 -> 0, "sauna" 16 -> 0, and "laptop bag" 106 -> 0, "car charger" 5 -> 0, "pillow", "duvet" and
   "bedspread" 4 -> 0 each, which answered with another kind's products in their place (the bags, the
   phone chargers, the bedding).
+- **Again on the catalogue of 5/12 04:45 UTC** (run 47486916611): 552 leave (label printers 388, docking
+  stations 46, taps 34, saunas 18, toner 12, rugs 8...), 108,052 -> 107,500 products, 101 shops; the 40
+  searches 93.6% -> 93.8% (wrong 24 -> 23); every kind 86.9% -> 87.5%; the same 23 kinds left with none;
+  183 doubtful products of closed kinds' words, 1,914 filed at a line kept open for narrower lines alone.
 - **The preparation's time**: `settle_kinds` on 1.3 million products about 1.4 s (measured offline);
   the catalogue is cut, not judged again.
 - **Tests**: `tests/test_picwise_closed_kinds.py` 20; the fast suite 379 modules, every one passes but
