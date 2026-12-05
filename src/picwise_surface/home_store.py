@@ -160,6 +160,21 @@ _LAYOUTS = frozenset({"grid", "row"})
 MIN_TILES = 2
 # The Recommended band needs at least two cards (the specification, 5.7).
 MIN_PICKS = 2
+# A kind is shown on the home page, on a tile or in a banner's words, from this many
+# products (owner, 2026-11-27: «αν μία κατηγορία έχει λιγότερο από δύο προϊόντα να κρύβεται
+# αυτόματα από τα banners όχι από το site»): the home page alone, never the site.
+MIN_PRODUCTS = 2
+# What a phone alone shows, and what a computer alone shows (owner, 2026-11-27, having seen
+# a computer's page with the new kinds: «Το θέλω όπως ήταν πριν πριν την αλλαγή», then, asked,
+# "the new kinds on the phone only"): an item of the lists marked `phone` is drawn with
+# `PHONE_ONLY` and one marked `pc` with `PC_ONLY`; the two rules at the end of the page's
+# styles hide the first from 700 px and the second under it. A computer's page is so the
+# page of 24/11: its four banners, its six sections of four tiles, its six Recommended.
+PHONE_ONLY = "pw-hs-phone"
+PC_ONLY = "pw-hs-pc"
+# A banner of kinds needs this many of them shown, and names three at most.
+MIN_BANNER_KINDS = 2
+BANNER_KINDS_NAMED = 3
 
 # ---- the switch ----
 
@@ -229,6 +244,7 @@ class Tile:
     name: str
     query: str
     drawing: str
+    phone: bool = False
 
 
 @dataclass(frozen=True)
@@ -238,6 +254,17 @@ class Section:
     department: str
     layout: str
     tiles: tuple[Tile, ...]
+    phone: bool = False
+
+
+@dataclass(frozen=True)
+class BannerKind:
+    """A kind a banner may name: the word its title says ("phones"), its search's words
+    and its drawing."""
+
+    word: str
+    query: str
+    drawing: str
 
 
 @dataclass(frozen=True)
@@ -250,6 +277,13 @@ class Banner:
     part: str
     href: str
     drawings: tuple[tuple[str, str], ...]
+    # The kinds it may name, the most searched first (owner, 2026-11-27); none for a
+    # banner of no kind (the offers'). `lead`: how many of the first of them the file's
+    # own title names ("Air fryers, vacuums & more" names two).
+    kinds: tuple[BannerKind, ...] = ()
+    lead: int = BANNER_KINDS_NAMED
+    phone: bool = False
+    pc: bool = False
 
 
 @dataclass(frozen=True)
@@ -268,6 +302,7 @@ class Kind:
     kind: str
     link: str
     drawing: str
+    phone: bool = False
 
 
 @dataclass(frozen=True)
@@ -300,6 +335,15 @@ def _lists_from(payload: Any) -> HomeLists:
         )
         if len(drawings) != 3:
             continue
+        banner_kinds = tuple(
+            BannerKind(word=_text(kind.get("word")), query=_text(kind.get("query")), drawing=_text(kind.get("drawing")))
+            for kind in item.get("kinds") or ()
+            if isinstance(kind, dict) and _text(kind.get("word")) and _text(kind.get("query"))
+        )
+        try:
+            lead = int(item.get("lead") or BANNER_KINDS_NAMED)
+        except (TypeError, ValueError):
+            lead = BANNER_KINDS_NAMED
         banners.append(
             Banner(
                 theme=_text(item.get("theme")),
@@ -310,6 +354,10 @@ def _lists_from(payload: Any) -> HomeLists:
                 part=_text(item.get("part")),
                 href=_text(item.get("href")),
                 drawings=drawings,
+                kinds=banner_kinds,
+                lead=max(1, min(lead, BANNER_KINDS_NAMED)),
+                phone=item.get("phone") is True,
+                pc=item.get("pc") is True,
             )
         )
     kinds = tuple(
@@ -318,6 +366,7 @@ def _lists_from(payload: Any) -> HomeLists:
             kind=_text(item.get("kind")),
             link=_text(item.get("link")),
             drawing=_text(item.get("drawing")),
+            phone=item.get("phone") is True,
         )
         for item in payload.get("recommended") or ()
         if isinstance(item, dict) and _text(item.get("query"))
@@ -327,7 +376,12 @@ def _lists_from(payload: Any) -> HomeLists:
         if not isinstance(item, dict) or _text(item.get("layout")) not in _LAYOUTS:
             continue
         tiles = tuple(
-            Tile(name=_text(tile.get("name")), query=_text(tile.get("query")), drawing=_text(tile.get("drawing")))
+            Tile(
+                name=_text(tile.get("name")),
+                query=_text(tile.get("query")),
+                drawing=_text(tile.get("drawing")),
+                phone=tile.get("phone") is True,
+            )
             for tile in item.get("tiles") or ()
             if isinstance(tile, dict) and _text(tile.get("name")) and _text(tile.get("query"))
         )
@@ -338,6 +392,7 @@ def _lists_from(payload: Any) -> HomeLists:
                 department=_text(item.get("department")),
                 layout=_text(item.get("layout")),
                 tiles=tiles,
+                phone=item.get("phone") is True,
             )
         )
     departments = tuple(
@@ -491,8 +546,9 @@ class HomeFacts:
 
     prepared_at: datetime | None
     picks: tuple[Pick, ...] = ()
-    # The words of the tiles whose search has products tonight; None while not counted,
-    # and then every tile is drawn (the specification, 5.8).
+    # The words of the tiles and of the banners' kinds whose search has two products or
+    # more tonight (`MIN_PRODUCTS`); None while not counted, and then every tile is drawn
+    # and every banner reads as its file writes it (the specification, 5.4 and 5.8).
     tiles_with_products: frozenset[str] | None = None
     # The shops with the most products shown, by their names as a buyer knows them.
     shops: tuple[str, ...] = ()
@@ -782,22 +838,63 @@ def _banner_href(banner: Banner, parts: frozenset[str], *, offers_shown: bool) -
     return banner.href
 
 
-def _banners_html(lists: HomeLists, parts: frozenset[str], *, offers_shown: bool) -> str:
+def _words_in_a_title(words: tuple[str, ...]) -> str:
+    """"Laptops, phones & TVs", "Sofas & beds": the first letter a capital."""
+    joined = words[0] if len(words) == 1 else f"{', '.join(words[:-1])} & {words[-1]}"
+    return joined[:1].upper() + joined[1:]
+
+
+def banner_as_shown(banner: Banner, facts: HomeFacts | None) -> tuple[str, tuple[tuple[str, str], ...]] | None:
+    """A banner's title and its three drawings tonight, or None when it is not drawn.
+
+    A banner of no kind, and any banner while tonight's products are not counted, reads
+    as its file writes it. Once they are counted (owner, 2026-11-27), a kind with fewer
+    than two products is named by no banner: where the kinds the file's title names all
+    have them, the file's title and drawings stand; else the title names the first three
+    kinds that have them, in the file's order, and the drawings are theirs; a banner left
+    with fewer than two such kinds is not drawn."""
+    known = facts.tiles_with_products if facts is not None else None
+    if not banner.kinds or known is None:
+        return banner.title, banner.drawings
+    shown = tuple(kind for kind in banner.kinds if kind.query in known)
+    if len(shown) < MIN_BANNER_KINDS:
+        return None
+    if all(kind.query in known for kind in banner.kinds[: banner.lead]):
+        return banner.title, banner.drawings
+    named = shown[:BANNER_KINDS_NAMED]
+    title = _words_in_a_title(tuple(kind.word for kind in named))
+    # Three drawings always: the kinds named first, then the file's own.
+    names = [kind.drawing for kind in named if kind.drawing]
+    names += [name for name, _ground in banner.drawings if name not in names]
+    drawings = tuple((name, ground) for name, (_old, ground) in zip(names, banner.drawings))
+    return title, drawings
+
+
+def _banners_html(lists: HomeLists, parts: frozenset[str], *, offers_shown: bool, facts: HomeFacts | None = None) -> str:
     """The banners whose part is built (the specification, 5.4), in a row that stops on
-    each; the offers' banner only while there is an offer to show (5.5)."""
+    each; the offers' banner only while there is an offer to show (5.5); a banner of
+    kinds as `banner_as_shown` reads it tonight."""
     drawn = []
+    # Each banner's dot is seen where its banner is.
+    seen: list[str] = []
     for banner in lists.banners:
         href = _banner_href(banner, parts, offers_shown=offers_shown)
         if not href:
             continue
+        as_shown = banner_as_shown(banner, facts)
+        if as_shown is None:
+            continue
+        title, drawings = as_shown
         first = not drawn
-        (big, big_ground), (a, a_ground), (b, b_ground) = banner.drawings
+        (big, big_ground), (a, a_ground), (b, b_ground) = drawings
+        only = f" {PHONE_ONLY}" if banner.phone else f" {PC_ONLY}" if banner.pc else ""
+        seen.append(only)
         drawn.append(
-            f'<a class="pw-hs-banner pw-hs-banner-{banner.theme}" href="{escape(href, quote=True)}">'
+            f'<a class="pw-hs-banner pw-hs-banner-{banner.theme}{only}" href="{escape(href, quote=True)}">'
             f'<span class="pw-hs-banner-glow" aria-hidden="true">{_background("streak", lazy=not first)}</span>'
             '<span class="pw-hs-banner-text">'
             f'<span class="pw-hs-banner-eyebrow">{escape(banner.eyebrow)}</span>'
-            f'<span class="pw-hs-banner-title">{escape(banner.title)}</span>'
+            f'<span class="pw-hs-banner-title">{escape(title)}</span>'
             f'<span class="pw-hs-banner-line">{escape(banner.line)}</span>'
             f'<span class="pw-hs-banner-button">{escape(banner.button)}</span></span>'
             f'<span class="pw-hs-banner-big pw-hs-{big_ground}" aria-hidden="true">'
@@ -810,7 +907,7 @@ def _banners_html(lists: HomeLists, parts: frozenset[str], *, offers_shown: bool
         return ""
     dots = (
         '<div class="pw-hs-dots pw-needs-js" aria-hidden="true">'
-        + "".join(f'<span class="pw-hs-dot{" is-on" if index == 0 else ""}"></span>' for index in range(len(drawn)))
+        + "".join(f'<span class="pw-hs-dot{" is-on" if index == 0 else ""}{only}"></span>' for index, only in enumerate(seen))
         + "</div>"
         if len(drawn) > 1
         else ""
@@ -943,14 +1040,17 @@ def _updated_words(prepared_at: datetime | None) -> str:
     return BAND_UPDATED.format(day=f"{prepared_at.day} {prepared_at:%b}".upper())
 
 
-def _band_html(facts: HomeFacts | None, parts: frozenset[str]) -> str:
+def _band_html(facts: HomeFacts | None, parts: frozenset[str], *, phone_only: frozenset[str] = frozenset()) -> str:
     """The Recommended band (the specification, 5.7): each kind's Recommended as its
-    search shows it tonight, a link to that search; left out under two cards."""
+    search shows it tonight, a link to that search; left out under two cards. The kinds
+    of `phone_only` (their searches' words) are a phone's alone."""
     picks = tuple(facts.picks) if facts is not None else ()
     if len(picks) < MIN_PICKS:
         return ""
+    # With fewer than two cards for a computer, the band is a phone's alone.
+    band_only = f" {PHONE_ONLY}" if sum(pick.query not in phone_only for pick in picks) < MIN_PICKS else ""
     cards = "".join(
-        f'<a class="pw-hs-pick" href="{_search_href(pick.query)}">'
+        f'<a class="pw-hs-pick{f" {PHONE_ONLY}" if pick.query in phone_only else ""}" href="{_search_href(pick.query)}">'
         f'<span class="pw-hs-pick-pic"><img class="pw-hs-pick-img" src="{escape(pick.image, quote=True)}" '
         f'alt="" width="144" height="144" loading="lazy" decoding="async"></span>'
         f'<span class="pw-hs-pick-kind">{escape(pick.kind)}</span>'
@@ -970,7 +1070,7 @@ def _band_html(facts: HomeFacts | None, parts: frozenset[str]) -> str:
         else ""
     )
     return (
-        '<section class="pw-hs-band" id="pw-hs-band" aria-labelledby="pw-hs-band-title">'
+        f'<section class="pw-hs-band{band_only}" id="pw-hs-band" aria-labelledby="pw-hs-band-title">'
         '<div class="pw-hs-band-head">'
         f'<p class="pw-hs-band-eyebrow">{_STAR}{escape(eyebrow)}</p>'
         f'<h2 class="pw-hs-band-title" id="pw-hs-band-title">{escape(BAND_TITLE)}</h2>'
@@ -999,8 +1099,9 @@ def _departments_html(lists: HomeLists, parts: frozenset[str]) -> str:
 
 
 def _tiles_shown(section: Section, facts: HomeFacts | None) -> tuple[Tile, ...]:
-    """The tiles whose search has products tonight; all of them while that is not
-    counted (the specification, 5.8): never a link to an empty answer once it is."""
+    """The tiles whose search has two products or more tonight (`MIN_PRODUCTS`; owner,
+    2026-11-27); all of them while that is not counted (the specification, 5.8): never
+    a link to an empty answer once it is."""
     known = facts.tiles_with_products if facts is not None else None
     if known is None:
         return section.tiles
@@ -1017,26 +1118,25 @@ def _section_html(section: Section, index: int, facts: HomeFacts | None, parts: 
         if "departments" in parts and section.department
         else ""
     )
-    if section.layout == "grid":
-        body = "".join(
-            f'<a class="pw-hs-tile" href="{_search_href(tile.query)}">'
-            f'<span class="pw-hs-tile-pic pw-hs-sand">{_background("soft")}{_drawing(tile.drawing, 144)}</span>'
-            f'<span class="pw-hs-tile-name">{escape(tile.name)}</span></a>'
-            for tile in tiles
-        )
-        return (
-            f'<section class="pw-hs-sec" aria-labelledby="{title_id}">'
-            f"{_head2(section.title, title_id, arrow)}"
-            f'<div class="pw-hs-grid">{body}</div></section>'
-        )
+    # A phone's alone: a section marked so, or one left with fewer than two tiles for a
+    # computer; and each tile marked so.
+    only = f" {PHONE_ONLY}" if section.phone or sum(not tile.phone for tile in tiles) < MIN_TILES else ""
+    grid = section.layout == "grid"
+    ground, background, size = ("pw-hs-sand", "soft", 144) if grid else ("pw-hs-mist", "ring", 104)
     body = "".join(
-        f'<a class="pw-hs-tile" href="{_search_href(tile.query)}">'
-        f'<span class="pw-hs-tile-pic pw-hs-mist">{_background("ring")}{_drawing(tile.drawing, 104)}</span>'
+        f'<a class="pw-hs-tile{f" {PHONE_ONLY}" if tile.phone else ""}" href="{_search_href(tile.query)}">'
+        f'<span class="pw-hs-tile-pic {ground}">{_background(background)}{_drawing(tile.drawing, size)}</span>'
         f'<span class="pw-hs-tile-name">{escape(tile.name)}</span></a>'
         for tile in tiles
     )
+    if grid:
+        return (
+            f'<section class="pw-hs-sec{only}" aria-labelledby="{title_id}">'
+            f"{_head2(section.title, title_id, arrow)}"
+            f'<div class="pw-hs-grid">{body}</div></section>'
+        )
     return (
-        f'<section class="pw-hs-sec pw-hs-sec-row" aria-labelledby="{title_id}">'
+        f'<section class="pw-hs-sec pw-hs-sec-row{only}" aria-labelledby="{title_id}">'
         f"{_head2(section.title, title_id, arrow)}"
         f'<div class="pw-hs-scroll">{body}</div></section>'
     )
@@ -1160,14 +1260,17 @@ HOME_STORE_SCRIPT = r"""
 "use strict";
 var row=document.getElementById("pw-hs-banner-row");
 if(row){
-  var dots=document.querySelectorAll(".pw-hs-dot");
+  var every=document.querySelectorAll(".pw-hs-dot");
+  var shown=function(list){var out=[];for(var j=0;j<list.length;j++){if(list[j].offsetWidth>0){out.push(list[j]);}}return out;};
   var mark=function(){
-    var first=row.firstElementChild;if(!first||!dots.length){return;}
+    var dots=shown(every),first=shown(row.children)[0];if(!first||!dots.length){return;}
+    for(var k=0;k<every.length;k++){every[k].classList.remove("is-on");}
     var step=first.getBoundingClientRect().width+12;
     var at=Math.max(0,Math.min(dots.length-1,Math.round(row.scrollLeft/Math.max(step,1))));
     for(var i=0;i<dots.length;i++){dots[i].classList.toggle("is-on",i===at);}
   };
   row.addEventListener("scroll",function(){window.requestAnimationFrame(mark);},{passive:true});
+  mark();
 }
 var band=document.getElementById("pw-hs-band");
 if(band){
@@ -1451,6 +1554,10 @@ HOME_STORE_STYLES = (
     ".pw-hs-sec .pw-hs-tile-pic,.pw-hs-scroll .pw-hs-tile-pic{height:120px;}"
     ".pw-hs-sec .pw-hs-art{width:96px;height:96px;}"
     "}"
+    # A phone's own and a computer's own (`PHONE_ONLY`, `PC_ONLY`; owner, 2026-11-27): the
+    # only rules added to the styles of 24/11, after them.
+    "@media (max-width:699px){.pw-hs-pc{display:none!important;}}"
+    "@media (min-width:700px){.pw-hs-phone{display:none!important;}}"
 )
 
 
@@ -1479,10 +1586,10 @@ def render_home_store_page(
         catalogue = (catalogue[0], facts.shop_count)
     main_html = (
         f"{_promise_band_html(catalogue)}"
-        f"{_banners_html(lists, parts, offers_shown=bool(offers_html))}"
+        f"{_banners_html(lists, parts, offers_shown=bool(offers_html), facts=facts)}"
         f"{offers_html}"
         f"{popular_html}"
-        f"{_band_html(facts, parts)}"
+        f"{_band_html(facts, parts, phone_only=frozenset(kind.query for kind in lists.recommended if kind.phone))}"
         f"{_departments_html(lists, parts)}"
         + (f'<div class="pw-hs-secs">{sections_html}</div>' if sections_html else "")
         + f"{_vows_html(catalogue, parts)}"
