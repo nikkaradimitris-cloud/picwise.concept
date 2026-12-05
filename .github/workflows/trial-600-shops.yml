@@ -18,7 +18,7 @@
 #
 # The repository is public and so is this log: the links are secrets, never printed; counts only.
 #
-# Run: 2026-12-05, the first (to run again, change this line and push to claude/trial-600).
+# Run: 2026-12-05, the first (to run again, change this line and push to claude/trial-600; a new branch alone did not start it).
 name: The night at the size of 600 shops, a trial (read-only)
 on:
   push:
