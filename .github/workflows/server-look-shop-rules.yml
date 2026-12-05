@@ -212,6 +212,13 @@ jobs:
           switches["kinds"] = False
           path.write_text(json.dumps(switches, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
           print("this commit's categories' list: the kinds closing whole off in the runner's copy only")
+          # The second look (5/12, 17:30 UTC): 5,000 a shop without a shop's main category, the
+          # owner's choice to be put to him with the numbers of both (the first look: run 47542207168).
+          path = Path("data/shop_cap_switch.json")
+          switches = json.loads(path.read_text(encoding="utf-8"))
+          switches["main_department"] = False
+          path.write_text(json.dumps(switches, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+          print("this commit's shops' rule: 5,000 a shop, a shop's main category off in the runner's copy only")
           EOF
           for way in site new; do
             if [ "$way" = site ]; then code="$GITHUB_WORKSPACE/site-code"; light=""; else code="$GITHUB_WORKSPACE"; light=yes; fi
@@ -232,7 +239,7 @@ jobs:
       - name: The two side by side
         run: |
           python3 deployment/server/look_shop_rule.py compare "$RUNNER_TEMP/look/site/run/summary.json" "$RUNNER_TEMP/look/new/run/summary.json" \
-            --before "the site tonight (10,000 a shop, in packages)" --after "5,000 a shop, the main category, the products light"
+            --before "the site tonight (10,000 a shop, in packages)" --after "5,000 a shop, no main category, the products light"
       - name: Remove the key and the copies from the runner
         if: always()
         run: |
