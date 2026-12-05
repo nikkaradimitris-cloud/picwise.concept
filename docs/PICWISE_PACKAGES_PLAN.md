@@ -159,3 +159,40 @@ rows.
 To turn it on (his «ανέβασε»): `"on": true` in `data/feed_packages.json`; the server's
 `picwise-prepare.service` names the folder (`/srv/picwise/shared/packages`, made by
 `deploy.sh`), emptied after each night.
+
+## 5/12: the packages turned on, and the missing piece built (step 3)
+
+The owner, 2026-12-05 (16:42 to 16:52 Athens), told that cutting the products shown had not lowered
+the night's memory (the caps cut at the end, the whole feed read before): «Υποτίθεται ότι αυτό το
+φτιάξαμε ... είναι τρεις κινήσεις καινούργια προϊόντα σκανάρισμα delete τα άχρηστα ξανά πάλι επόμενο
+πακέτο έτσι δεν θέλουμε τεράστιο server», «Η μνήμη του servers των αποθηκευτικό χώρο είναι το δυνατό
+μας σημείο», then «Ναι άναψε τα πακέτα [και χτίσε] το κομμάτι που λείπει με το όριο των 5.000».
+
+**Turned on.** First the look on the server's copies (`.github/workflows/server-look-packages.yml`,
+read-only): the code the site runs prepared the feed whole and in packages, from the same copies of
+what the server prepares from (its feed copies, the night before's pool, the shops' catalogues, the
+AI's lines, the checks' decisions); compared in every field with the note, the pool and the bot's
+candidates. Then `"on": true` on the site's branch alone (his word counts as the «ανέβασε» for it);
+the deployment does not prepare again (the switch is not one the file is frozen by): the first night
+in packages is the night after.
+
+**The missing piece (`picwise_providers.eligible_store`; built 5/12, NOT DEPLOYED, behind the switch's
+`light`).** As a package is judged, each product a card can show is written whole, with its search
+fields, to one file on disk (beside the packages, removed with them), and the night keeps in memory
+only what it needs of it until the caps: the product with its own fields and the few columns of its
+row the rules after the judging read (`eligible_store.HOT`), and its kinds and condition, worked out
+there on the whole product as the whole feed's catalogue works them out. A light row answers every
+question as the row does: a column left on disk, asked for, is read back from the file (counted in the
+night's note, `light.read_back`, so that `HOT` can follow; on the fixtures of both of Awin's formats,
+none is). After the caps, the products the site keeps, and those the bot and the AI are given next,
+are read back whole, and the catalogue is made of them. The same catalogue, note, pool, candidates and
+AI questions as the products held whole (`tests/test_picwise_eligible_store.py`: whole, in packages,
+in packages light; both formats; shops and categories over their most; a first night and the one
+after). Also: the shop's name read in place, not copied (`normalization.extract_merchant_name`: a
+light row would otherwise be read back whole to be copied).
+
+**The trial at the size of 600 shops** (`.github/workflows/trial-600-shops.yml`, on GitHub's runner,
+read-only): today's feed light and whole side by side (the same catalogue, the memory of each); then a
+feed of 600 shops and more made of today's (`tools/synthetic_feed.py`: each copy a shop of its own,
+with ids, barcodes, part numbers and links of its own), prepared in packages light: the night's memory
+and time, and the catalogue read as one of the site's workers reads it.

@@ -227,7 +227,9 @@ def extract_merchant_name(raw: Mapping[str, Any]) -> str:
     """
     if not isinstance(raw, Mapping):
         return ""
-    return _normalize_text(_first_non_empty(dict(raw), _MERCHANT_KEYS))
+    # Read in place, not copied: the shop's name is read of every row several times a night, and a
+    # row kept light (`eligible_store`) would be read back whole from disk to be copied.
+    return _normalize_text(_first_non_empty(raw, _MERCHANT_KEYS))
 
 
 def is_valid_http_url(value: str) -> bool:

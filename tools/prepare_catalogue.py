@@ -121,9 +121,21 @@ def main(argv: list[str] | None = None) -> int:
               + (f"{packages['rows']:,} rows, {packages['packages']} packages, the largest {packages['largest_package']:,} rows, "
                  f"{packages.get('disk_mb', 0):,.0f} MB on disk"
                  if packages.get("used") else f"no, the whole feed read ({packages.get('why')})"))
+    # The products a card can show, kept on disk and light in memory until the caps (`eligible_store`;
+    # the packages' plan, step 3; owner, 2026-12-05).
+    from picwise_providers.state import last_light
+
+    light = last_light()
+    if light is not None:
+        print(
+            f"prepare_catalogue: the products a card can show kept light until the caps: {light['products']:,},"
+            f" {light['disk_mb']:,.0f} MB on disk, {light['read_back_whole']:,} read back whole"
+            + ("; columns read back from disk: " + ", ".join(f"{column} {count:,}" for column, count in light["read_back"].items())
+               if light.get("read_back") else "; no column read back from disk")
+        )
     # The rule of how many of a shop's products pass is the checks' (their rules, section 19):
     # its numbers go in the note with theirs.
-    checks = {**_checks(capping), "shop_cap": _shop_cap(capping)}
+    checks = {**_checks(capping), "shop_cap": _shop_cap(capping), "main_department": _main_department()}
     itself = _itself(capping)
     categories = _categories()
     print(
@@ -228,6 +240,7 @@ def main(argv: list[str] | None = None) -> int:
                 "itself": itself,
                 "categories": categories,
                 **({"packages": packages} if packages is not None else {}),
+                **({"light": light} if light is not None else {}),
                 **({"memory": memory} if memory is not None else {}),
                 **({"price_notes": notes} if notes is not None else {}),
             },
@@ -339,22 +352,28 @@ class _Cap:
                 self.result = result
             if gate is not None:
                 from picwise_checks.rows import row_of, row_record
+                from picwise_providers.eligible_store import full_products
 
-                next_ones = [products[index] for index in self.result.candidates]
+                # Whole products, read back where the night kept them light (`eligible_store`): the
+                # bot's rows and the AI's questions read columns a light copy left on disk.
+                next_ones = full_products([products[index] for index in self.result.candidates])
                 # A capped shop's candidates (19.6.2) go to the bot first, in their order, and to
                 # the AI's category (5.5) with the cap's; not to task 6's morning (19.6.7: to weigh).
-                of_shops = [products[index] for index in (self.shops.candidates if self.shops is not None else ())]
+                of_shops = full_products([products[index] for index in (self.shops.candidates if self.shops is not None else ())])
                 # The cut products the feed still lists are asked again on their schedule, but
                 # not those of a category the list closes (`category_scope`): the bot's time
                 # goes to what the site may show.
-                from picwise_providers import category_scope
+                from picwise_providers import category_scope, shop_department
 
+                # Nor, of a shop over the most it shows, those outside its main category (the owner,
+                # 2026-12-05; `shop_department`).
                 self.candidates = checks_applied.candidates_document(
-                    of_shops + next_ones, category_scope.passing(checks_applied.take_cut_products()),
+                    of_shops + next_ones,
+                    shop_department.passing(category_scope.passing(checks_applied.take_cut_products())),
                     row_record, row_of,
                 )
                 self.shelf = checks_applied.shelf_items(
-                    [product for product, kept in zip(products, self.result.keep) if kept] + of_shops + next_ones
+                    full_products([product for product, kept in zip(products, self.result.keep) if kept]) + of_shops + next_ones
                 )
         except Exception as error:
             self.result, self.error = None, _where(error)
@@ -390,12 +409,17 @@ class _Cap:
         its answers; a failure here is only noted, and nothing is asked that morning."""
         try:
             from picwise_providers import kind_itself
+            from picwise_providers.eligible_store import full_products
             from picwise_providers.search_selection import _product_search_fields, kinds_read
 
             night = kind_itself.tonight()
             if night is None or self.result is None:
                 return
             kept_places = [place for place, kept in enumerate(self.result.keep) if kept]
+            # The questions read every product's words: whole ones, where the night kept them light.
+            asked = kept_places + list(self.result.candidates)
+            whole = dict(zip(asked, full_products([products[place] for place in asked])))
+            products = _Places(products, whole)
             self.itself_shown = kind_itself.shown_rows(night, products, kinds, kept_places)
             self.itself = kind_itself.job_items(
                 night, products, kept_places + list(self.result.candidates),
@@ -480,6 +504,23 @@ class _Cap:
         }
 
 
+class _Places:
+    """The products of a night by their places, the whole ones read back where it has them."""
+
+    def __init__(self, products, whole) -> None:
+        self.products, self.whole = products, whole
+
+    def __len__(self) -> int:
+        return len(self.products)
+
+    def __getitem__(self, place):
+        found = self.whole.get(place)
+        return found if found is not None else self.products[place]
+
+    def __iter__(self):
+        return (self[place] for place in range(len(self.products)))
+
+
 def _widened(result, places, count):
     """A cap worked out on the products at `places` of `count`, as one on all of them: the
     products left out before it are not kept, and its candidates name the places given."""
@@ -515,6 +556,26 @@ def _shop_cap(capping: _Cap) -> dict[str, object]:
         )
     )
     return summary
+
+
+def _main_department() -> dict[str, object]:
+    """What the main category of a shop over the most it shows did tonight (`shop_department`; the
+    owner, 2026-12-05): counts and shops' names only; printed and kept in the night's note."""
+    from picwise_providers.shop_department import last_note
+
+    note = last_note() or {"applied": False, "why": "not worked out"}
+    if note.get("error"):
+        print(f"prepare_catalogue: a shop's main category: NOT WORKED OUT ({note['error']})")
+    elif note.get("applied") and note.get("shops_over"):
+        print(
+            f"prepare_catalogue: a shop's main category (over {note['most']:,} products): {note['shops_over']} shops, "
+            f"{note.get('shops_out', 0)} of them out (their main category closed), {note.get('cut', 0):,} products"
+            " outside their main category left out"
+            + "".join(f"; {entry['shop']} {entry['kept']:,} of {entry['products']:,} ({entry['main']}"
+                      + (", CLOSED" if entry["closed"] else "") + ")" for entry in note.get("shops") or [])
+            + (f"; no main category: {', '.join(note['no_main'])}" if note.get("no_main") else "")
+        )
+    return note
 
 
 def _checks(capping: _Cap) -> dict[str, object]:

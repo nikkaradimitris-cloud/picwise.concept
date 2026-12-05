@@ -41,7 +41,7 @@ from .offer_health import (
     offer_validity_reason_codes,
 )
 from .product_photos import gone_photos, gone_photos_key, photo_is_gone
-from . import category_scope, kind_itself
+from . import category_scope, kind_itself, shop_department
 from .checks_applied import apply_checks
 from .prepared_catalogue import (
     PreparedCatalogue,
@@ -502,14 +502,38 @@ def _prepare_feed_catalogue(
     κατεβαίνει ολόκληρο και αποθηκεύεται στο σκληρό δίσκο»), never held whole, and gives the
     same pipeline the whole feed gives once its rows never shown are let go; where it cannot
     (`feed_packages.Fallback`), the whole feed is read as before. `last_packages` says which."""
-    global _LAST_INTAKE, _LAST_PACKAGES
+    global _LAST_INTAKE, _LAST_PACKAGES, _LAST_LIGHT
     _LAST_INTAKE = None
     _LAST_PACKAGES = None
+    _LAST_LIGHT = None
     config = feed_config or awin_feed_config_from_env()
-    from .feed_packages import packages_folder
+    from .feed_packages import light_on, packages_folder
 
+    # Every row's top category, per shop, as the rows are judged (whole or in packages: the same
+    # rows): a shop over the most it shows keeps only its main category (`shop_department`; the
+    # owner, 2026-12-05). Counted only while the rule's switch is on.
+    shop_department.remember(None)
+    departments = shop_department.DepartmentCount() if shop_department.rule_on() else None
     folder = packages if packages is not None else packages_folder()
-    packaged = _judged_in_packages(config, folder, measure_intake=measure_intake) if folder is not None else None
+    # Judged in packages, the products a card can show may wait for the caps on disk, a light copy
+    # of each in memory (`eligible_store`; the packages' plan, step 3; owner, 2026-12-05).
+    light = _LightKeeper(Path(folder)) if folder is not None and light_on() else None
+    packaged = None
+    try:
+        packaged = (
+            _judged_in_packages(config, folder, measure_intake=measure_intake,
+                                see_row=departments.add if departments is not None else None,
+                                keep_row=light.keep if light is not None else None)
+            if folder is not None else None
+        )
+        if packaged is not None and light is not None:
+            return _prepared_light(packaged, light, cap=cap, measure_intake=measure_intake, now=now,
+                                   departments=departments)
+    finally:
+        if light is not None:
+            if packaged is not None:
+                _LAST_LIGHT = light.note()
+            light.close()
     if packaged is not None:
         pipeline = packaged.pipeline
         if pipeline.feed_status.status != "provider_feed_ready" or pipeline.availability_context is None:
@@ -524,6 +548,9 @@ def _prepare_feed_catalogue(
         pipeline = resolve_provider_feed_pipeline(config, include_graph_projection=False)
         if pipeline.feed_status.status != "provider_feed_ready" or pipeline.availability_context is None:
             return None
+        if departments is not None:
+            # In a generator of its own: no row of the feed is left held by a name here.
+            departments.add_all(row.product for row in pipeline.eligibility_results)
         eligible_count = _catalogue_counts(pipeline)[0]
         if measure_intake:
             try:
@@ -593,6 +620,28 @@ def _prepare_feed_catalogue(
         kinds = tuple(kinds[place] for place in places)
         del places, gone, new_rows
     del shut
+    # A shop over the most it shows keeps only its main category (`shop_department`; the owner,
+    # 2026-12-05: «για το αντικείμενο που φημίζεται περισσότερο το κατάστημα»), and leaves whole
+    # when the list closes that category: here, before the shops' rule, the cap of a category, the
+    # bot's candidates and the AI's next questions count products.
+    shop_department.remember(departments)
+    del departments
+    main = shop_department.settle_or_keep(catalogue.products)
+    if main is not None:
+        places = [place for place, kept in enumerate(main) if kept]
+        gone = {id(catalogue.products[place]) for place, kept in enumerate(main) if not kept}
+        new_rows = [(product, fields) for product, fields in zip(catalogue.new_products, catalogue.new_fields)
+                    if id(product) not in gone]
+        catalogue = replace(
+            catalogue,
+            products=tuple(catalogue.products[place] for place in places),
+            fields=tuple(catalogue.fields[place] for place in places),
+            new_products=tuple(product for product, _fields in new_rows),
+            new_fields=tuple(fields for _product, fields in new_rows),
+        )
+        kinds = tuple(kinds[place] for place in places)
+        del places, gone, new_rows
+    del main
     if cap is not None:
         keep = cap(catalogue.products, kinds, pipeline.availability_context)
         if keep is not None and not all(keep):
@@ -631,6 +680,167 @@ def _prepare_feed_catalogue(
 # How the last preparation judged the feed (`packages`): None when it was not asked to judge
 # it in packages; else whether it did, and its packages, or why the whole feed was read.
 _LAST_PACKAGES: dict[str, Any] | None = None
+# What the light copies of the last preparation held (`_LightKeeper`): None when it kept none.
+_LAST_LIGHT: dict[str, Any] | None = None
+
+
+def last_light() -> dict[str, Any] | None:
+    """What the products a card can show held on disk and in memory, the last preparation that
+    kept them light (`eligible_store`): how many, the megabytes on disk, and how often a column
+    left on disk was read back (by column), so that `eligible_store.HOT` can follow."""
+    return _LAST_LIGHT
+
+
+class _LightKeeper:
+    """As a package is judged, each product a card can show written whole to disk with its search
+    fields (`eligible_store`), and kept in memory as the night needs it until the caps: a light
+    copy of the product, its condition, its kinds and (the question "is it the kind itself" on)
+    its kinds as read before the lists. Worked out here on the whole product, as the catalogue
+    of the whole feed works them out (`build_search_catalogue`, `_product_concepts`, `kinds_read`)."""
+
+    def __init__(self, folder: Path) -> None:
+        import shutil  # noqa: F401  (removed with the folder in `close`)
+
+        from . import eligible_store
+
+        folder.mkdir(parents=True, exist_ok=True)
+        self.work = Path(tempfile.mkdtemp(prefix="eligible-", dir=folder))
+        self.store = eligible_store.open_store(self.work)
+        self.reads = bool(kind_itself.read_switch()[0])
+        self._shared: dict[Any, Any] = {}
+
+    def _one(self, value: Any) -> Any:
+        return self._shared.setdefault(value, value)
+
+    def keep(self, index: int, row: ProviderEligibilityResult, context: FeedAvailabilityContext) -> Any:
+        product = row.product
+        judged = row.product_eligibility
+        card = judged.card_eligible if judged is not None else \
+            evaluate_product_eligibility(product, feed_ctx=context).card_eligible
+        if not card:
+            return None
+        fields = _product_search_fields(product)
+        condition = product_non_new_condition(product)
+        kinds = self._one(_product_concepts(product, fields))
+        read = None
+        if self.reads:
+            own, checked, key = kinds_read(product, fields)
+            read = (self._one(own), self._one(checked), key)
+        place = self.store.put(row, fields)
+        return (self.store.light(product, place), self._one(condition), kinds, read)
+
+    def whole(self, products: Sequence[ProviderProduct]) -> tuple[list[ProviderProduct], list[dict[str, str]]]:
+        """The whole products of light ones, and their search fields, read back."""
+        from .eligible_store import LightRaw
+
+        places = [product.raw._place for product in products]
+        if not all(isinstance(product.raw, LightRaw) for product in products):
+            raise RuntimeError("a product kept without its light copy")
+        rows = self.store.take_whole(places)
+        return [rows[place][0].product for place in places], [rows[place][1] for place in places]
+
+    def note(self) -> dict[str, Any]:
+        return self.store.note()
+
+    def close(self) -> None:
+        import shutil
+
+        from . import eligible_store
+
+        eligible_store.close_store()
+        shutil.rmtree(self.work, ignore_errors=True)
+
+
+def _prepared_light(packaged: Any, light: _LightKeeper, *, cap: Any, measure_intake: bool, now: datetime | None,
+                    departments: Any) -> PreparedCatalogue | None:
+    """`_prepare_feed_catalogue` from the feed judged in packages with the products a card can show
+    kept light (`_LightKeeper`): the same steps on the light copies (the list's categories, the
+    question "is it the kind itself", the kinds the list closes, a shop's main category, the caps),
+    then the products the caps keep read back whole and the catalogue made of them: the same
+    catalogue as the whole products give (`tests/test_picwise_eligible_store.py`)."""
+    global _LAST_INTAKE
+    pipeline = packaged.pipeline
+    if pipeline.feed_status.status != "provider_feed_ready" or pipeline.availability_context is None:
+        return None
+    context = pipeline.availability_context
+    feed_status = pipeline.feed_status
+    eligible_count = feed_status.eligible_count
+    if measure_intake:
+        if packaged.intake_error is not None:
+            traceback.clear_frames(packaged.intake_error.__traceback__)
+        _LAST_INTAKE = (packaged.intake, packaged.intake_error)
+    items = pipeline.eligibility_results
+    del packaged, pipeline
+    products = tuple(item[0] for item in items)
+    conditions = tuple(item[1] for item in items)
+    own_kinds = tuple(item[2] for item in items)
+    reads = tuple(item[3] for item in items) if light.reads else None
+    del items
+
+    def keep_places(mask: Sequence[bool] | None) -> None:
+        nonlocal products, conditions, own_kinds, reads, kinds
+        if mask is None:
+            return
+        places = [place for place, kept in enumerate(mask) if kept]
+        products = tuple(products[place] for place in places)
+        conditions = tuple(conditions[place] for place in places)
+        own_kinds = tuple(own_kinds[place] for place in places)
+        if reads is not None:
+            reads = tuple(reads[place] for place in places)
+        if kinds is not None:
+            kinds = tuple(kinds[place] for place in places)
+
+    kinds: tuple[frozenset[str], ...] | None = None
+    # The categories the site shows (`category_scope`), as `_prepare_feed_catalogue`.
+    keep_places(category_scope.settle_or_keep(products))
+    # The answers to the question "is it the kind itself" (`kind_itself`), as there.
+    night = kind_itself.begin_night()
+    if night is None:
+        kinds = own_kinds
+    else:
+        from .catalogue_cap import row_key
+
+        if reads is None:
+            raise RuntimeError("the kinds as read before the lists were not kept")
+        all_products, all_reads = products, reads
+        kinds = kind_itself.settle_catalogue(night, len(all_products), lambda place: all_reads[place],
+                                             lambda place: row_key(all_products[place]))
+        del all_products, all_reads
+    # The kinds the list closes whole, and a shop's main category, as there.
+    keep_places(category_scope.settle_kinds_or_keep(products, kinds))
+    shop_department.remember(departments)
+    keep_places(shop_department.settle_or_keep(products))
+    if cap is not None:
+        keep = cap(products, kinds, context)
+        if keep is not None and not all(keep):
+            keep_places(keep)
+    whole, fields = light.whole(products)
+    del products, own_kinds, reads
+    catalogue = build_search_catalogue(
+        tuple(whole),
+        feed_ctx=context,
+        card_eligible=tuple(True for _product in whole),
+        non_new=conditions,
+        fields=tuple(fields),
+    )
+    del whole, fields
+    choices = _catalogue_kind_choices(catalogue, kinds)
+    brands = build_brand_list(catalogue.new_products, _new_kinds(catalogue, kinds))
+    shop_count = len(_shops_of(catalogue.products))
+    return PreparedCatalogue(
+        prepared_at=now or datetime.now(timezone.utc),
+        feed_status=feed_status,
+        availability_context=context,
+        products=catalogue.products,
+        non_new=tuple(product_non_new_condition(product) for product in catalogue.products),
+        kinds=kinds,
+        eligible_count=eligible_count,
+        shop_count=shop_count,
+        suggestions=build_search_suggestions(catalogue.new_products, choices=choices),
+        search_fields=catalogue.fields,
+        choices=choices,
+        brands=brands,
+    )
 
 
 def last_packages() -> dict[str, Any] | None:
@@ -638,9 +848,12 @@ def last_packages() -> dict[str, Any] | None:
     return _LAST_PACKAGES
 
 
-def _judged_in_packages(config: ProviderFeedConfig, folder: str | os.PathLike[str], *, measure_intake: bool):
+def _judged_in_packages(config: ProviderFeedConfig, folder: str | os.PathLike[str], *, measure_intake: bool,
+                        see_row: Callable[[ProviderProduct], None] | None = None,
+                        keep_row: Callable[..., Any] | None = None):
     """The feed judged in packages (`feed_packages.judge_in_packages`), or None when it
-    cannot be, then said in `last_packages`."""
+    cannot be, then said in `last_packages`. `see_row` is given every row as judged; `keep_row`,
+    each eligible one, and what it gives is kept (`_LightKeeper.keep`)."""
     global _LAST_PACKAGES
     from .awin_adapter import second_feed_config_from_env
     from .feed_packages import Fallback, judge_in_packages
@@ -656,6 +869,8 @@ def _judged_in_packages(config: ProviderFeedConfig, folder: str | os.PathLike[st
             measure_intake=measure_intake,
             read_kinds=lambda product: _product_concepts(product, _product_search_fields(product)),
             not_new=product_non_new_condition,
+            see_row=see_row,
+            keep_row=keep_row,
         )
     except Fallback as why:
         _LAST_PACKAGES = {"used": False, "why": str(why)}

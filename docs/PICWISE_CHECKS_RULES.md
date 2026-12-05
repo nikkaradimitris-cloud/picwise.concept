@@ -2282,3 +2282,55 @@ quality, down three days.
   numbers, before anything is built for the site.
 - Made by the daily scheduled task («PicWise — Ημερήσια αναφορά») as the next step of the day's
   work; what it found goes in that day's report, in plain Greek.
+
+## 25. 5,000 a shop on the site, 10,000 asked a day, and a shop over it keeps its main category (owner, 5/12): decided; built 5/12 (Claude Opus 5.5); NOT DEPLOYED, it waits for his «ανέβασε»
+
+### 25.1 His words (2026-12-05, Athens)
+
+- 16:21: «Θέλω να αλλάξουμε το πλαφόν το μέγιστο για κάθε κατάστημα από 10.000 προϊόντα σε 5.000» and
+  «Εάν το κατάστημα διαθέτει περισσότερα προϊόντα πρέπει να διαλέγουμε την κατηγορία που είναι
+  ταξινομημένο σαν κατάστημα ... εάν είναι το αντικείμενό του κυρίως στα ηλεκτρονικά θα παίρνουμε
+  από κει προϊόντα για ταξινόμηση και όχι τις σιδερώστρες ... για το αντικείμενο που φημίζεται
+  περισσότερο το κατάστημα το οποίο προκύπτει από την ταξινόμηση της google ... Και ανάλογα τραβάμε
+  προϊόντα με τους κανόνες που ήδη έχουμε χτίσει», then the many shops: «Μετά από αυτό θα στείλουμε
+  μαζικά αιτήματα ... θέλουμε λίγα προϊόντα από πολλά καταστήματα».
+- 16:31, to four readings put to him: «Ναι σε 1..2..3..4»:
+  1. a shop's main category is the top category of Google's taxonomy that holds the most of its
+     rows in the feed;
+  2. a shop whose main category the categories' list closes (pet supplies, books...) leaves;
+  3. the bot asks a shop at most 10,000 a day (from 20,000), for less load on the server;
+  4. the Awin applications go out after this, and the new shops come into the feed once the
+     packages are finished (otherwise the night's memory does not hold them);
+  and «Αυτό που θέλω είναι να χωρέσουνε τουλάχιστον 600 καταστήματα».
+- 16:52: «Ναι άναψε τα πακέτα [και χτίσε] το κομμάτι που λείπει με το όριο των 5.000»
+  (`docs/PICWISE_PACKAGES_PLAN.md`).
+
+### 25.2 As built (`data/shop_cap_switch.json`, `picwise_providers.shop_department`)
+
+- `most` 5,000 and `asked` 10,000 (`shop_cap.shop_limits`): the rest of 19 and 23 as it stands.
+- A shop's top category is counted over every row of the feed the night judges (whole or in
+  packages: the same rows), shown or not (`shop_department.DepartmentCount`). A row's category: its
+  shelf in the feed when it is one of Google's (British names read as Google's, the form the cap
+  reads), else the top of the AI's line, else none.
+- Of a shop with more products a card can show than `most` (the list's cuts made, as 19 counts),
+  only those of its main category go on, to the rules already built (how many of a shop's products
+  pass, the cap of a category, the bot's candidates, the AI's questions); a product of no category
+  is not of the main one. A shop whose main category's top line the list closes leaves whole
+  (only while the list's own switch is on). A shop with `most` or fewer is left as it is. A shop
+  none of whose rows names one of Google's categories has no main category: it is left as it is,
+  and the night's note names it.
+- The products cut that the bot is given again (8.1) follow the same rule.
+- Behind `main_department` in the same switch (true from his word): false, nothing changes. The
+  night's note: `checks.main_department` (the shops over the most, their main category, what each
+  kept, those out); counts and names only.
+- Tests: `tests/test_picwise_shop_department.py` (13: the category of a product, the main one
+  counted over every row, ties by name, the rule over and under the most, a closed main category,
+  no main category, the switch off, the bot's products again, and the preparation whole and in
+  packages giving the same catalogue with the rule).
+
+### 25.3 What is left
+
+- His «ανέβασε» for the deployment (with the missing piece of the packages: the plan's step 3).
+- How much the site loses: today 9 shops of 101 show more than 5,000 (108,052 products of
+  prepared.json, 5/12): about 30,000 fewer from the cap alone, more from the main category; the
+  look before the «ανέβασε» says it exactly.

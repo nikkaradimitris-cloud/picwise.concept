@@ -65,6 +65,9 @@ PACKAGES_ENV = "PICWISE_FEED_PACKAGES"
 # The server's folder for them (picwise-prepare.service), used when the switch is on.
 PACKAGES_DIR_ENV = "PICWISE_FEED_PACKAGES_DIR"
 SWITCH_FILE = Path(__file__).resolve().parents[2] / "data" / "feed_packages.json"
+# Whether the products a card can show wait for the caps on disk, a light copy of each in memory
+# (`eligible_store`; the switch's `light`): "yes" or "no" here decides it whatever the switch says (a trial).
+LIGHT_ENV = "PICWISE_FEED_LIGHT"
 
 
 class Fallback(Exception):
@@ -88,6 +91,21 @@ def packages_on(path: Path = SWITCH_FILE) -> bool:
     """The switch (`data/feed_packages.json`): true when the night's feed is judged in packages."""
     try:
         return json.loads(path.read_text(encoding="utf-8")).get("on") is True
+    except (OSError, ValueError, AttributeError):
+        return False
+
+
+def light_on(path: Path = SWITCH_FILE) -> bool:
+    """Whether, judged in packages, the products a card can show wait for the caps on disk with
+    a light copy of each in memory (`eligible_store`): `LIGHT_ENV`'s yes or no when set (a
+    trial), else the switch's `light`."""
+    configured = str(os.environ.get(LIGHT_ENV) or "").strip().lower()
+    if configured in {"1", "yes", "true", "on"}:
+        return True
+    if configured in {"0", "no", "false", "off"}:
+        return False
+    try:
+        return json.loads(path.read_text(encoding="utf-8")).get("light") is True
     except (OSError, ValueError, AttributeError):
         return False
 
@@ -290,23 +308,30 @@ def judge_in_packages(
     read_kinds: Callable[[ProviderProduct], Collection[str]] | None = None,
     not_new: Callable[[ProviderProduct], bool] | None = None,
     package_rows: int | None = None,
+    see_row: Callable[[ProviderProduct], None] | None = None,
+    keep_row: Callable[[int, ProviderEligibilityResult, FeedAvailabilityContext], Any] | None = None,
 ) -> Packaged:
     """The feed judged one package at a time (module docstring). `judge` judges a row against
     the availability context (`state._enrich_provider_eligibility_result`); `status_of` gives
     the feed's status from its counts (`state.feed_status_from_counts`); `pipeline_of` makes
     the pipeline (`state.ProviderFeedPipelineResult`); `read_kinds` and `not_new`, the
-    intake's (`state._pipeline_intake`'s). Raises `Fallback` when the whole feed must be read."""
+    intake's (`state._pipeline_intake`'s); `see_row`, when given, is given every row as judged (each
+    shop's categories counted, `shop_department`); `keep_row`, when given, is given each eligible row
+    with its place in the feed and the availability context, and what it gives (None: nothing) is
+    kept in its place (the light copies of `eligible_store`). Raises `Fallback` when the whole feed
+    must be read."""
     folder.mkdir(parents=True, exist_ok=True)
     work = Path(tempfile.mkdtemp(prefix="packages-", dir=folder))
     try:
         return _judge(config, work, second=second, judge=judge, status_of=status_of, pipeline_of=pipeline_of,
                       measure_intake=measure_intake, read_kinds=read_kinds, not_new=not_new,
-                      package_rows=package_rows or PACKAGE_ROWS)
+                      package_rows=package_rows or PACKAGE_ROWS, see_row=see_row, keep_row=keep_row)
     finally:
         shutil.rmtree(work, ignore_errors=True)
 
 
-def _judge(config, work, *, second, judge, status_of, pipeline_of, measure_intake, read_kinds, not_new, package_rows):
+def _judge(config, work, *, second, judge, status_of, pipeline_of, measure_intake, read_kinds, not_new, package_rows,
+           see_row=None, keep_row=None):
     run = _Run(work)
     codes = run.first_pass(config, second)
     run.buckets.close()
@@ -315,7 +340,7 @@ def _judge(config, work, *, second, judge, status_of, pipeline_of, measure_intak
     first_category = categories_pass(run, packages, measure_intake=measure_intake)
     kept, counts, intake, intake_error = judging_pass(
         run, packages, context, first_category, judge=judge, measure_intake=measure_intake, read_kinds=read_kinds,
-        not_new=not_new)
+        not_new=not_new, see_row=see_row, keep_row=keep_row)
     parse_result = ProviderParseResult(status="provider_feed_loaded", products=(), reason_codes=codes)
     provider_key = str(config.provider_key or "").strip() or "unknown_provider"
     feed_status = status_of(
@@ -362,7 +387,8 @@ def categories_pass(run: _Run, packages: list[list[int]], *, measure_intake: boo
 
 
 def judging_pass(run: _Run, packages: list[list[int]], context: FeedAvailabilityContext,
-                 first_category: dict[str, tuple[int, str]], *, judge, measure_intake: bool, read_kinds, not_new):
+                 first_category: dict[str, tuple[int, str]], *, judge, measure_intake: bool, read_kinds, not_new,
+                 see_row=None, keep_row=None):
     """3 (module docstring): a package at a time, each row judged against the whole feed's
     availability context, measured for the intake, kept only when eligible. Returns the kept
     rows' judgements in the feed's order, the counts by status, the intake and its error."""
@@ -380,6 +406,8 @@ def judging_pass(run: _Run, packages: list[list[int]], context: FeedAvailability
                 product = ChecksRun.cut_for_category(product)
             row = judge(product, feed_ctx=context)
             counts[row.status] += 1
+            if see_row is not None:
+                see_row(row.product)
             if intake is not None:
                 try:
                     intake.add(row, not_new=bool(not_new and row.status == "eligible" and row.product_eligibility is not None
@@ -387,6 +415,11 @@ def judging_pass(run: _Run, packages: list[list[int]], context: FeedAvailability
                 except Exception as error:  # noted by the tool; the catalogue is prepared as before
                     intake, intake_error = None, error
             if row.status == "eligible":
-                kept.append((index, row))
+                if keep_row is None:
+                    kept.append((index, row))
+                else:
+                    item = keep_row(index, row, context)
+                    if item is not None:
+                        kept.append((index, item))
     kept.sort(key=lambda item: item[0])
     return tuple(row for _index, row in kept), counts, (intake.note() if intake is not None else None), intake_error

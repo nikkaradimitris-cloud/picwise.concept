@@ -1,0 +1,194 @@
+# The trial before the night's feed holds 600 shops and more (owner, 2026-12-05 16:31 Athens:
+# «Αυτό που θέλω είναι να χωρέσουνε τουλάχιστον 600 καταστήματα», then «Ναι άναψε τα πακέτα ... το
+# κομμάτι που λείπει με το όριο των 5.000»; docs/PICWISE_PACKAGES_PLAN.md). On GitHub's runner, never
+# on the server; read-only: nothing on the server or the site changes, no shop is asked, nothing is
+# asked of any AI. Both Awin links are downloaded here; the runner has no checks, no shops'
+# catalogues and no AI's lines (the server's), so every product a card can show goes to the caps.
+#
+# 1. Today's feed, judged in packages, prepared twice by this commit's code: its products kept
+#    whole until the caps, then kept light (`eligible_store`); the two set side by side in every
+#    field (the same catalogue, note, pool), and the memory and time of each.
+# 2. A feed of 600 shops and more made of today's (`tools/synthetic_feed.py`: each copy a shop of
+#    its own, with rows of its own), prepared in packages with the products kept light: the
+#    memory and time of the night, what the caps keep; then the catalogue read as one of the
+#    site's workers reads it (the site runs three), its memory. Two such feeds: "normal", the
+#    shops of today with 20,000 rows or fewer copied until there are 600 shops and more, the
+#    larger ones once (many shops of the size most shops are: the owner's «λίγα προϊόντα από
+#    πολλά καταστήματα»); and "all", every shop of today copied, the largest too (the worst case).
+#
+# The repository is public and so is this log: the links are secrets, never printed; counts only.
+#
+# Run: 2026-12-05, the first (to run again, change this line and push to claude/trial-600).
+name: The night at the size of 600 shops, a trial (read-only)
+on:
+  push:
+    branches: [claude/trial-600]
+    paths:
+      - '.github/workflows/trial-600-shops.yml'
+permissions:
+  contents: read
+concurrency:
+  group: trial-600
+  cancel-in-progress: false
+jobs:
+  today:
+    name: Today's feed, whole products and light copies, side by side
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: A disk for the trial, and both links
+        env:
+          AWIN_FEED_URL: ${{ secrets.AWIN_FEED_URL }}
+          AWIN_FEED_URL_AWIN: ${{ secrets.AWIN_FEED_URL_AWIN }}
+        run: |
+          set -e
+          sudo mkdir -p /mnt/trial && sudo chown "$USER" /mnt/trial
+          df -h /mnt | awk 'NR==2 {print "the trial disk: " $4 " free"}'
+          free -g | awk '/^Mem:/ {print "the runner: " $2 " GB of memory"}'
+          curl -sS --fail --max-time 900 -o /mnt/trial/google.bin "$AWIN_FEED_URL" || { echo "the first link could not be read"; exit 1; }
+          curl -sS --fail --max-time 900 -o /mnt/trial/awin.bin "$AWIN_FEED_URL_AWIN" || { echo "the second link could not be read"; exit 1; }
+          ls -l /mnt/trial/*.bin | awk '{printf "%s: %.1f MB\n", $NF, $5/1048576}' | sed "s|/mnt/trial/||"
+      - name: Prepare twice, in packages, the products whole and then light (this commit's code)
+        env:
+          AWIN_FEED_FILE_AWIN: /mnt/trial/awin.bin
+          PICWISE_CAP_SHARE: "0.15"
+          PICWISE_CAP_CATEGORY_MAX: "12000"
+          PICWISE_MEMORY_TRACE: "1"
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          set -e
+          for way in whole light; do
+            mkdir -p "/mnt/trial/$way" "/mnt/trial/packages-$way"
+            if [ "$way" = light ]; then light=yes; else light=no; fi
+            PICWISE_FEED_PACKAGES="/mnt/trial/packages-$way" PICWISE_FEED_LIGHT="$light" \
+              /usr/bin/time -o "/mnt/trial/$way/time.txt" -f "%M %e" python3 tools/prepare_catalogue.py --keep-going \
+              --feed-file /mnt/trial/google.bin --out "/mnt/trial/$way/catalogue.json.gz" --static-dir "/mnt/trial/$way" 2>&1 \
+              | grep -E "^prepare_catalogue: [0-9]|the cap:|judged in packages|how many of a shop|main category|^memory step" | cut -c1-400 || true
+            awk -v way="$way" '{printf "the products %s: peak memory %.2f GB, %.1f minutes\n", way, $1 / 1048576, $2 / 60}' "/mnt/trial/$way/time.txt"
+          done
+      - name: The two side by side
+        run: |
+          python3 - /mnt/trial/whole /mnt/trial/light <<'PY'
+          import gzip, json, sys
+          from pathlib import Path
+          whole, light = (Path(folder) for folder in sys.argv[1:3])
+          a = json.load(gzip.open(whole / "catalogue.json.gz", "rt", encoding="utf-8"))
+          b = json.load(gzip.open(light / "catalogue.json.gz", "rt", encoding="utf-8"))
+          keys = sorted(key for key in set(a) | set(b) if key not in {"prepared_at", "code"} and a.get(key) != b.get(key))
+          print(f"the catalogue: {len(a['products']):,} products, the products whole; {len(b['products']):,} light;",
+                "the same in every field" if not keys else f"DIFFERENT in: {', '.join(keys)}")
+          na, nb = (json.loads((folder / "prepared.json").read_text()) for folder in (whole, light))
+          differ = [key for key in sorted(set(na) | set(nb)) if key not in {"prepared_at", "packages", "written_at", "light"} and na.get(key) != nb.get(key)]
+          print("the note:", "the same" if not differ else f"DIFFERENT in: {', '.join(differ)}")
+          pa, pb = (json.load(gzip.open(folder / "google_pool.json.gz", "rt")) for folder in (whole, light))
+          same_pool = pa.get("keys") == pb.get("keys")
+          print(f"the pool: {len(pa.get('keys') or ()):,} rows;", "the same" if same_pool else "DIFFERENT")
+          intake = na.get("intake") or {}
+          print(f"today's feeds: {len(intake.get('shops') or ()):,} shops in the intake; {na.get('shops')} shops on the site, {na.get('products'):,} products")
+          sys.exit(1 if keys or differ or not same_pool else 0)
+          PY
+      - name: Remove the feeds
+        if: always()
+        run: rm -rf /mnt/trial
+  six-hundred:
+    name: A feed of 600 shops and more (${{ matrix.name }}), light copies
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: "normal", up_to: "20000"}
+          - {name: "all", up_to: ""}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: A disk for the trial, and both links
+        env:
+          AWIN_FEED_URL: ${{ secrets.AWIN_FEED_URL }}
+          AWIN_FEED_URL_AWIN: ${{ secrets.AWIN_FEED_URL_AWIN }}
+        run: |
+          set -e
+          sudo mkdir -p /mnt/trial && sudo chown "$USER" /mnt/trial
+          df -h /mnt | awk 'NR==2 {print "the trial disk: " $4 " free"}'
+          free -g | awk '/^Mem:/ {print "the runner: " $2 " GB of memory"}'
+          nproc | awk '{print "the runner: " $1 " processors"}'
+          curl -sS --fail --max-time 900 -o /mnt/trial/google.bin "$AWIN_FEED_URL" || { echo "the first link could not be read"; exit 1; }
+          curl -sS --fail --max-time 900 -o /mnt/trial/awin.bin "$AWIN_FEED_URL_AWIN" || { echo "the second link could not be read"; exit 1; }
+      - name: How many copies make 600 shops and more
+        id: copies
+        env:
+          UP_TO: ${{ matrix.up_to }}
+        run: |
+          python3 tools/synthetic_feed.py --count /mnt/trial/google.bin /mnt/trial/awin.bin > /mnt/trial/shops.json
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, math, os, sys
+          shops = {name: rows for name, rows in json.load(open("/mnt/trial/shops.json")).items() if name}
+          up_to = int(os.environ["UP_TO"]) if os.environ.get("UP_TO") else None
+          small = [name for name, rows in shops.items() if up_to is None or rows <= up_to]
+          big = len(shops) - len(small)
+          copies = max(2, math.ceil((600 - big) / max(1, len(small))))
+          print(f"copies={copies}")
+          print(f"today's feeds name {len(shops)} shops ({sum(shops.values()):,} rows); copied: {len(small)}"
+                + (f" with {up_to:,} rows or fewer" if up_to else "") + f", {copies} times each; once: {big};"
+                f" about {big + len(small) * copies} shops", file=sys.stderr)
+          PY
+      - name: A feed of 600 shops and more
+        run: |
+          set -e
+          up_to=""
+          if [ -n "${{ matrix.up_to }}" ]; then up_to="--up-to ${{ matrix.up_to }}"; fi
+          python3 tools/synthetic_feed.py /mnt/trial/google.bin /mnt/trial/big-google.csv.gz --copies ${{ steps.copies.outputs.copies }} $up_to
+          python3 tools/synthetic_feed.py /mnt/trial/awin.bin /mnt/trial/big-awin.csv.gz --copies ${{ steps.copies.outputs.copies }} $up_to
+          rm -f /mnt/trial/google.bin /mnt/trial/awin.bin
+          ls -l /mnt/trial/big-*.csv.gz | awk '{printf "%s: %.1f MB\n", $NF, $5/1048576}' | sed "s|/mnt/trial/||"
+          df -h /mnt | awk 'NR==2 {print "the trial disk: " $4 " free"}'
+      - name: Prepare the feed of 600 shops and more (in packages, the products light)
+        env:
+          AWIN_FEED_FILE_AWIN: /mnt/trial/big-awin.csv.gz
+          PICWISE_FEED_PACKAGES: /mnt/trial/packages
+          PICWISE_FEED_LIGHT: "yes"
+          PICWISE_CAP_SHARE: "0.15"
+          PICWISE_CAP_CATEGORY_MAX: "12000"
+          PICWISE_MEMORY_TRACE: "1"
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          set -e
+          mkdir -p /mnt/trial/big /mnt/trial/packages
+          ( while sleep 600; do free -m | awk '/^Mem:/ {print "the runner, used: " $3 " MB"}'; df -h /mnt | awk 'NR==2 {print "the trial disk: " $4 " free"}'; done ) &
+          /usr/bin/time -o /mnt/trial/big/time.txt -f "%M %e" python3 tools/prepare_catalogue.py --keep-going \
+            --feed-file /mnt/trial/big-google.csv.gz --out /mnt/trial/big/catalogue.json.gz --static-dir /mnt/trial/big 2>&1 \
+            | grep -E "^prepare_catalogue: [0-9]|the cap:|judged in packages|how many of a shop|main category|^memory step|failed" | cut -c1-500 || true
+          kill %1 || true
+          awk -v name="${{ matrix.name }}" '{printf "the night of 600 shops and more (%s): peak memory %.2f GB, %.1f minutes\n", name, $1 / 1048576, $2 / 60}' /mnt/trial/big/time.txt
+          python3 - /mnt/trial/big <<'PY'
+          import json, sys
+          from pathlib import Path
+          note = json.loads((Path(sys.argv[1]) / "prepared.json").read_text())
+          if not note.get("prepared"):
+              print("NOT PREPARED:", note.get("reason")); sys.exit(1)
+          intake = note.get("intake") or {}
+          print(f"the feed: {len(intake.get('shops') or ()):,} shops; the site would show {note['products']:,} products of {note['shops']:,} shops")
+          print("the products kept light:", json.dumps(note.get("light")))
+          print("how the feed was judged:", json.dumps(note.get("packages")))
+          checks = note.get("checks") or {}
+          cap = checks.get("shop_cap") or {}
+          print(f"how many of a shop's products pass: {cap.get('capped_shops')} shops over {cap.get('limit')}, {cap.get('cut')} of their products left out")
+          main = checks.get("main_department") or {}
+          print(f"a shop's main category: {main.get('shops_over')} shops over {main.get('most')}, {main.get('shops_out')} out, {main.get('cut')} products outside their main category")
+          pool = note.get("google_pool") or {}
+          print(f"the cap of a category: {pool.get('kept')} of {pool.get('products')} kept (at most {pool.get('size')} a category)")
+          PY
+      - name: The catalogue read as one of the site's workers reads it (the site runs three)
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          /usr/bin/time -f "one worker with the catalogue of 600 shops and more, the 40 searches answered: peak memory %M KB, %e s" \
+            python3 deployment/server/look_shop_rule.py summary /mnt/trial/big --name big 2>&1 | tail -n 3
+      - name: Remove the feeds
+        if: always()
+        run: rm -rf /mnt/trial
