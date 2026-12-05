@@ -217,9 +217,13 @@ else
   # it kept (24/11: the mend of a round ended by an error would otherwise wait a day).
   # So too when the bots switched on changed (23): the bot alone reads which shops are its own
   # when it starts, and a shop is never asked by two bots at once.
+  # The compiled files are left out of the comparison (6/12): `compileall` above writes into each
+  # .pyc the time of its source, which `git archive` sets to the commit's own time, so every
+  # release's differ though the code is the same; on 5/12 the home page's deployment (d3f9a82)
+  # started the bots again with no file of theirs changed.
   if [ -n "$PREVIOUS" ] && [ -d "$APP/$PREVIOUS" ] \
-    && ! { diff -rq "$APP/$PREVIOUS/deployment/bot" "$RELEASE/deployment/bot" > /dev/null 2>&1 \
-      && diff -rq "$APP/$PREVIOUS/src/picwise_checks" "$RELEASE/src/picwise_checks" > /dev/null 2>&1 \
+    && ! { diff -rq -x __pycache__ "$APP/$PREVIOUS/deployment/bot" "$RELEASE/deployment/bot" > /dev/null 2>&1 \
+      && diff -rq -x __pycache__ "$APP/$PREVIOUS/src/picwise_checks" "$RELEASE/src/picwise_checks" > /dev/null 2>&1 \
       && { { [ ! -e "$APP/$PREVIOUS/data/checks_clones.json" ] && [ ! -e "$RELEASE/data/checks_clones.json" ]; } \
         || cmp -s "$APP/$PREVIOUS/data/checks_clones.json" "$RELEASE/data/checks_clones.json"; }; }; then
     echo "the checks' bot changed: its round is started again on this release, from the answers it kept"
