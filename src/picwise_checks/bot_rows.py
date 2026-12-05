@@ -156,12 +156,19 @@ def catalogue_rows(path: Path, *, order: bool = False,
     per shop its products' keys in the order of 19.4 (`shop_cap.shop_order`), the order its shown
     products are asked again in (19.3.2), and of them the keys a cheaper shop shows, asked after
     the cap's candidates (20.7.4)."""
-    from picwise_providers.catalogue_cap import part_of
     from picwise_providers.prepared_catalogue import read_prepared_catalogue_to_measure
 
     prepared = read_prepared_catalogue_to_measure(path)
     if prepared is None:
         raise ValueError("the prepared catalogue cannot be read")
+    return catalogue_rows_of(prepared, order=order)
+
+
+def catalogue_rows_of(prepared: Any, *, order: bool = False,
+                      ) -> tuple[dict[str, Row], dict[str, str], set[str], dict[str, list[str]], set[str]]:
+    """`catalogue_rows` of a catalogue already in memory (the preparation's own, `write_bot_files`)."""
+    from picwise_providers.catalogue_cap import part_of
+
     rows: dict[str, Row] = {}
     parts: dict[str, str] = {}
     ids: Counter = Counter()
@@ -222,16 +229,45 @@ def read_bot_rows(catalogue: Path, candidates: Path, *, order: bool = False, clo
                   chosen: Collection[int] = (), ledger: Path | None = None) -> BotRows:
     """What the bots numbered `chosen` (of `clones`) ask; every shop when `chosen` is empty or
     `clones` 0; with `ledger`, that file's part of their shops (`ledger.load`). Raises ValueError
-    when the catalogue cannot be read."""
-    rows, parts, shared_ids, orders, dearer = catalogue_rows(catalogue, order=order)
+    when the catalogue cannot be read.
+
+    One bot of its own, its shops in the order of 19.4: read from the file the night's preparation
+    wrote for it (`write_bot_files`) when that file was written of this very catalogue and these
+    candidates; else from the catalogue itself, as before."""
+    wanted = frozenset(chosen)
+    found = None
+    if order and clones and len(wanted) == 1:
+        found = _from_bot_file(catalogue, candidates, clones=clones, number=next(iter(wanted)))
+    if found is None:
+        found = _choose(_all_rows(catalogue_rows(catalogue, order=order), candidates), clones=clones, chosen=wanted)
+    if ledger is not None:
+        from .ledger import load
+
+        found.ledger = load(ledger, shops=found.shops if clones and wanted else None)
+    return found
+
+
+def _all_rows(read: tuple[dict[str, Row], dict[str, str], set[str], dict[str, list[str]], set[str]],
+              candidates: Path) -> BotRows:
+    """Every shop's rows, the catalogue's (`catalogue_rows`) and the preparation's candidates."""
+    rows, parts, shared_ids, orders, dearer = read
     shown = set(rows)
     extra, named = candidate_rows(candidates)
     for key, row in extra.items():
         rows.setdefault(key, row)
     counts = {"shown": len(shown), "candidates": len(named), "cut_listed": len(extra) - len(named),
               "shared_ids": len(shared_ids), "shops": len({row.shop for row in rows.values()})}
-    bot_of = assignment(rows.values(), clones) if clones else {}
     cards = first_cards(rows, shown, parts)
+    return BotRows(rows=rows, shown=shown, parts=parts, shared_ids=shared_ids, orders=orders, dearer=dearer,
+                   candidates=named, counts=counts, first_cards=cards)
+
+
+def _choose(found: BotRows, *, clones: int, chosen: Collection[int]) -> BotRows:
+    """Of every shop's rows (`_all_rows`), what the bots numbered `chosen` (of `clones`) ask: every
+    shop when `chosen` is empty or `clones` 0; every shop's bot in `bot_of` either way."""
+    rows, shown, parts, shared_ids = found.rows, set(found.shown), found.parts, set(found.shared_ids)
+    orders, dearer, named, cards = found.orders, set(found.dearer), found.candidates, found.first_cards
+    bot_of = assignment(rows.values(), clones) if clones else {}
     wanted = frozenset(chosen)
     if clones and wanted and wanted != frozenset(range(1, clones + 1)):
         shops = {shop for shop, number in bot_of.items() if number in wanted}
@@ -244,13 +280,103 @@ def read_bot_rows(catalogue: Path, candidates: Path, *, order: bool = False, clo
         dearer &= set(rows)
         named = [key for key in named if key in rows]
         cards = {key: place for key, place in cards.items() if key in rows}
-    found = BotRows(rows=rows, shown=shown, parts=parts, shared_ids=shared_ids, orders=orders, dearer=dearer,
-                    candidates=named, bot_of=bot_of, counts=counts, first_cards=cards)
-    if ledger is not None:
-        from .ledger import load
+    return BotRows(rows=rows, shown=shown, parts=parts, shared_ids=shared_ids, orders=orders, dearer=dearer,
+                   candidates=named, bot_of=bot_of, counts=dict(found.counts), first_cards=cards)
 
-        found.ledger = load(ledger, shops=found.shops if clones and wanted else None)
-    return found
+
+# The files the night's preparation writes for the bots (`write_bot_files`), beside the candidates:
+# each bot of its own reads its shops' rows from its own file, not the whole catalogue (the packages'
+# plan; owner, 2026-12-05: «να χωρέσουνε τουλάχιστον 600 καταστήματα»). A bot read about 7 KB a
+# product the site shows to make its rows (26/11): with the catalogue of 600 shops and more, past the
+# 1.8 GB a bot may hold. Each file names the catalogue and the candidates it was made of (their size,
+# time and place on disk), and a bot reads it only of those very files.
+BOTS_FOLDER = "bots"
+BOT_FILE = "bot-{number}-of-{clones}.json.gz"
+_BOT_FORMAT = "picwise-bot-rows"
+
+
+def _stamp(path: Path) -> list[int]:
+    try:
+        found = path.stat()
+    except OSError:
+        return []
+    return [found.st_size, found.st_mtime_ns, found.st_ino]
+
+
+def bot_file(candidates: Path, *, number: int, clones: int) -> Path:
+    return candidates.parent / BOTS_FOLDER / BOT_FILE.format(number=number, clones=clones)
+
+
+def _to_payload(found: BotRows, *, stamps: Mapping[str, list[int]]) -> dict[str, Any]:
+    from .rows import row_record
+
+    return {
+        "format": _BOT_FORMAT, "version": 1, "stamps": dict(stamps),
+        "rows": [row_record(row) for row in found.rows.values()],
+        "shown": sorted(found.shown), "parts": found.parts, "shared_ids": sorted(found.shared_ids),
+        "orders": found.orders, "dearer": sorted(found.dearer), "candidates": list(found.candidates),
+        "bot_of": found.bot_of, "counts": found.counts, "first_cards": found.first_cards,
+    }
+
+
+def _from_payload(payload: Mapping[str, Any]) -> BotRows:
+    from .rows import row_from_record
+
+    rows = {}
+    for values in payload["rows"]:
+        row = row_from_record(values)
+        rows[row.key] = row
+    return BotRows(rows=rows, shown=set(payload["shown"]), parts=dict(payload["parts"]),
+                   shared_ids=set(payload["shared_ids"]), orders={shop: list(keys) for shop, keys in payload["orders"].items()},
+                   dearer=set(payload["dearer"]), candidates=list(payload["candidates"]),
+                   bot_of={shop: int(number) for shop, number in payload["bot_of"].items()},
+                   counts=dict(payload["counts"]), first_cards={key: int(place) for key, place in payload["first_cards"].items()})
+
+
+def _from_bot_file(catalogue: Path, candidates: Path, *, clones: int, number: int) -> BotRows | None:
+    """A bot's rows from its own file, when it was made of these very files; None otherwise."""
+    path = bot_file(candidates, number=number, clones=clones)
+    try:
+        with gzip.open(path, "rt", encoding="utf-8") as handle:
+            payload = json.load(handle)
+    except (OSError, ValueError, EOFError, zlib.error):
+        return None
+    if not isinstance(payload, dict) or payload.get("format") != _BOT_FORMAT:
+        return None
+    stamps = payload.get("stamps") or {}
+    if stamps.get("catalogue") != _stamp(catalogue) or stamps.get("candidates") != _stamp(candidates) or not stamps.get("catalogue"):
+        return None
+    try:
+        return _from_payload(payload)
+    except (KeyError, TypeError, ValueError):
+        return None
+
+
+def write_bot_files(prepared: Any, catalogue: Path, candidates: Path, *, clones: int,
+                    numbers: Collection[int]) -> dict[str, Any]:
+    """Each bot of its own (`numbers`, of `clones`) its file: what it would read of `catalogue` (the
+    catalogue `prepared` was written to) and `candidates`, its shops in the order of 19.4, made once
+    for all of them from the catalogue in memory. The files of other bots or another count are
+    removed. What was written."""
+    folder = candidates.parent / BOTS_FOLDER
+    folder.mkdir(parents=True, exist_ok=True)
+    stamps = {"catalogue": _stamp(catalogue), "candidates": _stamp(candidates)}
+    every = _all_rows(catalogue_rows_of(prepared, order=True), candidates)
+    keep: set[str] = set()
+    written: dict[str, Any] = {}
+    for number in sorted(set(numbers)):
+        found = _choose(every, clones=clones, chosen=(number,))
+        path = bot_file(candidates, number=number, clones=clones)
+        partial = path.with_name(path.name + ".part")
+        with gzip.open(partial, "wt", encoding="utf-8", compresslevel=6) as handle:
+            json.dump(_to_payload(found, stamps=stamps), handle, ensure_ascii=True, separators=(",", ":"))
+        partial.replace(path)
+        keep.add(path.name)
+        written[str(number)] = {"rows": len(found.rows), "shops": len(found.shops)}
+    for path in folder.glob("bot-*.json.gz"):
+        if path.name not in keep:
+            path.unlink(missing_ok=True)
+    return {"bots": written, "clones": clones}
 
 
 def _peak_mb(who: int) -> float:

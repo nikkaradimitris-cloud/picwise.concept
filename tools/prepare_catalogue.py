@@ -136,6 +136,7 @@ def main(argv: list[str] | None = None) -> int:
     # The rule of how many of a shop's products pass is the checks' (their rules, section 19):
     # its numbers go in the note with theirs.
     checks = {**_checks(capping), "shop_cap": _shop_cap(capping), "main_department": _main_department()}
+    checks["bot_files"] = _bot_files(capping, prepared, args.out)
     itself = _itself(capping)
     categories = _categories()
     print(
@@ -556,6 +557,34 @@ def _shop_cap(capping: _Cap) -> dict[str, object]:
         )
     )
     return summary
+
+
+def _bot_files(capping: _Cap, prepared, out: Path) -> dict[str, object]:
+    """Each bot of its own its file of rows (`picwise_checks.bot_rows.write_bot_files`; the packages'
+    plan, owner 2026-12-05): its shops' rows only, so that no bot reads the whole catalogue to make
+    them. Written when the checks gave the bot its candidates tonight; a failure is only noted, and
+    each bot then reads the catalogue itself, as before."""
+    if capping.candidates is None:
+        return {"written": False, "why": "the checks gave the bot nothing tonight"}
+    try:
+        from picwise_checks.bot_rows import clones_switch, write_bot_files
+        from picwise_checks.ledger import CANDIDATES_NAME
+        from picwise_providers.checks_applied import DECISIONS_ENV
+
+        switch = clones_switch()
+        candidates = Path(str(os.environ.get(DECISIONS_ENV) or "")).parent / CANDIDATES_NAME
+        if not switch.bots:
+            for stale in (candidates.parent / "bots").glob("bot-*.json.gz"):
+                stale.unlink(missing_ok=True)
+            return {"written": False, "why": "no bot of its own"}
+        written = write_bot_files(prepared, out, candidates, clones=switch.clones, numbers=switch.bots)
+    except Exception as error:
+        print(f"prepare_catalogue: the bots' own files NOT written ({_where(error)}); each bot reads the catalogue")
+        return {"written": False, "error": _where(error)}
+    rows = [entry["rows"] for entry in written["bots"].values()]
+    print(f"prepare_catalogue: the bots' own files: {len(rows)} of {written['clones']}, "
+          f"{min(rows, default=0):,} to {max(rows, default=0):,} rows each")
+    return {"written": True, **written}
 
 
 def _main_department() -> dict[str, object]:
