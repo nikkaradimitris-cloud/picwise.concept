@@ -16,7 +16,8 @@
 # kept of a run (this log, public like the repository): counts and the names of the parts that
 # differ, if any; never a link, an id or a key.
 #
-# Run: 2026-12-05, the first (to run again, change this line and push to claude/packages-look).
+# Run: 2026-12-05, the second: where the two catalogues differ, column by column (the first: the same products,
+# pool, candidates and note, but the products' columns not written the same) (to run again, change this line and push to claude/packages-look).
 name: The feed in packages, the look before it is turned on (read-only)
 on:
   push:
@@ -272,7 +273,59 @@ jobs:
               if not same:
                   differ.append(name)
           print("RESULT:", "the same catalogue both ways" if not differ else "DIFFERENT: " + "; ".join(differ))
-          sys.exit(1 if differ else 0)
+          PY
+      - name: Where the two catalogues differ, product by product (column names and counts only)
+        run: |
+          python3 - "$RUNNER_TEMP/look/whole/run/catalogue.json.gz" "$RUNNER_TEMP/look/packages/run/catalogue.json.gz" <<'PY'
+          import sys
+          from collections import Counter
+          sys.path[:0] = ["site-code", "site-code/src"]
+          from pathlib import Path
+          from picwise_providers.prepared_catalogue import read_prepared_catalogue_to_measure, _product_fields
+          from picwise_providers.catalogue_cap import shop_of
+          a = read_prepared_catalogue_to_measure(Path(sys.argv[1]))
+          b = read_prepared_catalogue_to_measure(Path(sys.argv[2]))
+          print(f"read back: {len(a.products):,} and {len(b.products):,} products")
+          counts = Counter()
+          valued, only_whole, only_packages, moved, shops, orders = Counter(), Counter(), Counter(), Counter(), Counter(), Counter()
+          for place, (p, q) in enumerate(zip(a.products, b.products)):
+              if _product_fields(p) != _product_fields(q):
+                  counts["own fields"] += 1
+                  for name, x, y in zip(("provider_key", "id", "title", "brand", "category", "url", "image", "price", "availability", "currency"), _product_fields(p), _product_fields(q)):
+                      if x != y:
+                          valued["own: " + name] += 1
+              ra, rb = dict(p.raw), dict(q.raw)
+              if ra != rb:
+                  counts["columns' values"] += 1
+                  shops[shop_of(p)] += 1
+                  for key in set(ra) | set(rb):
+                      if key not in rb:
+                          only_whole[key] += 1
+                      elif key not in ra:
+                          only_packages[key] += 1
+                      elif ra[key] != rb[key]:
+                          valued[key] += 1
+              elif list(p.raw) != list(q.raw):
+                  counts["columns' order only"] += 1
+                  shops[shop_of(p)] += 1
+                  ka, kb = list(p.raw), list(q.raw)
+                  first = next(i for i, (x, y) in enumerate(zip(ka, kb)) if x != y)
+                  moved[f"{ka[first]} | {kb[first]}"] += 1
+                  orders[(" ".join(ka[first:first + 4]), " ".join(kb[first:first + 4]))] += 1
+              if a.non_new[place] != b.non_new[place]:
+                  counts["condition"] += 1
+              if a.kinds[place] != b.kinds[place]:
+                  counts["kinds"] += 1
+              if (a.search_fields[place] if a.search_fields else None) != (b.search_fields[place] if b.search_fields else None):
+                  counts["search fields"] += 1
+          print("products that differ, by what:", dict(counts) or "none")
+          print("a column's value differs:", dict(valued.most_common(30)))
+          print("a column only read whole:", dict(only_whole.most_common(30)))
+          print("a column only in packages:", dict(only_packages.most_common(30)))
+          print("the first column out of place (whole | packages):", dict(moved.most_common(20)))
+          for (x, y), n in orders.most_common(10):
+              print(f"  {n:,}: whole [{x}] packages [{y}]")
+          print("the shops of the products that differ:", dict(shops.most_common(30)))
           PY
       - name: Remove the key and the copies from the runner
         if: always()
