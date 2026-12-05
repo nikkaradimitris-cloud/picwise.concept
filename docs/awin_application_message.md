@@ -2,6 +2,38 @@
 
 Short and courteous. These are read in twenty seconds.
 
+## PROPOSED 2026-12-05 (20:15 Athens), shown to the owner, NOT SENT: it waits for his yes
+
+For the mass applications of 5/12 (the checks' rules 25.1, his «Ναι σε 1..2..3..4»). His words
+for it (20:04): «Πρόσεχε θα μου στείλεις το μήνυμα ... που θα στείλεις τις αιτήσεις. Δεν πρέπει
+πουθενά να γράφει για σύγκριση τιμών θα γράφει ό,τι βοηθάει τον πελάτη να βρει τις ευκαιρίες τις
+προσφορές να βρει το προϊόν που ανήκει στη μέση τιμή της κατηγορίας και ξεκινάει και δείχνει στις
+γενικές κατηγορίες από το φθηνότερο προϊόν και θα δώσεις και ένα παράδειγμα». No word of comparing
+anywhere (nor "compare": the home page's steps say "4 choices, cheapest first", not "Compare", his
+word in `docs/PICWISE_HOME_STORE_SPEC.md` 8.1).
+Every claim is the site's as it runs: the Recommended first, the middle product in price order of
+the whole result (of 45, the 23rd: the concept's own example), then the three cheapest; the shops'
+offers in their own words (`docs/PICWISE_HOME_STORE_SPEC.md` 5.5); the checks each day on the shop's
+own site, a failure cut the same night (the checks' rules 17); an Awin link never clicked; commission
+never a criterion. 988 characters, for a form that takes 1,000. "[shop name]" is filled per shop.
+
+> Hello [shop name] team,
+>
+> PicWise (picwise.subby.cloud) is a UK shopping search that helps shoppers find good offers and choose quickly.
+>
+> For every search it shows four choices: one Recommended from the middle of the price range for that kind of product, a sensible pick rather than simply the cheapest, then the three cheapest in stock. Broad categories start from the lowest price. Your offers and voucher codes appear on your products, in your own words.
+>
+> Example: a shopper searches for "air fryer" and 45 are in stock. The Recommended is the one in the middle by price (the 23rd), followed by the three cheapest. If you have an offer on one of them, it shows on its card.
+>
+> Every product we show is checked on your own website each day (page, stock, price, photo), and anything that fails is removed the same night. We never click your Awin links automatically, and our order is never paid for or based on commission.
+>
+> We would be glad to work with you.
+>
+> Kind regards,
+> The PicWise team
+
+## Before 5/12 (the message of 16/10, no longer to be sent as it stands)
+
 Rewritten on 2026-10-16 for the price-first plan
 (`docs/picwise_price_first_plan_2026-10-15.md`). The earlier version asked shops for
 ratings; PicWise no longer uses them (see the git history for the old text). What it
