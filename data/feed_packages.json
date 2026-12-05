@@ -1,6 +1,8 @@
 {
-  "on": false,
+  "on": true,
   "why": "The feed judged in packages of rows on disk (docs/PICWISE_PACKAGES_PLAN.md; owner, 2026-11-25: «Το αρχείο κατεβαίνει ολόκληρο και αποθηκεύεται στο σκληρό δίσκο»): true judges the night's feed one package at a time in the folder PICWISE_FEED_PACKAGES_DIR names (the server's picwise-prepare.service); false judges it whole, as before. The same catalogue either way (the trial of 25/11, run 45614883098). Turned true only on the owner's «ανέβασε».",
+  "set": "2026-12-05",
+  "by": "the owner's «Ναι άναψε τα πακέτα», 2026-12-05 16:52 Athens, after the look of that day on the server's copies (server-look-packages.yml): the feed whole and in packages gave the same catalogue",
   "light": true,
   "light_why": "Judged in packages, each product a card can show is written whole to disk with its search fields and only a light copy kept in memory until the caps (picwise_providers.eligible_store; the packages' plan, step 3; the owner, 2026-12-05 16:52 Athens: «Ναι άναψε τα πακέτα ... το κομμάτι που λείπει με το όριο των 5.000»): the same catalogue, the memory of the products the caps keep rather than of all of them. Read only with the packages on; on the site only from its deployment, on his «ανέβασε»."
 }

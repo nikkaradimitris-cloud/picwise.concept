@@ -323,9 +323,13 @@ class TheSwitchTests(unittest.TestCase):
         for name in saved:
             os.environ.pop(name, None)
 
-    def test_off_in_the_repository_until_the_owners_word(self) -> None:
-        self.assertFalse(feed_packages.packages_on())
+    def test_on_in_the_repository_from_the_owners_word(self) -> None:
+        # The owner, 2026-12-05 16:52 Athens: «Ναι άναψε τα πακέτα», after the look that gave the same
+        # catalogue whole and in packages on the server's copies.
+        self.assertTrue(feed_packages.packages_on())
         os.environ[feed_packages.PACKAGES_DIR_ENV] = "/srv/picwise/shared/packages"
+        self.assertEqual(feed_packages.packages_folder(), Path("/srv/picwise/shared/packages"))
+        os.environ.pop(feed_packages.PACKAGES_DIR_ENV)
         self.assertIsNone(feed_packages.packages_folder())
 
     def test_a_trials_folder_or_the_servers_with_the_switch_on(self) -> None:
