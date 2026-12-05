@@ -704,6 +704,9 @@ class _LightKeeper:
         from . import eligible_store
 
         folder.mkdir(parents=True, exist_ok=True)
+        # A night stopped half-way (the server's memory, a restart) leaves its file behind: one more
+        # than six hours old is no night's any more.
+        _remove_stale(folder, "eligible-", hours=6)
         self.work = Path(tempfile.mkdtemp(prefix="eligible-", dir=folder))
         self.store = eligible_store.open_store(self.work)
         self.reads = bool(kind_itself.read_switch()[0])
@@ -749,6 +752,19 @@ class _LightKeeper:
 
         eligible_store.close_store()
         shutil.rmtree(self.work, ignore_errors=True)
+
+
+def _remove_stale(folder: Path, prefix: str, *, hours: float) -> None:
+    import shutil
+    import time
+
+    limit = time.time() - hours * 3600
+    for path in folder.glob(prefix + "*"):
+        try:
+            if path.is_dir() and path.stat().st_mtime < limit:
+                shutil.rmtree(path, ignore_errors=True)
+        except OSError:
+            continue
 
 
 def _prepared_light(packaged: Any, light: _LightKeeper, *, cap: Any, measure_intake: bool, now: datetime | None,

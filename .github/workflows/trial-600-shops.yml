@@ -18,21 +18,23 @@
 #
 # The repository is public and so is this log: the links are secrets, never printed; counts only.
 #
-# Run: 2026-12-05, the first (to run again, change this line and push to claude/trial-600).
+# Run: 2026-12-05, the second: the "normal" feed with more copies (about 750 shops), on claude/trial-600b (the first,
+# run 47537215768: 549 shops in the feed, 6.53 GB) (to run again, change this line and push; a new branch alone did not start it).
 name: The night at the size of 600 shops, a trial (read-only)
 on:
   push:
-    branches: [claude/trial-600]
+    branches: [claude/trial-600, claude/trial-600b]
     paths:
       - '.github/workflows/trial-600-shops.yml'
 permissions:
   contents: read
 concurrency:
-  group: trial-600
+  group: trial-600-${{ github.ref }}
   cancel-in-progress: false
 jobs:
   today:
     name: Today's feed, whole products and light copies, side by side
+    if: github.ref == 'refs/heads/claude/trial-600'
     runs-on: ubuntu-latest
     timeout-minutes: 150
     steps:
@@ -92,7 +94,7 @@ jobs:
           PY
       - name: Remove the feeds
         if: always()
-        run: rm -rf /mnt/trial
+        run: sudo rm -rf /mnt/trial
   six-hundred:
     name: A feed of 600 shops and more (${{ matrix.name }}), light copies
     runs-on: ubuntu-latest
@@ -101,8 +103,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {name: "normal", up_to: "20000"}
-          - {name: "all", up_to: ""}
+          - {name: "normal", up_to: "20000", target: "750"}
+          - {name: "all", up_to: "", target: "600"}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -123,6 +125,7 @@ jobs:
         id: copies
         env:
           UP_TO: ${{ matrix.up_to }}
+          TARGET: ${{ matrix.target }}
         run: |
           python3 tools/synthetic_feed.py --count /mnt/trial/google.bin /mnt/trial/awin.bin > /mnt/trial/shops.json
           python3 - <<'PY' >> "$GITHUB_OUTPUT"
@@ -131,7 +134,8 @@ jobs:
           up_to = int(os.environ["UP_TO"]) if os.environ.get("UP_TO") else None
           small = [name for name, rows in shops.items() if up_to is None or rows <= up_to]
           big = len(shops) - len(small)
-          copies = max(2, math.ceil((600 - big) / max(1, len(small))))
+          target = int(os.environ.get("TARGET") or 600)
+          copies = max(2, math.ceil((target - big) / max(1, len(small))))
           print(f"copies={copies}")
           print(f"today's feeds name {len(shops)} shops ({sum(shops.values()):,} rows); copied: {len(small)}"
                 + (f" with {up_to:,} rows or fewer" if up_to else "") + f", {copies} times each; once: {big};"
@@ -191,4 +195,4 @@ jobs:
             python3 deployment/server/look_shop_rule.py summary /mnt/trial/big --name big 2>&1 | tail -n 3
       - name: Remove the feeds
         if: always()
-        run: rm -rf /mnt/trial
+        run: sudo rm -rf /mnt/trial

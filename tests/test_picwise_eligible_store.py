@@ -138,6 +138,27 @@ class LightRowTests(unittest.TestCase):
         self.assertIs(eligible_store.full_product(whole), whole)
 
 
+class StaleFilesTests(unittest.TestCase):
+    def test_a_night_stopped_half_way_leaves_nothing_after_six_hours(self) -> None:
+        import time
+
+        with tempfile.TemporaryDirectory() as folder:
+            old, new = Path(folder) / "eligible-old", Path(folder) / "eligible-new"
+            for path in (old, new):
+                path.mkdir()
+                (path / "eligible.bin").write_bytes(b"x")
+            past = time.time() - 7 * 3600
+            os.utime(old, (past, past))
+            keeper = state._LightKeeper(Path(folder))
+            try:
+                self.assertFalse(old.exists())
+                self.assertTrue(new.exists())
+                self.assertTrue(keeper.work.exists())
+            finally:
+                keeper.close()
+            self.assertFalse(keeper.work.exists())
+
+
 class _Row:
     """A judged row as the store keeps it (`ProviderEligibilityResult` is pickled the same)."""
 
