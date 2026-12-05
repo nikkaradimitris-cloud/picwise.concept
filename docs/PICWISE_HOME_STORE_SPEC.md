@@ -52,6 +52,12 @@ Each rule names whose it is:
   Στις 24/11, 01:36 είπες «Ναι σε όλα» για τα σημεία των εικόνων (ενότητα 8, σημεία 4 και
   6 έως 15) και «Τελείωνε και ανέβασε τα»: εκείνη την ώρα τα μέρη δεν ήταν χτισμένα, γι' αυτό
   δεν ανέβηκε τίποτα.
+- **Τι άλλαξε στις 27/11 (ενότητα 11), με τα λόγια σου:** περισσότερες κατηγορίες στην
+  αρχική, αυτές που ψάχνει ο κόσμος και όχι όσες έχουμε σήμερα, **μόνο στο κινητό** (7
+  banners αντί για 4, 14 ενότητες αντί για 6, τίποτα από τα παλιά δεν βγήκε)· είδος με
+  λιγότερα από 2 προϊόντα κρύβεται μόνο του από την αρχική, όχι από το site. **Το PC μένει
+  ακριβώς όπως ήταν** (είδες τρεις εκδοχές του και είπες «Το θέλω όπως ήταν πριν την
+  αλλαγή»). Γραφικά και χρώματα δεν αλλάχτηκαν. Δεν έχει ανέβει: περιμένει το «ανέβασε» σου.
 - **Τι δεν αλλάζει:** η αναζήτηση, οι κάρτες, η σειρά, το Recommended, οι τιμές. Τίποτα δεν
   δηλώνεται στη Google· οι νέες σελίδες μένουν κρυφές από αυτήν (`noindex`) μέχρι να πεις.
 
@@ -239,6 +245,8 @@ For a phone first (the rules a phone is given, `@media (max-width:699px)`); a co
 
 ### 5.4 The banners
 
+**Changed on 2026-11-27: section 11 says what holds now.**
+
 A row that scrolls sideways and stops on each banner (CSS scroll snap, no script), each
 320 x 430 px, its text on the plain colour, three drawings below on tiles, a light streak
 behind the drawings only. The small dots under the row follow the scroll with a script and
@@ -323,6 +331,8 @@ A band on `#0f2442`:
 - "How we choose the Recommended ›" leads to its page (7.3).
 
 ### 5.8 Browse by department, and the six sections
+
+**Changed on 2026-11-27: section 11 says what holds now.**
 
 - "Browse by department": thirteen tiles on `#dfe8f7` in a row that scrolls sideways, an
   arrow to all of them (7.1): Computers & tech, Fashion & shoes, Kitchen, Tools & machines,
@@ -864,3 +874,106 @@ department kind's count, cheapest price and Recommended, and how many products e
 covers in each kind, by about 210 searches a worker, each as far as "More" opens it. **H5
 measured their time and memory on the server (9.1): 48.5 s and about 100 MB a worker.** The
 kinds are 207 since the look (9.1).
+
+## 11. More kinds, the whole screen, the rows that slide (2026-11-27)
+
+Decided by the owner on 2026-11-27, in his PicWise Project, of the home page live since
+24/11; built the same day on its own branch (`claude/home-more-kinds`). **Not deployed**: at
+14:13 he said «Δεν ανεβάζουμε τίποτα τώρα» and asked to see it; it waits for his «ανέβασε».
+
+### 11.1 His words
+
+- «Θέλω να προστεθούν περισσότερες κατηγορίες για παράδειγμα οθόνες δεν υπάρχουν ούτε στα
+  καρουζέλ ούτε στα banners ... διάλεξε τις πιο κύρες ... ακόμα και από τα μεγάλα κεντρικά
+  μπάνερ».
+- Told what the catalogue holds most of: «Δεν πρέπει να υπολογίσεις στο σκεπτικό σου τι
+  έχουμε τώρα γιατί έχουμε πλάνο να προσθέσουμε καταστήματα η σελίδα το homepage πρέπει να
+  παρουσιάζει τις πιο διαδεδομένες κατηγορίες που μπορεί να ψάχνει ένας χρήστης».
+- «αν μία κατηγορία έχει λιγότερο από δύο προϊόντα να κρύβεται αυτόματα από τα banners όχι
+  από το site».
+- «δεν θέλω να αλλάξουμε τα γραφικά μου αρέσουν και στο κινητό μου αρέσει πολύ ... Μην
+  πειράξεις χρώματα διάταξη ή οτιδήποτε άλλο απλά πρόσθεσε κατηγορίες».
+- «στο pc ... να εκμεταλλευτούμε όλη την οθόνη όχι μόνο στην αρχική αλλά γενικά το site να
+  παίζει σε όλη την οθόνη», as Amazon does.
+- «Όλα πρέπει να γλιστράνε εάν είναι καρουζέλ και τα πρώτα μπάνερ πάνω πάνω τα μεγάλα και
+  αυτά πρέπει να γλιστράνε».
+
+### 11.2 The kinds (`data/home_store.json`)
+
+Which kinds: Claude's estimate of what UK buyers search most, inside the categories the
+owner keeps open; **not measured** (told to him: only the month's ten are measured; a
+measure of about 120 kinds in Keyword Planner was offered and not taken up). Nothing of
+24/11 was taken away.
+
+- **Seven banners on a phone** (four until then; a computer keeps its four, 11.4): Offers; Fashion & shoes, "Boots, dresses & trainers";
+  Computers & tech, "Laptops, phones & TVs" (in the place of "Laptops, printers & routers");
+  Home & kitchen (as it was); Furniture, "Sofas, beds & mattresses"; Tools & machines (as it
+  was); Watches & jewellery, "Watches, rings & necklaces". Ink and blue by turns after the
+  gold.
+- **Fourteen sections on a phone** (six until then), a grid of four and a row that slides
+  by turns: Kitchen favourites; Style (+ hoodies, jackets, jeans, shoes, handbags); Phones &
+  TV; Home appliances; Comfort at home; Computers & office (+ monitors, keyboards, desktop
+  PCs); Jewellery; Living room & bedroom; Home & furniture; Tools & garden (+ chainsaws,
+  hedge trimmers, angle grinders); Gaming; Toys & games; Sports & outdoors; Cameras & audio.
+- **The Recommended band**: its six, then laptop, monitor, TV, smartphone, vacuum cleaner,
+  office chair. A card is still its search's Recommended tonight or nothing (5.7).
+- Every word a tile or a banner searches is a kind of `data/home_departments.json`, in its
+  spelling (pinned).
+- **41 drawings added to the site's files** (`tools/draw_home_art.py`), the family of 23/11:
+  the same colours, the same light; 34 drawn now, 7 drawn on 23/11 and used by no tile
+  until now.
+
+### 11.3 Fewer than two products
+
+A kind whose search holds fewer than two products tonight (`home_store.MIN_PRODUCTS`,
+counted as its page counts them: `home_store_facts.products_shown`) is on no tile of the
+home page and in no banner's words. Its search, its department's page and the search box
+are untouched: the home page alone.
+
+- A tile: left out; a section left with fewer than two tiles is left out (as 5.8).
+- A banner of kinds (`Banner.kinds`, the most searched first; `lead`, how many of the first
+  its own title names): while its lead kinds all have two products, the file's title and
+  drawings; else the title names the first three kinds that have them ("Laptops, monitors
+  & tablets") and the drawings are theirs; with fewer than two such kinds the banner is not
+  drawn (`home_store.banner_as_shown`).
+- While tonight's products are not counted (a start, the Vercel backup), every tile is
+  drawn and every banner reads as its file, as before.
+
+### 11.4 On a computer: the page of 24/11; the new kinds on a phone alone
+
+**A computer's page is the page of 24/11, picture for picture**: its four banners (the
+third "Laptops, printers & routers"), its six sections of four tiles in their order, its
+six Recommended, its width (1,190 px), nothing that slides. Everything section 11.2 adds is
+a phone's alone (under 700 px).
+
+How: an item of `data/home_store.json` marked `"phone": true` is drawn with the class
+`pw-hs-phone`, the one marked `"pc": true` (the banner of 24/11 that a phone's "Laptops,
+phones & TVs" takes the place of) with `pw-hs-pc`; two rules, the only ones added to the
+styles of 24/11 and after them, hide the first from 700 px and the second under it. A
+section left with fewer than two tiles for a computer, and the band left with fewer than
+two cards for it, are a phone's alone. Each banner's dot is seen where its banner is (the
+script counts the dots that are seen). The rule of fewer than two products (11.3) holds on
+both. `page_styles`, `browser_lists` and `store_pages` are the site's (`2330108`), word for
+word.
+
+How it came about, all on 2026-11-27: he asked for the computer's page as the phone's, for
+the whole screen («να εκμεταλλευτούμε όλη την οθόνη ... γενικά το site να παίζει σε όλη την
+οθόνη») and for every carousel to slide («Όλα πρέπει να γλιστράνε εάν είναι καρουζέλ»). It
+was built so and shown to him in a live preview, three times: (1) every page up to
+1,920 px, arrows on the rows, sections two side by side: «Σε pc είναι χάλια», «Να κρατηθεί
+η ίδια λογική με το κινητό ...»; (2) the sections one under another (`056d3b1`): «Άστο όπως
+είναι σήμερα δεν μου αρέσει ανάπτυξη γραφικών στο pc», and, asked, "the computer as today,
+with the new kinds"; (3) the styles of 24/11 with the new kinds (`d75bd62`: seven banners in
+two lines, rows of nine tiles in three): «Το θέλω όπως ήταν πριν πριν την αλλαγή», and,
+asked, "the new kinds on the phone only". **Told to him: a computer's visitor still finds
+no monitors on the home page, which was his first example.**
+
+### 11.5 Checked
+
+The fast suite: 371 of 373 modules, the 2 known (`tests/test_picwise_home_more_kinds.py`
+new; four tests of `tests/test_picwise_home_store.py` moved to the new numbers). A computer's page compared with the site's
+(`2330108`) picture for picture at 700, 800, 1,000, 1,366 and 1,920 px: the same. A phone's
+read at 390 px. **Not read
+before it: the Recommended cards of the six kinds added to the band on the real catalogue**
+(the session could not open the live searches); read on the live home page after it.
+
