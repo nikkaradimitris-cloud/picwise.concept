@@ -51,7 +51,10 @@ ExecStart=/usr/bin/time -f "prepare_catalogue: peak memory %%M KB, %%e s" /usr/b
     tools/prepare_catalogue.py --keep-going \
     --static-dir /srv/picwise/shared/public --out /srv/picwise/shared/prepared/catalogue.json.gz \
     --memory /srv/picwise/shared/prepared/catalogue_memory.sqlite
-TimeoutStartSec=60min
+# 100 minutes since the 600 shops' trial of 2026-12-05 (the light copies, 5,000 a shop): 22 to
+# 29.5 minutes on GitHub's runner for 549 to 684 shops, 49.5 for every shop copied four times
+# (10.9 million rows); the server reads about 1.6 times slower than the runner.
+TimeoutStartSec=100min
 Nice=10
 # A ceiling, so that reading a large feed can never take the memory the site needs.
 # Raised on 2026-11-19 for the second Awin link (the trial's peak 15.4 GB; one GB more the

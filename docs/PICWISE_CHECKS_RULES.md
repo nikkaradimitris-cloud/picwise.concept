@@ -2328,9 +2328,32 @@ quality, down three days.
   no main category, the switch off, the bot's products again, and the preparation whole and in
   packages giving the same catalogue with the rule).
 
-### 25.3 What is left
+### 25.3 The look before the «ανέβασε» (5/12, read-only) and what is left
 
-- His «ανέβασε» for the deployment (with the missing piece of the packages: the plan's step 3).
-- How much the site loses: today 9 shops of 101 show more than 5,000 (108,052 products of
-  prepared.json, 5/12): about 30,000 fewer from the cap alone, more from the main category; the
-  look before the «ανέβασε» says it exactly.
+The server's copies of 5/12 prepared by the site's code (10,000 a shop, in packages) and by the
+work branch's (`.github/workflows/server-look-shop-rules.yml` on `claude/shop-rules-look`; the
+list's kinds closing whole off in the runner's copy, as on the site):
+
+| | the site | 5,000 and the main category (run 47542207168) | 5,000 alone (run 47546970109) |
+|---|---|---|---|
+| products | 108,055 | 74,741 | 77,966 |
+| shops | 101 | 101 | 101 |
+| kinds left with no product | 0 | **33** | 0 |
+| kinds that lose over half | | 79 | 28 |
+| kinds searched by their first name, first 4 cards the same | | 154 of 312 | 221 of 312 |
+| the 40 searches, first 4 cards the same | | 13 | 16 |
+| the night's peak (GitHub's runner) | 10.17 GB | 4.42 GB | 4.44 GB |
+
+The 33: action camera, backpack, bicycle helmet, bike lock, camera, chainsaw, cutlery, dash cam,
+drone, e-scooter, face cream, fire pit, garden sprayer, glassware, hedge trimmer, kitchen scale,
+knife set, lawn mower, leaf blower, mirror, nail polish, pressure washer, robot vacuum, scooter,
+sleeping bag, tape measure, tent, tiller, tv box, utility knife, washing machine, water pump, yoga
+mat: big shops' products outside their main Google category (Tooled Up: hardware, 78% of its rows,
+its garden machines under home & garden; InStock UK: apparel, 29%; Back to the Office: electronics,
+32%, its cameras and furniture apart). Tooled Up shows 2,542 with it (only so many of its hardware
+passed the checks; the bot asks the rest), 5,000 without. The main category cuts after the products
+are held light: it gains the night no memory, it changes only which products show.
+
+Left, each on the owner's word (put to him 5/12, 20:00 Athens): the «ανέβασε»; the main category
+off until the new shops fill those kinds (Claude's proposal; `"main_department": false` with his
+word), or on as he decided it; the closed categories (`kinds`) with it or not.

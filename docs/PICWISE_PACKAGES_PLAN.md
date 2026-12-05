@@ -196,3 +196,24 @@ read-only): today's feed light and whole side by side (the same catalogue, the m
 feed of 600 shops and more made of today's (`tools/synthetic_feed.py`: each copy a shop of its own,
 with ids, barcodes, part numbers and links of its own), prepared in packages light: the night's memory
 and time, and the catalogue read as one of the site's workers reads it.
+
+**Each bot its own rows (5/12, built, NOT DEPLOYED).** A bot made its rows from the whole catalogue in
+a process of its own (`picwise_checks.bot_rows.read_apart`): about 7 KB a product the site shows (26/11),
+which the catalogue of 600 shops and more (the trial's 272,008 products) takes past the 1.8 GB a bot may
+hold. Now the night's preparation, once the candidates are written, makes every shop's rows once from the
+catalogue in memory and writes each bot of its own its file (`checks/bots/bot-N-of-8.json.gz`,
+`bot_rows.write_bot_files`); a bot reads its file when it was made of the very catalogue and candidates it
+would read (their size, time and place on disk), else the catalogue as before. The same rows either way
+(`tests/test_picwise_bot_files.py`). The night's recording still reads the whole catalogue (its 5 GB).
+
+**The trial's numbers (5/12, GitHub's runner, 15 GB, 4 processors; the server reads about 1.6 times
+slower).** Today's feed: the products light 4.52 GB against 9.28 whole in packages, the same catalogue
+(129,794 products), 18.8 minutes against 14.0. Shops copied to 600 and more, those of 20,000 rows or
+fewer copied: 684 shops in the feed, 608 on the site, 300,340 products, peak 7.23 GB, 22.0 minutes
+(run 47542034594); 549 and 490, 272,008, 6.53 GB, 29.5 minutes (run 47537215768); every shop copied
+four times, the biggest too (10.9 million rows, 23 packages): 576 and 516, 316,796, 13.87 GB, 49.5
+minutes. The night's memory is about 2.9 GB and 1.7 KB a product a card can show (each held light);
+one of the site's workers 1.06 to 1.15 GB with the 40 searches. Hence the night's limit of 100
+minutes (`picwise-prepare.service`, 60 before; built, not deployed). Past about 600 shops with big
+feeds, the next step would be the shop's 5,000 (and the bot's 10,000) applied inside each package, so
+that only those are held: not built, not asked.

@@ -208,7 +208,7 @@ if [ "$PREPARE" = yes ]; then
   # it (its unit's After=), so that a night is never lost to a deployment.
   systemctl start picwise-prepare.service || echo "preparing failed; the site keeps the last prepared file (30 h)"
   # The summary line, the peak memory and length, and systemd's own line, of this run.
-  journalctl -u picwise-prepare.service -n 20 -o cat --no-pager --since "-65min" \
+  journalctl -u picwise-prepare.service -n 20 -o cat --no-pager --since "-105min" \
     | grep -E 'prepare_catalogue|Consumed' | tail -n 3 || true
 else
   echo "not prepared again: the change does not concern the catalogue; this release reads the one in place ($BEFORE)"
