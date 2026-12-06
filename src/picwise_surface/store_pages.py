@@ -301,8 +301,9 @@ def render_how_we_choose_page(*, parts: frozenset[str] | None = None) -> str:
         + "<h2>Two safeguards</h2>"
         + _ul("One extreme price does not move the middle: a product that costs at least twice the next dearest is left "
               "out of the count.",
-              "The Recommended carries a barcode number (EAN), which PicWise needs to check that the same product is not "
-              "cheaper in another shop. If the middle product has none, PicWise takes the nearest one that has.")
+              # Owner, 2026-12-06: no sentence that reads as price comparison («Να φύγουν και οι δύο φράσεις»).
+              "The Recommended carries a barcode number (EAN), so that PicWise knows exactly which product it is. If "
+              "the middle product has none, PicWise takes the nearest one that has.")
         + "<h2>When there is no Recommended</h2>"
         + _ul("When too few products match to have a middle price.",
               "When no mid-priced product carries a barcode number.",

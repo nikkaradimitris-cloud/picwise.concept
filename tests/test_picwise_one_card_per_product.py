@@ -321,8 +321,11 @@ class CheaperElsewherePageTests(unittest.TestCase):
         cards = dict(zip(titles, prices))
         self.assertEqual(cards["Fixturon Runner Trainers White UK 9"], "£35.00")
         self.assertEqual(cards["Fixturon Runner Trainers Black Size 8"], "£39.99")
+        # The cheaper shop's card stands higher up; since 2026-12-06 the card with the variants
+        # no longer names another shop's price (owner: «Να φύγουν και οι δύο φράσεις»).
         marks = [html.unescape(line) for line in re.findall(r'<p class="pw-card-cheaper">(.*?)</p>', page)]
-        self.assertEqual(marks, ["White, Size 9 is £35.00 at Fixture Other Shoes"])
+        self.assertEqual(marks, [])
+        self.assertNotIn("is £35.00 at Fixture Other Shoes", html.unescape(page))
         text = " ".join(html.unescape(re.sub(r"<[^>]+>", " ", page)).split())
         self.assertIn("Colours at the shop: Black, White", text)
         self.assertIn("4 of 4", text)

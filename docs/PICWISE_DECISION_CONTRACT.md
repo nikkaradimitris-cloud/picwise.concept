@@ -929,8 +929,10 @@ The owner: «ένα μαγαζί πουλάει ένα ζευγάρι παπού
      the offers of one shop or of several with one barcode. The shop with the most
      variants is the card's; another shop selling one of them alone, cheaper than the
      card's shop sells it, is a card of its own (cheaper, so higher; "Sold by 2 shops"
-     when the card's shop sells it too), and the card says so in green, two at
-     most: "White, Size 9 is £35.00 at Other Shoes" (`variant_names.variant_label`). The
+     when the card's shop sells it too); until 6/12 the card also said so in green, two
+     at most ("White, Size 9 is £35.00 at Other Shoes", `variant_names.variant_label`),
+     a line taken off on the owner's word of 2026-12-06 («Να φύγουν και οι δύο φράσεις»:
+     it read as price comparison; the cheaper card itself stands higher up). The
      same variant at the card shop's price or dearer stays in the card, as one product
      sold by several shops; a product with no variants at any shop is one card at its
      cheapest, as before ("Price first" 5).

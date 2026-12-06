@@ -247,14 +247,13 @@ _PRICE_FIRST_FEED_NOTE = "Prices and stock are as the shops list them."
 _PRICE_FIRST_RECOMMENDED_FITTING_LABEL = "Mid-priced of those that fit"
 _RECOMMENDED_AMONG_FITTING = "The Recommended is mid-priced of those that fit."
 _NO_RECOMMENDED_TOO_FEW = "No Recommended here: these products have no middle price to pick."
-_NO_RECOMMENDED_NO_CODE = (
-    "No Recommended here: no mid-priced product carries a barcode number (EAN), which PicWise needs "
-    "to check that it is not cheaper in another shop."
-)
+# The reason the barcode is needed is left unsaid since 2026-12-06 (owner: «Να φύγουν και οι
+# δύο φράσεις»): "which PicWise needs to check that it is not cheaper in another shop" read
+# as price comparison, which PicWise is not.
+_NO_RECOMMENDED_NO_CODE = "No Recommended here: no mid-priced product carries a barcode number (EAN)."
 _NO_RECOMMENDED_TOO_FEW_FITTING = "No Recommended here: too few products say they fit to have a middle price."
 _NO_RECOMMENDED_NO_CODE_FITTING = (
-    "No Recommended here: no mid-priced product of those that fit carries a barcode number (EAN), "
-    "which PicWise needs to check that it is not cheaper in another shop."
+    "No Recommended here: no mid-priced product of those that fit carries a barcode number (EAN)."
 )
 _PRICE_FIRST_DISCLOSURES = {
     "recommended": f"{_RECOMMENDED_MID_PRICED} {_PRICE_FIRST_FEED_NOTE}",
@@ -754,7 +753,6 @@ def _build_price_first_cards(
     shops = dict(getattr(resolution, "provider_feed_shop_counts", ()) or ())
     places = dict(getattr(resolution, "provider_feed_price_ranks", ()) or ())
     variants = dict(getattr(resolution, "provider_feed_variant_lists", ()) or ())
-    cheaper = dict(getattr(resolution, "provider_feed_variant_marks", ()) or ())
     total = int(getattr(resolution, "provider_feed_total_count", 0) or 0)
     products = first_page + opened
     labels = build_fact_based_choice_labels(products)
@@ -819,12 +817,12 @@ def _build_price_first_cards(
                 "extra_line": shops_label if is_recommended or (offer and shops_label) else "",
                 # Its variants at the shop, where the visitor chooses them.
                 "variant_lines": _variant_lines(kinds),
-                # A variant another shop sells cheaper, a card of its own higher up (owner's
-                # rule 3, 2026-11-19): "Green is £18.00 at Shop A".
-                "cheaper_lines": [
-                    f"{label} is {price} at {shop_display_name(str(shop_name))}"
-                    for label, price, shop_name in (cheaper.get(product_id) or ())
-                ][:2],
+                # A variant another shop sells cheaper is a card of its own higher up (owner's
+                # rule 3, 2026-11-19); this card no longer says "Green is £18.00 at Shop A"
+                # (owner, 2026-12-06: «Να φύγουν και οι δύο φράσεις»: it read as price
+                # comparison). The selection still names those variants
+                # (`provider_feed_variant_marks`), unused here.
+                "cheaper_lines": [],
                 "offer": offer or None,
                 "note": _card_note(label),
                 "meta": "",
