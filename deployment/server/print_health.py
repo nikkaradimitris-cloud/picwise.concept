@@ -73,7 +73,10 @@ MAX_AGE_HOURS = 30.0
 # και θα τα κάνεις 20»).
 MAX_NIGHT_MEMORY_GB = 20.0
 MIN_AVAILABLE_GB = 4.0
-MAX_PREPARE_MINUTES = 30.0
+# 60 since 2026-12-05 (the night's limit 100 minutes, `picwise-prepare.service`): the products held
+# light take about a third longer than whole (18.8 against 14.0 minutes on the runner) and 600 shops
+# about 35 to 47 minutes on the server; 30 before.
+MAX_PREPARE_MINUTES = 60.0
 MIN_FREE_DISK_GB = 20.0
 # The AI layer's cap, `picwise_ai.service.DAILY_CAP_USD`.
 AI_DAILY_CAP_USD = 1.00

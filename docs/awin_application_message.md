@@ -2,30 +2,37 @@
 
 Short and courteous. These are read in twenty seconds.
 
-## PROPOSED 2026-12-05 (20:15 Athens), shown to the owner, NOT SENT: it waits for his yes
+## PROPOSED 2026-12-06 (12:20 Athens), shown to the owner, NOT SENT: it waits for his yes
 
 For the mass applications of 5/12 (the checks' rules 25.1, his «Ναι σε 1..2..3..4»). His words
-for it (20:04): «Πρόσεχε θα μου στείλεις το μήνυμα ... που θα στείλεις τις αιτήσεις. Δεν πρέπει
+for it, 5/12 20:04: «Πρόσεχε θα μου στείλεις το μήνυμα ... που θα στείλεις τις αιτήσεις. Δεν πρέπει
 πουθενά να γράφει για σύγκριση τιμών θα γράφει ό,τι βοηθάει τον πελάτη να βρει τις ευκαιρίες τις
 προσφορές να βρει το προϊόν που ανήκει στη μέση τιμή της κατηγορίας και ξεκινάει και δείχνει στις
-γενικές κατηγορίες από το φθηνότερο προϊόν και θα δώσεις και ένα παράδειγμα». No word of comparing
-anywhere (nor "compare": the home page's steps say "4 choices, cheapest first", not "Compare", his
-word in `docs/PICWISE_HOME_STORE_SPEC.md` 8.1).
-Every claim is the site's as it runs: the Recommended first, the middle product in price order of
-the whole result (of 45, the 23rd: the concept's own example), then the three cheapest; the shops'
-offers in their own words (`docs/PICWISE_HOME_STORE_SPEC.md` 5.5); the checks each day on the shop's
-own site, a failure cut the same night (the checks' rules 17); an Awin link never clicked; commission
-never a criterion. 988 characters, for a form that takes 1,000. "[shop name]" is filled per shop.
+γενικές κατηγορίες από το φθηνότερο προϊόν και θα δώσεις και ένα παράδειγμα»; and 6/12 12:11, on
+the first draft (of 5/12 20:15): «είναι με τη λογική e-shop όλα τα e-shop ξεκίνα να δείχνουν
+προϊόντα από τα φθηνότερα... Απλά θέλω να είναι σαφές για να μην μπερδευτεί κάποιος και σου πει αυτό
+εδώ πέρα είναι σύγκριση τιμών ίσως πρέπει να το αναφέρουμε απευθείας το [PicWise] δεν είναι σύγκριση
+τιμών είναι μία πλατφόρμα που βοηθάει το χρήστη να βρει πιο εύκολα αυτό που χρειάζεται για αυτό το
+λόγο δεν έχουμε επικεντρωθεί σε αυτή τη διαδικασία». So the words "price comparison" stand only in
+the sentence that says PicWise is not one. Every claim is the site's as it runs: the Recommended
+first, the middle product in price order of the whole result (of 45, the 23rd: the concept's own
+example), then the three cheapest; the shops' offers in their own words
+(`docs/PICWISE_HOME_STORE_SPEC.md` 5.5); the checks each day on the shop's own site, a failure cut
+the same night (the checks' rules 17); an Awin link never clicked; commission never a criterion.
+Put to him with it: some cards say "Lowest price of N shops" (`picwise_surface.reference`, a product
+several shops sell), which a programme's reviewer may read as comparing prices whatever the message
+says. 997 characters, kept under 1,000 in case Awin's form limits it (its limit not known).
+"[shop name]" is filled per shop.
 
 > Hello [shop name] team,
 >
-> PicWise (picwise.subby.cloud) is a UK shopping search that helps shoppers find good offers and choose quickly.
+> PicWise (picwise.subby.cloud) is not a price comparison site. It is a UK shopping platform that helps people find what they need more easily, so comparing prices is not our focus.
 >
-> For every search it shows four choices: one Recommended from the middle of the price range for that kind of product, a sensible pick rather than simply the cheapest, then the three cheapest in stock. Broad categories start from the lowest price. Your offers and voucher codes appear on your products, in your own words.
+> Like most online shops, it starts from the lowest price. Every search shows four choices: one Recommended from the middle of the price range (a sensible pick, not simply the cheapest), then the three lowest-priced. Your offers and voucher codes appear on your products, in your own words.
 >
-> Example: a shopper searches for "air fryer" and 45 are in stock. The Recommended is the one in the middle by price (the 23rd), followed by the three cheapest. If you have an offer on one of them, it shows on its card.
+> Example: someone searches for "air fryer" and 45 are in stock. The Recommended is the one in the middle by price (the 23rd), followed by the three lowest-priced. Any offer you have on them shows on their cards.
 >
-> Every product we show is checked on your own website each day (page, stock, price, photo), and anything that fails is removed the same night. We never click your Awin links automatically, and our order is never paid for or based on commission.
+> We check every product we show on your website each day (page, stock, price, photo) and remove what fails the same night. We never click your Awin links automatically, and our order is never paid for or set by commission.
 >
 > We would be glad to work with you.
 >

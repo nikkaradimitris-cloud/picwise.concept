@@ -2283,7 +2283,7 @@ quality, down three days.
 - Made by the daily scheduled task («PicWise — Ημερήσια αναφορά») as the next step of the day's
   work; what it found goes in that day's report, in plain Greek.
 
-## 25. 5,000 a shop on the site, 10,000 asked a day, and a shop over it keeps its main category (owner, 5/12): decided; built 5/12 (Claude Opus 5.5); NOT DEPLOYED, it waits for his «ανέβασε»
+## 25. 5,000 a shop on the site, 5,000 asked a day (10,000 until 6/12), and a shop over it keeps its main category (owner, 5/12; the main category off since 5/12 20:04): decided; built 5/12 (Claude Opus 5.5); NOT DEPLOYED, it waits for his «ανέβασε»
 
 ### 25.1 His words (2026-12-05, Athens)
 
@@ -2308,6 +2308,14 @@ quality, down three days.
 ### 25.2 As built (`data/shop_cap_switch.json`, `picwise_providers.shop_department`)
 
 - `most` 5,000 and `asked` 10,000 (`shop_cap.shop_limits`): the rest of 19 and 23 as it stands.
+- **6/12, 12:11 Athens, his word: `asked` 5,000**, as many as a shop may show: «10.000 έλεγχοι είναι
+  δύο φορές να σκανάρετε το κάθε κατάστημα δεν χρειάζεται μία φορά πέντε χιλιάδες ελέγχει έτσι όπως
+  τους σκέφτομαι». Told him: 10,000 asked no shop twice (21 stands: a product at most once a day);
+  the room above `most` went to the candidates for the places that open. With `asked` equal to
+  `most` the order of 20.7.4 still holds (the shown products, then the candidates, then those a
+  cheaper shop shows): a shop below 5,000 asks candidates for its open places, without the quarter
+  more of 19.6.2 when it is at its 5,000; a failed product's place fills the next night, as before;
+  a shop's day asks half the pages at most (5,000 pages at 3 to 10 seconds a page: 4 to 14 hours).
 - A shop's top category is counted over every row of the feed the night judges (whole or in
   packages: the same rows), shown or not (`shop_department.DepartmentCount`). A row's category: its
   shelf in the feed when it is one of Google's (British names read as Google's, the form the cap
