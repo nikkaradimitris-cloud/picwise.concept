@@ -115,8 +115,10 @@ otherwise; on a post day the report's «Posts:» line says so.
    **The site's pages and its certificate, from outside** (owner, 2026-12-03, «Ναι και στα
    τρία» to the report's question 3: the monthly check's pages and the certificate's expiry
    every day, read only; a scheduled session reaches neither): after the health run, put the
-   branch `claude/site-pages` back at the work branch's head (`git push origin --delete
-   claude/site-pages`, then `git push origin HEAD:refs/heads/claude/site-pages`): its push
+   branch `claude/site-pages` back at the work branch's head (`git push origin
+   HEAD:refs/heads/claude/site-pages`, a fast-forward while the branch stands at an older head of
+   the work branch; only when it does not, `git push origin --delete claude/site-pages` first,
+   which a scheduled session may be refused, as on 6/12): its push
    starts `.github/workflows/site-pages.yml` (`deployment/server/check_site_pages.py`, about
    two minutes); read its job's log. A page that does not answer 200, or answers empty or with
    an error page, and a certificate with fewer than 21 days left, each "over the limit: …", go
