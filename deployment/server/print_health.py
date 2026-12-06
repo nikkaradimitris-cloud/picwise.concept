@@ -300,6 +300,31 @@ def _counts(counts: object) -> str:
     return ", ".join(f"{name} {count:,}" for name, count in sorted((counts or {}).items())) if isinstance(counts, dict) else ""
 
 
+def look_at_shelves_night(check: Health) -> None:
+    """The AI's categories asked this morning (`picwise-shelves`'s note): the first reading, and
+    the second of what the first put on a broad line (owner, 2026-12-07)."""
+    shelves = read_json(SHELVES_NOTE)
+    if shelves is not None:
+        stopped = str(shelves.get("stopped") or "")
+        check.say(f"checks, the AI's categories on {shelves.get('night')}: {int(shelves.get('asked') or 0):,} asked, "
+                  f"{int(shelves.get('answered') or 0):,} answered ({int(shelves.get('no_line_fits') or 0):,} no line "
+                  f"fits), {int(shelves.get('refused') or 0):,} refused, {int(shelves.get('left') or 0):,} left; "
+                  f"${float(shelves.get('cost_usd') or 0):.2f}" + (f"; stopped: {stopped}" if stopped else ""))
+        check.limit("budget" in stopped, f"the AI's categories stopped at the night's brake of $10 ({stopped})")
+        second = shelves.get("second") if isinstance(shelves.get("second"), dict) else None
+        if second is not None and second.get("on"):
+            # The second reading of what the first put on a broad line (owner, 2026-12-07).
+            stopped = str(second.get("stopped") or "")
+            check.say(f"checks, the AI's categories, the second reading ({second.get('model') or 'the stronger model'}): "
+                      f"{int(second.get('asked') or 0):,} asked of {int(second.get('named') or 0):,} named, "
+                      f"{int(second.get('answered') or 0):,} answered ({int(second.get('no_line_fits') or 0):,} no line "
+                      f"fits), {int(second.get('refused') or 0):,} refused, {int(second.get('left') or 0):,} left; "
+                      f"${float(second.get('cost_usd') or 0):.2f}" + (f"; stopped: {stopped}" if stopped else ""))
+            check.limit("budget" in stopped, f"the second reading stopped at its night's brake of $2 ({stopped})")
+        elif second is not None and second.get("error"):
+            check.say(f"checks, the AI's categories, the second reading failed: {second.get('error')}")
+
+
 def look_at_checks(check: Health, runner: Run) -> None:
     """The shops' checks: the bot's note of its night (`CHECKS_NOTE`, counts and shop names
     only) and what the preparation applied of it (the public note's `checks`)."""
@@ -463,14 +488,7 @@ def look_at_checks(check: Health, runner: Run) -> None:
                   + f", {int(category.get('not_asked_yet') or 0):,} not asked yet")
     check.limit(bool(category.get("held_by_its_brake")),
                 "the category's brake held: too many products with none in one night, none cut (rules 5.5, 7.4)")
-    shelves = read_json(SHELVES_NOTE)
-    if shelves is not None:
-        stopped = str(shelves.get("stopped") or "")
-        check.say(f"checks, the AI's categories on {shelves.get('night')}: {int(shelves.get('asked') or 0):,} asked, "
-                  f"{int(shelves.get('answered') or 0):,} answered ({int(shelves.get('no_line_fits') or 0):,} no line "
-                  f"fits), {int(shelves.get('refused') or 0):,} refused, {int(shelves.get('left') or 0):,} left; "
-                  f"${float(shelves.get('cost_usd') or 0):.2f}" + (f"; stopped: {stopped}" if stopped else ""))
-        check.limit("budget" in stopped, f"the AI's categories stopped at the night's brake of $10 ({stopped})")
+    look_at_shelves_night(check)
 
 
 # The stable day (the checks' rules 23.6; the brief the owner gave on 26/11): the failures of a
@@ -654,6 +672,14 @@ def look_at_categories(check: Health) -> None:
               f"can show {int(note.get('closed') or 0):,} {'closed' if applied else 'would be closed'}, "
               f"{int(note.get('open') or 0):,} open, {int(note.get('undecided') or 0):,} with no category from the AI yet"
               + (f"; most closed: {shops}" if shops else ""))
+    second = note.get("second") if isinstance(note.get("second"), dict) else None
+    if second is not None and second.get("on"):
+        # The second reading of what the first put on a broad line (owner, 2026-12-07).
+        lines = ", ".join(f"{item.get('google')} {int(item.get('closed') or 0):,}"
+                          for item in (second.get("closed_by_line") or [])[:5])
+        check.say(f"categories, the second reading: {int(second.get('judged') or 0):,} products judged by it, "
+                  f"{int(second.get('closed') or 0):,} of them {'closed' if applied else 'would be closed'}"
+                  + (f" ({lines})" if lines else "") + f"; {int(second.get('answers') or 0):,} answers kept")
     kinds = note.get("kinds") if isinstance(note.get("kinds"), dict) else None
     if kinds is not None:
         # The kinds the list closes whole (owner, 2026-12-04: «Ωραία να κλείσουν εντελώς αυτές»).

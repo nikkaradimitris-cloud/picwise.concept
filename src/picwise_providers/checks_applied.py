@@ -483,14 +483,56 @@ def shelf_items(products: Sequence[ProviderProduct]) -> list[dict[str, Any]]:
     return sorted(items.values(), key=lambda item: (-item["products"], item["k"]))
 
 
-def write_shelf_job(items: Sequence[Mapping[str, Any]], folder: str | os.PathLike[str] | None = None) -> dict[str, Any] | None:
+# The second reading's job (`deployment/server/shelves_service.py`; owner, 2026-12-07 00:40
+# Athens, «Ναι να το φτιάξεις»), beside the first's.
+SECOND_JOBS_NAME = "second.jsonl.gz"
+
+
+def second_items(products: Sequence[ProviderProduct]) -> list[dict[str, Any]]:
+    """Of the products given (those the cap keeps and the next ones it would take), the ones the
+    AI's first reading put on a broad line (`category_scope.Switches.general`) that the second
+    reading has not answered about that line, one item a question, as `shelf_items` gives them,
+    with the line (`first`); none unless the categories' list is on with its `second`."""
+    from picwise_ai.shelves import shop_words
+
+    from . import category_scope
+    from .ai_shelves import answers, is_slip, key_of, second_answers, second_line_of
+
+    switches = category_scope.read_switches()
+    table = answers()
+    if switches is None or not switches.on or not switches.second or not table:
+        return []
+    second = second_answers()
+    items: dict[str, dict[str, Any]] = {}
+    for product in products:
+        raw = product.raw if isinstance(product.raw, Mapping) else {}
+        asked = key_of(product.title, product.brand, raw)
+        line = table.get(asked)
+        if not line or is_slip(line):
+            continue
+        item = items.get(asked)
+        if item is None:
+            if not switches.general(category_scope.levels_of(line)) or second_line_of(asked, line, second) is not None:
+                continue
+            about = next((" ".join(str(raw.get(name)).split()) for name in _DESCRIPTION_KEYS
+                          if str(raw.get(name) or "").strip()), "")
+            item = items[asked] = {"k": asked, "title": " ".join(str(product.title or "").split()),
+                                   "brand": str(product.brand or ""), "price": str(product.price_text or ""),
+                                   "category": shop_words(raw), "about": about[:_ABOUT_CHARS], "shop": _shop(product),
+                                   "products": 0, "first": line}
+        item["products"] += 1
+    return sorted(items.values(), key=lambda item: (-item["products"], item["k"]))
+
+
+def write_shelf_job(items: Sequence[Mapping[str, Any]], folder: str | os.PathLike[str] | None = None,
+                    name: str = SHELF_JOBS_NAME) -> dict[str, Any] | None:
     """The products the AI is asked about next (`shelf_items`), one JSON a line, written
     whole and then put in place, in the folder `SHELF_JOBS_ENV` names (shared with
     picwise-shelves); None with no folder named."""
     configured = folder if folder is not None else str(os.environ.get(SHELF_JOBS_ENV) or "").strip()
     if not configured:
         return None
-    target = Path(configured) / SHELF_JOBS_NAME
+    target = Path(configured) / name
     temporary = target.with_name(target.name + ".part")
     with gzip.open(temporary, "wt", encoding="utf-8") as handle:
         for item in items:

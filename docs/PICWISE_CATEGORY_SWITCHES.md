@@ -418,3 +418,60 @@ read-only, nothing asked of any AI, 124 s.
   test read the date in the machine's time zone, Athens there, and the code in UTC; it failed the same on
   the work branch before this change, between 00:00 and 02:00 Athens; mended the same night, the test
   reading the date in UTC as the code does).
+
+## 12. The second reading of the broad lines (2026-12-07, built, NOT deployed, its switch false)
+
+The owner, 2026-12-07 00:40 Athens, asked of the products with no kind on a broad line (the report of
+6/12, question 2) whether the AI found them no category; told: it gave one, too broad ("Electronics",
+"Hardware"), as the scan's question asks it ("as deep as the product's words allow; a shallower line
+when the words do not say more"; Claude Haiku 5.5, effort low, 150 characters of the description), some
+plainly wrong (a chocolate bar under "Hardware"). He recalled the cheap model first and a stronger one
+after, automatically; that is the question "is it the kind itself" (task 6), switched off on his word of
+4/12; the categories had Haiku alone, once. Proposed the same for the categories; his answer: «Ναι να το
+φτιάξεις».
+
+### 12.1 The rule (the owner's)
+
+- **A broad line**: one the list keeps open while it closes a line under it ("Electronics" open, its
+  cables closed; `Switches.general`, every level above a closed line, 35 on the list of 6/12): a product
+  filed there is of none of the narrower lines, so the list cannot tell whether it is of a closed one
+  (the look of 5/12, 2b: 1,877 products on the catalogue of 4/12, 1,914 on 5/12).
+- **The second reading**: such a product is asked again by Claude Sonnet 5.5 (`picwise_ai.shelves`,
+  `SECOND_MODEL`, effort low): the same question and tree, 400 characters of its description (160 the
+  first), a note to go as deep as its words allow (`SECOND_NOTE`). Its answer is kept with the first line
+  it was asked about (`second-answers.jsonl.gz`, beside the first answers); a key is asked again only when
+  its first line changes, or it was refused fewer than twice.
+- **What it does**: the list judges the product by the second line where it gave one about that first
+  line (`category_scope.judged_levels`, in `settle` and `closes`): a closed line, or a price under the
+  line's lowest, leaves; an open line, a broad line again or "no line fits" leaves it as it is. Nothing
+  else reads the second line (the kinds, the cap's aisles and a shop's main category keep the first).
+- **Automatic, each night**: the preparation names the shown products and the cap's next ones on a
+  broad line the second reading has not answered (`checks_applied.second_items`, the job
+  `second.jsonl.gz`, written every night, empty with nothing to ask); `picwise-shelves` asks them after the
+  first reading, with those it has just put on a broad line, so a new product has both readings the same
+  morning (`shelves_service.second_reading`), its own brake $2 a night (the first's stays $10).
+- **Its switch**: the list's `second` (`data/category_switches.json`), false until the owner's
+  «ανέβασε»; with it false nothing is named, asked or read. Frozen with the list: turning it prepares the
+  catalogue again.
+
+### 12.2 Seen in the night's note and the health run
+
+The note's `categories.second` (on, answers kept, products judged by the second line, closed by it, by
+line) and `night.json`'s `second` (named, asked, answered, no line fits, refused, left, cost, stopped); the
+health run's lines "checks, the AI's categories, the second reading (...)" and "categories, the second
+reading: N products judged by it, N of them closed (...)"; a stop at its brake passes a limit.
+
+### 12.3 Before the «ανέβασε»
+
+The products the site shows now are asked once from GitHub's runner (`deployment/server/second_shelves.py`,
+`.github/workflows/ai-shelves-second.yml` on a push of `claude/shelves-second`): `DRY_RUN` `'yes'` counts
+them and works out the cost; `'no'` asks them within its budget and puts the answers on the server in
+their own file, which no code the site runs reads; it prints what they would do on the list (left out by
+line, shop and kind, the cheapest of each; still broad; "no line fits"). The owner sees those numbers;
+then the «ανέβασε»: the list's `second` true with his word in it, the work branch's head to the site's
+branch (prepares again).
+
+- **Tests**: `tests/test_picwise_shelves_second.py` (19: the broad line; the list's judgement on and off,
+  the bot's cut products too; the answers' file; the naming; the morning's asking, a key asked again only
+  about a new first line, the switch off, its brake; the request; the look's count and cost; the
+  preparation on and off; the health run's lines).

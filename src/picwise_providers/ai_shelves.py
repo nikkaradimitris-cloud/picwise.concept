@@ -135,6 +135,80 @@ def refused_keys() -> frozenset[str]:
         return _LOADED.get("refused") or frozenset()
 
 
+# The second reading (`picwise_ai.shelves.SECOND_MODEL`; owner, 2026-12-07 00:40 Athens, «Ναι να
+# το φτιάξεις»): a stronger model's line for a product the first reading put on a line the
+# categories' list keeps open while it closes a line under it. Kept beside the first answers in
+# a file of its own, each answer with the first line it was asked about; read only by the
+# categories' list (`category_scope`), behind the list's `second`.
+SECOND_NAME = "second-answers.jsonl.gz"
+_SECOND: dict[str, Any] = {}
+
+
+def second_path(first: Path | None = None) -> Path | None:
+    """The second reading's file, beside the first answers' (`AI_SHELVES_FILE_ENV`)."""
+    first = _configured_path() if first is None else first
+    return first.with_name(SECOND_NAME) if first is not None else None
+
+
+def first_key(line: str | None) -> str:
+    """A line as the second reading's answers name the first line they were asked about."""
+    return " > ".join(_levels(str(line or "")))
+
+
+def read_second(path: Path) -> dict[str, tuple[str, str]]:
+    """The second reading's answers by key: the first line it was asked about (`first_key`)
+    and its own line ("" for "no line fits"); a key refused is left out. Empty when the
+    file cannot be read."""
+    found: dict[str, tuple[str, str]] = {}
+    try:
+        with gzip.open(path, "rt", encoding="utf-8") as handle:
+            for text in handle:
+                try:
+                    record = json.loads(text)
+                except ValueError:
+                    continue
+                if not isinstance(record, dict):
+                    continue
+                key, line, first = record.get("k"), record.get("line"), record.get("first")
+                if isinstance(key, str) and isinstance(line, str) and isinstance(first, str) and first.strip():
+                    found[key] = (sys.intern(first_key(first)), sys.intern(line))
+    except (OSError, EOFError, gzip.BadGzipFile):
+        return {}
+    return found
+
+
+def second_answers() -> dict[str, tuple[str, str]]:
+    """The second reading of the configured folder, read once a process (again when the file
+    or its time changes); empty with no file."""
+    path = second_path()
+    if path is None:
+        return {}
+    now = time.monotonic()
+    with _LOCK:
+        if _SECOND.get("path") == str(path) and now - _SECOND.get("checked", -1e18) < _RECHECK_SECONDS:
+            return _SECOND["answers"]
+        try:
+            stamp = path.stat().st_mtime_ns
+        except OSError:
+            stamp = None
+        if _SECOND.get("path") != str(path) or _SECOND.get("stamp") != stamp:
+            _SECOND["answers"] = read_second(path) if stamp is not None else {}
+            _SECOND["stamp"] = stamp
+            _SECOND["path"] = str(path)
+        _SECOND["checked"] = now
+        return _SECOND["answers"]
+
+
+def second_line_of(key: str, first_line: str | None, table: Mapping[str, tuple[str, str]] | None = None) -> str | None:
+    """The second reading's line for a product's key, while its first line is still the one it
+    was asked about; None when it has none (not asked, refused, or asked about another line)."""
+    table = second_answers() if table is None else table
+    found = table.get(key) if table else None
+    if found is None or found[0] != first_key(first_line):
+        return None
+    return found[1]
+
+
 def category_state(title: str, brand: str, raw: Any) -> str:
     """The checks' rules, 5.5: "line" (the AI gave a line of Google's taxonomy that is no
     slip), "none" ("no line fits", refused for good, or a slip: no category), "unasked"
@@ -155,6 +229,7 @@ def reset() -> None:
     with _LOCK:
         _LOADED.clear()
         _LISTS.clear()
+        _SECOND.clear()
 
 
 def key_of(title: str, brand: str, raw: Any) -> str:

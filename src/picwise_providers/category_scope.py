@@ -110,6 +110,19 @@ class Switches:
     lines: tuple[Line, ...]
     by_levels: Mapping[tuple[str, ...], Line]
     kinds: bool = False
+    # Whether a product the AI's first reading put on a broad line (`general`) is judged by the
+    # second reading's line where it has one (`ai_shelves.second_line_of`; owner, 2026-12-07
+    # 00:40 Athens, «Ναι να το φτιάξεις»: what goes to a closed line leaves).
+    second: bool = False
+    # Every level above a closed line of the list (`general` reads it).
+    narrower_closed: frozenset[tuple[str, ...]] = frozenset()
+
+    def general(self, levels: Sequence[str]) -> bool:
+        """A line the list keeps open while it closes a line under it ("Electronics" open, its
+        cables closed): a product filed at it is of none of the narrower lines, so the list
+        cannot tell whether it is of a closed one (the look of 5/12, 2b)."""
+        levels = tuple(levels)
+        return levels in self.narrower_closed and self.is_open(levels)
 
     def closing(self, levels: Sequence[str]) -> Line | None:
         """The line of the list that closes a product of these levels, the highest first;
@@ -177,8 +190,13 @@ def _parse(payload: Any) -> Switches:
         by_levels[levels] = line
     if "kinds" in payload and not isinstance(payload.get("kinds"), bool):
         raise ValueError("no true or false for the kinds")
+    if "second" in payload and not isinstance(payload.get("second"), bool):
+        raise ValueError("no true or false for the second reading")
+    narrower_closed = frozenset(line.levels[:depth] for line in lines if not line.on
+                                for depth in range(1, len(line.levels)))
     return Switches(on=payload.get("on") is True, lines=tuple(lines), by_levels=by_levels,
-                    kinds=payload.get("kinds") is True)
+                    kinds=payload.get("kinds") is True, second=payload.get("second") is True,
+                    narrower_closed=narrower_closed)
 
 
 def read_switches(path: Path | None = None) -> Switches | None:
@@ -218,6 +236,30 @@ def product_levels(product: ProviderProduct, table: Mapping[str, str] | None = N
     return levels_of(line) or None
 
 
+def judged_levels(
+    product: ProviderProduct,
+    switches: Switches,
+    table: Mapping[str, str] | None = None,
+    second: Mapping[str, tuple[str, str]] | None = None,
+) -> tuple[tuple[str, ...] | None, bool]:
+    """The levels the list judges a product by, and whether they are the second reading's: the
+    first reading's line (`product_levels`); with the list's `second` on, for a product whose
+    first line is a broad one (`Switches.general`), the second reading's line where it gave one
+    (not "no line fits", not a slip) about that same first line."""
+    table = ai_shelves.answers() if table is None else table
+    line = ai_shelves.line_of(product.title, product.brand, product.raw, table)
+    if not line or ai_shelves.is_slip(line):
+        return None, False
+    levels = levels_of(line) or None
+    if levels is None or not switches.second or not switches.general(levels):
+        return levels, False
+    key = ai_shelves.key_of(product.title, product.brand, product.raw)
+    deeper = ai_shelves.second_line_of(key, line, second)
+    if not deeper or ai_shelves.is_slip(deeper) or not levels_of(deeper):
+        return levels, False
+    return levels_of(deeper), True
+
+
 def closes(product: ProviderProduct, *, switches: Switches | None = None,
            table: Mapping[str, str] | None = None) -> bool:
     """Whether the list, its switch on, leaves this product out."""
@@ -227,7 +269,7 @@ def closes(product: ProviderProduct, *, switches: Switches | None = None,
     table = ai_shelves.answers() if table is None else table
     if not table:
         return False
-    levels = product_levels(product, table)
+    levels, _second = judged_levels(product, switches, table)
     return levels is not None and (not switches.is_open(levels) or switches.under_floor(levels, product) is not None)
 
 
@@ -424,12 +466,17 @@ def settle(
     below_count = 0
     below_by_line: Counter = Counter()
     below_by_shop: Counter = Counter()
+    # The second reading (`judged_levels`): read only with the list's `second` on.
+    second_table = ai_shelves.second_answers() if switches.second else {}
+    by_second = closed_by_second = 0
+    closed_by_second_line: Counter = Counter()
     for product in products:
-        levels = product_levels(product, table)
+        levels, second = judged_levels(product, switches, table, second_table)
         if levels is None:
             undecided += 1
             keep.append(True)
             continue
+        by_second += second
         for depth in range(1, len(levels) + 1):
             if levels[:depth] in switches.by_levels:
                 held[levels[:depth]] += 1
@@ -439,6 +486,7 @@ def settle(
                 below_count += 1
                 below_by_line[floor.levels] += 1
                 below_by_shop[shop_of(product)] += 1
+                closed_by_second += second
                 keep.append(False)
                 continue
             open_count += 1
@@ -449,6 +497,9 @@ def settle(
         closed_by_shop[shop_of(product)] += 1
         line = switches.closing(levels)
         closed_by_line[line.levels if line is not None else levels[:1]] += 1
+        if second:
+            closed_by_second += 1
+            closed_by_second_line[line.google if line is not None else " > ".join(levels[:1])] += 1
         keep.append(False)
     note: dict[str, Any] = {
         "applied": switches.on,
@@ -473,6 +524,11 @@ def settle(
             {"shop": shop, "closed": count, "open": open_by_shop.get(shop, 0)}
             for shop, count in closed_by_shop.most_common(SHOPS_LISTED)
         ],
+        # The second reading: the products judged by its line, and those its line closes.
+        "second": {"on": switches.second, "answers": len(second_table), "judged": by_second,
+                   "closed": closed_by_second,
+                   "closed_by_line": [{"google": google, "closed": count}
+                                      for google, count in closed_by_second_line.most_common(SHOPS_LISTED)]},
     }
     if not switches.on:
         note["why"] = "the switch is off: what the list would close is counted, nothing is closed"

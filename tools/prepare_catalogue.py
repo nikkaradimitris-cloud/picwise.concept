@@ -264,6 +264,8 @@ class _Cap:
         self.candidates: dict[str, object] | None = None
         # What the AI is asked next (the checks' rules 5.5): the products kept or next with no category yet.
         self.shelf: list[dict[str, object]] = []
+        self.second: list[dict[str, object]] = []
+        self.second_error = ""
         # Why the checks' gate did not stand tonight, when it did not.
         self.gate_off = ""
         # How many of a shop's products pass (the checks' rules 19; `picwise_providers.shop_cap`),
@@ -373,9 +375,14 @@ class _Cap:
                     shop_department.passing(category_scope.passing(checks_applied.take_cut_products())),
                     row_record, row_of,
                 )
-                self.shelf = checks_applied.shelf_items(
-                    full_products([product for product, kept in zip(products, self.result.keep) if kept]) + of_shops + next_ones
-                )
+                named = full_products([product for product, kept in zip(products, self.result.keep) if kept]) + of_shops + next_ones
+                self.shelf = checks_applied.shelf_items(named)
+                # The second reading of what the first put on a broad line (owner, 2026-12-07): its
+                # failure never costs the night the cap's result.
+                try:
+                    self.second = checks_applied.second_items(named)
+                except Exception as error:
+                    self.second, self.second_error = [], _where(error)
         except Exception as error:
             self.result, self.error = None, _where(error)
             return None
@@ -482,6 +489,16 @@ class _Cap:
                 written["for_the_ai"] = shelf
         except Exception as error:
             written["for_the_ai"] = {"error": _where(error)}
+        try:
+            from picwise_providers.checks_applied import SECOND_JOBS_NAME, write_shelf_job
+
+            # Written every night, empty with nothing to ask, so that the morning never asks a
+            # night before's.
+            second = write_shelf_job(self.second, name=SECOND_JOBS_NAME)
+            if second is not None:
+                written["for_the_second_reading"] = {**second, **({"error": self.second_error} if self.second_error else {})}
+        except Exception as error:
+            written["for_the_second_reading"] = {"error": _where(error)}
         return written
 
     def write_pool(self, prepared) -> dict[str, object]:

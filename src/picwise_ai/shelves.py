@@ -117,14 +117,14 @@ def _short(text: Any, width: int) -> str:
     return text if len(text) <= width else text[: width - 1].rstrip() + "…"
 
 
-def item_line(number: int, item: dict[str, Any]) -> str:
+def item_line(number: int, item: dict[str, Any], about_chars: int = ABOUT_CHARS) -> str:
     """One product as the model reads it."""
     parts = [f"{number}. {_short(item.get('title'), TITLE_CHARS)}"]
     for label, key, width in (
         ("brand", "brand", 60),
         ("price", "price", 20),
         ("shop's category", "category", CATEGORY_CHARS),
-        ("about", "about", ABOUT_CHARS),
+        ("about", "about", about_chars),
     ):
         value = _short(item.get(key), width)
         if value:
@@ -132,9 +132,10 @@ def item_line(number: int, item: dict[str, Any]) -> str:
     return " | ".join(parts)
 
 
-def user_message(items: Sequence[dict[str, Any]]) -> str:
+def user_message(items: Sequence[dict[str, Any]], about_chars: int = ABOUT_CHARS) -> str:
     """The products of one call, numbered from 1."""
-    return "\n".join([f"Products ({len(items)}):", *(item_line(n, item) for n, item in enumerate(items, 1))])
+    return "\n".join([f"Products ({len(items)}):",
+                      *(item_line(n, item, about_chars) for n, item in enumerate(items, 1))])
 
 
 # Asked again (`deployment/server/reask_shelves.py`, owner, 20/11 20:51): the products whose
@@ -150,31 +151,58 @@ valves for water, never on the line of threading taps and dies. Never answer one
 first lines of the tree unless the product is that thing."""
 
 
+# The second reading (owner, 2026-12-07 00:40 Athens, «Ναι να το φτιάξεις», to: what the first
+# reading leaves at a broad line is asked again automatically by a stronger model, as the
+# question "is it the kind itself" has two readings): the products whose line is one the
+# categories' list keeps open while it closes a line under it (`category_scope.Switches.general`),
+# where the list cannot tell whether the product is of a closed line. The same question, a
+# stronger model, more of the product's own words, and a note to go as deep as they allow.
+SECOND_MODEL = "claude-sonnet-5-5"
+SECOND_EFFORT = "low"
+SECOND_PER_CALL = 30
+SECOND_ABOUT_CHARS = 400
+SECOND_NOTE = """
+A first reading put each of these products on a broad line. Read all of each product's words, \
+its description too, and choose the deepest line that says what the product itself is: an \
+LED bulb is on the line of light bulbs, not on a line of electronics in general. Keep to a \
+broad line only when the product's words say no more."""
+
+
 def request_kwargs(
     items: Sequence[dict[str, Any]],
     lines: Sequence[str] | None = None,
     *,
     effort: str = EFFORT,
     careful: bool = False,
+    second: bool = False,
 ) -> dict[str, Any]:
     """The Messages API request for one call: the instructions and the tree first, the
     same on every call and cached; the products after. `careful`, with more `effort`, for
-    the products asked again."""
+    the products asked again; `second`, the second reading: its model, effort, note and
+    more of each product's description."""
     lines = taxonomy_lines() if lines is None else lines
+    note = (CAREFUL_NOTE if careful else "") + (SECOND_NOTE if second else "")
     return {
-        "model": MODEL,
+        "model": SECOND_MODEL if second else MODEL,
         "max_tokens": MAX_TOKENS,
         "system": [
-            {"type": "text", "text": SYSTEM_PROMPT + (CAREFUL_NOTE if careful else "")},
+            {"type": "text", "text": SYSTEM_PROMPT + note},
             {
                 "type": "text",
                 "text": "Google's product taxonomy:\n" + taxonomy_tree(lines),
                 "cache_control": {"type": "ephemeral"},
             },
         ],
-        "messages": [{"role": "user", "content": user_message(items)}],
-        "output_config": {"effort": effort, "format": {"type": "json_schema", "schema": SCHEMA}},
+        "messages": [{"role": "user", "content": user_message(items, SECOND_ABOUT_CHARS if second else ABOUT_CHARS)}],
+        "output_config": {"effort": SECOND_EFFORT if second else effort,
+                          "format": {"type": "json_schema", "schema": SCHEMA}},
     }
+
+
+def second_request_kwargs(items: Sequence[dict[str, Any]], lines: Sequence[str] | None = None) -> dict[str, Any]:
+    """The second reading's request (`request_kwargs`, `second=True`), as the scan's
+    `Asking.request_fn` takes it."""
+    return request_kwargs(items, lines, second=True)
 
 
 @lru_cache(maxsize=4)
