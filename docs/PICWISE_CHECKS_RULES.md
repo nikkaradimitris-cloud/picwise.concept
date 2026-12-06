@@ -2283,7 +2283,7 @@ quality, down three days.
 - Made by the daily scheduled task («PicWise — Ημερήσια αναφορά») as the next step of the day's
   work; what it found goes in that day's report, in plain Greek.
 
-## 25. 5,000 a shop on the site, 5,000 asked a day (10,000 until 6/12), and a shop over it keeps its main category (owner, 5/12; the main category off since 5/12 20:04): decided; built 5/12 (Claude Opus 5.5); NOT DEPLOYED, it waits for his «ανέβασε»
+## 25. 5,000 a shop on the site, 5,000 asked a day (10,000 until 6/12), and a shop over it keeps its main category (owner, 5/12; the main category off since 5/12 20:04): decided; built 5/12 (Claude Opus 5.5); DEPLOYED 6/12 on his «Ναι βάλτες» (13:21 Athens; `4d493e1`, release `20261206T113200Z-4d493e1`, the catalogue prepared again: 72,200 products of 101 shops)
 
 ### 25.1 His words (2026-12-05, Athens)
 
