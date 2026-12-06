@@ -15,8 +15,9 @@
 # The repository is public and so is this log: counts, titles, shops and lines only.
 #
 # Run: 2026-12-07 01:30 Athens, the count (run 47714150754: 1,331 products, 892 keys, about $1.16);
-# 01:35 Athens, the asking, DRY_RUN 'no' for this run only, on the owner's «Ναι να το φτιάξεις» to about
-# $1 to $1.5 once (to run again, change this line and push).
+# 01:05 Athens, the asking, DRY_RUN 'no' for that run only, on the owner's «Ναι να το φτιάξεις» to about
+# $1 to $1.5 once (run 47714261077: 892 keys answered, $1.15; 385 of the 1,331 products would leave);
+# DRY_RUN 'yes' again (to run again, change this line and push).
 name: AI categories, the second reading of the broad lines (nothing shown changes)
 
 on:
@@ -38,7 +39,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 120
     env:
-      DRY_RUN: 'no'
+      DRY_RUN: 'yes'
       BUDGET: '1.90'
       WORKERS: '2'
       STOP_AFTER: '5400'
