@@ -139,6 +139,7 @@ def what_they_do(
     left_by_kind: Counter = Counter()
     moved: Counter = Counter()
     examples: dict[str, list[tuple[float, int, str]]] = {}
+    with_a_kind: list[tuple[str, float, int, str]] = []
     for place in places:
         product, key = products[place], keys[place]
         first = table.get(key) or ""
@@ -165,6 +166,8 @@ def what_they_do(
             left_by_shop[shop_of(product)] += 1
             left_by_kind[kind_name(kinds[place])] += 1
             examples.setdefault(name, []).append((_price(product), place, deeper))
+            if any(not kind.startswith("__") for kind in kinds[place]):
+                with_a_kind.append((kind_name(kinds[place]), _price(product), place, deeper))
         elif switches.general(levels):
             outcome["still on a broad line (it stays)"] += 1
         else:
@@ -179,6 +182,9 @@ def what_they_do(
     for name, found in sorted(examples.items(), key=lambda pair: (-len(pair[1]), pair[0]))[:12]:
         for _price_value, place, deeper in sorted(found)[:EXAMPLES]:
             lines.append(f"  {name}: {_card(products[place], shop_of)} | now: {deeper}")
+    # Those read as a kind that would leave, every one: the ones a search for their kind finds now.
+    for kind, _price_value, place, deeper in sorted(with_a_kind)[:30]:
+        lines.append(f"  left out, of a kind ({kind}): {_card(products[place], shop_of)} | now: {deeper}")
     return lines
 
 
@@ -252,6 +258,12 @@ def main(argv: list[str] | None = None) -> int:
           f"{guess['output_tokens']:,.0f}: about ${guess['cost_usd']:.2f}")
     if args.dry_run or not os.environ.get("ANTHROPIC_API_KEY") or not ask:
         print("not asked: " + ("--dry-run" if args.dry_run else "nothing to ask" if not ask else "no ANTHROPIC_API_KEY"))
+        if second_before:
+            # What the answers kept already would do, over every product on a broad line now.
+            every = broad_products(products, keys, table, switches, {})
+            print(f"the answers kept ({len(second_before):,}), over the {len(every):,} products on a broad line now:")
+            for line in what_they_do(every, products, keys, prepared.kinds, table, second_before, switches, shop_of):
+                print(line)
         if not args.dry_run:
             write_answers(args.out, kept)
         return 0
