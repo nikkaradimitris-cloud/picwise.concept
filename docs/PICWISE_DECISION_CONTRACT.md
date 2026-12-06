@@ -518,8 +518,9 @@ sales figure between them. In their place:
    EAN/GTIN there is no Recommended, only the four cheapest, and fewer than four right
    products are shown as they are, "2 of 2" (owner, 2026-10-16). The Recommended's
    line reads "Mid-priced for this category"; the three cheapest say "Lowest price",
-   or "Lowest price of N shops" when one product is joined across shops (owner,
-   2026-10-16)
+   or "Sold by N shops" when one product is joined across shops (owner, 2026-10-16;
+   the words "Sold by N shops" for "Lowest price of N shops" from 2026-12-06, so that no
+   card reads as price comparison: «Φτιάξε το μήνυμα πρώτα sold by»)
 8. "more" gives the next four cheapest, "8 of 45", as often as asked, none of them
    recommended
 9. one general affiliate line in the site footer
@@ -871,7 +872,7 @@ The owner: «ένα μαγαζί πουλάει ένα ζευγάρι παπού
    apart.
 2. **The card.** The product keeps the place, the price and the card of its cheapest
    variant in stock; the link goes to that variant at the shop, where the visitor picks
-   the size and colour. Its offers are all of its variants', so "Lowest price of N shops"
+   the size and colour. Its offers are all of its variants', so "Sold by N shops"
    counts every shop selling it, in any size or colour, by the barcode rule ("Price
    first" 5). **Its variants named (owner's rules 1 and 2, 19/11; the drawing shown, and
    the card as it renders):** under the price's place, a line a kind, two kinds at most
@@ -927,8 +928,8 @@ The owner: «ένα μαγαζί πουλάει ένα ζευγάρι παπού
      19/11, the card shown to the owner first): a product's variants are its members, each
      the offers of one shop or of several with one barcode. The shop with the most
      variants is the card's; another shop selling one of them alone, cheaper than the
-     card's shop sells it, is a card of its own (cheaper, so higher; "Lowest price of 2
-     shops" when the card's shop sells it too), and the card says so in green, two at
+     card's shop sells it, is a card of its own (cheaper, so higher; "Sold by 2 shops"
+     when the card's shop sells it too), and the card says so in green, two at
      most: "White, Size 9 is £35.00 at Other Shoes" (`variant_names.variant_label`). The
      same variant at the card shop's price or dearer stays in the card, as one product
      sold by several shops; a product with no variants at any shop is one card at its

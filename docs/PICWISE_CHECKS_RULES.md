@@ -1755,8 +1755,8 @@ to 3; shelving unit, ip phone, firewall, tv, graphics card 1 each), with 3,859 o
 gone: about six in a thousand. The same nights it shows 2,106 and 3,902 more products.
 
 **And such a product is counted on the cheaper shop's card.** A shown card of a product more
-than one shop sells says "Lowest price of N shops" (`search_selection`, `shop_counts`; the
-decision contract, the owner's rule of 16/10). With the dearer row gone the card counts one
+than one shop sells says "Sold by N shops" ("Lowest price of N shops" until 6/12;
+`search_selection`, `shop_counts`; the decision contract, the owner's rule of 16/10). With the dearer row gone the card counts one
 shop fewer and, where two sold it, says "Lowest price" alone. So "it shows nothing" (19.4 b,
 20.9) is true of a card of its own, not of that line. Not counted by the look (its summaries
 hold no card's shops): at most one card for each copy that leaves, and only where that card

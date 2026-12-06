@@ -12,7 +12,7 @@ it. Pinned here (`search_selection._join_variants`):
 - titles further apart on one page (a list page), another shop's page, a front page:
   kept apart;
 - one product in several shops by its barcode, and its sizes at one of them: one card,
-  "Lowest price of 2 shops";
+  "Sold by 2 shops";
 - a search through the deployed page: the counter and "More" count products, not rows.
 
 Every row is local test data: fictional brands and shops, `.invalid` URLs.
@@ -109,7 +109,7 @@ class JoinTests(unittest.TestCase):
             ]
         )
         self.assertEqual(_ids(ordered), ["b9", "a8"])
-        # Size 9 at two shops, the cheaper first: "Lowest price of 2 shops".
+        # Size 9 at two shops, the cheaper first: "Sold by 2 shops".
         self.assertEqual((ordered[0].price, ordered[0].shops, ordered[0].marks), (47.0, 2, ()))
         self.assertEqual((ordered[1].price, ordered[1].shops), (50.0, 1))
         self.assertEqual(ordered[1].marks, (("Size 9", "£47.00", "Fixture Other Shop"),))

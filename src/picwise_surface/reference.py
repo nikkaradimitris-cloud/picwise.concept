@@ -145,12 +145,13 @@ _FEED_SAFE_NOTE = "Recommended from these 4. Prices and availability come direct
 
 # Price first (owner, 2026-10-15 and 2026-10-16; docs/picwise_price_first_plan_2026-10-15.md).
 # The card wording is the owner's: "Recommended" with "Mid-priced for this category"
-# under it, and "Lowest price" on the cheap cards, "Lowest price of N shops" when one
-# product is sold by several shops.
+# under it, and "Lowest price" on the cheap cards, "Sold by N shops" when one product is
+# sold by several shops ("Lowest price of N shops" until 2026-12-06, when the owner chose
+# the new words so that no card reads as price comparison: «Φτιάξε το μήνυμα πρώτα sold by»).
 _PRICE_FIRST_RECOMMENDED_BADGE = "&#9733; Recommended"
 _PRICE_FIRST_RECOMMENDED_LABEL = "Mid-priced for this category"
 _PRICE_FIRST_LOWEST_LABEL = "Lowest price"
-_PRICE_FIRST_SHOPS_LABEL = "Lowest price of {shops} shops"
+_PRICE_FIRST_SHOPS_LABEL = "Sold by {shops} shops"
 # One card per product, its variants named on it (owner, 2026-11-19, shown a drawing of
 # the card: «δείχνουμε τις διαφορετικές παραλλαγές στην ίδια κάρτα»; «λέμε
 # συμπεριλαμβάνονται χρώματα … μεγέθη … χωρητικότητα στο κατάστημα»), from the titles of
