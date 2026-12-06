@@ -335,6 +335,27 @@ class PrepareOnlyWhenNeededTests(unittest.TestCase):
                 changed.write_text(kept)
                 self.log.unlink()
 
+    def test_the_compiled_files_alone_do_not_start_the_round_again(self) -> None:
+        # 6/12: each release's .pyc carry the time of its own commit (`git archive`, then
+        # `compileall`), so they differ though the code is the same; the home page's deployment
+        # of 5/12 started the bots again with no file of theirs changed.
+        for release, stamp in (("old", b"\x00" * 8 + b"1127"), ("new", b"\x00" * 8 + b"1205")):
+            for folder in ("src/picwise_checks", "deployment/bot"):
+                compiled = self.app / "releases" / release / folder / "__pycache__"
+                compiled.mkdir(parents=True, exist_ok=True)
+                (compiled / "ledger.cpython-312.pyc").write_bytes(stamp)
+        said = self._run("fresh 2026-11-20T10:17:27+00:00")
+        self.assertFalse(self._prepared())
+        self.assertNotIn("systemctl stop picwise-checks.service", self.log.read_text())
+        self.assertNotIn("the checks' bot changed", said)
+        self.log.unlink()
+        # The code itself changed beside them: started again, as before.
+        ledger = self.app / "releases" / "new" / "src" / "picwise_checks" / "ledger.py"
+        ledger.write_text("the ledger\nchanged\n")
+        said = self._run("fresh 2026-11-20T10:17:27+00:00")
+        self.assertIn("systemctl stop picwise-checks.service", self.log.read_text())
+        self.assertIn("the checks' bot changed: its round is started again on this release", said)
+
     def test_with_no_release_before_it_the_catalogue_is_prepared(self) -> None:
         self._run("fresh 2026-11-20T10:17:27+00:00", previous="")
         self.assertTrue(self._prepared())
