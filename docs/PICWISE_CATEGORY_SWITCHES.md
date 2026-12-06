@@ -475,3 +475,24 @@ branch (prepares again).
   the bot's cut products too; the answers' file; the naming; the morning's asking, a key asked again only
   about a new first line, the switch off, its brake; the request; the look's count and cost; the
   preparation on and off; the health run's lines).
+
+### 12.4 What the asking found (2026-12-07, the catalogue of 6/12 after the four changes)
+
+Run 47714150754 (`DRY_RUN` `'yes'`): of 72,200 products, **1,331 on a broad line** (892 questions):
+Telephony 179, Jewelry 178, Computer Components 156, Clothing 133, Electronics Accessories 95, Lighting
+81, Toys 67, Tools 59, Hardware 55...; doubtful 477, no kind 434, the rest of an open kind (desk phones
+76, tyres 65, toys 46...); GamingKit 267, PCHUB.UK 198, MonsterPiercing 80, Finediam 78, MoreThisWay 77;
+worked out about $1.16. Run 47714261077 (`DRY_RUN` `'no'` for that run only): 30 calls of Claude Sonnet
+5.5, 892 answered (51 "no line fits"), none refused, **$1.15**, 1.3 minutes; the answers on the server
+(`/srv/picwise/assist/shelves/second-answers.jsonl.gz`, read by no code the site runs yet). **What they
+would do: 385 leave** (a closed line, or under its line's lowest price), 859 go to an open line, 35 stay
+on a broad line, 52 "no line fits" (all of these stay as they are). Leaving, by line: body jewellery 76
+(piercings, MonsterPiercing), computer case parts under their line's lowest price 31 (CoreParts, about
+£18), socks 24, books and DVDs ("Media") 24, LED bulbs 19, novelties and party games ("Arts &
+Entertainment") 14, laptop parts 14, printer parts and ink 13, photo frames and clocks ("Decor") 12,
+cables 12, electrical caps and jacks 12, cufflinks 11, makeup 10, telephone accessories 9, computer
+accessories 9...; by shop: GamingKit 94, MonsterPiercing 76, PCHUB.UK 67, Bare Kind Bamboo Socks 22,
+MoreThisWay 21, Lets Buy Books 16, Simply LED 15; by kind: no kind 224, doubtful 150, toy 8, graphics
+card 2, webcam 1 (those 11 not read one by one). The most common moves: jewellery to bracelets 77,
+telephony to corded phones 70 and to mobile phones 60, clothing to shirts and tops 62, "Hardware" to
+body jewellery 45.
