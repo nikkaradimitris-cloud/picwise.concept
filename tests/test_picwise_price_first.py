@@ -13,7 +13,8 @@ pinned here:
   none;
 - fewer than four are shown as they are, "2 of 2";
 - the cards say "Recommended" with "Mid-priced for this category", and "Lowest price",
-  or "Lowest price of N shops" when one product is sold by several.
+  or "Sold by N shops" when one product is sold by several ("Lowest price of N shops"
+  until 2026-12-06).
 
 Every row is written with fictional brands, and the page tests are served through
 api/index.py, the deployed entry point, with `.invalid` URLs.
@@ -555,7 +556,7 @@ class PriceFirstPageTests(_PageMixin, unittest.TestCase):
         self.assertNotIn("k1", ids)
         self.assertEqual(
             next(card["role"] for card in cards if card["id"] == "k1b"),
-            "Lowest price of 2 shops",
+            "Sold by 2 shops",
         )
         self.assertEqual(self._counter(page), "4 of 5")
 
