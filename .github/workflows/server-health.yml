@@ -60,6 +60,15 @@ jobs:
             fi
             echo "$line"
           done
+      - name: The site's pages and certificate, from outside
+        # The monthly check's pages, every link of the home page and the certificate's last day,
+        # read as site-pages.yml reads them (the owner's «Ναι και στα τρία», 2026-12-03). That
+        # workflow starts only on a push of its branch, which the scheduled session of 7/12 was
+        # refused: here a run started by hand reads them with the rest. No secret, nothing on the
+        # server; it always exits 0 and ends with "within every limit" or each "over the limit: ...".
+        # Should it ever fail, the server's own reading below still runs.
+        continue-on-error: true
+        run: python3 deployment/server/check_site_pages.py
       - name: Connect with the key, check the server's identity, mask its names
         id: connect
         env:

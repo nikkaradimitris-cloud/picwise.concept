@@ -670,6 +670,19 @@ class WorkflowTests(unittest.TestCase):
         for word in ("systemctl restart", "systemctl start", "systemctl stop", "rm -rf", "shared/searches", "deploy.sh"):
             self.assertNotIn(word, workflow)
 
+    def test_a_run_started_by_hand_reads_the_pages_and_the_certificate_too(self) -> None:
+        # 7/12: site-pages.yml starts only on a push of its branch, which a scheduled session may
+        # be refused; the run the daily session starts by hand reads them with the rest, from
+        # outside, before it connects to the server (so a server it cannot reach does not stop it).
+        workflow = (ROOT / ".github" / "workflows" / "server-health.yml").read_text(encoding="utf-8")
+        self.assertIn("workflow_dispatch:", workflow)
+        step = workflow.index("- name: The site's pages and certificate, from outside")
+        pages = workflow.index("run: python3 deployment/server/check_site_pages.py")
+        self.assertLess(step, pages)
+        self.assertLess(pages, workflow.index("- name: Connect with the key, check the server's identity"))
+        # Should the pages' step ever fail, the server's own reading still runs.
+        self.assertIn("continue-on-error: true", workflow[step:pages])
+
 
 if __name__ == "__main__":
     unittest.main()

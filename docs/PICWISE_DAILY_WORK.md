@@ -123,7 +123,12 @@ otherwise; on a post day the report's «Posts:» line says so.
    two minutes); read its job's log. A page that does not answer 200, or answers empty or with
    an error page, and a certificate with fewer than 21 days left, each "over the limit: …", go
    first in the report like every limit; else the report says nothing of them. On the 1st of
-   the month the monthly check's pages and certificate are this run's lines.
+   the month the monthly check's pages and certificate are this run's lines. **On 7/12 that
+   push was refused in the scheduled session** (the auto mode's classifier), so the health run
+   reads them too (its step "The site's pages and certificate, from outside", built 7/12): from
+   the deployment that carries it to the site's branch, read that step's lines in the run
+   started by hand and push `claude/site-pages` no more; until then the push as above, and if it
+   is refused, the report says the pages were not checked and why.
    **Whether the Sunday tidy-up of the branches ran** (owner, 2026-11-16: «Θέλω να
    λαμβάνω ενημέρωση να συμπεριλάβεις την αυτόματη εργασία»): on a Sunday, and on the
    first day after one whose session did not report it, read the last run of
