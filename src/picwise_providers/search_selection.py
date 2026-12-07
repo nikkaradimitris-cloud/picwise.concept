@@ -485,7 +485,7 @@ class ProviderProductSelectionResult:
     # Recommended or, when there is none, at or below the middle price.
     cheapest_product_ids: tuple[str, ...] = field(default_factory=tuple)
     # (product id, shops) for shown products sold by more than one shop: the card
-    # says "Lowest price of N shops".
+    # says "Sold by N shops" ("Lowest price of N shops" until 2026-12-06).
     shop_counts: tuple[tuple[str, int], ...] = field(default_factory=tuple)
     # (product id, place in the whole answer by price) for shown products: 1 is the
     # cheapest, and products at one price share a place.
@@ -2078,11 +2078,13 @@ def _cheaper_elsewhere(
     A product's members are its variants, each the offers of one shop or of several with
     one barcode. The shop with the most variants is the card's; another shop selling one
     of them alone, cheaper than the card's shop sells it, is a card of its own (cheaper,
-    so higher), and the card marks it ("Green is £18.00 at Shop A"). Returned: the card's
-    offers, the other cards' offers, and the marks (the variant, the price, the shop).
+    so higher), and is named in the marks (the card said "Green is £18.00 at Shop A" until
+    2026-12-06, when the owner took off every sentence that names another shop's price;
+    the marks are still returned, unused by the page). Returned: the card's offers, the
+    other cards' offers, and the marks (the variant, the price, the shop).
     Another shop's variant at the card shop's price or dearer stays in the card, as one
-    product sold by several shops ("Lowest price of N shops"); a shop with variants of its
-    own stays too."""
+    product sold by several shops ("Sold by N shops"; "Lowest price of N shops" until
+    2026-12-06); a shop with variants of its own stays too."""
     offers = [offer for member in members for offer in groups[member]]
     if len(members) < 2:
         return offers, [], []
@@ -2295,7 +2297,7 @@ def _price_first_products(products: list[ProviderProduct]) -> list[_PricedProduc
                 price=price,
                 key="" if group.startswith(("offer:", "apart:")) else group,
                 # The shops the feed names for its offers; an unnamed one is not counted
-                # as another shop: "Lowest price of 2 shops" must not rest on a guess.
+                # as another shop: "Sold by 2 shops" must not rest on a guess.
                 shops=max(1, len({shop_of(offer) for offer in offers} - {""})),
                 offers=offers if len(offers) > 1 else (),
                 marks=tuple(marks),
