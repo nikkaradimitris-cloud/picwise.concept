@@ -328,7 +328,8 @@ class ThePageTests(_Switch, unittest.TestCase):
         # Fourteen sections from 2026-11-27 (six until then; `test_picwise_home_more_kinds`);
         # a grid keeps four tiles, a row that slides holds four or more.
         self.assertEqual(len(lists.sections), 14)
-        self.assertTrue(all(len(section.tiles) == 4 for section in lists.sections if section.layout == "grid"))
+        # A tile in reserve (2026-12-07) only fills a section left short tonight.
+        self.assertTrue(all(sum(not tile.reserve for tile in section.tiles) == 4 for section in lists.sections if section.layout == "grid"))
         self.assertTrue(all(len(section.tiles) >= 4 for section in lists.sections if section.layout == "row"))
         self.assertEqual(len(lists.departments), 13)
         # A tile searches the kind itself: "watch", not "watches" (read on the site, 23/11).
@@ -372,7 +373,9 @@ class TheSectionsTests(unittest.TestCase):
         self.assertNotIn("/department/lighting", links)
         self.assertNotIn("/department/perfume", links)
         self.assertIn('class="pw-hs-banner pw-hs-banner-gold" href="/offers"', page)
-        self.assertEqual(page.count('class="pw-hs-dept"'), 13)
+        # Twelve on a computer, six and six; Perfume a phone's too (owner, 2026-12-07).
+        self.assertEqual(page.count('class="pw-hs-dept"'), 12)
+        self.assertEqual(page.count('class="pw-hs-dept pw-hs-phone"'), 1)
 
     def test_the_offers_banner_needs_an_offer_to_show(self) -> None:
         page = self._page(parts=ALL_PARTS)
@@ -397,7 +400,8 @@ class TheSectionsTests(unittest.TestCase):
     def test_a_tile_whose_search_has_nothing_is_not_drawn(self) -> None:
         everything = {tile.query for section in load_home_lists().sections for tile in section.tiles}
         page = self._page()
-        tiles = sum(len(section.tiles) for section in load_home_lists().sections)
+        # A tile in reserve (2026-12-07) is drawn only to fill a section left short.
+        tiles = sum(not tile.reserve for section in load_home_lists().sections for tile in section.tiles)
         drawn = lambda text: len(re.findall(r'class="pw-hs-tile( pw-hs-phone)?"', text))  # noqa: E731
         self.assertEqual(drawn(page), tiles)
         facts = HomeFacts(prepared_at=None, tiles_with_products=frozenset(everything - {"kettle", "ring", "necklace", "earrings"}))

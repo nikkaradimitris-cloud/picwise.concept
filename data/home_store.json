@@ -1,5 +1,5 @@
 {
-  "_about": "The lists of the home page as a store (docs/PICWISE_HOME_STORE_SPEC.md, section 5.11; picwise_surface.home_store): its banners, the kinds of the Recommended band, the six sections and their tiles, the thirteen departments, and the drawing of each word of the month's ten. A tile's 'query' is the words its search is made of (a kind's own name, in the number that names the kind itself: 'watch', 'boots', 'air purifier'); 'drawing' a file of assets/home/art/ (tools/draw_home_art.py). Every English word here is a visitor's reading: changed only on the owner's word. A banner or a department's destination left empty is not drawn: the owner decides it (the specification's 7.1). From 2026-11-27 (owner: «η σελίδα το homepage πρέπει να παρουσιάζει τις πιο διαδεδομένες κατηγορίες που μπορεί να ψάχνει ένας χρήστης», not what the catalogue holds now; then, of a computer's page, «Το θέλω όπως ήταν πριν πριν την αλλαγή» and \"the new kinds on the phone only\"): what is marked 'phone': true is a phone's alone (under 700 px) and what is marked 'pc': true a computer's alone; without the marked items the lists are those of 2026-11-24, in their order. A phone: seven banners, fourteen sections. A banner's 'kinds' are the kinds it may name, the most searched first ('word' as its title says it), 'lead' how many of the first of them the file's own title names; a kind with fewer than two products tonight is on no tile and in no banner's words (picwise_surface.home_store.MIN_PRODUCTS).",
+  "_about": "The lists of the home page as a store (docs/PICWISE_HOME_STORE_SPEC.md, section 5.11; picwise_surface.home_store): its banners, the kinds of the Recommended band, the six sections and their tiles, the thirteen departments, and the drawing of each word of the month's ten. A tile's 'query' is the words its search is made of (a kind's own name, in the number that names the kind itself: 'watch', 'boots', 'air purifier'); 'drawing' a file of assets/home/art/ (tools/draw_home_art.py). Every English word here is a visitor's reading: changed only on the owner's word. A banner or a department's destination left empty is not drawn: the owner decides it (the specification's 7.1). From 2026-11-27 (owner: «η σελίδα το homepage πρέπει να παρουσιάζει τις πιο διαδεδομένες κατηγορίες που μπορεί να ψάχνει ένας χρήστης», not what the catalogue holds now; then, of a computer's page, «Το θέλω όπως ήταν πριν πριν την αλλαγή» and \"the new kinds on the phone only\"): what is marked 'phone': true is a phone's alone (under 700 px) and what is marked 'pc': true a computer's alone; without the marked items the lists are those of 2026-11-24, in their order. A phone: seven banners, fourteen sections. A banner's 'kinds' are the kinds it may name, the most searched first ('word' as its title says it), 'lead' how many of the first of them the file's own title names; a kind with fewer than two products tonight is on no tile and in no banner's words (picwise_surface.home_store.MIN_PRODUCTS). From 2026-12-07 (owner: «διαμόρφωσε καλύτερα την εμφάνιση για pc ... ώστε να στοιχίζονται σωστά και να μην υπάρχουν μισές γραμμές»): on a computer a section shows four tiles or is not drawn, two sections side by side (an odd last one a phone's alone); 'Style' and 'Home & furniture' are a phone's alone, and so is the Perfume department (twelve departments, six and six); a tile marked 'reserve': true is drawn only to fill a section left short of its four tiles tonight (picwise_surface.home_store.PC_TILES).",
   "_πώς": "Οι λίστες της νέας αρχικής: τα banners, τα είδη της ζώνης Recommended, οι έξι ενότητες με τα πλακίδιά τους, τα 13 τμήματα. Τα αγγλικά κείμενα αλλάζουν μόνο με τη λέξη σου. Από 27/11: ό,τι έχει \"phone\": true φαίνεται μόνο στο κινητό (7 banners, 14 ενότητες)· το PC δείχνει ό,τι και στις 24/11. Είδος με λιγότερα από 2 προϊόντα κρύβεται μόνο του από την αρχική.",
   "banners": [
     {
@@ -169,7 +169,7 @@
       ]
     },
     {
-      "title": "Style", "arrow": "See all fashion", "department": "fashion", "layout": "row",
+      "title": "Style", "arrow": "See all fashion", "department": "fashion", "layout": "row", "phone": true,
       "tiles": [
         {"name": "Boots", "query": "boots", "drawing": "boot"},
         {"name": "Trainers", "query": "trainers", "drawing": "sneaker"},
@@ -209,7 +209,8 @@
         {"name": "Dehumidifiers", "query": "dehumidifier", "drawing": "dehumidifier"},
         {"name": "Heaters", "query": "heater", "drawing": "heater"},
         {"name": "Robot vacuums", "query": "robot vacuum", "drawing": "robot_vacuum"},
-        {"name": "Air purifiers", "query": "air purifier", "drawing": "air_purifier"}
+        {"name": "Air purifiers", "query": "air purifier", "drawing": "air_purifier"},
+        {"name": "Fans", "query": "fan", "drawing": "fan", "reserve": true}
       ]
     },
     {
@@ -244,7 +245,7 @@
       ]
     },
     {
-      "title": "Home & furniture", "arrow": "See all furniture", "department": "furniture", "layout": "grid",
+      "title": "Home & furniture", "arrow": "See all furniture", "department": "furniture", "layout": "grid", "phone": true,
       "tiles": [
         {"name": "Beds", "query": "bed", "drawing": "bed"},
         {"name": "Desks", "query": "desk", "drawing": "desk"},
@@ -313,7 +314,7 @@
     {"slug": "lighting", "name": "Lighting", "short": "Lighting", "drawing": "lamp"},
     {"slug": "toys-games", "name": "Toys & games", "short": "Toys", "drawing": "toy_blocks"},
     {"slug": "sports", "name": "Sports", "short": "Sports", "drawing": "dumbbell"},
-    {"slug": "perfume", "name": "Perfume", "short": "Perfume", "drawing": "perfume"},
+    {"slug": "perfume", "name": "Perfume", "short": "Perfume", "drawing": "perfume", "phone": true},
     {"slug": "car-tyres", "name": "Car tyres", "short": "Tyres", "drawing": "tyre"}
   ],
   "popular_drawings": {"boots": "boot", "dress": "dress", "trainers": "sneaker", "perfume": "perfume", "laptop": "laptop", "sofa": "sofa", "air fryer": "air_fryer", "mattress": "mattress", "hoodie": "hoodie", "microwave": "microwave"}

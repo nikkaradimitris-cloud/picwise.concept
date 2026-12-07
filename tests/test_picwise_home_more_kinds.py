@@ -204,9 +204,16 @@ class APhonesAloneTests(unittest.TestCase):
     def test_without_what_is_a_phone_s_the_lists_are_those_of_24_november(self) -> None:
         lists = load_home_lists()
         sections = [section for section in lists.sections if not section.phone]
-        self.assertEqual([section.title for section in sections], list(OF_24_11))
+        # From 2026-12-07 (owner: no half rows on a computer) "Style" and "Home & furniture"
+        # are a phone's too: a computer's four sections, two rows of two.
+        self.assertEqual(
+            [section.title for section in sections],
+            [title for title in OF_24_11 if title not in ("Style", "Home & furniture")],
+        )
         for section in sections:
-            self.assertEqual(tuple(tile.query for tile in section.tiles if not tile.phone), OF_24_11[section.title])
+            self.assertEqual(
+                tuple(tile.query for tile in section.tiles if not tile.phone and not tile.reserve), OF_24_11[section.title]
+            )
         banners = [banner for banner in lists.banners if not banner.phone]
         self.assertEqual(
             [banner.title for banner in banners],
@@ -236,11 +243,11 @@ class APhonesAloneTests(unittest.TestCase):
         page = render_home_store_page(catalogue=(100000, 101), indexable=False, trends=load_trends_panel())
         body = page.split("</style>", 1)[1]
         sections = re.findall(r'<section class="pw-hs-sec(?: pw-hs-sec-row)?( pw-hs-phone)?"', body)
-        self.assertEqual((len(sections), sections.count("")), (14, 6))
+        self.assertEqual((len(sections), sections.count("")), (14, 4))
         # A computer's tiles: the 24 of 24/11 (a tile of a phone's section is hidden with it).
         computers = re.split(r'<section class="pw-hs-sec(?: pw-hs-sec-row)? pw-hs-phone"', body)
         kept = "".join(part.split("</section>", 1)[1] if index else part for index, part in enumerate(computers))
-        self.assertEqual(kept.count('class="pw-hs-tile"'), 24)
+        self.assertEqual(kept.count('class="pw-hs-tile"'), 16)
         self.assertIn('<a class="pw-hs-tile pw-hs-phone" href="/search?q=monitor">', body)
         # Each banner's dot is seen where its banner is.
         self.assertEqual(len(re.findall(r'class="pw-hs-dot(?: is-on)? pw-hs-phone"', body)), 4)
@@ -257,3 +264,37 @@ class APhonesAloneTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class AComputersWholeRowsTests(unittest.TestCase):
+    """Owner, 2026-12-07: «διαμόρφωσε καλύτερα την εμφάνιση για pc ... ώστε να στοιχίζονται
+    σωστά και να μην υπάρχουν μισές γραμμές»."""
+
+    def _facts(self, *missing: str) -> HomeFacts:
+        lists = load_home_lists()
+        everything = {tile.query for section in lists.sections for tile in section.tiles}
+        everything |= {kind.query for banner in lists.banners for kind in banner.kinds}
+        return HomeFacts(prepared_at=None, tiles_with_products=frozenset(everything - set(missing)))
+
+    def _page(self, facts: HomeFacts) -> str:
+        page = render_home_store_page(catalogue=(100000, 101), indexable=False, trends=load_trends_panel(), facts=facts)
+        return page.split("</style>", 1)[1]
+
+    def test_the_reserve_fills_a_section_left_short(self) -> None:
+        body = self._page(self._facts())
+        self.assertNotIn('href="/search?q=fan"', body.split(">Comfort at home<", 1)[1].split("</section>", 1)[0])
+        body = self._page(self._facts("air purifier"))
+        comfort = body.split(">Comfort at home<", 1)[1].split("</section>", 1)[0]
+        self.assertIn('<a class="pw-hs-tile" href="/search?q=fan">', comfort)
+
+    def test_a_section_short_of_four_is_a_phone_s_and_the_last_odd_one_too(self) -> None:
+        body = self._page(self._facts("air purifier", "fan"))
+        sections = re.findall(r'<section class="pw-hs-sec(?: pw-hs-sec-row)?( pw-hs-phone)?"', body)
+        # Comfort at home short of four; of the three left, the last is a phone's alone.
+        self.assertEqual(sections.count(""), 2)
+
+    def test_offers_and_departments_in_whole_rows(self) -> None:
+        from picwise_surface.home_store import HOME_STORE_STYLES
+
+        self.assertIn(".pw-hs-offer-row>.pw-hs-offer:nth-child(n+5){display:none;}", HOME_STORE_STYLES)
+        self.assertIn(".pw-hs-depts .pw-hs-scroll{grid-template-columns:repeat(6,minmax(0,1fr));}", HOME_STORE_STYLES)

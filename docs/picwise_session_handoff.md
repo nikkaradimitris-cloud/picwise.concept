@@ -8,6 +8,8 @@ a decision came about.
 
 ## Next conversation: start here
 
+- **(7/12, 15:30 Athens, a session of his PicWise Project): A COMPUTER'S HOME PAGE IN WHOLE ROWS, ON HIS WORD, DEPLOYED ALONE (CHERRY-PICK ONTO THE SITE'S BRANCH).** (PROGRESS.md, 7/12 15:30; `docs/PICWISE_HOME_STORE_SPEC.md` 12.) The work branch's undeployed changes (the categories' second reading) are still not on the site.
+
 - **(7/12, 14:01 Athens, the scheduled task «PicWise — Ημερήσια αναφορά»): THE DAY'S REPORT SENT, WITH ITS RECEIPT. PUT TO HIM: (1) THE CATEGORIES' SECOND READING, «Να το ανεβάσω;»; (2) DECISION 4, ITS «ναι» = BUILT BEHIND A SWITCH, NUMBERS FIRST; (3) THE AWIN APPLICATIONS FROM HIS CHROME. NOTHING DEPLOYED: THE SITE'S BRANCH STILL `4d493e1`.** (PROGRESS.md, 7/12 14:01.) On his «1 ναι» in this session: the second reading's steps (the bullets below: `"second": true` with his word and time, the work branch's head to `ccr-1361f1a7-dcpo60`, follow the run); it carries `ae9e56c` and `75b4401` too, which change nothing the site does. Tomorrow: the first whole day of each bot on its own file (the health run's "its reading" lines).
 
 - **(7/12, 08:40 Athens, the same task): THE WORK BRANCH'S HEAD NOW ALSO CARRIES `ae9e56c` (THE SEARCH SELECTION'S COMMENTS NAME "Sold by N shops"; COMMENTS ONLY) AND `75b4401` (THE HEALTH RUN STARTED BY HAND READS THE SITE'S PAGES AND CERTIFICATE TOO, SINCE THE PUSH OF `claude/site-pages` WAS REFUSED): NEITHER CHANGES WHAT THE SITE DOES; BOTH GO UP WITH THE SECOND READING'S «ανέβασε».** (PROGRESS.md, 7/12 08:40.) After that deployment, read the health run's step "The site's pages and certificate, from outside" each morning and push `claude/site-pages` no more (`docs/PICWISE_DAILY_WORK.md` step 2).
