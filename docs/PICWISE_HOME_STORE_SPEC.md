@@ -978,3 +978,40 @@ read at 390 px. **Not read
 before it: the Recommended cards of the six kinds added to the band on the real catalogue**
 (the session could not open the live searches); read on the live home page after it.
 
+
+## 12. A computer's page in whole rows (2026-12-07)
+
+Asked by the owner on 2026-12-07 in his PicWise Project, with a picture of the live home page
+on a computer: «διαμόρφωσε καλύτερα την εμφάνιση για pc σιμπλήρωσε κατηγορίες αφαίρεσε όπου
+χρειάζεται έτσι ώστε να στοιχίζονται σωστά και να μην υπάρχουν μισές γραμμές». Shown a sketch,
+he chose air purifiers for "Comfort at home" («Ναι το 1») and said «προχώρα στην υλοποίηση»
+without a picture of the real page first. A phone's page is unchanged, but for 12.4.
+
+### 12.1 What a computer shows
+
+- **Offers from the shops**: four, one row (two rows of two from 700 to 999 px); the rest on
+  "See all offers". Until then a fifth fell alone into a second row.
+- **Browse by department**: twelve, six and six (four a row from 700 to 999 px); Perfume is a
+  phone's alone (still in the top menu and in "Most popular"). Until then 13, nine and four.
+- **The sections**: four, two rows of two: Kitchen favourites, Comfort at home; Computers &
+  office, Tools & garden. "Style" (its boots, trainers and dresses are the month's ten above it)
+  and "Home & furniture" are a phone's alone.
+- The width stays 1,190 px, centred: he turned the whole screen down on 27/11 (11.4).
+
+### 12.2 Four tiles or none
+
+A section on a computer shows its first four tiles that are not a phone's (`PC_TILES`), or is
+not drawn; the sections stand two side by side, so an odd last one is a phone's alone
+(`_sections_html`). Until then a section with three tiles stood beside one with four.
+
+### 12.3 A tile in reserve
+
+`"reserve": true` (`Tile.reserve`): drawn only to fill a section left short of its four tiles
+tonight (fewer than two products, 11.3), on the device that lacks them, and nowhere else.
+"Comfort at home" has Fans in reserve: on 7/12 "Air purifiers" was not drawn (fewer than two
+products), so the section had three. Air purifiers come back by themselves the night they have two.
+
+### 12.4 A phone
+
+Unchanged, but a phone's grid of four left short also takes the tile in reserve (Comfort at
+home's hole filled by Fans).

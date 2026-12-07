@@ -158,6 +158,9 @@ _GROUNDS = frozenset({"white", "mist", "sand", "pale"})
 _LAYOUTS = frozenset({"grid", "row"})
 # A section with fewer tiles than this is left out (the specification, 5.8).
 MIN_TILES = 2
+# A section on a computer shows four tiles, one whole row, never fewer (owner, 2026-12-07:
+# «να στοιχίζονται σωστά και να μην υπάρχουν μισές γραμμές»); a phone's grid the same four.
+PC_TILES = 4
 # The Recommended band needs at least two cards (the specification, 5.7).
 MIN_PICKS = 2
 # A kind is shown on the home page, on a tile or in a banner's words, from this many
@@ -245,6 +248,9 @@ class Tile:
     query: str
     drawing: str
     phone: bool = False
+    # A tile held in reserve (owner, 2026-12-07): drawn only to fill a section that is left
+    # with fewer than its four tiles tonight, on the device that lacks them (`PC_TILES`).
+    reserve: bool = False
 
 
 @dataclass(frozen=True)
@@ -292,6 +298,8 @@ class Department:
     name: str
     short: str
     drawing: str
+    # A phone's alone (owner, 2026-12-07: a computer's rows of departments whole, 6 and 6).
+    phone: bool = False
 
 
 @dataclass(frozen=True)
@@ -381,6 +389,7 @@ def _lists_from(payload: Any) -> HomeLists:
                 query=_text(tile.get("query")),
                 drawing=_text(tile.get("drawing")),
                 phone=tile.get("phone") is True,
+                reserve=tile.get("reserve") is True,
             )
             for tile in item.get("tiles") or ()
             if isinstance(tile, dict) and _text(tile.get("name")) and _text(tile.get("query"))
@@ -401,6 +410,7 @@ def _lists_from(payload: Any) -> HomeLists:
             name=_text(item.get("name")),
             short=_text(item.get("short")),
             drawing=_text(item.get("drawing")),
+            phone=item.get("phone") is True,
         )
         for item in payload.get("departments") or ()
         if isinstance(item, dict) and _text(item.get("slug")) and _text(item.get("name"))
@@ -1085,7 +1095,7 @@ def _departments_html(lists: HomeLists, parts: frozenset[str]) -> str:
     if "departments" not in parts or not lists.departments:
         return ""
     tiles = "".join(
-        f'<a class="pw-hs-dept" href="{_department_href(item.slug)}">'
+        f'<a class="pw-hs-dept{f" {PHONE_ONLY}" if item.phone else ""}" href="{_department_href(item.slug)}">'
         f'<span class="pw-hs-dept-pic pw-hs-mist">{_background("soft")}{_drawing(item.drawing, 96)}</span>'
         f'<span class="pw-hs-dept-name">{escape(item.name)}</span></a>'
         for item in lists.departments
@@ -1108,9 +1118,44 @@ def _tiles_shown(section: Section, facts: HomeFacts | None) -> tuple[Tile, ...]:
     return tuple(tile for tile in section.tiles if tile.query in known)
 
 
-def _section_html(section: Section, index: int, facts: HomeFacts | None, parts: frozenset[str]) -> str:
-    tiles = _tiles_shown(section, facts)
-    if len(tiles) < MIN_TILES:
+def _tiles_placed(section: Section, facts: HomeFacts | None) -> tuple[tuple[Tile, bool, bool], ...]:
+    """Each tile drawn and where: (tile, on a phone, on a computer). A computer shows the
+    first four tiles not a phone's alone (`PC_TILES`), a phone's grid four too; a tile in
+    reserve fills the device left short of them, tonight, and is drawn nowhere else
+    (owner, 2026-12-07)."""
+    shown = _tiles_shown(section, facts)
+    grid = section.layout == "grid"
+    phone_count = sum(not tile.reserve for tile in shown)
+    pc_count = 0
+    placed: list[tuple[Tile, bool, bool]] = []
+    for tile in shown:
+        if tile.reserve:
+            continue
+        on_pc = not tile.phone and pc_count < PC_TILES
+        pc_count += on_pc
+        placed.append((tile, True, on_pc))
+    for tile in shown:
+        if not tile.reserve:
+            continue
+        on_phone = grid and phone_count < PC_TILES
+        on_pc = pc_count < PC_TILES
+        phone_count += on_phone
+        pc_count += on_pc
+        if on_phone or on_pc:
+            placed.append((tile, on_phone, on_pc))
+    return tuple(placed)
+
+
+def _section_on_pc(section: Section, facts: HomeFacts | None) -> bool:
+    """Whether a computer draws the section: not a phone's alone, and its four whole."""
+    return not section.phone and sum(on_pc for _, _, on_pc in _tiles_placed(section, facts)) >= PC_TILES
+
+
+def _section_html(
+    section: Section, index: int, facts: HomeFacts | None, parts: frozenset[str], *, on_pc: bool | None = None
+) -> str:
+    placed = _tiles_placed(section, facts)
+    if sum(on_phone for _, on_phone, _ in placed) < MIN_TILES and sum(p for _, _, p in placed) < MIN_TILES:
         return ""
     title_id = f"pw-hs-sec-{index}"
     arrow = (
@@ -1118,16 +1163,27 @@ def _section_html(section: Section, index: int, facts: HomeFacts | None, parts: 
         if "departments" in parts and section.department
         else ""
     )
-    # A phone's alone: a section marked so, or one left with fewer than two tiles for a
-    # computer; and each tile marked so.
-    only = f" {PHONE_ONLY}" if section.phone or sum(not tile.phone for tile in tiles) < MIN_TILES else ""
+    # A computer draws a section only with its four tiles whole (`_section_on_pc`), and
+    # the sections two side by side, so never one alone in its row (`render_home_store_page`).
+    if on_pc is None:
+        on_pc = _section_on_pc(section, facts)
+    on_phone = sum(p for _, p, _ in placed) >= MIN_TILES
+    only = f" {PHONE_ONLY}" if not on_pc else (f" {PC_ONLY}" if not on_phone else "")
     grid = section.layout == "grid"
     ground, background, size = ("pw-hs-sand", "soft", 144) if grid else ("pw-hs-mist", "ring", 104)
+
+    def where(tile_on_phone: bool, tile_on_pc: bool) -> str:
+        if tile_on_phone and not tile_on_pc:
+            return f" {PHONE_ONLY}"
+        if tile_on_pc and not tile_on_phone:
+            return f" {PC_ONLY}"
+        return ""
+
     body = "".join(
-        f'<a class="pw-hs-tile{f" {PHONE_ONLY}" if tile.phone else ""}" href="{_search_href(tile.query)}">'
+        f'<a class="pw-hs-tile{where(tile_on_phone, tile_on_pc)}" href="{_search_href(tile.query)}">'
         f'<span class="pw-hs-tile-pic {ground}">{_background(background)}{_drawing(tile.drawing, size)}</span>'
         f'<span class="pw-hs-tile-name">{escape(tile.name)}</span></a>'
-        for tile in tiles
+        for tile, tile_on_phone, tile_on_pc in placed
     )
     if grid:
         return (
@@ -1139,6 +1195,20 @@ def _section_html(section: Section, index: int, facts: HomeFacts | None, parts: 
         f'<section class="pw-hs-sec pw-hs-sec-row{only}" aria-labelledby="{title_id}">'
         f"{_head2(section.title, title_id, arrow)}"
         f'<div class="pw-hs-scroll">{body}</div></section>'
+    )
+
+
+def _sections_html(lists: HomeLists, facts: HomeFacts | None, parts: frozenset[str]) -> str:
+    """Every section in its order; on a computer two side by side, so an odd last one is
+    a phone's alone (owner, 2026-12-07: no half rows)."""
+    pc = [section for section in lists.sections if _section_on_pc(section, facts)]
+    last_alone = pc[-1] if len(pc) % 2 else None
+    return "".join(
+        _section_html(
+            section, index, facts, parts,
+            on_pc=_section_on_pc(section, facts) and section is not last_alone,
+        )
+        for index, section in enumerate(lists.sections, start=1)
     )
 
 
@@ -1507,7 +1577,10 @@ HOME_STORE_STYLES = (
     ".pw-hs-offers,.pw-hs-pop,.pw-hs-sec{margin-top:20px;border-radius:20px;}"
     ".pw-hs-offers{padding:20px 0;}"
     ".pw-hs-offers .pw-hs-head2,.pw-hs-sec-row .pw-hs-head2,.pw-hs-depts .pw-hs-head2{padding:0 20px;}"
-    ".pw-hs-offer-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));overflow:visible;padding:12px 20px 0;}"
+    # Whole rows only (owner, 2026-12-07): four offers, the rest on "See all offers".
+    ".pw-hs-offer-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible;padding:12px 20px 0;}"
+    ".pw-hs-offer-row>.pw-hs-offer:nth-child(n+5){display:none;}"
+    ".pw-hs-offer{flex:none;}"
     ".pw-hs-pop{padding:22px 20px;}"
     # Four a row, so that the fold of four (owner, 2026-11-12) is one whole row.
     ".pw-hs-pop-list{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 16px;}"
@@ -1518,7 +1591,7 @@ HOME_STORE_STYLES = (
     ".pw-hs-band-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));overflow:visible;padding:16px 24px 4px;}"
     ".pw-hs-pick{flex:none;}"
     ".pw-hs-depts{padding-top:26px;}"
-    ".pw-hs-depts .pw-hs-scroll{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));overflow:visible;padding:12px 20px 0;}"
+    ".pw-hs-depts .pw-hs-scroll{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));overflow:visible;padding:12px 20px 0;}"
     ".pw-hs-dept{flex:none;}"
     ".pw-hs-grid{grid-template-columns:repeat(4,minmax(0,1fr));}"
     ".pw-hs-sec .pw-hs-tile-pic,.pw-hs-scroll .pw-hs-tile-pic{height:150px;}"
@@ -1551,6 +1624,8 @@ HOME_STORE_STYLES = (
     ".pw-hs-banner{width:auto;}"
     ".pw-js .pw-hs-dots{display:none!important;}"
     ".pw-hs-secs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:20px;}"
+    ".pw-hs-offer-row{grid-template-columns:repeat(4,minmax(0,1fr));}"
+    ".pw-hs-depts .pw-hs-scroll{grid-template-columns:repeat(6,minmax(0,1fr));}"
     ".pw-hs-sec .pw-hs-tile-pic,.pw-hs-scroll .pw-hs-tile-pic{height:120px;}"
     ".pw-hs-sec .pw-hs-art{width:96px;height:96px;}"
     "}"
@@ -1576,9 +1651,7 @@ def render_home_store_page(
     lists = lists if lists is not None else load_home_lists()
     parts = PARTS_BUILT if parts is None else frozenset(parts)
     popular_html = _popular_html(trends, lists)
-    sections_html = "".join(
-        _section_html(section, index, facts, parts) for index, section in enumerate(lists.sections, start=1)
-    )
+    sections_html = _sections_html(lists, facts, parts)
     offers_html = _offers_html(facts, parts)
     # The shops' count is the list's on "Our shops" once tonight's is known (owner,
     # 2026-11-24): a name that names no shop is in neither.
