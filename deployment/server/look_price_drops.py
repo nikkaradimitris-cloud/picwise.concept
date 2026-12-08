@@ -20,7 +20,10 @@ price, and since which night, is what this look says, on copies of the server's 
   it came, the price before and its night, and the row's own price fields;
 - the prices under £10 that many products of one shop are shown at;
 - for `--shop`, its products by price band and its cheapest, with the same fields and the
-  last prices the memory holds for each.
+  last prices the memory holds for each; its last nights in the memory (rows in the feed, a
+  card can show, kept), how many it kept the night before and not tonight and how many are
+  new tonight, tonight's by the feed's top shelf and with a barcode; and, given the night's
+  public note (`--note`, `/prepared.json`), what its main category and its cap did.
 
 Half is the checks' own measure of a price far apart (`picwise_checks.verdicts.far_apart`,
 the rules' 7.5). Counts, shops, titles, prices and nights only: never a link or an id. Run by
@@ -30,6 +33,7 @@ site changes. Always exits 0.
 from __future__ import annotations
 
 import argparse
+import json
 import sqlite3
 import sys
 from collections import Counter, defaultdict
@@ -201,11 +205,63 @@ def look(products: Sequence[Any], prepared_at: Any, db: sqlite3.Connection | Non
             print(f"  {_pounds(pence)} ({source}): {title} | {fields} | memory: {said}")
 
 
+def shop_story(db: sqlite3.Connection | None, products: Sequence[Any], shop_named: str,
+               note: Mapping[str, Any] | None = None) -> None:
+    """How the shop named came to show what it shows tonight: the memory's nights of it, what
+    left and came, tonight's by the feed's top shelf and with a barcode, and the night's note."""
+    from picwise_providers.normalization import extract_merchant_name
+
+    if db is not None:
+        rows = [tuple(row) for row in db.execute(
+            "SELECT night, rows, shown, kept FROM shop_nights WHERE shop = ? ORDER BY night", (shop_named,))]
+        print(f"{shop_named}, its last nights in the memory (rows in the feed / a card can show / kept): "
+              + ("; ".join(f"{night} {r:,}/{s:,}/{k:,}" for night, r, s, k in rows[-7:]) or "none"))
+        nights = [row[0] for row in db.execute("SELECT night FROM nights ORDER BY night")]
+        if len(nights) >= 2:
+            last, before = nights[-1], nights[-2]
+            left = db.execute("SELECT COUNT(*) FROM products WHERE shop = ? AND last_seen = ?",
+                              (shop_named, before)).fetchone()[0]
+            new = db.execute("SELECT COUNT(*) FROM products WHERE shop = ? AND first_seen = ?",
+                             (shop_named, last)).fetchone()[0]
+            print(f"{shop_named}, in the memory: kept on {before} and not on {last} {left:,}; "
+                  f"first kept on {last} {new:,}")
+    shelves: Counter = Counter()
+    barcodes = 0
+    mine = 0
+    for product in products:
+        raw = product.raw if isinstance(product.raw, Mapping) else {}
+        if " ".join(str(extract_merchant_name(raw) or "").split()) != shop_named:
+            continue
+        mine += 1
+        shelves[str(product.category_text or "").split(">")[0].strip() or "(none)"] += 1
+        if str(raw.get("gtin") or raw.get("ean") or raw.get("upc") or "").strip():
+            barcodes += 1
+    print(f"{shop_named}, tonight's {mine:,} by the feed's top shelf: "
+          + ", ".join(f"{name} {count:,}" for name, count in shelves.most_common(6)) + f"; with a barcode {barcodes:,}")
+    if not isinstance(note, Mapping):
+        return
+    checks = note.get("checks") if isinstance(note.get("checks"), Mapping) else {}
+    department = checks.get("main_department") if isinstance(checks.get("main_department"), Mapping) else {}
+    for entry in department.get("shops") or []:
+        if isinstance(entry, Mapping) and entry.get("shop") == shop_named:
+            print(f"{shop_named}, its main category tonight: {entry.get('main')} ({int(entry.get('main_rows') or 0):,} of "
+                  f"{int(entry.get('rows') or 0):,} rows; closed: {bool(entry.get('closed'))}); "
+                  f"{int(entry.get('products') or 0):,} a card can show, {int(entry.get('kept') or 0):,} of its main category")
+    cap = checks.get("shop_cap") if isinstance(checks.get("shop_cap"), Mapping) else {}
+    for entry in cap.get("shops") or []:
+        if isinstance(entry, Mapping) and entry.get("shop") == shop_named:
+            steps = entry.get("kept_by_step") if isinstance(entry.get("kept_by_step"), Mapping) else {}
+            print(f"{shop_named}, its cap tonight: kept {int(entry.get('kept') or 0):,} of {int(entry.get('products') or 0):,} ("
+                  + ", ".join(f"{name} {int(count or 0):,}" for name, count in steps.items() if count)
+                  + f"); waiting at the gate {int(entry.get('waiting_at_the_gate') or 0):,}")
+
+
 def main(argv: Sequence[str]) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("catalogue")
     parser.add_argument("--memory", default="")
     parser.add_argument("--shop", default="")
+    parser.add_argument("--note", default="")
     args = parser.parse_args(list(argv))
     _ready()
     try:
@@ -220,6 +276,14 @@ def main(argv: Sequence[str]) -> int:
             db = sqlite3.connect(f"file:{Path(args.memory).resolve()}?mode=ro", uri=True)
         try:
             look(prepared.products, prepared.prepared_at, db, shop_named=args.shop)
+            if args.shop:
+                note = None
+                if args.note and Path(args.note).is_file():
+                    try:
+                        note = json.loads(Path(args.note).read_text(encoding="utf-8"))
+                    except ValueError:
+                        print("the night's note could not be read")
+                shop_story(db, prepared.products, args.shop, note)
         finally:
             if db is not None:
                 db.close()

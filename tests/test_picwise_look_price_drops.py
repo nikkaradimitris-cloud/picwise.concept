@@ -7,14 +7,16 @@ shown product's price comes from (the shop's page after the checks, the feed's s
 feed's usual price); a product shown at under half the price the memory held before is counted by shop
 and by where its price comes from, with the night it came and the price before; one at under a tenth is
 counted apart; a price many of one shop's products are shown at is listed; the shop named is told by
-price band with its cheapest; nothing printed is a link or an id; a catalogue that cannot be read is said,
-and the look still exits 0.
+price band with its cheapest, with its nights in the memory, what of it left and came, tonight's by the
+feed's top shelf and with a barcode, and its main category and cap from the night's note; nothing printed
+is a link or an id; a catalogue that cannot be read is said, and the look still exits 0.
 
 Every product is local test data: fictional brands and shops, `.invalid` addresses.
 """
 from __future__ import annotations
 
 import io
+import json
 import sys
 import tempfile
 import unittest
@@ -63,19 +65,24 @@ def _shown_at(product: ProviderProduct, amount: float, **fields: str) -> Provide
 def _nights() -> tuple[list[ProviderProduct], list[ProviderProduct]]:
     """The first night at the shops' usual prices; the second: a sale at 3.00 of a £400 tablet (under a
     tenth), the shop's page at £150 of a £160 one (near), a kettle from £100 to £30 by its usual price
-    (under half, not a tenth), and 21 pens at £3 (Fictional Store One's common low price)."""
+    (under half, not a tenth), and 21 pens at £3 (Fictional Store One's common low price); an old pen left, a new one without a barcode
+    came."""
     tablet = _product(1, ONE, "Fixturon Pro Large graphic tablet", TABLETS, 400.0)
     near = _product(2, ONE, "Fixturon Small graphic tablet", TABLETS, 160.0)
     kettle = _product(3, TWO, "Fixturon Kettle 1.7L", KETTLES, 100.0)
     steady = _product(4, TWO, "Fixturon Kettle 1.5L", KETTLES, 40.0)
     pens = [_product(10 + step, ONE, f"Fixturon Stylus Pen {step}", TABLETS, 3.0) for step in range(21)]
-    first = [tablet, near, kettle, steady, *pens]
+    old_pen = _product(40, ONE, "Fixturon Old Pen", TABLETS, 5.0)
+    new_pen = _product(41, ONE, "Fixturon New Pen", TABLETS, 3.0)
+    new_pen = replace(new_pen, raw={name: value for name, value in new_pen.raw.items() if name != "gtin"})
+    first = [tablet, near, kettle, steady, *pens, old_pen]
     second = [
         _shown_at(tablet, 3.0, sale_price="3.00 GBP"),
         _shown_at(near, 150.0, **{PRICE_SOURCE_COLUMN: SHOP_SITE}),
         _shown_at(kettle, 30.0, price="30.00 GBP"),
         steady,
         *pens,
+        new_pen,
     ]
     return first, second
 
@@ -111,9 +118,17 @@ class LookPriceDropsTests(unittest.TestCase):
     def setUpClass(cls) -> None:
         cls.folder = tempfile.TemporaryDirectory()
         cls.catalogue, cls.memory = _write(Path(cls.folder.name))
+        note = Path(cls.folder.name) / "prepared.json"
+        note.write_text(json.dumps({"checks": {
+            "main_department": {"shops": [{"shop": ONE, "main": "electronics", "main_rows": 30, "rows": 40,
+                                           "closed": False, "products": 24, "kept": 24}]},
+            "shop_cap": {"shops": [{"shop": ONE, "kept": 24, "products": 100, "waiting_at_the_gate": 76,
+                                    "kept_by_step": {"the rest": 20, "thin kinds": 0, "with a kind": 4}}]},
+        }}), encoding="utf-8")
         out = io.StringIO()
         with redirect_stdout(out):
-            cls.status = look_price_drops.main([str(cls.catalogue), "--memory", str(cls.memory), "--shop", ONE])
+            cls.status = look_price_drops.main([str(cls.catalogue), "--memory", str(cls.memory), "--shop", ONE,
+                                                "--note", str(note)])
         cls.text = out.getvalue()
 
     @classmethod
@@ -122,13 +137,13 @@ class LookPriceDropsTests(unittest.TestCase):
 
     def test_it_exits_0_and_names_the_catalogue_and_the_memory(self) -> None:
         self.assertEqual(self.status, 0)
-        self.assertIn("25 products a card can show, 2 shops", self.text)
+        self.assertIn("26 products a card can show, 2 shops", self.text)
         self.assertIn("the memory: 2 nights", self.text)
 
     def test_where_each_price_comes_from(self) -> None:
-        self.assertIn("where the prices come from: the shop's page 1; the feed's sale price 1; the feed's usual price 23",
+        self.assertIn("where the prices come from: the shop's page 1; the feed's sale price 1; the feed's usual price 24",
                       self.text)
-        self.assertIn(f"{ONE}: 23; its page 1, the feed's sale price 1, the feed's usual price 21", self.text)
+        self.assertIn(f"{ONE}: 24; its page 1, the feed's sale price 1, the feed's usual price 22", self.text)
 
     def test_the_far_drops_by_shop_with_their_night_and_price_before(self) -> None:
         self.assertIn("shown at under half their price before: 2 products of 2 shops; under a tenth: 1", self.text)
@@ -147,16 +162,27 @@ class LookPriceDropsTests(unittest.TestCase):
 
     def test_a_low_price_many_of_a_shop_are_shown_at(self) -> None:
         self.assertIn("prices under £10 that 20 or more of one shop's products are shown at: 1", self.text)
-        self.assertIn(f"  {ONE}: 22 at £3.00", self.text)
+        self.assertIn(f"  {ONE}: 23 at £3.00", self.text)
 
     def test_the_shop_named_by_band_with_its_cheapest(self) -> None:
-        self.assertIn(f"{ONE}: 23 products a card can show; under £5 22, £5 to £20 0, £20 to £100 0, £100 and over 1",
+        self.assertIn(f"{ONE}: 24 products a card can show; under £5 23, £5 to £20 0, £20 to £100 0, £100 and over 1",
                       self.text)
         self.assertIn("£150.00 (the shop's page): Fixturon Small graphic tablet | price=160.00 GBP; price_source=shop site",
                       self.text)
         self.assertIn("memory: 2026-12-06 £400.00, 2026-12-08 £3.00", self.text)
         self.assertIn(f"{ONE}, under £5, where the price comes from: the shop's page 0; the feed's sale price 1; "
-                      "the feed's usual price 21", self.text)
+                      "the feed's usual price 22", self.text)
+
+    def test_how_the_shop_named_came_to_show_what_it_shows(self) -> None:
+        self.assertIn(f"{ONE}, its last nights in the memory (rows in the feed / a card can show / kept): "
+                      "2026-12-06 0/0/24; 2026-12-08 0/0/24", self.text)
+        self.assertIn(f"{ONE}, in the memory: kept on 2026-12-06 and not on 2026-12-08 1; first kept on 2026-12-08 1",
+                      self.text)
+        self.assertIn(f"{ONE}, tonight's 24 by the feed's top shelf: Electronics 24; with a barcode 23", self.text)
+        self.assertIn(f"{ONE}, its main category tonight: electronics (30 of 40 rows; closed: False); "
+                      "24 a card can show, 24 of its main category", self.text)
+        self.assertIn(f"{ONE}, its cap tonight: kept 24 of 100 (the rest 20, with a kind 4); waiting at the gate 76",
+                      self.text)
 
     def test_no_link_and_no_id_is_printed(self) -> None:
         self.assertNotIn("http", self.text)

@@ -8,13 +8,15 @@
 # deployment/server/look_price_drops.py: where each shown price comes from, by shop; the products shown
 # at under half their price before, by shop and by source, with the night each came and the row's own
 # price fields; the low prices many of one shop's products are shown at; and PCHUB.UK by price band
-# with its cheapest. Nothing is asked of any AI and nothing on the server or the site changes; the
+# with its cheapest, its nights in the memory and what its main category and cap did (the night's
+# public note, /prepared.json). Nothing is asked of any AI and nothing on the server or the site changes; the
 # copies are removed. The catalogue holds the shops' links: it is never uploaded anywhere. The log is
 # public: counts, shops, titles, prices and nights only.
 #
 # On a push of its own branch that changes the script or this file (a new branch pushed at a commit
 # already on the work branch starts nothing: change the "Run:" line).
-# Run: 2026-12-09 01:50 Athens, the catalogue of the deployment of 8/12 (19:55 UTC).
+# Run: 2026-12-09 01:40 Athens, the catalogue of the deployment of 8/12 (19:55 UTC), with the shop's story and the
+# night's public note (before: 01:22 Athens, run 48186134616).
 name: Server look at prices far under their own before (read-only, nothing asked)
 on:
   push:
@@ -144,6 +146,9 @@ jobs:
           # The memory is written only by a preparation (the night's, 04:17 UTC, or a deployment's).
           ssh -n picwise 'sudo cat /srv/picwise/shared/prepared/catalogue_memory.sqlite' > "$RUNNER_TEMP/site/memory.sqlite"
           echo "the memory: $(( $(stat -c %s "$RUNNER_TEMP/site/memory.sqlite") / 1048576 )) MB"
+          # The night's public note (the site serves it as /prepared.json): what each shop's main category and cap did.
+          ssh -n picwise 'sudo cat /srv/picwise/shared/public/prepared.json' > "$RUNNER_TEMP/site/prepared.json" || true
+          echo "the note: $(stat -c %s "$RUNNER_TEMP/site/prepared.json") bytes"
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -151,7 +156,8 @@ jobs:
         if: steps.copy.outcome == 'success'
         run: |
           /usr/bin/time -f "peak memory %M KB, %e s" python3 deployment/server/look_price_drops.py \
-            "$RUNNER_TEMP/site/catalogue.json.gz" --memory "$RUNNER_TEMP/site/memory.sqlite" --shop "PCHUB.UK"
+            "$RUNNER_TEMP/site/catalogue.json.gz" --memory "$RUNNER_TEMP/site/memory.sqlite" --shop "PCHUB.UK" \
+            --note "$RUNNER_TEMP/site/prepared.json"
       - name: Remove the key and the copies from the runner
         if: always()
         run: |
