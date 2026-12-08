@@ -1,0 +1,177 @@
+"""Products shown far under their own price of the nights before (`deployment/server/look_price_drops.py`):
+a read-only look on copies of the server's catalogue and of its memory (the daily task of 9/12, PCHUB.UK's
+products at £3).
+
+Pinned here, on a prepared catalogue and a memory of the test's own (nothing leaves the machine): where a
+shown product's price comes from (the shop's page after the checks, the feed's sale price in force, the
+feed's usual price); a product shown at under half the price the memory held before is counted by shop
+and by where its price comes from, with the night it came and the price before; one at under a tenth is
+counted apart; a price many of one shop's products are shown at is listed; the shop named is told by
+price band with its cheapest; nothing printed is a link or an id; a catalogue that cannot be read is said,
+and the look still exits 0.
+
+Every product is local test data: fictional brands and shops, `.invalid` addresses.
+"""
+from __future__ import annotations
+
+import io
+import sys
+import tempfile
+import unittest
+from contextlib import redirect_stdout
+from dataclasses import replace
+from datetime import datetime, timezone
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
+for path in (HERE, ROOT, ROOT / "deployment" / "server", ROOT / "src"):
+    if str(path) not in sys.path:
+        sys.path.insert(0, str(path))
+
+import look_price_drops  # noqa: E402
+from fixture_support import fixture_description  # noqa: E402
+from picwise_providers.catalogue_memory import remember_night  # noqa: E402
+from picwise_providers.checks_applied import PRICE_SOURCE_COLUMN, SHOP_SITE  # noqa: E402
+from picwise_providers.contracts import ProviderFeedStatus, ProviderProduct  # noqa: E402
+from picwise_providers.offer_health import build_feed_availability_context  # noqa: E402
+from picwise_providers.prepared_catalogue import PreparedCatalogue, write_prepared_catalogue  # noqa: E402
+from picwise_providers.search_selection import _product_concepts, _product_search_fields  # noqa: E402
+
+TABLETS = "Electronics > Electronics Accessories > Computer Accessories > Input Devices > Graphics Tablets"
+KETTLES = "Home & Garden > Kitchen & Dining > Kitchen Appliances > Kettles"
+ONE = "Fictional Store One"
+TWO = "Fictional Store Two"
+FIRST_NIGHT = datetime(2026, 12, 6, 4, 45, tzinfo=timezone.utc)
+SECOND_NIGHT = datetime(2026, 12, 8, 19, 55, tzinfo=timezone.utc)
+
+
+def _product(number: int, shop: str, title: str, category: str, price: float, **fields: str) -> ProviderProduct:
+    raw = {"merchant_name": shop, "in_stock": "1", "description": fixture_description(),
+           "gtin": f"50000000{number:05d}", "google_product_category": category, "price": f"{price:.2f} GBP", **fields}
+    return ProviderProduct(
+        provider_key="awin", provider_product_id=f"row-{number}", title=title, brand="Fixturon", category_text=category,
+        product_url=f"https://shop.invalid/p/{number}", image_url=f"https://shop.invalid/i/{number}.jpg",
+        price_text=f"{price:.2f}", availability_text="in stock", currency="GBP", raw=raw,
+    )
+
+
+def _shown_at(product: ProviderProduct, amount: float, **fields: str) -> ProviderProduct:
+    return replace(product, price_text=f"{amount:.2f}", raw={**product.raw, **fields})
+
+
+def _nights() -> tuple[list[ProviderProduct], list[ProviderProduct]]:
+    """The first night at the shops' usual prices; the second: a sale at 3.00 of a £400 tablet (under a
+    tenth), the shop's page at £150 of a £160 one (near), a kettle from £100 to £30 by its usual price
+    (under half, not a tenth), and 21 pens at £3 (Fictional Store One's common low price)."""
+    tablet = _product(1, ONE, "Fixturon Pro Large graphic tablet", TABLETS, 400.0)
+    near = _product(2, ONE, "Fixturon Small graphic tablet", TABLETS, 160.0)
+    kettle = _product(3, TWO, "Fixturon Kettle 1.7L", KETTLES, 100.0)
+    steady = _product(4, TWO, "Fixturon Kettle 1.5L", KETTLES, 40.0)
+    pens = [_product(10 + step, ONE, f"Fixturon Stylus Pen {step}", TABLETS, 3.0) for step in range(21)]
+    first = [tablet, near, kettle, steady, *pens]
+    second = [
+        _shown_at(tablet, 3.0, sale_price="3.00 GBP"),
+        _shown_at(near, 150.0, **{PRICE_SOURCE_COLUMN: SHOP_SITE}),
+        _shown_at(kettle, 30.0, price="30.00 GBP"),
+        steady,
+        *pens,
+    ]
+    return first, second
+
+
+def _write(folder: Path) -> tuple[Path, Path]:
+    first, second = _nights()
+    memory = folder / "memory.sqlite"
+    remember_night(memory, first, prepared_at=FIRST_NIGHT)
+    remember_night(memory, second, prepared_at=SECOND_NIGHT)
+    products = tuple(second)
+    fields = tuple(_product_search_fields(product) for product in products)
+    prepared = PreparedCatalogue(
+        prepared_at=SECOND_NIGHT,
+        feed_status=ProviderFeedStatus(
+            status="provider_feed_ready", provider_key="awin", product_count=len(products), eligible_count=len(products)
+        ),
+        availability_context=build_feed_availability_context(products),
+        products=products,
+        non_new=tuple("" for _product in products),
+        kinds=tuple(_product_concepts(product, product_fields) for product, product_fields in zip(products, fields)),
+        eligible_count=len(products),
+        shop_count=2,
+        suggestions=(),
+        search_fields=fields,
+    )
+    catalogue = folder / "catalogue.json.gz"
+    write_prepared_catalogue(prepared, catalogue)
+    return catalogue, memory
+
+
+class LookPriceDropsTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.folder = tempfile.TemporaryDirectory()
+        cls.catalogue, cls.memory = _write(Path(cls.folder.name))
+        out = io.StringIO()
+        with redirect_stdout(out):
+            cls.status = look_price_drops.main([str(cls.catalogue), "--memory", str(cls.memory), "--shop", ONE])
+        cls.text = out.getvalue()
+
+    @classmethod
+    def tearDownClass(cls) -> None:
+        cls.folder.cleanup()
+
+    def test_it_exits_0_and_names_the_catalogue_and_the_memory(self) -> None:
+        self.assertEqual(self.status, 0)
+        self.assertIn("25 products a card can show, 2 shops", self.text)
+        self.assertIn("the memory: 2 nights", self.text)
+
+    def test_where_each_price_comes_from(self) -> None:
+        self.assertIn("where the prices come from: the shop's page 1; the feed's sale price 1; the feed's usual price 23",
+                      self.text)
+        self.assertIn(f"{ONE}: 23; its page 1, the feed's sale price 1, the feed's usual price 21", self.text)
+
+    def test_the_far_drops_by_shop_with_their_night_and_price_before(self) -> None:
+        self.assertIn("shown at under half their price before: 2 products of 2 shops; under a tenth: 1", self.text)
+        self.assertIn(f"{ONE}: 1 (the feed's sale price 1); under a tenth 1; the night each came: 2026-12-08 1", self.text)
+        self.assertIn("£3.00 (the feed's sale price, since 2026-12-08), was £400.00 (2026-12-06): "
+                      "Fixturon Pro Large graphic tablet | price=400.00 GBP; sale_price=3.00 GBP", self.text)
+        self.assertIn(f"{TWO}: 1 (the feed's usual price 1); under a tenth 0", self.text)
+        self.assertIn("£30.00 (the feed's usual price, since 2026-12-08), was £100.00 (2026-12-06): Fixturon Kettle 1.7L",
+                      self.text)
+
+    def test_a_near_price_and_a_steady_one_are_no_drop(self) -> None:
+        self.assertNotIn("was £160.00", self.text)
+        drops = self.text.split("shown at under half", 1)[1].split("prices under", 1)[0]
+        self.assertNotIn("Fixturon Kettle 1.5L", drops)
+        self.assertNotIn("Stylus Pen", drops)
+
+    def test_a_low_price_many_of_a_shop_are_shown_at(self) -> None:
+        self.assertIn("prices under £10 that 20 or more of one shop's products are shown at: 1", self.text)
+        self.assertIn(f"  {ONE}: 22 at £3.00", self.text)
+
+    def test_the_shop_named_by_band_with_its_cheapest(self) -> None:
+        self.assertIn(f"{ONE}: 23 products a card can show; under £5 22, £5 to £20 0, £20 to £100 0, £100 and over 1",
+                      self.text)
+        self.assertIn("£150.00 (the shop's page): Fixturon Small graphic tablet | price=160.00 GBP; price_source=shop site",
+                      self.text)
+        self.assertIn("memory: 2026-12-06 £400.00, 2026-12-08 £3.00", self.text)
+        self.assertIn(f"{ONE}, under £5, where the price comes from: the shop's page 0; the feed's sale price 1; "
+                      "the feed's usual price 21", self.text)
+
+    def test_no_link_and_no_id_is_printed(self) -> None:
+        self.assertNotIn("http", self.text)
+        self.assertNotIn(".invalid", self.text)
+        self.assertNotIn("row-", self.text)
+
+    def test_a_catalogue_that_cannot_be_read_is_said(self) -> None:
+        broken = Path(self.folder.name) / "broken.json.gz"
+        broken.write_bytes(b"not a catalogue")
+        out = io.StringIO()
+        with redirect_stdout(out):
+            status = look_price_drops.main([str(broken)])
+        self.assertEqual(status, 0)
+        self.assertTrue(out.getvalue().strip())
+
+
+if __name__ == "__main__":
+    unittest.main()

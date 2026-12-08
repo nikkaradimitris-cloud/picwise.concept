@@ -1,0 +1,232 @@
+"""Products shown at a price far under their own price of the nights before: a read-only look.
+
+Seen on 9/12 by the daily task: the quality meter's cards of 8/12 and the deployment of 8/12's
+own searches show PCHUB.UK products at £3 (a "Wacom Intuos Pro Large graphic tablet", a "PICO
+Neo 3 pro" headset, a "Sandberg Speaker Radio"), each the cheapest card of its search; and the
+preparation of that evening's deployment kept 388 of PCHUB.UK's products where the morning's
+kept 4,857. PicWise works out no price (`PROJECT_RULES.md` §5): a card shows the shop's own,
+its feed's sale price where it is in force (`normalization.sale_price_in_force`), or, after the
+checks, its own page's (`checks_applied`, the column `price_source`). Which of them gave such a
+price, and since which night, is what this look says, on copies of the server's files only:
+
+    python3 deployment/server/look_price_drops.py CATALOGUE.json.gz --memory MEMORY.sqlite [--shop NAME]
+
+- per shop, the products a card can show and where each one's price comes from: the shop's
+  own page, the feed's sale price in force, the feed's usual price;
+- the products shown at under half the price the catalogue's memory held for them before
+  (`catalogue_memory`: a product's price on the night it was first seen and on each night it
+  changed), by shop and by where the price comes from, and how many at under a tenth; for
+  each shop its examples, the farthest first: the price now, where it comes from and the night
+  it came, the price before and its night, and the row's own price fields;
+- the prices under £10 that many products of one shop are shown at;
+- for `--shop`, its products by price band and its cheapest, with the same fields and the
+  last prices the memory holds for each.
+
+Half is the checks' own measure of a price far apart (`picwise_checks.verdicts.far_apart`,
+the rules' 7.5). Counts, shops, titles, prices and nights only: never a link or an id. Run by
+.github/workflows/server-look-price-drops.yml on GitHub's runner; nothing on the server or the
+site changes. Always exits 0.
+"""
+from __future__ import annotations
+
+import argparse
+import sqlite3
+import sys
+from collections import Counter, defaultdict
+from pathlib import Path
+from typing import Any, Mapping, Sequence
+
+EXAMPLES = 12
+SHOPS_LISTED = 25
+# Under half the price before: the checks' own "far apart" (rules 7.5).
+FAR = 0.5
+VERY_FAR = 0.1
+# A price that many of one shop's products are shown at, under this, is listed.
+LOW = 10.0
+MANY = 20
+# The row's own fields printed beside an example: where a price can come from.
+FIELDS = ("price", "sale_price", "sale_price_effective_date", "search_price", "price_source")
+
+PAGE = "the shop's page"
+SALE = "the feed's sale price"
+USUAL = "the feed's usual price"
+SOURCES = (PAGE, SALE, USUAL)
+
+
+def _ready() -> None:
+    root = Path(__file__).resolve().parents[2]
+    for folder in (root, root / "src"):
+        if str(folder) not in sys.path:
+            sys.path.insert(0, str(folder))
+
+
+def _short(text: Any, width: int = 70) -> str:
+    text = " ".join(str(text or "").split())
+    return text if len(text) <= width else text[: width - 3] + "..."
+
+
+def _pounds(pence: int | None) -> str:
+    return "?" if pence is None else f"£{pence / 100:,.2f}"
+
+
+def source_of(raw: Mapping[str, Any], prepared_at: Any) -> str:
+    """Where a shown product's price comes from, as the preparation chose it."""
+    from picwise_providers.checks_applied import PRICE_SOURCE_COLUMN, SHOP_SITE
+    from picwise_providers.normalization import SALE_USED, sale_price_reading
+
+    if str(raw.get(PRICE_SOURCE_COLUMN) or "") == SHOP_SITE:
+        return PAGE
+    if sale_price_reading(raw, now=prepared_at) == SALE_USED:
+        return SALE
+    return USUAL
+
+
+def fields_of(raw: Mapping[str, Any]) -> str:
+    said = [f"{name}={_short(raw.get(name), 40)}" for name in FIELDS if str(raw.get(name) or "").strip()]
+    return "; ".join(said) or "no price field"
+
+
+def history(db: sqlite3.Connection | None, key: str) -> list[tuple[str, int | None, str]]:
+    """The memory's prices of a product, the oldest first: (night, pence, currency)."""
+    if db is None:
+        return []
+    return [tuple(row) for row in db.execute(
+        "SELECT night, price_pence, currency FROM prices WHERE key = ? ORDER BY night", (key,)
+    )]
+
+
+def before_and_since(prices: Sequence[tuple[str, int | None, str]], now_pence: int,
+                     currency: str) -> tuple[tuple[str, int] | None, str]:
+    """The last price the memory held that is not today's, with its night, and the night the
+    product's price became today's ("" when the memory never held another)."""
+    since = ""
+    for night, pence, its_currency in reversed(prices):
+        if pence is None:
+            continue
+        if pence == now_pence and (not its_currency or not currency or its_currency == currency):
+            since = night
+            continue
+        if its_currency and currency and its_currency != currency:
+            return None, since
+        return (night, pence), since
+    return None, since
+
+
+def look(products: Sequence[Any], prepared_at: Any, db: sqlite3.Connection | None, *, shop_named: str = "") -> None:
+    from picwise_providers.catalogue_memory import product_key
+    from picwise_providers.decision_labels import parse_price_amount
+    from picwise_providers.normalization import extract_merchant_name
+
+    by_shop: dict[str, Counter] = defaultdict(Counter)
+    sources: Counter = Counter()
+    drops: dict[str, list[tuple[float, str, str, str, int, str, int, str, str]]] = defaultdict(list)
+    at_price: Counter = Counter()
+    named: list[tuple[int, str, str, str, list]] = []
+    for product in products:
+        raw = product.raw if isinstance(product.raw, Mapping) else {}
+        shop = " ".join(str(extract_merchant_name(raw) or "").split()) or "(no shop named)"
+        source = source_of(raw, prepared_at)
+        sources[source] += 1
+        by_shop[shop][source] += 1
+        amount = parse_price_amount(product.price_text)
+        if amount is None:
+            by_shop[shop]["no price read"] += 1
+            continue
+        now_pence = int(round(amount * 100))
+        currency = str(product.currency or "").strip().upper()
+        if amount < LOW:
+            at_price[(shop, now_pence)] += 1
+        prices = history(db, product_key(product))
+        before, since = before_and_since(prices, now_pence, currency)
+        if shop_named and shop == shop_named:
+            named.append((now_pence, source, _short(product.title), fields_of(raw), prices[-3:]))
+        if before is None or before[1] <= 0 or now_pence >= FAR * before[1]:
+            continue
+        drops[shop].append((now_pence / before[1], source, since or "?", before[0], before[1], _short(product.title),
+                            now_pence, fields_of(raw), currency))
+
+    total = sum(sources.values())
+    nights = []
+    if db is not None:
+        nights = [tuple(row) for row in db.execute("SELECT night, kept FROM nights ORDER BY night")]
+    print(f"the catalogue of {prepared_at.isoformat() if hasattr(prepared_at, 'isoformat') else prepared_at}: "
+          f"{total:,} products a card can show, {len(by_shop):,} shops")
+    if nights:
+        print(f"the memory: {len(nights)} nights, the last {', '.join(f'{night} ({kept:,} kept)' for night, kept in nights[-3:])}")
+    else:
+        print("the memory: not read")
+    print("where the prices come from: " + "; ".join(f"{name} {sources[name]:,}" for name in SOURCES))
+    print(f"by shop (the {SHOPS_LISTED} with most products):")
+    for shop, counts in sorted(by_shop.items(), key=lambda item: (-sum(item[1][s] for s in SOURCES), item[0]))[:SHOPS_LISTED]:
+        print(f"  {shop}: {sum(counts[s] for s in SOURCES):,}; its page {counts[PAGE]:,}, the feed's sale price "
+              f"{counts[SALE]:,}, the feed's usual price {counts[USUAL]:,}")
+
+    shown_far = sum(len(rows) for rows in drops.values())
+    very_far = sum(1 for rows in drops.values() for row in rows if row[0] < VERY_FAR)
+    print()
+    print(f"shown at under half their price before: {shown_far:,} products of {len(drops):,} shops; "
+          f"under a tenth: {very_far:,}")
+    for shop, rows in sorted(drops.items(), key=lambda item: (-len(item[1]), item[0])):
+        by_source = Counter(row[1] for row in rows)
+        came = Counter(row[2] for row in rows)
+        print(f"  {shop}: {len(rows):,} ({', '.join(f'{name} {by_source[name]:,}' for name in SOURCES if by_source[name])}); "
+              f"under a tenth {sum(1 for row in rows if row[0] < VERY_FAR):,}; the night each came: "
+              + ", ".join(f"{night} {count:,}" for night, count in sorted(came.items())))
+        for ratio, source, since, night_before, before_pence, title, now_pence, fields, _currency in sorted(rows)[:EXAMPLES]:
+            print(f"      {_pounds(now_pence)} ({source}, since {since}), was {_pounds(before_pence)} ({night_before}): "
+                  f"{title} | {fields}")
+
+    print()
+    common = [(count, shop, pence) for (shop, pence), count in at_price.items() if count >= MANY]
+    print(f"prices under £{LOW:.0f} that {MANY} or more of one shop's products are shown at: {len(common)}")
+    for count, shop, pence in sorted(common, key=lambda item: (-item[0], item[1], item[2]))[:SHOPS_LISTED]:
+        print(f"  {shop}: {count:,} at {_pounds(pence)}")
+
+    if shop_named:
+        print()
+        bands = Counter()
+        for pence, *_rest in named:
+            pounds = pence / 100
+            bands["under £5" if pounds < 5 else "£5 to £20" if pounds < 20 else "£20 to £100" if pounds < 100
+                  else "£100 and over"] += 1
+        print(f"{shop_named}: {len(named):,} products a card can show; "
+              + ", ".join(f"{band} {bands[band]:,}" for band in ("under £5", "£5 to £20", "£20 to £100", "£100 and over")))
+        cheap = Counter(source for pence, source, *_rest in named if pence < 500)
+        print(f"{shop_named}, under £5, where the price comes from: "
+              + "; ".join(f"{name} {cheap[name]:,}" for name in SOURCES))
+        print(f"{shop_named}, its {EXAMPLES * 2} cheapest (the price, where it comes from, the title, the row's fields, "
+              "the memory's last prices):")
+        for pence, source, title, fields, last in sorted(named)[: EXAMPLES * 2]:
+            said = ", ".join(f"{night} {_pounds(price)}" for night, price, _currency in last) or "none"
+            print(f"  {_pounds(pence)} ({source}): {title} | {fields} | memory: {said}")
+
+
+def main(argv: Sequence[str]) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("catalogue")
+    parser.add_argument("--memory", default="")
+    parser.add_argument("--shop", default="")
+    args = parser.parse_args(list(argv))
+    _ready()
+    try:
+        from picwise_providers.prepared_catalogue import read_prepared_catalogue_to_measure
+
+        prepared = read_prepared_catalogue_to_measure(Path(args.catalogue))
+        if prepared is None:
+            print("no prepared catalogue could be read")
+            return 0
+        db = None
+        if args.memory and Path(args.memory).is_file():
+            db = sqlite3.connect(f"file:{Path(args.memory).resolve()}?mode=ro", uri=True)
+        try:
+            look(prepared.products, prepared.prepared_at, db, shop_named=args.shop)
+        finally:
+            if db is not None:
+                db.close()
+    except Exception as error:  # a look only: what it could not read is said, nothing fails
+        print(f"the look could not be finished: {type(error).__name__}: {_short(error, 120)}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
