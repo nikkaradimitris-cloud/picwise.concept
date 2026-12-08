@@ -128,7 +128,11 @@ otherwise; on a post day the report's «Posts:» line says so.
    reads them too (its step "The site's pages and certificate, from outside", built 7/12): from
    the deployment that carries it to the site's branch, read that step's lines in the run
    started by hand and push `claude/site-pages` no more; until then the push as above, and if it
-   is refused, the report says the pages were not checked and why.
+   is refused, the report says the pages were not checked and why. **On 8/12 the push was refused
+   again; the health run started by hand on the work branch `ccr-4f47068a-99ikwe` read them** (its
+   step of `75b4401`; the rest of that run reads the server as the run on the site's branch does,
+   only reads): until that step is on the site's branch, when the push is refused start the health
+   run on the work branch too and read its step "The site's pages and certificate, from outside".
    **Whether the Sunday tidy-up of the branches ran** (owner, 2026-11-16: «Θέλω να
    λαμβάνω ενημέρωση να συμπεριλάβεις την αυτόματη εργασία»): on a Sunday, and on the
    first day after one whose session did not report it, read the last run of
