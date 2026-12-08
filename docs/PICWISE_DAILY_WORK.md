@@ -133,6 +133,8 @@ otherwise; on a post day the report's «Posts:» line says so.
    step of `75b4401`; the rest of that run reads the server as the run on the site's branch does,
    only reads): until that step is on the site's branch, when the push is refused start the health
    run on the work branch too and read its step "The site's pages and certificate, from outside".
+   **That step is on the site's branch since 8/12 21:09 Athens (`e2e89f3`)**: read it in the run
+   started by hand on the site's branch; neither the push nor the run on the work branch any more.
    **Whether the Sunday tidy-up of the branches ran** (owner, 2026-11-16: «Θέλω να
    λαμβάνω ενημέρωση να συμπεριλάβεις την αυτόματη εργασία»): on a Sunday, and on the
    first day after one whose session did not report it, read the last run of
