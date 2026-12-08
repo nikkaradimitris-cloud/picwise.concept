@@ -85,10 +85,12 @@ class BroadLineTests(unittest.TestCase):
         self.assertFalse(general(category_scope.levels_of(AUDIO)))  # nothing closed under it
         self.assertFalse(general(category_scope.levels_of("Furniture")))  # not on the list
 
-    def test_the_repositorys_list_keeps_the_second_reading_off_until_his_word(self) -> None:
+    def test_the_repositorys_list_has_the_second_reading_on_by_his_word(self) -> None:
+        # Off until his word: «Κάνε και τόν 2ο έλεγχο», 2026-12-08 02:21 Athens.
         switches = category_scope.read_switches(category_scope.SWITCHES_FILE)
         self.assertIsNotNone(switches)
-        self.assertFalse(switches.second)
+        self.assertTrue(switches.second)
+        self.assertIn("2026-12-08", json.loads(category_scope.SWITCHES_FILE.read_text(encoding="utf-8"))["second_by"])
         self.assertTrue(switches.general(category_scope.levels_of(ELECTRONICS)))
 
 
