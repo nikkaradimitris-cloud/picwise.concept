@@ -245,6 +245,10 @@ have answered, and tells him. Every day, in A or E:
 
 1. Count the answers: the Awin emails of the day (approvals, rejections) and, once a day, the read-only
    workflow `.github/workflows/server-programmes.yml` (joined, pending, rejected), for the 150's ids.
+   From 10/12 it counts them itself: start it by hand on the work branch (the GitHub tools: run the
+   workflow, ref `ccr-4f47068a-99ikwe`; about three minutes; it only reads, from Awin's API) and read its
+   job's line "the applications of 2026-12-09: N shops; joined N, pending N, rejected N", with the shops
+   not pending named under it. Its record's list names 151 shops, all 151 in Awin's lists on 10/12.
 2. The report's «Email» or «Σήμερα» line: «Αιτήσεις Awin: N εγκρίθηκαν, M απορρίφθηκαν, K περιμένουν.»
 3. **Enough** is the first of: 30 approved; or 23/12 (two weeks) with at least 10 approved. Then the
    report's «Θέλει εσένα» asks, once: «Εγκρίθηκαν N καταστήματα (ανά κατηγορία). Να ετοιμάσω την
