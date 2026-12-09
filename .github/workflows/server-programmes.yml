@@ -5,13 +5,17 @@
 # run (the Awin token; the feed links, whose key the feed list is asked with). It changes
 # nothing on the server.
 #
-# On a push of its own branch that changes the script or this file. The repository is
-# public and so is this log: the server's names and addresses are masked here; the script
-# masks the token, the key, the account's id and every link before a line is printed.
+# On a push of its own branch that changes the script or this file, or started by hand
+# (from 10/12: the daily session counts the answers to the applications of 9/12 once a day,
+# `docs/PICWISE_DAILY_WORK.md`, "The applications of 9/12"; started on the work branch, the
+# script of that branch is the one run). The repository is public and so is this log: the
+# server's names and addresses are masked here; the script masks the token, the key, the
+# account's id and every link before a line is printed.
 #
 # Run: 2026-11-21 17:05 Athens, again with the links' status and the old feeds (to run again, change this line and push).
 name: Server Awin programmes (read-only)
 on:
+  workflow_dispatch:
   push:
     branches: [claude/programmes-2026-11-21]
     paths:

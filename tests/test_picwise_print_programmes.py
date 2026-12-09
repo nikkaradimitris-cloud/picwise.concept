@@ -134,6 +134,61 @@ class ProgrammesTests(unittest.TestCase):
         self.assertEqual(self.asked, [])
         self.assertIn("no Awin token", text)
         self.assertIn("the feed list not read", text.replace("no feed link with a key in the server's secrets: the feed list not read", "the feed list not read"))
+        self.assertNotIn("the applications of", text)
+
+    def test_the_applications_are_counted_after_the_programmes_and_a_list_not_given_is_said(self) -> None:
+        text = self.run_it({"AWIN_API_TOKEN": TOKEN, "AWIN_FEED_URL": FIRST, "AWIN_FEED_URL_AWIN": SECOND})
+        applied = len(programmes.applications(programmes.APPLIED_LINES))
+        # None of the record's shops is in the invented lists; the rejected list answered 401.
+        self.assertIn(f"the applications of 2026-12-09: {applied} shops; in no list {applied}", text)
+        self.assertIn("  not whole: Awin did not give the list of rejected; a shop of it shows as in no list", text)
+        lines = text.splitlines()
+        self.assertLess(next(i for i, line in enumerate(lines) if line.startswith("programmes, rejected")),
+                        next(i for i, line in enumerate(lines) if line.startswith("the applications of")))
+
+    def test_each_application_under_the_list_awin_gives_it(self) -> None:
+        applied = programmes.applications(
+            "# a heading, passed over\n"
+            "- Kitchen: Kettle Shop (101), Pans, Ltd (102), Ovens (UK) (103)\n"
+            "- Garden: Seed Shop (201), Hose Shop (202)\n"
+            "not a line of shops: Nowhere (999)\n")
+        self.assertEqual(applied, {"101": ("Kettle Shop", "Kitchen"), "102": ("Pans, Ltd", "Kitchen"),
+                                   "103": ("Ovens (UK)", "Kitchen"), "201": ("Seed Shop", "Garden"),
+                                   "202": ("Hose Shop", "Garden")})
+        listed = {"101": {"relationship": "joined"}, "103": {"relationship": "joined"},
+                  "102": {"relationship": "pending"}, "201": {"relationship": "rejected"}}
+        out: list[str] = []
+        programmes.report_applications(applied, listed, programmes.RELATIONSHIPS, out.append, on="2026-12-09")
+        self.assertEqual(out, [
+            "the applications of 2026-12-09: 5 shops; joined 2, pending 1, rejected 1, in no list 1",
+            "  joined: Kettle Shop (101, Kitchen); Ovens (UK) (103, Kitchen)",
+            "  rejected: Seed Shop (201, Garden)",
+            "  in no list: Hose Shop (202, Garden)",
+            "  joined by department: Kitchen 2",
+        ])
+
+    def test_the_workflow_is_started_by_hand_and_only_reads(self) -> None:
+        # The daily session starts it once a day on the work branch (10/12); it asks Awin only.
+        workflow = (ROOT / ".github" / "workflows" / "server-programmes.yml").read_text(encoding="utf-8")
+        self.assertIn("  workflow_dispatch:\n", workflow)
+        self.assertIn("permissions:\n  contents: read\n", workflow)
+        self.assertIn("-p ProtectSystem=strict", workflow)
+        self.assertIn("< deployment/server/print_programmes.py", workflow)
+        self.assertNotIn("ANTHROPIC", workflow)
+
+    def test_the_applications_kept_here_are_the_records_own(self) -> None:
+        # The server runs this file alone, so the record's lines are copied into it: the same
+        # shops, ids and departments as docs/awin_applications_2026-12-09.md.
+        record = (ROOT / "docs" / "awin_applications_2026-12-09.md").read_text(encoding="utf-8")
+        kept = programmes.applications(programmes.APPLIED_LINES)
+        self.assertEqual(kept, programmes.applications(record))
+        # The record's list holds 151 shops (its result line says 150 sent).
+        self.assertEqual(len(kept), 151)
+        self.assertEqual(len({department for _, department in kept.values()}), 16)
+        self.assertEqual(kept["61233"], ("Earfun, Inc", "Ηλεκτρονικά"))
+        self.assertEqual(kept["77076"], ("Ooni (UK)", "Κουζίνα"))
+        self.assertEqual(kept["124386"], ("Rotary (UK)", "Κοσμήματα και ρολόγια"))
+        self.assertEqual(kept["38418"], ("Rocket Espresso", "Κουζίνα"))
 
 
 if __name__ == "__main__":
