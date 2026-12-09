@@ -236,3 +236,18 @@ otherwise; on a post day the report's «Posts:» line says so.
   the server or the site shows something unexpected: nothing goes on the site; the report
   says what was seen.
 - The owner says «σταμάτα»: the scheduled task is turned off.
+
+## The applications of 9/12: when enough have answered (owner, 2026-12-09)
+
+His words, 15:07 Athens: «Δεν σε εσύ πότε μαζεύονται αρκετές απαντήσεις και ενημέρωσέ με»: the
+session decides when enough of the 150 Awin applications of 9/12 (`docs/awin_applications_2026-12-09.md`)
+have answered, and tells him. Every day, in A or E:
+
+1. Count the answers: the Awin emails of the day (approvals, rejections) and, once a day, the read-only
+   workflow `.github/workflows/server-programmes.yml` (joined, pending, rejected), for the 150's ids.
+2. The report's «Email» or «Σήμερα» line: «Αιτήσεις Awin: N εγκρίθηκαν, M απορρίφθηκαν, K περιμένουν.»
+3. **Enough** is the first of: 30 approved; or 23/12 (two weeks) with at least 10 approved. Then the
+   report's «Θέλει εσένα» asks, once: «Εγκρίθηκαν N καταστήματα (ανά κατηγορία). Να ετοιμάσω την
+   προσθήκη τους στο feed;» A «ναι» = the new shops' feeds prepared by the rules of 5/12 (packages,
+   5,000 a shop, a shop's main category), built and tested, then «Να το ανεβάσω;» as always.
+4. A shop that rejects: nothing to do (his rule of 21/11 concerns shops already in the catalogue).
