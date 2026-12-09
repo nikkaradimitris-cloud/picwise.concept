@@ -23,7 +23,8 @@ price, and since which night, is what this look says, on copies of the server's 
   last prices the memory holds for each; its last nights in the memory (rows in the feed, a
   card can show, kept), how many it kept the night before and not tonight and how many are
   new tonight, tonight's by the feed's top shelf and with a barcode; and, given the night's
-  public note (`--note`, `/prepared.json`), what its main category and its cap did.
+  public note (`--note`, `/prepared.json`), how many of its products the lowest prices of the
+  categories left out, and what its main category and its cap did.
 
 Half is the checks' own measure of a price far apart (`picwise_checks.verdicts.far_apart`,
 the rules' 7.5). Counts, shops, titles, prices and nights only: never a link or an id. Run by
@@ -247,6 +248,12 @@ def shop_story(db: sqlite3.Connection | None, products: Sequence[Any], shop_name
             print(f"{shop_named}, its main category tonight: {entry.get('main')} ({int(entry.get('main_rows') or 0):,} of "
                   f"{int(entry.get('rows') or 0):,} rows; closed: {bool(entry.get('closed'))}); "
                   f"{int(entry.get('products') or 0):,} a card can show, {int(entry.get('kept') or 0):,} of its main category")
+    categories = note.get("categories") if isinstance(note.get("categories"), Mapping) else {}
+    if "under_floor" in categories:
+        mine_under = next((int(entry.get("under_floor") or 0) for entry in categories.get("under_floor_by_shop") or []
+                           if isinstance(entry, Mapping) and entry.get("shop") == shop_named), 0)
+        print(f"{shop_named}, under the lowest price of their category tonight (the owner's list, 24/11): {mine_under:,} "
+              f"of its products a card can show; of every shop {int(categories.get('under_floor') or 0):,}")
     cap = checks.get("shop_cap") if isinstance(checks.get("shop_cap"), Mapping) else {}
     for entry in cap.get("shops") or []:
         if isinstance(entry, Mapping) and entry.get("shop") == shop_named:

@@ -119,7 +119,8 @@ class LookPriceDropsTests(unittest.TestCase):
         cls.folder = tempfile.TemporaryDirectory()
         cls.catalogue, cls.memory = _write(Path(cls.folder.name))
         note = Path(cls.folder.name) / "prepared.json"
-        note.write_text(json.dumps({"checks": {
+        note.write_text(json.dumps({"categories": {"under_floor": 9, "under_floor_by_shop": [
+            {"shop": TWO, "under_floor": 2}, {"shop": ONE, "under_floor": 7}]}, "checks": {
             "main_department": {"shops": [{"shop": ONE, "main": "electronics", "main_rows": 30, "rows": 40,
                                            "closed": False, "products": 24, "kept": 24}]},
             "shop_cap": {"shops": [{"shop": ONE, "kept": 24, "products": 100, "waiting_at_the_gate": 76,
@@ -183,6 +184,8 @@ class LookPriceDropsTests(unittest.TestCase):
                       "24 a card can show, 24 of its main category", self.text)
         self.assertIn(f"{ONE}, its cap tonight: kept 24 of 100 (the rest 20, with a kind 4); waiting at the gate 76",
                       self.text)
+        self.assertIn(f"{ONE}, under the lowest price of their category tonight (the owner's list, 24/11): 7 of its "
+                      "products a card can show; of every shop 9", self.text)
 
     def test_no_link_and_no_id_is_printed(self) -> None:
         self.assertNotIn("http", self.text)
