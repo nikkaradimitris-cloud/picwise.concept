@@ -251,3 +251,7 @@ have answered, and tells him. Every day, in A or E:
    προσθήκη τους στο feed;» A «ναι» = the new shops' feeds prepared by the rules of 5/12 (packages,
    5,000 a shop, a shop's main category), built and tested, then «Να το ανεβάσω;» as always.
 4. A shop that rejects: nothing to do (his rule of 21/11 concerns shops already in the catalogue).
+5. The second set (owner, 9/12 15:10: «Okay περιμένουμε»): about 1,900 UK programmes fit, about 975 looked at,
+   150 sent; the server is built for about 600 shops. The next set waits until the first set's approved shops
+   are on the site and the server holds them; then the report proposes it, by department, first where the site
+   has few products or empty kinds.
