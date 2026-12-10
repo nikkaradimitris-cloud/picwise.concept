@@ -8,6 +8,8 @@ a decision came about.
 
 ## Next conversation: start here
 
+- **(10/12, 08:10 Athens, the same task): THE NIGHT OF 10/12: PCHUB.UK'S BRAKE (7.2) HELD A SECOND NIGHT, 2,625 NEW `price far apart` FAILURES HELD; CUT 64 IN ALL, SO MOST OF THE 4,308 HELD ON 9/12 WERE NOT CUT (PASSED OR NOT ASKED: NOT IN THE LOG). PCHUB.UK 238 ON THE SITE. ELSE GOOD: 81,983 PRODUCTS OF 102 SHOPS, 47.2 MINUTES, PEAK 4.9 GB; PAGES 93 ANSWERED; CERTIFICATE 50 DAYS.** (PROGRESS.md, 10/12 08:10; health 48483821427.) Tomorrow (11/12): what of the 2,625 fails again is cut (7.2); read the cut count and PCHUB.UK's line.
+
 - **(10/12, 01:17 Athens, Claude Opus 5.5, the scheduled task «PicWise — Ημερήσια αναφορά»): THE AWIN APPLICATIONS' ANSWERS COUNTED FROM AWIN'S OWN LISTS: 2 JOINED, 6 REJECTED, 143 PENDING (OF 151: THE RECORD'S LIST NAMES 151, ALL IN AWIN'S LISTS). NOT YET ENOUGH. HOW TO COUNT THEM EACH DAY: START `.github/workflows/server-programmes.yml` BY HAND ON THE WORK BRANCH AND READ ITS LINE "the applications of 2026-12-09".** (PROGRESS.md, 10/12 01:17; `25fa3aa`, run 48428506310.) Rejected: Oak&More, Morphy Richards UK, SEBO UK LTD, Water Butts Direct, Endgame Gear GBP, noblechairs GBP. The questions of 9/12 (2) the price-fall rule and (3) decision 4 had no answer recorded: asked again in the report of 10/12. The OVHcloud server expires on 24/12: his action, said again until an email shows it renewed.
 
 - **(9/12, 15:20 Athens, a session of his PicWise Project): 150 AWIN APPLICATIONS SENT (148 PENDING, 2 JOINED AT ONCE: ROCKET ESPRESSO, MILES JEWELLERY). HE LEFT IT TO THE SESSION TO SAY WHEN ENOUGH HAVE ANSWERED: THE RULE IN `docs/PICWISE_DAILY_WORK.md`, "The applications of 9/12" (30 APPROVED, OR 23/12 WITH AT LEAST 10), COUNTED EVERY DAY IN THE REPORT.**
