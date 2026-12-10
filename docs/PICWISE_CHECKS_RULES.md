@@ -355,7 +355,7 @@ is out, never forced in.
 
 ### 5.6 The shop
 
-1. **Left out by the owner** (`eligibility.LEFT_OUT_SHOPS`): as today; only his word.
+1. **Left out by the owner** (`eligibility.LEFT_OUT_SHOPS`): as today; only his word. So Divine (26/10); PCHUB.UK from 10/12 («Αφαίρεσε το κατάστημα είναι προβληματικό», to the day's report: its feed priced 233 of its 238 products shown at £3, its brake held two nights running).
 2. **A shop that cannot be checked** (owner, 22/11: 3 days; 14 on 21/11). It is so on a night when: its
    rows give no address of its own (an Awin link alone, which is never pressed); or its
    robots.txt disallows its product pages or answers 401 or 403; or it asks for a

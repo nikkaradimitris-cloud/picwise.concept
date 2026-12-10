@@ -1,4 +1,4 @@
-"""A shop the owner left out shows nothing, and the note says why.
+"""A shop the owner left out shows nothing, and the note says why (So Divine; PCHUB.UK from 10/12).
 
 `src/picwise_providers/eligibility.py` (`LEFT_OUT_SHOPS`). Owner, 2026-10-26: «Θα κάνεις
 το 2 και το 3», the third being "So Divine out": it sells adult products, the server
@@ -63,8 +63,16 @@ class LeftOutShopTests(unittest.TestCase):
                 self.assertEqual(result.status, "blocked")
                 self.assertIn("shop_left_out", result.reason_codes)
 
+    def test_pchub_uk_is_left_out_on_the_owners_word_of_10_12(self) -> None:
+        # «Αφαίρεσε το κατάστημα είναι προβληματικό»: its feed priced most of its products at £3.
+        for shop in ("PCHUB.UK", "pchub.uk", "  PCHUB.UK "):
+            with self.subTest(shop=shop):
+                result = evaluate_provider_product_eligibility(_product(shop))
+                self.assertEqual(result.status, "blocked")
+                self.assertIn("shop_left_out", result.reason_codes)
+
     def test_another_shop_is_judged_as_before(self) -> None:
-        for shop in ("So Divine Candles", "Divine", "Fixture Kitchen Shop"):
+        for shop in ("So Divine Candles", "Divine", "Fixture Kitchen Shop", "PCHUB", "PC HUB UK", "pchub.uk shop"):
             with self.subTest(shop=shop):
                 result = evaluate_provider_product_eligibility(_product(shop))
                 self.assertEqual(result.status, "eligible")

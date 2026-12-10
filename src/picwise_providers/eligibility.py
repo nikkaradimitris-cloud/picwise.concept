@@ -6,8 +6,12 @@ from .normalization import derive_stable_provider_product_id, extract_merchant_n
 # Shops the owner left out, by the name their rows carry, read as `shop_key` reads it.
 # So Divine sells adult products and the site has no rule for them (owner, 2026-10-26:
 # «Θα κάνεις το 2 και το 3», the third being "So Divine out"); the Google spec wants
-# none on Google's pages.
-LEFT_OUT_SHOPS = frozenset({"so divine"})
+# none on Google's pages. PCHUB.UK's own feed priced most of its products at £3 from
+# 2026-12-08 (233 of the 238 the site showed on 10/12: processors, graphics cards,
+# motherboards), and its brake held the checks' cuts two nights running (owner,
+# 2026-12-10, about 14:25 Athens, to the day's report: «Αφαίρεσε το κατάστημα είναι
+# προβληματικό»). Back only on his word.
+LEFT_OUT_SHOPS = frozenset({"so divine", "pchub.uk"})
 
 
 def shop_key(raw: object) -> str:
