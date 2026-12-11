@@ -15,8 +15,8 @@
 #
 # On a push of its own branch that changes the script or this file (a new branch pushed at a commit
 # already on the work branch starts nothing: change the "Run:" line).
-# Run: 2026-12-10 08:10 Athens, the catalogue of the night of 10/12 (05:02 UTC): are PCHUB.UK's £3 still shown
-# (before: 2026-12-09 08:15 Athens, run 48241088569, the catalogue of 9/12 05:03 UTC; 08:02 Athens, run 48240627935;
+# Run: 2026-12-11 08:10 Athens, the catalogue of the night of 11/12 (05:00 UTC): how many of PCHUB.UK's 226 are at £3
+# (before: 2026-12-10 08:10 Athens, run 48484476266, the catalogue of 10/12 05:02 UTC; 2026-12-09 08:15 Athens, run 48241088569, the catalogue of 9/12 05:03 UTC; 08:02 Athens, run 48240627935;
 # 01:22 and 01:40 Athens, runs 48186134616 and 48187069930, the catalogue of 8/12 19:55 UTC).
 name: Server look at prices far under their own before (read-only, nothing asked)
 on:
