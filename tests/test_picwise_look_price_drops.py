@@ -234,13 +234,14 @@ class CategoriesLookTests(unittest.TestCase):
         with gzip.open(shelves, "wt", encoding="utf-8") as handle:
             for product, line in given:
                 key = ai_shelves.key_of(product.title, product.brand, product.raw)
-                handle.write(json.dumps({"k": key, "line": line}) + "\n")
+                at = "2026-12-08" if product is tv_cheap or product is oddity else "2026-12-01"
+                handle.write(json.dumps({"k": key, "line": line, "tries": 1, "at": at}) + "\n")
         cls.before = os.environ.get("PICWISE_AI_SHELVES_FILE")
         os.environ["PICWISE_AI_SHELVES_FILE"] = str(shelves)
         ai_shelves.reset()
         out = io.StringIO()
         with redirect_stdout(out):
-            look_price_drops.categories_look(cls.products, shop_named=ONE)
+            look_price_drops.categories_look(cls.products, shop_named=ONE, night="2026-12-08")
         cls.text = out.getvalue()
         # The same through the command line, on a prepared catalogue of these products.
         products = tuple(cls.products)
@@ -288,18 +289,25 @@ class CategoriesLookTests(unittest.TestCase):
 
     def test_a_product_shown_under_its_lines_lowest_price_is_a_gap(self) -> None:
         self.assertIn(f"shown though under the lowest price their line sets: 1 ({ONE} 1)", self.text)
-        self.assertIn(f"      £6.68 {ONE}: Fixturon 43 inch 4K Smart TV | {TVS}", self.text)
+        self.assertIn(f"      £6.68 {ONE}: Fixturon 43 inch 4K Smart TV | {TVS} (answered 2026-12-08)", self.text)
 
     def test_a_product_shown_though_its_line_is_closed_is_a_gap(self) -> None:
         self.assertIn(f"shown though closed by the categories' list: 1 ({TWO} 1)", self.text)
-        self.assertIn(f"      £9.00 {TWO}: Fixturon Stapler | Office Supplies", self.text)
+        self.assertIn(f"      £9.00 {TWO}: Fixturon Stapler | Office Supplies (answered 2026-12-01)", self.text)
 
     def test_the_shop_named_by_its_cheapest_with_each_line_and_lowest_price(self) -> None:
         self.assertIn(f"{ONE}, its 24 cheapest with the AI's line and the lowest price it sets:", self.text)
-        self.assertIn(f"  £6.68: Fixturon 43 inch 4K Smart TV | {TVS}; its lowest price £80 ({TVS}): UNDER IT", self.text)
+        self.assertIn(f"  £6.68: Fixturon 43 inch 4K Smart TV | {TVS}; its lowest price £80 ({TVS}): UNDER IT "
+                      "(answered 2026-12-08)", self.text)
         self.assertIn("  £6.68: Fixturon OLED Television | no answer yet", self.text)
-        self.assertIn(f"  £499.00: Fixturon QLED Smart TV 65 inch | {TVS}; its lowest price £80 ({TVS})\n", self.text)
+        self.assertIn(f"  £499.00: Fixturon QLED Smart TV 65 inch | {TVS}; its lowest price £80 ({TVS}) "
+                      "(answered 2026-12-01)\n", self.text)
         self.assertNotIn("Fixturon Kettle", self.text.split("its 24 cheapest", 1)[1])
+
+    def test_the_answers_of_the_catalogues_own_day_are_counted(self) -> None:
+        self.assertIn("answered on 2026-12-08, after the night's preparation (the scan runs at 05:20 UTC, the "
+                      "preparation at 04:17): 2 of them; closed by the list 0, under their line's lowest price 1, "
+                      "no line 1", self.text)
 
     def test_a_product_over_its_lines_lowest_price_is_no_gap(self) -> None:
         gaps = self.text.split("shown though", 1)[1].split("its 24 cheapest", 1)[0]
@@ -310,8 +318,10 @@ class CategoriesLookTests(unittest.TestCase):
         self.assertEqual(self.status, 0)
         self.assertIn("the AI's categories of the 6 products a card can show: a line 4, no line 1, no answer yet 1",
                       self.cli_text)
-        self.assertIn(f"  £6.68: Fixturon 43 inch 4K Smart TV | {TVS}; its lowest price £80 ({TVS}): UNDER IT",
-                      self.cli_text)
+        self.assertIn(f"  £6.68: Fixturon 43 inch 4K Smart TV | {TVS}; its lowest price £80 ({TVS}): UNDER IT "
+                      "(answered 2026-12-08)", self.cli_text)
+        # The catalogue's own day is the one its answers are counted for (prepared 2026-12-08).
+        self.assertIn("answered on 2026-12-08, after the night's preparation", self.cli_text)
         self.assertNotIn("http", self.cli_text)
         self.assertNotIn(".invalid", self.cli_text)
 

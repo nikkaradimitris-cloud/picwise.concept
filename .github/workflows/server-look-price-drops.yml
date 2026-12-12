@@ -16,8 +16,8 @@
 #
 # On a push of its own branch that changes the script or this file (a new branch pushed at a commit
 # already on the work branch starts nothing: change the "Run:" line).
-# Run: 2026-12-12 09:00 Athens, the catalogue of the night of 12/12 (05:00 UTC) with the AI's categories: why three LG 4K TVs of PCHUB.UK are shown at £6.68 though the list sets £80
-# (before: 2026-12-12 08:15 Athens, run 48939652388, the same catalogue without the categories; 2026-12-11 08:10 Athens, run 48725375024, the catalogue of 11/12 05:00 UTC; 2026-12-10 08:10 Athens, run 48484476266, the catalogue of 10/12 05:02 UTC; 2026-12-09 08:15 Athens, run 48241088569, the catalogue of 9/12 05:03 UTC; 08:02 Athens, run 48240627935;
+# Run: 2026-12-12 08:35 Athens, the same with the day each answer was given (were they given after the night's preparation?)
+# (before: 2026-12-12 08:20 Athens, run 48940705653, the AI's categories: 24 of PCHUB.UK's shown though the list leaves them out; 08:15 Athens, run 48939652388, the same catalogue without the categories; 2026-12-11 08:10 Athens, run 48725375024, the catalogue of 11/12 05:00 UTC; 2026-12-10 08:10 Athens, run 48484476266, the catalogue of 10/12 05:02 UTC; 2026-12-09 08:15 Athens, run 48241088569, the catalogue of 9/12 05:03 UTC; 08:02 Athens, run 48240627935;
 # 01:22 and 01:40 Athens, runs 48186134616 and 48187069930, the catalogue of 8/12 19:55 UTC).
 name: Server look at prices far under their own before (read-only, nothing asked)
 on:
