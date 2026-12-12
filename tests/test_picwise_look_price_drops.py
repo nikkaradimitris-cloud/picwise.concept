@@ -202,5 +202,136 @@ class LookPriceDropsTests(unittest.TestCase):
         self.assertTrue(out.getvalue().strip())
 
 
+TVS = "Electronics > Video > Televisions"
+KETTLE_LINE = "Home & Garden > Kitchen & Dining > Kitchen Appliances > Kettles"
+
+
+class CategoriesLookTests(unittest.TestCase):
+    """The AI's categories beside the prices (`--shelves`, the daily task of 12/12: three televisions shown
+    at £6.68 though the owner's list sets £80 for televisions): each product a card can show has a line,
+    none or no answer yet; one shown though its line is closed or its price is under the lowest price its
+    line sets is a gap, counted by shop with its line; the shop named is told by its cheapest with each
+    one's line and that lowest price (the repository's own list, `data/category_switches.json`)."""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        import gzip
+        import os
+
+        from picwise_providers import ai_shelves
+
+        cls.folder = tempfile.TemporaryDirectory()
+        folder = Path(cls.folder.name)
+        tv_cheap = _product(60, ONE, "Fixturon 43 inch 4K Smart TV", TVS, 6.68)
+        tv_unasked = _product(61, ONE, "Fixturon OLED Television", TVS, 6.68)
+        tv_right = _product(62, ONE, "Fixturon QLED Smart TV 65 inch", TVS, 499.0)
+        kettle = _product(63, TWO, "Fixturon Kettle 1.7L", KETTLES, 40.0)
+        stapler = _product(64, TWO, "Fixturon Stapler", "Office Supplies", 9.0)
+        oddity = _product(65, TWO, "Fixturon Oddity", KETTLES, 20.0)
+        cls.products = [tv_cheap, tv_unasked, tv_right, kettle, stapler, oddity]
+        given = [(tv_cheap, TVS), (tv_right, TVS), (kettle, KETTLE_LINE), (stapler, "Office Supplies"), (oddity, "")]
+        shelves = folder / "answers.jsonl.gz"
+        with gzip.open(shelves, "wt", encoding="utf-8") as handle:
+            for product, line in given:
+                key = ai_shelves.key_of(product.title, product.brand, product.raw)
+                handle.write(json.dumps({"k": key, "line": line}) + "\n")
+        cls.before = os.environ.get("PICWISE_AI_SHELVES_FILE")
+        os.environ["PICWISE_AI_SHELVES_FILE"] = str(shelves)
+        ai_shelves.reset()
+        out = io.StringIO()
+        with redirect_stdout(out):
+            look_price_drops.categories_look(cls.products, shop_named=ONE)
+        cls.text = out.getvalue()
+        # The same through the command line, on a prepared catalogue of these products.
+        products = tuple(cls.products)
+        fields = tuple(_product_search_fields(product) for product in products)
+        prepared = PreparedCatalogue(
+            prepared_at=SECOND_NIGHT,
+            feed_status=ProviderFeedStatus(status="provider_feed_ready", provider_key="awin",
+                                           product_count=len(products), eligible_count=len(products)),
+            availability_context=build_feed_availability_context(products),
+            products=products,
+            non_new=tuple("" for _product in products),
+            kinds=tuple(_product_concepts(product, product_fields) for product, product_fields in zip(products, fields)),
+            eligible_count=len(products),
+            shop_count=2,
+            suggestions=(),
+            search_fields=fields,
+        )
+        catalogue = folder / "catalogue.json.gz"
+        write_prepared_catalogue(prepared, catalogue)
+        del os.environ["PICWISE_AI_SHELVES_FILE"]
+        ai_shelves.reset()
+        out = io.StringIO()
+        with redirect_stdout(out):
+            cls.status = look_price_drops.main([str(catalogue), "--shop", ONE, "--shelves", str(shelves)])
+        cls.cli_text = out.getvalue()
+
+    @classmethod
+    def tearDownClass(cls) -> None:
+        import os
+
+        from picwise_providers import ai_shelves
+
+        if cls.before is None:
+            os.environ.pop("PICWISE_AI_SHELVES_FILE", None)
+        else:
+            os.environ["PICWISE_AI_SHELVES_FILE"] = cls.before
+        ai_shelves.reset()
+        cls.folder.cleanup()
+
+    def test_a_line_none_or_no_answer_yet_by_shop(self) -> None:
+        self.assertIn("the AI's categories of the 6 products a card can show: a line 4, no line 1, no answer yet 1",
+                      self.text)
+        self.assertIn(f"  no answer yet, by shop: {ONE} 1", self.text)
+        self.assertIn(f"  no line, by shop: {TWO} 1", self.text)
+
+    def test_a_product_shown_under_its_lines_lowest_price_is_a_gap(self) -> None:
+        self.assertIn(f"shown though under the lowest price their line sets: 1 ({ONE} 1)", self.text)
+        self.assertIn(f"      £6.68 {ONE}: Fixturon 43 inch 4K Smart TV | {TVS}", self.text)
+
+    def test_a_product_shown_though_its_line_is_closed_is_a_gap(self) -> None:
+        self.assertIn(f"shown though closed by the categories' list: 1 ({TWO} 1)", self.text)
+        self.assertIn(f"      £9.00 {TWO}: Fixturon Stapler | Office Supplies", self.text)
+
+    def test_the_shop_named_by_its_cheapest_with_each_line_and_lowest_price(self) -> None:
+        self.assertIn(f"{ONE}, its 24 cheapest with the AI's line and the lowest price it sets:", self.text)
+        self.assertIn(f"  £6.68: Fixturon 43 inch 4K Smart TV | {TVS}; its lowest price £80 ({TVS}): UNDER IT", self.text)
+        self.assertIn("  £6.68: Fixturon OLED Television | no answer yet", self.text)
+        self.assertIn(f"  £499.00: Fixturon QLED Smart TV 65 inch | {TVS}; its lowest price £80 ({TVS})\n", self.text)
+        self.assertNotIn("Fixturon Kettle", self.text.split("its 24 cheapest", 1)[1])
+
+    def test_a_product_over_its_lines_lowest_price_is_no_gap(self) -> None:
+        gaps = self.text.split("shown though", 1)[1].split("its 24 cheapest", 1)[0]
+        self.assertNotIn("Fixturon Kettle", gaps)
+        self.assertNotIn("QLED", gaps)
+
+    def test_the_command_line_reads_the_answers_it_is_given(self) -> None:
+        self.assertEqual(self.status, 0)
+        self.assertIn("the AI's categories of the 6 products a card can show: a line 4, no line 1, no answer yet 1",
+                      self.cli_text)
+        self.assertIn(f"  £6.68: Fixturon 43 inch 4K Smart TV | {TVS}; its lowest price £80 ({TVS}): UNDER IT",
+                      self.cli_text)
+        self.assertNotIn("http", self.cli_text)
+        self.assertNotIn(".invalid", self.cli_text)
+
+    def test_without_answers_it_says_so(self) -> None:
+        import os
+
+        from picwise_providers import ai_shelves
+
+        saved = os.environ.pop("PICWISE_AI_SHELVES_FILE", None)
+        ai_shelves.reset()
+        try:
+            out = io.StringIO()
+            with redirect_stdout(out):
+                look_price_drops.categories_look(self.products, shop_named=ONE)
+        finally:
+            if saved is not None:
+                os.environ["PICWISE_AI_SHELVES_FILE"] = saved
+            ai_shelves.reset()
+        self.assertIn("the AI's categories: no answers could be read", out.getvalue())
+
+
 if __name__ == "__main__":
     unittest.main()

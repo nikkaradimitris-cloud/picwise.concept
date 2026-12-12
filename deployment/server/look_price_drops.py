@@ -24,7 +24,13 @@ price, and since which night, is what this look says, on copies of the server's 
   card can show, kept), how many it kept the night before and not tonight and how many are
   new tonight, tonight's by the feed's top shelf and with a barcode; and, given the night's
   public note (`--note`, `/prepared.json`), how many of its products the lowest prices of the
-  categories left out, and what its main category and its cap did.
+  categories left out, and what its main category and its cap did;
+- given the AI's categories (`--shelves`, its answers file copied from the server; added by the
+  daily task of 12/12, when three LG 4K televisions of PCHUB.UK were shown at £6.68 though the
+  owner's list sets £80 for televisions): how many products a card can show have a line, none
+  or no answer yet, by shop; those shown though the categories' list closes their line or their
+  price is under the lowest price their line sets, which the night's scope should have left out
+  (any is a gap); and, for `--shop`, its cheapest with each one's line and that lowest price.
 
 Half is the checks' own measure of a price far apart (`picwise_checks.verdicts.far_apart`,
 the rules' 7.5). Counts, shops, titles, prices and nights only: never a link or an id. Run by
@@ -35,6 +41,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sqlite3
 import sys
 from collections import Counter, defaultdict
@@ -263,13 +270,91 @@ def shop_story(db: sqlite3.Connection | None, products: Sequence[Any], shop_name
                   + f"); waiting at the gate {int(entry.get('waiting_at_the_gate') or 0):,}")
 
 
+def categories_look(products: Sequence[Any], *, shop_named: str = "") -> None:
+    """The AI's categories of the products a card can show, read from its answers file (`--shelves`,
+    copied from the server; the second reading's beside it): how many have a line, none or no answer
+    yet, by shop; those the categories' list closes or whose price is under the lowest price their
+    line sets (the owner's list of 24/11), which the night's scope should have left out, so that any
+    is a gap; and, for the shop named, its cheapest with each one's line and that lowest price."""
+    from picwise_providers import ai_shelves
+    from picwise_providers.category_scope import judged_levels, read_switches
+    from picwise_providers.decision_labels import parse_price_amount
+    from picwise_providers.normalization import extract_merchant_name
+
+    table = ai_shelves.answers()
+    if not table:
+        print("the AI's categories: no answers could be read")
+        return
+    switches = read_switches()
+    if switches is None:
+        print("the AI's categories: the categories' list could not be read")
+        return
+    second = ai_shelves.second_answers() if switches.second else {}
+    words = {"line": "a line", "none": "no line", "unasked": "no answer yet"}
+    states: Counter = Counter()
+    by_state: dict[str, Counter] = defaultdict(Counter)
+    gaps: dict[str, list[tuple[int, str, str, str]]] = {"closed": [], "under": []}
+    gap_shops: dict[str, Counter] = {"closed": Counter(), "under": Counter()}
+    mine: list[tuple[int, str, str]] = []
+    for product in products:
+        raw = product.raw if isinstance(product.raw, Mapping) else {}
+        shop = " ".join(str(extract_merchant_name(raw) or "").split()) or "(no shop named)"
+        state = ai_shelves.category_state(product.title, product.brand, raw) or "unasked"
+        states[state] += 1
+        by_state[state][shop] += 1
+        amount = parse_price_amount(product.price_text)
+        pence = int(round(amount * 100)) if amount is not None else -1
+        said = words.get(state, state)
+        levels, by_second = judged_levels(product, switches, table, second)
+        if levels is not None:
+            # The AI's own words for its line; the second reading's as the list reads them.
+            line = (" > ".join(levels) + " (the second reading)" if by_second
+                    else " ".join(str(ai_shelves.line_of(product.title, product.brand, raw, table) or "").split()))
+            said = line
+            lowest = switches.floor(levels)
+            if lowest is not None:
+                said += f"; its lowest price £{float(lowest.min_price or 0):g} ({lowest.google})"
+            gap = ("closed" if not switches.is_open(levels)
+                   else "under" if switches.under_floor(levels, product) is not None else "")
+            if gap:
+                said += ": CLOSED BY THE LIST" if gap == "closed" else ": UNDER IT"
+                gaps[gap].append((pence, shop, _short(product.title, 60), line))
+                gap_shops[gap][shop] += 1
+        if shop_named and shop == shop_named:
+            mine.append((pence, _short(product.title, 60), said))
+
+    print()
+    print(f"the AI's categories of the {sum(states.values()):,} products a card can show: "
+          + ", ".join(f"{words[state]} {states[state]:,}" for state in words))
+    for state in ("unasked", "none"):
+        if by_state[state]:
+            print(f"  {words[state]}, by shop: " + ", ".join(
+                f"{shop} {count:,}" for shop, count in by_state[state].most_common(10)))
+    for gap, told in (("closed", "closed by the categories' list"),
+                      ("under", "under the lowest price their line sets")):
+        rows = gaps[gap]
+        print(f"shown though {told}: {len(rows):,}"
+              + (" (" + ", ".join(f"{shop} {count:,}" for shop, count in gap_shops[gap].most_common(10)) + ")"
+                 if rows else ""))
+        for pence, shop, title, line in sorted(rows)[:EXAMPLES]:
+            print(f"      {_pounds(pence if pence >= 0 else None)} {shop}: {title} | {line}")
+    if shop_named:
+        print(f"{shop_named}, its {EXAMPLES * 2} cheapest with the AI's line and the lowest price it sets:")
+        for pence, title, said in sorted(mine)[: EXAMPLES * 2]:
+            print(f"  {_pounds(pence if pence >= 0 else None)}: {title} | {said}")
+
+
 def main(argv: Sequence[str]) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("catalogue")
     parser.add_argument("--memory", default="")
     parser.add_argument("--shop", default="")
     parser.add_argument("--note", default="")
+    parser.add_argument("--shelves", default="")
     args = parser.parse_args(list(argv))
+    if args.shelves:
+        # The answers are read through the file the preparation reads them by (`ai_shelves`).
+        os.environ["PICWISE_AI_SHELVES_FILE"] = str(Path(args.shelves).resolve())
     _ready()
     try:
         from picwise_providers.prepared_catalogue import read_prepared_catalogue_to_measure
@@ -291,6 +376,8 @@ def main(argv: Sequence[str]) -> int:
                     except ValueError:
                         print("the night's note could not be read")
                 shop_story(db, prepared.products, args.shop, note)
+            if args.shelves:
+                categories_look(prepared.products, shop_named=args.shop)
         finally:
             if db is not None:
                 db.close()
