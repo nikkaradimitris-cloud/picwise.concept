@@ -343,5 +343,69 @@ class CategoriesLookTests(unittest.TestCase):
         self.assertIn("the AI's categories: no answers could be read", out.getvalue())
 
 
+class LedgerLookTests(unittest.TestCase):
+    """The checks' ledger beside the prices (`--ledger`, the daily task of 12/12): how many of the products
+    a card can show it knows and with the site's price read (and read lately), by shop those with none;
+    the shop named by its cheapest with each one's state, nights, the site's price and tie."""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        from picwise_checks import ledger as checks_ledger
+        from picwise_providers.catalogue_memory import product_key
+
+        cls.folder = tempfile.TemporaryDirectory()
+        folder = Path(cls.folder.name)
+        tv = _product(70, ONE, "Fixturon 43 inch 4K Smart TV", TVS, 6.68)
+        mouse = _product(71, ONE, "Fixturon Mouse", TABLETS, 10.52)
+        kettle = _product(72, TWO, "Fixturon Kettle 1.7L", KETTLES, 40.0)
+        stranger = _product(73, ONE, "Fixturon Speaker", TABLETS, 12.0)
+        cls.products = [tv, mouse, kettle, stranger]
+        book = checks_ledger.Ledger()
+        book.products[product_key(tv)] = checks_ledger.Product(
+            shop=ONE, state="passed", asked="2026-12-11", passed_on="2026-12-11", cut_on="2026-12-09",
+            feed_price="6.68")
+        book.products[product_key(mouse)] = checks_ledger.Product(
+            shop=ONE, state="passed", asked="2026-12-11", passed_on="2026-12-11", site_price="10.52",
+            price_on="2026-12-11", tie="title", feed_price="10.52")
+        book.products[product_key(kettle)] = checks_ledger.Product(
+            shop=TWO, state="passed", asked="2026-12-01", passed_on="2026-12-01", site_price="40.00",
+            price_on="2026-12-01", feed_price="40.00")
+        cls.path = folder / "ledger.json.gz"
+        checks_ledger.save(book, cls.path)
+        out = io.StringIO()
+        with redirect_stdout(out):
+            look_price_drops.ledger_look(cls.products, cls.path, shop_named=ONE, night="2026-12-12")
+        cls.text = out.getvalue()
+
+    @classmethod
+    def tearDownClass(cls) -> None:
+        cls.folder.cleanup()
+
+    def test_how_many_it_knows_and_with_the_sites_price(self) -> None:
+        self.assertIn("the checks' ledger: 3 products; of the 4 products a card can show, in it 3; the site's price "
+                      "read 2 (on 2026-12-12 or the 2 nights before 1); none read 1", self.text)
+        self.assertIn(f"  none read, by shop: {ONE} 1", self.text)
+
+    def test_the_shop_named_by_its_cheapest_with_its_checks(self) -> None:
+        self.assertIn(f"  £6.68: Fixturon 43 inch 4K Smart TV | passed; asked 2026-12-11; passed 2026-12-11; cut "
+                      "2026-12-09; the site's price none read; tie -; the feed's price at its pass 6.68", self.text)
+        self.assertIn("  £10.52: Fixturon Mouse | passed; asked 2026-12-11; passed 2026-12-11; cut -; the site's price "
+                      "10.52 (2026-12-11); tie title; the feed's price at its pass 10.52", self.text)
+        self.assertIn("  £12.00: Fixturon Speaker | not in the ledger", self.text)
+        self.assertNotIn("Fixturon Kettle", self.text.split("its 24 cheapest", 1)[1])
+
+    def test_no_link_and_no_id_is_printed(self) -> None:
+        self.assertNotIn("http", self.text)
+        self.assertNotIn("row-", self.text)
+
+    def test_a_ledger_that_cannot_be_read_is_said(self) -> None:
+        broken = Path(self.folder.name) / "broken-ledger.json.gz"
+        broken.write_bytes(b"not a ledger")
+        out = io.StringIO()
+        with redirect_stdout(out):
+            look_price_drops.ledger_look(self.products, broken, shop_named=ONE)
+        self.assertIn("the checks' ledger could not be read", out.getvalue())
+
+
 if __name__ == "__main__":
     unittest.main()

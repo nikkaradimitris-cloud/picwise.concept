@@ -32,7 +32,10 @@ price, and since which night, is what this look says, on copies of the server's 
   price is under the lowest price their line sets, which the night's scope should have left out
   (any is a gap), with the day each was answered, and how many were answered on the catalogue's
   own day, after its preparation; and, for `--shop`, its cheapest with each one's line and that
-  lowest price.
+  lowest price;
+- given the checks' ledger (`--ledger`, copied from the server; 12/12): how many of the products a
+  card can show it knows and with the site's price read, by shop those with none read; and, for
+  `--shop`, its cheapest with each one's state, nights, the site's price read and its tie.
 
 Half is the checks' own measure of a price far apart (`picwise_checks.verdicts.far_apart`,
 the rules' 7.5). Counts, shops, titles, prices and nights only: never a link or an id. Run by
@@ -375,6 +378,66 @@ def categories_look(products: Sequence[Any], *, shop_named: str = "", night: str
             print(f"  {_pounds(pence if pence >= 0 else None)}: {title} | {said}{answered(key)}")
 
 
+def ledger_look(products: Sequence[Any], ledger_path: Path, *, shop_named: str = "", night: str = "") -> None:
+    """What the checks' ledger (`--ledger`, copied from the server) holds of the products a card can
+    show: how many it knows, with the site's price read and when, by shop those with none; and, for
+    the shop named, its cheapest with each one's state, nights, the site's price read and its tie,
+    the feed's price at its pass. Counts, shops, titles, prices and nights only."""
+    from datetime import date, timedelta
+
+    from picwise_checks import ledger as checks_ledger
+    from picwise_providers.catalogue_memory import product_key
+    from picwise_providers.decision_labels import parse_price_amount
+    from picwise_providers.normalization import extract_merchant_name
+
+    try:
+        book = checks_ledger.load(ledger_path)
+    except (OSError, ValueError, EOFError) as error:
+        print(f"the checks' ledger could not be read: {type(error).__name__}")
+        return
+    recent: frozenset[str] = frozenset()
+    if night:
+        day = date.fromisoformat(night)
+        recent = frozenset((day - timedelta(days=step)).isoformat() for step in range(3))
+    known = with_price = read_lately = 0
+    none_read: Counter = Counter()
+    mine: list[tuple[int, str, Any]] = []
+    for product in products:
+        raw = product.raw if isinstance(product.raw, Mapping) else {}
+        shop = " ".join(str(extract_merchant_name(raw) or "").split()) or "(no shop named)"
+        entry = book.products.get(product_key(product))
+        if entry is not None:
+            known += 1
+            if str(entry.site_price or "").strip():
+                with_price += 1
+                read_lately += str(entry.price_on or "") in recent
+            else:
+                none_read[shop] += 1
+        if shop_named and shop == shop_named:
+            amount = parse_price_amount(product.price_text)
+            mine.append((int(round(amount * 100)) if amount is not None else -1, _short(product.title, 60), entry))
+    print()
+    print(f"the checks' ledger: {len(book.products):,} products; of the {len(products):,} products a card can show, "
+          f"in it {known:,}; the site's price read {with_price:,}"
+          + (f" (on {night} or the 2 nights before {read_lately:,})" if night else "")
+          + f"; none read {known - with_price:,}")
+    if none_read:
+        print("  none read, by shop: " + ", ".join(f"{shop} {count:,}" for shop, count in none_read.most_common(10)))
+    if shop_named:
+        print(f"{shop_named}, its {EXAMPLES * 2} cheapest in the ledger (its state, asked, passed, cut, the site's "
+              "price read and its night, the tie, the feed's price at its pass):")
+        for pence, title, entry in sorted(mine, key=lambda row: (row[0], row[1]))[: EXAMPLES * 2]:
+            if entry is None:
+                said = "not in the ledger"
+            else:
+                said = (f"{entry.state or '-'}; asked {entry.asked or '-'}; passed {entry.passed_on or '-'}; "
+                        f"cut {entry.cut_on or '-'}" + (f" ({entry.reason})" if entry.reason else "")
+                        + f"; the site's price {entry.site_price or 'none read'}"
+                        + (f" ({entry.price_on})" if entry.price_on else "")
+                        + f"; tie {entry.tie or '-'}; the feed's price at its pass {entry.feed_price or '-'}")
+            print(f"  {_pounds(pence if pence >= 0 else None)}: {title} | {said}")
+
+
 def main(argv: Sequence[str]) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("catalogue")
@@ -382,6 +445,7 @@ def main(argv: Sequence[str]) -> int:
     parser.add_argument("--shop", default="")
     parser.add_argument("--note", default="")
     parser.add_argument("--shelves", default="")
+    parser.add_argument("--ledger", default="")
     args = parser.parse_args(list(argv))
     if args.shelves:
         # The answers are read through the file the preparation reads them by (`ai_shelves`).
@@ -407,9 +471,11 @@ def main(argv: Sequence[str]) -> int:
                     except ValueError:
                         print("the night's note could not be read")
                 shop_story(db, prepared.products, args.shop, note)
+            night = prepared.prepared_at.date().isoformat() if hasattr(prepared.prepared_at, "date") else ""
             if args.shelves:
-                night = prepared.prepared_at.date().isoformat() if hasattr(prepared.prepared_at, "date") else ""
                 categories_look(prepared.products, shop_named=args.shop, night=night)
+            if args.ledger and Path(args.ledger).is_file():
+                ledger_look(prepared.products, Path(args.ledger), shop_named=args.shop, night=night)
         finally:
             if db is not None:
                 db.close()
