@@ -9,14 +9,15 @@
 # at under half their price before, by shop and by source, with the night each came and the row's own
 # price fields; the low prices many of one shop's products are shown at; and PCHUB.UK by price band
 # with its cheapest, its nights in the memory and what its main category and cap did (the night's
-# public note, /prepared.json). Nothing is asked of any AI and nothing on the server or the site changes; the
+# public note, /prepared.json); and, from 12/12, the AI's categories copied beside them: each product's line,
+# the lowest price the owner's list sets for it, and those shown though under it or closed. Nothing is asked of any AI and nothing on the server or the site changes; the
 # copies are removed. The catalogue holds the shops' links: it is never uploaded anywhere. The log is
 # public: counts, shops, titles, prices and nights only.
 #
 # On a push of its own branch that changes the script or this file (a new branch pushed at a commit
 # already on the work branch starts nothing: change the "Run:" line).
-# Run: 2026-12-12 08:15 Athens, the catalogue of the night of 12/12 (05:00 UTC): PCHUB.UK kept 4,088 (226 on 11/12), at which prices
-# (before: 2026-12-11 08:10 Athens, run 48725375024, the catalogue of 11/12 05:00 UTC; 2026-12-10 08:10 Athens, run 48484476266, the catalogue of 10/12 05:02 UTC; 2026-12-09 08:15 Athens, run 48241088569, the catalogue of 9/12 05:03 UTC; 08:02 Athens, run 48240627935;
+# Run: 2026-12-12 09:00 Athens, the catalogue of the night of 12/12 (05:00 UTC) with the AI's categories: why three LG 4K TVs of PCHUB.UK are shown at £6.68 though the list sets £80
+# (before: 2026-12-12 08:15 Athens, run 48939652388, the same catalogue without the categories; 2026-12-11 08:10 Athens, run 48725375024, the catalogue of 11/12 05:00 UTC; 2026-12-10 08:10 Athens, run 48484476266, the catalogue of 10/12 05:02 UTC; 2026-12-09 08:15 Athens, run 48241088569, the catalogue of 9/12 05:03 UTC; 08:02 Athens, run 48240627935;
 # 01:22 and 01:40 Athens, runs 48186134616 and 48187069930, the catalogue of 8/12 19:55 UTC).
 name: Server look at prices far under their own before (read-only, nothing asked)
 on:
@@ -150,6 +151,12 @@ jobs:
           # The night's public note (the site serves it as /prepared.json): what each shop's main category and cap did.
           ssh -n picwise 'sudo cat /srv/picwise/shared/public/prepared.json' > "$RUNNER_TEMP/site/prepared.json" || true
           echo "the note: $(stat -c %s "$RUNNER_TEMP/site/prepared.json") bytes"
+          # The AI's categories, first and second reading (PICWISE_AI_SHELVES_FILE of picwise-prepare.service):
+          # each product's line beside its price and the lowest price the owner's list sets for it (12/12).
+          mkdir -p "$RUNNER_TEMP/site/shelves"
+          ssh -n picwise 'sudo cat /srv/picwise/assist/shelves/answers.jsonl.gz' > "$RUNNER_TEMP/site/shelves/answers.jsonl.gz" || true
+          ssh -n picwise 'sudo cat /srv/picwise/assist/shelves/second-answers.jsonl.gz' > "$RUNNER_TEMP/site/shelves/second-answers.jsonl.gz" || true
+          echo "the AI's categories: $(( $(stat -c %s "$RUNNER_TEMP/site/shelves/answers.jsonl.gz") / 1048576 )) MB, the second reading $(( $(stat -c %s "$RUNNER_TEMP/site/shelves/second-answers.jsonl.gz") / 1024 )) KB"
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -158,7 +165,7 @@ jobs:
         run: |
           /usr/bin/time -f "peak memory %M KB, %e s" python3 deployment/server/look_price_drops.py \
             "$RUNNER_TEMP/site/catalogue.json.gz" --memory "$RUNNER_TEMP/site/memory.sqlite" --shop "PCHUB.UK" \
-            --note "$RUNNER_TEMP/site/prepared.json"
+            --note "$RUNNER_TEMP/site/prepared.json" --shelves "$RUNNER_TEMP/site/shelves/answers.jsonl.gz"
       - name: Remove the key and the copies from the runner
         if: always()
         run: |
