@@ -30,7 +30,9 @@ price, and since which night, is what this look says, on copies of the server's 
   owner's list sets £80 for televisions): how many products a card can show have a line, none
   or no answer yet, by shop; those shown though the categories' list closes their line or their
   price is under the lowest price their line sets, which the night's scope should have left out
-  (any is a gap); and, for `--shop`, its cheapest with each one's line and that lowest price.
+  (any is a gap), with the day each was answered, and how many were answered on the catalogue's
+  own day, after its preparation; and, for `--shop`, its cheapest with each one's line and that
+  lowest price.
 
 Half is the checks' own measure of a price far apart (`picwise_checks.verdicts.far_apart`,
 the rules' 7.5). Counts, shops, titles, prices and nights only: never a link or an id. Run by
@@ -270,12 +272,36 @@ def shop_story(db: sqlite3.Connection | None, products: Sequence[Any], shop_name
                   + f"); waiting at the gate {int(entry.get('waiting_at_the_gate') or 0):,}")
 
 
-def categories_look(products: Sequence[Any], *, shop_named: str = "") -> None:
+def answer_days(path: Path | None, keys: set[str]) -> dict[str, str]:
+    """The day each of these keys was answered (the scan's answers file, its "at"); {} unread."""
+    import gzip
+
+    if path is None:
+        return {}
+    found: dict[str, str] = {}
+    try:
+        with gzip.open(path, "rt", encoding="utf-8") as handle:
+            for text in handle:
+                try:
+                    record = json.loads(text)
+                except ValueError:
+                    continue
+                if isinstance(record, dict) and record.get("k") in keys:
+                    found[record["k"]] = str(record.get("at") or "")
+    except (OSError, EOFError):
+        return {}
+    return found
+
+
+def categories_look(products: Sequence[Any], *, shop_named: str = "", night: str = "") -> None:
     """The AI's categories of the products a card can show, read from its answers file (`--shelves`,
     copied from the server; the second reading's beside it): how many have a line, none or no answer
     yet, by shop; those the categories' list closes or whose price is under the lowest price their
     line sets (the owner's list of 24/11), which the night's scope should have left out, so that any
-    is a gap; and, for the shop named, its cheapest with each one's line and that lowest price."""
+    is a gap; the day each of those was answered, and how many products were answered on the
+    catalogue's own day (`night`: the scan runs at 05:20 UTC, after the preparation of 04:17, so the
+    preparation could not read those answers); and, for the shop named, its cheapest with each
+    one's line and that lowest price."""
     from picwise_providers import ai_shelves
     from picwise_providers.category_scope import judged_levels, read_switches
     from picwise_providers.decision_labels import parse_price_amount
@@ -291,25 +317,20 @@ def categories_look(products: Sequence[Any], *, shop_named: str = "") -> None:
         return
     second = ai_shelves.second_answers() if switches.second else {}
     words = {"line": "a line", "none": "no line", "unasked": "no answer yet"}
-    states: Counter = Counter()
-    by_state: dict[str, Counter] = defaultdict(Counter)
-    gaps: dict[str, list[tuple[int, str, str, str]]] = {"closed": [], "under": []}
-    gap_shops: dict[str, Counter] = {"closed": Counter(), "under": Counter()}
-    mine: list[tuple[int, str, str]] = []
+    seen: list[tuple[str, str, str, int, str, str, str, str]] = []
     for product in products:
         raw = product.raw if isinstance(product.raw, Mapping) else {}
         shop = " ".join(str(extract_merchant_name(raw) or "").split()) or "(no shop named)"
+        key = ai_shelves.key_of(product.title, product.brand, raw)
         state = ai_shelves.category_state(product.title, product.brand, raw) or "unasked"
-        states[state] += 1
-        by_state[state][shop] += 1
         amount = parse_price_amount(product.price_text)
         pence = int(round(amount * 100)) if amount is not None else -1
-        said = words.get(state, state)
+        said, line, gap = words.get(state, state), "", ""
         levels, by_second = judged_levels(product, switches, table, second)
         if levels is not None:
             # The AI's own words for its line; the second reading's as the list reads them.
             line = (" > ".join(levels) + " (the second reading)" if by_second
-                    else " ".join(str(ai_shelves.line_of(product.title, product.brand, raw, table) or "").split()))
+                    else " ".join(str(ai_shelves.line_of(product.title, product.brand, raw, table, key) or "").split()))
             said = line
             lowest = switches.floor(levels)
             if lowest is not None:
@@ -318,30 +339,40 @@ def categories_look(products: Sequence[Any], *, shop_named: str = "") -> None:
                    else "under" if switches.under_floor(levels, product) is not None else "")
             if gap:
                 said += ": CLOSED BY THE LIST" if gap == "closed" else ": UNDER IT"
-                gaps[gap].append((pence, shop, _short(product.title, 60), line))
-                gap_shops[gap][shop] += 1
-        if shop_named and shop == shop_named:
-            mine.append((pence, _short(product.title, 60), said))
+        seen.append((shop, key, state, pence, _short(product.title, 60), line, gap, said))
+    configured = str(os.environ.get(ai_shelves.AI_SHELVES_FILE_ENV) or "").strip()
+    days = answer_days(Path(configured) if configured else None, {row[1] for row in seen})
 
+    def answered(key: str) -> str:
+        return f" (answered {days[key]})" if days.get(key) else ""
+
+    states = Counter(row[2] for row in seen)
     print()
-    print(f"the AI's categories of the {sum(states.values()):,} products a card can show: "
+    print(f"the AI's categories of the {len(seen):,} products a card can show: "
           + ", ".join(f"{words[state]} {states[state]:,}" for state in words))
     for state in ("unasked", "none"):
-        if by_state[state]:
-            print(f"  {words[state]}, by shop: " + ", ".join(
-                f"{shop} {count:,}" for shop, count in by_state[state].most_common(10)))
+        shops = Counter(row[0] for row in seen if row[2] == state)
+        if shops:
+            print(f"  {words[state]}, by shop: " + ", ".join(f"{shop} {count:,}" for shop, count in shops.most_common(10)))
+    if night and days:
+        today = [row for row in seen if days.get(row[1]) == night]
+        print(f"answered on {night}, after the night's preparation (the scan runs at 05:20 UTC, the preparation at "
+              f"04:17): {len(today):,} of them; closed by the list {sum(1 for row in today if row[6] == 'closed'):,}, "
+              f"under their line's lowest price {sum(1 for row in today if row[6] == 'under'):,}, "
+              f"no line {sum(1 for row in today if row[2] == 'none'):,}")
     for gap, told in (("closed", "closed by the categories' list"),
                       ("under", "under the lowest price their line sets")):
-        rows = gaps[gap]
+        rows = [row for row in seen if row[6] == gap]
+        shops = Counter(row[0] for row in rows)
         print(f"shown though {told}: {len(rows):,}"
-              + (" (" + ", ".join(f"{shop} {count:,}" for shop, count in gap_shops[gap].most_common(10)) + ")"
-                 if rows else ""))
-        for pence, shop, title, line in sorted(rows)[:EXAMPLES]:
-            print(f"      {_pounds(pence if pence >= 0 else None)} {shop}: {title} | {line}")
+              + (" (" + ", ".join(f"{shop} {count:,}" for shop, count in shops.most_common(10)) + ")" if rows else ""))
+        for shop, key, _state, pence, title, line, _gap, _said in sorted(rows, key=lambda row: (row[3], row[4]))[:EXAMPLES]:
+            print(f"      {_pounds(pence if pence >= 0 else None)} {shop}: {title} | {line}{answered(key)}")
     if shop_named:
+        mine = sorted((row for row in seen if row[0] == shop_named), key=lambda row: (row[3], row[4]))
         print(f"{shop_named}, its {EXAMPLES * 2} cheapest with the AI's line and the lowest price it sets:")
-        for pence, title, said in sorted(mine)[: EXAMPLES * 2]:
-            print(f"  {_pounds(pence if pence >= 0 else None)}: {title} | {said}")
+        for _shop, key, _state, pence, title, _line, _gap, said in mine[: EXAMPLES * 2]:
+            print(f"  {_pounds(pence if pence >= 0 else None)}: {title} | {said}{answered(key)}")
 
 
 def main(argv: Sequence[str]) -> int:
@@ -377,7 +408,8 @@ def main(argv: Sequence[str]) -> int:
                         print("the night's note could not be read")
                 shop_story(db, prepared.products, args.shop, note)
             if args.shelves:
-                categories_look(prepared.products, shop_named=args.shop)
+                night = prepared.prepared_at.date().isoformat() if hasattr(prepared.prepared_at, "date") else ""
+                categories_look(prepared.products, shop_named=args.shop, night=night)
         finally:
             if db is not None:
                 db.close()
