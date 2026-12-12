@@ -407,5 +407,65 @@ class LedgerLookTests(unittest.TestCase):
         self.assertIn("the checks' ledger could not be read", out.getvalue())
 
 
+class DecisionsLookTests(unittest.TestCase):
+    """The night's decisions of the checks beside the products the categories' list leaves out though shown
+    (`--decisions`, the daily task of 12/12): which set each was in (enter, returning, passed, wait, cut) and
+    the night of its pass, and the sets' sizes."""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        import gzip
+
+        from picwise_providers.catalogue_memory import product_key
+
+        cls.folder = tempfile.TemporaryDirectory()
+        folder = Path(cls.folder.name)
+        tv = _product(80, ONE, "Fixturon 43 inch 4K Smart TV", TVS, 6.68)
+        sign = _product(81, ONE, "Fixturon Signage Display", TVS, 560.66)
+        phone = _product(82, ONE, "Fixturon Feature Phone", TVS, 47.75)
+        cls.products = [sign, tv, phone]
+        document = {"format": "picwise-checks-decisions", "version": 1, "night": "2026-12-12",
+                    "enter": [product_key(tv), "other-1"], "returning": [product_key(sign)], "passed": [],
+                    "wait": {"other-2": "not checked"}, "cut": {product_key(phone): "gone"},
+                    "passed_on": {"2026-12-12": [product_key(tv), product_key(sign)]}}
+        cls.path = folder / "decisions.json.gz"
+        with gzip.open(cls.path, "wt", encoding="utf-8") as handle:
+            json.dump(document, handle)
+        out = io.StringIO()
+        with redirect_stdout(out):
+            look_price_drops.decisions_look(cls.products, cls.path)
+        cls.text = out.getvalue()
+
+    @classmethod
+    def tearDownClass(cls) -> None:
+        cls.folder.cleanup()
+
+    def test_the_sets_sizes(self) -> None:
+        self.assertIn("the night's decisions (2026-12-12): enter 2, returning 1, passed 0, wait 1, cut 1", self.text)
+
+    def test_each_product_by_its_set_cheapest_first(self) -> None:
+        lines = [line for line in self.text.splitlines() if line.startswith("  Fixturon")]
+        self.assertEqual(lines, [
+            "  Fixturon 43 inch 4K Smart TV | enter; passed on 2026-12-12",
+            "  Fixturon Feature Phone | cut (gone)",
+            "  Fixturon Signage Display | returning; passed on 2026-12-12",
+        ])
+        self.assertIn("  in all: ", self.text)
+        self.assertIn("enter 1", self.text)
+        self.assertIn("returning 1", self.text)
+
+    def test_no_key_is_printed(self) -> None:
+        self.assertNotIn("other-", self.text)
+        self.assertNotIn("row-", self.text)
+
+    def test_decisions_that_cannot_be_read_are_said(self) -> None:
+        broken = Path(self.folder.name) / "broken-decisions.json.gz"
+        broken.write_bytes(b"not decisions")
+        out = io.StringIO()
+        with redirect_stdout(out):
+            look_price_drops.decisions_look(self.products, broken)
+        self.assertIn("the night's decisions could not be read", out.getvalue())
+
+
 if __name__ == "__main__":
     unittest.main()

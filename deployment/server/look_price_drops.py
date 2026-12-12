@@ -35,7 +35,10 @@ price, and since which night, is what this look says, on copies of the server's 
   lowest price;
 - given the checks' ledger (`--ledger`, copied from the server; 12/12): how many of the products a
   card can show it knows and with the site's price read, by shop those with none read; and, for
-  `--shop`, its cheapest with each one's state, nights, the site's price read and its tie.
+  `--shop`, its cheapest with each one's state, nights, the site's price read and its tie;
+- given the night's decisions of the checks (`--decisions`, what the preparation read; 12/12): of
+  the products shown though the categories' list leaves them out, which of the decisions' sets
+  each was in (may enter, back within 7 nights of a cut, passed while shown, waiting, cut).
 
 Half is the checks' own measure of a price far apart (`picwise_checks.verdicts.far_apart`,
 the rules' 7.5). Counts, shops, titles, prices and nights only: never a link or an id. Run by
@@ -296,7 +299,7 @@ def answer_days(path: Path | None, keys: set[str]) -> dict[str, str]:
     return found
 
 
-def categories_look(products: Sequence[Any], *, shop_named: str = "", night: str = "") -> None:
+def categories_look(products: Sequence[Any], *, shop_named: str = "", night: str = "") -> list[Any]:
     """The AI's categories of the products a card can show, read from its answers file (`--shelves`,
     copied from the server; the second reading's beside it): how many have a line, none or no answer
     yet, by shop; those the categories' list closes or whose price is under the lowest price their
@@ -313,12 +316,13 @@ def categories_look(products: Sequence[Any], *, shop_named: str = "", night: str
     table = ai_shelves.answers()
     if not table:
         print("the AI's categories: no answers could be read")
-        return
+        return []
     switches = read_switches()
     if switches is None:
         print("the AI's categories: the categories' list could not be read")
-        return
+        return []
     second = ai_shelves.second_answers() if switches.second else {}
+    left_out: list[Any] = []
     words = {"line": "a line", "none": "no line", "unasked": "no answer yet"}
     seen: list[tuple[str, str, str, int, str, str, str, str]] = []
     for product in products:
@@ -343,6 +347,8 @@ def categories_look(products: Sequence[Any], *, shop_named: str = "", night: str
             if gap:
                 said += ": CLOSED BY THE LIST" if gap == "closed" else ": UNDER IT"
         seen.append((shop, key, state, pence, _short(product.title, 60), line, gap, said))
+        if gap or state == "none":
+            left_out.append(product)
     configured = str(os.environ.get(ai_shelves.AI_SHELVES_FILE_ENV) or "").strip()
     days = answer_days(Path(configured) if configured else None, {row[1] for row in seen})
 
@@ -376,6 +382,53 @@ def categories_look(products: Sequence[Any], *, shop_named: str = "", night: str
         print(f"{shop_named}, its {EXAMPLES * 2} cheapest with the AI's line and the lowest price it sets:")
         for _shop, key, _state, pence, title, _line, _gap, said in mine[: EXAMPLES * 2]:
             print(f"  {_pounds(pence if pence >= 0 else None)}: {title} | {said}{answered(key)}")
+    return left_out
+
+
+def decisions_look(products: Sequence[Any], decisions_path: Path) -> None:
+    """What the night's decisions of the checks (`--decisions`, copied from the server: what the
+    preparation read at 04:17) said of the products given, those the categories' list leaves out
+    though shown: whether each was among the products that may enter (`enter`: not shown the night
+    before, passed), back within 7 nights of a cut (`returning`, 8.2), passed while shown
+    (`passed`), waiting (`wait`) or cut (`cut`), and the night of its pass. To read how they
+    passed the gate (`checks_applied.may_enter`) with no category answered yet."""
+    import gzip
+
+    from picwise_providers.catalogue_memory import product_key
+    from picwise_providers.decision_labels import parse_price_amount
+
+    try:
+        with gzip.open(decisions_path, "rt", encoding="utf-8") as handle:
+            document = json.load(handle)
+    except (OSError, EOFError, ValueError) as error:
+        print(f"the night's decisions could not be read: {type(error).__name__}")
+        return
+    sets = {name: frozenset(document.get(name) or ()) for name in ("enter", "returning", "passed")}
+    wait = document.get("wait") or {}
+    cut = document.get("cut") or {}
+    night_of: dict[str, str] = {}
+    for night, keys in (document.get("passed_on") or {}).items():
+        for key in keys:
+            night_of[key] = night
+    print()
+    print(f"the night's decisions ({document.get('night') or '?'}): enter {len(sets['enter']):,}, returning "
+          f"{len(sets['returning']):,}, passed {len(sets['passed']):,}, wait {len(wait):,}, cut {len(cut):,}")
+    if not products:
+        return
+    tally: Counter = Counter()
+    print(f"of the {len(products):,} products shown though the categories' list leaves them out:")
+    for product in sorted(products, key=lambda item: (parse_price_amount(item.price_text) or 0.0, str(item.title))):
+        key = product_key(product)
+        said = [name for name in ("enter", "returning", "passed") if key in sets[name]]
+        if key in wait:
+            said.append(f"wait ({wait[key]})")
+        if key in cut:
+            said.append(f"cut ({cut[key]})")
+        if key in night_of:
+            said.append(f"passed on {night_of[key]}")
+        tally[", ".join(name for name in said if not name.startswith("passed on")) or "in none"] += 1
+        print(f"  {_short(product.title, 60)} | " + ("; ".join(said) or "in none of them"))
+    print("  in all: " + ", ".join(f"{name} {count:,}" for name, count in tally.most_common()))
 
 
 def ledger_look(products: Sequence[Any], ledger_path: Path, *, shop_named: str = "", night: str = "") -> None:
@@ -446,6 +499,7 @@ def main(argv: Sequence[str]) -> int:
     parser.add_argument("--note", default="")
     parser.add_argument("--shelves", default="")
     parser.add_argument("--ledger", default="")
+    parser.add_argument("--decisions", default="")
     args = parser.parse_args(list(argv))
     if args.shelves:
         # The answers are read through the file the preparation reads them by (`ai_shelves`).
@@ -472,8 +526,11 @@ def main(argv: Sequence[str]) -> int:
                         print("the night's note could not be read")
                 shop_story(db, prepared.products, args.shop, note)
             night = prepared.prepared_at.date().isoformat() if hasattr(prepared.prepared_at, "date") else ""
+            left_out: list[Any] = []
             if args.shelves:
-                categories_look(prepared.products, shop_named=args.shop, night=night)
+                left_out = categories_look(prepared.products, shop_named=args.shop, night=night)
+            if args.decisions and Path(args.decisions).is_file():
+                decisions_look(left_out, Path(args.decisions))
             if args.ledger and Path(args.ledger).is_file():
                 ledger_look(prepared.products, Path(args.ledger), shop_named=args.shop, night=night)
         finally:
