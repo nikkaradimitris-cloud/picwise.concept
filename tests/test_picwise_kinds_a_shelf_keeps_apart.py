@@ -1,4 +1,4 @@
-"""A shelf of the product's own category naming a kind the lexicon keeps apart, and hiking shoes.
+"""A shelf of the product's own category naming a kind the lexicon keeps apart; hiking shoes; kinds a name of another hid.
 
 The daily task of 2026-12-14: the quality meter's first 12 cards of "car tyres" held 8
 motorcycle and scooter tyres (Tirendo UK, Tyres UK), the cheapest of the kind, and those of
@@ -123,6 +123,49 @@ class HikingShoesTests(unittest.TestCase):
         self.assertEqual(understand_product_query("hiking shoes").concept_id, "hiking_shoes")
         self.assertEqual(understand_product_query("hiking boots").concept_id, "hiking_boots")
         self.assertEqual(understand_product_query("boots").concept_id, "boots")
+
+
+class KindsANameOfAnotherHidTests(unittest.TestCase):
+    """The quality meter's week to 13/12 (run 49181101945, 307 wrong cards of 2,236): rice and slow cookers
+    among "cooker" (Geepas), bench and die grinders among "angle grinder" (Tooled Up), cafetieres among
+    "coffee machine" (InStock UK), basketballs among "football" (Workout For Less, whose name the lexicon
+    gave the footballs). Each product named whole is its own kind, not the one its last word names."""
+
+    def test_each_product_is_its_own_kind(self) -> None:
+        kitchen = "Home & Garden > Kitchen & Dining > Kitchen Appliances"
+        tools = "Hardware > Tools > Grinders"
+        for category, title, kind in (
+            (kitchen + " > Food Cookers & Steamers > Rice Cookers", "0.6L White Non-Stick Electric Rice Cooker With Cup", "rice_cooker"),
+            (kitchen, "3.5L Black and Gold Matte Slow Cooker With 3 Heat Settings", "slow_cooker"),
+            (kitchen + " > Coffee Makers & Espresso Machines", "Akeala Matte Black Finish Cafetiere 350ml", "cafetiere"),
+            (tools, "Draper SFAG Storm Force Straight Air Die Grinder", "die_grinder"),
+            (tools, "Einhell TC-BG 150 Bench Grinder 150mm", "bench_grinder"),
+            ("Sporting Goods > Athletics > Basketball > Basketballs", "Molten BG1600 Indoor & Outdoor Basketball", "basketball"),
+        ):
+            with self.subTest(title=title):
+                self.assertEqual(_kinds("", category, title), {kind})
+
+    def test_the_kinds_they_were_taken_for_keep_theirs(self) -> None:
+        self.assertEqual(_kinds("", "Hardware > Tools > Grinders", "Fixturon GA4530R 115mm Angle Grinder"), {"angle_grinder"})
+        self.assertEqual(_kinds("", "Hardware > Tools > Grinders", "Fixturon 115mm Grinder"), {"angle_grinder"})
+        self.assertEqual(_kinds("", "Sporting Goods > Athletics > Soccer > Soccer Balls", "Fixturon Delta Football Size 5"),
+                         {"football"})
+        self.assertEqual(
+            _kinds("", "Home & Garden > Kitchen & Dining > Kitchen Appliances > Coffee Makers & Espresso Machines",
+                   "Fixturon Magnifica Bean to Cup Coffee Machine"), {"coffee_machine"})
+
+    def test_a_cookers_shelf_naming_rice_cookers_decides(self) -> None:
+        self.assertEqual(_kinds("Cookers", "Home & Garden > Kitchen & Dining > Kitchen Appliances > Rice Cookers", "Fixturon RC-10"),
+                         {"rice_cooker"})
+
+    def test_the_searches_read_their_own_kinds(self) -> None:
+        for query, kind in (("rice cooker", "rice_cooker"), ("slow cooker", "slow_cooker"), ("cooker", "cooker"),
+                            ("pressure cooker", "pressure_cooker"), ("cafetiere", "cafetiere"), ("french press", "cafetiere"),
+                            ("coffee machine", "coffee_machine"), ("bench grinder", "bench_grinder"),
+                            ("die grinder", "die_grinder"), ("angle grinder", "angle_grinder"), ("grinder", "angle_grinder"),
+                            ("basketball", "basketball"), ("football", "football")):
+            with self.subTest(query=query):
+                self.assertEqual(understand_product_query(query).concept_id, kind)
 
 
 if __name__ == "__main__":

@@ -243,5 +243,43 @@ class LookQualityTests(unittest.TestCase):
         self.assertEqual(look_quality.answers_said({}, "", {"drill"}, "drill"), "no question (no kind of its own)")
 
 
+class WrongSeenTests(unittest.TestCase):
+    """Look 0 (`--wrong-days`, the daily task of 14/12): every card the meter judged wrong and last saw within
+    the days asked, up to its last day, by shop and by search, the searches with the most first; `--only-wrong`
+    prints it alone."""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.folder = tempfile.TemporaryDirectory()
+        folder = Path(cls.folder.name)
+        _meter(folder / "meter")
+        out = io.StringIO()
+        with redirect_stdout(out):
+            cls.status = look_quality.main([str(folder / "none.json.gz"), "--meter", str(folder / "meter"),
+                                            "--wrong-days", "7", "--only-wrong"])
+        cls.printed = out.getvalue()
+
+    @classmethod
+    def tearDownClass(cls) -> None:
+        cls.folder.cleanup()
+
+    def test_the_wrong_cards_seen_in_the_days_asked(self) -> None:
+        self.assertEqual(self.status, 0, self.printed)
+        # The meter's last day is 2/12: from 26/11, the four pilot drills, the stand (27/11) and the hole saw.
+        self.assertIn("look 0: the cards the meter judged wrong and saw last from 2026-11-26 to 2026-12-02: 6 of", self.printed)
+        self.assertIn(f"  by shop: {SHOP} 6", self.printed)
+
+    def test_by_search_the_most_first_with_the_reason(self) -> None:
+        drill = self.printed.index('  "drill": 5')
+        saw = self.printed.index('  "hole saw": 1')
+        self.assertLess(drill, saw)
+        self.assertIn(f"    £3.00 | Fixturon Pilot Drill 1 for hole saws | {SHOP} | A pilot drill bit, not a drill", self.printed)
+        self.assertIn(f"    £15.00 | Sampleworks Drill Stand | {SHOP} | A stand", self.printed)
+
+    def test_alone_it_reads_no_catalogue(self) -> None:
+        self.assertNotIn("look 1", self.printed)
+        self.assertNotIn("look 3", self.printed)
+
+
 if __name__ == "__main__":
     unittest.main()

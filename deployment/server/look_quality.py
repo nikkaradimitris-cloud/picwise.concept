@@ -34,7 +34,7 @@ import os
 import sqlite3
 import sys
 import time
-from collections import Counter
+from collections import Counter, defaultdict
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from datetime import date, datetime, timedelta, timezone
@@ -411,6 +411,37 @@ def catalogue_report(
     return lines
 
 
+def wrong_seen_report(verdicts: Mapping[str, Mapping[str, Any]], today: str, days: int,
+                      *, searches_listed: int = 80, cards_listed: int = 6) -> list[str]:
+    """Look 0 (`--wrong-days`, the daily task of 14/12): every card the meter judged wrong and last saw on
+    a page within `days` days up to `today`, of the 40 searches and of every kind's first name alike: by
+    shop, then by search with each card's price, title, shop and the meter's reason, the searches with
+    the most first. What the health run's few lines leave out, so that the wrong cards are read by cause,
+    many at once. Titles, shops, prices and the meter's words only."""
+    first = (date.fromisoformat(today) - timedelta(days=days - 1)).isoformat()
+    wrong = [entry for entry in verdicts.values()
+             if entry.get("is") == "no" and first <= str(entry.get("seen") or "") <= today]
+    judged = [entry for entry in verdicts.values()
+              if entry.get("is") in ("yes", "no") and first <= str(entry.get("seen") or "") <= today]
+    lines = [f"look 0: the cards the meter judged wrong and saw last from {first} to {today}: {len(wrong):,} of "
+             f"{len(judged):,} judged cards seen then"]
+    shops = Counter(shop_name(entry.get("shop")) for entry in wrong)
+    lines.append("  by shop: " + "; ".join(f"{shop} {count:,}" for shop, count in shops.most_common(15)))
+    by_search: dict[str, list[Mapping[str, Any]]] = defaultdict(list)
+    for entry in wrong:
+        by_search[str(entry.get("q") or "")].append(entry)
+    ordered = sorted(by_search.items(), key=lambda item: (-len(item[1]), item[0]))
+    for search, entries in ordered[:searches_listed]:
+        lines.append(f"  \"{search}\": {len(entries)}")
+        for entry in sorted(entries, key=lambda one: str(one.get("title") or ""))[:cards_listed]:
+            lines.append(f"    {_short(entry.get('price'), 14)} | {_short(entry.get('title'), 70)} | "
+                         f"{_short(shop_name(entry.get('shop')), 24)} | {_short(entry.get('why'), 60)}")
+    if len(ordered) > searches_listed:
+        lines.append(f"  and {len(ordered) - searches_listed} more searches, "
+                     f"{sum(len(entries) for _search, entries in ordered[searches_listed:]):,} cards")
+    return lines
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("catalogue", type=Path, help="a copy of the server's prepared catalogue")
@@ -422,6 +453,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--gone", default="")
     parser.add_argument("--offers", default="")
     parser.add_argument("--families", default="")
+    parser.add_argument("--wrong-days", type=int, default=0, help="look 0: the wrong cards seen in so many days")
+    parser.add_argument("--only-wrong", action="store_true", help="look 0 alone")
     args = parser.parse_args(sys.argv[1:] if argv is None else argv)
     try:
         sys.stdout.reconfigure(line_buffering=True)
@@ -431,6 +464,19 @@ def main(argv: list[str] | None = None) -> int:
     from measure_after import SEARCHES
 
     began = time.monotonic()
+    if args.wrong_days > 0:
+        verdicts = meter_service.read_verdicts(args.meter / meter_service.VERDICTS_NAME)
+        days_kept = meter_service.read_days(args.meter / meter_service.DAYS_NAME)
+        today = max((str(entry.get("day") or "") for entry in days_kept), default="") or max(
+            (str(entry.get("seen") or "") for entry in verdicts.values()), default="")
+        if today:
+            for line in wrong_seen_report(verdicts, today, args.wrong_days):
+                print(line)
+        else:
+            print("look 0: the meter has kept no day")
+        if args.only_wrong:
+            print(f"the look took {time.monotonic() - began:.0f} s")
+            return 0
     print("look 1: the meter's days, the 40 searches")
     for line in days_report(meter_service.read_days(args.meter / meter_service.DAYS_NAME), args.since):
         print(f"  {line}")
