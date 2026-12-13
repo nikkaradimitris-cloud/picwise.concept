@@ -503,6 +503,46 @@ class FindLookTests(unittest.TestCase):
         self.assertNotIn("row-", self.text)
 
 
+class KindLookTests(unittest.TestCase):
+    """What a kind holds (`--kind`, the daily task of 14/12, motorcycle tyres among the cards of "car
+    tyres"): the products read as each kind named, by category, shelf field and shop, its cheapest first
+    with their shelves and every kind each was read as; a kind nothing is read as is said; never a link
+    or an id."""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.folder = tempfile.TemporaryDirectory()
+        cls.catalogue, _memory = _write(Path(cls.folder.name))
+        out = io.StringIO()
+        with redirect_stdout(out):
+            cls.status = look_price_drops.main([str(cls.catalogue), "--kind", "kettle", "--kind", "no_such_kind"])
+        cls.text = out.getvalue()
+
+    @classmethod
+    def tearDownClass(cls) -> None:
+        cls.folder.cleanup()
+
+    def test_the_kind_counted_by_category_and_shop(self) -> None:
+        self.assertEqual(self.status, 0)
+        self.assertIn('the products read as "kettle": 2', self.text)
+        self.assertIn(f"  by its category: {KETTLES} 2", self.text)
+        self.assertIn(f"  by shop: {TWO} 2", self.text)
+
+    def test_its_cheapest_first_with_every_kind(self) -> None:
+        self.assertIn("  its 2 cheapest:", self.text)
+        cheaper = self.text.index(f"  £30.00 {TWO}: Fixturon Kettle 1.7L")
+        dearer = self.text.index(f"  £40.00 {TWO}: Fixturon Kettle 1.5L")
+        self.assertLess(cheaper, dearer)
+        self.assertEqual(self.text.count("    read as: kettle"), 2)
+
+    def test_a_kind_nothing_is_read_as_is_said(self) -> None:
+        self.assertIn('the products read as "no_such_kind": 0', self.text)
+
+    def test_no_link_and_no_id_is_printed(self) -> None:
+        self.assertNotIn("invalid", self.text)
+        self.assertNotIn("row-", self.text)
+
+
 class MemoryNightsLookTests(unittest.TestCase):
     """When each product the categories' list leaves out though shown came to be shown, by the memory
     (the daily task of 13/12, the 79 the night's decisions named in none of their sets): the night its run
