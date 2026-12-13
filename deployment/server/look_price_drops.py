@@ -47,7 +47,9 @@ price, and since which night, is what this look says, on copies of the server's 
   whose title holds them, each with its shelves from the feed and the kinds it was read as;
 - given `--kind` names (14/12, motorcycle tyres among the cards of "car tyres"): the products read as
   each kind, by their category, by each shelf field and by shop, and its cheapest with their shelves
-  and every kind each was read as.
+  and every kind each was read as;
+- given `--kinds-again` (14/12): each product's kinds read again by the code on the runner against
+  those the night's preparation read: a change of the kind reader measured before it goes up.
 
 Half is the checks' own measure of a price far apart (`picwise_checks.verdicts.far_apart`,
 the rules' 7.5). Counts, shops, titles, prices and nights only: never a link or an id. Run by
@@ -623,6 +625,66 @@ def kind_look(prepared: Any, kind_ids: Sequence[str], *, most: int = 15, groups:
             print(f"    read as: {', '.join(sorted(kinds[index]))}")
 
 
+def kinds_again_look(prepared: Any, *, examples: int = 6, pairs: int = 25, kinds_listed: int = 25) -> None:
+    """The kinds the code on the runner reads for each product a card can show, against the kinds the
+    night's preparation read with the code on the server (`--kinds-again`, the daily task of 14/12: a
+    change of the kind reader measured on the server's own catalogue before it is put to the owner):
+    how many products change, by their kinds before and after, with the cheapest examples of each; and
+    per kind, the products it gains and loses. Read with the AI's categories when given (`--shelves`),
+    as the preparation reads them; an answer the AI gave after the preparation can change a product too.
+    Nothing is asked of any AI. Never a link or an id."""
+    from picwise_providers.decision_labels import parse_price_amount
+    from picwise_providers.search_selection import _product_search_fields, kinds_read
+
+    products = getattr(prepared, "products", ()) or ()
+    kinds = getattr(prepared, "kinds", ()) or ()
+    fields_all = getattr(prepared, "search_fields", ()) or ()
+    moved: Counter = Counter()
+    samples: dict[tuple[str, str], list[int]] = defaultdict(list)
+    gained: Counter = Counter()
+    lost: Counter = Counter()
+    unread = 0
+
+    def amount(index: int) -> float:
+        value = parse_price_amount(products[index].price_text)
+        return float(value) if value is not None else float("inf")
+
+    for index, product in enumerate(products):
+        if index >= len(kinds):
+            break
+        fields = fields_all[index] if index < len(fields_all) and fields_all[index] else _product_search_fields(product)
+        try:
+            now = kinds_read(product, fields)[1]
+        except Exception:  # a look only: a product it cannot read again is counted
+            unread += 1
+            continue
+        before = kinds[index]
+        if now == before:
+            continue
+        pair = (", ".join(sorted(before)) or "no kind", ", ".join(sorted(now)) or "no kind")
+        moved[pair] += 1
+        samples[pair].append(index)
+        for kind in now - before:
+            gained[kind] += 1
+        for kind in before - now:
+            lost[kind] += 1
+    print()
+    print(f"the kinds read again by this code: {sum(moved.values()):,} of {len(products):,} products change"
+          + (f"; {unread:,} could not be read again" if unread else ""))
+    for (before, after), count in moved.most_common(pairs):
+        print(f"  {before} -> {after}: {count:,}")
+        for index in sorted(samples[(before, after)], key=amount)[:examples]:
+            product = products[index]
+            raw = product.raw if isinstance(product.raw, Mapping) else {}
+            print(f"    £{product.price_text} {raw.get('merchant_name') or '?'}: {_short(product.title, 70)} | "
+                  f"{_short(product.category_text, 90) or '-'}")
+    if len(moved) > pairs:
+        print(f"  and {len(moved) - pairs:,} more ways, {sum(count for _pair, count in moved.most_common()[pairs:]):,} products")
+    if gained or lost:
+        names = sorted(set(gained) | set(lost), key=lambda kind: -(gained[kind] + lost[kind]))[:kinds_listed]
+        print("  per kind, gained and lost: " + "; ".join(f"{kind} +{gained[kind]:,} -{lost[kind]:,}" for kind in names))
+
+
 def ledger_look(products: Sequence[Any], ledger_path: Path, *, shop_named: str = "", night: str = "") -> None:
     """What the checks' ledger (`--ledger`, copied from the server) holds of the products a card can
     show: how many it knows, with the site's price read and when, by shop those with none; and, for
@@ -694,6 +756,7 @@ def main(argv: Sequence[str]) -> int:
     parser.add_argument("--decisions", default="")
     parser.add_argument("--find", action="append", default=[])
     parser.add_argument("--kind", action="append", default=[])
+    parser.add_argument("--kinds-again", action="store_true")
     args = parser.parse_args(list(argv))
     if args.shelves:
         # The answers are read through the file the preparation reads them by (`ai_shelves`).
@@ -732,6 +795,8 @@ def main(argv: Sequence[str]) -> int:
                 find_look(prepared, args.find)
             if args.kind:
                 kind_look(prepared, args.kind)
+            if args.kinds_again:
+                kinds_again_look(prepared)
         finally:
             if db is not None:
                 db.close()
