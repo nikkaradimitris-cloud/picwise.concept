@@ -467,5 +467,71 @@ class DecisionsLookTests(unittest.TestCase):
         self.assertIn("the night's decisions could not be read", out.getvalue())
 
 
+class MemoryNightsLookTests(unittest.TestCase):
+    """When each product the categories' list leaves out though shown came to be shown, by the memory
+    (the daily task of 13/12, the 79 the night's decisions named in none of their sets): the night its run
+    of kept nights began, the night it was first kept, the nights not kept before the run."""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        import sqlite3
+
+        cls.folder = tempfile.TemporaryDirectory()
+        memory = Path(cls.folder.name) / "memory.sqlite"
+        back = _product(90, ONE, "Fixturon Wireless Mouse", TVS, 12.49)
+        new = _product(91, ONE, "Fixturon Die-Cast Model", TVS, 34.99)
+        steady = _product(92, ONE, "Fixturon Network Switch", TVS, 24.37)
+        gone = _product(93, ONE, "Fixturon Old Cable", TVS, 3.0)
+        late = _product(94, ONE, "Fixturon Graphics Card", TVS, 983.12)
+        days = [datetime(2026, 12, day, 5, 0, tzinfo=timezone.utc) for day in (9, 10, 11, 12, 13)]
+        kept = [
+            [late, back, steady],
+            [steady, gone],
+            [steady],
+            [back, new, steady],
+            [back, new, steady, late],
+        ]
+        for day, products in zip(days, kept):
+            remember_night(memory, products, prepared_at=day)
+        cls.products = [late, new, steady, back, _product(95, ONE, "Fixturon Never Kept", TVS, 1.0)]
+        cls.db = sqlite3.connect(f"file:{memory}?mode=ro", uri=True)
+        out = io.StringIO()
+        with redirect_stdout(out):
+            look_price_drops.memory_nights_look(cls.products, cls.db)
+        cls.text = out.getvalue()
+
+    @classmethod
+    def tearDownClass(cls) -> None:
+        cls.db.close()
+        cls.folder.cleanup()
+
+    def test_each_product_by_when_it_came_cheapest_first(self) -> None:
+        lines = [line for line in self.text.splitlines() if line.startswith("  Fixturon")]
+        self.assertEqual(lines, [
+            "  Fixturon Never Kept | not in the memory",
+            "  Fixturon Wireless Mouse | kept since 2026-12-12, first kept 2026-12-09, not kept the 2 nights before",
+            "  Fixturon Network Switch | kept since 2026-12-09, first kept then",
+            "  Fixturon Die-Cast Model | kept since 2026-12-12, first kept then",
+            "  Fixturon Graphics Card | kept since 2026-12-13, first kept 2026-12-09, not kept the 3 nights before",
+        ])
+
+    def test_the_tally_and_the_memorys_nights(self) -> None:
+        self.assertIn("(the memory's 5 nights, the last 2026-12-13)", self.text)
+        self.assertIn("  in all: kept since 2026-12-09, new 1; kept since 2026-12-12, back after 2 nights not kept 1; "
+                      "kept since 2026-12-12, new 1; kept since 2026-12-13, back after 3 nights not kept 1; "
+                      "not in the memory 1", self.text)
+
+    def test_no_key_is_printed(self) -> None:
+        self.assertNotIn("row-", self.text)
+        self.assertNotIn("invalid", self.text)
+
+    def test_without_a_memory_or_products_it_says_nothing(self) -> None:
+        out = io.StringIO()
+        with redirect_stdout(out):
+            look_price_drops.memory_nights_look(self.products, None)
+            look_price_drops.memory_nights_look([], self.db)
+        self.assertEqual(out.getvalue(), "")
+
+
 if __name__ == "__main__":
     unittest.main()

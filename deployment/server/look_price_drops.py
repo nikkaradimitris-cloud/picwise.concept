@@ -38,7 +38,11 @@ price, and since which night, is what this look says, on copies of the server's 
   `--shop`, its cheapest with each one's state, nights, the site's price read and its tie;
 - given the night's decisions of the checks (`--decisions`, what the preparation read; 12/12): of
   the products shown though the categories' list leaves them out, which of the decisions' sets
-  each was in (may enter, back within 7 nights of a cut, passed while shown, waiting, cut).
+  each was in (may enter, back within 7 nights of a cut, passed while shown, waiting, cut);
+- given the memory too (13/12, when the decisions named the 79 such products in none of their sets:
+  kept the night before, so not asked at the gate that night): when each came to be shown, the night
+  its unbroken run of kept nights began, the night it was first kept, and the nights it was not
+  kept before that run (back after a gap, as a product back from a cut is, or new).
 
 Half is the checks' own measure of a price far apart (`picwise_checks.verdicts.far_apart`,
 the rules' 7.5). Counts, shops, titles, prices and nights only: never a link or an id. Run by
@@ -431,6 +435,64 @@ def decisions_look(products: Sequence[Any], decisions_path: Path) -> None:
     print("  in all: " + ", ".join(f"{name} {count:,}" for name, count in tally.most_common()))
 
 
+def memory_nights_look(products: Sequence[Any], db: sqlite3.Connection | None) -> None:
+    """When each product the categories' list leaves out though shown came to be shown, by the catalogue's
+    memory (the daily task of 13/12): the night its unbroken run of kept nights up to its last began, the
+    night it was first kept, and how many prepared nights it was not kept before that run. A product back
+    from a cut (the checks' 8.2) shows a gap before its run; one first kept on its run's first night came
+    new. To read how they passed the categories' gate when the night's decisions name them in none of
+    their sets (kept the night before, so not asked at the gate tonight)."""
+    if db is None or not products:
+        return
+    from picwise_providers.catalogue_memory import SEEN_NIGHTS_KEPT, product_key
+    from picwise_providers.decision_labels import parse_price_amount
+
+    nights = [row[0] for row in db.execute("SELECT night FROM nights ORDER BY night DESC")]
+    if not nights:
+        print("the memory names no night")
+        return
+    tally: Counter = Counter()
+    print()
+    print(f"of the {len(products):,} products shown though the categories' list leaves them out, when each came "
+          f"to be shown (the memory's {len(nights)} nights, the last {nights[0]}):")
+    for product in sorted(products, key=lambda item: (parse_price_amount(item.price_text) or 0.0, str(item.title))):
+        row = db.execute("SELECT first_seen, last_seen, seen_nights FROM products WHERE key = ?",
+                         (product_key(product),)).fetchone()
+        if row is None:
+            tally["not in the memory"] += 1
+            print(f"  {_short(product.title, 60)} | not in the memory")
+            continue
+        first_seen, last_seen, bits = str(row[0]), str(row[1]), int(row[2] or 1)
+        # Bit k of `seen_nights` is the k-th prepared night before the night it was last kept.
+        start = nights.index(last_seen) if last_seen in nights else 0
+        window = min(SEEN_NIGHTS_KEPT, len(nights) - start)
+        run = 0
+        while run < window and bits >> run & 1:
+            run += 1
+        since = nights[start + max(run, 1) - 1]
+        gap = 0
+        while run + gap < window and not bits >> (run + gap) & 1:
+            gap += 1
+        nights_word = "night" if gap == 1 else "nights"
+        if first_seen >= since:
+            what = "new"
+            said = f"kept since {since}, first kept then"
+        elif run >= window:
+            what = "kept every night the memory's window holds"
+            said = f"kept since {since} or before, first kept {first_seen}"
+        elif run + gap < window:
+            what = f"back after {gap} {nights_word} not kept"
+            said = f"kept since {since}, first kept {first_seen}, not kept the {gap} {nights_word} before"
+        else:
+            what = f"back after {gap} {nights_word} or more not kept"
+            said = f"kept since {since}, first kept {first_seen}, not kept the {gap} {nights_word} before or more"
+        if last_seen != nights[0]:
+            said += f" (last kept {last_seen})"
+        tally[f"kept since {since}, {what}"] += 1
+        print(f"  {_short(product.title, 60)} | {said}")
+    print("  in all: " + "; ".join(f"{name} {count:,}" for name, count in sorted(tally.items())))
+
+
 def ledger_look(products: Sequence[Any], ledger_path: Path, *, shop_named: str = "", night: str = "") -> None:
     """What the checks' ledger (`--ledger`, copied from the server) holds of the products a card can
     show: how many it knows, with the site's price read and when, by shop those with none; and, for
@@ -531,6 +593,7 @@ def main(argv: Sequence[str]) -> int:
                 left_out = categories_look(prepared.products, shop_named=args.shop, night=night)
             if args.decisions and Path(args.decisions).is_file():
                 decisions_look(left_out, Path(args.decisions))
+            memory_nights_look(left_out, db)
             if args.ledger and Path(args.ledger).is_file():
                 ledger_look(prepared.products, Path(args.ledger), shop_named=args.shop, night=night)
         finally:
