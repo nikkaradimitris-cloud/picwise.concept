@@ -51,6 +51,11 @@ class MotorcycleTyresTests(unittest.TestCase):
             ("Tyres", "Touring Force-SC"),
             ("", "Fixturon Road Sport 120/70 ZR17 tyre"),
             ("", "Fixturon TR-4 ( 3.00 -16 )"),
+            # A scooter's tyre names the scooter, another department's kind: context, not a
+            # contradiction (on the server's catalogue 18 such were doubtful while the kind was
+            # filed with the scooters, run 49179128351).
+            ("Tyres", "Roadtec Scooter"),
+            ("Tyres", "Pirelli Angel Scooter ( 100/80-10 TL 53L Rear wheel, Front wheel )"),
         ):
             with self.subTest(product_type=product_type, title=title):
                 self.assertEqual(_kinds(product_type, MOTORCYCLE, title), {"motorcycle_tyres"})
@@ -73,8 +78,12 @@ class MotorcycleTyresTests(unittest.TestCase):
             ("motorcycle tyres", "motorcycle_tyres"),
             ("motorbike tyres", "motorcycle_tyres"),
             ("motorcycle tyre 120/70 zr17", "motorcycle_tyres"),
+            # In the UK a scooter's tyres are a motor scooter's, filed by Google with the motorcycles'.
+            ("scooter tyres", "motorcycle_tyres"),
             ("car tyres", "tyres"),
             ("tyres", "tyres"),
+            ("scooter", "scooter"),
+            ("electric scooter", "e_scooter"),
         ):
             with self.subTest(query=query):
                 self.assertEqual(understand_product_query(query).concept_id, kind)
