@@ -467,6 +467,42 @@ class DecisionsLookTests(unittest.TestCase):
         self.assertIn("the night's decisions could not be read", out.getvalue())
 
 
+class FindLookTests(unittest.TestCase):
+    """The products whose title holds the words given (`--find`, the daily task of 13/12, a men's eau de
+    toilette among the cards of "watches"): each with its shelves from the feed and the kinds the preparation
+    read it as; a phrase no title holds is said; never a link or an id."""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.folder = tempfile.TemporaryDirectory()
+        cls.catalogue, _memory = _write(Path(cls.folder.name))
+        out = io.StringIO()
+        with redirect_stdout(out):
+            cls.status = look_price_drops.main([str(cls.catalogue), "--find", "Graphic TABLET", "--find", "no such thing"])
+        cls.text = out.getvalue()
+
+    @classmethod
+    def tearDownClass(cls) -> None:
+        cls.folder.cleanup()
+
+    def test_each_product_found_with_its_shelves_and_kinds(self) -> None:
+        self.assertEqual(self.status, 0)
+        self.assertIn('the products whose title holds "Graphic TABLET": 2', self.text)
+        self.assertIn(f"  £3.00 {ONE}: Fixturon Pro Large graphic tablet", self.text)
+        self.assertIn(f"  £150.00 {ONE}: Fixturon Small graphic tablet", self.text)
+        self.assertIn("    its category: Electronics > Electronics Accessories > Computer Accessories > Input Devices > "
+                      "Graphics...; google_product_category=Electronics > Electronics Accessories > Computer "
+                      "Accessories > Inpu...", self.text)
+        self.assertEqual(self.text.count("    read as: tablet"), 2)
+
+    def test_a_phrase_no_title_holds_is_said(self) -> None:
+        self.assertIn('the products whose title holds "no such thing": 0', self.text)
+
+    def test_no_link_and_no_id_is_printed(self) -> None:
+        self.assertNotIn("invalid", self.text)
+        self.assertNotIn("row-", self.text)
+
+
 class MemoryNightsLookTests(unittest.TestCase):
     """When each product the categories' list leaves out though shown came to be shown, by the memory
     (the daily task of 13/12, the 79 the night's decisions named in none of their sets): the night its run
