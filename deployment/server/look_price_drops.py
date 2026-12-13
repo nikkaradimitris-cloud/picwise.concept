@@ -44,7 +44,10 @@ price, and since which night, is what this look says, on copies of the server's 
   its unbroken run of kept nights began, the night it was first kept, and the nights it was not
   kept before that run (back after a gap, as a product back from a cut is, or new);
 - given `--find` words (13/12, a men's eau de toilette among the cards of "watches"): the products
-  whose title holds them, each with its shelves from the feed and the kinds it was read as.
+  whose title holds them, each with its shelves from the feed and the kinds it was read as;
+- given `--kind` names (14/12, motorcycle tyres among the cards of "car tyres"): the products read as
+  each kind, by their category, by each shelf field and by shop, and its cheapest with their shelves
+  and every kind each was read as.
 
 Half is the checks' own measure of a price far apart (`picwise_checks.verdicts.far_apart`,
 the rules' 7.5). Counts, shops, titles, prices and nights only: never a link or an id. Run by
@@ -526,6 +529,56 @@ def find_look(prepared: Any, phrases: Sequence[str], *, most: int = 20) -> None:
             print(f"  and {len(found) - most:,} more")
 
 
+def kind_look(prepared: Any, kind_ids: Sequence[str], *, most: int = 15, groups: int = 12) -> None:
+    """What a kind holds (`--kind`, the daily task of 14/12, when the quality meter's cards of 13/12 showed
+    motorcycle tyres among "car tyres", a fax modem and a VoIP adapter among "router", a laptop's display
+    panel among "tv", hiking shoes among "boots"): how many products a card can show the preparation read
+    as each kind named, by the category their feed gives them, by each shelf field of theirs, by shop, and
+    the cheapest, each with its category, shelves and every kind it was read as. Where a wrong product of
+    a kind comes from, not only what it is. Never a link or an id."""
+    from picwise_providers.decision_labels import parse_price_amount
+
+    products = getattr(prepared, "products", ()) or ()
+    kinds = getattr(prepared, "kinds", ()) or ()
+    for kind_id in kind_ids:
+        held = [index for index, its in enumerate(kinds) if index < len(products) and kind_id in its]
+        print()
+        print(f"the products read as \"{kind_id}\": {len(held):,}")
+        if not held:
+            continue
+        by_category: Counter = Counter()
+        by_field: dict[str, Counter] = defaultdict(Counter)
+        by_shop: Counter = Counter()
+        for index in held:
+            product = products[index]
+            raw = product.raw if isinstance(product.raw, Mapping) else {}
+            by_category[_short(product.category_text, 110) or "-"] += 1
+            for name in FIND_FIELDS[1:]:
+                value = _short(raw.get(name), 90)
+                if value:
+                    by_field[name][value] += 1
+            by_shop[" ".join(str(raw.get("merchant_name") or "?").split())] += 1
+        print("  by its category: " + "; ".join(f"{name} {count:,}" for name, count in by_category.most_common(groups)))
+        for name in FIND_FIELDS[1:]:
+            if by_field[name]:
+                print(f"  by {name}: " + "; ".join(f"{value} {count:,}" for value, count in by_field[name].most_common(groups)))
+        print("  by shop: " + "; ".join(f"{name} {count:,}" for name, count in by_shop.most_common(groups)))
+
+        def amount(index: int) -> float:
+            value = parse_price_amount(products[index].price_text)
+            return float(value) if value is not None else float("inf")
+
+        print(f"  its {min(most, len(held))} cheapest:")
+        for index in sorted(held, key=amount)[:most]:
+            product = products[index]
+            raw = product.raw if isinstance(product.raw, Mapping) else {}
+            shelves = "; ".join(f"{name}={_short(raw.get(name), 60)}" for name in FIND_FIELDS[1:]
+                                if str(raw.get(name) or "").strip())
+            print(f"  £{product.price_text} {raw.get('merchant_name') or '?'}: {_short(product.title, 80)}")
+            print(f"    its category: {_short(product.category_text, 90) or '-'}; {shelves or 'no shelf field'}")
+            print(f"    read as: {', '.join(sorted(kinds[index]))}")
+
+
 def ledger_look(products: Sequence[Any], ledger_path: Path, *, shop_named: str = "", night: str = "") -> None:
     """What the checks' ledger (`--ledger`, copied from the server) holds of the products a card can
     show: how many it knows, with the site's price read and when, by shop those with none; and, for
@@ -596,6 +649,7 @@ def main(argv: Sequence[str]) -> int:
     parser.add_argument("--ledger", default="")
     parser.add_argument("--decisions", default="")
     parser.add_argument("--find", action="append", default=[])
+    parser.add_argument("--kind", action="append", default=[])
     args = parser.parse_args(list(argv))
     if args.shelves:
         # The answers are read through the file the preparation reads them by (`ai_shelves`).
@@ -632,6 +686,8 @@ def main(argv: Sequence[str]) -> int:
                 ledger_look(prepared.products, Path(args.ledger), shop_named=args.shop, night=night)
             if args.find:
                 find_look(prepared, args.find)
+            if args.kind:
+                kind_look(prepared, args.kind)
         finally:
             if db is not None:
                 db.close()
