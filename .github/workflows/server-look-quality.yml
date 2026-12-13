@@ -13,13 +13,14 @@
 # public: counts, titles, shops, prices and kinds' names only.
 #
 # On a push of its own branch that changes the script or this file.
-# Run: 2026-12-03 01:40 Athens, the nights each wrong card was kept (before: 01:25, run 46994432448; 01:30, run
+# Run: 2026-12-14 01:55 Athens, look 0 alone: every card the meter judged wrong in the last 7 days, by shop and by search, to read them by cause (the daily task of 14/12).
+# (before: 2026-12-03 01:40 Athens, the nights each wrong card was kept (before: 01:25, run 46994432448; 01:30, run
 # 46995157805, its first night kept; to run again,
 # change this line and push the commit to its branch).
 name: Server look at the quality's fall (read-only, nothing asked)
 on:
   push:
-    branches: [claude/look-quality-2026-12-03]
+    branches: [claude/look-quality-2026-12-03, claude/look-quality-2026-12-14]
     paths:
       - '.github/workflows/server-look-quality.yml'
       - 'deployment/server/look_quality.py'
@@ -168,7 +169,7 @@ jobs:
             "$RUNNER_TEMP/site/catalogue.json.gz" --meter "$RUNNER_TEMP/site/meter" --since 2026-11-27 \
             --shelves "$RUNNER_TEMP/site/shelves.jsonl.gz" --itself "$RUNNER_TEMP/site/itself.jsonl.gz" \
             --memory "$RUNNER_TEMP/site/memory.sqlite" --gone "$RUNNER_TEMP/site/gone.json" --offers "$RUNNER_TEMP/site/offers.json" \
-            --families "$RUNNER_TEMP/site/families.json"
+            --families "$RUNNER_TEMP/site/families.json" --wrong-days 7 --only-wrong
       - name: Remove the key and the copies from the runner
         if: always()
         run: |
