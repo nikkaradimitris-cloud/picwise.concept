@@ -538,9 +538,22 @@ class KindLookTests(unittest.TestCase):
     def test_a_kind_nothing_is_read_as_is_said(self) -> None:
         self.assertIn('the products read as "no_such_kind": 0', self.text)
 
+    def test_its_other_fields_without_codes(self) -> None:
+        self.assertEqual(self.text.count("    its other fields: description="), 2)
+        self.assertNotIn("gtin=", self.text)
+        self.assertNotIn("50000000", self.text)
+
     def test_no_link_and_no_id_is_printed(self) -> None:
         self.assertNotIn("invalid", self.text)
         self.assertNotIn("row-", self.text)
+
+    def test_other_fields_never_a_link_an_id_or_a_code(self) -> None:
+        raw = {"merchant_name": "Shop", "aw_deep_link": "https://x.invalid/a", "merchant_image_url": "https://x.invalid/i",
+               "merchant_product_id": "123", "ean": "5000", "product_GTIN": "5001", "size": "2.00 -17",
+               "width": "205", "description": "Motorcycle tyre, see https://x.invalid/p and www.x.invalid now",
+               "product_type": "Tyres"}
+        said = look_price_drops.other_fields(raw)
+        self.assertEqual(said, "description=Motorcycle tyre, see (link) and (link) now; size=2.00 -17; width=205")
 
 
 class MemoryNightsLookTests(unittest.TestCase):

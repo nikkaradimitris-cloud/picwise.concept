@@ -529,14 +529,50 @@ def find_look(prepared: Any, phrases: Sequence[str], *, most: int = 20) -> None:
             print(f"  and {len(found) - most:,} more")
 
 
+# A row's fields never printed by the kind look: links, pictures, ids and codes (the log is public).
+_UNPRINTED_WORDS = frozenset({"id", "ids", "link", "links", "url", "urls", "image", "images", "thumb", "gtin", "ean",
+                              "mpn", "upc", "isbn", "sku", "code", "codes", "token", "key", "deep"})
+_LINK_RE = None
+
+
+def other_fields(raw: Mapping[str, Any], *, width: int = 50) -> str:
+    """A row's own fields besides its title, category, shelves and shop, each short, for the kind look:
+    never a link, a picture, an id or a code, and a link inside a value is said as "(link)"."""
+    import re
+
+    global _LINK_RE
+    if _LINK_RE is None:
+        _LINK_RE = re.compile(r"(?:https?://|www\.)\S+", flags=re.IGNORECASE)
+    told = set(FIND_FIELDS) | {"merchant_name", "product_name", "title", "price", "search_price", "currency"}
+    said = []
+    for name in sorted(raw):
+        words = set(re.split(r"[^a-z0-9]+", str(name).lower()))
+        if name in told or str(name).lower().startswith("aw_") or words & _UNPRINTED_WORDS:
+            continue
+        value = _short(_LINK_RE.sub("(link)", str(raw.get(name) or "")), width)
+        if value:
+            said.append(f"{name}={value}")
+    return "; ".join(said)
+
+
 def kind_look(prepared: Any, kind_ids: Sequence[str], *, most: int = 15, groups: int = 12) -> None:
     """What a kind holds (`--kind`, the daily task of 14/12, when the quality meter's cards of 13/12 showed
     motorcycle tyres among "car tyres", a fax modem and a VoIP adapter among "router", a laptop's display
     panel among "tv", hiking shoes among "boots"): how many products a card can show the preparation read
-    as each kind named, by the category their feed gives them, by each shelf field of theirs, by shop, and
-    the cheapest, each with its category, shelves and every kind it was read as. Where a wrong product of
-    a kind comes from, not only what it is. Never a link or an id."""
+    as each kind named, by the category their feed gives them, by each shelf field of theirs, by the AI's
+    category line when its answers are read (`--shelves`), by shop, and the cheapest, each with its
+    category, shelves, AI line, its row's other fields and every kind it was read as. Where a wrong product
+    of a kind comes from, and what could tell it apart, not only what it is. Never a link or an id."""
+    from picwise_providers import ai_shelves
     from picwise_providers.decision_labels import parse_price_amount
+
+    table = ai_shelves.answers() if str(os.environ.get(ai_shelves.AI_SHELVES_FILE_ENV) or "").strip() else {}
+
+    def ai_line(product: Any, raw: Mapping[str, Any]) -> str:
+        if not table:
+            return ""
+        key = ai_shelves.key_of(product.title, product.brand, raw)
+        return " ".join(str(ai_shelves.line_of(product.title, product.brand, raw, table, key) or "").split())
 
     products = getattr(prepared, "products", ()) or ()
     kinds = getattr(prepared, "kinds", ()) or ()
@@ -548,20 +584,25 @@ def kind_look(prepared: Any, kind_ids: Sequence[str], *, most: int = 15, groups:
             continue
         by_category: Counter = Counter()
         by_field: dict[str, Counter] = defaultdict(Counter)
+        by_line: Counter = Counter()
         by_shop: Counter = Counter()
         for index in held:
             product = products[index]
             raw = product.raw if isinstance(product.raw, Mapping) else {}
-            by_category[_short(product.category_text, 110) or "-"] += 1
+            by_category[_short(product.category_text, 200) or "-"] += 1
             for name in FIND_FIELDS[1:]:
                 value = _short(raw.get(name), 90)
                 if value:
                     by_field[name][value] += 1
+            if table:
+                by_line[_short(ai_line(product, raw), 200) or "no line or no answer"] += 1
             by_shop[" ".join(str(raw.get("merchant_name") or "?").split())] += 1
         print("  by its category: " + "; ".join(f"{name} {count:,}" for name, count in by_category.most_common(groups)))
         for name in FIND_FIELDS[1:]:
             if by_field[name]:
                 print(f"  by {name}: " + "; ".join(f"{value} {count:,}" for value, count in by_field[name].most_common(groups)))
+        if by_line:
+            print("  by the AI's line: " + "; ".join(f"{name} {count:,}" for name, count in by_line.most_common(groups)))
         print("  by shop: " + "; ".join(f"{name} {count:,}" for name, count in by_shop.most_common(groups)))
 
         def amount(index: int) -> float:
@@ -576,6 +617,9 @@ def kind_look(prepared: Any, kind_ids: Sequence[str], *, most: int = 15, groups:
                                 if str(raw.get(name) or "").strip())
             print(f"  £{product.price_text} {raw.get('merchant_name') or '?'}: {_short(product.title, 80)}")
             print(f"    its category: {_short(product.category_text, 90) or '-'}; {shelves or 'no shelf field'}")
+            if table:
+                print(f"    the AI's line: {ai_line(product, raw) or 'no line or no answer'}")
+            print(f"    its other fields: {other_fields(raw) or '-'}")
             print(f"    read as: {', '.join(sorted(kinds[index]))}")
 
 
