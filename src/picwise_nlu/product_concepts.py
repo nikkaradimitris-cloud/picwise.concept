@@ -192,6 +192,7 @@ spark_plugs|CP||spark plug,spark plugs|μπουζί
 tyres|TY||tyre,tyres,tire,tires,car tyres|λάστιχα,λάστιχο,λάστιχα αυτοκινήτου,ελαστικά,ελαστικό,ελαστικά αυτοκινήτου
 winter_tyres|TY|tyres|winter tyres,winter tires,snow tyres|χειμερινά λάστιχα,λάστιχα χειμερινά,χειμερινά ελαστικά,ελαστικά χειμερινά
 summer_tyres|TY|tyres|summer tyres,summer tires|καλοκαιρινά λάστιχα,λάστιχα καλοκαιρινά,θερινά ελαστικά
+motorcycle_tyres|TY||motorcycle tyres,motorcycle tyre,motorcycle tires,motorcycle tire,motorbike tyres,motorbike tyre,motorbike tires,motorbike tire,scooter tyres,scooter tyre,scooter tires,scooter tire|λάστιχα μηχανής,λάστιχο μηχανής,ελαστικά μηχανής,ελαστικά μοτοσυκλέτας
 alloy_wheels|TY||alloy wheels,alloy wheel,rims|ζάντες,ζάντα,ζάντες αλουμινίου
 dash_cam|TY||dash cam,dash cams,dashcam,car camera|κάμερα αυτοκινήτου,κάμερες αυτοκινήτου
 child_car_seat|TY||child car seat,child car seats,car seat,baby car seat,booster seat|παιδικό κάθισμα,παιδικά καθίσματα,κάθισμα αυτοκινήτου,παιδικό κάθισμα αυτοκινήτου
@@ -204,7 +205,6 @@ moto_helmet|MO|helmet|motorcycle helmet,motorcycle helmets,motorbike helmet,moto
 scooter|MO||scooter,scooters,kick scooter|πατίνι,πατίνια
 e_scooter|MO|scooter|electric scooter,electric scooters,e scooter|ηλεκτρικό πατίνι,ηλεκτρικά πατίνια
 bike_lock|MO||bike lock,bike locks,bicycle lock|κλειδαριά ποδηλάτου,λουκέτο ποδηλάτου
-motorcycle_tyres|MO||motorcycle tyres,motorcycle tyre,motorcycle tires,motorcycle tire,motorbike tyres,motorbike tyre,motorbike tires,motorbike tire|λάστιχα μηχανής,λάστιχο μηχανής,ελαστικά μηχανής,ελαστικά μοτοσυκλέτας
 drill|PT||drill,drills,power drill,power drills,drill driver,combi drill,impact drill,hammer drill|δράπανο,δράπανα,δραπανοκατσάβιδο,κρουστικό δράπανο
 rotary_hammer|PT||rotary hammer,rotary hammers,sds drill,demolition hammer|πιστολέτο,πιστολέτα,κατεδαφιστικό
 impact_driver|PT||impact driver,impact drivers|παλμικό κατσαβίδι
