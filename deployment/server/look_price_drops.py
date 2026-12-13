@@ -42,7 +42,9 @@ price, and since which night, is what this look says, on copies of the server's 
 - given the memory too (13/12, when the decisions named the 79 such products in none of their sets:
   kept the night before, so not asked at the gate that night): when each came to be shown, the night
   its unbroken run of kept nights began, the night it was first kept, and the nights it was not
-  kept before that run (back after a gap, as a product back from a cut is, or new).
+  kept before that run (back after a gap, as a product back from a cut is, or new);
+- given `--find` words (13/12, a men's eau de toilette among the cards of "watches"): the products
+  whose title holds them, each with its shelves from the feed and the kinds it was read as.
 
 Half is the checks' own measure of a price far apart (`picwise_checks.verdicts.far_apart`,
 the rules' 7.5). Counts, shops, titles, prices and nights only: never a link or an id. Run by
@@ -493,6 +495,37 @@ def memory_nights_look(products: Sequence[Any], db: sqlite3.Connection | None) -
     print("  in all: " + "; ".join(f"{name} {count:,}" for name, count in sorted(tally.items())))
 
 
+FIND_FIELDS = ("google_product_category", "product_type", "merchant_category", "category_name",
+               "merchant_product_category_path")
+
+
+def find_look(prepared: Any, phrases: Sequence[str], *, most: int = 20) -> None:
+    """The products a card can show whose title holds every word of one of `phrases` (`--find`, the daily
+    task of 13/12, when the quality meter found a men's eau de toilette among the cards of "watches"):
+    each one's price, shop and title, the shelves its feed gives it, and the kinds the preparation read it
+    as, which decide what it is found by. Never a link or an id."""
+    products = getattr(prepared, "products", ()) or ()
+    kinds = getattr(prepared, "kinds", ()) or ()
+    for phrase in phrases:
+        words = [word for word in phrase.lower().split() if word]
+        if not words:
+            continue
+        found = [(index, product) for index, product in enumerate(products)
+                 if all(word in str(product.title).lower() for word in words)]
+        print()
+        print(f"the products whose title holds \"{phrase}\": {len(found):,}")
+        for index, product in found[:most]:
+            raw = product.raw if isinstance(product.raw, Mapping) else {}
+            its_kinds = sorted(kinds[index]) if index < len(kinds) else []
+            shelves = "; ".join(f"{name}={_short(raw.get(name), 70)}" for name in FIND_FIELDS
+                                if str(raw.get(name) or "").strip())
+            print(f"  £{product.price_text} {raw.get('merchant_name') or '?'}: {_short(product.title, 80)}")
+            print(f"    its category: {_short(product.category_text, 90) or '-'}; {shelves or 'no shelf field'}")
+            print(f"    read as: {', '.join(its_kinds) or 'no kind'}")
+        if len(found) > most:
+            print(f"  and {len(found) - most:,} more")
+
+
 def ledger_look(products: Sequence[Any], ledger_path: Path, *, shop_named: str = "", night: str = "") -> None:
     """What the checks' ledger (`--ledger`, copied from the server) holds of the products a card can
     show: how many it knows, with the site's price read and when, by shop those with none; and, for
@@ -562,6 +595,7 @@ def main(argv: Sequence[str]) -> int:
     parser.add_argument("--shelves", default="")
     parser.add_argument("--ledger", default="")
     parser.add_argument("--decisions", default="")
+    parser.add_argument("--find", action="append", default=[])
     args = parser.parse_args(list(argv))
     if args.shelves:
         # The answers are read through the file the preparation reads them by (`ai_shelves`).
@@ -596,6 +630,8 @@ def main(argv: Sequence[str]) -> int:
             memory_nights_look(left_out, db)
             if args.ledger and Path(args.ledger).is_file():
                 ledger_look(prepared.products, Path(args.ledger), shop_named=args.shop, night=night)
+            if args.find:
+                find_look(prepared, args.find)
         finally:
             if db is not None:
                 db.close()
