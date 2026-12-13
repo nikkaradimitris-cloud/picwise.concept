@@ -47,7 +47,11 @@ price, and since which night, is what this look says, on copies of the server's 
   whose title holds them, each with its shelves from the feed and the kinds it was read as;
 - given `--kind` names (14/12, motorcycle tyres among the cards of "car tyres"): the products read as
   each kind, by their category, by each shelf field and by shop, and its cheapest with their shelves
-  and every kind each was read as.
+  and every kind each was read as;
+- given `--kinds-again` (14/12): each product's kinds read again by the code on the runner against
+  those the night's preparation read: a change of the kind reader measured before it goes up;
+- given `--search` words (14/12): each search answered on the copy as the site answers it, with the
+  night's kinds and with the kinds read again, its first cards before and after.
 
 Half is the checks' own measure of a price far apart (`picwise_checks.verdicts.far_apart`,
 the rules' 7.5). Counts, shops, titles, prices and nights only: never a link or an id. Run by
@@ -623,6 +627,120 @@ def kind_look(prepared: Any, kind_ids: Sequence[str], *, most: int = 15, groups:
             print(f"    read as: {', '.join(sorted(kinds[index]))}")
 
 
+def kinds_again_look(prepared: Any, *, examples: int = 6, pairs: int = 25, kinds_listed: int = 25) -> None:
+    """The kinds the code on the runner reads for each product a card can show, against the kinds the
+    night's preparation read with the code on the server (`--kinds-again`, the daily task of 14/12: a
+    change of the kind reader measured on the server's own catalogue before it is put to the owner):
+    how many products change, by their kinds before and after, with the cheapest examples of each; and
+    per kind, the products it gains and loses. Read with the AI's categories when given (`--shelves`),
+    as the preparation reads them; an answer the AI gave after the preparation can change a product too.
+    Nothing is asked of any AI. Never a link or an id."""
+    from picwise_providers.decision_labels import parse_price_amount
+    from picwise_providers.search_selection import _product_search_fields, kinds_read
+
+    products = getattr(prepared, "products", ()) or ()
+    kinds = getattr(prepared, "kinds", ()) or ()
+    fields_all = getattr(prepared, "search_fields", ()) or ()
+    moved: Counter = Counter()
+    samples: dict[tuple[str, str], list[int]] = defaultdict(list)
+    gained: Counter = Counter()
+    lost: Counter = Counter()
+    unread = 0
+
+    def amount(index: int) -> float:
+        value = parse_price_amount(products[index].price_text)
+        return float(value) if value is not None else float("inf")
+
+    for index, product in enumerate(products):
+        if index >= len(kinds):
+            break
+        fields = fields_all[index] if index < len(fields_all) and fields_all[index] else _product_search_fields(product)
+        try:
+            now = kinds_read(product, fields)[1]
+        except Exception:  # a look only: a product it cannot read again is counted
+            unread += 1
+            continue
+        before = kinds[index]
+        if now == before:
+            continue
+        pair = (", ".join(sorted(before)) or "no kind", ", ".join(sorted(now)) or "no kind")
+        moved[pair] += 1
+        samples[pair].append(index)
+        for kind in now - before:
+            gained[kind] += 1
+        for kind in before - now:
+            lost[kind] += 1
+    print()
+    print(f"the kinds read again by this code: {sum(moved.values()):,} of {len(products):,} products change"
+          + (f"; {unread:,} could not be read again" if unread else ""))
+    for (before, after), count in moved.most_common(pairs):
+        print(f"  {before} -> {after}: {count:,}")
+        for index in sorted(samples[(before, after)], key=amount)[:examples]:
+            product = products[index]
+            raw = product.raw if isinstance(product.raw, Mapping) else {}
+            print(f"    £{product.price_text} {raw.get('merchant_name') or '?'}: {_short(product.title, 70)} | "
+                  f"{_short(product.category_text, 90) or '-'}")
+    if len(moved) > pairs:
+        print(f"  and {len(moved) - pairs:,} more ways, {sum(count for _pair, count in moved.most_common()[pairs:]):,} products")
+    if gained or lost:
+        names = sorted(set(gained) | set(lost), key=lambda kind: -(gained[kind] + lost[kind]))[:kinds_listed]
+        print("  per kind, gained and lost: " + "; ".join(f"{kind} +{gained[kind]:,} -{lost[kind]:,}" for kind in names))
+
+
+def searches_again_look(catalogue: Path, queries: Sequence[str], *, shown: int = 12) -> None:
+    """Searches answered on the copy as the site answers them (`--search`, the daily task of 14/12), first
+    with the kinds the night's preparation read, then with each product's kinds read again by the code on
+    the runner: each search's kind, how many it finds, and its first cards before and after, each with its
+    price, title, shop and how it came (by its kind, its words, as doubtful or as another kind); a card
+    only before is marked "-", only after "+". The copy's gone photos, offers and families are not read,
+    so the cards can differ a little from the site's, the same before and after. Never a link or an id."""
+    from dataclasses import replace
+
+    import look_itself
+    from picwise_providers import state
+    from picwise_providers.search_selection import kinds_read, product_kind_key
+
+    prepared = look_itself._load(catalogue, gone="", offers="", families="")
+    if prepared is None:
+        print("the searches again: the copy is not a prepared catalogue")
+        return
+    index = {str(product.provider_product_id): place for place, product in enumerate(prepared.products)}
+    before = {query: look_itself.searched(query, shown) for query in queries}
+    again: list[frozenset[str]] = []
+    for product, fields, kinds in zip(prepared.products, prepared.search_fields, prepared.kinds):
+        try:
+            again.append(kinds_read(product, fields)[1])
+        except Exception:  # a look only: a product it cannot read again keeps its kinds
+            again.append(kinds)
+    now = replace(prepared, kinds=tuple(again))
+    state._PREPARED_STATE["prepared"] = now
+    state.remember_product_kinds({
+        product_kind_key(product, fields): kinds for product, fields, kinds in zip(now.products, now.search_fields, now.kinds)
+    })
+    after = {query: look_itself.searched(query, shown) for query in queries}
+
+    def card(place: int, kinds: Sequence[frozenset[str]], kind: str, mark: str) -> str:
+        product = prepared.products[place]
+        raw = product.raw if isinstance(product.raw, Mapping) else {}
+        return (f"    {mark} £{product.price_text} {_short(product.title, 60)} | {raw.get('merchant_name') or '?'}"
+                f" | {look_itself.way_of(kinds[place], kind)}")
+
+    print()
+    print(f"the searches on the copy, before (the night's kinds) and after (the kinds read again), first {shown} cards:")
+    for query in queries:
+        old, new = before[query], after[query]
+        old_cards = [index[one] for one in old["cards"] if one in index]
+        new_cards = [index[one] for one in new["cards"] if one in index]
+        print(f"  \"{query}\": read as {old['kind'] or 'no kind'} -> {new['kind'] or 'no kind'}; found {old['total']:,} -> "
+              f"{new['total']:,}" + (f"; error {old['error'] or new['error']}" if old["error"] or new["error"] else ""))
+        print("   before:")
+        for place in old_cards:
+            print(card(place, prepared.kinds, old["kind"], " " if place in new_cards else "-"))
+        print("   after:")
+        for place in new_cards:
+            print(card(place, now.kinds, new["kind"], " " if place in old_cards else "+"))
+
+
 def ledger_look(products: Sequence[Any], ledger_path: Path, *, shop_named: str = "", night: str = "") -> None:
     """What the checks' ledger (`--ledger`, copied from the server) holds of the products a card can
     show: how many it knows, with the site's price read and when, by shop those with none; and, for
@@ -694,6 +812,8 @@ def main(argv: Sequence[str]) -> int:
     parser.add_argument("--decisions", default="")
     parser.add_argument("--find", action="append", default=[])
     parser.add_argument("--kind", action="append", default=[])
+    parser.add_argument("--kinds-again", action="store_true")
+    parser.add_argument("--search", action="append", default=[])
     args = parser.parse_args(list(argv))
     if args.shelves:
         # The answers are read through the file the preparation reads them by (`ai_shelves`).
@@ -732,6 +852,10 @@ def main(argv: Sequence[str]) -> int:
                 find_look(prepared, args.find)
             if args.kind:
                 kind_look(prepared, args.kind)
+            if args.kinds_again:
+                kinds_again_look(prepared)
+            if args.search:
+                searches_again_look(Path(args.catalogue), args.search)
         finally:
             if db is not None:
                 db.close()

@@ -14,7 +14,12 @@ to write down.
 `broader` links a narrower concept to the more general one it is a kind of: a robot
 vacuum is a vacuum cleaner, a bicycle helmet is a helmet. A buyer who asks for a helmet
 can be answered with bicycle helmets; a buyer who asks for a bicycle helmet cannot be
-answered with motorcycle helmets.
+answered with motorcycle helmets. A kind named as another's may still be kept apart from
+it when a buyer of the one does not want the other: "tyres" here are car tyres (their
+names say so, "car tyres" and «λάστιχα αυτοκινήτου", and so does the site, which covers
+"car tyres"), so motorcycle tyres are a kind of their own, not under them; hiking shoes
+are shoes, not boots (the daily task of 2026-12-14: the quality meter found motorcycle
+tyres among the first cards of "car tyres" and hiking shoes among those of "boots").
 
 Forms that carry a buyer's preference ("wireless mouse", "cordless drill") are left out
 on purpose: the preference must stay a filter the inventory is checked against, not be
@@ -199,6 +204,7 @@ moto_helmet|MO|helmet|motorcycle helmet,motorcycle helmets,motorbike helmet,moto
 scooter|MO||scooter,scooters,kick scooter|πατίνι,πατίνια
 e_scooter|MO|scooter|electric scooter,electric scooters,e scooter|ηλεκτρικό πατίνι,ηλεκτρικά πατίνια
 bike_lock|MO||bike lock,bike locks,bicycle lock|κλειδαριά ποδηλάτου,λουκέτο ποδηλάτου
+motorcycle_tyres|MO||motorcycle tyres,motorcycle tyre,motorcycle tires,motorcycle tire,motorbike tyres,motorbike tyre,motorbike tires,motorbike tire|λάστιχα μηχανής,λάστιχο μηχανής,ελαστικά μηχανής,ελαστικά μοτοσυκλέτας
 drill|PT||drill,drills,power drill,power drills,drill driver,combi drill,impact drill,hammer drill|δράπανο,δράπανα,δραπανοκατσάβιδο,κρουστικό δράπανο
 rotary_hammer|PT||rotary hammer,rotary hammers,sds drill,demolition hammer|πιστολέτο,πιστολέτα,κατεδαφιστικό
 impact_driver|PT||impact driver,impact drivers|παλμικό κατσαβίδι
@@ -299,7 +305,8 @@ shoes|FO||shoes,shoe|παπούτσια,παπούτσι
 athletic_shoes|FO|shoes|athletic shoes,sneakers,trainers,sports shoes|αθλητικά παπούτσια,αθλητικά
 running_shoes|FO|athletic_shoes|running shoes,running shoe,running trainers|παπούτσια τρεξίματος,παπούτσια για τρέξιμο,αθλητικά παπούτσια για τρέξιμο
 boots|FO|shoes|boots,ankle boots|μπότες,μποτάκια
-hiking_boots|FO|boots|hiking boots,hiking shoes|ορειβατικά παπούτσια,ορειβατικά μποτάκια,ορειβατικά
+hiking_boots|FO|boots|hiking boots|ορειβατικά μποτάκια,ορειβατικά
+hiking_shoes|FO|shoes|hiking shoes|ορειβατικά παπούτσια
 safety_shoes|FO|shoes|safety shoes,safety boots,work shoes,work boots|παπούτσια εργασίας,παπούτσια ασφαλείας
 sandals|FO|shoes|sandals|σανδάλια,πέδιλα
 slippers|FO|shoes|slippers,flip flops|παντόφλες,σαγιονάρες

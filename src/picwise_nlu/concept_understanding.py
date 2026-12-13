@@ -1610,6 +1610,8 @@ def _annotate_kinds(product_type: str, category: str, title: str, *, aisle_rule:
             category_heads, _accessory = _category_heads(category, title)
             if title_head in category_heads:
                 bases = [title_head]
+    if bases:
+        bases = _kinds_a_shelf_keeps_apart(bases, category)
     if not bases:
         if _type_is_informative(product_type):
             # The type is the authority, and it names no kind PicWise knows. Reading the
@@ -1953,6 +1955,37 @@ def _type_ends_in_another_products_word(product_type: str, concept_id: str) -> b
     if not words or words[-1] not in _CLASSIFICATION_ACCESSORY_WORDS:
         return False
     return _singular(words[-1]) not in {_singular(word) for word in _own_name_words(concept_id)}
+
+
+def _kinds_a_shelf_keeps_apart(bases: list[str], category: str) -> list[str]:
+    """A shelf of the product's own category may name a kind that its name makes a kind of
+    the one its type or first shelf gave, but which the lexicon keeps apart from it: then
+    that shelf says what the product is. "Tyres" filed under "Motor Vehicle Tires >
+    Motorcycle Tires" is a motorcycle tyre, which "tyres" (car tyres in this lexicon) does
+    not hold; "Tablets" under "Dishwasher Tablets" are dishwasher tablets, "Tents" under
+    "Play Tents" play tents. The first shelf naming a product decides a breadcrumb
+    (`_breadcrumb_heads`), so without this a narrower shelf's word was never heard (the
+    daily task of 2026-12-14: 761 motorcycle tyres read as "tyres", 8 of the first 12 cards
+    of "car tyres"). Only one such kind, named whole at a shelf's end; else unchanged."""
+    named: set[str] = set()
+    for crumb in str(category or "").split(CATEGORY_FIELD_SEPARATOR.strip()):
+        for segment in _BREADCRUMB_SPLIT_RE.split(crumb):
+            if not segment.strip():
+                continue
+            kind = _tail_concept(segment)
+            if kind is None or kind in bases:
+                continue
+            if any(_named_as_kind_of(kind, base) and not _related(kind, base) for base in bases):
+                named.add(kind)
+    if len(named) != 1:
+        return bases
+    apart = next(iter(named))
+    kept: list[str] = []
+    for base in bases:
+        chosen = apart if _named_as_kind_of(apart, base) and not _related(apart, base) else base
+        if chosen not in kept:
+            kept.append(chosen)
+    return kept
 
 
 def _tail_concept(text: str) -> str | None:
