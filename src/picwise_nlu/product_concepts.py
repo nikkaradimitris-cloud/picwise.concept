@@ -98,6 +98,7 @@ robot_vacuum|HA|vacuum_cleaner|robot vacuum,robot vacuums,robot vacuum cleaner,r
 steam_mop|HA||steam mop,steam cleaner,steam cleaners|ατμοκαθαριστής,σφουγγαρίστρα ατμού
 iron|HA||iron,steam iron,clothes iron,steam generator iron|σίδερο,σίδερα,σίδερο ατμού,σύστημα σιδερώματος
 coffee_machine|KI||coffee machine,coffee machines,coffee maker,coffee makers,espresso machine,espresso machines|καφετιέρα,καφετιέρες,μηχανή καφέ,μηχανές καφέ,μηχανή εσπρέσο,καφετιέρα φίλτρου
+cafetiere|KI||cafetiere,cafetieres,french press,french presses|καφετιέρα french press,καφετιέρες french press
 microwave|KI||microwave,microwaves,microwave oven,microwave ovens|φούρνος μικροκυμάτων,φούρνοι μικροκυμάτων,μικροκύματα
 oven|KI||oven,ovens,built in oven|φούρνος,φούρνοι,εντοιχιζόμενος φούρνος
 cooker|KI||cooker,cookers,~stove,range cooker|κουζίνα,κουζίνες,ηλεκτρική κουζίνα,ηλεκτρικές κουζίνες
@@ -113,6 +114,8 @@ kettle|KI||kettle,kettles,electric kettle|βραστήρας,βραστήρες
 juicer|KI||juicer,juicers,citrus press|αποχυμωτής,αποχυμωτές,στίφτης
 cookware|KI||frying pan,frying pans,pan,pans,~pot,~pots,cooking pot,cooking pots,stock pot,stock pots,saucepan,saucepans,cookware set|τηγάνι,τηγάνια,κατσαρόλα,κατσαρόλες,σετ μαγειρικών σκευών
 pressure_cooker|KI||pressure cooker,pressure cookers|χύτρα ταχύτητας,χύτρες ταχύτητας,χύτρα
+rice_cooker|KI||rice cooker,rice cookers|συσκευή για ρύζι,συσκευές για ρύζι
+slow_cooker|KI||slow cooker,slow cookers|συσκευή αργού μαγειρέματος,συσκευές αργού μαγειρέματος
 kitchen_scale|KI||kitchen scale,kitchen scales|ζυγαριά κουζίνας
 office_chair|FU|chair|office chair,office chairs,computer chair,computer chairs,desk chair|καρέκλα γραφείου,καρέκλες γραφείου,καρέκλα υπολογιστή,πολυθρόνα γραφείου
 chair|FU||chair,chairs,armchair,armchairs,recliner,recliners,accent chair,accent chairs|καρέκλα,καρέκλες
@@ -209,6 +212,8 @@ drill|PT||drill,drills,power drill,power drills,drill driver,combi drill,impact 
 rotary_hammer|PT||rotary hammer,rotary hammers,sds drill,demolition hammer|πιστολέτο,πιστολέτα,κατεδαφιστικό
 impact_driver|PT||impact driver,impact drivers|παλμικό κατσαβίδι
 angle_grinder|PT||angle grinder,angle grinders,grinder|τροχός,τροχοί,γωνιακός τροχός
+bench_grinder|PT||bench grinder,bench grinders|δίδυμος τροχός,δίδυμοι τροχοί
+die_grinder|PT||die grinder,die grinders,air die grinder,air die grinders|ευθύς λειαντήρας,ευθείς λειαντήρες
 circular_saw|PT||circular saw,circular saws|δισκοπρίονο,δισκοπρίονα
 jigsaw|PT||jigsaw,jigsaws|σέγα,σέγες
 mitre_saw|PT||mitre saw,miter saw,mitre saws|φαλτσοπρίονο
@@ -381,7 +386,8 @@ board_game|BK||board game,board games|επιτραπέζιο,επιτραπέζ�
 doll|BK||doll,dolls|κούκλα,κούκλες
 kettlebell|BK||kettlebell,kettlebells|kettlebell
 weight_bench|BK||weight bench,gym bench|πάγκος γυμναστικής
-football|BK||football,soccer ball,basketball,~ball|μπάλα,μπάλες,μπάλα ποδοσφαίρου,μπάλα μπάσκετ
+football|BK||football,soccer ball,~ball|μπάλα,μπάλες,μπάλα ποδοσφαίρου
+basketball|BK||basketball,basketballs|μπάλα μπάσκετ,μπάλες μπάσκετ
 game_table|BK||game table,game tables,games table,games tables,football table,football tables,foosball table,foosball tables,table football,pool table,pool tables,snooker table,snooker tables,billiard table,billiard tables,air hockey table,air hockey tables,table tennis table,table tennis tables,ping pong table,ping pong tables,poker table,poker tables,card table,card tables,casino table,casino tables,blackjack table,blackjack tables|ποδοσφαιράκι,τραπέζι ποδοσφαιράκι,μπιλιάρδο,τραπέζι μπιλιάρδου,τραπέζι πινγκ πονγκ,τραπέζι πόκερ
 makeup|BE||makeup,foundation,mascara,lipstick|μακιγιάζ,μέικαπ,κραγιόν,μάσκαρα
 nail_polish|BE||nail polish|βερνίκι νυχιών,μανό
