@@ -603,6 +603,60 @@ class KindsAgainLookTests(unittest.TestCase):
         self.assertNotIn("row-", self.moved)
 
 
+class SearchesAgainLookTests(unittest.TestCase):
+    """Searches answered on the copy as the site answers them, with the night's kinds and with the kinds
+    read again (`--search`, the daily task of 14/12): a search's cards before and after, a card only after
+    marked "+", only before "-"; never a link or an id."""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        import os
+
+        from picwise_providers import state
+        from picwise_providers.prepared_catalogue import read_prepared_catalogue_to_measure
+
+        saved = {name: os.environ.get(name) for name in ("PICWISE_PREPARED_CATALOGUE_FILE", "PICWISE_PREPARED_MAX_AGE_HOURS")}
+        cls.folder = tempfile.TemporaryDirectory()
+        catalogue, _memory = _write(Path(cls.folder.name))
+        prepared = read_prepared_catalogue_to_measure(catalogue)
+        # As if the night had read both kettles as toasters.
+        wrong = replace(prepared, kinds=tuple(frozenset({"toaster"}) if "Kettle" in product.title else kind
+                                              for product, kind in zip(prepared.products, prepared.kinds)))
+        cls.catalogue = Path(cls.folder.name) / "wrong.json.gz"
+        write_prepared_catalogue(wrong, cls.catalogue)
+        out = io.StringIO()
+        try:
+            with redirect_stdout(out):
+                cls.status = look_price_drops.main([str(cls.catalogue), "--search", "kettle"])
+        finally:
+            for name, value in saved.items():
+                if value is None:
+                    os.environ.pop(name, None)
+                else:
+                    os.environ[name] = value
+            state._PREPARED_STATE.clear()
+        cls.text = out.getvalue()
+
+    @classmethod
+    def tearDownClass(cls) -> None:
+        cls.folder.cleanup()
+
+    def test_the_search_before_and_after(self) -> None:
+        self.assertEqual(self.status, 0)
+        self.assertIn("the searches on the copy, before (the night's kinds) and after (the kinds read again), first 12 cards:",
+                      self.text)
+        # Read as toasters, the night's kettles answer nothing; read again, one card (the two sizes of one
+        # kettle of one shop are one card at its cheapest, as on the site).
+        self.assertIn('  "kettle": read as kettle -> kettle; found 0 -> 1', self.text)
+        before, after = self.text.split("   before:")[1].split("   after:")
+        self.assertNotIn("£", before)
+        self.assertIn(f"    + £30.00 Fixturon Kettle 1.7L | {TWO} | kind", after)
+
+    def test_no_link_and_no_id_is_printed(self) -> None:
+        self.assertNotIn("invalid", self.text)
+        self.assertNotIn("row-", self.text)
+
+
 class MemoryNightsLookTests(unittest.TestCase):
     """When each product the categories' list leaves out though shown came to be shown, by the memory
     (the daily task of 13/12, the 79 the night's decisions named in none of their sets): the night its run
