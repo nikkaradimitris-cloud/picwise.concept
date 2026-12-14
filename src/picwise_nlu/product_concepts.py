@@ -269,7 +269,9 @@ electric_toothbrush|BE||electric toothbrush,electric toothbrushes|ηλεκτρι
 epilator|BE||epilator,epilators|αποτριχωτική μηχανή
 shampoo|BE||shampoo,shampoos|σαμπουάν
 face_cream|BE||face cream,moisturiser,moisturizer|κρέμα προσώπου,ενυδατική κρέμα
-perfume|BE||perfume,perfumes,fragrance|άρωμα,αρώματα
+perfume|BE||perfume,perfumes,fragrance,parfum,perfume spray,parfum spray,cologne,colognes,eau de cologne,cologne spray|άρωμα,αρώματα,κολόνια,κολόνιες
+eau_de_toilette|BE|perfume|eau de toilette,eau de toilette spray|eau de toilette
+eau_de_parfum|BE|perfume|eau de parfum,eau de parfum spray|eau de parfum
 sunscreen|BE||sunscreen,sun cream|αντηλιακό,αντηλιακά
 baby_stroller|BK||stroller,strollers,baby stroller,baby strollers,pushchair,pram,buggy|καρότσι μωρού,καροτσάκι μωρού,καρότσι,καροτσάκι
 baby_carrier|BK||baby carrier,baby carriers|μάρσιπος
