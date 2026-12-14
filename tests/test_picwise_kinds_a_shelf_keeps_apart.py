@@ -169,10 +169,10 @@ class KindsANameOfAnotherHidTests(unittest.TestCase):
 
 
 class NetworkKindsTheLexiconLackedTests(unittest.TestCase):
-    """The meter's cards of "router" and "server" (13/12 and the week to it): GamingKit's network transceiver
-    modules and a mobile hotspot filed by the shop under Google's routers, its console and serial servers read
-    as servers (the lexicon named "console server" a server). Each is its own kind; the routers and the
-    servers keep theirs; a radio's "transceiver" names no network module."""
+    """The meter's cards of "router" (13/12): GamingKit's network transceiver modules and a mobile hotspot,
+    filed by the shop under Google's routers and modems. Each is its own kind; the routers keep theirs; a
+    radio's "transceiver" names no network module. (The console and serial servers among "server" stay
+    servers: the owner took "Console Servers" as servers, 2026-10-26, `test_picwise_kinds_from_the_shops_types`.)"""
 
     ROUTERS = "Electronics > Networking > Bridges & Routers > Wireless Routers"
 
@@ -184,16 +184,15 @@ class NetworkKindsTheLexiconLackedTests(unittest.TestCase):
              "PLANET MGB-SX2 network transceiver module Fiber optic 1000 Mbit/s SFP", "transceiver_module"),
             ("Default Category/Networking/Wireless Networking/Cellular Network Devices", "Electronics > Networking > Modems",
              "D-Link 4G LTE AX300 Wi-Fi 6 Mobile Hotspot", "mobile_hotspot"),
-            ("", "Electronics > Computers > Servers", "Fixturon SN3001 console server RS-232", "device_server"),
-            ("", "Electronics > Computers > Servers", "Fixturon ICS-110 serial server", "device_server"),
         ):
             with self.subTest(title=title):
                 self.assertEqual(_kinds(product_type, category, title), {kind})
 
-    def test_the_routers_and_servers_keep_theirs(self) -> None:
+    def test_the_routers_and_the_servers_keep_theirs(self) -> None:
         self.assertEqual(_kinds("Default Category/Networking/Networking/Network Service Equipment/wireless routers",
                                 self.ROUTERS, "Fixturon TD-W9960 wireless router Single-band (2.4 GHz) White"), {"router"})
         self.assertEqual(_kinds("", "Electronics > Computers > Servers", "Fixturon PowerEdge T150 Tower Server Xeon"), {"server"})
+        self.assertEqual(_kinds("", "Electronics > Computers > Servers", "Fixturon SN3001 console server RS-232"), {"server"})
 
     def test_a_radio_transceiver_is_no_network_module(self) -> None:
         self.assertNotIn("transceiver_module", _kinds("", "Electronics > Communications > Radios", "Fixturon FT-891 HF Transceiver"))
@@ -201,7 +200,7 @@ class NetworkKindsTheLexiconLackedTests(unittest.TestCase):
     def test_the_searches_read_their_own_kinds(self) -> None:
         for query, kind in (("router", "router"), ("transceiver", "transceiver_module"), ("sfp module", "transceiver_module"),
                             ("mobile hotspot", "mobile_hotspot"), ("mifi", "mobile_hotspot"), ("server", "server"),
-                            ("rack server", "server"), ("console server", "device_server"), ("serial server", "device_server")):
+                            ("rack server", "server"), ("console server", "server")):
             with self.subTest(query=query):
                 self.assertEqual(understand_product_query(query).concept_id, kind)
 
