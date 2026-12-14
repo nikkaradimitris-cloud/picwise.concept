@@ -1466,6 +1466,54 @@ def _breadcrumb_heads(category: str, title: str) -> tuple[list[str], bool]:
     return heads, False
 
 
+@lru_cache(maxsize=1)
+def _weak_name_kinds() -> dict[str, frozenset[str]]:
+    """Per weak form of the lexicon (a name written "~ring"), the kinds it names."""
+    found: dict[str, set[str]] = {}
+    for concept in get_product_concepts():
+        for name in concept.weak:
+            found.setdefault(normalize_understanding_text(name), set()).add(concept.concept_id)
+    return {name: frozenset(kinds) for name, kinds in found.items()}
+
+
+def _weak_kind_its_aisle_holds_alone(segments: list[str], position: int) -> str | None:
+    """The kind a shelf names by a weak form alone, in an aisle of Google's that holds that
+    kind's department and no other (`_SUB_AISLE_HOLDS`: jewellery holds jewellery only, owner,
+    2026-11-05). A weak form says nothing of a feed product elsewhere, an O-ring, a key ring or
+    a ring light being no ring; but Google's "Jewelry > Rings" (the shops' "Jewellery & Watches
+    > Rings") can hold nothing else. Measured by the daily task of 2026-12-15: of the 2,218
+    products a card could show on that line, the night read 327 as rings, the ones whose titles
+    said "silver ring" or "engagement ring"; an "Eternity Ring" or a "Heart Ring" named no kind,
+    so a search for "ring" never showed it. The shelf's whole name must be the weak form: a list
+    ("Charms & Pendants") still names nothing. None when it is not so. Read only when neither the
+    type, nor the category, nor the title names a kind (`_weak_kind_of_the_shelf`)."""
+    name = normalize_understanding_text(segments[position])
+    kinds = _weak_name_kinds().get(name)
+    if not kinds or len(kinds) != 1 or position < 1:
+        return None
+    kind = next(iter(kinds))
+    concept = get_product_concepts_by_id().get(kind)
+    if concept is None:
+        return None
+    path = tuple(_us_shelf_name(" ".join(segment.lower().split())) for segment in segments[: position + 1])
+    held = _written_holds(path[:-1]) if path[0] in _AISLE_HOLDS else None
+    if held is None or held.split() != [_MEGA_CODES.get(concept.mega_category_id, "")]:
+        return None
+    return kind
+
+
+def _weak_kind_of_the_shelf(category: str) -> str | None:
+    """The kind the narrowest shelf of the first category field that has one names by a weak
+    form in an aisle that holds its department alone (`_weak_kind_its_aisle_holds_alone`): the
+    shop's own field first, as the category is read, so a ring its shop files under "Body
+    Jewellery" stays no ring whatever the next field says."""
+    for crumb in str(category or "").split(CATEGORY_FIELD_SEPARATOR.strip()):
+        segments = [segment for segment in _BREADCRUMB_SPLIT_RE.split(crumb) if segment.strip()]
+        if segments:
+            return _weak_kind_its_aisle_holds_alone(segments, len(segments) - 1)
+    return None
+
+
 # A shelf's list of what it holds: "Jewellery & Watches", "Handbags, Wallets & Cases".
 # Not at "/", which joins two names for one thing on a shelf ("Laptops/Notebooks").
 _SHELF_LIST_SPLIT_RE = re.compile(r"\s*(?:&|,|\band\b|\bκαι\b)\s*", flags=re.IGNORECASE)
@@ -1629,7 +1677,15 @@ def _annotate_kinds(product_type: str, category: str, title: str, *, aisle_rule:
                 return frozenset(broader_concepts(lead_head))
             return frozenset({UNCERTAIN_MARKER})
         if not title_spans:
-            return frozenset()
+            # Google's "Jewelry > Rings" names its kind by a weak form only; it is heard when
+            # nothing else names one, and the title's lead still decides as against a shelf.
+            weak = _weak_kind_of_the_shelf(category)
+            if weak is None:
+                return frozenset()
+            verdict = _title_lead_verdict(title, [weak], trust_title=True, category=category)
+            if verdict in (ACCESSORY_MARKER, UNCERTAIN_MARKER):
+                return frozenset({verdict})
+            return frozenset(broader_concepts(verdict or weak))
         head = _title_fallback_head(title, category) if aisle_rule else _title_named_head(title, category)
         if head in (ACCESSORY_MARKER, UNCERTAIN_MARKER):
             return frozenset({head})
