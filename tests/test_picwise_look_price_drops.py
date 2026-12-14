@@ -750,6 +750,29 @@ class UnreadLinesLookTests(unittest.TestCase):
     def test_without_answers_it_says_so(self) -> None:
         self.assertIn("the products on a kind's own lines: no answers of the AI could be read", self.without)
 
+    def test_the_examples_of_as_many_kinds_and_lines_as_asked(self) -> None:
+        import os
+
+        from picwise_providers import ai_shelves
+
+        os.environ["PICWISE_KIND_LINES_FILE"] = str(Path(self.folder.name) / "kind_lines.json")
+        ai_shelves.reset()
+        try:
+            out = io.StringIO()
+            with redirect_stdout(out):
+                status = look_price_drops.main([str(Path(self.folder.name) / "catalogue.json.gz"), "--shelves",
+                                                str(Path(self.folder.name) / "answers.jsonl.gz"), "--unread-lines",
+                                                "--unread-detail", "1"])
+        finally:
+            os.environ.pop("PICWISE_KIND_LINES_FILE", None)
+            os.environ.pop("PICWISE_AI_SHELVES_FILE", None)
+            ai_shelves.reset()
+        text = out.getvalue()
+        self.assertEqual(status, 0)
+        self.assertIn("  perfume, its 2 cheapest on its lines read as no kind or doubtful:", text)
+        self.assertNotIn("  kettle, its 1 cheapest", text)
+        self.assertIn(f"  {self.KETTLE_LINE}: 1 of 2", text.replace(f"    {self.KETTLE_LINE}", f"  {self.KETTLE_LINE}"))
+
     def test_no_link_and_no_id_is_printed(self) -> None:
         for text in (self.text, self.again, self.cli_text):
             self.assertNotIn("invalid", text)
