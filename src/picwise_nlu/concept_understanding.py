@@ -1968,13 +1968,8 @@ def _kinds_a_shelf_keeps_apart(bases: list[str], category: str) -> list[str]:
     daily task of 2026-12-14: 761 motorcycle tyres read as "tyres", 8 of the first 12 cards
     of "car tyres"). Only one such kind, named whole at a shelf's end; else unchanged."""
     named: set[str] = set()
-    for crumb in str(category or "").split(CATEGORY_FIELD_SEPARATOR.strip()):
-        for segment in _BREADCRUMB_SPLIT_RE.split(crumb):
-            if not segment.strip():
-                continue
-            kind = _tail_concept(segment)
-            if kind is None or kind in bases:
-                continue
+    for kind in _shelf_tail_kinds(str(category or "")):
+        if kind not in bases:
             if any(_named_as_kind_of(kind, base) and not _related(kind, base) for base in bases):
                 named.add(kind)
     if len(named) != 1:
@@ -1986,6 +1981,21 @@ def _kinds_a_shelf_keeps_apart(bases: list[str], category: str) -> list[str]:
         if chosen not in kept:
             kept.append(chosen)
     return kept
+
+
+@lru_cache(maxsize=65536)
+def _shelf_tail_kinds(category: str) -> tuple[str, ...]:
+    """The kinds the shelves of a category name whole at their ends, each once, in order: read once
+    for each category the night meets (categories repeat across a feed's rows)."""
+    kinds: list[str] = []
+    for crumb in category.split(CATEGORY_FIELD_SEPARATOR.strip()):
+        for segment in _BREADCRUMB_SPLIT_RE.split(crumb):
+            if not segment.strip():
+                continue
+            kind = _tail_concept(segment)
+            if kind is not None and kind not in kinds:
+                kinds.append(kind)
+    return tuple(kinds)
 
 
 def _tail_concept(text: str) -> str | None:
