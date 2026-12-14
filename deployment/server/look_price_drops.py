@@ -59,7 +59,8 @@ price, and since which night, is what this look says, on copies of the server's 
   which no search for the kind shows), the kinds with the most read as no kind first, with their
   cheapest such; with `--kinds-again`, read with the code on the runner too. A gap of the lexicon
   or the reader shows here before any meter sees it: the meter judges the cards a search shows,
-  never the products it misses.
+  never the products it misses. `--unread-detail N` gives the first N kinds and lines their examples
+  (12 by default).
 
 Half is the checks' own measure of a price far apart (`picwise_checks.verdicts.far_apart`,
 the rules' 7.5). Counts, shops, titles, prices and nights only: never a link or an id. Run by
@@ -973,6 +974,7 @@ def main(argv: Sequence[str]) -> int:
     parser.add_argument("--kinds-again", action="store_true")
     parser.add_argument("--search", action="append", default=[])
     parser.add_argument("--unread-lines", action="store_true")
+    parser.add_argument("--unread-detail", type=int, default=12)
     args = parser.parse_args(list(argv))
     if args.shelves:
         # The answers are read through the file the preparation reads them by (`ai_shelves`).
@@ -1014,7 +1016,8 @@ def main(argv: Sequence[str]) -> int:
             if args.kinds_again:
                 kinds_again_look(prepared)
             if args.unread_lines:
-                unread_lines_look(prepared, again=args.kinds_again)
+                unread_lines_look(prepared, again=args.kinds_again, listed=max(30, args.unread_detail),
+                                  detailed=args.unread_detail)
             if args.search:
                 searches_again_look(Path(args.catalogue), args.search)
         finally:
