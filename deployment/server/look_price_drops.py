@@ -51,7 +51,15 @@ price, and since which night, is what this look says, on copies of the server's 
 - given `--kinds-again` (14/12): each product's kinds read again by the code on the runner against
   those the night's preparation read: a change of the kind reader measured before it goes up;
 - given `--search` words (14/12): each search answered on the copy as the site answers it, with the
-  night's kinds and with the kinds read again, its first cards before and after.
+  night's kinds and with the kinds read again, its first cards before and after;
+- given `--unread-lines` with the AI's categories (15/12, when Google's "Perfume & Cologne", the
+  perfume's one line, held some 1,500 products a card can show and the kind 80: the lexicon knew
+  neither "Eau de Toilette" nor "Cologne"): for each kind with a list, the products whose AI line is
+  on it and how the night read them (as the kind, another kind, an accessory, or no kind or doubtful,
+  which no search for the kind shows), the kinds with the most read as no kind first, with their
+  cheapest such; with `--kinds-again`, read with the code on the runner too. A gap of the lexicon
+  or the reader shows here before any meter sees it: the meter judges the cards a search shows,
+  never the products it misses.
 
 Half is the checks' own measure of a price far apart (`picwise_checks.verdicts.far_apart`,
 the rules' 7.5). Counts, shops, titles, prices and nights only: never a link or an id. Run by
@@ -687,6 +695,117 @@ def kinds_again_look(prepared: Any, *, examples: int = 6, pairs: int = 25, kinds
         print("  per kind, gained and lost: " + "; ".join(f"{kind} +{gained[kind]:,} -{lost[kind]:,}" for kind in names))
 
 
+def unread_lines_look(
+    prepared: Any, *, again: bool = False, listed: int = 30, detailed: int = 12, examples: int = 4
+) -> None:
+    """The products on a kind's own lines that the night read as no kind (`--unread-lines`, the daily task
+    of 15/12): for each kind with a list (`data/kind_lines/google_lines_by_kind.json`, as the preparation
+    reads it, `ai_shelves.kind_lists`), the products a card can show whose AI line is on that list, and how
+    many of them the night read as the kind, as another kind, as an accessory, and as no kind or doubtful;
+    the kinds with the most read as no kind first, and for the first of them their cheapest such, each with
+    its category, the AI's line and how it was read. With `again`, each product's kinds are read again by
+    the code on the runner (as `--kinds-again`) and the same counted after: what a change of the reader
+    gives each kind. Nothing is asked of any AI. Never a link or an id."""
+    from picwise_nlu.concept_understanding import ACCESSORY_MARKER
+    from picwise_providers import ai_shelves
+    from picwise_providers.decision_labels import parse_price_amount
+    from picwise_providers.search_selection import _product_search_fields, kinds_read
+
+    table = ai_shelves.answers() if str(os.environ.get(ai_shelves.AI_SHELVES_FILE_ENV) or "").strip() else {}
+    print()
+    if not table:
+        print("the products on a kind's own lines: no answers of the AI could be read")
+        return
+    lists = ai_shelves.kind_lists()
+    products = getattr(prepared, "products", ()) or ()
+    kinds = getattr(prepared, "kinds", ()) or ()
+    fields_all = getattr(prepared, "search_fields", ()) or ()
+    kinds_of_line: dict[str, tuple[str, ...]] = {}
+    lines: dict[int, str] = {}
+    # Per kind: on its lines, read as it, as another kind, as an accessory, as no kind; before and after.
+    counts = {when: {name: Counter() for name in ("on", "it", "other", "accessory", "none")}
+              for when in ("night", "again")}
+    unread_at: dict[str, list[int]] = defaultdict(list)
+
+    def tally(when: str, index: int, held: tuple[str, ...], its: frozenset[str]) -> None:
+        real = {kind for kind in its if not str(kind).startswith("__")}
+        for kind in held:
+            counts[when]["on"][kind] += 1
+            if kind in its:
+                counts[when]["it"][kind] += 1
+            elif real:
+                counts[when]["other"][kind] += 1
+            elif ACCESSORY_MARKER in its:
+                counts[when]["accessory"][kind] += 1
+            else:
+                counts[when]["none"][kind] += 1
+                if when == "night":
+                    unread_at[kind].append(index)
+
+    for index, product in enumerate(products):
+        if index >= len(kinds):
+            break
+        raw = product.raw if isinstance(product.raw, Mapping) else {}
+        key = ai_shelves.key_of(product.title, product.brand, raw)
+        line = " ".join(str(ai_shelves.line_of(product.title, product.brand, raw, table, key) or "").split())
+        if not line or ai_shelves.is_slip(line):
+            continue
+        held = kinds_of_line.get(line)
+        if held is None:
+            held = tuple(sorted(kind for kind, allowed in lists.items() if ai_shelves.on_list(line, allowed)))
+            kinds_of_line[line] = held
+        if not held:
+            continue
+        lines[index] = line
+        tally("night", index, held, frozenset(kinds[index]))
+        if again:
+            fields = (fields_all[index] if index < len(fields_all) and fields_all[index]
+                      else _product_search_fields(product))
+            try:
+                now = frozenset(kinds_read(product, fields)[1])
+            except Exception:  # a look only: a product it cannot read again keeps the night's kinds
+                now = frozenset(kinds[index])
+            tally("again", index, held, now)
+
+    night = counts["night"]
+    print(f"the products on a kind's own lines (the AI's line on its list) that the night read as no kind or "
+          f"doubtful, which no search for the kind shows: {len(products):,} products a card can show, "
+          f"{len(lines):,} on some kind's lines, {len(night['on']):,} kinds")
+
+    def row(when: str, kind: str) -> str:
+        told = counts[when]
+        return (f"{told['none'][kind]:,} of {told['on'][kind]:,}; read as it {told['it'][kind]:,}, as another kind "
+                f"{told['other'][kind]:,}, as an accessory {told['accessory'][kind]:,}")
+
+    ranked = [kind for kind, count in night["none"].most_common() if count][:listed]
+    for kind in ranked:
+        print(f"  {kind}: {row('night', kind)}" + (f" | read again: {row('again', kind)}" if again else ""))
+    if not ranked:
+        print("  none")
+    if again:
+        moved = sorted(
+            (kind for kind in counts["again"]["on"] if counts["again"]["it"][kind] != night["it"][kind]),
+            key=lambda kind: -abs(counts["again"]["it"][kind] - night["it"][kind]),
+        )[:listed]
+        if moved:
+            print("  read as the kind, the night -> read again: " + "; ".join(
+                f"{kind} {night['it'][kind]:,} -> {counts['again']['it'][kind]:,}" for kind in moved))
+
+    def amount(index: int) -> float:
+        value = parse_price_amount(products[index].price_text)
+        return float(value) if value is not None else float("inf")
+
+    for kind in ranked[:detailed]:
+        found = unread_at[kind]
+        print(f"  {kind}, its {min(examples, len(found))} cheapest on its lines read as no kind or doubtful:")
+        for index in sorted(found, key=amount)[:examples]:
+            product = products[index]
+            raw = product.raw if isinstance(product.raw, Mapping) else {}
+            print(f"    £{product.price_text} {raw.get('merchant_name') or '?'}: {_short(product.title, 70)} | "
+                  f"{_short(product.category_text, 70) or '-'} | the AI's line: {_short(lines.get(index), 90)} | "
+                  f"{', '.join(sorted(kinds[index])) or 'no kind'}")
+
+
 def searches_again_look(catalogue: Path, queries: Sequence[str], *, shown: int = 12) -> None:
     """Searches answered on the copy as the site answers them (`--search`, the daily task of 14/12), first
     with the kinds the night's preparation read, then with each product's kinds read again by the code on
@@ -814,6 +933,7 @@ def main(argv: Sequence[str]) -> int:
     parser.add_argument("--kind", action="append", default=[])
     parser.add_argument("--kinds-again", action="store_true")
     parser.add_argument("--search", action="append", default=[])
+    parser.add_argument("--unread-lines", action="store_true")
     args = parser.parse_args(list(argv))
     if args.shelves:
         # The answers are read through the file the preparation reads them by (`ai_shelves`).
@@ -854,6 +974,8 @@ def main(argv: Sequence[str]) -> int:
                 kind_look(prepared, args.kind)
             if args.kinds_again:
                 kinds_again_look(prepared)
+            if args.unread_lines:
+                unread_lines_look(prepared, again=args.kinds_again)
             if args.search:
                 searches_again_look(Path(args.catalogue), args.search)
         finally:

@@ -603,6 +603,148 @@ class KindsAgainLookTests(unittest.TestCase):
         self.assertNotIn("row-", self.moved)
 
 
+class UnreadLinesLookTests(unittest.TestCase):
+    """The products on a kind's own lines that the night read as no kind (`--unread-lines`, the daily task
+    of 15/12, when Google's "Perfume & Cologne" held some 1,500 products a card can show and perfume 80):
+    for each kind with a list, the products whose AI line is on it, read as the kind, another kind, an
+    accessory, or no kind or doubtful; the kinds with the most read as no kind first, with their cheapest
+    such; read again by the runner's code too with `--kinds-again`; a product with no answer or no line is
+    not counted; nothing printed is a link or an id."""
+
+    PERFUME_LINE = "Health & Beauty > Personal Care > Cosmetics > Perfume & Cologne"
+    KETTLE_LINE = "Home & Garden > Kitchen & Dining > Kitchen Appliances > Electric Kettles"
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        import gzip
+        import os
+
+        from picwise_providers import ai_shelves
+
+        cls.folder = tempfile.TemporaryDirectory()
+        folder = Path(cls.folder.name)
+        cosmetics = "Health & Beauty > Personal Care > Cosmetics"
+        unnamed = _product(70, ONE, "Fixturon Nocturne 100ml", cosmetics, 12.0)
+        parfum = _product(71, ONE, "Fixturon Aurora Eau de Parfum 50ml Spray", cls.PERFUME_LINE, 15.0)
+        perfume = _product(72, ONE, "Fixturon Classic Perfume 30ml", cls.PERFUME_LINE, 20.0)
+        refill = _product(73, ONE, "Fixturon Classic Perfume Refill 10ml", cls.PERFUME_LINE, 8.0)
+        kettle = _product(74, TWO, "Fixturon Kettle 1.7L", KETTLES, 30.0)
+        thing = _product(75, TWO, "Fixturon Steel Thing", "Home & Garden", 25.0)
+        unasked = _product(76, TWO, "Fixturon Unasked Thing", "Home & Garden", 5.0)
+        no_line = _product(77, TWO, "Fixturon Lineless Thing", "Home & Garden", 6.0)
+        products = (unnamed, parfum, perfume, refill, kettle, thing, unasked, no_line)
+        # As the night read them, before the perfume knew its trade's names.
+        night = (frozenset(), frozenset(), frozenset({"perfume"}), frozenset({"__accessory__"}),
+                 frozenset({"kettle"}), frozenset({"__uncertain_kind__"}), frozenset(), frozenset())
+        given = [(unnamed, cls.PERFUME_LINE), (parfum, cls.PERFUME_LINE), (perfume, cls.PERFUME_LINE),
+                 (refill, cls.PERFUME_LINE), (kettle, cls.KETTLE_LINE), (thing, cls.KETTLE_LINE), (no_line, "")]
+        shelves = folder / "answers.jsonl.gz"
+        with gzip.open(shelves, "wt", encoding="utf-8") as handle:
+            for product, line in given:
+                key = ai_shelves.key_of(product.title, product.brand, product.raw)
+                handle.write(json.dumps({"k": key, "line": line, "tries": 1, "at": "2026-12-14"}) + "\n")
+        # The kinds' lists of the test's own: the repository's hold a line on several kinds' lists.
+        kind_lines = folder / "kind_lines.json"
+        kind_lines.write_text(json.dumps({"kinds": {"perfume": [cls.PERFUME_LINE], "kettle": [cls.KETTLE_LINE]},
+                                          "exact": {}}), encoding="utf-8")
+        fields = tuple(_product_search_fields(product) for product in products)
+        cls.prepared = PreparedCatalogue(
+            prepared_at=SECOND_NIGHT,
+            feed_status=ProviderFeedStatus(status="provider_feed_ready", provider_key="awin",
+                                           product_count=len(products), eligible_count=len(products)),
+            availability_context=build_feed_availability_context(products),
+            products=products,
+            non_new=tuple("" for _product in products),
+            kinds=night,
+            eligible_count=len(products),
+            shop_count=2,
+            suggestions=(),
+            search_fields=fields,
+        )
+        catalogue = folder / "catalogue.json.gz"
+        write_prepared_catalogue(cls.prepared, catalogue)
+        cls.before = {name: os.environ.get(name) for name in ("PICWISE_AI_SHELVES_FILE", "PICWISE_KIND_LINES_FILE")}
+        os.environ["PICWISE_AI_SHELVES_FILE"] = str(shelves)
+        os.environ["PICWISE_KIND_LINES_FILE"] = str(kind_lines)
+        ai_shelves.reset()
+        try:
+            out = io.StringIO()
+            with redirect_stdout(out):
+                look_price_drops.unread_lines_look(cls.prepared)
+            cls.text = out.getvalue()
+            out = io.StringIO()
+            with redirect_stdout(out):
+                look_price_drops.unread_lines_look(cls.prepared, again=True)
+            cls.again = out.getvalue()
+            os.environ.pop("PICWISE_AI_SHELVES_FILE", None)
+            ai_shelves.reset()
+            out = io.StringIO()
+            with redirect_stdout(out):
+                cls.status = look_price_drops.main([str(catalogue), "--shelves", str(shelves), "--unread-lines"])
+            cls.cli_text = out.getvalue()
+        finally:
+            os.environ.pop("PICWISE_AI_SHELVES_FILE", None)
+            os.environ.pop("PICWISE_KIND_LINES_FILE", None)
+            ai_shelves.reset()
+        out = io.StringIO()
+        with redirect_stdout(out):
+            look_price_drops.unread_lines_look(cls.prepared)
+        cls.without = out.getvalue()
+
+    @classmethod
+    def tearDownClass(cls) -> None:
+        import os
+
+        from picwise_providers import ai_shelves
+
+        for name, value in cls.before.items():
+            if value is None:
+                os.environ.pop(name, None)
+            else:
+                os.environ[name] = value
+        ai_shelves.reset()
+        cls.folder.cleanup()
+
+    def test_how_many_are_on_some_kinds_lines(self) -> None:
+        self.assertIn("8 products a card can show, 6 on some kind's lines, 2 kinds", self.text)
+
+    def test_each_kind_by_how_the_night_read_its_lines(self) -> None:
+        self.assertIn("  perfume: 2 of 4; read as it 1, as another kind 0, as an accessory 1\n", self.text)
+        self.assertIn("  kettle: 1 of 2; read as it 1, as another kind 0, as an accessory 0\n", self.text)
+
+    def test_the_most_read_as_no_kind_first_with_their_cheapest(self) -> None:
+        self.assertLess(self.text.index("  perfume: 2 of 4"), self.text.index("  kettle: 1 of 2"))
+        listed = self.text.split("  perfume, its 2 cheapest on its lines read as no kind or doubtful:\n", 1)[1]
+        cheaper = listed.index(f"    £12.00 {ONE}: Fixturon Nocturne 100ml | Health & Beauty > Personal Care > "
+                               f"Cosmetics | the AI's line: {self.PERFUME_LINE} | no kind")
+        dearer = listed.index(f"    £15.00 {ONE}: Fixturon Aurora Eau de Parfum 50ml Spray")
+        self.assertLess(cheaper, dearer)
+        self.assertIn("    £25.00 Fictional Store Two: Fixturon Steel Thing | Home & Garden | the AI's line: "
+                      f"{self.KETTLE_LINE} | __uncertain_kind__", self.text)
+
+    def test_a_product_with_no_answer_or_no_line_is_not_counted(self) -> None:
+        self.assertNotIn("Unasked", self.text)
+        self.assertNotIn("Lineless", self.text)
+
+    def test_read_again_by_the_runners_code(self) -> None:
+        self.assertIn("  perfume: 2 of 4; read as it 1, as another kind 0, as an accessory 1 | read again: 1 of 4; "
+                      "read as it 2, ", self.again)
+        self.assertIn("  read as the kind, the night -> read again: perfume 1 -> 2", self.again)
+
+    def test_the_command_line_reads_the_answers_it_is_given(self) -> None:
+        self.assertEqual(self.status, 0)
+        self.assertIn("  perfume: 2 of 4; read as it 1, as another kind 0, as an accessory 1\n", self.cli_text)
+
+    def test_without_answers_it_says_so(self) -> None:
+        self.assertIn("the products on a kind's own lines: no answers of the AI could be read", self.without)
+
+    def test_no_link_and_no_id_is_printed(self) -> None:
+        for text in (self.text, self.again, self.cli_text):
+            self.assertNotIn("invalid", text)
+            self.assertNotIn("row-", text)
+            self.assertNotIn("http", text)
+
+
 class SearchesAgainLookTests(unittest.TestCase):
     """Searches answered on the copy as the site answers them, with the night's kinds and with the kinds
     read again (`--search`, the daily task of 14/12): a search's cards before and after, a card only after
