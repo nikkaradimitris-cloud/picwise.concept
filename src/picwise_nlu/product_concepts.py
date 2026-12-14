@@ -154,7 +154,8 @@ ink_cartridge|CO||ink cartridge,ink cartridges,printer ink,ink|μελάνι,με
 router|CO||router,routers,wifi router,network router,network routers,modem,modems|ρούτερ,μόντεμ
 access_point|CO||access point,access points,wireless access point,wireless access points,wifi access point,wifi access points|σημείο πρόσβασης,σημεία πρόσβασης
 firewall|CO||firewall,firewalls,hardware firewall,hardware firewalls,network firewall,network firewalls|τείχος προστασίας
-server|CO||server,servers,rack server,rack servers,tower server,tower servers,console server,console servers|διακομιστής,διακομιστές
+server|CO||server,servers,rack server,rack servers,tower server,tower servers|διακομιστής,διακομιστές
+device_server|CO||console server,console servers,serial server,serial servers,serial device server,serial device servers,device server,device servers|διακομιστής κονσόλας,διακομιστής σειριακών συσκευών
 memory_card|CO||memory card,memory cards,sd card,sd cards,micro sd card,micro sd cards,microsd card,microsd cards,compactflash card,compactflash cards|κάρτα μνήμης,κάρτες μνήμης
 battery|CO||household battery,household batteries,rechargeable battery,rechargeable batteries,alkaline battery,alkaline batteries,aa battery,aa batteries,aaa battery,aaa batteries,~battery,~batteries|επαναφορτιζόμενη μπαταρία,επαναφορτιζόμενες μπαταρίες,αλκαλική μπαταρία,αλκαλικές μπαταρίες
 pen|CO||ballpoint pen,ballpoint pens,ballpoint,ballpoints,gel pen,gel pens,rollerball pen,rollerball pens,fountain pen,fountain pens,~pen,~pens|στυλό,στιλό
@@ -163,6 +164,8 @@ folder|CO||folder,folders,ring binder,ring binders,lever arch file,lever arch fi
 network_switch|CO||network switch,network switches,ethernet switch,ethernet switches|μεταγωγέας δικτύου,μεταγωγείς δικτύου,switch δικτύου
 media_converter|CO||media converter,media converters,fibre media converter,fibre media converters,fiber media converter,fiber media converters|μετατροπέας μέσων,μετατροπείς μέσων
 network_card|CO||network card,network cards,network interface card,network interface cards|κάρτα δικτύου,κάρτες δικτύου
+transceiver_module|CO||transceiver module,transceiver modules,network transceiver,network transceivers,sfp module,sfp modules,sfp transceiver,sfp transceivers,optical transceiver,optical transceivers,~transceiver|πομποδέκτης δικτύου,πομποδέκτες δικτύου,πομποδέκτης sfp
+mobile_hotspot|CO||mobile hotspot,mobile hotspots,mobile wifi hotspot,mobile wifi hotspots,portable hotspot,portable hotspots,4g hotspot,4g hotspots,5g hotspot,5g hotspots,mifi|φορητό hotspot,φορητά hotspot
 software|CO||security software,antivirus software,antivirus,networking software,office software,operating system,operating systems|λογισμικό προστασίας,αντιικό πρόγραμμα,λειτουργικό σύστημα
 keyboard|CO||keyboard,keyboards|πληκτρολόγιο,πληκτρολόγια
 mouse|CO||mouse,mice,computer mouse|ποντίκι,ποντίκια
