@@ -722,6 +722,18 @@ class UnreadLinesLookTests(unittest.TestCase):
         self.assertIn("    £25.00 Fictional Store Two: Fixturon Steel Thing | Home & Garden | the AI's line: "
                       f"{self.KETTLE_LINE} | __uncertain_kind__", self.text)
 
+    def test_the_lines_the_most_read_as_no_kind_first_with_their_words(self) -> None:
+        self.assertIn("  by the AI's line, the most read as no kind or doubtful first (2 lines):", self.text)
+        first = self.text.index(f"    {self.PERFUME_LINE}: 2 of 4; on the lists of perfume\n")
+        second = self.text.index(f"    {self.KETTLE_LINE}: 1 of 2; on the lists of kettle\n")
+        self.assertLess(first, second)
+        words = self.text.split(f"  {self.PERFUME_LINE}: its unread titles' commonest words: ", 1)[1].split("\n", 1)[0]
+        self.assertIn("fixturon 2", words)
+        self.assertIn("parfum 1", words)
+        self.assertNotIn("100ml", words)
+        self.assertIn(f"    £12.00 {ONE}: Fixturon Nocturne 100ml | Health & Beauty > Personal Care > Cosmetics | "
+                      "no kind", self.text)
+
     def test_a_product_with_no_answer_or_no_line_is_not_counted(self) -> None:
         self.assertNotIn("Unasked", self.text)
         self.assertNotIn("Lineless", self.text)

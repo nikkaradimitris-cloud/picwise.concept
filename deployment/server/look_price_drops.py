@@ -71,6 +71,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import sqlite3
 import sys
 from collections import Counter, defaultdict
@@ -695,6 +696,17 @@ def kinds_again_look(prepared: Any, *, examples: int = 6, pairs: int = 25, kinds
         print("  per kind, gained and lost: " + "; ".join(f"{kind} +{gained[kind]:,} -{lost[kind]:,}" for kind in names))
 
 
+# The words of a title counted for a line's products read as no kind (`unread_lines_look`): a name the
+# lexicon lacks shows among the commonest ("eau", "toilette", "parfum"); these say nothing of a kind.
+_TITLE_WORD_RE = re.compile(r"[a-z]{3,}")
+_COMMON_WORDS = frozenset(
+    """
+    the and for with from new set pack size small medium large mens men women womens ladies kids girls boys
+    black white grey gray blue red green pink purple yellow orange brown silver gold navy beige cream
+    """.split()
+)
+
+
 def unread_lines_look(
     prepared: Any, *, again: bool = False, listed: int = 30, detailed: int = 12, examples: int = 4
 ) -> None:
@@ -703,9 +715,12 @@ def unread_lines_look(
     reads it, `ai_shelves.kind_lists`), the products a card can show whose AI line is on that list, and how
     many of them the night read as the kind, as another kind, as an accessory, and as no kind or doubtful;
     the kinds with the most read as no kind first, and for the first of them their cheapest such, each with
-    its category, the AI's line and how it was read. With `again`, each product's kinds are read again by
-    the code on the runner (as `--kinds-again`) and the same counted after: what a change of the reader
-    gives each kind. Nothing is asked of any AI. Never a link or an id."""
+    its category, the AI's line and how it was read. Then the same by the AI's line, which the kinds' lists
+    share (Google's "Shirts & Tops" is on seven), the lines with the most read as no kind first, each with
+    the kinds whose list holds it, the words its unread titles use most (where a name the lexicon lacks
+    shows: "eau", "toilette", "parfum" on "Perfume & Cologne") and its cheapest such. With `again`, each
+    product's kinds are read again by the code on the runner (as `--kinds-again`) and the same counted
+    after: what a change of the reader gives each kind. Nothing is asked of any AI. Never a link or an id."""
     from picwise_nlu.concept_understanding import ACCESSORY_MARKER
     from picwise_providers import ai_shelves
     from picwise_providers.decision_labels import parse_price_amount
@@ -726,6 +741,9 @@ def unread_lines_look(
     counts = {when: {name: Counter() for name in ("on", "it", "other", "accessory", "none")}
               for when in ("night", "again")}
     unread_at: dict[str, list[int]] = defaultdict(list)
+    on_line: Counter = Counter()
+    unread_line: dict[str, list[int]] = defaultdict(list)
+    line_words: dict[str, Counter] = defaultdict(Counter)
 
     def tally(when: str, index: int, held: tuple[str, ...], its: frozenset[str]) -> None:
         real = {kind for kind in its if not str(kind).startswith("__")}
@@ -757,7 +775,12 @@ def unread_lines_look(
         if not held:
             continue
         lines[index] = line
-        tally("night", index, held, frozenset(kinds[index]))
+        its = frozenset(kinds[index])
+        tally("night", index, held, its)
+        on_line[line] += 1
+        if not {kind for kind in its if not str(kind).startswith("__")} and ACCESSORY_MARKER not in its:
+            unread_line[line].append(index)
+            line_words[line].update(set(_TITLE_WORD_RE.findall(str(product.title).lower())) - _COMMON_WORDS)
         if again:
             fields = (fields_all[index] if index < len(fields_all) and fields_all[index]
                       else _product_search_fields(product))
@@ -795,15 +818,31 @@ def unread_lines_look(
         value = parse_price_amount(products[index].price_text)
         return float(value) if value is not None else float("inf")
 
+    def told(index: int, with_line: bool = True) -> str:
+        product = products[index]
+        raw = product.raw if isinstance(product.raw, Mapping) else {}
+        return (f"£{product.price_text} {raw.get('merchant_name') or '?'}: {_short(product.title, 70)} | "
+                f"{_short(product.category_text, 70) or '-'} | "
+                + (f"the AI's line: {_short(lines.get(index), 90)} | " if with_line else "")
+                + f"{', '.join(sorted(kinds[index])) or 'no kind'}")
+
     for kind in ranked[:detailed]:
         found = unread_at[kind]
         print(f"  {kind}, its {min(examples, len(found))} cheapest on its lines read as no kind or doubtful:")
         for index in sorted(found, key=amount)[:examples]:
-            product = products[index]
-            raw = product.raw if isinstance(product.raw, Mapping) else {}
-            print(f"    £{product.price_text} {raw.get('merchant_name') or '?'}: {_short(product.title, 70)} | "
-                  f"{_short(product.category_text, 70) or '-'} | the AI's line: {_short(lines.get(index), 90)} | "
-                  f"{', '.join(sorted(kinds[index])) or 'no kind'}")
+            print(f"    {told(index)}")
+    by_line = sorted((line for line in unread_line if unread_line[line]),
+                     key=lambda line: (-len(unread_line[line]), line))
+    print(f"  by the AI's line, the most read as no kind or doubtful first ({len(by_line):,} lines):")
+    for line in by_line[:listed]:
+        held = kinds_of_line.get(line, ())
+        print(f"    {_short(line, 110)}: {len(unread_line[line]):,} of {on_line[line]:,}; on the lists of "
+              + ", ".join(held[:6]) + (f" and {len(held) - 6} more" if len(held) > 6 else ""))
+    for line in by_line[:detailed]:
+        words = "; ".join(f"{word} {count:,}" for word, count in line_words[line].most_common(10))
+        print(f"  {_short(line, 110)}: its unread titles' commonest words: {words or '-'}")
+        for index in sorted(unread_line[line], key=amount)[:examples]:
+            print(f"    {told(index, with_line=False)}")
 
 
 def searches_again_look(catalogue: Path, queries: Sequence[str], *, shown: int = 12) -> None:
