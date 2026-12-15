@@ -1585,6 +1585,8 @@ def _with_context_markers(kinds: frozenset[str], category: str, title: str) -> f
 
 
 def _annotate_kinds(product_type: str, category: str, title: str, *, aisle_rule: bool = True) -> frozenset[str]:
+    # A shop's own path of shelves is read at its narrowest shelf (`_shop_path_type`).
+    product_type = _shop_path_type(product_type)
     # What follows a spaced "+" in a type comes with the product, as in a title:
     # Pro-Camera's "... > Canon EOS R5 + EF-EOS R mount adapter" is the camera (owner's
     # file, 2026-10-23: 63 cameras were read as adapters).
@@ -1849,6 +1851,41 @@ _TITLE_LEAD_RE = re.compile(r"[(,;:]|(?<!\d)\+|\+(?!\d)|\s[-–—|]\s")
 # it comes with the product ("... > Canon EOS R5 + EF-EOS R mount adapter").
 _TITLE_BAR_RE = re.compile(r"\s\|\s")
 _TYPE_WITH_RE = re.compile(r"\s\+\s")
+# A shop's own type written as its shop software's paths of shelves, from the root, joined by
+# "/", several paths joined by ".": GamingKit's and PCHUB.UK's "Default Category/Storage/Telecom
+# &amp; Navigation/Mobile &amp; Accessories/Mobile Phones.PCHub Root/Storage/...".
+_SHOP_PATH_ROOT_RE = re.compile(r"(?:^|\.)(Default Category|[A-Za-z0-9][A-Za-z0-9 ]* Root)/")
+
+
+def _shop_path_type(product_type: str) -> str:
+    """A type written as a shop's own paths of shelves, read as its narrowest shelf; any other
+    type as it is.
+
+    The daily task of 2026-12-15 (the look of each kind's own lines read as no kind): GamingKit and
+    PCHUB.UK type their products by their shop's own paths, "Default Category/Peripherals/
+    Keyboards.PCHub Root/Peripherals/Keyboards", HTML codes left in ("Telecom &amp; Navigation").
+    Read as one shelf, such a type named no kind PicWise knows, or listed one among unknown ones
+    ("Mobile &amp; Accessories ... Mobile Phones"), and the type being the authority, the product
+    was doubtful though Google's category and its title agreed: of the 284 products a card could
+    show on Google's "Mobile Phones", 188; on "Hubs & Switches" 301 of 562. Read here as the
+    shop's narrowest shelf of its deepest path, "Keyboards", "Mobile Phones", "Hospitality TVs",
+    the first of the deepest when several are as deep; a path is a path only from a root of the
+    shop software's, "Default Category" or "... Root", so "Laptops/Notebooks", two names on one
+    shelf, stays as it is."""
+    text = str(product_type or "")
+    if "/" not in text:
+        return text
+    import html
+
+    text = html.unescape(text)
+    starts = [match.start(1) for match in _SHOP_PATH_ROOT_RE.finditer(text)]
+    if not starts or starts[0] != 0:
+        return str(product_type or "")
+    paths = [text[start:end].rstrip(". ") for start, end in zip(starts, starts[1:] + [len(text)])]
+    deepest = max(paths, key=lambda path: len([part for part in path.split("/") if part.strip()]))
+    segments = [part.strip() for part in deepest.split("/") if part.strip()]
+    return segments[-1] if len(segments) > 1 else str(product_type or "")
+
 
 _UNINFORMATIVE_TYPES = frozenset(
     {
