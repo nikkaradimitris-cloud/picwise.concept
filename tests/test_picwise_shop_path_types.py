@@ -47,6 +47,14 @@ class ShopPathTypeTests(unittest.TestCase):
             "Switches",
         )
 
+    def test_the_narrowest_shelf_naming_a_kind_from_the_narrowest_up(self) -> None:
+        self.assertEqual(
+            _shop_path_type("Default Category/Audio Visual/AV &amp; Accessories/Home Audio &amp; Speakers/Loudspeakers"),
+            "Home Audio & Speakers",
+        )
+        self.assertEqual(_shop_path_type("Default Category/Monitor &amp; TV&#039;s/LED TV&#039;s"), "LED TVs")
+        self.assertEqual(_shop_path_type("Default Category/Desktop PC&#039;s/Barebone PC&#039;s"), "Desktop PCs")
+
     def test_a_type_that_starts_at_no_root_is_as_it_was(self) -> None:
         for product_type in ("Laptops/Notebooks", "Jewellery > Rings", "Default Category", ""):
             with self.subTest(product_type=product_type):
@@ -68,6 +76,11 @@ class KindsTests(unittest.TestCase):
              {"television"}),
             ("Default Category/Networking/Switches.PCHub Root/Networking/Switches", SWITCHES,
              "TP-Link LS1005G network switch Unmanaged Gigabit Ethernet (10/100/1000) Black", {"network_switch"}),
+            ("Default Category/Monitor &amp; TV&#039;s/LED TV&#039;s", TVS,
+             'Sony BRAVIA 8 Series 55" OLED 4K HDR Display with Google TV', {"television"}),
+            ("Default Category/Audio Visual/AV &amp; Accessories/Home Audio &amp; Speakers/Loudspeakers",
+             "Electronics > Audio > Audio Components > Speakers",
+             "Vivolink Audiopack Subwoofer 6.5 40W + 2 x premium ceiling speakers (Limited Black)", {"speaker"}),
         ):
             with self.subTest(title=title):
                 self.assertEqual(set(annotate_product_concepts(product_type, category, title)), kinds)
