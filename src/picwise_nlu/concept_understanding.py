@@ -1858,6 +1858,7 @@ _SHOP_PATH_ROOT_RE = re.compile(r"(?:^|\.)(Default Category|[A-Za-z0-9][A-Za-z0-
 _SHELF_APOSTROPHE_PLURAL_RE = re.compile(r"(?<=[A-Za-z])'s\b")
 
 
+@lru_cache(maxsize=65536)
 def _shop_path_type(product_type: str) -> str:
     """A type written as a shop's own paths of shelves, read as its narrowest shelf; any other
     type as it is.
