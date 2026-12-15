@@ -637,7 +637,7 @@ def kind_look(prepared: Any, kind_ids: Sequence[str], *, most: int = 15, groups:
             print(f"    read as: {', '.join(sorted(kinds[index]))}")
 
 
-def kinds_again_look(prepared: Any, *, examples: int = 6, pairs: int = 25, kinds_listed: int = 25) -> None:
+def kinds_again_look(prepared: Any, *, examples: int = 6, pairs: int = 60, kinds_listed: int = 40) -> None:
     """The kinds the code on the runner reads for each product a card can show, against the kinds the
     night's preparation read with the code on the server (`--kinds-again`, the daily task of 14/12: a
     change of the kind reader measured on the server's own catalogue before it is put to the owner):
