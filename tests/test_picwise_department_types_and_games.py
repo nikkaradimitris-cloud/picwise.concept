@@ -1,4 +1,4 @@
-"""A type naming a department ("Fitness Equipment") leaves the title to say the kind; Google's "Video Game Software" names video games.
+"""A type naming a department ("Fitness Equipment", "Lighting") leaves the title to say the kind; Google's "Video Game Software" names video games.
 
 The daily task of 2026-12-15, the look of each kind's own lines read as no kind. Workout For
 Less and Sport and Leisure UK type every product "Fitness Equipment"; "equipment" counted as a
@@ -8,7 +8,11 @@ card could show on that line). And Google's line "Software > Video Game Software
 games' one line, ends in "Software", no kind, so a game titled "Hades (Xbox Series X - Xbox One)"
 named none: 85 of the 88 on that line.
 
-Pinned here: a type ending in "Equipment" is no kind label, so the title decides (the aisle
+Simply LED and Dream Interiors type every light "Lighting" the same way: their "... Flush Ceiling
+Light 12W" and "... Small Wall Light" were doubtful (most of the 1,779 of 2,649 on Google's
+"Ceiling Light Fixtures").
+
+Pinned here: a type ending in "Equipment" or "Lighting" is no kind label, so the title decides (the aisle
 rule as for any title); a type ending in a plural still is one ("Temperature & Humidity
 Sensors"); Google's "Video Game Software" names video games, a title naming another product
 still deciding against it (a LEGO game doubtful, a charging stand an accessory). The titles
@@ -50,6 +54,17 @@ class DepartmentTypeTests(unittest.TestCase):
         ):
             with self.subTest(title=title):
                 self.assertEqual(_kinds("Fitness Equipment", category, title), {kind})
+
+    def test_a_lighting_type_leaves_the_title_to_say_the_kind(self) -> None:
+        ceiling = "Home & Garden > Lighting > Lighting Fixtures > Ceiling Light Fixtures"
+        for category, title, kind in (
+            (ceiling, "Spa 164mm Tauri LED Flush Ceiling Light 12W with Opal Glass Tri-Colour", "lamp"),
+            ("Home & Garden > Lighting > Lighting Fixtures > Wall Light Fixtures", "Aurelia Small Wall Light", "lamp"),
+            ("Home & Garden > Lighting > Light Bulbs", "Philips 9W E27 LED Bulb Warm White", "light_bulb"),
+        ):
+            with self.subTest(title=title):
+                self.assertEqual(_kinds("Lighting", category, title), {kind})
+        self.assertEqual(_kinds("Lighting", ceiling, "Phoebe LED Downlight 18W Dimmable"), set())
 
     def test_a_type_ending_in_a_plural_is_still_the_authority(self) -> None:
         self.assertEqual(
