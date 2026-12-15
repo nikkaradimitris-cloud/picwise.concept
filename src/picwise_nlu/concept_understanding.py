@@ -352,9 +352,18 @@ CONNECTIVE_WORDS = frozenset(
 )
 # Connectives after which the words describe what the product is for, not the product.
 # "w/" is how feed titles write "with": "Christmas Tree ... w/ LED Lights Pot Table Desk".
-_PURPOSE_WORDS = frozenset(
-    {"for", "with", "without", "w/", "για", "με", "χωρις", "gia", "me", "xoris", "choris"}
-)
+_PURPOSE_WORDS = frozenset({"for", "with", "without", "w/", "για", "με", "χωρις"})
+# Greek's purpose words in Latin letters, as a buyer typing greeklish writes them: read only in a
+# query while the Greek search is on (`greek_search_on`), never in an English title or query,
+# where "me" and "Gia" are an English word and a name. The daily task of 2026-12-16: read in the
+# shops' titles they made "Trust Me I'm A Doctor Funny T-Shirt", "Kiss Me I'm Irish T-Shirt" and
+# "Gia Velvet Dress" accessories (the product named after "with"), so "t-shirt" and "dress" never
+# showed them.
+_GREEKLISH_PURPOSE_WORDS = frozenset({"gia", "me", "xoris", "choris"})
+
+
+def _query_purpose_words(greek: bool) -> frozenset[str]:
+    return _PURPOSE_WORDS | _GREEKLISH_PURPOSE_WORDS if greek else _PURPOSE_WORDS
 # The purpose words that say what comes with the product, not what it is for: a title
 # can describe its product past them ("3 Stone With Side Halo Diamond Engagement Ring").
 # English only: the shops' titles are English (owner, 2026-10-29: «Η διορθώσεις πρέπει να
@@ -1141,7 +1150,13 @@ def _understand_product_query(query: str, greek: bool) -> ConceptReading:
         for i, token in enumerate(tokens)
     ]
     spans = _choose_spans(_find_spans(tokens, candidates, query=True))
-    head = _pick_head(spans, tokens)
+    purpose_words = _query_purpose_words(greek)
+    covered = {i for span in spans for i in range(span.start, span.end)}
+    head = _pick_head(
+        spans,
+        tokens,
+        next((i for i, token in enumerate(tokens) if token in purpose_words and i not in covered), len(tokens)),
+    )
 
     if head is None:
         return ConceptReading(
@@ -1155,7 +1170,7 @@ def _understand_product_query(query: str, greek: bool) -> ConceptReading:
     spec_fields = spec_fields_for_mega_category(concept.mega_category_id)
     head_positions = set(range(head.start, head.end))
     purpose_at = next(
-        (i for i, token in enumerate(tokens) if token in _PURPOSE_WORDS and i not in head_positions),
+        (i for i, token in enumerate(tokens) if token in purpose_words and i not in head_positions),
         len(tokens),
     )
     need_words: list[str] = []
