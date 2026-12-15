@@ -376,7 +376,7 @@ pool|GA||swimming pool,above ground pool,paddling pool|πισίνα,φουσκω
 flower_pot|GA||flower pot,flower pots,plant pot,plant pots,planter,planters,planter box,planter boxes,planter bed,planter beds,raised garden bed,raised garden beds,raised bed,raised beds,garden bed,garden beds,flower bed,flower beds,raised flower bed,raised flower beds|γλάστρα,γλάστρες,ζαρντινιέρα,ζαρντινιέρες
 greenhouse|GA||greenhouse,greenhouses,grow tent,grow tents,polytunnel,polytunnels,cold frame,cold frames|θερμοκήπιο,θερμοκήπια
 towels|FU||towel,towels,bath towel,beach towel|πετσέτα,πετσέτες,πετσέτα μπάνιου,πετσέτα θαλάσσης
-bedding|FU||bedding,bedding set,bedding sets|κλινοσκεπάσματα,είδη κρεβατιού
+bedding|FU||bedding,bedding set,bedding sets,bed in a bag,bed in a bags|κλινοσκεπάσματα,είδη κρεβατιού
 bed_linen|FU|bedding|bed sheets,bed linen,duvet cover,~sheets|σεντόνια,σετ σεντόνια,παπλωματοθήκη
 pillow|FU|bedding|pillow,pillows|μαξιλάρι,μαξιλάρια
 duvet|FU|bedding|duvet,duvets,quilt,comforter|πάπλωμα,παπλώματα,κουβέρτα

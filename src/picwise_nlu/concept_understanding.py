@@ -2367,6 +2367,26 @@ def _title_fallback_head(title: str, category: str) -> str | None:
     return head
 
 
+# A spaced "in" between words, not between figures ("2 in 1", "55 in") and not joined to its word
+# ("Built-in", "In-Ear", "Plug-in"): what follows it describes the product before it, its finish,
+# colour or fabric. The daily task of 2026-12-16: Simply LED's and Dream Interiors' lights are titled
+# "Zink Muto Outdoor Wall Light in Anthracite", "Zink Antar Downlight in Textured Black ...", and read
+# strictly, a lead whose kind stood before "in Anthracite" named it only in passing: doubtful.
+_IN_DESCRIPTION_RE = re.compile(r"(?<=[^\W\d_])\s+in\s+(?=[^\W\d_])", flags=re.IGNORECASE)
+
+
+def _lead_before_in(lead: str) -> str:
+    """A title's lead up to a spaced "in" (`_IN_DESCRIPTION_RE`), unless a name of the lexicon holds
+    that "in" ("Bed in a Bag" is bedding)."""
+    parts = _IN_DESCRIPTION_RE.split(str(lead or ""), maxsplit=1)
+    if len(parts) < 2:
+        return str(lead or "")
+    tokens = normalize_understanding_text(lead).split()
+    if any("in" in tokens[span.start:span.end] for span in _concepts_in_text(lead)):
+        return str(lead or "")
+    return parts[0]
+
+
 def _title_named_head(title: str, category: str) -> str | None:
     """The kind a title names when neither its type nor its category names one.
 
@@ -2385,7 +2405,9 @@ def _title_named_head(title: str, category: str) -> str | None:
     names; with no shelf, or another one ("E-Book Readers" and "... with Case"), the
     title still names an accessory.
     """
-    lead_tokens = normalize_understanding_text(_title_lead(title)).split()
+    # What follows a spaced "in" describes the product, as what follows "with" comes with it: a
+    # "Zink Muto Outdoor Wall Light in Anthracite" is a wall light (`_lead_before_in`).
+    lead_tokens = normalize_understanding_text(_lead_before_in(_title_lead(title))).split()
     cut = next((i for i, token in enumerate(lead_tokens) if token in _PURPOSE_WORDS), len(lead_tokens))
     lead = " ".join(lead_tokens[:cut])
     if _concepts_in_text(lead):
