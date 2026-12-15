@@ -297,7 +297,7 @@ joggers|CL|trousers|joggers,jogger,jogging bottoms,track pants,track pant,tracks
 work_trousers|CL|trousers|work trousers,work pants|παντελόνι εργασίας,παντελόνια εργασίας
 jeans|CL||jeans|τζιν
 jacket|CL||jacket,jackets,coat,coats|μπουφάν,παλτό,μπουφάν χειμερινό
-track_top|CL|jacket|track top,track tops,track jacket,track jackets,tracksuit top,tracksuit tops|ζακέτα φόρμας,ζακέτες φόρμας
+track_top|CL||track top,track tops,track jacket,track jackets,tracksuit top,tracksuit tops|ζακέτα φόρμας,ζακέτες φόρμας
 gilet|CL||gilet,gilets,body warmer,body warmers,bodywarmer,bodywarmers|γιλέκο,γιλέκα
 t_shirt|CL||t shirt,t shirts,tshirt,tee,tees|μπλουζάκι,μπλουζάκια,κοντομάνικο,μπλούζα
 shirt|CL||shirt,shirts|πουκάμισο,πουκάμισα
