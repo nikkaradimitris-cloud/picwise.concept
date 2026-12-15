@@ -490,9 +490,10 @@ class FindLookTests(unittest.TestCase):
         self.assertIn('the products whose title holds "Graphic TABLET": 2', self.text)
         self.assertIn(f"  £3.00 {ONE}: Fixturon Pro Large graphic tablet", self.text)
         self.assertIn(f"  £150.00 {ONE}: Fixturon Small graphic tablet", self.text)
+        # A shelf field whole up to 160 characters (15/12: GamingKit's types are long paths of their own).
         self.assertIn("    its category: Electronics > Electronics Accessories > Computer Accessories > Input Devices > "
                       "Graphics...; google_product_category=Electronics > Electronics Accessories > Computer "
-                      "Accessories > Inpu...", self.text)
+                      "Accessories > Input Devices > Graphics Tablets\n", self.text)
         self.assertEqual(self.text.count("    read as: tablet"), 2)
 
     def test_a_phrase_no_title_holds_is_said(self) -> None:

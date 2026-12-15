@@ -534,7 +534,7 @@ def find_look(prepared: Any, phrases: Sequence[str], *, most: int = 20) -> None:
         for index, product in found[:most]:
             raw = product.raw if isinstance(product.raw, Mapping) else {}
             its_kinds = sorted(kinds[index]) if index < len(kinds) else []
-            shelves = "; ".join(f"{name}={_short(raw.get(name), 70)}" for name in FIND_FIELDS
+            shelves = "; ".join(f"{name}={_short(raw.get(name), 160)}" for name in FIND_FIELDS
                                 if str(raw.get(name) or "").strip())
             print(f"  £{product.price_text} {raw.get('merchant_name') or '?'}: {_short(product.title, 80)}")
             print(f"    its category: {_short(product.category_text, 90) or '-'}; {shelves or 'no shelf field'}")
