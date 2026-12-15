@@ -285,6 +285,7 @@ dog_food|BK||dog food|τροφή σκύλου,τροφή για σκύλους
 cat_food|BK||cat food|τροφή γάτας,τροφή για γάτες
 treadmill|BK||treadmill,treadmills|διάδρομος γυμναστικής,διάδρομος
 exercise_bike|BK||exercise bike,exercise bikes|στατικό ποδήλατο
+elliptical_trainer|BK||cross trainer,cross trainers,elliptical trainer,elliptical trainers,elliptical cross trainer,elliptical cross trainers,~elliptical,~ellipticals|ελλειπτικό μηχάνημα,ελλειπτικό γυμναστικής,ελλειπτικά μηχανήματα
 dumbbells|BK||dumbbells,dumbbell|αλτήρες,βαράκια
 barbell|BK||barbell,barbells,barbell set,barbell sets,barbell bar,curl bar,weight plate,weight plates,olympic plates|μπάρα,μπάρες,δίσκοι βαρών,δίσκος βαρών
 yoga_mat|BK||yoga mat,exercise mat|στρώμα γιόγκα,στρωματάκι γυμναστικής
@@ -311,8 +312,8 @@ suit|CL||suit,suits|κοστούμι,κουστούμι
 safety_vest|CL||hi vis vest,safety vest|γιλέκο ασφαλείας
 raincoat|CL||raincoat,rain jacket|αδιάβροχο
 shoes|FO||shoes,shoe|παπούτσια,παπούτσι
-athletic_shoes|FO|shoes|athletic shoes,sneakers,trainers,sports shoes|αθλητικά παπούτσια,αθλητικά
-running_shoes|FO|athletic_shoes|running shoes,running shoe,running trainers|παπούτσια τρεξίματος,παπούτσια για τρέξιμο,αθλητικά παπούτσια για τρέξιμο
+athletic_shoes|FO|shoes|athletic shoes,sneakers,sneaker,trainers,sports shoes|αθλητικά παπούτσια,αθλητικά
+running_shoes|FO|athletic_shoes|running shoes,running shoe,running trainers,running trainer|παπούτσια τρεξίματος,παπούτσια για τρέξιμο,αθλητικά παπούτσια για τρέξιμο
 boots|FO|shoes|boots,ankle boots|μπότες,μποτάκια
 hiking_boots|FO|boots|hiking boots|ορειβατικά μποτάκια,ορειβατικά
 hiking_shoes|FO|shoes|hiking shoes|ορειβατικά παπούτσια
