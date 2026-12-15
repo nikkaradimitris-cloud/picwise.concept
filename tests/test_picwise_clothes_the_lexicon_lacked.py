@@ -12,8 +12,8 @@ listed "jumper", "tee" and "cardigan" in the singular alone, so "Funny Christmas
 and "Classic Tees" named nothing.
 
 Pinned here: each new kind read from the shops' titles and shelves, and asked for by its
-names; a polo shirt a kind of shirt, joggers of trousers, a track top and a gilet of jacket (as
-their shops file them), a tracksuit a kind of its own; a "Polo Neck Jumper" a jumper, a VW Polo's
+names; a polo shirt a kind of shirt, joggers of trousers, a track top of jacket (as its shops file
+it), a gilet and a tracksuit kinds of their own; a "Polo Neck Jumper" a jumper, a VW Polo's
 brake pads brake pads; a "Baby Jogger" pushchair's brand no joggers when its title names the
 pushchair. The titles are written in the shops' shape; the categories are the shops' and Google's.
 """
@@ -74,16 +74,30 @@ class NewKindsTests(unittest.TestCase):
                 self.assertEqual(_kinds("", OUTFITS, title), {"tracksuit"})
         self.assertEqual(_kinds("", OUTFITS, "Women's Blue Monique Matching Set - XS / M"), set())
 
-    def test_a_track_top_and_a_gilet_are_jackets_of_their_own_kind(self) -> None:
-        for product_type, category, title, kind in (
-            ("", ACTIVEWEAR, "Irving Velour Track Top - M", "track_top"),
-            ("", SHOP_JACKETS, "Navy Pro Tennis Heritage Track Top - M", "track_top"),
-            ("Jackets", "", "Retro Track Jacket", "track_top"),
-            ("", "Clothing & Accessories > Clothing > Outerwear > Gilets", "Milton Archive Puffa Gilet - M", "gilet"),
-            ("", "Apparel & Accessories > Clothing > Outerwear > Vests", "Women's Longline Hooded Puffer Gilet", "gilet"),
+    def test_a_track_top_is_a_jacket_of_its_own_kind(self) -> None:
+        for product_type, category, title in (
+            ("", ACTIVEWEAR, "Irving Velour Track Top - M"),
+            ("", SHOP_JACKETS, "Navy Pro Tennis Heritage Track Top - M"),
+            ("Jackets", "", "Retro Track Jacket"),
         ):
             with self.subTest(title=title):
-                self.assertEqual(_kinds(product_type, category, title), {kind, "jacket"})
+                self.assertEqual(_kinds(product_type, category, title), {"track_top", "jacket"})
+
+    def test_a_gilet_is_a_kind_of_its_own_not_a_jacket(self) -> None:
+        # Sleeveless: a buyer asking for a jacket is not answered with gilets (the look of
+        # 16/12 put a £21.99 puffer gilet among the first cards of "jacket" when it was one).
+        for category, title in (
+            ("Clothing & Accessories > Clothing > Outerwear > Gilets", "Milton Archive Puffa Gilet - M"),
+            ("Apparel & Accessories > Clothing > Outerwear > Vests", "Women's Longline Hooded Puffer Gilet"),
+            (SHOP_JACKETS, "Padded Gilet - M"),
+        ):
+            with self.subTest(title=title):
+                self.assertEqual(_kinds("", category, title), {"gilet"})
+        self.assertEqual(
+            _kinds("", "Apparel & Accessories > Clothing > Activewear > Motorcycle Protective Clothing > "
+                   "Motorcycle Jackets", "Venti Gilet Motorcycle Jacket Black Mens"),
+            {"jacket"},
+        )
         self.assertEqual(
             _kinds("", "Apparel & Accessories > Clothing > Outerwear > Coats & Jackets", "Men's Quilted Jacket"),
             {"jacket"},
@@ -101,6 +115,10 @@ class NewKindsTests(unittest.TestCase):
             {"brake_pads"},
         )
         self.assertNotIn("polo_shirt", _kinds("", TOPS, "Polo Ralph Lauren Custom Fit Oxford Shirt"))
+        # "Tennis" after a kind's name makes it a tennis thing ("Table Tennis Table"); not when the
+        # lead goes on to name the kind's broader one: no accessory (doubtful, found by its words).
+        self.assertNotEqual(_kinds("", ACTIVEWEAR, "Fila Polo Tennis Shirt"), {"__accessory__"})
+        self.assertEqual(_kinds("", "Furniture > Tables", "Table Tennis Table"), {"__uncertain_kind__"})
         self.assertEqual(
             _kinds("", "Baby & Toddler > Baby Transport > Baby Strollers", "Baby Jogger City Mini GT2 Pushchair"),
             {"baby_stroller"},
