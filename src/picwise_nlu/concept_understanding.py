@@ -2258,6 +2258,13 @@ def _title_lead_verdict(
     return None
 
 
+def _broader_named_after(head: _Span, spans: list[_Span], cut: int) -> bool:
+    """Does a lead name, after its head and before its purpose words, a kind broader than the
+    head (never the head's own kind): "Polo Tennis Shirt" names the shirt a polo shirt is."""
+    broader = set(broader_concepts(head.concept_id)[1:])
+    return any(span.start >= head.end and span.start < cut and span.concept_id in broader for span in spans)
+
+
 @lru_cache(maxsize=1)
 def _narrower_names_in_the_singular() -> dict[str, tuple[tuple[tuple[str, ...], str], ...]]:
     """Per kind, the English names of the kinds narrower than it (its own weak forms left out),
@@ -3241,9 +3248,16 @@ def _head_of_text(
         return None
     if head.start > cut:
         return ACCESSORY_MARKER
-    if head.kind == "en" and head.end < cut and tokens[head.end] in _MODIFIER_TAIL_WORDS:
+    if (
+        head.kind == "en"
+        and head.end < cut
+        and tokens[head.end] in _MODIFIER_TAIL_WORDS
+        and not _broader_named_after(head, spans, cut)
+    ):
         # "table runner", "cable ties": the product name describes what the thing is
-        # for, it does not name it.
+        # for, it does not name it. Not when the lead goes on to name the head's broader
+        # kind: a "Fila Polo Tennis Shirt" is a polo shirt (the daily task of 2026-12-16);
+        # a "Table Tennis Table" still names a table only to say which tennis it is.
         return ACCESSORY_MARKER
     # An accessory word counts even when it is itself a product name ("Luggage Cover"
     # is a cover, not luggage); only the head's own words, and other names of the same

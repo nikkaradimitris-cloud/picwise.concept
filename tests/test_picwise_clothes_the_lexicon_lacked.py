@@ -101,6 +101,10 @@ class NewKindsTests(unittest.TestCase):
             {"brake_pads"},
         )
         self.assertNotIn("polo_shirt", _kinds("", TOPS, "Polo Ralph Lauren Custom Fit Oxford Shirt"))
+        # "Tennis" after a kind's name makes it a tennis thing ("Table Tennis Table"); not when the
+        # lead goes on to name the kind's broader one: no accessory (doubtful, found by its words).
+        self.assertNotEqual(_kinds("", ACTIVEWEAR, "Fila Polo Tennis Shirt"), {"__accessory__"})
+        self.assertEqual(_kinds("", "Furniture > Tables", "Table Tennis Table"), {"__uncertain_kind__"})
         self.assertEqual(
             _kinds("", "Baby & Toddler > Baby Transport > Baby Strollers", "Baby Jogger City Mini GT2 Pushchair"),
             {"baby_stroller"},
