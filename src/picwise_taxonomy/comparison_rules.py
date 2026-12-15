@@ -109,10 +109,14 @@ class ComparisonRule:
 _FIT: dict[str, tuple[tuple[str, ...], str]] = {
     # Clothing: the choice is size, cut and style.
     "trousers": (("size",), "size and cut"),
+    "joggers": (("size",), "size and cut"),
     "jeans": (("size",), "size and cut"),
     "jacket": (("size",), "size and style"),
+    "track_top": (("size",), "size and style"),
+    "gilet": (("size",), "size and style"),
     "t_shirt": (("size",), "size and style"),
     "shirt": (("size",), "size and style"),
+    "polo_shirt": (("size",), "size and style"),
     "hoodie": (("size",), "size and style"),
     "sweater": (("size",), "size and style"),
     "dress": (("size",), "size and style"),
@@ -124,6 +128,7 @@ _FIT: dict[str, tuple[tuple[str, ...], str]] = {
     "swimwear": (("size",), "size and style"),
     "pyjamas": (("size",), "size and style"),
     "suit": (("size",), "size and cut"),
+    "tracksuit": (("size",), "size and style"),
     "raincoat": (("size",), "size and style"),
     # Footwear worn for style rather than performance.
     "shoes": (("size",), "size and style -- the owner's own example of no best"),

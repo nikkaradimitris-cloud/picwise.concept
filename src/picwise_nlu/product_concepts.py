@@ -293,13 +293,17 @@ tent|BK||tent,tents|σκηνή,σκηνές
 play_tent|BK|toy|play tent,play tents,kids tent,kids tents,kids play tent,kids play tents,play teepee,play teepees,kids teepee,kids teepees|σκηνή παιχνιδιού,σκηνές παιχνιδιού,παιδική σκηνή,παιδικές σκηνές
 sleeping_bag|BK||sleeping bag,sleeping bags|υπνόσακος,υπνόσακοι
 trousers|CL||trousers,pants,chinos,cargo trousers|παντελόνι,παντελόνια
+joggers|CL|trousers|joggers,jogger,jogging bottoms,track pants,track pant,tracksuit bottoms,sweatpants|παντελόνι φόρμας,παντελόνια φόρμας
 work_trousers|CL|trousers|work trousers,work pants|παντελόνι εργασίας,παντελόνια εργασίας
 jeans|CL||jeans|τζιν
 jacket|CL||jacket,jackets,coat,coats|μπουφάν,παλτό,μπουφάν χειμερινό
-t_shirt|CL||t shirt,t shirts,tshirt,tee|μπλουζάκι,μπλουζάκια,κοντομάνικο,μπλούζα
+track_top|CL|jacket|track top,track tops,track jacket,track jackets,tracksuit top,tracksuit tops|ζακέτα φόρμας,ζακέτες φόρμας
+gilet|CL|jacket|gilet,gilets,body warmer,body warmers,bodywarmer,bodywarmers|γιλέκο,γιλέκα
+t_shirt|CL||t shirt,t shirts,tshirt,tee,tees|μπλουζάκι,μπλουζάκια,κοντομάνικο,μπλούζα
 shirt|CL||shirt,shirts|πουκάμισο,πουκάμισα
+polo_shirt|CL|shirt|polo shirt,polo shirts,polo,polos|μπλουζάκι πόλο,μπλουζάκια πόλο,πόλο
 hoodie|CL||hoodie,hoodies,sweatshirt,sweatshirts|φούτερ
-sweater|CL||sweater,sweaters,jumper,cardigan|πουλόβερ,ζακέτα
+sweater|CL||sweater,sweaters,jumper,jumpers,cardigan,cardigans,polo neck,polo necks|πουλόβερ,ζακέτα
 dress|CL||dress,dresses|φόρεμα,φορέματα
 skirt|CL||skirt,skirts|φούστα,φούστες
 shorts|CL||shorts|σορτς,βερμούδα
@@ -309,6 +313,7 @@ socks|CL||socks|κάλτσες
 swimwear|CL||swimwear,swimsuit,swim shorts,bikini|μαγιό
 pyjamas|CL||pyjamas,pajamas|πιτζάμες
 suit|CL||suit,suits|κοστούμι,κουστούμι
+tracksuit|CL||tracksuit,tracksuits,tracksuit set,tracksuit sets|αθλητική φόρμα,αθλητικές φόρμες,σετ φόρμας
 safety_vest|CL||hi vis vest,safety vest|γιλέκο ασφαλείας
 raincoat|CL||raincoat,rain jacket|αδιάβροχο
 shoes|FO||shoes,shoe|παπούτσια,παπούτσι
