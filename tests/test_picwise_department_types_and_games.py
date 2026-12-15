@@ -64,7 +64,8 @@ class DepartmentTypeTests(unittest.TestCase):
         ):
             with self.subTest(title=title):
                 self.assertEqual(_kinds("Lighting", category, title), {kind})
-        self.assertEqual(_kinds("Lighting", ceiling, "Phoebe LED Downlight 18W Dimmable"), set())
+        # A downlight named no kind until 2026-12-16; "downlight" is now a name of the light fittings.
+        self.assertEqual(_kinds("Lighting", ceiling, "Phoebe LED Downlight 18W Dimmable"), {"lamp"})
 
     def test_a_type_ending_in_a_plural_is_still_the_authority(self) -> None:
         self.assertEqual(

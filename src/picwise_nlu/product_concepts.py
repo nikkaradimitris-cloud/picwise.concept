@@ -129,7 +129,7 @@ shelving|FU||shelving unit,shelving units,shelf,shelves,shelving|ραφιέρα,
 bookcase|FU|shelving|bookcase,bookcases,~bookshelf,~bookshelves|βιβλιοθήκη,βιβλιοθήκες
 table|FU||table,tables|τραπέζι,τραπέζια,τραπεζάκι,τραπεζαρία
 bedside_table|FU||bedside table,bedside tables,bedside cabinet,bedside cabinets,bedside,bedsides,nightstand,nightstands,night stand,night stands|κομοδίνο,κομοδίνα
-lamp|FU||lamp,lamps,desk lamp,ceiling light,ceiling lights,pendant light,pendant lights,wall light,wall lights,chandelier,chandeliers,light fitting,light fittings|φωτιστικό,φωτιστικά,πορτατίφ,φωτιστικό οροφής
+lamp|FU||lamp,lamps,desk lamp,ceiling light,ceiling lights,pendant light,pendant lights,wall light,wall lights,chandelier,chandeliers,light fitting,light fittings,downlight,downlights|φωτιστικό,φωτιστικά,πορτατίφ,φωτιστικό οροφής
 light_bulb|FU||light bulb,light bulbs,led bulb,smart bulb|λάμπα,λάμπες,λαμπτήρας,λαμπτήρες
 smart_plug|FU||smart plug,smart plugs|έξυπνη πρίζα,έξυπνες πρίζες
 smartphone|PH||smartphone,smartphones,smart phone,smart phones,android phone,android phones,galaxy phone,galaxy phones|σμαρτφόν,έξυπνο κινητό,έξυπνα κινητά
@@ -330,7 +330,8 @@ watch|JW||watch,watches,wristwatch,wristwatches|ρολόι,ρολόγια,ρολ
 ring|JW||~ring,~rings,gold ring,silver ring,engagement ring|δαχτυλίδι,δαχτυλίδια
 necklace|JW||necklace,necklaces,~pendant|κολιέ,μενταγιόν
 bracelet|JW||bracelet,bracelets|βραχιόλι,βραχιόλια
-earrings|JW||earrings|σκουλαρίκια,σκουλαρίκι
+earrings|JW||earrings,ear studs,stud earrings|σκουλαρίκια,σκουλαρίκι
+jewellery_set|JW||jewellery set,jewellery sets,jewelry set,jewelry sets|σετ κοσμημάτων
 sunglasses|JW||sunglasses|γυαλιά ηλίου
 bag|JW||bag,bags|τσάντα,τσάντες
 backpack|JW|bag|backpack,backpacks,rucksack|σακίδιο,σακίδιο πλάτης,τσάντα πλάτης
@@ -393,6 +394,7 @@ cat_litter|BK||cat litter,litter box|άμμος γάτας,τουαλέτα γά
 aquarium|BK||aquarium,fish tank|ενυδρείο
 lego|BK||lego,building blocks|τουβλάκια
 board_game|BK||board game,board games|επιτραπέζιο,επιτραπέζια,επιτραπέζιο παιχνίδι
+card_game|BK||card game,card games|παιχνίδι με κάρτες,παιχνίδια με κάρτες
 doll|BK||doll,dolls|κούκλα,κούκλες
 kettlebell|BK||kettlebell,kettlebells|kettlebell
 weight_bench|BK||weight bench,gym bench|πάγκος γυμναστικής

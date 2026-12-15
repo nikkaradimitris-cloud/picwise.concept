@@ -271,7 +271,8 @@ class ScriptTests(unittest.TestCase):
             self.assertEqual(done.returncode, 0, done.stderr)
             out = done.stdout
             self.assertIn("IN SHORT, per category", out)
-            self.assertIn("JW jewelry_watches_bags_fashion_accessories: 15 kinds", out)
+            # 16 from 2026-12-16: jewellery sets a kind of their own.
+            self.assertIn("JW jewelry_watches_bags_fashion_accessories: 16 kinds", out)
             self.assertIn("Every search read as a kind of another category", out)
             self.assertIn("== JW jewelry_watches_bags_fashion_accessories", out)
             self.assertNotIn("== HA", out)
