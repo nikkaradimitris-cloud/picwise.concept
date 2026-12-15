@@ -1855,6 +1855,7 @@ _TYPE_WITH_RE = re.compile(r"\s\+\s")
 # "/", several paths joined by ".": GamingKit's and PCHUB.UK's "Default Category/Storage/Telecom
 # &amp; Navigation/Mobile &amp; Accessories/Mobile Phones.PCHub Root/Storage/...".
 _SHOP_PATH_ROOT_RE = re.compile(r"(?:^|\.)(Default Category|[A-Za-z0-9][A-Za-z0-9 ]* Root)/")
+_SHELF_APOSTROPHE_PLURAL_RE = re.compile(r"(?<=[A-Za-z])'s\b")
 
 
 def _shop_path_type(product_type: str) -> str:
@@ -1868,23 +1869,35 @@ def _shop_path_type(product_type: str) -> str:
     ("Mobile &amp; Accessories ... Mobile Phones"), and the type being the authority, the product
     was doubtful though Google's category and its title agreed: of the 284 products a card could
     show on Google's "Mobile Phones", 188; on "Hubs & Switches" 301 of 562. Read here as the
-    shop's narrowest shelf of its deepest path, "Keyboards", "Mobile Phones", "Hospitality TVs",
-    the first of the deepest when several are as deep; a path is a path only from a root of the
-    shop software's, "Default Category" or "... Root", so "Laptops/Notebooks", two names on one
-    shelf, stays as it is."""
+    shop's narrowest shelf of its deepest path that names a kind or says accessories, "Keyboards",
+    "Mobile Phones", "Hospitality TVs", "Home Audio & Speakers" over its "Loudspeakers" (else its
+    narrowest), the first of the deepest when several are as deep, "TV's" read as "TVs"; a path is
+    a path only from a root of the shop software's, "Default Category" or "... Root", so
+    "Laptops/Notebooks", two names on one shelf, stays as it is."""
     text = str(product_type or "")
     if "/" not in text:
         return text
     import html
 
-    text = html.unescape(text)
+    # "TV's", "PC's": a plural the shops write with an apostrophe.
+    text = _SHELF_APOSTROPHE_PLURAL_RE.sub("s", html.unescape(text))
     starts = [match.start(1) for match in _SHOP_PATH_ROOT_RE.finditer(text)]
     if not starts or starts[0] != 0:
         return str(product_type or "")
     paths = [text[start:end].rstrip(". ") for start, end in zip(starts, starts[1:] + [len(text)])]
     deepest = max(paths, key=lambda path: len([part for part in path.split("/") if part.strip()]))
     segments = [part.strip() for part in deepest.split("/") if part.strip()]
-    return segments[-1] if len(segments) > 1 else str(product_type or "")
+    if len(segments) < 2:
+        return str(product_type or "")
+    # The narrowest shelf that names a kind, or says accessories, from the narrowest up: a brand's,
+    # a condition's or a series' shelf under "Televisions" ("Loudspeakers" under "Home Audio &
+    # Speakers", "PCs & Workstations" under "Desktop PCs") says nothing of the product.
+    for segment in reversed(segments[1:]):
+        if _concepts_in_text(segment) or _head_of_text(
+            segment, accessory_words=_CLASSIFICATION_ACCESSORY_WORDS
+        ) is not None:
+            return segment
+    return segments[-1]
 
 
 _UNINFORMATIVE_TYPES = frozenset(
