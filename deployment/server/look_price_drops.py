@@ -744,6 +744,10 @@ def unread_lines_look(
     unread_at: dict[str, list[int]] = defaultdict(list)
     on_line: Counter = Counter()
     unread_line: dict[str, list[int]] = defaultdict(list)
+    unread_products = {"night": 0, "again": 0}
+
+    def unread(its: frozenset[str]) -> bool:
+        return not {kind for kind in its if not str(kind).startswith("__")} and ACCESSORY_MARKER not in its
     line_words: dict[str, Counter] = defaultdict(Counter)
 
     def tally(when: str, index: int, held: tuple[str, ...], its: frozenset[str]) -> None:
@@ -779,7 +783,8 @@ def unread_lines_look(
         its = frozenset(kinds[index])
         tally("night", index, held, its)
         on_line[line] += 1
-        if not {kind for kind in its if not str(kind).startswith("__")} and ACCESSORY_MARKER not in its:
+        if unread(its):
+            unread_products["night"] += 1
             unread_line[line].append(index)
             line_words[line].update(set(_TITLE_WORD_RE.findall(str(product.title).lower())) - _COMMON_WORDS)
         if again:
@@ -790,11 +795,14 @@ def unread_lines_look(
             except Exception:  # a look only: a product it cannot read again keeps the night's kinds
                 now = frozenset(kinds[index])
             tally("again", index, held, now)
+            unread_products["again"] += 1 if unread(now) else 0
 
     night = counts["night"]
     print(f"the products on a kind's own lines (the AI's line on its list) that the night read as no kind or "
           f"doubtful, which no search for the kind shows: {len(products):,} products a card can show, "
           f"{len(lines):,} on some kind's lines, {len(night['on']):,} kinds")
+    print(f"  of those on some kind's lines, read as no kind or doubtful: {unread_products['night']:,} the night"
+          + (f", {unread_products['again']:,} read again" if again else ""))
 
     def row(when: str, kind: str) -> str:
         told = counts[when]

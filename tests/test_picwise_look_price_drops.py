@@ -708,6 +708,9 @@ class UnreadLinesLookTests(unittest.TestCase):
 
     def test_how_many_are_on_some_kinds_lines(self) -> None:
         self.assertIn("8 products a card can show, 6 on some kind's lines, 2 kinds", self.text)
+        self.assertIn("  of those on some kind's lines, read as no kind or doubtful: 3 the night\n", self.text)
+        self.assertIn("  of those on some kind's lines, read as no kind or doubtful: 3 the night, 2 read again\n",
+                      self.again)
 
     def test_each_kind_by_how_the_night_read_its_lines(self) -> None:
         self.assertIn("  perfume: 2 of 4; read as it 1, as another kind 0, as an accessory 1\n", self.text)
