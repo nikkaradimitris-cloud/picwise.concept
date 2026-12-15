@@ -2176,9 +2176,14 @@ def _title_lead_verdict(
     if not names_a_base and _lead_ends_in_accessory(title, bases):
         return ACCESSORY_MARKER
     if not spans:
-        # The lead names no kind PicWise knows. A shelf's kind holds unless the lead
+        # The lead names no kind PicWise knows. Its own noun may still name a narrower kind
+        # of the classified one in the other number: a "Kids Trainer" on a shoes shelf is a
+        # trainer (`_narrower_kind_the_lead_names`). A shelf's kind holds unless the lead
         # ends in another product's noun: a lens or a pair of propellers on a camera
         # shelf. A product type keeps its authority, as below.
+        narrower = _narrower_kind_the_lead_names(title, bases)
+        if narrower is not None:
+            return narrower
         if (
             trust_title
             and not all(base in _AISLE_KINDS for base in bases)
@@ -2251,6 +2256,61 @@ def _title_lead_verdict(
             ):
                 return UNCERTAIN_MARKER
     return None
+
+
+@lru_cache(maxsize=1)
+def _narrower_names_in_the_singular() -> dict[str, tuple[tuple[tuple[str, ...], str], ...]]:
+    """Per kind, the English names of the kinds narrower than it (its own weak forms left out),
+    each as its words in the singular, with the narrower kind, the longest first: under "shoes",
+    ("trainer",) for trainers, ("running", "trainer") for running shoes, ("boot",) for boots."""
+    found: dict[str, list[tuple[tuple[str, ...], str]]] = {}
+    for concept in get_product_concepts():
+        weak = set(concept.weak)
+        names = [name for name in concept.english if name and name not in weak]
+        for wide in broader_concepts(concept.concept_id)[1:]:
+            for name in names:
+                words = tuple(_singular(word) for word in normalize_understanding_text(name).split())
+                if words:
+                    found.setdefault(wide, []).append((words, concept.concept_id))
+    return {
+        wide: tuple(sorted(set(named), key=lambda item: (-len(item[0]), item[0], item[1])))
+        for wide, named in found.items()
+    }
+
+
+def _narrower_kind_the_lead_names(title: str, bases: list[str]) -> str | None:
+    """The narrower kind of a classified kind that a title's lead names by its own noun in the
+    other number, when the lexicon lists that name in one number only: the shoes shelf holds a
+    "Mb Kids Trainer - 4" and a "White Superbubble Fila Trainer - 3", and the lexicon knows
+    "trainers". The daily task of 2026-12-16 (the look of each kind's own lines read as no kind,
+    Google's "Shoes" line: 948 of 6,324 doubtful, "trainer" among their titles' commonest words):
+    read as a noun of no known kind, so of another product, such a trainer was doubtful, and a
+    search for "trainers" never showed it. Only under a kind already classified, so a "Golf
+    Swing Trainer" in the golf aisle stays as it was: the singular "trainer" names no kind of
+    itself. Its noun's words must end in the name's words, the longest name deciding; two
+    narrower kinds named alike say nothing (None), as does a lead with no noun of its own."""
+    tokens = _lead_noun_tokens(title)
+    if not tokens:
+        return None
+    index = _lead_noun_index(tokens, len(tokens))
+    if index < 0:
+        return None
+    singular = tuple(_singular(token) for token in tokens[: index + 1])
+    best_size, best_kinds = 0, set()
+    names = _narrower_names_in_the_singular()
+    for base in bases:
+        for words, kind in names.get(base, ()):
+            size = len(words)
+            if size < best_size:
+                break
+            if size <= len(singular) and singular[-size:] == words:
+                if size > best_size:
+                    best_size, best_kinds = size, {kind}
+                else:
+                    best_kinds.add(kind)
+    if len(best_kinds) != 1:
+        return None
+    return next(iter(best_kinds))
 
 
 def _names_another_product_after(tokens: tuple[str, ...], end: int) -> bool:

@@ -297,7 +297,7 @@ _RATING: frozenset[str] = frozenset(
         # Baby, child and pet equipment, where safety and durability are the question.
         "high_chair", "baby_monitor", "cot", "baby_bottle", "breast_pump",
         "dog_food", "cat_food", "pet_carrier", "cat_litter", "treadmill",
-        "exercise_bike",
+        "exercise_bike", "elliptical_trainer",
         # Sport, fitness and outdoor gear built for a job.
         "dumbbells", "kettlebell", "weight_bench", "yoga_mat", "football",
         "tent", "sleeping_bag", "work_trousers", "safety_vest", "athletic_shoes",
