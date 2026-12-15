@@ -842,7 +842,11 @@ def unread_lines_look(
     for line in by_line[:detailed]:
         words = "; ".join(f"{word} {count:,}" for word, count in line_words[line].most_common(10))
         print(f"  {_short(line, 110)}: its unread titles' commonest words: {words or '-'}")
-        for index in sorted(unread_line[line], key=amount)[:examples]:
+        ordered = sorted(unread_line[line], key=amount)
+        # The cheapest, then as many spread over the rest by price: the cheapest are often one shop's.
+        step = max(1, (len(ordered) - examples) // max(1, examples))
+        shown = ordered[:examples] + ordered[examples::step][:examples]
+        for index in shown:
             print(f"    {told(index, with_line=False)}")
 
 
