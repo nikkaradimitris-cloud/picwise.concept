@@ -12,8 +12,8 @@ listed "jumper", "tee" and "cardigan" in the singular alone, so "Funny Christmas
 and "Classic Tees" named nothing.
 
 Pinned here: each new kind read from the shops' titles and shelves, and asked for by its
-names; a polo shirt a kind of shirt, joggers of trousers, a track top of jacket (as its shops file
-it), a gilet and a tracksuit kinds of their own; a "Polo Neck Jumper" a jumper, a VW Polo's
+names; a polo shirt a kind of shirt, joggers of trousers, a track top, a gilet and a tracksuit kinds
+of their own; a "Polo Neck Jumper" a jumper, a VW Polo's
 brake pads brake pads; a "Baby Jogger" pushchair's brand no joggers when its title names the
 pushchair. The titles are written in the shops' shape; the categories are the shops' and Google's.
 """
@@ -74,14 +74,17 @@ class NewKindsTests(unittest.TestCase):
                 self.assertEqual(_kinds("", OUTFITS, title), {"tracksuit"})
         self.assertEqual(_kinds("", OUTFITS, "Women's Blue Monique Matching Set - XS / M"), set())
 
-    def test_a_track_top_is_a_jacket_of_its_own_kind(self) -> None:
-        for product_type, category, title in (
-            ("", ACTIVEWEAR, "Irving Velour Track Top - M"),
-            ("", SHOP_JACKETS, "Navy Pro Tennis Heritage Track Top - M"),
-            ("Jackets", "", "Retro Track Jacket"),
+    def test_a_track_top_is_a_kind_of_its_own_not_a_jacket(self) -> None:
+        # Sportswear, filed by shops under jackets, sweatshirts or activewear alike: a buyer asking for a
+        # jacket (one of the quality meter's 40 searches) is not answered with track tops (the look of
+        # 16/12 put five among the first twelve cards of "jacket" when they were jackets).
+        for category, title in (
+            (ACTIVEWEAR, "Irving Velour Track Top - M"),
+            (SHOP_JACKETS, "Navy Pro Tennis Heritage Track Top - M"),
+            (SHOP_JACKETS, "adidas Tiro Primeblue Track Jacket - Purple - Purple / XS"),
         ):
             with self.subTest(title=title):
-                self.assertEqual(_kinds(product_type, category, title), {"track_top", "jacket"})
+                self.assertEqual(_kinds("", category, title), {"track_top"})
 
     def test_a_gilet_is_a_kind_of_its_own_not_a_jacket(self) -> None:
         # Sleeveless: a buyer asking for a jacket is not answered with gilets (the look of
