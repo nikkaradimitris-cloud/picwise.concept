@@ -179,7 +179,7 @@ soundbar|AV||soundbar,soundbars,sound bar|μπάρα ήχου
 headphones|AV||headphones,headphone,headset,headsets,earphones,earbuds|ακουστικά,ακουστικό,ακουστικά κεφαλής,ψείρες
 game_console|AV||games console,game console,gaming console,games consoles,game consoles|κονσόλα,κονσόλες,κονσόλα παιχνιδιών
 game_controller|AV||~controller,~controllers,gamepad,joystick,game controller,game controllers,gaming controller,gaming controllers|χειριστήριο,χειριστήρια
-video_game|AV||video game,video games,pc game,pc games,console game,console games|βιντεοπαιχνίδι,βιντεοπαιχνίδια,ηλεκτρονικό παιχνίδι,ηλεκτρονικά παιχνίδια
+video_game|AV||video game,video games,video game software,pc game,pc games,console game,console games|βιντεοπαιχνίδι,βιντεοπαιχνίδια,ηλεκτρονικό παιχνίδι,ηλεκτρονικά παιχνίδια
 camera|AV||camera,cameras,digital camera,mirrorless camera,dslr|φωτογραφική μηχανή,φωτογραφικές μηχανές,κάμερα,κάμερες
 action_camera|AV|camera|action camera,action cameras,action cam|κάμερα δράσης
 microphone|AV||microphone,microphones,mic|μικρόφωνο,μικρόφωνα

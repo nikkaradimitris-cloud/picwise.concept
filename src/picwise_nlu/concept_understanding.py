@@ -1921,10 +1921,14 @@ _DEPARTMENT_WORDS = frozenset(
 # A type is a kind label -- the merchant saying what the product is -- when it ends in
 # a plural ("Temperature & Humidity Sensors", "Servers") or in a noun used for a whole
 # kind ("Networking Software", "Photo Paper"). A device name ("iPhone XR") is a
-# compatibility label instead, and the title still says what the product is.
+# compatibility label instead, and the title still says what the product is. "Equipment"
+# names a department, not a kind (the daily task of 2026-12-15: Workout For Less and Sport
+# and Leisure UK type every product "Fitness Equipment", so their dumbbells, filed under
+# Google's "Free Weights" and titled "... Dumbbells 2kg", were doubtful: 173 of the 193
+# products a card could show on that line).
 _KIND_LABEL_WORDS = frozenset(
     """
-    software hardware equipment clothing paper furniture lighting storage bedding
+    software hardware clothing paper furniture lighting storage bedding
     luggage jewellery jewelry footwear stationery packaging seating cookware tableware
     glassware apparel workwear sportswear nightwear underwear media film
     """.split()
