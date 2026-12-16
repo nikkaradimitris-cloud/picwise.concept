@@ -1544,6 +1544,33 @@ def _shelf_lists_an_unknown_kind(segment: str) -> bool:
     )
 
 
+@lru_cache(maxsize=1)
+def _english_names() -> frozenset[str]:
+    """Every English name of the lexicon, as the reader writes text (`normalize_understanding_text`)."""
+    return frozenset(
+        normalize_understanding_text(name) for concept in get_product_concepts() for name in concept.english if name
+    )
+
+
+@lru_cache(maxsize=65536)
+def title_past_its_brand(title: str, brand: str) -> str:
+    """A product's title without the brand it opens with, as its kind is read: the brand names who
+    makes or sells it, not what it is. The daily task of 2026-12-16: Starlight Beds' mattresses,
+    brand "Starlight Beds", are titled "Starlight Beds | Memory Foam Mattress with ...", and on
+    Google's "Mattresses" shelf the "Beds" of the shop's own name read as the product, a bed (made
+    doubtful by the AI's line; never found by "mattress"). Kept whole when the brand is itself a name
+    of the lexicon ("LEGO", "Hoover", "Kindle" name their kinds), when it runs into the next word
+    ("Applewood" is no "Apple"), or when nothing follows it."""
+    text, maker = str(title or ""), " ".join(str(brand or "").split())
+    if len(maker) < 3 or text[: len(maker)].lower() != maker.lower():
+        return text
+    rest = text[len(maker):]
+    if rest[:1].isalnum() or normalize_understanding_text(maker) in _english_names():
+        return text
+    rest = rest.lstrip(" |:,.-\u2013\u2014")
+    return rest if rest.strip() else text
+
+
 @lru_cache(maxsize=65536)
 def product_text_names_concept(text: str, concept_id: str) -> bool:
     """Does this feed text name that kind of product as the product it is?
