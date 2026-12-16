@@ -323,7 +323,7 @@ boots|FO|shoes|boots,ankle boots|μπότες,μποτάκια
 hiking_boots|FO|boots|hiking boots|ορειβατικά μποτάκια,ορειβατικά
 hiking_shoes|FO|shoes|hiking shoes|ορειβατικά παπούτσια
 safety_shoes|FO|shoes|safety shoes,safety boots,work shoes,work boots|παπούτσια εργασίας,παπούτσια ασφαλείας
-sandals|FO|shoes|sandals|σανδάλια,πέδιλα
+sandals|FO|shoes|sandals,sliders|σανδάλια,πέδιλα
 slippers|FO|shoes|slippers,flip flops|παντόφλες,σαγιονάρες
 insoles|FO||insoles|πάτοι,ανατομικοί πάτοι
 watch|JW||watch,watches,wristwatch,wristwatches|ρολόι,ρολόγια,ρολόι χειρός,ρολόγια χειρός
