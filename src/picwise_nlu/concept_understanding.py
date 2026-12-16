@@ -1977,14 +1977,25 @@ _UNINFORMATIVE_TYPES = frozenset(
 
 # Department words: a type made only of these ("Home", "Home & Garden") says where a
 # product is sold, not what it is, and the title is heard.
+# Who a product is for ("Men's", "Womens", "Girls'") and a shop's department of clothes ("Tops",
+# "Bottoms") say no kind either: MoreThisWay types its t-shirts "Men's Tops", so a "WWE ... Logo
+# T-Shirt" on Google's "Shirts & Tops" was doubtful, the type the authority and naming none (the
+# daily task of 2026-12-16, the lines still unread by the day's code).
 _DEPARTMENT_WORDS = frozenset(
     """
     home house household garden kitchen electronics electronic computers computer
     furniture toys sports sport outdoor outdoors office clothing fashion beauty health
     baby kids pets automotive car tools diy gifts gift sale clearance new accessories
     living
+    men mens women womens ladies lady boys boy girls girl unisex children childrens kid
+    tops bottoms
     """.split()
 )
+
+
+def _is_department_word(word: str) -> bool:
+    """Is a type's word one of `_DEPARTMENT_WORDS`, its possessive read as the word ("Men's")?"""
+    return word in _DEPARTMENT_WORDS or word.removesuffix("'s").rstrip("'") in _DEPARTMENT_WORDS
 # A type is a kind label -- the merchant saying what the product is -- when it ends in
 # a plural ("Temperature & Humidity Sensors", "Servers") or in a noun used for a whole
 # kind ("Networking Software", "Photo Paper"). A device name ("iPhone XR") is a
@@ -2009,7 +2020,7 @@ def _type_is_informative(product_type: str) -> bool:
     words = normalize_understanding_text(product_type).split()
     if " ".join(str(product_type or "").lower().split()) in _UNINFORMATIVE_TYPES or not words:
         return False
-    if all(word in _DEPARTMENT_WORDS or word == "and" for word in words):
+    if all(_is_department_word(word) or word == "and" for word in words):
         return False
     last = words[-1]
     return last in _KIND_LABEL_WORDS or (len(last) > 3 and last.endswith("s") and not last.endswith("ss"))
@@ -3143,7 +3154,7 @@ def read_kind_word(product_type: str, title: str, word_forms: tuple[str, ...]) -
     type_tokens = normalize_understanding_text(last_crumb).split()
     type_says_something = bool(type_tokens) and not (
         " ".join(type_tokens) in _UNINFORMATIVE_TYPES
-        or all(token in _DEPARTMENT_WORDS for token in type_tokens)
+        or all(_is_department_word(token) for token in type_tokens)
     )
     if type_says_something:
         for alternative in _TYPE_ALTERNATIVES_RE.split(last_crumb):
