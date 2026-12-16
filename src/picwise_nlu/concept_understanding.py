@@ -1914,8 +1914,11 @@ _CAMPING_WORDS = frozenset(
 # L13 13.3\" Laptop (21LB...) - Intel ..., 512GB SSD". Read past it and an English title
 # names every spec as a product: the last product word of that title is "SSD". A "+"
 # lists what comes in the box: "USB-C Headset +USB-C/A Adapter" is a headset. Between
-# two digits it is a spec: "4+1 Burner Gas BBQ Grill".
-_TITLE_LEAD_RE = re.compile(r"[(,;:]|(?<!\d)\+|\+(?!\d)|\s[-–—|]\s")
+# two digits it is a spec: "4+1 Burner Gas BBQ Grill". A square bracket opens a note as a
+# round one does: MoreThisWay writes the size so, "Logo T-Shirt [Small] Black", whose lead
+# read whole ended in "Small Black" and named its t-shirt only in passing (the daily task of
+# 2026-12-17, the kinds' own lines still unread).
+_TITLE_LEAD_RE = re.compile(r"[(\[,;:]|(?<!\d)\+|\+(?!\d)|\s[-–—|]\s")
 # A bar between the parts of a title, and a spaced "+" in a feed's type: what follows
 # it comes with the product ("... > Canon EOS R5 + EF-EOS R mount adapter").
 _TITLE_BAR_RE = re.compile(r"\s\|\s")
@@ -2454,7 +2457,7 @@ def _next_lead(title: str) -> str:
     Christmas T-Shirt" of "You Miss, You Drink Funny Christmas T-Shirt - Charcoal / 3XL"; "" when
     nothing follows."""
     text = str(title or "")
-    rest = text[len(_title_lead(text)):].lstrip(" ,;:|+(-\u2013\u2014")
+    rest = text[len(_title_lead(text)):].lstrip(" ,;:|+([-\u2013\u2014")
     return _title_lead(rest) if rest.strip() else ""
 
 
