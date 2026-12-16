@@ -106,6 +106,13 @@ class NewKindsTests(unittest.TestCase):
             {"jacket"},
         )
 
+    def test_the_singular_pant_names_trousers(self) -> None:
+        # The lines still unread by the day's code (16/12): "Raw Umber Lanz Corduroy Pocket Pant" no kind.
+        self.assertEqual(_kinds("", SHOP_TROUSERS, "Raw Umber Lanz Corduroy Pocket Pant - L"), {"trousers"})
+        self.assertEqual(_kinds("", ACTIVEWEAR, "Boys Lie Let Love Guide My Way Kimmy Jogger Pant - Pink / XS"),
+                         {"joggers", "trousers"})
+        self.assertEqual(_kinds("", "", "Corby Pant Press"), {"__uncertain_kind__"})
+
     def test_the_plurals_the_lexicon_lacked_name_their_kind(self) -> None:
         self.assertEqual(_kinds("", TOPS, "Funny Christmas Jumpers Pack"), {"sweater"})
         self.assertEqual(_kinds("", TOPS, "Wool Cardigans"), {"sweater"})

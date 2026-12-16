@@ -292,7 +292,7 @@ yoga_mat|BK||yoga mat,exercise mat|στρώμα γιόγκα,στρωματάκ�
 tent|BK||tent,tents|σκηνή,σκηνές
 play_tent|BK|toy|play tent,play tents,kids tent,kids tents,kids play tent,kids play tents,play teepee,play teepees,kids teepee,kids teepees|σκηνή παιχνιδιού,σκηνές παιχνιδιού,παιδική σκηνή,παιδικές σκηνές
 sleeping_bag|BK||sleeping bag,sleeping bags|υπνόσακος,υπνόσακοι
-trousers|CL||trousers,pants,chinos,cargo trousers|παντελόνι,παντελόνια
+trousers|CL||trousers,pants,pant,chinos,cargo trousers|παντελόνι,παντελόνια
 joggers|CL|trousers|joggers,jogger,jogging bottoms,track pants,track pant,tracksuit bottoms,sweatpants|παντελόνι φόρμας,παντελόνια φόρμας
 work_trousers|CL|trousers|work trousers,work pants|παντελόνι εργασίας,παντελόνια εργασίας
 jeans|CL||jeans|τζιν
