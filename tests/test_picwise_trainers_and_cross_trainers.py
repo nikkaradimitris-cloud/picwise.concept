@@ -31,6 +31,7 @@ for path in (ROOT, SRC):
 
 from picwise_nlu.concept_understanding import (  # noqa: E402
     ACCESSORY_MARKER,
+    UNCERTAIN_MARKER,
     annotate_product_concepts,
     understand_product_query,
 )
@@ -118,6 +119,15 @@ class TrainersTests(unittest.TestCase):
 
     def test_a_lead_with_no_noun_of_its_own_keeps_the_shelf(self) -> None:
         self.assertEqual(_kinds("", SHOP_SHOES, "Air Max 270 React - 35 / Black/Metallic Silver/White"), {"shoes"})
+
+    def test_another_kinds_name_before_the_trainer_only_describes_it(self) -> None:
+        # The lines still unread by the day's code (run 49690890000): a basketball's or a football's
+        # name made these doubtful, the lead's own noun naming the shelf's narrower kind past it.
+        self.assertEqual(_kinds("", SHOP_SHOES, "White Rissmo Low Basketball Trainer - 6"), {"athletic_shoes", "shoes"})
+        self.assertEqual(_kinds("", SHOP_SHOES, "Kids Football Boot - 8"), {"boots", "shoes"})
+        # A noun of another product, or the ball's own name at the lead's end, still says doubtful.
+        self.assertEqual(_kinds("", SHOP_SHOES, "Football Boot Bag Black"), {UNCERTAIN_MARKER})
+        self.assertEqual(_kinds("", SHOP_SHOES, "Basketball Hoop Mini"), {UNCERTAIN_MARKER})
 
     def test_a_buyer_asking_for_trainers_is_answered_with_trainers(self) -> None:
         for query in ("trainers", "trainer", "sneaker", "sneakers", "kids trainers"):
