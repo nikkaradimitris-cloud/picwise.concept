@@ -98,6 +98,15 @@ class TrainersTests(unittest.TestCase):
             with self.subTest(title=title):
                 self.assertEqual(_kinds("", SHOES, title), kinds)
 
+    def test_sliders_are_sandals_and_slides_name_nothing(self) -> None:
+        # The look of 16/12: "sandals" found no product read as sandals and answered with boots and
+        # sneakers; the shops title their slide sandals "Sliders" ("Blue BB Slider - 4" on a shoes shelf).
+        self.assertEqual(_kinds("", SHOP_SHOES, "Blue BB Slider - 4"), {"sandals", "shoes"})
+        self.assertEqual(_kinds("", SHOP_SHOES, "Pale Mauve Off-Court Women's Sliders - 3"), {"sandals", "shoes"})
+        # "slides" name microscope slides and drawer runners as often: not a name.
+        self.assertNotIn("sandals", _kinds("", "Business & Industrial > Science & Laboratory", "Microscope Slides 50 Pack"))
+        self.assertNotIn("sandals", _kinds("", "Hardware > Hardware Accessories", "Soft Close Drawer Sliders 400mm"))
+
     def test_the_singular_trainer_names_no_kind_of_itself(self) -> None:
         self.assertNotIn("athletic_shoes", _kinds("", "Sporting Goods > Golf", "Golf Swing Trainer"))
         self.assertEqual(
