@@ -47,6 +47,15 @@ class InTests(unittest.TestCase):
         self.assertEqual(_kinds("", "Built-in Single Electric Oven"), {"oven"})
         self.assertEqual(_kinds("", "Made in England T-Shirt"), {"t_shirt"})
 
+    def test_a_slogans_in_before_any_product_cuts_nothing(self) -> None:
+        # The self-review of 2026-12-16 (run 49695439202, every way a product loses a kind): the
+        # slogan's "in" cut these leads before their product, 27 t-shirts and jumpers made doubtful.
+        shelf = "Clothing & Accessories > Clothing > Shirts & Tops"
+        self.assertEqual(_kinds(shelf, "Balls Deep in Christmas Spirit Funny Christmas Jumper - Red / M"), {"sweater"})
+        self.assertEqual(_kinds(shelf, "Balls Deep in Christmas Spirit Funny Christmas T-Shirt - Light Pink / M"),
+                         {"t_shirt"})
+        self.assertEqual(_kinds(shelf, "I'm In My Element Cu N Ts Rude T-Shirt - Sport Grey / XL"), {"t_shirt"})
+
     def test_a_name_holding_in_stays_whole(self) -> None:
         self.assertEqual(_kinds("", "Bed in a Bag Duvet Set King"), {"bedding", "duvet"})
         self.assertEqual(_kinds("Home & Garden", "Bed in a Bag Set"), {"bedding"})

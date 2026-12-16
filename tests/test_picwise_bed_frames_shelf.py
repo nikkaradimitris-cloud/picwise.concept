@@ -45,6 +45,15 @@ class BedFramesTests(unittest.TestCase):
             set(annotate_product_concepts("", BEDS, "Firstlight Clifton LED Wall Spotlight 3W with USB Port")), {"lamp"}
         )
 
+    def test_a_bed_ending_in_design_is_a_bed(self) -> None:
+        # The self-review of 2026-12-16 (run 49695439202): with the shelf naming beds, "Design" read as
+        # another product's noun (it comes in only by Google's "Graphic Design & Illustration Software").
+        self.assertEqual(
+            set(annotate_product_concepts(
+                "", BEDS, "Heathdon Small Double End Lift Ottoman Bed Grey Spacious Storage Bed Design")),
+            {"bed"},
+        )
+
     def test_a_buyer_asking_for_bed_frames_or_divans_means_beds(self) -> None:
         for query in ("bed frames", "divan", "divan bed"):
             with self.subTest(query=query):

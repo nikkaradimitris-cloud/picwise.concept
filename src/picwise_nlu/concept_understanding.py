@@ -1572,19 +1572,22 @@ def title_past_its_brand(title: str, brand: str) -> str:
     doubtful by the AI's line; never found by "mattress"). Kept whole when the brand is itself a name
     of the lexicon ("LEGO", "Hoover", "Kindle" name their kinds), when it runs into the next word
     ("Applewood" is no "Apple"), when a name of the lexicon begins in it and runs on past it (a
-    brand "Polo" and its "Polo Shirt Navy" is a polo shirt, not a shirt), or when nothing follows it."""
+    brand "Polo" and its "Polo Shirt Navy" is a polo shirt, not a shirt), or when nothing follows it.
+    And only a brand that names some kind is left out, the rest naming one too: a brand naming none
+    cannot be read as the product, and leaving it out only moves the lead ("Disney - Mickey Mouse |
+    Kids Mickey Face Baseball Cap" would lead with the mouse; the self-review of 2026-12-16)."""
     text, maker = str(title or ""), " ".join(str(brand or "").split())
     if len(maker) < 3 or text[: len(maker)].lower() != maker.lower():
         return text
     rest = text[len(maker):]
     maker_text = normalize_understanding_text(maker)
-    if rest[:1].isalnum() or maker_text in _english_names():
+    if rest[:1].isalnum() or maker_text in _english_names() or not _concepts_in_text(maker):
         return text
     size = len(maker_text.split())
     if any(span.start < size < span.end for span in _concepts_in_text(text)):
         return text
     rest = rest.lstrip(" |:,.-\u2013\u2014")
-    return rest if rest.strip() else text
+    return rest if rest.strip() and _concepts_in_text(rest) else text
 
 
 @lru_cache(maxsize=65536)
@@ -2457,14 +2460,21 @@ def _next_lead(title: str) -> str:
 
 def _lead_before_in(lead: str) -> str:
     """A title's lead up to a spaced "in" (`_IN_DESCRIPTION_RE`), unless a name of the lexicon holds
-    that "in" ("Bed in a Bag" is bedding)."""
+    that "in" ("Bed in a Bag" is bedding), or what comes before it does not end in a name of the
+    lexicon: "in" describes a product the lead has named ("... Wall Light in Anthracite"); a slogan's
+    "in" is no boundary ("Balls Deep in Christmas Spirit Funny Christmas Jumper", "I'm In My Element
+    ... T-Shirt": the self-review of 2026-12-16 found 27 such t-shirts and jumpers made doubtful)."""
     parts = _IN_DESCRIPTION_RE.split(str(lead or ""), maxsplit=1)
     if len(parts) < 2:
         return str(lead or "")
     tokens = normalize_understanding_text(lead).split()
     if any("in" in tokens[span.start:span.end] for span in _concepts_in_text(lead)):
         return str(lead or "")
-    return parts[0]
+    before = parts[0]
+    size = len(normalize_understanding_text(before).split())
+    if not any(span.end == size for span in _concepts_in_text(before)):
+        return str(lead or "")
+    return before
 
 
 def _title_named_head(title: str, category: str) -> str | None:
@@ -2862,7 +2872,9 @@ _TAXONOMY_PATH = (
 # product ("Accent Chair Fabric", "Cushion in ... Cotton Linen"). A "Body" is the
 # product itself, sold bare: "Canon EOS R6 Mark II Mirrorless Camera Body" is the camera
 # without a lens; the word comes in only by Google's "Bath & Body" aisle (owner's file,
-# 2026-10-23: 35 cameras were doubtful).
+# 2026-10-23: 35 cameras were doubtful). A "Design" describes a product, as a style does: the
+# word comes in only by Google's "Graphic Design & Illustration Software", and made a "... Ottoman
+# Bed Grey Spacious Storage Bed Design" on the beds' shelf doubtful (the self-review of 2026-12-16).
 _NOT_PRODUCT_NOUNS = frozenset(
     """
     accessories accessory parts part supplies supply products product equipment gear
@@ -2871,7 +2883,7 @@ _NOT_PRODUCT_NOUNS = frozenset(
     machines machine units unit suites suite appliances appliance models model series
     range combos combo packages package extractors extractor materials essentials
     decor decorations paraphernalia manuals mixes feed hunting boxing hockey baseball
-    body bodies
+    body bodies design designs
     apple apples orange oranges cream creams charcoal sand stone stones slate copper
     bronze brass chrome ivory natural oak walnut walnuts pine rose roses mint olive
     olives lime limes peach peaches plum plums cherry cherries navy teal coral lilac
