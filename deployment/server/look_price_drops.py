@@ -744,11 +744,15 @@ def unread_lines_look(
     unread_at: dict[str, list[int]] = defaultdict(list)
     on_line: Counter = Counter()
     unread_line: dict[str, list[int]] = defaultdict(list)
+    # The same by the kinds read again (`again`): what this code still leaves unread, line by line.
+    unread_line_again: dict[str, list[int]] = defaultdict(list)
+    again_kinds: dict[int, frozenset[str]] = {}
     unread_products = {"night": 0, "again": 0}
 
     def unread(its: frozenset[str]) -> bool:
         return not {kind for kind in its if not str(kind).startswith("__")} and ACCESSORY_MARKER not in its
     line_words: dict[str, Counter] = defaultdict(Counter)
+    line_words_again: dict[str, Counter] = defaultdict(Counter)
 
     def tally(when: str, index: int, held: tuple[str, ...], its: frozenset[str]) -> None:
         real = {kind for kind in its if not str(kind).startswith("__")}
@@ -795,7 +799,11 @@ def unread_lines_look(
             except Exception:  # a look only: a product it cannot read again keeps the night's kinds
                 now = frozenset(kinds[index])
             tally("again", index, held, now)
-            unread_products["again"] += 1 if unread(now) else 0
+            if unread(now):
+                unread_products["again"] += 1
+                unread_line_again[line].append(index)
+                again_kinds[index] = now
+                line_words_again[line].update(set(_TITLE_WORD_RE.findall(str(product.title).lower())) - _COMMON_WORDS)
 
     night = counts["night"]
     print(f"the products on a kind's own lines (the AI's line on its list) that the night read as no kind or "
@@ -856,6 +864,26 @@ def unread_lines_look(
         shown = ordered[:examples] + ordered[examples::step][:examples]
         for index in shown:
             print(f"    {told(index, with_line=False)}")
+    if not again:
+        return
+    # What the code on the runner still leaves unread, by line: the next gaps to read (the daily task of 16/12).
+    by_line_again = sorted((line for line in unread_line_again if unread_line_again[line]),
+                           key=lambda line: (-len(unread_line_again[line]), line))
+    print(f"  by the AI's line, read again by this code, the most still read as no kind or doubtful first "
+          f"({len(by_line_again):,} lines):")
+    for line in by_line_again[:listed]:
+        print(f"    {_short(line, 110)}: {len(unread_line_again[line]):,} of {on_line[line]:,} "
+              f"(the night {len(unread_line.get(line, ())):,})")
+    for line in by_line_again[:detailed]:
+        words = "; ".join(f"{word} {count:,}" for word, count in line_words_again[line].most_common(10))
+        print(f"  {_short(line, 110)}, read again: its unread titles' commonest words: {words or '-'}")
+        ordered = sorted(unread_line_again[line], key=amount)
+        step = max(1, (len(ordered) - examples) // max(1, examples))
+        for index in ordered[:examples] + ordered[examples::step][:examples]:
+            product = products[index]
+            raw = product.raw if isinstance(product.raw, Mapping) else {}
+            print(f"    £{product.price_text} {raw.get('merchant_name') or '?'}: {_short(product.title, 70)} | "
+                  f"{_short(product.category_text, 70) or '-'} | {', '.join(sorted(again_kinds[index])) or 'no kind'}")
 
 
 def searches_again_look(catalogue: Path, queries: Sequence[str], *, shown: int = 12) -> None:

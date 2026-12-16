@@ -747,6 +747,17 @@ class UnreadLinesLookTests(unittest.TestCase):
                       "read as it 2, ", self.again)
         self.assertIn("  read as the kind, the night -> read again: perfume 1 -> 2", self.again)
 
+    def test_the_lines_still_unread_by_the_runners_code(self) -> None:
+        # The daily task of 16/12: what this code still leaves unread, line by line, the next gaps to read.
+        self.assertIn("  by the AI's line, read again by this code, the most still read as no kind or doubtful first "
+                      "(2 lines):", self.again)
+        self.assertIn(f"    {self.PERFUME_LINE}: 1 of 4 (the night 2)\n", self.again)
+        self.assertIn(f"    {self.KETTLE_LINE}: 1 of 2 (the night 1)\n", self.again)
+        self.assertIn(f"  {self.PERFUME_LINE}, read again: its unread titles' commonest words: ", self.again)
+        self.assertIn(f"    £12.00 {ONE}: Fixturon Nocturne 100ml | Health & Beauty > Personal Care > Cosmetics | no kind",
+                      self.again)
+        self.assertNotIn("read again by this code", self.text)
+
     def test_the_command_line_reads_the_answers_it_is_given(self) -> None:
         self.assertEqual(self.status, 0)
         self.assertIn("  perfume: 2 of 4; read as it 1, as another kind 0, as an accessory 1\n", self.cli_text)
