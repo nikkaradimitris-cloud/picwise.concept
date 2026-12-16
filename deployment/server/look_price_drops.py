@@ -725,6 +725,61 @@ def _loses_a_kind(before: str, after: str) -> bool:
     return any(kind not in _NO_KIND_NAMES for kind in gone)
 
 
+def exact_lines_look(prepared: Any, *, kinds_listed: int = 40, examples: int = 2) -> None:
+    """The products read as a kind whose AI line is on that kind's list only by a line the kinds' check
+    added (`exact` in `data/kind_lines/google_lines_by_kind.json`), not by a line the AI chose: the
+    daily task of 16/12 found odd lines among them (Google's "Gardening" on face cream's, "Beds & Bed
+    Frames" on bicycle helmets', "Televisions" on desk phones'). By kind and line, with the cheapest.
+    Read-only; nothing is asked of any AI. Never a link or an id."""
+    from picwise_providers import ai_shelves
+    from picwise_providers.decision_labels import parse_price_amount
+
+    table = ai_shelves.answers() if str(os.environ.get(ai_shelves.AI_SHELVES_FILE_ENV) or "").strip() else {}
+    print()
+    if not table:
+        print("the kinds passing by a line the check added: no answers of the AI could be read")
+        return
+    lists = ai_shelves.kind_lists()
+    own = {kind: tuple(entry for entry in allowed if not entry[1]) for kind, allowed in lists.items()}
+    added = {kind: tuple(entry for entry in allowed if entry[1]) for kind, allowed in lists.items()}
+    products = getattr(prepared, "products", ()) or ()
+    kinds = getattr(prepared, "kinds", ()) or ()
+    by_kind: Counter = Counter()
+    by_line: dict[str, Counter] = defaultdict(Counter)
+    samples: dict[tuple[str, str], list[int]] = defaultdict(list)
+    on_added = 0
+
+    def amount(index: int) -> float:
+        value = parse_price_amount(products[index].price_text)
+        return float(value) if value is not None else float("inf")
+
+    for index, product in enumerate(products):
+        if index >= len(kinds):
+            break
+        raw = product.raw if isinstance(product.raw, Mapping) else {}
+        line = " ".join(str(ai_shelves.line_of(product.title, product.brand, raw, table) or "").split())
+        if not line or ai_shelves.is_slip(line):
+            continue
+        for kind in kinds[index]:
+            if str(kind).startswith("__") or kind not in added or not added[kind]:
+                continue
+            if ai_shelves.on_list(line, added[kind]) and not ai_shelves.on_list(line, own.get(kind, ())):
+                on_added += 1
+                by_kind[kind] += 1
+                by_line[kind][line] += 1
+                samples[(kind, line)].append(index)
+    print(f"the kinds passing by a line the check added, not one the AI chose: {on_added:,} product-kinds, "
+          f"{len(by_kind):,} kinds")
+    for kind, count in by_kind.most_common(kinds_listed):
+        print(f"  {kind}: {count:,}")
+        for line, many in by_line[kind].most_common(4):
+            print(f"    {_short(line, 100)}: {many:,}")
+            for index in sorted(samples[(kind, line)], key=amount)[:examples]:
+                product = products[index]
+                raw = product.raw if isinstance(product.raw, Mapping) else {}
+                print(f"      £{product.price_text} {raw.get('merchant_name') or '?'}: {_short(product.title, 70)}")
+
+
 # The words of a title counted for a line's products read as no kind (`unread_lines_look`): a name the
 # lexicon lacks shows among the commonest ("eau", "toilette", "parfum"); these say nothing of a kind.
 _TITLE_WORD_RE = re.compile(r"[a-z]{3,}")
@@ -1042,6 +1097,7 @@ def main(argv: Sequence[str]) -> int:
     parser.add_argument("--kinds-again", action="store_true")
     parser.add_argument("--search", action="append", default=[])
     parser.add_argument("--unread-lines", action="store_true")
+    parser.add_argument("--exact-lines", action="store_true")
     parser.add_argument("--unread-detail", type=int, default=12)
     args = parser.parse_args(list(argv))
     if args.shelves:
@@ -1083,6 +1139,8 @@ def main(argv: Sequence[str]) -> int:
                 kind_look(prepared, args.kind)
             if args.kinds_again:
                 kinds_again_look(prepared)
+            if args.exact_lines:
+                exact_lines_look(prepared)
             if args.unread_lines:
                 unread_lines_look(prepared, again=args.kinds_again, listed=max(30, args.unread_detail),
                                   detailed=args.unread_detail)
