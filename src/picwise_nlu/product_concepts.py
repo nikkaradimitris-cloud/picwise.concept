@@ -331,7 +331,6 @@ ring|JW||~ring,~rings,gold ring,silver ring,engagement ring|δαχτυλίδι,�
 necklace|JW||necklace,necklaces,~pendant|κολιέ,μενταγιόν
 bracelet|JW||bracelet,bracelets|βραχιόλι,βραχιόλια
 earrings|JW||earrings,ear studs,stud earrings|σκουλαρίκια,σκουλαρίκι
-jewellery_set|JW||jewellery set,jewellery sets,jewelry set,jewelry sets|σετ κοσμημάτων
 sunglasses|JW||sunglasses|γυαλιά ηλίου
 bag|JW||bag,bags|τσάντα,τσάντες
 backpack|JW|bag|backpack,backpacks,rucksack|σακίδιο,σακίδιο πλάτης,τσάντα πλάτης
