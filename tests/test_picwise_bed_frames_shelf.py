@@ -54,6 +54,15 @@ class BedFramesTests(unittest.TestCase):
             {"bed"},
         )
 
+    def test_a_bed_side_table_spelled_apart_is_a_bedside_table(self) -> None:
+        # The self-review of 2026-12-16: Dream Interiors' "Monte Carlo Aged Gold Bed Side Table" on
+        # Google's "Nightstands" read as a bed, the first kind its lead named.
+        self.assertEqual(
+            set(annotate_product_concepts("", "Furniture > Tables > Nightstands", "Monte Carlo Aged Gold Bed Side Table")),
+            {"bedside_table"},
+        )
+        self.assertEqual(understand_product_query("bed side table").concept_id, "bedside_table")
+
     def test_a_buyer_asking_for_bed_frames_or_divans_means_beds(self) -> None:
         for query in ("bed frames", "divan", "divan bed"):
             with self.subTest(query=query):
