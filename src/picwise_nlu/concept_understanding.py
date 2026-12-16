@@ -2289,6 +2289,14 @@ def _title_lead_verdict(
     modifiers = phrase[:-1] if trust_title else []
     named_elsewhere = any(span.concept_id in bases for span in spans if span not in modifiers)
     if not is_base(head) and not named_elsewhere:
+        # The lead's own noun, past the other kind's name, may name a narrower kind of the
+        # classified one in the other number: that other name only describes it. A "White Rissmo
+        # Low Basketball Trainer - 6" on a shoes shelf is a trainer, a "Wax Yellow Vernazza Football
+        # Collar Tee - M" on the shirts' shelf a t-shirt (the daily task of 2026-12-16: the lines
+        # still unread by the day's code; a basketball's or a football's name had made them doubtful).
+        narrower = _narrower_kind_the_lead_names(title, bases, spans)
+        if narrower is not None:
+            return narrower
         # Another kind from the same department is a misfiled product: a sofa on the
         # chairs shelf. Another department is context, not a contradiction: a kids'
         # scooter on the toy shelf is a toy, a rattan sofa set is garden furniture.
@@ -2351,7 +2359,7 @@ def _narrower_names_in_the_singular() -> dict[str, tuple[tuple[tuple[str, ...], 
     }
 
 
-def _narrower_kind_the_lead_names(title: str, bases: list[str]) -> str | None:
+def _narrower_kind_the_lead_names(title: str, bases: list[str], spans: list[_Span] | tuple = ()) -> str | None:
     """The narrower kind of a classified kind that a title's lead names by its own noun in the
     other number, when the lexicon lists that name in one number only: the shoes shelf holds a
     "Mb Kids Trainer - 4" and a "White Superbubble Fila Trainer - 3", and the lexicon knows
@@ -2361,12 +2369,13 @@ def _narrower_kind_the_lead_names(title: str, bases: list[str]) -> str | None:
     search for "trainers" never showed it. Only under a kind already classified, so a "Golf
     Swing Trainer" in the golf aisle stays as it was: the singular "trainer" names no kind of
     itself. Its noun's words must end in the name's words, the longest name deciding; two
-    narrower kinds named alike say nothing (None), as does a lead with no noun of its own."""
+    narrower kinds named alike say nothing (None), as does a lead with no noun of its own, or
+    one whose noun a name of the lexicon (`spans`, read in the same lead) already covers."""
     tokens = _lead_noun_tokens(title)
     if not tokens:
         return None
     index = _lead_noun_index(tokens, len(tokens))
-    if index < 0:
+    if index < 0 or any(span.start <= index < span.end for span in spans):
         return None
     singular = tuple(_singular(token) for token in tokens[: index + 1])
     best_size, best_kinds = 0, set()
