@@ -2402,6 +2402,15 @@ def _title_fallback_head(title: str, category: str) -> str | None:
 _IN_DESCRIPTION_RE = re.compile(r"(?<=[^\W\d_])\s+in\s+(?=[^\W\d_])", flags=re.IGNORECASE)
 
 
+def _next_lead(title: str) -> str:
+    """The lead of what follows a title's own lead (`_title_lead`) and its mark: "You Drink Funny
+    Christmas T-Shirt" of "You Miss, You Drink Funny Christmas T-Shirt - Charcoal / 3XL"; "" when
+    nothing follows."""
+    text = str(title or "")
+    rest = text[len(_title_lead(text)):].lstrip(" ,;:|+(-\u2013\u2014")
+    return _title_lead(rest) if rest.strip() else ""
+
+
 def _lead_before_in(lead: str) -> str:
     """A title's lead up to a spaced "in" (`_IN_DESCRIPTION_RE`), unless a name of the lexicon holds
     that "in" ("Bed in a Bag" is bedding)."""
@@ -2452,6 +2461,11 @@ def _title_named_head(title: str, category: str) -> str | None:
             return UNCERTAIN_MARKER
         return head
     head = _head_of_text(title, strict_tail=True)
+    if head is None:
+        # A lead that names nothing may be a slogan before its comma: "You Miss, You Drink Funny
+        # Christmas T-Shirt - Charcoal / 3XL" names its product in the next part's own lead, before
+        # its sizes (the daily task of 2026-12-16: the slogan t-shirts on Google's "Shirts & Tops").
+        head = _head_of_text(_next_lead(title), strict_tail=True)
     shelf = _narrowest_shelf(category)
     if head is ACCESSORY_MARKER:
         past = _head_of_text(title, strict_tail=True, past_with=True)
