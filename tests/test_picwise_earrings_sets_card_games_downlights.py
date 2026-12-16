@@ -1,4 +1,4 @@
-"""Ear studs are earrings; jewellery sets and card games are kinds; a downlight is a light fitting.
+"""Ear studs are earrings; card games are a kind; a downlight is a light fitting; jewellery sets not yet.
 
 The daily task of 2026-12-16, the look of each kind's own lines read as no kind and its finds on
 the server's catalogue of 15/12: Google's "Earrings" held 499 of its 2,564 products unread ("stud",
@@ -9,7 +9,9 @@ an earring's backs and butterflies too; "Jewelry Sets" 152 of
 Game" no kind); 93 titles hold "downlight", the lamp's names knowing ceiling and wall lights only.
 
 Pinned here: each read so, and asked for so; a piercing's flatback stud or a septum clicker ring
-stays no kind of an earring; a graphics card's "Card Game Bundle" names no card game.
+stays no kind of an earring; a graphics card's "Card Game Bundle" names no card game. Jewellery sets
+were made a kind and taken back the same morning: Google's "Jewelry Sets" line holds one-piece
+convertible necklaces its shop files there.
 """
 from __future__ import annotations
 
@@ -63,11 +65,6 @@ class EarringsTests(unittest.TestCase):
 
 
 class JewellerySetsAndCardGamesTests(unittest.TestCase):
-    def test_a_jewellery_set_is_a_jewellery_set(self) -> None:
-        for title in ("Rainbow Crystal Baroque Pearl Jewellery Set", "Baroque Pearl Necklace Jewellery Set"):
-            with self.subTest(title=title):
-                self.assertEqual(_kinds(SETS, title), {"jewellery_set"})
-
     def test_a_card_game_is_a_card_game(self) -> None:
         for category, title in (
             (CARD_GAMES, "UNO Wild Card Game – Family Party Game with Customisable Wild Cards"),
@@ -85,10 +82,16 @@ class JewellerySetsAndCardGamesTests(unittest.TestCase):
                    "MSI GeForce RTX 4060 Graphics Card Game Bundle"),
         )
 
-    def test_each_is_chosen_by_taste(self) -> None:
-        for kind in ("jewellery_set", "card_game"):
-            with self.subTest(kind=kind):
-                self.assertEqual(comparison_rule(kind).comparison_class, "fit")
+    def test_a_card_game_is_chosen_by_taste(self) -> None:
+        self.assertEqual(comparison_rule("card_game").comparison_class, "fit")
+
+    def test_a_jewellery_set_is_no_kind_yet(self) -> None:
+        # Tried on 16/12 and taken back: Google's "Jewelry Sets" line, naming the kind, made ANCHOR &
+        # CREW's "... SKINNY Necklace x Wrap Bracelet" (one piece its shop files there) ten of the
+        # first twelve cards of "jewellery set" (run 49679004153). Found by its words, as before.
+        kinds = _kinds("Apparel & Accessories > Jewelry > Jewelry Sets",
+                       "Grey Jasper Luke Silver, Stone and Cotton Voile SKINNY Necklace x Wrap Bracelet")
+        self.assertEqual({kind for kind in kinds if not kind.startswith("__")}, set())
 
 
 class DownlightsTests(unittest.TestCase):
@@ -107,8 +110,6 @@ class BuyersQueriesTests(unittest.TestCase):
         for query, kind in (
             ("ear studs", "earrings"),
             ("stud earrings", "earrings"),
-            ("jewellery set", "jewellery_set"),
-            ("jewelry sets", "jewellery_set"),
             ("card game", "card_game"),
             ("card games", "card_game"),
             ("downlights", "lamp"),

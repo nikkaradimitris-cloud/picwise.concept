@@ -140,7 +140,6 @@ _FIT: dict[str, tuple[tuple[str, ...], str]] = {
     "necklace": (tuple(), "taste"),
     "bracelet": (tuple(), "taste"),
     "earrings": (tuple(), "taste"),
-    "jewellery_set": (tuple(), "taste"),
     "sunglasses": (tuple(), "taste and face fit"),
     "watch": (tuple(), "taste -- a watch is jewellery before it is an instrument"),
     "hat": (("size",), "taste and head size"),
