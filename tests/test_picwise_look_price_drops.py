@@ -494,7 +494,9 @@ class FindLookTests(unittest.TestCase):
         self.assertIn("    its category: Electronics > Electronics Accessories > Computer Accessories > Input Devices > "
                       "Graphics...; google_product_category=Electronics > Electronics Accessories > Computer "
                       "Accessories > Input Devices > Graphics Tablets\n", self.text)
-        self.assertEqual(self.text.count("    read as: tablet"), 2)
+        # Its brand too (16/12: a shop's name at a title's start, "Starlight Beds | ... Mattress", read as the product).
+        self.assertEqual(self.text.count("; read as: tablet"), 2)
+        self.assertIn("    its brand: ", self.text)
 
     def test_a_phrase_no_title_holds_is_said(self) -> None:
         self.assertIn('the products whose title holds "no such thing": 0', self.text)

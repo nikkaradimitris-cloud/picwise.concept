@@ -538,7 +538,7 @@ def find_look(prepared: Any, phrases: Sequence[str], *, most: int = 20) -> None:
                                 if str(raw.get(name) or "").strip())
             print(f"  £{product.price_text} {raw.get('merchant_name') or '?'}: {_short(product.title, 80)}")
             print(f"    its category: {_short(product.category_text, 90) or '-'}; {shelves or 'no shelf field'}")
-            print(f"    read as: {', '.join(its_kinds) or 'no kind'}")
+            print(f"    its brand: {_short(product.brand, 60) or '-'}; read as: {', '.join(its_kinds) or 'no kind'}")
         if len(found) > most:
             print(f"  and {len(found) - most:,} more")
 
