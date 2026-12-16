@@ -46,6 +46,14 @@ class TitlePastItsBrandTests(unittest.TestCase):
         self.assertEqual(title_past_its_brand("Starlight Beds", "Starlight Beds"), "Starlight Beds")
         self.assertEqual(title_past_its_brand("Memory Foam Mattress", ""), "Memory Foam Mattress")
 
+    def test_a_brand_a_name_of_the_lexicon_begins_in_is_kept(self) -> None:
+        # The self-review of 2026-12-16: a brand that is the first word of a kind's name ("polo shirt",
+        # "baby monitor") would leave the title naming a wider kind, or none.
+        self.assertEqual(title_past_its_brand("Polo Shirt Navy - M", "Polo"), "Polo Shirt Navy - M")
+        self.assertEqual(title_past_its_brand("Baby Monitor with Camera", "Baby"), "Baby Monitor with Camera")
+        self.assertEqual(title_past_its_brand("Polo Ralph Lauren Custom Fit Polo Shirt", "Polo Ralph Lauren"),
+                         "Custom Fit Polo Shirt")
+
     def test_a_shops_mattress_titled_with_its_name_is_a_mattress(self) -> None:
         product = _product("Starlight Beds | Memory Foam Mattress with a luxurious Soft Cool cover", "Starlight Beds",
                            "Furniture > Beds & Accessories > Mattresses")

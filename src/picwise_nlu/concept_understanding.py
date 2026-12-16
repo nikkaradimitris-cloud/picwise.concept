@@ -1571,12 +1571,17 @@ def title_past_its_brand(title: str, brand: str) -> str:
     Google's "Mattresses" shelf the "Beds" of the shop's own name read as the product, a bed (made
     doubtful by the AI's line; never found by "mattress"). Kept whole when the brand is itself a name
     of the lexicon ("LEGO", "Hoover", "Kindle" name their kinds), when it runs into the next word
-    ("Applewood" is no "Apple"), or when nothing follows it."""
+    ("Applewood" is no "Apple"), when a name of the lexicon begins in it and runs on past it (a
+    brand "Polo" and its "Polo Shirt Navy" is a polo shirt, not a shirt), or when nothing follows it."""
     text, maker = str(title or ""), " ".join(str(brand or "").split())
     if len(maker) < 3 or text[: len(maker)].lower() != maker.lower():
         return text
     rest = text[len(maker):]
-    if rest[:1].isalnum() or normalize_understanding_text(maker) in _english_names():
+    maker_text = normalize_understanding_text(maker)
+    if rest[:1].isalnum() or maker_text in _english_names():
+        return text
+    size = len(maker_text.split())
+    if any(span.start < size < span.end for span in _concepts_in_text(text)):
         return text
     rest = rest.lstrip(" |:,.-\u2013\u2014")
     return rest if rest.strip() else text
