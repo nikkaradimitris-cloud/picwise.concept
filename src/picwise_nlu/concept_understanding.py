@@ -3163,11 +3163,14 @@ def query_allows_context(tokens: tuple[str, ...], marker: str) -> bool:
 
 
 # Words that may follow a product name in a title without changing what it is: a
-# colour or other preference word, a spec, a number, a packaging or version word.
+# colour or other preference word, a spec, a number, a packaging or version word, a model
+# line's word ("Pro", "Max", "Air": the daily task of 2026-12-16 found "Apple iPad Air" on
+# Google's "Tablet Computers" shelf doubtful, its kind named before "Air" as if in passing,
+# where "Apple iPad Pro" was a tablet; "Ultra" alike).
 _DESCRIPTOR_TAIL_WORDS = frozenset(
     """
     color colour colours colors version edition set sets pack packs pcs piece pieces
-    plus pro max mini lite uk eu us plug size type new
+    plus pro max mini lite air ultra uk eu us plug size type new
     """.split()
 )
 # Metals right after a product's name describe it, as "gold" and "silver" do: "... Diamond
