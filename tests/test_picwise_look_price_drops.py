@@ -582,6 +582,11 @@ class KindsAgainLookTests(unittest.TestCase):
         with redirect_stdout(out):
             look_price_drops.kinds_again_look(replace(cls.prepared, kinds=kinds))
         cls.moved = out.getvalue()
+        # Past the commonest ways (none shown here), every way a product loses a kind is listed.
+        out = io.StringIO()
+        with redirect_stdout(out):
+            look_price_drops.kinds_again_look(replace(cls.prepared, kinds=kinds), pairs=0)
+        cls.past = out.getvalue()
 
     @classmethod
     def tearDownClass(cls) -> None:
@@ -601,9 +606,25 @@ class KindsAgainLookTests(unittest.TestCase):
         self.assertIn("kettle +2 -0", self.moved)
         self.assertIn("toaster +0 -2", self.moved)
 
+    def test_past_the_commonest_ways_every_way_losing_a_kind_is_listed(self) -> None:
+        self.assertIn("  and 1 more ways, 2 products", self.past)
+        self.assertIn("  of those, the ways a product loses a kind it was read as (1 ways, 2 products), each with its "
+                      "cheapest:", self.past)
+        self.assertIn("    toaster -> kettle: 2", self.past)
+        self.assertIn(f"      £30.00 {TWO}: Fixturon Kettle 1.7L | {KETTLES}", self.past)
+
+    def test_a_narrower_kind_gained_or_doubt_left_loses_no_kind(self) -> None:
+        self.assertFalse(look_price_drops._loses_a_kind("shirt", "polo_shirt, shirt"))
+        self.assertFalse(look_price_drops._loses_a_kind("__uncertain_kind__", "lamp"))
+        self.assertFalse(look_price_drops._loses_a_kind("no kind", "__uncertain_kind__"))
+        self.assertTrue(look_price_drops._loses_a_kind("t_shirt", "__uncertain_kind__"))
+        self.assertTrue(look_price_drops._loses_a_kind("router", "transceiver_module"))
+
     def test_no_link_and_no_id_is_printed(self) -> None:
         self.assertNotIn("invalid", self.moved)
         self.assertNotIn("row-", self.moved)
+        self.assertNotIn("invalid", self.past)
+        self.assertNotIn("row-", self.past)
 
 
 class UnreadLinesLookTests(unittest.TestCase):
