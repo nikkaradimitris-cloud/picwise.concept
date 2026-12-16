@@ -637,12 +637,15 @@ def kind_look(prepared: Any, kind_ids: Sequence[str], *, most: int = 15, groups:
             print(f"    read as: {', '.join(sorted(kinds[index]))}")
 
 
-def kinds_again_look(prepared: Any, *, examples: int = 6, pairs: int = 60, kinds_listed: int = 40) -> None:
+def kinds_again_look(prepared: Any, *, examples: int = 6, pairs: int = 60, kinds_listed: int = 40,
+                     lost_ways: int = 60) -> None:
     """The kinds the code on the runner reads for each product a card can show, against the kinds the
     night's preparation read with the code on the server (`--kinds-again`, the daily task of 14/12: a
     change of the kind reader measured on the server's own catalogue before it is put to the owner):
     how many products change, by their kinds before and after, with the cheapest examples of each; and
-    per kind, the products it gains and loses. Read with the AI's categories when given (`--shelves`),
+    per kind, the products it gains and loses; and, past the commonest ways, every other way a product
+    loses a kind it was read as, with its cheapest (the daily task of 16/12: the risky changes are the few,
+    not the many). Read with the AI's categories when given (`--shelves`),
     as the preparation reads them; an answer the AI gave after the preparation can change a product too.
     Nothing is asked of any AI. Never a link or an id."""
     from picwise_providers.decision_labels import parse_price_amount
@@ -691,10 +694,35 @@ def kinds_again_look(prepared: Any, *, examples: int = 6, pairs: int = 60, kinds
             print(f"    £{product.price_text} {raw.get('merchant_name') or '?'}: {_short(product.title, 70)} | "
                   f"{_short(product.category_text, 90) or '-'}")
     if len(moved) > pairs:
-        print(f"  and {len(moved) - pairs:,} more ways, {sum(count for _pair, count in moved.most_common()[pairs:]):,} products")
+        rest = moved.most_common()[pairs:]
+        print(f"  and {len(rest):,} more ways, {sum(count for _pair, count in rest):,} products")
+        losing = [(pair, count) for pair, count in rest if _loses_a_kind(*pair)]
+        if losing:
+            print(f"  of those, the ways a product loses a kind it was read as ({len(losing):,} ways, "
+                  f"{sum(count for _pair, count in losing):,} products), each with its cheapest:")
+            for (before, after), count in losing[:lost_ways]:
+                print(f"    {before} -> {after}: {count:,}")
+                for index in sorted(samples[(before, after)], key=amount)[:2]:
+                    product = products[index]
+                    raw = product.raw if isinstance(product.raw, Mapping) else {}
+                    print(f"      £{product.price_text} {raw.get('merchant_name') or '?'}: {_short(product.title, 70)} | "
+                          f"{_short(product.category_text, 90) or '-'}")
+            if len(losing) > lost_ways:
+                print(f"    and {len(losing) - lost_ways:,} more")
     if gained or lost:
         names = sorted(set(gained) | set(lost), key=lambda kind: -(gained[kind] + lost[kind]))[:kinds_listed]
         print("  per kind, gained and lost: " + "; ".join(f"{kind} +{gained[kind]:,} -{lost[kind]:,}" for kind in names))
+
+
+# The names a kinds' look gives what is no kind of product: a product losing only one of these loses no kind.
+_NO_KIND_NAMES = frozenset({"__uncertain_kind__", "__accessory__", "no kind"})
+
+
+def _loses_a_kind(before: str, after: str) -> bool:
+    """Does a way of `kinds_again_look` ("t_shirt -> __uncertain_kind__") take from a product a kind it
+    was read as? Gaining a narrower kind ("shirt -> polo_shirt, shirt") or leaving doubt does not."""
+    gone = set(before.split(", ")) - set(after.split(", "))
+    return any(kind not in _NO_KIND_NAMES for kind in gone)
 
 
 # The words of a title counted for a line's products read as no kind (`unread_lines_look`): a name the
