@@ -122,7 +122,7 @@ chair|FU||chair,chairs,armchair,armchairs,recliner,recliners,accent chair,accent
 desk|FU||desk,desks,computer desk,office desk|γραφείο υπολογιστή,γραφεία υπολογιστή,γραφείο,γραφεία
 sofa|FU||sofa,sofas,couch,settee|καναπές,καναπέδες
 sofa_bed|FU|sofa|sofa bed,sofa beds|καναπές κρεβάτι,καναπέδες κρεβάτι
-bed|FU||bed,beds,bed frame|κρεβάτι,κρεβάτια
+bed|FU||bed,beds,bed frame,bed frames|κρεβάτι,κρεβάτια
 mattress|FU||mattress,mattresses|στρώμα,στρώματα
 wardrobe|FU||wardrobe,wardrobes|ντουλάπα,ντουλάπες
 shelving|FU||shelving unit,shelving units,shelf,shelves,shelving|ραφιέρα,ραφιέρες,ράφι,ράφια
