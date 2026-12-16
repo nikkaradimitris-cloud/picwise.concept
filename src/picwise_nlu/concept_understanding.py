@@ -2506,14 +2506,40 @@ def _title_named_head(title: str, category: str) -> str | None:
             return ACCESSORY_MARKER
         if head is None:
             # Named in passing -- unless the title names the same kind plainly further
-            # on: "Rattan Pendant Light Handwoven Rustic Farmhouse Ceiling Light".
+            # on: "Rattan Pendant Light Handwoven Rustic Farmhouse Ceiling Light" -- or the
+            # lead's own last noun names a kind its shelf's aisle may hold (`_lead_tail_kind`).
             loose = _head_of_text(lead, first_phrase=True)
             if loose is None or loose is ACCESSORY_MARKER or _head_of_text(title, strict_tail=True) != loose:
-                return UNCERTAIN_MARKER
+                tail = _lead_tail_kind(lead, category, loose)
+                if tail is None:
+                    return UNCERTAIN_MARKER
+                loose = tail
             head = loose
         if _lead_names_another_product_after(title, head):
             return UNCERTAIN_MARKER
         return head
+
+
+def _lead_tail_kind(lead: str, category: str, first: str | None) -> str | None:
+    """The kind a lead's own last noun names when another kind named before it only describes it,
+    on a shelf whose aisle may hold that kind: a "Wax Yellow Vernazza Football Collar Tee" on
+    "Shirts & Tops" is a t-shirt, a "Champion Polo Neck Bookstore Spellout Logo Sweatshirt" a
+    sweatshirt (the daily task of 2026-12-16: the first kind named, a football or a polo neck, made
+    them doubtful). None without a shelf, when the last noun names the first kind again, or when a
+    count or a size stands right before it ("... Laptop Intel Celeron 64GB SSD" lists its parts)."""
+    if not str(category or "").strip():
+        return None
+    tail = _head_of_text(lead, strict_tail=True)
+    if tail is None or tail is ACCESSORY_MARKER or tail == first:
+        return None
+    spans = [span for span in _concepts_in_text(lead) if span.concept_id == tail]
+    if not spans:
+        return None
+    tokens = normalize_understanding_text(lead).split()
+    before = tokens[spans[-1].start - 1] if spans[-1].start > 0 else ""
+    if before and (any(ch.isdigit() for ch in before) or _MEASUREMENT_RE.match(before)):
+        return None
+    return tail if _aisle_may_hold(category, tail) else None
     head = _head_of_text(title, strict_tail=True)
     if head is None:
         # A lead that names nothing may be a slogan before its comma: "You Miss, You Drink Funny
