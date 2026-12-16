@@ -129,6 +129,9 @@ _FIT: dict[str, tuple[tuple[str, ...], str]] = {
     "pyjamas": (("size",), "size and style"),
     "suit": (("size",), "size and cut"),
     "tracksuit": (("size",), "size and style"),
+    "jumpsuit": (("size",), "size and style"),
+    "costume": (("size",), "size and style"),
+    "motorcycle_suit": (("size",), "size and style"),
     "raincoat": (("size",), "size and style"),
     # Footwear worn for style rather than performance.
     "shoes": (("size",), "size and style -- the owner's own example of no best"),

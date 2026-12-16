@@ -80,6 +80,7 @@ class ProductConcept:
 _CONCEPT_TABLE = """
 washing_machine|HA||washing machine,washing machines,washer,washers|πλυντήριο ρούχων,πλυντήρια ρούχων,πλυντήριο,πλυντήρια
 tumble_dryer|HA||tumble dryer,tumble dryers,clothes dryer,clothes dryers|στεγνωτήριο,στεγνωτήρια,στεγνωτήριο ρούχων,στεγνωτήρια ρούχων
+clothes_airer|HA||clothes airer,clothes airers,heated airer,heated airers,heated clothes airer,heated clothes airers,heated clothes dryer,heated clothes dryers|απλώστρα,απλώστρες,ηλεκτρική απλώστρα,ηλεκτρικές απλώστρες
 washer_dryer|HA||washer dryer,washer dryers|πλυντήριο στεγνωτήριο,πλυντήρια στεγνωτήρια,πλυντηριοστεγνωτήριο
 dishwasher|HA||dishwasher,dishwashers|πλυντήριο πιάτων,πλυντήρια πιάτων
 refrigerator|HA||fridge,fridges,refrigerator,refrigerators,fridge freezer,fridge freezers|ψυγείο,ψυγεία,ψυγειοκαταψύκτης,ψυγειοκαταψύκτες
@@ -238,7 +239,7 @@ drill_bits|HT||drill bits,drill bit set|τρυπάνια,τρυπάνι,μύτε
 tool_box|HT||tool box,toolbox,tool case|εργαλειοθήκη,εργαλειοθήκες
 multimeter|HT||multimeter,multimeters|πολύμετρο
 soldering_iron|HT||soldering iron|κολλητήρι
-hand_saw|HT||hand saw,hand saws|πριόνι,πριόνια
+hand_saw|HT||hand saw,hand saws,pruning saw,pruning saws|πριόνι,πριόνια,πριόνι κλαδέματος
 work_gloves|HT|gloves|work gloves|γάντια εργασίας
 lawn_mower|GA||lawn mower,lawn mowers,lawnmower,mower|χλοοκοπτικό,χλοοκοπτικά,μηχανή γκαζόν
 robot_mower|GA|lawn_mower|robotic lawn mower,robot mower,robot lawn mower|ρομποτικό χλοοκοπτικό
@@ -305,6 +306,7 @@ polo_shirt|CL|shirt|polo shirt,polo shirts,polo,polos|μπλουζάκι πόλ�
 hoodie|CL||hoodie,hoodies,sweatshirt,sweatshirts|φούτερ
 sweater|CL||sweater,sweaters,jumper,jumpers,cardigan,cardigans,polo neck,polo necks|πουλόβερ,ζακέτα
 dress|CL||dress,dresses|φόρεμα,φορέματα
+costume|CL||fancy dress,fancy dress costume,fancy dress costumes,~costume,~costumes|αποκριάτικη στολή,αποκριάτικες στολές,στολή μεταμφίεσης
 skirt|CL||skirt,skirts|φούστα,φούστες
 shorts|CL||shorts|σορτς,βερμούδα
 leggings|CL||leggings|κολάν
@@ -313,6 +315,8 @@ socks|CL||socks|κάλτσες
 swimwear|CL||swimwear,swimsuit,swim shorts,bikini|μαγιό
 pyjamas|CL||pyjamas,pajamas|πιτζάμες
 suit|CL||suit,suits|κοστούμι,κουστούμι
+jumpsuit|CL||jumpsuit,jumpsuits,playsuit,playsuits,romper,rompers,romper suit,romper suits|ολόσωμη φόρμα,ολόσωμες φόρμες
+motorcycle_suit|CL||motorcycle suit,motorcycle suits,motorbike suit,motorbike suits,over suit,over suits,oversuit,oversuits|στολή μηχανής,στολές μηχανής
 tracksuit|CL||tracksuit,tracksuits,tracksuit set,tracksuit sets|αθλητική φόρμα,αθλητικές φόρμες,σετ φόρμας
 safety_vest|CL||hi vis vest,safety vest|γιλέκο ασφαλείας
 raincoat|CL||raincoat,rain jacket|αδιάβροχο
@@ -332,6 +336,7 @@ necklace|JW||necklace,necklaces,~pendant|κολιέ,μενταγιόν
 bracelet|JW||bracelet,bracelets|βραχιόλι,βραχιόλια
 earrings|JW||earrings,ear studs,stud earrings|σκουλαρίκια,σκουλαρίκι
 sunglasses|JW||sunglasses|γυαλιά ηλίου
+cufflinks|JW||cufflinks,cufflink,cuff links,cuff link|μανικετόκουμπα,μανικετόκουμπο
 bag|JW||bag,bags|τσάντα,τσάντες
 backpack|JW|bag|backpack,backpacks,rucksack|σακίδιο,σακίδιο πλάτης,τσάντα πλάτης
 laptop_bag|JW|bag|laptop bag,laptop bags,laptop case,laptop cases,laptop sleeve,laptop sleeves|τσάντα laptop,τσάντα λάπτοπ,θήκη laptop,θήκη λάπτοπ
