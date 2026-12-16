@@ -33,9 +33,17 @@ class TitlePastItsBrandTests(unittest.TestCase):
     def test_the_brand_a_title_opens_with_is_left_out(self) -> None:
         self.assertEqual(title_past_its_brand("Starlight Beds | Memory Foam Mattress with a cover", "Starlight Beds"),
                          "Memory Foam Mattress with a cover")
+        self.assertEqual(title_past_its_brand("Bed Kingdom - Oslo Divan Bed Double", "Bed Kingdom"), "Oslo Divan Bed Double")
+
+    def test_a_brand_naming_no_kind_is_kept(self) -> None:
+        # The self-review of 2026-12-16 (run 49695439202): left out, it only moved the lead, and the
+        # cap led with Mickey Mouse.
+        self.assertEqual(title_past_its_brand("Disney - Mickey Mouse | Kids Mickey Face Baseball Cap", "Disney"),
+                         "Disney - Mickey Mouse | Kids Mickey Face Baseball Cap")
         self.assertEqual(title_past_its_brand("Fila Navy Lonny Drawstring Joggers - M", "Fila"),
-                         "Navy Lonny Drawstring Joggers - M")
-        self.assertEqual(title_past_its_brand("Nike - Air Max 90", "Nike"), "Air Max 90")
+                         "Fila Navy Lonny Drawstring Joggers - M")
+        # Nor when what follows it names no kind.
+        self.assertEqual(title_past_its_brand("Starlight Beds | Gift Card", "Starlight Beds"), "Starlight Beds | Gift Card")
 
     def test_a_brand_that_names_its_kind_or_runs_on_is_kept(self) -> None:
         self.assertEqual(title_past_its_brand("LEGO Star Wars Millennium Falcon 75192", "LEGO"),
