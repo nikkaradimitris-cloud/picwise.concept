@@ -161,7 +161,7 @@ battery|CO||household battery,household batteries,rechargeable battery,rechargea
 pen|CO||ballpoint pen,ballpoint pens,ballpoint,ballpoints,gel pen,gel pens,rollerball pen,rollerball pens,fountain pen,fountain pens,~pen,~pens|στυλό,στιλό
 marker|CO||marker,markers,marker pen,marker pens,permanent marker,permanent markers,whiteboard marker,whiteboard markers,highlighter,highlighters|μαρκαδόρος,μαρκαδόροι,υπογραμμιστής,υπογραμμιστές
 folder|CO||folder,folders,ring binder,ring binders,lever arch file,lever arch files,document folder,document folders|ντοσιέ,φάκελος εγγράφων,φάκελοι εγγράφων,κλασέρ
-network_switch|CO||network switch,network switches,ethernet switch,ethernet switches|μεταγωγέας δικτύου,μεταγωγείς δικτύου,switch δικτύου
+network_switch|CO||network switch,network switches,ethernet switch,ethernet switches,gigabit switch,gigabit switches,poe switch,poe switches,managed switch,managed switches,unmanaged switch,unmanaged switches|μεταγωγέας δικτύου,μεταγωγείς δικτύου,switch δικτύου
 media_converter|CO||media converter,media converters,fibre media converter,fibre media converters,fiber media converter,fiber media converters|μετατροπέας μέσων,μετατροπείς μέσων
 network_card|CO||network card,network cards,network interface card,network interface cards|κάρτα δικτύου,κάρτες δικτύου
 transceiver_module|CO||transceiver module,transceiver modules,network transceiver,network transceivers,sfp module,sfp modules,sfp transceiver,sfp transceivers,optical transceiver,optical transceivers,~transceiver|πομποδέκτης δικτύου,πομποδέκτες δικτύου,πομποδέκτης sfp
