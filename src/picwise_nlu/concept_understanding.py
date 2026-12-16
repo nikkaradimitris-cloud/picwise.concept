@@ -1529,6 +1529,17 @@ def _weak_kind_of_the_shelf(category: str) -> str | None:
     return None
 
 
+def _type_names_the_weak_kind(product_type: str, kind: str) -> bool:
+    """Is a type's narrowest shelf a weak name of `kind` and nothing else: Natkina's "Jewellery > Rings".
+    The daily task of 2026-12-16: the type being the authority and naming no kind by a full name, its
+    rings were doubtful, though Google's "Jewelry > Rings" named rings by the same weak form (the mend of
+    15/12, `_weak_kind_of_the_shelf`); 1,051 of the 2,186 products on that line were still unread."""
+    segments = [segment for segment in re.split(r"\s*(?:>|/)\s*", str(product_type or "")) if segment.strip()]
+    if not segments:
+        return False
+    return _weak_name_kinds().get(normalize_understanding_text(segments[-1])) == frozenset({kind})
+
+
 # A shelf's list of what it holds: "Jewellery & Watches", "Handbags, Wallets & Cases".
 # Not at "/", which joins two names for one thing on a shelf ("Laptops/Notebooks").
 _SHELF_LIST_SPLIT_RE = re.compile(r"\s*(?:&|,|\band\b|\bκαι\b)\s*", flags=re.IGNORECASE)
@@ -1719,6 +1730,14 @@ def _annotate_kinds(product_type: str, category: str, title: str, *, aisle_rule:
                 and not _type_ends_in_another_products_word(product_type, lead_head)
             ):
                 return frozenset(broader_concepts(lead_head))
+            # Natkina types its rings "Jewellery > Rings" on Google's "Jewelry > Rings": the type
+            # names the kind Google's shelf names by the same weak form (`_type_names_the_weak_kind`).
+            weak = _weak_kind_of_the_shelf(category)
+            if weak is not None and _type_names_the_weak_kind(product_type, weak):
+                verdict = _title_lead_verdict(title, [weak], trust_title=True, category=category)
+                if verdict in (ACCESSORY_MARKER, UNCERTAIN_MARKER):
+                    return frozenset({verdict})
+                return frozenset(broader_concepts(verdict or weak))
             return frozenset({UNCERTAIN_MARKER})
         if not title_spans:
             # Google's "Jewelry > Rings" names its kind by a weak form only; it is heard when
