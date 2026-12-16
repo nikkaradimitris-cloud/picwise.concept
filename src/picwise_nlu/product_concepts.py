@@ -122,14 +122,14 @@ chair|FU||chair,chairs,armchair,armchairs,recliner,recliners,accent chair,accent
 desk|FU||desk,desks,computer desk,office desk|γραφείο υπολογιστή,γραφεία υπολογιστή,γραφείο,γραφεία
 sofa|FU||sofa,sofas,couch,settee|καναπές,καναπέδες
 sofa_bed|FU|sofa|sofa bed,sofa beds|καναπές κρεβάτι,καναπέδες κρεβάτι
-bed|FU||bed,beds,bed frame,bed frames|κρεβάτι,κρεβάτια
+bed|FU||bed,beds,bed frame,bed frames,divan,divans,divan bed,divan beds,divan base,divan bases|κρεβάτι,κρεβάτια
 mattress|FU||mattress,mattresses|στρώμα,στρώματα
 wardrobe|FU||wardrobe,wardrobes|ντουλάπα,ντουλάπες
 shelving|FU||shelving unit,shelving units,shelf,shelves,shelving|ραφιέρα,ραφιέρες,ράφι,ράφια
 bookcase|FU|shelving|bookcase,bookcases,~bookshelf,~bookshelves|βιβλιοθήκη,βιβλιοθήκες
 table|FU||table,tables|τραπέζι,τραπέζια,τραπεζάκι,τραπεζαρία
 bedside_table|FU||bedside table,bedside tables,bedside cabinet,bedside cabinets,bedside,bedsides,nightstand,nightstands,night stand,night stands|κομοδίνο,κομοδίνα
-lamp|FU||lamp,lamps,desk lamp,ceiling light,ceiling lights,pendant light,pendant lights,wall light,wall lights,chandelier,chandeliers,light fitting,light fittings,downlight,downlights|φωτιστικό,φωτιστικά,πορτατίφ,φωτιστικό οροφής
+lamp|FU||lamp,lamps,desk lamp,ceiling light,ceiling lights,pendant light,pendant lights,wall light,wall lights,chandelier,chandeliers,light fitting,light fittings,downlight,downlights,spotlight,spotlights|φωτιστικό,φωτιστικά,πορτατίφ,φωτιστικό οροφής
 light_bulb|FU||light bulb,light bulbs,led bulb,smart bulb|λάμπα,λάμπες,λαμπτήρας,λαμπτήρες
 smart_plug|FU||smart plug,smart plugs|έξυπνη πρίζα,έξυπνες πρίζες
 smartphone|PH||smartphone,smartphones,smart phone,smart phones,android phone,android phones,galaxy phone,galaxy phones|σμαρτφόν,έξυπνο κινητό,έξυπνα κινητά
