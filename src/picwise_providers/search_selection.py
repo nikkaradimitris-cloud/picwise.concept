@@ -30,6 +30,7 @@ from picwise_nlu.concept_understanding import (
     read_condition_request,
     strip_accents_if_needed,
     suggest_product_names,
+    title_past_its_brand,
     understand_product_query,
     words_after_product_name,
 )
@@ -1287,7 +1288,10 @@ def remember_product_kinds(
 
 def product_kind_key(product: ProviderProduct, fields: dict[str, str]) -> tuple[str, str, str]:
     raw = product.raw if isinstance(product.raw, dict) else {}
-    return (str(raw.get("product_type") or ""), fields["category"], str(product.title or ""))
+    # The title without the brand it opens with (`title_past_its_brand`, 2026-12-16): "Starlight Beds |
+    # Memory Foam Mattress" is a mattress, whatever its shop's name says.
+    title = title_past_its_brand(str(product.title or ""), str(product.brand or ""))
+    return (str(raw.get("product_type") or ""), fields["category"], title)
 
 
 def _product_concepts(product: ProviderProduct, fields: dict[str, str]) -> frozenset[str]:
