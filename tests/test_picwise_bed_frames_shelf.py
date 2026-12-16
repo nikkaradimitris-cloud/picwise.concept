@@ -33,8 +33,23 @@ class BedFramesTests(unittest.TestCase):
             with self.subTest(title=title):
                 self.assertEqual(set(annotate_product_concepts("", BEDS, title)), {"bed"})
 
-    def test_a_buyer_asking_for_bed_frames_means_beds(self) -> None:
-        self.assertEqual(understand_product_query("bed frames").concept_id, "bed")
+    def test_a_divan_is_a_bed_and_a_spotlight_filed_with_the_beds_a_light(self) -> None:
+        # With the shelf naming beds, a "Standard Divan Base" (a base of another product, read so)
+        # and a "Wall Spotlight" a shop files there would have been doubtful and a bed (run 49682865955):
+        # "divan" and "spotlight" are names now.
+        self.assertEqual(
+            set(annotate_product_concepts("", BEDS, "Standard Divan Base | Choose your Draws and Headboard - 2ft6 Small")),
+            {"bed"},
+        )
+        self.assertEqual(
+            set(annotate_product_concepts("", BEDS, "Firstlight Clifton LED Wall Spotlight 3W with USB Port")), {"lamp"}
+        )
+
+    def test_a_buyer_asking_for_bed_frames_or_divans_means_beds(self) -> None:
+        for query in ("bed frames", "divan", "divan bed"):
+            with self.subTest(query=query):
+                self.assertEqual(understand_product_query(query).concept_id, "bed")
+        self.assertEqual(understand_product_query("spotlights").concept_id, "lamp")
 
 
 if __name__ == "__main__":
