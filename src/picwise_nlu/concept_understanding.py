@@ -2905,6 +2905,10 @@ _TAXONOMY_PATH = (
 # 2026-10-23: 35 cameras were doubtful). A "Design" describes a product, as a style does: the
 # word comes in only by Google's "Graphic Design & Illustration Software", and made a "... Ottoman
 # Bed Grey Spacious Storage Bed Design" on the beds' shelf doubtful (the self-review of 2026-12-16).
+# "Indoor", "Speed" and "Beauty" come in only where Google's shelves join two words before one
+# noun or name a department ("Indoor & Outdoor Plants", "Speed & Agility Ladders", "Health &
+# Beauty"), and made shoes named by their model doubtful on a shoes shelf: "Adidas Gazelle Indoor",
+# "Hoka Mafate Speed 2", "Puma Slipstream Lo Beauty" (the daily task of 2026-12-17).
 _NOT_PRODUCT_NOUNS = frozenset(
     """
     accessories accessory parts part supplies supply products product equipment gear
@@ -2913,7 +2917,7 @@ _NOT_PRODUCT_NOUNS = frozenset(
     machines machine units unit suites suite appliances appliance models model series
     range combos combo packages package extractors extractor materials essentials
     decor decorations paraphernalia manuals mixes feed hunting boxing hockey baseball
-    body bodies design designs
+    body bodies design designs indoor speed beauty
     apple apples orange oranges cream creams charcoal sand stone stones slate copper
     bronze brass chrome ivory natural oak walnut walnuts pine rose roses mint olive
     olives lime limes peach peaches plum plums cherry cherries navy teal coral lilac
