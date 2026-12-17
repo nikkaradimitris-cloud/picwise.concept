@@ -1234,6 +1234,41 @@ def note_shop_look(note_path: Path | None, shop_named: str, *, most: int = 60) -
         print(f"  {line}")
 
 
+def note_path_look(note_path: Path | None, dotted: str) -> None:
+    """What the night's public note (`--note`) holds at one place (`--note-path`, a dotted path such as
+    "checks.applied.shops_out"): its keys and short values, a link never printed (the daily task of
+    17/12, which shop was out that the night before was not)."""
+    import re
+
+    print()
+    if note_path is None or not note_path.is_file():
+        print(f"the night's note at {dotted}: no note to read")
+        return
+    try:
+        value: Any = json.loads(note_path.read_text(encoding="utf-8"))
+    except ValueError:
+        print("the night's note could not be read")
+        return
+    for part in [piece for piece in dotted.split(".") if piece]:
+        value = value.get(part) if isinstance(value, Mapping) else None
+    link = re.compile(r"https?://|www\.", flags=re.IGNORECASE)
+
+    def plain(item: Any) -> str:
+        text = json.dumps(item, ensure_ascii=False) if not isinstance(item, str) else item
+        return "(a link)" if link.search(text) else _short(text, 120)
+
+    if isinstance(value, Mapping):
+        print(f"the night's note at {dotted}: {len(value):,} entries")
+        for key, item in sorted(value.items()):
+            print(f"  {_short(key, 60)}: {plain(item)}")
+    elif isinstance(value, (list, tuple)):
+        print(f"the night's note at {dotted}: {len(value):,} entries")
+        for item in value[:80]:
+            print(f"  {plain(item)}")
+    else:
+        print(f"the night's note at {dotted}: {plain(value)}")
+
+
 def main(argv: Sequence[str]) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("catalogue")
@@ -1251,6 +1286,7 @@ def main(argv: Sequence[str]) -> int:
     parser.add_argument("--exact-lines", action="store_true")
     parser.add_argument("--left", default="")
     parser.add_argument("--note-shop", default="")
+    parser.add_argument("--note-path", action="append", default=[])
     parser.add_argument("--unread-detail", type=int, default=12)
     args = parser.parse_args(list(argv))
     if args.shelves:
@@ -1286,6 +1322,8 @@ def main(argv: Sequence[str]) -> int:
             memory_nights_look(left_out, db)
             if args.ledger and Path(args.ledger).is_file():
                 ledger_look(prepared.products, Path(args.ledger), shop_named=args.shop, night=night)
+            for dotted in args.note_path:
+                note_path_look(Path(args.note) if args.note else None, dotted)
             if args.note_shop:
                 note_shop_look(Path(args.note) if args.note else None, args.note_shop)
             if args.left:
