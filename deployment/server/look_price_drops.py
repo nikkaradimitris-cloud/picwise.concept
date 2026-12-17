@@ -1083,6 +1083,102 @@ def ledger_look(products: Sequence[Any], ledger_path: Path, *, shop_named: str =
             print(f"  {_pounds(pence if pence >= 0 else None)}: {title} | {said}")
 
 
+def left_look(db: sqlite3.Connection | None, ledger_path: Path | None, decisions_path: Path | None,
+              shop_named: str, *, examples: int = 6) -> None:
+    """The products of the shop named kept the night before and not tonight (`--left`, the daily task
+    of 17/12, when MyBeauty.Boutique went from 1,430 products on the site to 96, its feed the same):
+    for each, what the checks' ledger holds of it (its state, the reason of a cut, the stock its own
+    site was read at, when it was asked, passed or cut, the site's price read against the feed's)
+    and what the night's decisions said; counts by each, with examples. Counts, titles, prices and
+    nights only, never a link or an id."""
+    import gzip
+
+    if db is None:
+        print("the products that left: no memory to read")
+        return
+    nights = [row[0] for row in db.execute("SELECT night FROM nights ORDER BY night")]
+    if len(nights) < 2:
+        print("the products that left: fewer than two nights in the memory")
+        return
+    last, before = nights[-1], nights[-2]
+    rows = [(str(key), str(title)) for key, title in db.execute(
+        "SELECT key, title FROM products WHERE shop = ? AND last_seen = ?", (shop_named, before))]
+    print()
+    print(f"{shop_named}, kept on {before} and not on {last}: {len(rows):,}")
+    if not rows:
+        return
+    book = None
+    if ledger_path is not None and ledger_path.is_file():
+        from picwise_checks import ledger as checks_ledger
+
+        try:
+            book = checks_ledger.load(ledger_path)
+        except (OSError, ValueError, EOFError) as error:
+            print(f"the checks' ledger could not be read: {type(error).__name__}")
+    decided: dict[str, Any] = {}
+    if decisions_path is not None and decisions_path.is_file():
+        try:
+            with gzip.open(decisions_path, "rt", encoding="utf-8") as handle:
+                decided = json.load(handle)
+        except (OSError, EOFError, ValueError) as error:
+            print(f"the night's decisions could not be read: {type(error).__name__}")
+    sets = {name: frozenset(decided.get(name) or ()) for name in ("enter", "returning", "passed")}
+    wait = decided.get("wait") or {}
+    cut = decided.get("cut") or {}
+
+    def ratio_of(entry: Any) -> str:
+        try:
+            site, feed = float(str(entry.site_price).split()[0]), float(str(entry.feed_price).split()[0])
+        except (AttributeError, ValueError, IndexError):
+            return "no prices to compare"
+        if feed <= 0:
+            return "no prices to compare"
+        share = site / feed
+        return ("the site's price under half the feed's" if share < 0.5 else
+                "the site's price 50-90% of the feed's" if share < 0.9 else
+                "the site's price within 10% of the feed's" if share <= 1.1 else "the site's price over the feed's")
+
+    tallies: dict[str, Counter] = {name: Counter() for name in
+                                   ("state", "reason", "stock", "asked", "decided", "prices")}
+    samples: dict[str, list[str]] = defaultdict(list)
+    for key, title in rows:
+        entry = book.products.get(key) if book is not None else None
+        if entry is None:
+            state = "not in the ledger"
+        else:
+            state = str(entry.state or "-")
+            tallies["reason"][str(entry.reason or "-")] += 1
+            tallies["stock"][f"{entry.stock or '-'} ({entry.stock_on or 'never'})"] += 1
+            tallies["asked"][str(entry.asked or "never")] += 1
+            tallies["prices"][ratio_of(entry)] += 1
+        tallies["state"][state] += 1
+        said = [name for name in ("enter", "returning", "passed") if key in sets[name]]
+        if key in wait:
+            said.append(f"wait ({wait[key]})")
+        if key in cut:
+            said.append(f"cut ({cut[key]})")
+        tallies["decided"][", ".join(said) or "in none"] += 1
+        if len(samples[state]) < examples:
+            if entry is None:
+                samples[state].append(_short(title, 60))
+            else:
+                samples[state].append(
+                    f"{_short(title, 60)} | asked {entry.asked or '-'}; passed {entry.passed_on or '-'}; "
+                    f"cut {entry.cut_on or '-'}" + (f" ({entry.reason})" if entry.reason else "")
+                    + f"; stock {entry.stock or '-'} ({entry.stock_on or '-'}); the site's price "
+                    f"{entry.site_price or 'none read'}; the feed's at its pass {entry.feed_price or '-'}")
+    for name, label in (("state", "by its state in the ledger"), ("reason", "by the reason of a cut"),
+                        ("stock", "by the stock its site was read at"), ("asked", "by the night it was asked"),
+                        ("prices", "by the site's price against the feed's"),
+                        ("decided", "by the night's decisions")):
+        if tallies[name]:
+            print(f"  {label}: " + "; ".join(f"{value} {count:,}" for value, count in tallies[name].most_common(8)))
+    for state, lines in samples.items():
+        print(f"  {state}, for example:")
+        for line in lines:
+            print(f"    {line}")
+
+
 def main(argv: Sequence[str]) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("catalogue")
@@ -1098,6 +1194,7 @@ def main(argv: Sequence[str]) -> int:
     parser.add_argument("--search", action="append", default=[])
     parser.add_argument("--unread-lines", action="store_true")
     parser.add_argument("--exact-lines", action="store_true")
+    parser.add_argument("--left", default="")
     parser.add_argument("--unread-detail", type=int, default=12)
     args = parser.parse_args(list(argv))
     if args.shelves:
@@ -1133,6 +1230,9 @@ def main(argv: Sequence[str]) -> int:
             memory_nights_look(left_out, db)
             if args.ledger and Path(args.ledger).is_file():
                 ledger_look(prepared.products, Path(args.ledger), shop_named=args.shop, night=night)
+            if args.left:
+                left_look(db, Path(args.ledger) if args.ledger else None,
+                          Path(args.decisions) if args.decisions else None, args.left)
             if args.find:
                 find_look(prepared, args.find)
             if args.kind:
