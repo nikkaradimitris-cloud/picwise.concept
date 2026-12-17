@@ -1179,6 +1179,61 @@ def left_look(db: sqlite3.Connection | None, ledger_path: Path | None, decisions
             print(f"    {line}")
 
 
+def note_shop_look(note_path: Path | None, shop_named: str, *, most: int = 60) -> None:
+    """Every place the night's public note (`--note`) names the shop given (`--note-shop`, the daily
+    task of 17/12, MyBeauty.Boutique's 1,341 products gone from the site though they passed): the
+    path to it and what stands beside it, numbers and short words only; a value that holds a link is
+    never printed."""
+    import re
+
+    print()
+    if note_path is None or not note_path.is_file():
+        print(f"the night's note naming {shop_named}: no note to read")
+        return
+    try:
+        note = json.loads(note_path.read_text(encoding="utf-8"))
+    except ValueError:
+        print("the night's note could not be read")
+        return
+    link = re.compile(r"https?://|www\.", flags=re.IGNORECASE)
+    found: list[str] = []
+
+    def plain(value: Any) -> str:
+        if isinstance(value, (int, float, bool)) or value is None:
+            return str(value)
+        if isinstance(value, str):
+            return "(a link)" if link.search(value) else _short(value, 60)
+        if isinstance(value, Mapping):
+            return "{" + ", ".join(f"{key}: {plain(item)}" for key, item in list(value.items())[:12]) + "}"
+        if isinstance(value, (list, tuple)):
+            return "[" + ", ".join(plain(item) for item in list(value)[:8]) + (", ..." if len(value) > 8 else "") + "]"
+        return type(value).__name__
+
+    def walk(value: Any, path: str) -> None:
+        if len(found) >= most:
+            return
+        if isinstance(value, Mapping):
+            if shop_named in value:
+                found.append(f"{path}[{shop_named}] = {plain(value[shop_named])}")
+            if any(item == shop_named for item in value.values() if isinstance(item, str)):
+                found.append(f"{path} = {plain(value)}")
+                return
+            for key, item in value.items():
+                if key != shop_named:
+                    walk(item, f"{path}.{key}" if path else str(key))
+        elif isinstance(value, (list, tuple)):
+            for place, item in enumerate(value):
+                if isinstance(item, str) and item == shop_named:
+                    found.append(f"{path}[{place}] = {shop_named}")
+                else:
+                    walk(item, f"{path}[{place}]")
+
+    walk(note, "")
+    print(f"the night's note naming {shop_named}: {len(found):,} places" + (" (the first ones)" if len(found) >= most else ""))
+    for line in found:
+        print(f"  {line}")
+
+
 def main(argv: Sequence[str]) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("catalogue")
@@ -1195,6 +1250,7 @@ def main(argv: Sequence[str]) -> int:
     parser.add_argument("--unread-lines", action="store_true")
     parser.add_argument("--exact-lines", action="store_true")
     parser.add_argument("--left", default="")
+    parser.add_argument("--note-shop", default="")
     parser.add_argument("--unread-detail", type=int, default=12)
     args = parser.parse_args(list(argv))
     if args.shelves:
@@ -1230,6 +1286,8 @@ def main(argv: Sequence[str]) -> int:
             memory_nights_look(left_out, db)
             if args.ledger and Path(args.ledger).is_file():
                 ledger_look(prepared.products, Path(args.ledger), shop_named=args.shop, night=night)
+            if args.note_shop:
+                note_shop_look(Path(args.note) if args.note else None, args.note_shop)
             if args.left:
                 left_look(db, Path(args.ledger) if args.ledger else None,
                           Path(args.decisions) if args.decisions else None, args.left)
