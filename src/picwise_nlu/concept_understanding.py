@@ -1703,14 +1703,6 @@ def _annotate_kinds(product_type: str, category: str, title: str, *, aisle_rule:
         bases, category_says_accessory = _category_heads(category, title)
         if category_says_accessory:
             return frozenset({ACCESSORY_MARKER})
-        if bases and _type_names_a_shelf_elsewhere(product_type, category) and not any(
-            span.concept_id == base or _related(span.concept_id, base)
-            for span in _concepts_in_text(title)
-            for base in bases
-        ):
-            # The shop's own two labels disagree, and the title names neither kind: its bouquets
-            # typed "Flowers" and filed on Google's "Dinnerware" are no dinner sets.
-            return frozenset({UNCERTAIN_MARKER})
     title_spans = _concepts_in_text(title)
     if bases and title_spans:
         # "Smartphone USB-C" on a microphone whose title says "Microphone | Used for:
@@ -2790,39 +2782,6 @@ def _shelf_paths(shelf: str) -> frozenset[tuple[str, ...]]:
 def _shelf_aisles(shelf: str) -> frozenset[str]:
     """The aisles of Google's a shop's own shelf is in (`_shelf_paths`)."""
     return frozenset(path[0] for path in _shelf_paths(shelf))
-
-
-def _type_names_a_shelf_elsewhere(product_type: str, category: str) -> bool:
-    """Does a shop's own type, naming no kind PicWise knows, name one of Google's shelves by its very
-    name, every path of which lies in another aisle than the product's Google category (their first two
-    names differ)?
-
-    The daily task of 2026-12-19, the quality meter's wrong cards of the 7 days to 18/12: two bouquets of
-    Happy Days Factory Flowers among the cards of "dinner set" (the price look's `--find`, run
-    50408433621): the shop types them "Flowers", Google's "Home & Garden > Plants > Flowers", and files
-    them on Google's "Home & Garden > Kitchen & Dining > Tableware > Dinnerware". The type names no kind
-    PicWise knows, so the category decided, and its kind was read as the shelf's. Only a type that is a
-    kind label is asked (`_type_is_informative`: "Flowers", not "Video Gaming" or "simple"), and only by
-    its very name among Google's shelves, never a shelf that only ends in its last word; the category
-    only by its first field that is a path of Google's. A type that names a kind is read as before."""
-    if not _type_is_informative(product_type):
-        return False
-    by_name, _by_word = _google_shelf_paths()
-    name = _us_shelf_name(product_type)
-    paths = by_name.get(name) or by_name.get(_in_the_singular(name))
-    if not paths:
-        return False
-    aisles_of_google = set(_AISLE_HOLDS) | set(_aisle_departments())
-    for crumb in str(category or "").split(CATEGORY_FIELD_SEPARATOR.strip()):
-        names = tuple(
-            _us_shelf_name(segment)
-            for segment in (" ".join(part.lower().split()) for part in _BREADCRUMB_SPLIT_RE.split(crumb))
-            if segment
-        )
-        if len(names) < 2 or names[0] not in aisles_of_google:
-            continue
-        return not any(path[: min(2, len(path))] == names[: min(2, len(path))] for path in paths)
-    return False
 
 
 def _written_holds(path: tuple[str, ...]) -> str | None:
