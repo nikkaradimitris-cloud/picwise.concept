@@ -116,6 +116,11 @@ class BandsAreRingsTests(unittest.TestCase):
         self.assertEqual(understand_product_query("eternity band").concept_id, "ring")
         self.assertEqual(understand_product_query("wedding bands").concept_id, "ring")
 
+    def test_a_band_named_a_ring_too_is_a_ring(self) -> None:
+        # A ring's one-word name right after its other name names the same product.
+        self.assertEqual(_kinds("", RINGS, "9ct Gold Plated Wedding Band Ring 4mm"), {"ring"})
+        self.assertEqual(_kinds("", "", "9ct Gold Plated Wedding Band Ring 4mm"), {"ring"})
+
     def test_other_bands_stay_what_they_were(self) -> None:
         self.assertEqual(
             _kinds("", "Apparel & Accessories > Jewelry > Watch Accessories > Watch Bands", "Leather Watch Band 20mm Brown"),

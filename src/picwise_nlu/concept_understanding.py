@@ -3357,6 +3357,18 @@ _COLOUR_TAIL_WORDS = frozenset(
 )
 
 
+@lru_cache(maxsize=4096)
+def _one_word_names(concept_id: str) -> frozenset[str]:
+    """A kind's own names of one word, weak ones included ("ring", "rings" of the ring): right after
+    another of its names they name the same product, as in "9ct Gold Plated Wedding Band Ring 4mm"
+    (the daily task of 2026-12-22, when "wedding band" became a ring's name)."""
+    concept = get_product_concepts_by_id().get(concept_id)
+    if concept is None:
+        return frozenset()
+    names = (normalize_understanding_text(name) for name in concept.english + concept.weak)
+    return frozenset(name for name in names if name and " " not in name)
+
+
 def _is_descriptor_word(token: str) -> bool:
     if not token or any(ch.isdigit() for ch in token):
         return True
@@ -3514,6 +3526,7 @@ def _head_of_text(
         and not _is_descriptor_word(tokens[head.end])
         and tokens[head.end] not in _METAL_TAIL_WORDS
         and tokens[head.end] not in _COLOUR_TAIL_WORDS
+        and tokens[head.end] not in _one_word_names(head.concept_id)
     ):
         # The text names the product in passing, with a word PicWise cannot read right
         # after it: "Truck Bed Tailgate Extender", "Power banks and batteries". On
