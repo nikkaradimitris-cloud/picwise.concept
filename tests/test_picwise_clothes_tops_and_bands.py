@@ -14,6 +14,9 @@ Google's, 7,059 were read as no kind or doubtful, so no search for their kind sh
 - Natkina's "Rainbow Eternity Heart Band" on Google's "Rings", typed "Jewellery > Rings": the lead's
   noun "band" named another product (a watch band, a resistance band), so the ring was doubtful.
   "Eternity band" and "wedding band" are rings' own names.
+- ANCHOR & CREW titles its tops "... Organic Cotton Sweatshirt Heather Black/S": a colour right
+  after a product's name describes it, as "black" does, but the reader knew "heather", "forest",
+  "navy" or "brown" as no colour, so the sweatshirt was named in passing, doubtful.
 """
 from __future__ import annotations
 
@@ -119,6 +122,26 @@ class BandsAreRingsTests(unittest.TestCase):
             {ACCESSORY_MARKER},
         )
         self.assertEqual(_kinds("", "", "Fitness Resistance Band"), set())
+
+
+
+class AColourAfterTheNameTests(unittest.TestCase):
+    def test_anchor_and_crews_sweatshirts_are_sweatshirts(self) -> None:
+        for title in (
+            "Octopus Another Good Day Organic Cotton Sweatshirt Heather Black/S",
+            "Octopus Another Good Day Organic Cotton Sweatshirt Forest Green/XL",
+        ):
+            with self.subTest(title=title):
+                self.assertEqual(_kinds("Men's Tops", GOOGLE_TOPS, title), {"hoodie"})
+
+    def test_a_plain_colour_after_the_name(self) -> None:
+        self.assertEqual(_kinds("", GOOGLE_TOPS, "Classic Hoodie Navy"), {"hoodie"})
+        self.assertEqual(_kinds("", "", "Leather Sofa Brown 3 Seater"), {"sofa"})
+
+    def test_a_word_that_is_also_a_product_still_names_it_in_passing(self) -> None:
+        for title in ("Pizza Oven Stone 30cm", "BBQ Grill Charcoal 5kg", "Truck Bed Tailgate Extender"):
+            with self.subTest(title=title):
+                self.assertEqual(_kinds("", "", title), {UNCERTAIN_MARKER})
 
 
 if __name__ == "__main__":
