@@ -167,6 +167,7 @@ media_converter|CO||media converter,media converters,fibre media converter,fibre
 network_card|CO||network card,network cards,network interface card,network interface cards|κάρτα δικτύου,κάρτες δικτύου
 transceiver_module|CO||transceiver module,transceiver modules,network transceiver,network transceivers,sfp module,sfp modules,sfp transceiver,sfp transceivers,optical transceiver,optical transceivers,~transceiver|πομποδέκτης δικτύου,πομποδέκτες δικτύου,πομποδέκτης sfp
 mobile_hotspot|CO||mobile hotspot,mobile hotspots,mobile wifi hotspot,mobile wifi hotspots,portable hotspot,portable hotspots,4g hotspot,4g hotspots,5g hotspot,5g hotspots,mifi|φορητό hotspot,φορητά hotspot
+network_bridge|CO||network bridge,network bridges,wireless bridge,wireless bridges|γέφυρα δικτύου,γέφυρες δικτύου,ασύρματη γέφυρα,ασύρματες γέφυρες
 software|CO||security software,antivirus software,antivirus,networking software,office software,operating system,operating systems|λογισμικό προστασίας,αντιικό πρόγραμμα,λειτουργικό σύστημα
 keyboard|CO||keyboard,keyboards|πληκτρολόγιο,πληκτρολόγια
 mouse|CO||mouse,mice,computer mouse|ποντίκι,ποντίκια

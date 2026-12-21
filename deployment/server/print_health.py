@@ -17,6 +17,10 @@ limit". The daily report tells only those (docs/PICWISE_DAILY_WORK.md):
 - the night's preparation failed, or the catalogue the site answers from was prepared more
   than `MAX_AGE_HOURS` ago (the site stops showing products at 30 hours), or a shop was
   lost or shrank to less than half;
+- a shop's products on the site fell to less than half of the night before's (of a shop that
+  showed at least `MIN_KEPT_WATCHED`), read from the catalogue's memory: its feed's rows can stay
+  the same while its own site calls them sold out (the daily task of 2026-12-17: MyBeauty.Boutique
+  1,430 -> 96, which no limit named);
 - the offers were fetched more than `MAX_AGE_HOURS` ago, or their last fetch failed;
 - the photos were checked more than `MAX_AGE_HOURS` ago, or their last check failed;
 - the site's memory and the preparation's peak together over `MAX_NIGHT_MEMORY_GB` (both
@@ -36,6 +40,7 @@ from __future__ import annotations
 
 import json
 import os
+import sqlite3
 import re
 import shutil
 import subprocess
@@ -49,6 +54,12 @@ OFFERS_FILE = SHARED / "offers" / "offers.json"
 PHOTOS_FILE = SHARED / "photos" / "gone.json"
 SPEND_DIR = Path("/srv/picwise/assist/spend")
 CHECKS_NOTE = SHARED / "checks" / "note.json"
+# The catalogue's memory, written by the night's preparation (`picwise-prepare.service`, `--memory`): each
+# shop's rows, products a card can show and products kept, night by night (`shop_nights`).
+MEMORY_FILE = SHARED / "prepared" / "catalogue_memory.sqlite"
+# A shop watched for its products on the site falling under half the night before's: one that showed
+# at least so many (the daily task of 2026-12-17).
+MIN_KEPT_WATCHED = 100
 # The AI's category of the products not asked yet (the checks' rules 5.5, 7.6), its morning's note.
 SHELVES_NOTE = Path("/srv/picwise/assist/shelves/night.json")
 # The question "is it the kind itself" (docs/PICWISE_KIND_ITSELF_RULES.md), its morning's note.
@@ -258,6 +269,44 @@ def look_at_preparation(check: Health, runner: Run) -> float | None:
     check.say(f"preparation, the last in 26 h: peak memory {peak_gb:.1f} GB, {minutes:.1f} minutes")
     check.limit(minutes > MAX_PREPARE_MINUTES, f"the preparation took {minutes:.0f} minutes")
     return peak_gb
+
+
+def look_at_shops_kept(check: Health, memory: Path | None = None) -> None:
+    """Each shop's products on the site tonight against the night before's, from the catalogue's
+    memory (`shop_nights`, read only): a shop that showed at least `MIN_KEPT_WATCHED` and shows fewer
+    than half of that tonight passes a limit, a shop gone from the site among them. Its feed's rows
+    may be the same: its own site's "sold out" (the shops' catalogue bot), the checks or a rule can
+    leave its products out (the daily task of 2026-12-17: MyBeauty.Boutique 1,430 -> 96, its own
+    catalogue calling 7,983 of its 8,896 products sold out)."""
+    path = memory if memory is not None else MEMORY_FILE
+    try:
+        if not path.is_file():
+            check.say("shops on the site since the night before: no memory to read")
+            return
+        db = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
+        try:
+            nights = [row[0] for row in db.execute("SELECT night FROM nights ORDER BY night DESC LIMIT 2")]
+            if len(nights) < 2:
+                check.say("shops on the site since the night before: fewer than two nights in the memory")
+                return
+            tonight, before = nights
+            kept = {night: dict(db.execute("SELECT shop, kept FROM shop_nights WHERE night = ?", (night,)))
+                    for night in (tonight, before)}
+        finally:
+            db.close()
+    except sqlite3.Error as error:
+        check.say(f"shops on the site since the night before: the memory cannot be read ({type(error).__name__})")
+        return
+    fell = sorted(
+        ((shop, int(was), int(kept[tonight].get(shop) or 0)) for shop, was in kept[before].items()
+         if int(was or 0) >= MIN_KEPT_WATCHED and int(kept[tonight].get(shop) or 0) * 2 < int(was)),
+        key=lambda entry: (entry[2] - entry[1], entry[0]),
+    )
+    check.say(
+        f"shops on the site since the night before ({before} -> {tonight}): fell under half {len(fell)}"
+        + (" (" + ", ".join(f"{shop}: {was:,} -> {now:,}" for shop, was, now in fell) + ")" if fell else "")
+    )
+    check.limit(bool(fell), "a shop's products on the site fell to less than half of the night before's")
 
 
 def look_at_offers(check: Health, runner: Run) -> None:
@@ -802,6 +851,7 @@ def main(*, now: datetime | None = None, runner: Run = run) -> int:
     check = Health((now or datetime.now(timezone.utc)).astimezone(timezone.utc))
     look_at_site(check, runner)
     peak_gb = look_at_preparation(check, runner)
+    look_at_shops_kept(check)
     look_at_offers(check, runner)
     look_at_photos(check, runner)
     look_at_checks(check, runner)

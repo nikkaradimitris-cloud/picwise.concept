@@ -82,7 +82,9 @@ otherwise; on a post day the report's «Posts:» line says so.
    `deployment/server/print_health.py`: the site's service not active; the night's
    preparation failed, or the catalogue prepared more than 30 hours before, or a shop lost
    or shrunk to less than half; the offers fetched more than 30 hours before, or their
-   last fetch failed; the photos checked more than 30 hours before; the site's memory and
+   last fetch failed; the photos checked more than 30 hours before; a shop's products on the site fewer than half
+   the night before's, of a shop that showed 100 or more (from the deployment that carries it, `print_health.py`'s
+   `look_at_shops_kept`, built 17/12 when MyBeauty.Boutique went 1,430 -> 96 and no limit named it); the site's memory and
    the preparation's peak together over 20 GB (of the server's 24; 18 until 19/11), less than 4 GB
    available, the preparation longer than 30 minutes; less than 20 GB of disk free;
    yesterday's AI spend at its cap. Its step "How fast the site answers, from outside"

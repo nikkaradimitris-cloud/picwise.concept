@@ -17,6 +17,7 @@ import io
 import json
 import subprocess
 import sys
+import sqlite3
 import tempfile
 import unittest
 from collections import Counter
@@ -86,6 +87,7 @@ class _AServer:
             mock.patch.object(print_health, "SHELVES_NOTE", self.folder / "shelves-night.json"),
             mock.patch.object(print_health, "ITSELF_NOTE", self.folder / "itself-night.json"),
             mock.patch.object(print_health, "METER_NOTE", self.folder / "meter-day.json"),
+            mock.patch.object(print_health, "MEMORY_FILE", self.folder / "catalogue_memory.sqlite"),
             mock.patch.object(print_health, "site_memory_gb", lambda *a, **k: 4.0),
             mock.patch.object(print_health, "memory_available_gb", lambda *a, **k: (23.4, 15.2)),
         ]
@@ -416,6 +418,39 @@ class HealthTests(_AServer, unittest.TestCase):
         )
         self.write(self.note, {"prepared": True, "prepared_at": (NOW - timedelta(hours=31)).isoformat(), "products": 1, "shops": 1})
         self.assertIn("over the limit: the catalogue was prepared 31.0 h ago", self.over(self.printed()))
+
+    def test_a_shop_whose_products_on_the_site_fell_under_half_passes_a_limit(self) -> None:
+        # The daily task of 2026-12-17: MyBeauty.Boutique went from 1,430 products on the site to 96,
+        # its feed's rows the same, its own catalogue calling them sold out; no limit named it.
+        self.assertIn("shops on the site since the night before: no memory to read", self.printed())
+        memory = self.folder / "catalogue_memory.sqlite"
+        db = sqlite3.connect(memory)
+        db.execute("CREATE TABLE nights (night TEXT PRIMARY KEY, prepared_at TEXT NOT NULL, kept INTEGER NOT NULL)")
+        db.execute("CREATE TABLE shop_nights (shop TEXT NOT NULL, night TEXT NOT NULL, rows INTEGER NOT NULL, "
+                   "shown INTEGER NOT NULL, kept INTEGER NOT NULL, PRIMARY KEY (shop, night))")
+        db.executemany("INSERT INTO nights VALUES (?, ?, ?)", [("2026-12-15", "x", 1), ("2026-12-16", "x", 1),
+                                                                 ("2026-12-17", "x", 1)])
+        db.executemany("INSERT INTO shop_nights VALUES (?, ?, ?, ?, ?)", [
+            ("MyBeauty.Boutique", "2026-12-16", 8896, 2270, 1430), ("MyBeauty.Boutique", "2026-12-17", 8896, 878, 96),
+            ("Steady Shop", "2026-12-16", 900, 800, 700), ("Steady Shop", "2026-12-17", 900, 800, 690),
+            ("Small Shop", "2026-12-16", 90, 80, 60), ("Small Shop", "2026-12-17", 90, 0, 0),
+            ("Gone Shop", "2026-12-16", 3000, 2500, 2000),
+            ("Older Shop", "2026-12-15", 5000, 5000, 5000), ("Older Shop", "2026-12-17", 5000, 100, 10),
+        ])
+        db.commit()
+        db.close()
+        lines = self.printed()
+        self.assertIn("shops on the site since the night before (2026-12-16 -> 2026-12-17): fell under half 2 "
+                      "(Gone Shop: 2,000 -> 0, MyBeauty.Boutique: 1,430 -> 96)", lines)
+        self.assertIn("over the limit: a shop's products on the site fell to less than half of the night before's",
+                      self.over(lines))
+        db = sqlite3.connect(memory)
+        db.execute("DELETE FROM shop_nights WHERE shop IN ('MyBeauty.Boutique', 'Gone Shop')")
+        db.commit()
+        db.close()
+        lines = self.printed()
+        self.assertIn("shops on the site since the night before (2026-12-16 -> 2026-12-17): fell under half 0", lines)
+        self.assertEqual(self.over(lines), [])
 
     def test_memory_disk_and_length_limits(self) -> None:
         with mock.patch.object(print_health, "site_memory_gb", lambda *a, **k: 10.5):
