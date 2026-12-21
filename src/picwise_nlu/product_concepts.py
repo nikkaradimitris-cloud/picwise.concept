@@ -303,7 +303,9 @@ jeans|CL||jeans|τζιν
 jacket|CL||jacket,jackets,coat,coats|μπουφάν,παλτό,μπουφάν χειμερινό
 track_top|CL||track top,track tops,track jacket,track jackets,tracksuit top,tracksuit tops|ζακέτα φόρμας,ζακέτες φόρμας
 gilet|CL||gilet,gilets,body warmer,body warmers,bodywarmer,bodywarmers|γιλέκο,γιλέκα
+waistcoat|CL||waistcoat,waistcoats|γιλέκο κοστουμιού,γιλέκα κοστουμιού
 t_shirt|CL||t shirt,t shirts,tshirt,tee,tees|μπλουζάκι,μπλουζάκια,κοντομάνικο,μπλούζα
+tank_top|CL||tank top,tank tops,vest top,vest tops|αμάνικο μπλουζάκι,αμάνικα μπλουζάκια
 shirt|CL||shirt,shirts|πουκάμισο,πουκάμισα
 polo_shirt|CL|shirt|polo shirt,polo shirts,polo,polos|μπλουζάκι πόλο,μπλουζάκια πόλο,πόλο
 hoodie|CL||hoodie,hoodies,sweatshirt,sweatshirts|φούτερ
@@ -312,7 +314,7 @@ dress|CL||dress,dresses|φόρεμα,φορέματα
 costume|CL||fancy dress,fancy dress costume,fancy dress costumes,~costume,~costumes|αποκριάτικη στολή,αποκριάτικες στολές,στολή μεταμφίεσης
 skirt|CL||skirt,skirts|φούστα,φούστες
 shorts|CL||shorts|σορτς,βερμούδα
-leggings|CL||leggings|κολάν
+leggings|CL||leggings,legging|κολάν
 underwear|CL||underwear,boxers,briefs|εσώρουχα,μπόξερ,σλιπ
 socks|CL||socks|κάλτσες
 swimwear|CL||swimwear,swimsuit,swim shorts,bikini|μαγιό

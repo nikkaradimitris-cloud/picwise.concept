@@ -17,6 +17,10 @@ Google's, 7,059 were read as no kind or doubtful, so no search for their kind sh
 - ANCHOR & CREW titles its tops "... Organic Cotton Sweatshirt Heather Black/S": a colour right
   after a product's name describes it, as "black" does, but the reader knew "heather", "forest",
   "navy" or "brown" as no colour, so the sweatshirt was named in passing, doubtful.
+- Names the lexicon lacked: RED RUN's "Flared Legging: Muse" (only "leggings" was a name); Santoro
+  Milan's waistcoats on Google's "Vests", typed "waistcoat" (172 titles, no kind: a gilet is a body
+  warmer, not a suit's waistcoat); FILA Tennis's "Marleen Tennis Tank Top" (86 titles, no kind:
+  "top" alone names too much, "tank top" and "vest top" one garment).
 """
 from __future__ import annotations
 
@@ -147,6 +151,36 @@ class AColourAfterTheNameTests(unittest.TestCase):
         for title in ("Pizza Oven Stone 30cm", "BBQ Grill Charcoal 5kg", "Truck Bed Tailgate Extender"):
             with self.subTest(title=title):
                 self.assertEqual(_kinds("", "", title), {UNCERTAIN_MARKER})
+
+
+
+class NamesTheLexiconLackedTests(unittest.TestCase):
+    VESTS = "Apparel & Accessories > Clothing > Outerwear > Vests"
+    ACTIVEWEAR = "Clothing & Accessories > Clothing > Activewear"
+
+    def test_a_legging_is_leggings(self) -> None:
+        self.assertEqual(_kinds("", self.ACTIVEWEAR, "Flared Legging: Muse - XXS / Regular"), {"leggings"})
+        self.assertEqual(understand_product_query("legging").concept_id, "leggings")
+
+    def test_a_waistcoat_is_a_kind_of_its_own(self) -> None:
+        self.assertEqual(_kinds("waistcoat", self.VESTS, "Marc Darcy Dion Blue tweed Waistcoat."), {"waistcoat"})
+        self.assertEqual(_kinds("", self.VESTS, "Padded Gilet Black"), {"gilet"})
+        self.assertEqual(understand_product_query("waistcoats").concept_id, "waistcoat")
+
+    def test_a_suit_with_its_waistcoat_stays_a_suit(self) -> None:
+        self.assertEqual(
+            _kinds("suits", "Apparel & Accessories > Clothing > Suits", "Marc Darcy 3 Piece Suit Jacket Waistcoat Trousers"),
+            {"suit"},
+        )
+
+    def test_a_tank_top_or_vest_top_is_a_kind_of_its_own(self) -> None:
+        self.assertEqual(_kinds("", self.ACTIVEWEAR, "White Marleen Tennis Tank Top - S"), {"tank_top"})
+        self.assertEqual(_kinds("", GOOGLE_TOPS, "Ladies Vest Top White Cotton"), {"tank_top"})
+        self.assertEqual(understand_product_query("tank tops").concept_id, "tank_top")
+
+    def test_a_tanks_top_is_no_tank_top(self) -> None:
+        self.assertEqual(_kinds("", "", "Fish Tank Top Cover 60cm"), {ACCESSORY_MARKER})
+        self.assertIsNone(understand_product_query("vest").concept_id)
 
 
 if __name__ == "__main__":
