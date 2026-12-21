@@ -3343,6 +3343,18 @@ _DESCRIPTOR_TAIL_WORDS = frozenset(
 # or of no kind for want of it). Read there only: elsewhere a metal may name a product's
 # line ("Dr John Titanium 15KG" is dog food).
 _METAL_TAIL_WORDS = frozenset("platinum palladium titanium tungsten sterling".split())
+# Colours right after a product's name describe it too, as "black" and "grey" do, though the
+# qualifiers do not know them: ANCHOR & CREW titles its tops "... Organic Cotton Sweatshirt
+# Heather Black/S" and "... Forest Green/S", so a sweatshirt named before its colour was named in
+# passing, doubtful (the daily task of 2026-12-22, the lines the deployed package still leaves
+# unread). Only words that are colours and nothing else a product could be: not "stone", "sand"
+# or "charcoal", which a "Pizza Oven Stone" or a "Grill Charcoal" is.
+_COLOUR_TAIL_WORDS = frozenset(
+    """
+    heather marl forest navy beige brown burgundy khaki maroon teal turquoise violet indigo
+    magenta cyan lilac taupe ivory ecru aqua gray multicolour multicolor
+    """.split()
+)
 
 
 def _is_descriptor_word(token: str) -> bool:
@@ -3501,6 +3513,7 @@ def _head_of_text(
         and head.end < cut
         and not _is_descriptor_word(tokens[head.end])
         and tokens[head.end] not in _METAL_TAIL_WORDS
+        and tokens[head.end] not in _COLOUR_TAIL_WORDS
     ):
         # The text names the product in passing, with a word PicWise cannot read right
         # after it: "Truck Bed Tailgate Extender", "Power banks and batteries". On
