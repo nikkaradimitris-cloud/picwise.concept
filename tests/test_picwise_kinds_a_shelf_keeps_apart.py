@@ -205,5 +205,45 @@ class NetworkKindsTheLexiconLackedTests(unittest.TestCase):
                 self.assertEqual(understand_product_query(query).concept_id, kind)
 
 
+
+class NetworkBridgesTests(unittest.TestCase):
+    """The meter's card of "router" (the 7 days to 20/12): GamingKit's "Ubiquiti UISP Wave Pico Network bridge",
+    filed on Google's bare "Bridges & Routers": its title's "Network bridge" named no kind, so the shelf's word
+    "Routers" made it a router (and so Axis's C8110 bridge); the shop's other bridges, on Google's "Network
+    Bridges", had no kind. A network bridge is its own kind; the routers on the same shelf keep theirs; a
+    "bridge/repeater" that names itself a network repeater is no bridge."""
+
+    BRIDGES_AND_ROUTERS = "Electronics > Networking > Bridges & Routers"
+    TYPE = "Default Category/Networking/Bridges &amp; Repeaters"
+
+    def test_each_bridge_is_a_network_bridge(self) -> None:
+        for product_type, category, title in (
+            (self.TYPE, self.BRIDGES_AND_ROUTERS, "Ubiquiti UISP Wave Pico Network bridge 800 Mbit/s White"),
+            (self.TYPE, self.BRIDGES_AND_ROUTERS, "Axis C8110 Network bridge Black"),
+            (self.TYPE, self.BRIDGES_AND_ROUTERS + " > Network Bridges", "Ubiquiti LiteBeam AC Network bridge 450 Mbit/s White"),
+            (self.TYPE, "Electronics > Networking", "TP-Link Beam Bridge 5 UR KIT Network bridge 867 Mbit/s White"),
+            ("", self.BRIDGES_AND_ROUTERS + " > Network Bridges", "TP-Link Omada 5GHz 867Mbps Indoor/Outdoor Wireless Bridge"),
+        ):
+            with self.subTest(title=title):
+                self.assertEqual(_kinds(product_type, category, title), {"network_bridge"})
+
+    def test_the_routers_on_the_same_shelf_keep_theirs(self) -> None:
+        self.assertEqual(_kinds("", self.BRIDGES_AND_ROUTERS, "Fixturon 888EA wired router Fast Ethernet Black"), {"router"})
+        self.assertEqual(_kinds("Default Category/Networking/Networking/Network Service Equipment/wireless routers",
+                                self.BRIDGES_AND_ROUTERS + " > Wireless Routers",
+                                "Fixturon TD-W9960 wireless router Single-band (2.4 GHz) White"), {"router"})
+
+    def test_a_network_repeater_is_no_bridge(self) -> None:
+        self.assertNotIn("network_bridge", _kinds(self.TYPE, "Electronics > Networking > Repeaters & Transceivers",
+                                                  "Mikrotik GPER bridge/repeater Network repeater Black"))
+
+    def test_the_searches_read_their_own_kinds(self) -> None:
+        for query, kind in (("network bridge", "network_bridge"), ("wireless bridge", "network_bridge"),
+                            ("network bridges", "network_bridge"), ("router", "router"), ("network switch", "network_switch")):
+            with self.subTest(query=query):
+                self.assertEqual(understand_product_query(query).concept_id, kind)
+        self.assertIsNone(understand_product_query("bridge").concept_id)
+
+
 if __name__ == "__main__":
     unittest.main()
