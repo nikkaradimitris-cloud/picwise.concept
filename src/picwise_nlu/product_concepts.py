@@ -334,7 +334,7 @@ sandals|FO|shoes|sandals,sliders|σανδάλια,πέδιλα
 slippers|FO|shoes|slippers,flip flops|παντόφλες,σαγιονάρες
 insoles|FO||insoles|πάτοι,ανατομικοί πάτοι
 watch|JW||watch,watches,wristwatch,wristwatches|ρολόι,ρολόγια,ρολόι χειρός,ρολόγια χειρός
-ring|JW||~ring,~rings,gold ring,silver ring,engagement ring|δαχτυλίδι,δαχτυλίδια
+ring|JW||~ring,~rings,gold ring,silver ring,engagement ring,eternity band,eternity bands,wedding band,wedding bands|δαχτυλίδι,δαχτυλίδια
 necklace|JW||necklace,necklaces,~pendant|κολιέ,μενταγιόν
 bracelet|JW||bracelet,bracelets|βραχιόλι,βραχιόλια
 earrings|JW||earrings,ear studs,stud earrings|σκουλαρίκια,σκουλαρίκι

@@ -1986,11 +1986,14 @@ _UNINFORMATIVE_TYPES = frozenset(
 # Who a product is for ("Men's", "Womens", "Girls'") and a shop's department of clothes ("Tops",
 # "Bottoms") say no kind either: MoreThisWay types its t-shirts "Men's Tops", so a "WWE ... Logo
 # T-Shirt" on Google's "Shirts & Tops" was doubtful, the type the authority and naming none (the
-# daily task of 2026-12-16, the lines still unread by the day's code).
+# daily task of 2026-12-16, the lines still unread by the day's code). "Clothes" is "clothing"'s
+# other word for that department: MoreThisWay types others "Boys' Clothes", so a "WWE William Regal
+# ... Youth T-Shirt" on the same shelf was still doubtful (the daily task of 2026-12-22, the lines
+# the deployed package still leaves unread).
 _DEPARTMENT_WORDS = frozenset(
     """
     home house household garden kitchen electronics electronic computers computer
-    furniture toys sports sport outdoor outdoors office clothing fashion beauty health
+    furniture toys sports sport outdoor outdoors office clothing clothes fashion beauty health
     baby kids pets automotive car tools diy gifts gift sale clearance new accessories
     living
     men mens women womens ladies lady boys boy girls girl unisex children childrens kid
@@ -2557,9 +2560,39 @@ def _title_named_head(title: str, category: str) -> str | None:
             return past
     if head is None or head is ACCESSORY_MARKER:
         return head
-    if shelf and _type_is_informative(shelf) and not _type_supports_concept(shelf, head):
+    if (
+        shelf
+        and _type_is_informative(shelf)
+        and not _type_supports_concept(shelf, head)
+        and not _shelf_lists_a_department_holding(shelf, head)
+    ):
         return UNCERTAIN_MARKER
     return head
+
+
+def _shelf_lists_a_department_holding(shelf: str, concept_id: str) -> bool:
+    """Does a shelf list, besides a kind it names, a shop's department (`_DEPARTMENT_WORDS`) that holds
+    this kind as the named kind's department does: Google's "Shirts & Tops" names shirts and "Tops", a
+    shop's department of clothes, which holds its jumpers and sweatshirts too. The daily task of
+    2026-12-22, the lines the deployed package still leaves unread: "I'm Not an Elf, I'm Just Short
+    Funny Christmas Jumper - Red / 3XL" on that shelf was doubtful, its slogan's comma ending the lead
+    and the shelf sharing no word with "jumper", while the same shop's jumpers with no comma were
+    jumpers. "Garden Sheds" lists no department, so a "..., Waterproof Bike Tent" on it stays
+    doubtful; nor does "Tops" hold shoes or a necklace, which are of other departments."""
+    parts = [part for part in _SHELF_LIST_SPLIT_RE.split(str(shelf or "")) if part.strip()]
+    if len(parts) < 2:
+        return False
+    departments = [
+        part
+        for part in parts
+        if all(_is_department_word(word) for word in normalize_understanding_text(part).split())
+    ]
+    if not departments:
+        return False
+    named = [_head_of_text(part, strict_tail=True) for part in parts if part not in departments]
+    return any(
+        kind not in (None, ACCESSORY_MARKER) and _same_department(kind, concept_id) for kind in named
+    )
 
 
 # Google's British names for its aisles where they differ from the US file the code

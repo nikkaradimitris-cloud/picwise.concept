@@ -1,0 +1,125 @@
+"""Three gaps the deployed package still left unread, mended by cause (the daily task of 2026-12-22).
+
+The price look's `--unread-lines` on the server's catalogue of 21/12 09:23 UTC, the first prepared
+with the package of 21/12: of the 73,923 products a card could show on some kind's own lines of
+Google's, 7,059 were read as no kind or doubtful, so no search for their kind showed them.
+
+- MoreThisWay types some t-shirts "Boys' Clothes": "clothes" was no department word, as "clothing"
+  is, so the type was the authority and named no kind, and a "WWE William Regal ... Youth T-Shirt"
+  on Google's "Shirts & Tops" was doubtful.
+- "I'm Not an Elf, I'm Just Short Funny Christmas Jumper - Red / 3XL" on "Shirts & Tops": the
+  slogan's comma ended the lead, and the next part's jumper was checked against the shelf, which
+  shares no word with "jumper"; "Tops" is a shop's department of clothes, which holds jumpers and
+  sweatshirts as it holds shirts. The same shop's jumpers with no comma were jumpers.
+- Natkina's "Rainbow Eternity Heart Band" on Google's "Rings", typed "Jewellery > Rings": the lead's
+  noun "band" named another product (a watch band, a resistance band), so the ring was doubtful.
+  "Eternity band" and "wedding band" are rings' own names.
+"""
+from __future__ import annotations
+
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+SRC = ROOT / "src"
+for path in (ROOT, SRC):
+    if str(path) not in sys.path:
+        sys.path.insert(0, str(path))
+
+from picwise_nlu.concept_understanding import (  # noqa: E402
+    ACCESSORY_MARKER,
+    UNCERTAIN_MARKER,
+    annotate_product_concepts,
+    understand_product_query,
+)
+
+TOPS = "Clothing & Accessories > Clothing > Shirts & Tops"
+GOOGLE_TOPS = "Apparel & Accessories > Clothing > Shirts & Tops"
+RINGS = "Apparel & Accessories > Jewelry > Rings"
+CEILING_LIGHTS = "Home & Garden > Lighting > Lighting Fixtures > Ceiling Light Fixtures"
+
+
+def _kinds(product_type: str, category: str, title: str) -> set[str]:
+    return set(annotate_product_concepts(product_type, category, title))
+
+
+class ClothesIsADepartmentTests(unittest.TestCase):
+    def test_a_type_of_who_it_is_for_and_clothes_names_no_kind(self) -> None:
+        for product_type in ("Boys' Clothes", "Girls' Clothes", "Baby Clothes", "Clothes"):
+            with self.subTest(product_type=product_type):
+                self.assertEqual(
+                    _kinds(product_type, GOOGLE_TOPS, 'WWE William Regal "Keep Calm" Special Edition Youth T-Shirt'),
+                    {"t_shirt"},
+                )
+
+    def test_the_shelf_and_title_then_decide_whatever_the_department(self) -> None:
+        # Lightsin UK types some lights "Baby Clothes": the type says where, the shelf and title what.
+        self.assertEqual(_kinds("Baby Clothes", CEILING_LIGHTS, "Modern Glass Pendant Light 3 Lights"), {"lamp"})
+
+    def test_a_kind_named_with_clothes_is_still_that_kind(self) -> None:
+        self.assertEqual(_kinds("Clothes Airers", "", "3-Tier Indoor Foldable Heated Clothes Airer"), {"clothes_airer"})
+
+    def test_a_type_that_goes_on_past_the_department_still_names_something(self) -> None:
+        self.assertEqual(_kinds("Thermal Clothes", GOOGLE_TOPS, "Thermal Base Layer Top"), {UNCERTAIN_MARKER})
+
+
+class ATopsShelfHoldsJumpersTests(unittest.TestCase):
+    def test_a_slogan_jumper_or_sweatshirt_after_a_comma_is_that_kind(self) -> None:
+        for title, kind in (
+            ("I'm Not an Elf, I'm Just Short Funny Christmas Jumper - Red / 3XL", "sweater"),
+            ("Sleigh My Name, Funny Christmas Hoodie - Navy / L", "hoodie"),
+            ("Elf Yourself, Christmas Sweatshirt - Red / M", "hoodie"),
+        ):
+            with self.subTest(title=title):
+                self.assertEqual(_kinds("", TOPS, title), {kind})
+
+    def test_the_same_jumper_with_no_comma_was_one_already(self) -> None:
+        self.assertEqual(
+            _kinds("", TOPS, "You Should See the Size of My Sack! Funny Christmas Jumper - Navy / L"), {"sweater"}
+        )
+
+    def test_a_slogan_tee_stays_a_t_shirt(self) -> None:
+        self.assertEqual(_kinds("", TOPS, "You Miss, You Drink Funny Christmas T-Shirt - Charcoal / 3XL"), {"t_shirt"})
+
+    def test_tops_hold_no_kind_of_another_department(self) -> None:
+        for title in ("Shine Bright, Silver Necklace - Silver", "Run Fast, Running Shoes - Black / 9"):
+            with self.subTest(title=title):
+                self.assertEqual(_kinds("", TOPS, title), {UNCERTAIN_MARKER})
+
+    def test_a_shelf_listing_no_department_still_says_no(self) -> None:
+        self.assertEqual(
+            _kinds(
+                "",
+                "garden & outdoor > garden buildings > garden sheds",
+                "Sampleworks 8 x 6.5 ft Outdoor Garden Storage Shed, Waterproof Bike Tent w/ Zipper Door",
+            ),
+            {UNCERTAIN_MARKER},
+        )
+
+
+class BandsAreRingsTests(unittest.TestCase):
+    def test_natkinas_eternity_heart_band_is_a_ring(self) -> None:
+        for title in (
+            "Rainbow Eternity Heart Band - White Silver / Multi / 50",
+            "Eternity Heart Band - Yellow Gold Plated Silver / Green / 58",
+        ):
+            with self.subTest(title=title):
+                self.assertEqual(_kinds("Jewellery > Rings", RINGS, title), {"ring"})
+
+    def test_a_wedding_or_eternity_band_is_a_ring_by_its_name(self) -> None:
+        self.assertEqual(_kinds("", "", "Platinum Wedding Band 4mm Court Shape"), {"ring"})
+        self.assertEqual(_kinds("", "", "18ct Gold Diamond Eternity Band"), {"ring"})
+        self.assertEqual(understand_product_query("eternity band").concept_id, "ring")
+        self.assertEqual(understand_product_query("wedding bands").concept_id, "ring")
+
+    def test_other_bands_stay_what_they_were(self) -> None:
+        self.assertEqual(
+            _kinds("", "Apparel & Accessories > Jewelry > Watch Accessories > Watch Bands", "Leather Watch Band 20mm Brown"),
+            {ACCESSORY_MARKER},
+        )
+        self.assertEqual(_kinds("", "", "Fitness Resistance Band"), set())
+
+
+if __name__ == "__main__":
+    unittest.main()
