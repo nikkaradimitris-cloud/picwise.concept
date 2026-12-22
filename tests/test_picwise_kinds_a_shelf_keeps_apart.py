@@ -405,5 +405,64 @@ class BuildingBlocksAndLegoTests(unittest.TestCase):
         self.assertEqual(broader_concepts("lego"), ("lego", "building_blocks"))
         self.assertEqual(broader_concepts("building_blocks"), ("building_blocks",))
 
+
+class SweatshirtsPlatesMedicineBallsAndIndoorGrillsTests(unittest.TestCase):
+    """The quality meter's 7 days to 22/12 (run 51194297733): crew-neck sweatshirts among the first
+    cards of "hoodie" (Spoiled Brat, Viaduct Clothing: the lexicon named "sweatshirt" as a hoodie),
+    Cheap Furniture Warehouse's "Pro Fitness Olympic Rubber Weight Plates" among those of "barbell"
+    (the lexicon named weight plates as barbells; Google's taxonomy files the bars under "Weight
+    Bars", the plates under "Free Weights"), a Reebok medicine ball among those of "football" (Google:
+    "Medicine Balls", a line of its own), Geepas's electric teppanyaki table-top grills among those of
+    "bbq" ("grill" names a barbecue; Google keeps "Electric Griddles & Grills" apart from "Outdoor
+    Grills"). A sweatshirt is a kind now, a hoodie a narrower kind of it; weight plates, medicine balls
+    and indoor electric grills kinds of their own."""
+
+    TOPS = "Apparel & Accessories > Clothing > Shirts & Tops"
+    WEIGHTS = "Sporting Goods > Exercise & Fitness > Weight Lifting"
+    KITCHEN = "Home & Garden > Kitchen & Dining > Kitchen Appliances"
+
+    def test_a_sweatshirt_is_no_hoodie_and_a_hoodie_is_a_sweatshirt(self) -> None:
+        self.assertEqual(_kinds("", self.TOPS, "Aftershock London Brown Weekend Cotton Sweatshirt - M"), {"sweatshirt"})
+        self.assertEqual(_kinds("", self.TOPS, "Reebok Classics Crew Neck Sweatshirt - Midnight Pine - Green / XS"),
+                         {"sweatshirt"})
+        self.assertEqual(_kinds("", self.TOPS, "Brakeburn - Borg Lined Zip Through Hoodie - UK - XL"), {"hoodie", "sweatshirt"})
+        self.assertEqual(_kinds("", self.TOPS, "Fixturon Club Fleece Hooded Sweatshirt"), {"hoodie", "sweatshirt"})
+
+    def test_weight_plates_are_no_barbell(self) -> None:
+        self.assertEqual(_kinds("", self.WEIGHTS + " > Free Weights",
+                                "Pro Fitness Olympic Rubber Weight Plates 2 x 10kg Home Gym Strength"), {"weight_plates"})
+        self.assertEqual(_kinds("", self.WEIGHTS + " > Free Weight Accessories > Weight Bars", "Fixturon 7ft Olympic Barbell"),
+                         {"barbell"})
+        # A barbell sold with its plates is a barbell set.
+        self.assertEqual(_kinds("", self.WEIGHTS + " > Free Weights", "Fixturon 20kg Barbell Set with Plates"), {"barbell"})
+
+    def test_a_medicine_ball_is_no_football(self) -> None:
+        self.assertEqual(_kinds("", "Sporting Goods > Exercise & Fitness > Medicine Balls", "Reebok 3kg Medicine Ball"),
+                         {"medicine_ball"})
+        self.assertEqual(_kinds("", "", "Reebok 3kg Medicine Ball"), {"medicine_ball"})
+        self.assertEqual(_kinds("", "Sporting Goods > Athletics > Soccer > Soccer Balls", "Fixturon Delta Football Size 5"),
+                         {"football"})
+
+    def test_an_indoor_electric_grill_is_no_barbecue(self) -> None:
+        for title in ("Electric Teppanyaki Table Top Grill Non-Stick Griddle",
+                      "XL Electric Teppanyaki Table Top Grill Hot Plate Griddle", "Fixturon Health Grill 1200W"):
+            with self.subTest(title=title):
+                self.assertEqual(_kinds("", self.KITCHEN + " > Electric Griddles & Grills", title), {"electric_grill"})
+        # An outdoor electric barbecue stays a barbecue; so do the gas and charcoal ones.
+        self.assertEqual(_kinds("", self.KITCHEN + " > Outdoor Grills", "Fixturon Pulse 2000 Electric Grill"), {"grill"})
+        self.assertEqual(_kinds("", self.KITCHEN + " > Outdoor Grills", "Fixturon Spirit E-325 Gas BBQ"), {"grill"})
+        self.assertEqual(_kinds("", "", "Charcoal Grill with Lid"), {"grill"})
+
+    def test_the_searches_read_their_own_kinds(self) -> None:
+        for query, kind in (("hoodie", "hoodie"), ("sweatshirt", "sweatshirt"), ("hooded sweatshirt", "hoodie"),
+                            ("barbell", "barbell"), ("weight plates", "weight_plates"), ("medicine ball", "medicine_ball"),
+                            ("football", "football"), ("bbq", "grill"), ("grill", "grill"), ("health grill", "electric_grill"),
+                            ("teppanyaki grill", "electric_grill")):
+            with self.subTest(query=query):
+                self.assertEqual(understand_product_query(query).concept_id, kind)
+        self.assertEqual(broader_concepts("hoodie"), ("hoodie", "sweatshirt"))
+        self.assertNotIn("barbell", broader_concepts("weight_plates"))
+        self.assertNotIn("grill", broader_concepts("electric_grill"))
+
 if __name__ == "__main__":
     unittest.main()
