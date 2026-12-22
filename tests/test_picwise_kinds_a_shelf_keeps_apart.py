@@ -294,5 +294,75 @@ class SandwichToastersTests(unittest.TestCase):
         self.assertNotIn("sandwich_toaster", broader_concepts("toaster"))
 
 
+class NumericKeypadsAndSignageTests(unittest.TestCase):
+    """The quality meter's day of 22/12 (run 51194297733): Back to the Office's "Genius ... NumPad 1000
+    2.4GHz Wireless Numeric Keypad" among the first cards of "keyboard" (its shop's own shelf and type
+    "Keyboards"), and GamingKit's "Hikvision DS-D6022FN-B Signage Display Digital signage flat panel"
+    among those of "tv" (its shop files its signage panels on Google's "Televisions" or "Computer
+    Monitors", typed "Monitor & TV's/Public Displays"). Google's taxonomy keeps "Numeric Keypads" apart
+    from "Keyboards", and "Digital Signs" (Business & Industrial > Signage) apart from televisions; the
+    lexicon had neither kind, so their titles named nothing and their shelves decided. Each is a kind of
+    its own now; where the shop's shelf names another kind the product is doubtful, found by its words
+    and never by a kind; keyboards with a keypad and televisions keep theirs."""
+
+    INPUT = "Electronics > Electronics Accessories > Computer Components > Input Devices"
+    TV = "Electronics > Video > Televisions"
+    MONITORS = "Electronics > Video > Computer Monitors"
+    PUBLIC = "Default Category/Monitor &amp; TV&#039;s/Public Displays"
+
+    def test_a_numeric_keypad_is_its_own_kind(self) -> None:
+        for product_type, category, title in (
+            ("Default Category/Peripherals/Input Devices/numeric keypads", self.INPUT + " > Numeric Keypads",
+             "R-Go Tools Numeric keypad R-Go Numpad Break. ergonomic numeric keypad"),
+            ("Default Category/Peripherals/Input Devices/numeric keypads", self.INPUT + " > Numeric Keypads",
+             "3Dconnexion Numpad Pro numeric keypad Bluetooth/USB/RF Wireless Black"),
+            ("", "Keyboards", "Genius Computer Technology NumPad 1000 2.4GHz Wireless Numeric Keypad Portable"),
+            ("", self.INPUT + " > Numeric Keypads", "Fixturon NK-20"),
+        ):
+            with self.subTest(title=title):
+                self.assertEqual(_kinds(product_type, category, title), {"numeric_keypad"})
+
+    def test_a_keypad_its_shop_types_and_shelves_as_a_keyboard_is_no_keyboard(self) -> None:
+        kinds = _kinds("Keyboards", "Keyboards",
+                       "Genius Computer Technology NumPad 1000 2.4GHz Wireless Numeric Keypad Portable")
+        self.assertNotIn("keyboard", kinds)
+
+    def test_keyboards_with_a_keypad_keep_theirs(self) -> None:
+        for title in ("Logitech K120 Keyboard", "Fixturon Keyboard with Numeric Keypad",
+                      "Full Size Keyboard with Number Pad UK Layout"):
+            with self.subTest(title=title):
+                self.assertEqual(_kinds("", self.INPUT + " > Keyboards", title), {"keyboard"})
+
+    def test_a_signage_panel_is_no_television_or_monitor(self) -> None:
+        for category, title in (
+            (self.TV, "Hikvision DS-D6022FN-B Signage Display Digital signage flat panel 54.6\" LCD"),
+            (self.TV, "Sony FW-75BZ40L Signage Display Digital signage flat panel 190.5 cm (75\")"),
+            (self.MONITORS, "Philips 32BDL3650Q Digital signage flat panel 81.3 cm (32\") LCD Wi-Fi"),
+        ):
+            with self.subTest(title=title):
+                kinds = _kinds(self.PUBLIC, category, title)
+                self.assertFalse(kinds & {"television", "monitor"}, kinds)
+        self.assertEqual(_kinds("", "", "Fixturon 55\" Digital Signage Display 4K"), {"digital_signage"})
+        self.assertEqual(_kinds("", "Business & Industrial > Signage > Digital Signs", "Fixturon DS-55"),
+                         {"digital_signage"})
+
+    def test_televisions_and_monitors_keep_theirs(self) -> None:
+        self.assertEqual(_kinds("", self.TV, "Fixturon 55\" QLED 4K Smart TV"), {"television"})
+        self.assertEqual(_kinds("", self.MONITORS, "Fixturon 24 Monitor P2425H"), {"monitor"})
+
+    def test_the_searches_read_their_own_kinds(self) -> None:
+        for query, kind in (("keyboard", "keyboard"), ("numeric keypad", "numeric_keypad"), ("numpad", "numeric_keypad"),
+                            ("keyboard with numeric keypad", "keyboard"), ("tv", "television"),
+                            ("monitor", "monitor"), ("digital signage", "digital_signage"),
+                            ("signage display", "digital_signage")):
+            with self.subTest(query=query):
+                self.assertEqual(understand_product_query(query).concept_id, kind)
+
+    def test_no_broader_kind_joins_them(self) -> None:
+        self.assertNotIn("keyboard", broader_concepts("numeric_keypad"))
+        self.assertNotIn("television", broader_concepts("digital_signage"))
+        self.assertNotIn("monitor", broader_concepts("digital_signage"))
+
+
 if __name__ == "__main__":
     unittest.main()
