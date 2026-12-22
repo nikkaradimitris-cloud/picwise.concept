@@ -179,7 +179,7 @@ storage_drive|CO||external hard drive,external hard drives,hard drive,hard drive
 usb_flash_drive|CO||usb stick,usb sticks,usb flash drive,usb flash drives,flash drive,flash drives,pen drive,pen drives,memory stick,memory sticks|στικάκι,στικάκια,φλασάκι,φλασάκια
 docking_station|CO||docking station,docking stations,dock,docks,laptop dock,laptop docks,port replicator,port replicators,usb hub|βάση σύνδεσης
 television|AV||tv,tvs,television,televisions,smart tv|τηλεόραση,τηλεοράσεις
-digital_signage|AV||digital signage,digital signage display,digital signage displays,signage display,signage displays,digital sign,digital signs|οθόνη ψηφιακής σήμανσης,οθόνες ψηφιακής σήμανσης
+digital_signage|AV||digital signage,digital signage display,digital signage displays,signage display,signage displays,digital sign,digital signs,public display,public displays|οθόνη ψηφιακής σήμανσης,οθόνες ψηφιακής σήμανσης
 speaker|AV||speaker,speakers,bluetooth speaker,portable speaker|ηχείο,ηχεία
 walkie_talkie|AV||walkie talkie,walkie talkies,two way radio,two way radios|γουόκι τόκι,ασύρματος πομποδέκτης,ασύρματοι πομποδέκτες
 soundbar|AV||soundbar,soundbars,sound bar|μπάρα ήχου
