@@ -171,6 +171,7 @@ mobile_hotspot|CO||mobile hotspot,mobile hotspots,mobile wifi hotspot,mobile wif
 network_bridge|CO||network bridge,network bridges,wireless bridge,wireless bridges|γέφυρα δικτύου,γέφυρες δικτύου,ασύρματη γέφυρα,ασύρματες γέφυρες
 software|CO||security software,antivirus software,antivirus,networking software,office software,operating system,operating systems|λογισμικό προστασίας,αντιικό πρόγραμμα,λειτουργικό σύστημα
 keyboard|CO||keyboard,keyboards|πληκτρολόγιο,πληκτρολόγια
+numeric_keypad|CO||numeric keypad,numeric keypads,numpad,numpads|αριθμητικό πληκτρολόγιο,αριθμητικά πληκτρολόγια
 mouse|CO||mouse,mice,computer mouse|ποντίκι,ποντίκια
 webcam|CO||webcam,webcams,web camera,web cam|κάμερα υπολογιστή,κάμερες υπολογιστή,κάμερα web
 scanner|CO||scanner,scanners,document scanner|σαρωτής,σαρωτές,σκάνερ
@@ -178,6 +179,7 @@ storage_drive|CO||external hard drive,external hard drives,hard drive,hard drive
 usb_flash_drive|CO||usb stick,usb sticks,usb flash drive,usb flash drives,flash drive,flash drives,pen drive,pen drives,memory stick,memory sticks|στικάκι,στικάκια,φλασάκι,φλασάκια
 docking_station|CO||docking station,docking stations,dock,docks,laptop dock,laptop docks,port replicator,port replicators,usb hub|βάση σύνδεσης
 television|AV||tv,tvs,television,televisions,smart tv|τηλεόραση,τηλεοράσεις
+digital_signage|AV||digital signage,digital signage display,digital signage displays,signage display,signage displays,digital sign,digital signs|οθόνη ψηφιακής σήμανσης,οθόνες ψηφιακής σήμανσης
 speaker|AV||speaker,speakers,bluetooth speaker,portable speaker|ηχείο,ηχεία
 walkie_talkie|AV||walkie talkie,walkie talkies,two way radio,two way radios|γουόκι τόκι,ασύρματος πομποδέκτης,ασύρματοι πομποδέκτες
 soundbar|AV||soundbar,soundbars,sound bar|μπάρα ήχου
