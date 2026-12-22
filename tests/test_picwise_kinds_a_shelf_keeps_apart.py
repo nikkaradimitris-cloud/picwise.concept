@@ -302,8 +302,9 @@ class NumericKeypadsAndSignageTests(unittest.TestCase):
     Monitors", typed "Monitor & TV's/Public Displays"). Google's taxonomy keeps "Numeric Keypads" apart
     from "Keyboards", and "Digital Signs" (Business & Industrial > Signage) apart from televisions; the
     lexicon had neither kind, so their titles named nothing and their shelves decided. Each is a kind of
-    its own now; where the shop's shelf names another kind the product is doubtful, found by its words
-    and never by a kind; keyboards with a keypad and televisions keep theirs."""
+    its own now. "Public displays", the trade's name for signage panels, is one of its names, so the
+    shop's type says what its panels are. A keypad its shop types and shelves as a keyboard is
+    doubtful, found by its words, never by a kind; keyboards with a keypad and televisions keep theirs."""
 
     INPUT = "Electronics > Electronics Accessories > Computer Components > Input Devices"
     TV = "Electronics > Video > Televisions"
@@ -333,18 +334,27 @@ class NumericKeypadsAndSignageTests(unittest.TestCase):
             with self.subTest(title=title):
                 self.assertEqual(_kinds("", self.INPUT + " > Keyboards", title), {"keyboard"})
 
-    def test_a_signage_panel_is_no_television_or_monitor(self) -> None:
+    def test_a_signage_panel_is_digital_signage_not_a_television_or_monitor(self) -> None:
+        # GamingKit types them "Monitor & TV's/Public Displays": "Public Displays", the trade's name
+        # for them, is the narrowest shelf of the type and names the kind, so the type says what
+        # they are, its own title naming the kind or nothing.
         for category, title in (
             (self.TV, "Hikvision DS-D6022FN-B Signage Display Digital signage flat panel 54.6\" LCD"),
             (self.TV, "Sony FW-75BZ40L Signage Display Digital signage flat panel 190.5 cm (75\")"),
             (self.MONITORS, "Philips 32BDL3650Q Digital signage flat panel 81.3 cm (32\") LCD Wi-Fi"),
+            (self.TV, "Fixturon 55UH5N-E 55\" 4K UHD Display"),
         ):
             with self.subTest(title=title):
-                kinds = _kinds(self.PUBLIC, category, title)
-                self.assertFalse(kinds & {"television", "monitor"}, kinds)
+                self.assertEqual(_kinds(self.PUBLIC, category, title), {"digital_signage"})
         self.assertEqual(_kinds("", "", "Fixturon 55\" Digital Signage Display 4K"), {"digital_signage"})
         self.assertEqual(_kinds("", "Business & Industrial > Signage > Digital Signs", "Fixturon DS-55"),
                          {"digital_signage"})
+
+    def test_the_same_shops_televisions_and_monitors_keep_theirs(self) -> None:
+        self.assertEqual(_kinds("Default Category/Monitor &amp; TV&#039;s/Televisions", self.TV,
+                                "Fixturon 55\" QE55Q60D QLED 4K Smart TV"), {"television"})
+        self.assertEqual(_kinds("Default Category/Monitor &amp; TV&#039;s/Monitors", self.MONITORS,
+                                "Fixturon 24 Monitor P2425H"), {"monitor"})
 
     def test_televisions_and_monitors_keep_theirs(self) -> None:
         self.assertEqual(_kinds("", self.TV, "Fixturon 55\" QLED 4K Smart TV"), {"television"})
