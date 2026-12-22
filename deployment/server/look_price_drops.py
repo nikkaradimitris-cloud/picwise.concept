@@ -523,6 +523,19 @@ def find_look(prepared: Any, phrases: Sequence[str], *, most: int = 20) -> None:
     as, which decide what it is found by. Never a link or an id."""
     products = getattr(prepared, "products", ()) or ()
     kinds = getattr(prepared, "kinds", ()) or ()
+    fields_all = getattr(prepared, "search_fields", ()) or ()
+    # With the AI's categories (`--shelves`), each one's AI line and the day it was answered, and the kinds
+    # this code reads, its own words' and those the kinds' lists leave it (the daily task of 22/12: two
+    # Toshiba drives read as storage drives by the night, doubtful when read again).
+    from picwise_providers.search_selection import _product_search_fields, kinds_read
+
+    try:
+        from picwise_providers import ai_shelves
+
+        table = ai_shelves.answers()
+    except Exception:  # a look only
+        ai_shelves, table = None, {}
+    configured = str(os.environ.get(ai_shelves.AI_SHELVES_FILE_ENV) or "").strip() if ai_shelves else ""
     for phrase in phrases:
         words = [word for word in phrase.lower().split() if word]
         if not words:
@@ -531,6 +544,12 @@ def find_look(prepared: Any, phrases: Sequence[str], *, most: int = 20) -> None:
                  if all(word in str(product.title).lower() for word in words)]
         print()
         print(f"the products whose title holds \"{phrase}\": {len(found):,}")
+        keys = {}
+        if table:
+            for index, product in found[:most]:
+                raw = product.raw if isinstance(product.raw, Mapping) else {}
+                keys[index] = ai_shelves.key_of(product.title, product.brand, raw)
+        days = answer_days(Path(configured) if configured else None, set(keys.values())) if keys else {}
         for index, product in found[:most]:
             raw = product.raw if isinstance(product.raw, Mapping) else {}
             its_kinds = sorted(kinds[index]) if index < len(kinds) else []
@@ -539,6 +558,18 @@ def find_look(prepared: Any, phrases: Sequence[str], *, most: int = 20) -> None:
             print(f"  £{product.price_text} {raw.get('merchant_name') or '?'}: {_short(product.title, 80)}")
             print(f"    its category: {_short(product.category_text, 90) or '-'}; {shelves or 'no shelf field'}")
             print(f"    its brand: {_short(product.brand, 60) or '-'}; read as: {', '.join(its_kinds) or 'no kind'}")
+            fields = fields_all[index] if index < len(fields_all) and fields_all[index] else _product_search_fields(product)
+            try:
+                own, checked, _key = kinds_read(product, fields)
+                again = (f"read again: its own words {', '.join(sorted(own)) or 'no kind'}; "
+                         f"with the kinds' lists {', '.join(sorted(checked)) or 'no kind'}")
+            except Exception:  # a look only
+                again = "read again: could not be read"
+            if index in keys:
+                line = " ".join(str(ai_shelves.line_of(product.title, product.brand, raw, table, keys[index]) or "").split())
+                day = f" (answered {days[keys[index]]})" if days.get(keys[index]) else ""
+                again += f"; its AI line: {line or 'none'}{day}"
+            print(f"    {again}")
         if len(found) > most:
             print(f"  and {len(found) - most:,} more")
 

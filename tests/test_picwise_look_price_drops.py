@@ -497,6 +497,10 @@ class FindLookTests(unittest.TestCase):
         # Its brand too (16/12: a shop's name at a title's start, "Starlight Beds | ... Mattress", read as the product).
         self.assertEqual(self.text.count("; read as: tablet"), 2)
         self.assertIn("    its brand: ", self.text)
+        # Read again by this code, its own words' kinds and those the kinds' lists leave it (22/12: two
+        # Toshiba drives storage drives by the night, doubtful read again); the AI line only with `--shelves`.
+        self.assertEqual(self.text.count("    read again: its own words tablet; with the kinds' lists tablet\n"), 2)
+        self.assertNotIn("its AI line", self.text)
 
     def test_a_phrase_no_title_holds_is_said(self) -> None:
         self.assertIn('the products whose title holds "no such thing": 0', self.text)
