@@ -404,7 +404,8 @@ breast_pump|BK||breast pump|θήλαστρο
 pet_carrier|BK||pet carrier,dog carrier,cat carrier|τσάντα μεταφοράς κατοικιδίου,κλουβί μεταφοράς
 cat_litter|BK||cat litter,litter box|άμμος γάτας,τουαλέτα γάτας
 aquarium|BK||aquarium,fish tank|ενυδρείο
-lego|BK||lego,building blocks|τουβλάκια
+building_blocks|BK||building blocks,building block set,building block sets,building bricks|τουβλάκια
+lego|BK|building_blocks|lego|λέγκο
 board_game|BK||board game,board games|επιτραπέζιο,επιτραπέζια,επιτραπέζιο παιχνίδι
 card_game|BK||card game,card games|παιχνίδι με κάρτες,παιχνίδια με κάρτες
 doll|BK||doll,dolls|κούκλα,κούκλες

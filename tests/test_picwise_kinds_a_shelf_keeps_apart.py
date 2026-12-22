@@ -374,5 +374,36 @@ class NumericKeypadsAndSignageTests(unittest.TestCase):
         self.assertNotIn("monitor", broader_concepts("digital_signage"))
 
 
+
+class BuildingBlocksAndLegoTests(unittest.TestCase):
+    """The quality meter's day of 22/12 (run 51194297733): MoreThisWay's "6 In 1 Train Model Assembled
+    Building Blocks" and "6-in-1 Fire Brigade Truck Building Blocks Set", sets of no brand, among the
+    first cards of "lego", the two cheapest of its 15. The lexicon named "building blocks" as LEGO, a
+    brand. Building blocks are the kind now, LEGO a narrower kind of it, read where its name stands
+    in the title: a search for LEGO lists LEGO's sets only; one for building blocks lists every set,
+    LEGO's among them."""
+
+    BLOCKS = "Toys & Games > Toys > Building Toys > Interlocking Blocks"
+
+    def test_a_set_of_no_brand_is_building_blocks_not_lego(self) -> None:
+        for title in ("6 In 1 Train Model Assembled Building Blocks",
+                      "6-in-1 Fire Brigade Truck Building Blocks Set – 142 Pcs - Creative Play"):
+            with self.subTest(title=title):
+                self.assertEqual(_kinds("", self.BLOCKS, title), {"building_blocks"})
+
+    def test_a_lego_set_is_lego_and_building_blocks(self) -> None:
+        for title in ("LEGO Star Wars: Clone Walker Set 30006", "LEGO 76387 Harry Potter TM Hogwarts: Fluffy Encounter",
+                      "LEGO Constraction Star Wars Finn Building Set"):
+            with self.subTest(title=title):
+                self.assertEqual(_kinds("", self.BLOCKS, title), {"lego", "building_blocks"})
+
+    def test_the_searches_read_their_own_kinds(self) -> None:
+        for query, kind in (("lego", "lego"), ("lego star wars", "lego"), ("building blocks", "building_blocks"),
+                            ("building bricks", "building_blocks")):
+            with self.subTest(query=query):
+                self.assertEqual(understand_product_query(query).concept_id, kind)
+        self.assertEqual(broader_concepts("lego"), ("lego", "building_blocks"))
+        self.assertEqual(broader_concepts("building_blocks"), ("building_blocks",))
+
 if __name__ == "__main__":
     unittest.main()
