@@ -110,7 +110,8 @@ mixer|KI||~mixer,~mixers,stand mixer,hand mixer,food mixer|μίξερ,κουζι
 hand_blender|KI||hand blender,immersion blender,stick blender|μίνι πίμερ,ραβδομπλέντερ
 blender|KI||blender,blenders|μπλέντερ
 food_processor|KI||food processor,food processors|πολυμίξερ,~multi
-toaster|KI||toaster,toasters,sandwich maker,sandwich toaster|τοστιέρα,τοστιέρες,φρυγανιέρα
+toaster|KI||toaster,toasters|φρυγανιέρα,φρυγανιέρες
+sandwich_toaster|KI||sandwich toaster,sandwich toasters,sandwich maker,sandwich makers,toastie maker,toastie makers,sandwich press,sandwich presses,panini press,panini presses|τοστιέρα,τοστιέρες
 kettle|KI||kettle,kettles,electric kettle|βραστήρας,βραστήρες
 juicer|KI||juicer,juicers,citrus press|αποχυμωτής,αποχυμωτές,στίφτης
 cookware|KI||frying pan,frying pans,pan,pans,~pot,~pots,cooking pot,cooking pots,stock pot,stock pots,saucepan,saucepans,cookware set|τηγάνι,τηγάνια,κατσαρόλα,κατσαρόλες,σετ μαγειρικών σκευών
