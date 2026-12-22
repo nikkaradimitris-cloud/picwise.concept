@@ -33,7 +33,7 @@ class LeadTailKindTests(unittest.TestCase):
     def test_the_lead_s_last_noun_is_the_product(self) -> None:
         self.assertEqual(_kinds(SHIRTS_AND_TOPS, "Wax Yellow Vernazza Football Collar Tee - M"), {"t_shirt"})
         self.assertEqual(_kinds(SHIRTS_AND_TOPS, "Champion Polo Neck Bookstore Spellout Logo Sweatshirt - Navy - Navy / S"),
-                         {"hoodie"})
+                         {"sweatshirt"})
 
     def test_without_a_shelf_it_stays_doubtful(self) -> None:
         self.assertEqual(_kinds("", "Wax Yellow Vernazza Football Collar Tee - M"), {UNCERTAIN_MARKER})

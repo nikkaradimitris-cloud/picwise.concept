@@ -398,7 +398,7 @@ class LookAlikeKindTests(unittest.TestCase):
         self.assertEqual(
             _kinds("", "sports & leisure > strength training > barbells & weight plates",
                    "Fixturon 4 PCS Olympic Weight Plates Grip Plate Sets for Strength"),
-            {"barbell"},
+            {"weight_plates"},
         )
 
 

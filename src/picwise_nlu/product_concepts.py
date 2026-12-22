@@ -294,7 +294,8 @@ treadmill|BK||treadmill,treadmills|διάδρομος γυμναστικής,δ�
 exercise_bike|BK||exercise bike,exercise bikes|στατικό ποδήλατο
 elliptical_trainer|BK||cross trainer,cross trainers,elliptical trainer,elliptical trainers,elliptical cross trainer,elliptical cross trainers,~elliptical,~ellipticals|ελλειπτικό μηχάνημα,ελλειπτικό γυμναστικής,ελλειπτικά μηχανήματα
 dumbbells|BK||dumbbells,dumbbell|αλτήρες,βαράκια
-barbell|BK||barbell,barbells,barbell set,barbell sets,barbell bar,curl bar,weight plate,weight plates,olympic plates|μπάρα,μπάρες,δίσκοι βαρών,δίσκος βαρών
+barbell|BK||barbell,barbells,barbell set,barbell sets,barbell bar,curl bar|μπάρα,μπάρες
+weight_plates|BK||weight plate,weight plates,olympic plate,olympic plates,bumper plate,bumper plates|δίσκοι βαρών,δίσκος βαρών
 yoga_mat|BK||yoga mat,exercise mat|στρώμα γιόγκα,στρωματάκι γυμναστικής
 tent|BK||tent,tents|σκηνή,σκηνές
 play_tent|BK|toy|play tent,play tents,kids tent,kids tents,kids play tent,kids play tents,play teepee,play teepees,kids teepee,kids teepees|σκηνή παιχνιδιού,σκηνές παιχνιδιού,παιδική σκηνή,παιδικές σκηνές
@@ -311,7 +312,8 @@ t_shirt|CL||t shirt,t shirts,tshirt,tee,tees|μπλουζάκι,μπλουζάκ
 tank_top|CL||tank top,tank tops,vest top,vest tops|αμάνικο μπλουζάκι,αμάνικα μπλουζάκια
 shirt|CL||shirt,shirts|πουκάμισο,πουκάμισα
 polo_shirt|CL|shirt|polo shirt,polo shirts,polo,polos|μπλουζάκι πόλο,μπλουζάκια πόλο,πόλο
-hoodie|CL||hoodie,hoodies,sweatshirt,sweatshirts|φούτερ
+sweatshirt|CL||sweatshirt,sweatshirts|φούτερ
+hoodie|CL|sweatshirt|hoodie,hoodies,hooded sweatshirt,hooded sweatshirts|φούτερ με κουκούλα
 sweater|CL||sweater,sweaters,jumper,jumpers,cardigan,cardigans,polo neck,polo necks|πουλόβερ,ζακέτα
 dress|CL||dress,dresses|φόρεμα,φορέματα
 costume|CL||fancy dress,fancy dress costume,fancy dress costumes,~costume,~costumes|αποκριάτικη στολή,αποκριάτικες στολές,στολή μεταμφίεσης
@@ -381,6 +383,7 @@ dinnerware|KI||dinner set,dinner sets,dinner plates,~plates,dinnerware|σερβ�
 glassware|KI||glasses set,drinking glasses,wine glasses|ποτήρια,σετ ποτηριών
 water_filter_jug|KI||water filter jug,filter jug|κανάτα φίλτρου νερού
 food_storage|KI||food containers,lunch box,food storage containers|δοχεία φαγητού,φαγητοδοχείο,τάπερ
+electric_grill|KI||electric griddle,electric griddles,teppanyaki grill,teppanyaki grills,table top grill,table top grills,tabletop grill,tabletop grills,health grill,health grills,contact grill,contact grills,indoor grill,indoor grills|γκριλιέρα,γκριλιέρες
 grill|GA||bbq,bbqs,barbecue,barbecues,barbeque,barbeques,grill,grills,gas grill,gas grills,gas bbq,gas bbqs,charcoal grill,charcoal grills,charcoal bbq,charcoal bbqs|ψησταριά,ψησταριές,μπάρμπεκιου,ψησταριά υγραερίου
 garden_furniture|GA||garden furniture,patio furniture,outdoor furniture,garden chairs,~patio|έπιπλα κήπου,καρέκλες κήπου,τραπέζι κήπου
 parasol|GA||parasol,patio umbrella,sun umbrella|ομπρέλα βεράντας,ομπρέλα κήπου,ομπρέλα παραλίας
@@ -410,6 +413,7 @@ board_game|BK||board game,board games|επιτραπέζιο,επιτραπέζ�
 card_game|BK||card game,card games|παιχνίδι με κάρτες,παιχνίδια με κάρτες
 doll|BK||doll,dolls|κούκλα,κούκλες
 kettlebell|BK||kettlebell,kettlebells|kettlebell
+medicine_ball|BK||medicine ball,medicine balls,slam ball,slam balls|μπάλα με βάρος,μπάλες με βάρος
 weight_bench|BK||weight bench,gym bench|πάγκος γυμναστικής
 football|BK||football,soccer ball,~ball|μπάλα,μπάλες,μπάλα ποδοσφαίρου
 basketball|BK||basketball,basketballs|μπάλα μπάσκετ,μπάλες μπάσκετ

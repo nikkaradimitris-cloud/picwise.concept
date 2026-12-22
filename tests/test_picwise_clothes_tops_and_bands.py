@@ -73,13 +73,14 @@ class ClothesIsADepartmentTests(unittest.TestCase):
 
 class ATopsShelfHoldsJumpersTests(unittest.TestCase):
     def test_a_slogan_jumper_or_sweatshirt_after_a_comma_is_that_kind(self) -> None:
-        for title, kind in (
-            ("I'm Not an Elf, I'm Just Short Funny Christmas Jumper - Red / 3XL", "sweater"),
-            ("Sleigh My Name, Funny Christmas Hoodie - Navy / L", "hoodie"),
-            ("Elf Yourself, Christmas Sweatshirt - Red / M", "hoodie"),
+        # A hoodie is a sweatshirt too (its broader kind since 23/12).
+        for title, kinds in (
+            ("I'm Not an Elf, I'm Just Short Funny Christmas Jumper - Red / 3XL", {"sweater"}),
+            ("Sleigh My Name, Funny Christmas Hoodie - Navy / L", {"hoodie", "sweatshirt"}),
+            ("Elf Yourself, Christmas Sweatshirt - Red / M", {"sweatshirt"}),
         ):
             with self.subTest(title=title):
-                self.assertEqual(_kinds("", TOPS, title), {kind})
+                self.assertEqual(_kinds("", TOPS, title), kinds)
 
     def test_the_same_jumper_with_no_comma_was_one_already(self) -> None:
         self.assertEqual(
@@ -141,10 +142,10 @@ class AColourAfterTheNameTests(unittest.TestCase):
             "Octopus Another Good Day Organic Cotton Sweatshirt Forest Green/XL",
         ):
             with self.subTest(title=title):
-                self.assertEqual(_kinds("Men's Tops", GOOGLE_TOPS, title), {"hoodie"})
+                self.assertEqual(_kinds("Men's Tops", GOOGLE_TOPS, title), {"sweatshirt"})
 
     def test_a_plain_colour_after_the_name(self) -> None:
-        self.assertEqual(_kinds("", GOOGLE_TOPS, "Classic Hoodie Navy"), {"hoodie"})
+        self.assertEqual(_kinds("", GOOGLE_TOPS, "Classic Hoodie Navy"), {"hoodie", "sweatshirt"})
         self.assertEqual(_kinds("", "", "Leather Sofa Brown 3 Seater"), {"sofa"})
 
     def test_a_word_that_is_also_a_product_still_names_it_in_passing(self) -> None:
