@@ -52,7 +52,10 @@ class AudienceAndTopsTypesTests(unittest.TestCase):
         self.assertEqual(set(annotate_product_concepts("Men's Shoes", SHOES, "Leather Chelsea Boots")), {"boots", "shoes"})
         self.assertEqual(set(annotate_product_concepts("Women's Tops", SHIRTS_AND_TOPS, "Green Tennis Essentials Top - S")),
                          set())
-        self.assertEqual(set(annotate_product_concepts("Tank Tops", SHIRTS_AND_TOPS, "Black Tank Top")), {UNCERTAIN_MARKER})
+        # "Tank Tops" named no kind PicWise knew, so the type, the authority, made the product doubtful;
+        # from 2026-12-22 tank tops are a kind of their own (`test_picwise_clothes_tops_and_bands`).
+        self.assertEqual(set(annotate_product_concepts("Tank Tops", SHIRTS_AND_TOPS, "Black Tank Top")), {"tank_top"})
+        self.assertEqual(set(annotate_product_concepts("Crop Tops", SHIRTS_AND_TOPS, "Black Crop Top")), {UNCERTAIN_MARKER})
 
 
 if __name__ == "__main__":
