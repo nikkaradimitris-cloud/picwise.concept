@@ -167,6 +167,38 @@ class ProgrammesTests(unittest.TestCase):
             "  joined by department: Kitchen 2",
         ])
 
+    def test_the_joined_shops_feeds_are_told_without_a_link_or_an_id(self) -> None:
+        # 23/12: the question of adding the approved shops goes to the owner; what each brings.
+        applied = programmes.applications("- Kitchen: Kettle Shop (101), Pan Shop (102)\n- Garden: Seed Shop (201)\n")
+        listed = {"101": {"relationship": "joined"}, "102": {"relationship": "joined"},
+                  "201": {"relationship": "pending"}}
+        feeds = [
+            {"Advertiser ID": "101", "Feed Name": "Small", "Language": "en", "Primary Region": "GB",
+             "Membership Status": "active", "Feed ID": "77", "No of products": "40",
+             "Last Imported": "2026-12-22 03:10:00", "URL": f"https://feeds.example.invalid/x/apikey/{KEY}/fid/77"},
+            {"Advertiser ID": "101", "Feed Name": "Main", "Language": "en", "Primary Region": "GB",
+             "Membership Status": "active", "Feed ID": "78", "No of products": "12,500",
+             "Last Imported": "2026-12-22 04:00:00", "URL": f"https://feeds.example.invalid/x/apikey/{KEY}/fid/78"},
+            {"Advertiser ID": "201", "Feed Name": "Seeds", "Language": "en", "Primary Region": "GB",
+             "Membership Status": "not joined", "Feed ID": "90", "No of products": "300",
+             "Last Imported": "2026-12-20 01:00:00", "URL": f"https://feeds.example.invalid/x/apikey/{KEY}/fid/90"},
+        ]
+        out: list[str] = []
+        programmes.report_joined_feeds(applied, listed, feeds, out.append, on="2026-12-09")
+        self.assertEqual(out, [
+            "the applications of 2026-12-09, the joined shops' feeds in Awin's feed list: 2 joined, 1 with a feed listed",
+            "  Kettle Shop (101, Kitchen): Main | en | GB | active | 12,500 products | last imported 2026-12-22 04:00:00; "
+            "Small | en | GB | active | 40 products | last imported 2026-12-22 03:10:00",
+            "  Pan Shop (102, Kitchen): no feed listed",
+        ])
+        text = "\n".join(out)
+        for secret in (KEY, "feeds.example.invalid", "77", "78"):
+            self.assertNotIn(secret, text)
+        # No shop joined: nothing said.
+        quiet: list[str] = []
+        programmes.report_joined_feeds(applied, {"201": {"relationship": "pending"}}, feeds, quiet.append)
+        self.assertEqual(quiet, [])
+
     def test_the_workflow_is_started_by_hand_and_only_reads(self) -> None:
         # The daily session starts it once a day on the work branch (10/12); it asks Awin only.
         workflow = (ROOT / ".github" / "workflows" / "server-programmes.yml").read_text(encoding="utf-8")

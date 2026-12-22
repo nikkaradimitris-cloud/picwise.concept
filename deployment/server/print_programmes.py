@@ -260,6 +260,49 @@ def report_applications(applied: Mapping[str, tuple[str, str]], listed: Mapping[
                                                    sorted(joined.items(), key=lambda item: (-item[1], item[0]))))
 
 
+def report_joined_feeds(applied: Mapping[str, tuple[str, str]], listed: Mapping[str, Mapping[str, Any]],
+                        feeds: Iterable[Mapping[str, str]], say: Callable[[str], None], *,
+                        on: str = APPLIED_ON) -> None:
+    """For each shop applied to that Awin now lists as joined, its feeds in Awin's feed list:
+    each feed's name, language, region, membership, products and last import, the most
+    products first; "no feed listed" when it has none (added 23/12, the day the question of
+    adding the approved shops goes to the owner: what each would bring). Never a feed's link
+    or id: only the columns named here are printed."""
+    by_advertiser: dict[str, list[Mapping[str, str]]] = defaultdict(list)
+    for row in feeds:
+        ident = _column(row, "Advertiser ID", "advertiser_id")
+        if ident:
+            by_advertiser[ident].append(row)
+    joined = sorted((department, name, ident) for ident, (name, department) in applied.items()
+                    if str((listed.get(ident) or {}).get("relationship") or "") == "joined")
+    if not joined:
+        return
+    with_feed = sum(1 for _, _, ident in joined if by_advertiser.get(ident))
+    say(f"the applications of {on}, the joined shops' feeds in Awin's feed list: {len(joined)} joined, "
+        f"{with_feed} with a feed listed")
+
+    def products(row: Mapping[str, str]) -> int:
+        digits = re.sub(r"[^0-9]", "", _column(row, "No of products", "no_of_products"))
+        return int(digits) if digits else 0
+
+    for department, name, ident in joined:
+        own = sorted(by_advertiser.get(ident) or [], key=lambda row: -products(row))
+        if not own:
+            say(f"  {name} ({ident}, {department}): no feed listed")
+            continue
+        parts = []
+        for row in own:
+            parts.append(" | ".join([
+                _column(row, "Feed Name", "feed_name") or "-",
+                _column(row, "Language", "language") or "-",
+                _column(row, "Primary Region", "primary_region") or "-",
+                _column(row, "Membership Status", "membership_status") or "-",
+                f"{products(row):,} products",
+                "last imported " + (_column(row, "Last Imported", "last_imported") or "-"),
+            ]))
+        say(f"  {name} ({ident}, {department}): " + "; ".join(parts))
+
+
 def feed_list(key: str, get: Get) -> list[dict[str, str]]:
     """The product feed list: one row a feed, its columns named as Awin names them."""
     status, body = get(FEED_LIST.format(key=key), {"Accept": "text/csv"})
@@ -382,6 +425,8 @@ def main(*, get: Get = _get, sleep: Callable[[float], None] = time.sleep, enviro
             say(f"the feed list not read: {error}")
     else:
         say("no feed link with a key in the server's secrets: the feed list not read")
+    if listed and feeds:
+        report_joined_feeds(applications(APPLIED_LINES), listed, feeds, say)
     report(shops, note_products(note), listed, feeds, say, now=now or datetime.now(timezone.utc))
     return 0
 
