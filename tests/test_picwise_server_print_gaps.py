@@ -94,10 +94,14 @@ class PrintGapsTests(unittest.TestCase):
         self.assertNotIn("    kettle:", out)
         self.assertIn("    toaster: 3: Fictional Kitchen 2, Fictional Home 1", out)
         self.assertIn("    ring: 1: Fictional Rings 1", out)
-        # A kind PicWise defines with no product is named under its mega-category.
+        # A kind PicWise defines with no product is named under its mega-category. Read by name:
+        # "sandwich toaster" (a kind of its own since 23/12) holds the toaster's name.
         empty = out.split("the kinds with no product", 1)[1]
-        self.assertIn("washing machine", empty)
-        self.assertNotIn("toaster", empty)
+        empty_kinds = {name.strip() for line in empty.splitlines() if "): " in line
+                       for name in line.split("): ", 1)[1].split(",")}
+        self.assertIn("washing machine", empty_kinds)
+        self.assertIn("sandwich toaster", empty_kinds)
+        self.assertNotIn("toaster", empty_kinds)
         self.assertIn("  kitchen_cooking_household:", out)
         self.assertNotIn("shop.invalid", out)
 
