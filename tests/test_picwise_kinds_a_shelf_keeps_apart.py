@@ -245,5 +245,54 @@ class NetworkBridgesTests(unittest.TestCase):
         self.assertIsNone(understand_product_query("bridge").concept_id)
 
 
+class SandwichToastersTests(unittest.TestCase):
+    """The quality meter's day of 22/12, the package's first (run 51194297733): Geepas's "750W 2-Slice
+    Toastie Maker Non-Stick Sandwich Toaster" among the first cards of "toaster", judged another
+    appliance. The lexicon named "sandwich maker" and "sandwich toaster" as toasters (and «τοστιέρα»,
+    which is the sandwich toaster, as «φρυγανιέρα»), though Google's taxonomy keeps "Sandwich Makers"
+    and "Toasters" apart under "Toasters & Grills". A sandwich toaster is a kind of its own, as the
+    rice cookers of 14/12 are; its shelf names it; the toasters keep theirs."""
+
+    APPLIANCES = "Home & Garden > Kitchen & Dining > Kitchen Appliances > Toasters & Grills"
+
+    def test_each_sandwich_toaster_is_its_own_kind(self) -> None:
+        for product_type, category, title in (
+            ("", self.APPLIANCES + " > Sandwich Makers", "750W 2-Slice Toastie Maker Non-Stick Sandwich Toaster"),
+            # Filed by its shop on the toasters' shelf: its own name still says what it is.
+            ("", self.APPLIANCES + " > Toasters", "750W 2-Slice Toastie Maker Non-Stick Sandwich Toaster"),
+            ("", self.APPLIANCES + " > Sandwich Makers", "Fixturon Deep Fill Sandwich Maker"),
+            ("", self.APPLIANCES + " > Sandwich Makers", "Fixturon Ultracompact Sandwich Press"),
+            ("", self.APPLIANCES + " > Sandwich Makers", "Fixturon Panini Press"),
+            # The shelf names the kind when the title names none.
+            ("", self.APPLIANCES + " > Sandwich Makers", "Fixturon VST041"),
+            ("Sandwich Makers", "", "Fixturon VST041"),
+        ):
+            with self.subTest(title=title, category=category):
+                self.assertEqual(_kinds(product_type, category, title), {"sandwich_toaster"})
+
+    def test_the_toasters_keep_theirs(self) -> None:
+        for category, title in (
+            (self.APPLIANCES + " > Toasters", "Geepas 2 Slice Bread Toaster 750W"),
+            (self.APPLIANCES, "Fixturon Inspire 4 Slice Toaster Black"),
+            (self.APPLIANCES + " > Toasters", "Fixturon Toaster with sandwich cage"),
+            (self.APPLIANCES + " > Toasters", "Fixturon Express"),
+        ):
+            with self.subTest(title=title):
+                self.assertEqual(_kinds("", category, title), {"toaster"})
+
+    def test_the_searches_read_their_own_kinds(self) -> None:
+        for query, kind in (("toaster", "toaster"), ("toasters", "toaster"), ("4 slice toaster", "toaster"),
+                            ("sandwich toaster", "sandwich_toaster"), ("sandwich maker", "sandwich_toaster"),
+                            ("toastie maker", "sandwich_toaster"), ("sandwich press", "sandwich_toaster"),
+                            ("panini press", "sandwich_toaster"), ("citrus press", "juicer")):
+            with self.subTest(query=query):
+                self.assertEqual(understand_product_query(query).concept_id, kind)
+
+    def test_no_broader_kind_joins_them(self) -> None:
+        # Kept apart as the rice cookers are: a search for a toaster is never answered with them.
+        self.assertNotIn("toaster", broader_concepts("sandwich_toaster"))
+        self.assertNotIn("sandwich_toaster", broader_concepts("toaster"))
+
+
 if __name__ == "__main__":
     unittest.main()
