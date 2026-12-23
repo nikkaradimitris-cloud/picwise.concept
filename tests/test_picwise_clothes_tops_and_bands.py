@@ -144,6 +144,14 @@ class AColourAfterTheNameTests(unittest.TestCase):
             with self.subTest(title=title):
                 self.assertEqual(_kinds("Men's Tops", GOOGLE_TOPS, title), {"sweatshirt"})
 
+    def test_a_natural_colour_after_the_name(self) -> None:
+        # The daily task of 23/12: four sizes of five were doubtful.
+        for size in ("S", "M", "L", "XL", "2XL"):
+            with self.subTest(size=size):
+                self.assertEqual(
+                    _kinds("", GOOGLE_TOPS, f"Palm Tree Slow Sundays Running Club Cotton Blend Hoodie Natural/{size}"),
+                    {"hoodie", "sweatshirt"})
+
     def test_a_plain_colour_after_the_name(self) -> None:
         self.assertEqual(_kinds("", GOOGLE_TOPS, "Classic Hoodie Navy"), {"hoodie", "sweatshirt"})
         self.assertEqual(_kinds("", "", "Leather Sofa Brown 3 Seater"), {"sofa"})
