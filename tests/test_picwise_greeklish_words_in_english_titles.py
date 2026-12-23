@@ -40,14 +40,15 @@ def _kinds(category: str, title: str) -> set[str]:
 
 class EnglishTitlesTests(unittest.TestCase):
     def test_me_in_a_title_is_no_purpose_word(self) -> None:
-        for title, kind in (
-            ("Trust Me I'm A Doctor Funny T-Shirt - Navy / L", "t_shirt"),
-            ("Kiss Me I'm Irish T-Shirt", "t_shirt"),
-            ("Feed Me Tacos Funny T-Shirt", "t_shirt"),
-            ("Don't Make Me Use My Teacher Voice Funny Hoodie", "hoodie"),
+        # A hoodie is a sweatshirt too (its broader kind since 23/12).
+        for title, kinds in (
+            ("Trust Me I'm A Doctor Funny T-Shirt - Navy / L", {"t_shirt"}),
+            ("Kiss Me I'm Irish T-Shirt", {"t_shirt"}),
+            ("Feed Me Tacos Funny T-Shirt", {"t_shirt"}),
+            ("Don't Make Me Use My Teacher Voice Funny Hoodie", {"hoodie", "sweatshirt"}),
         ):
             with self.subTest(title=title):
-                self.assertEqual(_kinds(TOPS, title), {kind})
+                self.assertEqual(_kinds(TOPS, title), kinds)
 
     def test_gia_in_a_title_is_a_name(self) -> None:
         self.assertEqual(_kinds("Clothing & Accessories > Clothing > Dresses", "Gia Velvet Dress"), {"dress"})
