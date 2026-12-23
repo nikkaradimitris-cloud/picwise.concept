@@ -3352,9 +3352,11 @@ _METAL_TAIL_WORDS = frozenset("platinum palladium titanium tungsten sterling".sp
 _COLOUR_TAIL_WORDS = frozenset(
     """
     heather marl forest navy beige brown burgundy khaki maroon teal turquoise violet indigo
-    magenta cyan lilac taupe ivory ecru aqua gray multicolour multicolor
+    magenta cyan lilac taupe ivory ecru aqua gray multicolour multicolor natural
     """.split()
 )
+# "natural" since the daily task of 2026-12-23: ANCHOR & CREW's "... Cotton Blend Hoodie Natural/S"
+# were doubtful in four sizes of five (its "Natural/2XL" read as a hoodie already).
 
 
 @lru_cache(maxsize=4096)
