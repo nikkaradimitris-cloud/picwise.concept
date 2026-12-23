@@ -114,7 +114,9 @@ toaster|KI||toaster,toasters|φρυγανιέρα,φρυγανιέρες
 sandwich_toaster|KI||sandwich toaster,sandwich toasters,sandwich maker,sandwich makers,toastie maker,toastie makers,sandwich press,sandwich presses,panini press,panini presses|τοστιέρα,τοστιέρες
 kettle|KI||kettle,kettles,electric kettle|βραστήρας,βραστήρες
 juicer|KI||juicer,juicers,citrus press|αποχυμωτής,αποχυμωτές,στίφτης
-cookware|KI||frying pan,frying pans,pan,pans,~pot,~pots,cooking pot,cooking pots,stock pot,stock pots,saucepan,saucepans,cookware set|τηγάνι,τηγάνια,κατσαρόλα,κατσαρόλες,σετ μαγειρικών σκευών
+cookware|KI||pan,pans,~pot,~pots,cooking pot,cooking pots,stock pot,stock pots,saucepan,saucepans,cookware set,cookware sets|κατσαρόλα,κατσαρόλες,σετ μαγειρικών σκευών
+frying_pan|KI|cookware|frying pan,frying pans,fry pan,fry pans,frypan,frypans,skillet,skillets|τηγάνι,τηγάνια
+wok|KI|cookware|wok,woks|γουόκ
 pressure_cooker|KI||pressure cooker,pressure cookers|χύτρα ταχύτητας,χύτρες ταχύτητας,χύτρα
 rice_cooker|KI||rice cooker,rice cookers|συσκευή για ρύζι,συσκευές για ρύζι
 slow_cooker|KI||slow cooker,slow cookers|συσκευή αργού μαγειρέματος,συσκευές αργού μαγειρέματος
