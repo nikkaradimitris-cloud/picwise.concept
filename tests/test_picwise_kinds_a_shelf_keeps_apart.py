@@ -503,5 +503,57 @@ class FryingPansAndWoksTests(unittest.TestCase):
         self.assertEqual(broader_concepts("frying_pan"), ("frying_pan", "cookware"))
         self.assertEqual(broader_concepts("wok"), ("wok", "cookware"))
 
+
+class ModemsTests(unittest.TestCase):
+    """The quality meter's card of "router" on 22/12 and 23/12: GamingKit's "D-Link DWM-222 4G LTE USB
+    Adapter/Dongle", filed on Google's "Modems", which the lexicon named as routers ("modem" a name of
+    router), and a cellular modem before it. Google's taxonomy keeps "Modems" apart from "Bridges &
+    Routers". A modem is its own kind now; a modem router is a router, by its own name; a mobile hotspot
+    and a modem's accessories keep theirs. Left as it is: a router filed on "Modems" whose title's lead
+    ends before its name, at a "+" ("... 4G+ Cat6 ... Router"), reads as a modem; on the catalogue of 23/12
+    no such product (its two "4G+" routers are filed on "Wireless Routers"). A "+" closing a word, tried the
+    same day, made six desktop PCs doubtful ("Copilot+ PC ... 512 GB SSD"): taken back."""
+
+    MODEMS = "Electronics > Networking > Modems"
+    ROUTERS = "Electronics > Networking > Bridges & Routers > Wireless Routers"
+    CELLULAR = "Default Category/Networking/Wireless Networking/Cellular Network Devices"
+
+    def test_each_modem_is_a_modem(self) -> None:
+        for product_type, category, title in (
+            (self.CELLULAR, self.MODEMS, "D-Link DWM-222 4G LTE USB Adapter/Dongle"),
+            (self.CELLULAR, self.MODEMS, "Fixturon TRM240 cellular modem"),
+            ("", self.MODEMS, "Fixturon LM1200 4G LTE Modem"),
+            ("", self.MODEMS, "Fixturon Vigor 130 VDSL2 Modem"),
+            ("", "", "Fixturon USB 4G LTE Modem with SIM slot"),
+        ):
+            with self.subTest(title=title):
+                self.assertEqual(_kinds(product_type, category, title), {"modem"})
+
+    def test_the_routers_keep_theirs_on_either_shelf(self) -> None:
+        for category, title in (
+            (self.ROUTERS, "Fixturon Vigor 2865 VDSL2 Modem Router"),
+            (self.ROUTERS, "Fixturon TD-W9960 wireless router Single-band (2.4 GHz) White"),
+            (self.MODEMS, "Fixturon VMG8825 VDSL2 modem router"),
+            (self.MODEMS, "Fixturon DSL-2750B Wireless N 300 Modem Router"),
+            (self.MODEMS, "Fixturon RUT241 4G LTE Industrial Router"),
+        ):
+            with self.subTest(title=title):
+                self.assertEqual(_kinds("", category, title), {"router"})
+
+    def test_a_hotspot_and_a_modems_accessories_keep_theirs(self) -> None:
+        self.assertEqual(_kinds(self.CELLULAR, self.MODEMS, "D-Link 4G LTE AX300 Wi-Fi 6 Mobile Hotspot"), {"mobile_hotspot"})
+        self.assertNotIn("modem", _kinds("", "Electronics > Networking > Modem Accessories", "Fixturon 4G LTE Antenna for Modem"))
+        self.assertNotIn("modem", _kinds("", "", "Fixturon ADSL Modem Filter"))
+
+    def test_the_searches_read_their_own_kinds(self) -> None:
+        for query, kind in (("modem", "modem"), ("modems", "modem"), ("4g modem", "modem"), ("usb modem", "modem"),
+                            ("router", "router"), ("wifi router", "router"), ("modem router", "router"),
+                            ("modem routers", "router"), ("mobile hotspot", "mobile_hotspot")):
+            with self.subTest(query=query):
+                self.assertEqual(understand_product_query(query).concept_id, kind)
+        self.assertEqual(broader_concepts("modem"), ("modem",))
+        self.assertEqual(broader_concepts("router"), ("router",))
+
+
 if __name__ == "__main__":
     unittest.main()
