@@ -464,5 +464,44 @@ class SweatshirtsPlatesMedicineBallsAndIndoorGrillsTests(unittest.TestCase):
         self.assertNotIn("barbell", broader_concepts("weight_plates"))
         self.assertNotIn("grill", broader_concepts("electric_grill"))
 
+
+class FryingPansAndWoksTests(unittest.TestCase):
+    """The quality meter's 7 days to 22/12 (run 51194297733): Geepas's saucepans, casserole and wok among
+    the first cards of "frying pan", which the lexicon named as cookware, every pan and pot. Google's
+    taxonomy keeps "Skillets & Frying Pans" and "Woks" apart from "Saucepans" and "Casserole Dishes".
+    Frying pans and woks are narrower kinds of cookware now, as robot vacuums are of vacuum cleaners: a
+    search for a frying pan lists frying pans; one for a pan, a saucepan or cookware every pan and pot.
+    Saucepans stay cookware: a saucepan kind made "... Saucepan Induction Cooking Pot" doubtful."""
+
+    COOKWARE = "Home & Garden > Kitchen & Dining > Cookware & Bakeware > Cookware"
+
+    def test_a_frying_pan_and_a_wok_are_their_own_kinds_and_cookware(self) -> None:
+        for category, title, kinds in (
+            (self.COOKWARE + " > Skillets & Frying Pans", "26cm Granite Coated Induction Non-Stick Frying Pan",
+             {"frying_pan", "cookware"}),
+            (self.COOKWARE + " > Skillets & Frying Pans", "24cm Grey Die-Cast Aluminium Skillet with Durable Coating",
+             {"frying_pan", "cookware"}),
+            (self.COOKWARE, "Fixturon 24cm Fry Pan", {"frying_pan", "cookware"}),
+            (self.COOKWARE + " > Skillets & Frying Pans", "Fixturon Classic 28cm", {"frying_pan", "cookware"}),
+            (self.COOKWARE, "Premium 28cm Non-Stick Induction Wok Pan with Glass Lid", {"wok", "cookware"}),
+        ):
+            with self.subTest(title=title):
+                self.assertEqual(_kinds("", category, title), kinds)
+
+    def test_saucepans_and_casseroles_stay_cookware_alone(self) -> None:
+        for title in ("16cm Aluminium Non-Stick Black Granite Saucepan",
+                      "Non-Stick Casserole Dish Cooking Pot with Lid (24cm-32cm)",
+                      "Non-Stick Saucepan Induction Cooking Pot with Lid 20 Cm"):
+            with self.subTest(title=title):
+                self.assertEqual(_kinds("", self.COOKWARE, title), {"cookware"})
+
+    def test_the_searches_read_their_own_kinds(self) -> None:
+        for query, kind in (("frying pan", "frying_pan"), ("fry pan", "frying_pan"), ("skillet", "frying_pan"),
+                            ("wok", "wok"), ("pan", "cookware"), ("saucepan", "cookware"), ("cookware set", "cookware")):
+            with self.subTest(query=query):
+                self.assertEqual(understand_product_query(query).concept_id, kind)
+        self.assertEqual(broader_concepts("frying_pan"), ("frying_pan", "cookware"))
+        self.assertEqual(broader_concepts("wok"), ("wok", "cookware"))
+
 if __name__ == "__main__":
     unittest.main()
