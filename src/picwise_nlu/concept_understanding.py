@@ -1914,11 +1914,17 @@ _CAMPING_WORDS = frozenset(
 # L13 13.3\" Laptop (21LB...) - Intel ..., 512GB SSD". Read past it and an English title
 # names every spec as a product: the last product word of that title is "SSD". A "+"
 # lists what comes in the box: "USB-C Headset +USB-C/A Adapter" is a headset. Between
-# two digits it is a spec: "4+1 Burner Gas BBQ Grill". A square bracket opens a note as a
-# round one does: MoreThisWay writes the size so, "Logo T-Shirt [Small] Black", whose lead
-# read whole ended in "Small Black" and named its t-shirt only in passing (the daily task of
-# 2026-12-17, the kinds' own lines still unread).
-_TITLE_LEAD_RE = re.compile(r"[(\[,;:]|(?<!\d)\+|\+(?!\d)|\s[-–—|]\s")
+# two digits it is a spec: "4+1 Burner Gas BBQ Grill". Closing a word, glued to it with a
+# space or the end after it, it is part of that word, a standard's or a model's name:
+# "4G+", "ADSL2+", "HDR10+", "Tab A9+" (the daily task of 2026-12-24: a title such as
+# "TP-Link Archer MR600 4G+ Cat6 AC1200 ... Gigabit Router" led only "TP-Link Archer MR600
+# 4G", which names no kind, so its shelf alone said what it was). A square bracket opens a
+# note as a round one does: MoreThisWay writes the size so, "Logo T-Shirt [Small] Black",
+# whose lead read whole ended in "Small Black" and named its t-shirt only in passing (the
+# daily task of 2026-12-17, the kinds' own lines still unread).
+_TITLE_LEAD_RE = re.compile(
+    r"[(\[,;:]|(?<![^\W_])\+|(?<=[^\W_])\+(?=[^\s\d])|(?<=[^\W\d_])\+(?=\d)|\s[-–—|]\s"
+)
 # A bar between the parts of a title, and a spaced "+" in a feed's type: what follows
 # it comes with the product ("... > Canon EOS R5 + EF-EOS R mount adapter").
 _TITLE_BAR_RE = re.compile(r"\s\|\s")
