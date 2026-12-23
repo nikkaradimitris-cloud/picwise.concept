@@ -155,7 +155,8 @@ printer|CO||printer,printers,multifunction printer,multifunction printers,all in
 label_printer|CO||label printer,label printers,label maker,label makers|ετικετογράφος,ετικετογράφοι,εκτυπωτής ετικετών
 toner|CO||toner,toners,toner cartridge,toner cartridges|τόνερ
 ink_cartridge|CO||ink cartridge,ink cartridges,printer ink,ink|μελάνι,μελάνια,μελάνι εκτυπωτή,μελάνια εκτυπωτή,φυσίγγιο μελανιού,αμπούλα,αμπούλες
-router|CO||router,routers,wifi router,network router,network routers,modem,modems|ρούτερ,μόντεμ
+router|CO||router,routers,wifi router,network router,network routers,modem router,modem routers|ρούτερ
+modem|CO||modem,modems|μόντεμ
 access_point|CO||access point,access points,wireless access point,wireless access points,wifi access point,wifi access points|σημείο πρόσβασης,σημεία πρόσβασης
 firewall|CO||firewall,firewalls,hardware firewall,hardware firewalls,network firewall,network firewalls|τείχος προστασίας
 server|CO||server,servers,rack server,rack servers,tower server,tower servers,console server,console servers|διακομιστής,διακομιστές
