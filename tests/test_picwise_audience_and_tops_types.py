@@ -46,7 +46,8 @@ class AudienceAndTopsTypesTests(unittest.TestCase):
         ):
             with self.subTest(title=title):
                 self.assertEqual(set(annotate_product_concepts("Men's Tops", SHIRTS_AND_TOPS, title)), {"t_shirt"})
-        self.assertEqual(set(annotate_product_concepts("Men's Tops", SHIRTS_AND_TOPS, "Logo Hoodie Black")), {"hoodie"})
+        # A hoodie is a sweatshirt too (its broader kind since 23/12).
+        self.assertEqual(set(annotate_product_concepts("Men's Tops", SHIRTS_AND_TOPS, "Logo Hoodie Black")), {"hoodie", "sweatshirt"})
 
     def test_a_type_naming_a_kind_keeps_it_and_a_top_alone_names_none(self) -> None:
         self.assertEqual(set(annotate_product_concepts("Men's Shoes", SHOES, "Leather Chelsea Boots")), {"boots", "shoes"})

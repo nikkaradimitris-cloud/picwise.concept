@@ -267,8 +267,9 @@ class AskTheShopsTests(unittest.TestCase):
                 "      in the feed 3, of them without a category 2",
                 "      types: Hoodies (2); Kettles (1)",
                 (
-                    '   /products/<name>.js (a row without a category): type "Hoodies"; a kind: hoodie '
-                    "(the title alone: hoodie); in stock: yes"
+                    # A hoodie is a sweatshirt too (its broader kind since 23/12).
+                    '   /products/<name>.js (a row without a category): type "Hoodies"; a kind: hoodie, sweatshirt '
+                    "(the title alone: hoodie, sweatshirt); in stock: yes"
                 ),
                 "   /products.json page 21 (products 5,001 to 5,250): 0 products",
             ],
