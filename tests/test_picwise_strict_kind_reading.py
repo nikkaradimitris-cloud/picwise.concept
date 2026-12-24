@@ -228,7 +228,9 @@ class QueryReadingTests(unittest.TestCase):
         self.assertEqual(understand_product_query("label printer").concept_id, "label_printer")
         self.assertEqual(understand_product_query("case fan").concept_id, "pc_cooling")
         for query, concept in (
-            ("ip phone", "desk_phone"),
+            # An IP phone is a narrower kind of desk phone since 2026-12-24 (DECT phones among the first cards of
+            # "ip phone"), `test_picwise_kinds_a_shelf_keeps_apart.IpCordlessAndCordedPhonesTests`.
+            ("ip phone", "ip_phone"),
             ("conference phone", "desk_phone"),
             ("phone", "mobile_phone"),
             ("foosball table", "game_table"),
@@ -340,7 +342,8 @@ class LookAlikeKindTests(unittest.TestCase):
     "tent", a shower seat "chair", a grow tent "tent", weight plates "plates"."""
 
     def test_desk_phones_are_not_smartphones(self) -> None:
-        self.assertEqual(_kinds("IP Phones", "", "Fixturon Edge B10 IP Phone with Power Supply"), {"desk_phone"})
+        # IP phones are a narrower kind of desk phones since 2026-12-24: they carry both kinds.
+        self.assertEqual(_kinds("IP Phones", "", "Fixturon Edge B10 IP Phone with Power Supply"), {"ip_phone", "desk_phone"})
         self.assertEqual(
             _kinds("Conference Phones", "", "Testline Trio C60 IP Conference Phone for Teams"),
             {"desk_phone"},
@@ -348,7 +351,7 @@ class LookAlikeKindTests(unittest.TestCase):
         # A title saying only "Phone" agrees with the IP phones type, it does not contradict it.
         self.assertEqual(
             _kinds("IP Phones", "", "Sampleworks IP Business Phone 7821, 3.5-inch Greyscale Display"),
-            {"desk_phone"},
+            {"ip_phone", "desk_phone"},
         )
 
     def test_printer_supplies_are_not_printers(self) -> None:
