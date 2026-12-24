@@ -562,8 +562,10 @@ class IpCordlessAndCordedPhonesTests(unittest.TestCase):
     "landline phone", as one kind of desk phones. Google's taxonomy keeps "Cordless Phones" apart from "Corded Phones" and
     "Conference Phones". IP phones and cordless phones are narrower kinds of desk phones now, as frying pans are of cookware:
     a search for an IP phone lists IP phones, one for a cordless or a DECT phone cordless phones, one for a desk, landline,
-    office or conference phone every one. A corded phone is a desk phone by its name and by Google's shelf: "phones" alone
-    names a mobile phone, so Motorola's "CT50 CORDED PHONE" and Google's "Corded Phones" read as mobile phones before."""
+    office or conference phone every one. Tried the same day and taken back: "corded phone(s)" a desk phone's name read
+    Motorola's "CT50 CORDED PHONE" as one, but Google's "Corded Phones" then named GamingKit's port blocker filed on it a
+    desk phone, a wrong card among the cheapest of "desk phone"; "phones" alone names a mobile phone, so those stay
+    doubtful, as before."""
 
     CORDLESS = "Electronics > Communications > Telephony > Cordless Phones"
     CORDED = "Electronics > Communications > Telephony > Corded Phones"
@@ -583,10 +585,8 @@ class IpCordlessAndCordedPhonesTests(unittest.TestCase):
             with self.subTest(title=title):
                 self.assertEqual(_kinds("", self.CORDED, title), {"ip_phone", "desk_phone"})
 
-    def test_a_corded_or_a_conference_phone_is_a_desk_phone(self) -> None:
-        for category, title in ((self.CORDED, "Motorola CT50 CORDED PHONE WHITE"),
-                                (self.CORDED, "Fixturon KX-TS880 telephone Corded Black"),
-                                (self.CORDED, "Fixturon VOIP Corded Desk Phone D345"),
+    def test_a_desk_or_a_conference_phone_is_a_desk_phone(self) -> None:
+        for category, title in ((self.CORDED, "Fixturon VOIP Corded Desk Phone D345"),
                                 (self.CONFERENCE, "Fixturon CP965 conference phone")):
             with self.subTest(title=title):
                 self.assertEqual(_kinds(self.OTHER, category, title), {"desk_phone"})
@@ -595,7 +595,7 @@ class IpCordlessAndCordedPhonesTests(unittest.TestCase):
         for query, kind in (("ip phone", "ip_phone"), ("voip phone", "ip_phone"), ("sip phone", "ip_phone"),
                             ("cordless phone", "cordless_phone"), ("dect phone", "cordless_phone"),
                             ("desk phone", "desk_phone"), ("landline phone", "desk_phone"), ("office phone", "desk_phone"),
-                            ("conference phone", "desk_phone"), ("corded phone", "desk_phone"), ("mobile phone", "mobile_phone")):
+                            ("conference phone", "desk_phone"), ("mobile phone", "mobile_phone")):
             with self.subTest(query=query):
                 self.assertEqual(understand_product_query(query).concept_id, kind)
         self.assertEqual(broader_concepts("ip_phone"), ("ip_phone", "desk_phone"))
