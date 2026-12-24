@@ -138,7 +138,9 @@ light_bulb|FU||light bulb,light bulbs,led bulb,smart bulb|λάμπα,λάμπε�
 smart_plug|FU||smart plug,smart plugs|έξυπνη πρίζα,έξυπνες πρίζες
 smartphone|PH||smartphone,smartphones,smart phone,smart phones,android phone,android phones,galaxy phone,galaxy phones|σμαρτφόν,έξυπνο κινητό,έξυπνα κινητά
 mobile_phone|PH||mobile phone,mobile phones,cell phone,cell phones,phone,phones,basic phone,basic phones,feature phone,feature phones,flip phone,flip phones,big button phone,big button phones,senior phone,senior phones|κινητό,κινητά,κινητό τηλέφωνο,κινητά τηλέφωνα,τηλέφωνο,απλό κινητό,απλά κινητά
-desk_phone|PH||ip phone,ip phones,voip phone,voip phones,sip phone,sip phones,conference phone,conference phones,desk phone,desk phones,office phone,office phones,landline phone,landline phones,cordless phone,cordless phones,dect phone,dect phones|σταθερό τηλέφωνο,σταθερά τηλέφωνα,ασύρματο τηλέφωνο,ασύρματα τηλέφωνα,τηλέφωνο γραφείου
+desk_phone|PH||conference phone,conference phones,desk phone,desk phones,office phone,office phones,landline phone,landline phones|σταθερό τηλέφωνο,σταθερά τηλέφωνα,τηλέφωνο γραφείου
+ip_phone|PH|desk_phone|ip phone,ip phones,voip phone,voip phones,sip phone,sip phones|τηλέφωνο ip,τηλέφωνα ip
+cordless_phone|PH|desk_phone|cordless phone,cordless phones,cordless telephone,cordless telephones,dect phone,dect phones,dect telephone,dect telephones|ασύρματο τηλέφωνο,ασύρματα τηλέφωνα
 power_bank|PH||power bank,power banks,powerbank,portable charger,external battery|εξωτερική μπαταρία,εξωτερικές μπαταρίες,φορητή μπαταρία,φορητός φορτιστής,πάουερ μπανκ
 phone_charger|PH||charger,chargers,phone charger,wall charger,usb charger,power adapter,power adapters,ac adapter,ac adapters|φορτιστής,φορτιστές,φορτιστής κινητού
 wireless_charger|PH|phone_charger|wireless charger,wireless chargers,charging pad|ασύρματος φορτιστής,ασύρματοι φορτιστές

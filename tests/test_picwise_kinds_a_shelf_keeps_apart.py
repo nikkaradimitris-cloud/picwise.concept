@@ -555,5 +555,51 @@ class ModemsTests(unittest.TestCase):
         self.assertEqual(broader_concepts("router"), ("router",))
 
 
+
+class IpCordlessAndCordedPhonesTests(unittest.TestCase):
+    """The quality meter's 7 days to 24/12: GamingKit's DECT phones and handsets, a Konftel DECT base and a BT twin cordless
+    phone among the first cards of "ip phone", which the lexicon named, with "cordless phone", "dect phone", "desk phone" and
+    "landline phone", as one kind of desk phones. Google's taxonomy keeps "Cordless Phones" apart from "Corded Phones" and
+    "Conference Phones". IP phones and cordless phones are narrower kinds of desk phones now, as frying pans are of cookware:
+    a search for an IP phone lists IP phones, one for a cordless or a DECT phone cordless phones, one for a desk, landline,
+    office or conference phone every one. Tried the same day and taken back: "corded phone(s)" a desk phone's name read
+    Motorola's "CT50 CORDED PHONE" as one, but Google's "Corded Phones" then named GamingKit's port blocker filed on it a
+    desk phone, a wrong card among the cheapest of "desk phone"; "phones" alone names a mobile phone, so those stay
+    doubtful, as before."""
+
+    CORDLESS = "Electronics > Communications > Telephony > Cordless Phones"
+    CORDED = "Electronics > Communications > Telephony > Corded Phones"
+    CONFERENCE = "Electronics > Communications > Telephony > Conference Phones"
+    OTHER = "Default Category/PC Components/Other"
+
+    def test_each_dect_phone_is_a_cordless_phone_and_a_desk_phone(self) -> None:
+        for title in ("Motorola EPP DECT SINGLE E201", "Yealink BTH58 DECT telephone handset Grey",
+                      "ATL Berkshire 400 DECT telephone Grey", "Fixturon A170 DECT phone",
+                      "BT BT3960 TWIN Cordless Phone with Answering Machine ( Hands Free Function)"):
+            with self.subTest(title=title):
+                self.assertEqual(_kinds("", self.CORDLESS, title), {"cordless_phone", "desk_phone"})
+
+    def test_each_ip_phone_is_an_ip_phone_and_a_desk_phone(self) -> None:
+        for title in ("Yealink SIP-T31P IP phone Grey LCD", "Fixturon D785 IP phone Black 12 lines TFT",
+                      "HP Poly VVX 250 4-Line IP Phone and PoE-enabled"):
+            with self.subTest(title=title):
+                self.assertEqual(_kinds("", self.CORDED, title), {"ip_phone", "desk_phone"})
+
+    def test_a_desk_or_a_conference_phone_is_a_desk_phone(self) -> None:
+        for category, title in ((self.CORDED, "Fixturon VOIP Corded Desk Phone D345"),
+                                (self.CONFERENCE, "Fixturon CP965 conference phone")):
+            with self.subTest(title=title):
+                self.assertEqual(_kinds(self.OTHER, category, title), {"desk_phone"})
+
+    def test_the_searches_read_their_own_kinds(self) -> None:
+        for query, kind in (("ip phone", "ip_phone"), ("voip phone", "ip_phone"), ("sip phone", "ip_phone"),
+                            ("cordless phone", "cordless_phone"), ("dect phone", "cordless_phone"),
+                            ("desk phone", "desk_phone"), ("landline phone", "desk_phone"), ("office phone", "desk_phone"),
+                            ("conference phone", "desk_phone"), ("mobile phone", "mobile_phone")):
+            with self.subTest(query=query):
+                self.assertEqual(understand_product_query(query).concept_id, kind)
+        self.assertEqual(broader_concepts("ip_phone"), ("ip_phone", "desk_phone"))
+        self.assertEqual(broader_concepts("cordless_phone"), ("cordless_phone", "desk_phone"))
+
 if __name__ == "__main__":
     unittest.main()
