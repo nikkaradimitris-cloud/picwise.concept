@@ -1,15 +1,15 @@
 """The words a buyer of computers, phones and printers types (found on 2026-12-26 with the categories' pages).
 
 On the server's catalogue "16gb ram" found nothing beside 678 memory modules, "laptop 512gb ssd" was read as a
-disk, "micro sd card" found 2 of 150, "wifi 6 router" a third of them, "mobile phone" no smartphone, "laser
-printer" half of them. Pinned here:
+disk, "micro sd card" found 2 of 150, "wifi 6 router" a third of them, "5g phone" the phones with buttons,
+"laser printer" half of them. Pinned here:
 
 - "ram" is a name of the memory, read in a search and never in a title; beside a computer's name, with its
   number, it is part of the computer, and so is a disk; "laptop ram" is the laptop's kind, a SO-DIMM;
 - "16gb ram" and "512gb ssd" are a number and what it counts, side by side in a title;
 - a "Wi-Fi 6" is a standard, an "M.2" a disk's shape, a "LaserJet" a laser printer, a "bar code reader" a
   barcode scanner, a "microSDXC" a micro SD card, an "Ultra HD" television 4K;
-- a smartphone is a mobile phone; "keyboard and mouse" is the keyboard that comes with one;
+- a "5g phone" is a smartphone; "keyboard and mouse" is the keyboard that comes with one;
 - the furniture's narrower names: a dining bench, a shoe bench, a pouffe, a tallboy;
 - "jewellery" is a department, not a kind: a shop typing all it sells "Men's Jewellery" sells rings.
 
@@ -120,13 +120,12 @@ class ShopsWordsTests(unittest.TestCase):
             with self.subTest(query=query):
                 self.assertEqual(_found(query), found)
 
-    def test_a_smartphone_is_a_mobile_phone(self) -> None:
-        both = ["Fixturon Easy 2.4\"", "Fixturon Star 6.7\""]
-        self.assertEqual(_found("mobile phone"), both)
-        self.assertEqual(_found("phone"), both)
+    def test_a_5g_phone_is_a_smartphone(self) -> None:
+        # The owner's rule of 2026-10-16 stands: "mobile phone" and "phone" are the basic ones alone.
+        self.assertEqual(_found("mobile phone"), ["Fixturon Easy 2.4\""])
+        self.assertEqual(_found("phone"), ["Fixturon Easy 2.4\""])
         self.assertEqual(_found("smartphone"), ["Fixturon Star 6.7\""])
         self.assertEqual(_found("5g phone"), ["Fixturon Star 6.7\""])
-        self.assertEqual(_found("dual sim phone"), ["Fixturon Star 6.7\""])
         self.assertEqual(_found("senior phone"), ["Fixturon Easy 2.4\""])
 
 

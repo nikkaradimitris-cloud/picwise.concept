@@ -44,6 +44,7 @@ import test_picwise_price_first as price_first  # noqa: E402
 from api.index import app as wsgi_app  # noqa: E402
 from picwise_providers.state import peek_search_catalogue_counts  # noqa: E402
 from picwise_search.live_search_resolver import empty_landing_search_resolution  # noqa: E402
+from picwise_surface import category_pages  # noqa: E402
 from picwise_surface import home_store, home_store_facts  # noqa: E402
 from picwise_surface.home_store import (  # noqa: E402
     HOME_STORE_STYLES,
@@ -355,6 +356,9 @@ class TheSectionsTests(unittest.TestCase):
         self.assertNotIn("How PicWise works ›", page)
 
     def test_built_every_entry_is_drawn_and_leads_to_its_part(self) -> None:
+        # With no category's page open; a department with one leads to it (`test_picwise_category_pages`).
+        category_pages.set_tree_for_tests(category_pages.NO_PAGES)
+        self.addCleanup(category_pages.set_tree_for_tests, None)
         page = self._page(parts=ALL_PARTS, facts=HomeFacts(prepared_at=None, offers=_offers(2)))
         links = _links(page)
         self.assertIn("/offers", links)

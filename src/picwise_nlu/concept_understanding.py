@@ -1869,7 +1869,7 @@ def _annotate_kinds(product_type: str, category: str, title: str, *, aisle_rule:
         if apart is not None:
             bases = list(dict.fromkeys(apart if base == "printer" else base for base in bases))
     if not bases:
-        if _type_is_informative(product_type):
+        if _type_is_informative(product_type) and not _is_a_shop_of_jewellery(product_type):
             # The type is the authority, and it names no kind PicWise knows. Reading the
             # kind off the title instead turned "Temperature & Humidity Sensors" into
             # monitors and "Computer Cooling Systems" into fans. The title is still
@@ -2170,9 +2170,7 @@ _UNINFORMATIVE_TYPES = frozenset(
 # daily task of 2026-12-16, the lines still unread by the day's code). "Clothes" is "clothing"'s
 # other word for that department: MoreThisWay types others "Boys' Clothes", so a "WWE William Regal
 # ... Youth T-Shirt" on the same shelf was still doubtful (the daily task of 2026-12-22, the lines
-# the deployed package still leaves unread). "Jewellery" is a department too: Stattics types all it
-# sells "Men's Jewellery", so its 78 rings on Google's "Rings" were doubtful, and "mens rings" found
-# one (2026-12-26, with the categories' pages).
+# the deployed package still leaves unread).
 _DEPARTMENT_WORDS = frozenset(
     """
     home house household garden kitchen electronics electronic computers computer
@@ -2181,9 +2179,17 @@ _DEPARTMENT_WORDS = frozenset(
     living
     men mens women womens ladies lady boys boy girls girl unisex children childrens kid
     tops bottoms
-    jewellery jewelry
     """.split()
 )
+
+
+def _is_a_shop_of_jewellery(product_type: str) -> bool:
+    """A whole type that says only that its shop sells jewellery, and for whom: Stattics types all it
+    sells "Men's Jewellery", so its 78 rings on Google's "Rings" were doubtful, and "mens rings" found
+    one (2026-12-26). Inside a longer type or a shelf ("Jewellery & Watches") the word still says that
+    other things than watches are there."""
+    words = normalize_understanding_text(product_type).split()
+    return bool(words) and words[-1] in {"jewellery", "jewelry"} and all(_is_department_word(word) for word in words[:-1])
 
 
 def _is_department_word(word: str) -> bool:
@@ -2203,7 +2209,7 @@ def _is_department_word(word: str) -> bool:
 _KIND_LABEL_WORDS = frozenset(
     """
     software hardware clothing paper furniture storage bedding
-    luggage footwear stationery packaging seating cookware tableware
+    luggage jewellery jewelry footwear stationery packaging seating cookware tableware
     glassware apparel workwear sportswear nightwear underwear media film
     """.split()
 )
