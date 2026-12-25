@@ -144,7 +144,7 @@ bean_bag|FU||bean bag,bean bags,beanbag,beanbags,bean bag chair,bean bag chairs,
 lamp|FU||lamp,lamps,desk lamp,ceiling light,ceiling lights,pendant light,pendant lights,wall light,wall lights,chandelier,chandeliers,light fitting,light fittings,light fixture,light fixtures,lighting fixture,lighting fixtures,downlight,downlights,spotlight,spotlights,floodlight,floodlights,flood light,flood lights,uplighter,uplighters,wall lantern,wall lanterns,picture light,picture lights,step light,step lights,~cabinet light,~cabinet lights,~cupboard light,~cupboard lights,security light,security lights,night light,night lights,track light,track lights,~outdoor light,~outdoor lights,~garden light,~garden lights,~exterior light,~exterior lights,~bathroom light,~bathroom lights,~kitchen light,~kitchen lights,~bedroom light,~bedroom lights,~living room light,~living room lights,~dining room light,~dining room lights,~hallway light,~hallway lights,~solar light,~solar lights,~led light,~led lights,~hanging light,~hanging lights,~light pendant,~light pendants,~ceiling pendant,~ceiling pendants,~ceiling lighting,~wall lighting,~pendant lighting,~outdoor lighting,~garden lighting,~bathroom lighting,~kitchen lighting,~bedroom lighting,~living room lighting,~dining room lighting,~hallway lighting,~led lighting,~desk light,~desk lights,~bedside light,~bedside lights,~reading light,~reading lights,~flush light,~flush lights,~island light,~island lights,spot light,spot lights,~strip light,~strip lights,~hall light,~hall lights,~landing light,~landing lights,~porch light,~porch lights,~cupboard lighting,~cabinet lighting,~track lighting|φωτιστικό,φωτιστικά,πορτατίφ,φωτιστικό οροφής
 light_bulb|FU||light bulb,light bulbs,led bulb,smart bulb|λάμπα,λάμπες,λαμπτήρας,λαμπτήρες
 smart_plug|FU||smart plug,smart plugs|έξυπνη πρίζα,έξυπνες πρίζες
-smartphone|PH||smartphone,smartphones,smart phone,smart phones,android phone,android phones,galaxy phone,galaxy phones|σμαρτφόν,έξυπνο κινητό,έξυπνα κινητά
+smartphone|PH|mobile_phone|smartphone,smartphones,smart phone,smart phones,android phone,android phones,galaxy phone,galaxy phones|σμαρτφόν,έξυπνο κινητό,έξυπνα κινητά
 mobile_phone|PH||mobile phone,mobile phones,cell phone,cell phones,phone,phones,basic phone,basic phones,feature phone,feature phones,flip phone,flip phones,big button phone,big button phones,senior phone,senior phones|κινητό,κινητά,κινητό τηλέφωνο,κινητά τηλέφωνα,τηλέφωνο,απλό κινητό,απλά κινητά
 desk_phone|PH||conference phone,conference phones,desk phone,desk phones,office phone,office phones,landline phone,landline phones|σταθερό τηλέφωνο,σταθερά τηλέφωνα,τηλέφωνο γραφείου
 ip_phone|PH|desk_phone|ip phone,ip phones,voip phone,voip phones,sip phone,sip phones|τηλέφωνο ip,τηλέφωνα ip
@@ -186,11 +186,11 @@ transceiver_module|CO||transceiver module,transceiver modules,network transceive
 mobile_hotspot|CO||mobile hotspot,mobile hotspots,mobile wifi hotspot,mobile wifi hotspots,portable hotspot,portable hotspots,4g hotspot,4g hotspots,5g hotspot,5g hotspots,mifi|φορητό hotspot,φορητά hotspot
 network_bridge|CO||network bridge,network bridges,wireless bridge,wireless bridges|γέφυρα δικτύου,γέφυρες δικτύου,ασύρματη γέφυρα,ασύρματες γέφυρες
 software|CO||security software,antivirus software,antivirus,networking software,office software,operating system,operating systems|λογισμικό προστασίας,αντιικό πρόγραμμα,λειτουργικό σύστημα
-keyboard|CO||keyboard,keyboards|πληκτρολόγιο,πληκτρολόγια
+keyboard|CO||keyboard,keyboards,~keyboard and mouse,~keyboard mouse set,~keyboard mouse combo,~keyboard and mouse set,~keyboard and mouse sets,~keyboard and mouse combo,~keyboard and mouse combos,~mouse and keyboard,~mouse and keyboard set,~mouse and keyboard sets|πληκτρολόγιο,πληκτρολόγια
 numeric_keypad|CO||numeric keypad,numeric keypads,numpad,numpads|αριθμητικό πληκτρολόγιο,αριθμητικά πληκτρολόγια
 mouse|CO||mouse,mice,computer mouse|ποντίκι,ποντίκια
 webcam|CO||webcam,webcams,web camera,web cam|κάμερα υπολογιστή,κάμερες υπολογιστή,κάμερα web
-scanner|CO||scanner,scanners,document scanner|σαρωτής,σαρωτές,σκάνερ
+scanner|CO||scanner,scanners,document scanner,document scanners,barcode scanner,barcode scanners,barcode reader,barcode readers,bar code reader,bar code readers,bar code scanner,bar code scanners|σαρωτής,σαρωτές,σκάνερ
 storage_drive|CO||external hard drive,external hard drives,hard drive,hard drives,internal hard drive,internal hard drives,ssd,ssds,solid state drive,solid state drives|σκληρός δίσκος,εξωτερικός σκληρός δίσκος
 usb_flash_drive|CO||usb stick,usb sticks,usb flash drive,usb flash drives,flash drive,flash drives,pen drive,pen drives,memory stick,memory sticks|στικάκι,στικάκια,φλασάκι,φλασάκια
 docking_station|CO||docking station,docking stations,dock,docks,laptop dock,laptop docks,port replicator,port replicators,usb hub|βάση σύνδεσης
@@ -217,9 +217,7 @@ brake_pads|CP||brake pads,brake pad,brake discs,brake disc|τακάκια,τακ
 wiper_blades|CP||wiper blades,wiper blade,wipers|υαλοκαθαριστήρες,υαλοκαθαριστήρας,μάκτρα
 coolant|CP||coolant,antifreeze|αντιψυκτικό,ψυκτικό υγρό
 spark_plugs|CP||spark plug,spark plugs|μπουζί
-tyres|TY||tyre,tyres,tire,tires,car tyres|λάστιχα,λάστιχο,λάστιχα αυτοκινήτου,ελαστικά,ελαστικό,ελαστικά αυτοκινήτου
-winter_tyres|TY|tyres|winter tyres,winter tires,snow tyres|χειμερινά λάστιχα,λάστιχα χειμερινά,χειμερινά ελαστικά,ελαστικά χειμερινά
-summer_tyres|TY|tyres|summer tyres,summer tires|καλοκαιρινά λάστιχα,λάστιχα καλοκαιρινά,θερινά ελαστικά
+tyres|TY||tyre,tyres,tire,tires,car tyre,car tyres,car tire,car tires,winter tyre,winter tyres,winter tire,winter tires,snow tyre,snow tyres,summer tyre,summer tyres,summer tire,summer tires,all season tyre,all season tyres,all season tire,all season tires,all seasons tyres,all weather tyre,all weather tyres,4 season tyre,4 season tyres,4 seasons tyres,four season tyre,four season tyres,run flat tyre,run flat tyres,runflat tyre,runflat tyres,run flats,van tyre,van tyres|λάστιχα,λάστιχο,λάστιχα αυτοκινήτου,ελαστικά,ελαστικό,ελαστικά αυτοκινήτου,χειμερινά λάστιχα,λάστιχα χειμερινά,χειμερινά ελαστικά,ελαστικά χειμερινά,καλοκαιρινά λάστιχα,λάστιχα καλοκαιρινά,θερινά ελαστικά
 motorcycle_tyres|TY||motorcycle tyres,motorcycle tyre,motorcycle tires,motorcycle tire,motorbike tyres,motorbike tyre,motorbike tires,motorbike tire,scooter tyres,scooter tyre,scooter tires,scooter tire|λάστιχα μηχανής,λάστιχο μηχανής,ελαστικά μηχανής,ελαστικά μοτοσυκλέτας
 alloy_wheels|TY||alloy wheels,alloy wheel,rims|ζάντες,ζάντα,ζάντες αλουμινίου
 dash_cam|TY||dash cam,dash cams,dashcam,car camera|κάμερα αυτοκινήτου,κάμερες αυτοκινήτου
@@ -376,7 +374,7 @@ tablet|CO||tablet,tablets,android tablet,ipad|τάμπλετ,ταμπλέτα υ
 e_reader|CO||e reader,ebook reader,kindle|ηλεκτρονικός αναγνώστης βιβλίων
 graphics_card|CO||graphics card,graphics cards,video card,gpu|κάρτα γραφικών,κάρτες γραφικών
 processor|CO||processor,processors,cpu|επεξεργαστής,επεξεργαστές
-ram_memory|CO||ram memory,ram module,ram modules,memory module,memory modules,ddr4 ram,ddr5 ram,dimm,dimms|μνήμη ram,μνήμες ram
+ram_memory|CO||ram memory,ram module,ram modules,memory module,memory modules,ddr3 ram,ddr4 ram,ddr5 ram,dimm,dimms,sodimm,sodimms,so dimm,so dimms,~sodimm ram,~so dimm ram,~computer memory,~computer ram,~desktop ram,~desktop memory,~laptop ram,~laptop memory,~pc ram,~pc memory,~server ram,~server memory,~gaming ram,~memory ram,~ram|μνήμη ram,μνήμες ram
 motherboard|CO||motherboard,motherboards|μητρική,μητρική κάρτα,μητρικές
 power_supply|CO||power supply unit,power supply units,psu,psus,pc power supply|τροφοδοτικό,τροφοδοτικά
 pc_case|CO||pc case,pc cases,computer case,computer cases,tower case|κουτί υπολογιστή
@@ -609,15 +607,20 @@ cookware | saucepan; stock pot: stock
 chair | armchair; recliner; accent chair: accent
 bed | divan; divan bed: divan; divan base: divan
 lamp | desk lamp: desk; ceiling light: ceiling; pendant light: pendant; wall light: wall; chandelier; downlight; spotlight; floodlight; flood light: floodlight; uplighter; wall lantern: lantern; picture light: picture; step light: step; cabinet light: cabinet; cupboard light: cupboard; security light: security; night light: night; track light: track; outdoor light: outdoor; garden light: outdoor; exterior light: outdoor; bathroom light: bathroom; kitchen light: kitchen; bedroom light: bedroom; living room light: living room; dining room light: dining room; hallway light: hallway; solar light: solar; led light: led; hanging light: hanging; light pendant: pendant; ceiling pendant: pendant; ceiling lighting: ceiling; wall lighting: wall; pendant lighting: pendant; outdoor lighting: outdoor; garden lighting: outdoor; bathroom lighting: bathroom; kitchen lighting: kitchen; bedroom lighting: bedroom; living room lighting: living room; dining room lighting: dining room; hallway lighting: hallway; led lighting: led; desk light: desk; bedside light: bedside; reading light: reading; flush light: flush; island light: island; spot light: spotlight; strip light: strip; hall light: hall; landing light: landing; porch light: porch; cupboard lighting: cupboard; cabinet lighting: cabinet; track lighting: track
+bench | dining bench: dining; storage bench: storage; shoe bench: shoe; shoe storage bench: shoe; hallway bench: hallway; entryway bench: entryway
+footstool | pouffe; storage ottoman: storage; ottoman
+chest_of_drawers | tallboy
 light_bulb | led bulb: led; smart bulb: smart
 smartphone | galaxy phone: galaxy
-mobile_phone | flip phone: flip; big button phone: button
+mobile_phone | flip phone: flip; big button phone: button; senior phone: senior; feature phone: feature
+keyboard | keyboard and mouse: mouse; keyboard mouse set: mouse; keyboard mouse combo: mouse; keyboard and mouse set: mouse; keyboard and mouse combo: mouse; mouse and keyboard: mouse; mouse and keyboard set: mouse
+scanner | document scanner: document; barcode scanner: barcode; barcode reader: barcode; bar code reader: barcode; bar code scanner: barcode
 desk_phone | conference phone: conference
 phone_charger | wall charger: wall; usb charger: usb
 charging_cable | lightning cable: lightning
 smartwatch | fitness tracker: tracker
 desktop_pc | workstation
-memory_card | micro sd card: micro; microsd card: microsd; compactflash card: compactflash
+memory_card | micro sd card: microsd; microsd card: microsd; compactflash card: compactflash
 battery | rechargeable battery: rechargeable; alkaline battery: alkaline; aa battery: aa; aaa battery: aaa
 pen | ballpoint pen: ballpoint; ballpoint; gel pen: gel; rollerball pen: rollerball; fountain pen: fountain
 marker | permanent marker: permanent; whiteboard marker: whiteboard; highlighter
@@ -630,6 +633,7 @@ headphones | headset; earbud
 camera | mirrorless camera: mirrorless; dslr
 amplifier | av receiver: receiver
 brake_pads | brake disc: disc
+tyres | winter tyre: winter; winter tire: winter; snow tyre: winter; summer tyre: summer; summer tire: summer; all season tyre: all-season; all season tire: all-season; all weather tyre: all-season; 4 season tyre: all-season; four season tyre: all-season; run flat tyre: run-flat; runflat tyre: run-flat; run flat: run-flat; van tyre: van
 child_car_seat | booster seat: booster
 bicycle | city bike: city; mountain bike: mountain
 drill | drill driver: driver; combi drill: combi; impact drill: impact; hammer drill: hammer
@@ -666,7 +670,7 @@ wallet | purse
 hat | cap; beanie
 tablet | ipad
 e_reader | kindle
-ram_memory | ddr4 ram: ddr4; ddr5 ram: ddr5
+ram_memory | ddr3 ram: ddr3; ddr4 ram: ddr4; ddr5 ram: ddr5; laptop ram: sodimm; laptop memory: sodimm; sodimm ram: sodimm; sodimm; so dimm: sodimm; so dimm ram: sodimm
 pc_cooling | case fan: fan; pc fan: fan; cpu cooler: cooler; liquid cooler: liquid
 tv_box | tv stick: stick; streaming stick: stick
 selfie_stick | tripod
