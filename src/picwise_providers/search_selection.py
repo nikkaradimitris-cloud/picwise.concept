@@ -1567,11 +1567,29 @@ _FILTER_WORD_ALIASES = {
 _AUDIENCES = (
     ("men mens men's man mans man's gents gent's gent gentlemen gentlemens gentlemen's male", "men mens gents gentlemen gentleman male unisex"),
     ("women womens women's woman womans woman's ladies ladys lady lady's female", "women womens ladies female unisex"),
-    ("kids kid kid's children childrens children's child childs child's", "kids kid children childrens child"),
+    ("kids kid kid's children childrens children's child childs child's", "kids kid children childrens"),
     ("boys boy boy's", "boys boy"),
     ("girls girl girl's", "girls girl"),
 )
 _AUDIENCE_FORMS = {typed: tuple(said.split()) for typing, said in _AUDIENCES for typed in typing.split()}
+# The kinds made for women or for men unless a title says otherwise: "womens dress" is every dress that
+# is no girl's, though one title in twenty says so.
+_KINDS_FOR = {
+    "women": frozenset({"dress", "skirt", "handbag", "leggings", "jumpsuit", "makeup", "nail_polish", "epilator"}),
+    "men": frozenset({"suit", "waistcoat", "cufflinks", "electric_shaver"}),
+}
+_SAYS_ANOTHER = {
+    "women": "men|mens|gents|male|boys?|girls?|kids?|children|childrens|baby|toddlers?|infants?|dolls?|dogs?|pets?",
+    "men": "women|womens|ladies|female|boys?|girls?|kids?|children|childrens|baby|toddlers?|infants?|dolls?|dogs?|pets?",
+}
+
+
+def _made_for(word: str, kind: str) -> str:
+    """The rest of an audience word's pattern for a kind made for it: a text that says no other."""
+    for audience, kinds in _KINDS_FOR.items():
+        if kind in kinds and audience in _AUDIENCE_FORMS.get(word, ()):
+            return rf"|\A(?!.*(?<!\w)(?:{_SAYS_ANOTHER[audience]})(?!\w))"
+    return ""
 # Two words that say one thing together, read side by side: "small double" is a size of its own
 # (4 ft), "rose gold" a metal, "semi flush" a way to hang a light.
 _WORD_PAIRS = frozenset(
@@ -1608,6 +1626,9 @@ _BED_SIZES = frozenset({"single", "double", "king", "queen", "twin"})
 _FILTER_FIELDS = ("title", "product_type", "brand")
 # Where the word naming a sub-kind is read with the name it qualifies ("floor lamp").
 _KIND_PHRASE_FIELDS = ("title", "product_type")
+# Where what a product is not is read (`_FilterUnit.unless`): its own title.
+_TITLE_ALONE = ("title",)
+_SCOPES = (_FILTER_FIELDS, _KIND_PHRASE_FIELDS, _TITLE_ALONE)
 
 
 @dataclass(frozen=True)
@@ -1629,6 +1650,9 @@ class _FilterUnit:
     # Whether it says which of the kind is meant ("dressing" of "small dressing table", "table" of
     # "rechargeable table lamp", "chandelier"): the last a search that asks too much gives up.
     names: bool = False
+    # What a title says of a product that is not one, whatever its type says: a "Small Double Bed" on
+    # the "Double Beds" shelf is no double, unless its title says double beside it too.
+    unless: re.Pattern[str] | None = None
 
 
 # Words that say what a product has or is made of, never which kind of it it is: they
@@ -1646,6 +1670,7 @@ _PROPERTY_WORDS = frozenset(
     linen boucle chenille corduroy tweed suede cotton walnut mahogany teak acacia mango
     navy beige cream brown charcoal olive ivory burgundy teal turquoise mustard khaki anthracite
     oval rectangular curved extending extendable swivel upholstered dimmable
+    single double king queen
     """.split()
 )
 
@@ -1741,6 +1766,12 @@ def _kind_modifier(reading: ConceptReading, brand_words: frozenset[str]) -> str:
     return word
 
 
+def _unless(word: str) -> re.Pattern[str] | None:
+    if word not in _NOT_AFTER:
+        return None
+    return re.compile(rf"(?<!\w){_NOT_AFTER[word]}[\s-]+{word}(?!\w)", flags=re.IGNORECASE)
+
+
 _PACK_WORDS = frozenset({"set", "sets", "pack", "packs"})
 
 
@@ -1764,6 +1795,7 @@ def _filter_units(
     kind_names: str = "",
     name_words: tuple[str, ...] = (),
     apart: frozenset[tuple[str, str]] = frozenset(),
+    kind: str = "",
 ) -> tuple[_FilterUnit, ...]:
     """The search's filters as whole words, each found in a product's text or not.
 
@@ -1853,9 +1885,13 @@ def _filter_units(
             _FilterUnit(
                 display=sources.get(word, word),
                 terms=(word,),
-                pattern=re.compile(rf"(?<!\w){other_size}(?:{forms})(?!\w){not_a_count}", flags=re.IGNORECASE),
+                pattern=re.compile(
+                    rf"(?<!\w){other_size}(?:{forms})(?!\w){not_a_count}{_made_for(word, kind)}",
+                    flags=re.IGNORECASE | re.DOTALL,
+                ),
                 known=word in spec_values or word in name_words or word in _qualifier_feed_words(),
                 names=word in name_words,
+                unless=_unless(word),
             )
         )
         index += 1
@@ -1863,7 +1899,12 @@ def _filter_units(
 
 
 def _carries(unit: _FilterUnit, texts: dict[str, str]) -> bool:
-    return bool(unit.pattern.search(texts.get(unit.fields, "")))
+    if not unit.pattern.search(texts.get(unit.fields, "")):
+        return False
+    if unit.unless is None:
+        return True
+    title = texts.get(_TITLE_ALONE, "")
+    return not unit.unless.search(title) or bool(unit.pattern.search(title))
 
 
 def _haystack(fields: dict[str, str]) -> dict[tuple[str, ...], str]:
@@ -1871,7 +1912,7 @@ def _haystack(fields: dict[str, str]) -> dict[tuple[str, ...], str]:
     title and type (`_FilterUnit.fields`)."""
     return {
         scope: " ".join(fields[name] for name in scope if fields.get(name))
-        for scope in (_FILTER_FIELDS, _KIND_PHRASE_FIELDS)
+        for scope in _SCOPES
     }
 
 
@@ -2671,13 +2712,14 @@ def _select_products_for_concept(
             # The words of a name that says which of the kind is meant, asked for as a spec is.
             name_words=tuple(reading.name_words),
             apart=apart,
+            kind=concept_id,
         )
 
     units = units_of()
     haystacks = [
         {
             scope: " ".join(fields[name] for name in scope if fields.get(name))
-            for scope in (_FILTER_FIELDS, _KIND_PHRASE_FIELDS)
+            for scope in _SCOPES
         }
         for _product, fields in members
     ]
@@ -2969,7 +3011,7 @@ def _doubtful_products_by_words(
     for product, fields in rows:
         haystack = {
             scope: " ".join(fields[name] for name in scope if fields.get(name))
-            for scope in (_FILTER_FIELDS, _KIND_PHRASE_FIELDS)
+            for scope in _SCOPES
         }
         if all(_carries(unit, haystack) for unit in units):
             members.append((product, fields))

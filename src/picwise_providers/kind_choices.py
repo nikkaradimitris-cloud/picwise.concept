@@ -88,10 +88,9 @@ from picwise_nlu.product_concepts import broader_concepts, get_product_concepts_
 from .catalogue_balance import _narrowest_kind
 from .contracts import ProviderProduct
 from .search_selection import (
+    _SCOPES,
     _CONNECTIVE_TOKENS,
-    _FILTER_FIELDS,
     _KIND_MARKERS,
-    _KIND_PHRASE_FIELDS,
     _PURPOSE_TOKENS,
     _carries,
     _context_allows_member,
@@ -510,7 +509,7 @@ class _KindSearch:
         self.fields = [fields_of(index) for index in rows]
         self.brand_words = frozenset(word for row in self.fields for word in row.get("brand", "").split())
         self.haystacks = [
-            {scope: " ".join(row[name] for name in scope if row.get(name)) for scope in (_FILTER_FIELDS, _KIND_PHRASE_FIELDS)}
+            {scope: " ".join(row[name] for name in scope if row.get(name)) for scope in _SCOPES}
             for row in self.fields
         ]
 
@@ -528,6 +527,7 @@ class _KindSearch:
             modifier=_kind_modifier(reading, self.brand_words),
             kind_names=_kind_name_pattern(concept),
             name_words=tuple(reading.name_words),
+            kind=concept,
         )
         return sum(1 for place in places if all(_carries(unit, self.haystacks[place]) for unit in units))
 
