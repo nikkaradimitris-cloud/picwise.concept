@@ -13,8 +13,8 @@
 # The repository is public and so is this log: secrets and links never printed; counts, kinds, words of
 # titles and shops' names only.
 #
-# Run: 2026-12-26 01:00 Athens, the seventh: where the catalogue says whom a product is made for (the sixth, run
-# 51859752920: the names of lights, the mended reading and 923 candidate pages).
+# Run: 2026-12-26 01:10 Athens, the eighth: the products of no sure kind by their shelf, the kinds the lexicon lacks
+# (the seventh, run 51860465242: where the catalogue says whom a product is made for).
 name: The pages for Google, counted (read-only)
 on:
   push:
@@ -26,6 +26,7 @@ on:
       - 'deployment/server/look_page_candidates.py'
       - 'deployment/server/look_kind_names.py'
       - 'deployment/server/look_audience.py'
+      - 'deployment/server/look_no_kind.py'
       - 'deployment/server/look_kinds_changed.py'
       - 'deployment/server/page_candidates.json'
       - 'deployment/server/searches_before_after.json'
@@ -117,11 +118,11 @@ jobs:
       - name: Remove the key from the runner
         if: always()
         run: rm -f ~/.ssh/deploy_key ~/.ssh/config
-      - name: Where the catalogue says whom a product is made for
+      - name: The products of no sure kind by their shelf
         env:
           PICWISE_PREPARED_CATALOGUE_FILE: ${{ runner.temp }}/look/catalogue.json.gz
           PYTHONDONTWRITEBYTECODE: "1"
-        run: python3 deployment/server/look_audience.py
+        run: python3 deployment/server/look_no_kind.py
       - name: Remove the copies
         if: always()
         run: rm -rf "$RUNNER_TEMP/look"
