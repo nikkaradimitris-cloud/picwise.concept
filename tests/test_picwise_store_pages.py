@@ -195,6 +195,34 @@ class TheKindFactsOnAFeedTests(price_first._PageMixin, unittest.TestCase):
         self.assertEqual(kettle.pick.price, "£60.00")
         self.assertEqual(kettle.pick.link, "See kettles")
 
+    def test_a_kind_answered_with_its_broader_kind_is_on_no_department(self) -> None:
+        # A row "Robot vacuums" would count and price vacuum cleaners as robot vacuums.
+        self._serve(
+            [
+                {
+                    "pid": f"v{index}",
+                    "title": f"Fixturon Drum Vacuum Cleaner {index}",
+                    "type": "Vacuum Cleaners",
+                    "category": "Home Appliances",
+                    "price": f"{index * 10:.2f}",
+                    "ean": price_first._ean(500000003000 + index),
+                }
+                for index in range(1, 6)
+            ]
+        )
+        departments = home_store.Departments(
+            groups=(),
+            kinds={
+                "home-appliances": (
+                    home_store.DeptKind(kind="vacuum_cleaner", name="Vacuum cleaners", query="vacuum cleaner", drawing=""),
+                    home_store.DeptKind(kind="robot_vacuum", name="Robot vacuums", query="robot vacuum", drawing=""),
+                )
+            },
+        )
+        facts = home_store_facts.work_out_kind_facts(departments=departments, prepared_at=None)
+        self.assertEqual(set(facts.kinds), {"vacuum cleaner"})
+        self.assertEqual(facts.kinds["vacuum cleaner"].count, 5)
+
 
 class TheFourPagesTests(_On, unittest.TestCase):
     PAGES = {

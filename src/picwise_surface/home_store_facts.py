@@ -5,7 +5,8 @@ is drawn, and shown only beside the catalogue it was worked out for.
 - Each kind of the Recommended band (`data/home_store.json`): its Recommended exactly as
   its search's first card shows it tonight, by the search's own code
   (`resolve_live_search`, then the search page's own cards, `reference._build_price_first_cards`):
-  never another rule. A kind with no Recommended tonight has no card.
+  never another rule. A kind with no Recommended tonight has no card, nor one whose search
+  was answered with its broader kind (`answers_its_kind`).
 - Which tiles' searches have products tonight: a tile whose search shows no card is not
   drawn, never a link to an empty answer (the specification, 5.8).
 - The shops: how many a search reads, and the eight with the most products a search
@@ -162,10 +163,22 @@ def offer_counts(resolution: Any) -> dict[str, tuple[int, str]]:
     return {offer_id: (count, low) for offer_id, (count, _value, low) in found.items()}
 
 
+def answers_its_kind(resolution: Any) -> bool:
+    """Whether a kind's search was answered with that kind. One with no product tonight is
+    answered with its broader kind, and its page says which word it could not match
+    ("robot vacuum": vacuum cleaners, "PicWise could not match: robot"; `search_selection`).
+    A card, a tile or a department's row carries the kind's name and no such word: on
+    2026-12-25 "One honest pick for each kind" showed a drum vacuum as the robot vacuum. So
+    it is on none of them; its search answers as ever."""
+    return not any(str(term).strip() for term in getattr(resolution, "provider_feed_unmatched_query_terms", ()) or ())
+
+
 def kind_facts(name: str, query: str, resolution: Any) -> KindFacts | None:
-    """A kind's facts by its search's own first page, or None when it shows none."""
+    """A kind's facts by its search's own first page, or None when it shows none of it."""
     try:
         if resolution is None or not provider_feed_cards_will_render(resolution):
+            return None
+        if not answers_its_kind(resolution):
             return None
         resolution = first_page(resolution)
         cards = _build_price_first_cards(resolution=resolution)
@@ -230,7 +243,10 @@ def _whole_answer_search(query: str) -> Any:
 
 def recommended_pick(kind: Kind, resolution: Any) -> Pick | None:
     """The kind's Recommended as its search's first card shows it, or None when the
-    search has no Recommended (too few products, no barcode) or shows no card."""
+    search has no Recommended (too few products, no barcode), shows no card, or answers
+    with the broader kind (`answers_its_kind`)."""
+    if not answers_its_kind(resolution):
+        return None
     try:
         cards = _build_price_first_cards(resolution=resolution)
     except Exception:  # a search the page could not draw has no card here either
@@ -358,10 +374,13 @@ _UNSET: Any = object()
 
 
 def products_shown(resolution: Any) -> int:
-    """How many products a search's answer holds tonight, as its page counts them; 0 when
-    it shows no card. The home page shows a kind from two (`MIN_PRODUCTS`)."""
+    """How many products of its kind a search's answer holds tonight, as its page counts
+    them; 0 when it shows no card, or its broader kind's (`answers_its_kind`). The home page
+    shows a kind from two (`MIN_PRODUCTS`)."""
     try:
         if resolution is None or not provider_feed_cards_will_render(resolution):
+            return 0
+        if not answers_its_kind(resolution):
             return 0
         shown = len(tuple(resolution.provider_feed_selected_products)) + len(
             tuple(getattr(resolution, "provider_feed_more_products", ()) or ())

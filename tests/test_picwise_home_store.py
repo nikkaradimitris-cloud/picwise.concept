@@ -582,6 +582,60 @@ class TheFactsTests(price_first._PageMixin, unittest.TestCase):
         facts = home_store_facts.work_out_home_facts(lists=self.LISTS, products=(), prepared_at=None)
         self.assertEqual(facts.tiles_with_products, frozenset({"kettle"}))
 
+    def test_a_kind_answered_with_its_broader_kind_has_no_card_and_no_tile(self) -> None:
+        # The live home page of 2026-12-25: no robot vacuum in the catalogue, the search for
+        # one answered with vacuum cleaners, and "One honest pick for each kind" showed a
+        # drum vacuum named "Robot vacuum".
+        def vacuums(name: str, prices: list[int], start: int) -> list[dict[str, str]]:
+            return [
+                {
+                    "pid": f"v{start + index}",
+                    "title": f"Fixturon {name} {start + index}",
+                    "type": "Vacuum Cleaners",
+                    "category": "Home Appliances",
+                    "price": f"{price:.2f}",
+                    "ean": price_first._ean(500000002000 + start + index),
+                }
+                for index, price in enumerate(prices)
+            ]
+
+        lists = HomeLists(
+            banners=(),
+            recommended=(
+                Kind(query="robot vacuum", kind="Robot vacuum", link="See robot vacuums", drawing=""),
+                Kind(query="vacuum cleaner", kind="Vacuum cleaner", link="See vacuum cleaners", drawing=""),
+            ),
+            sections=(
+                Section(
+                    title="Comfort at home",
+                    arrow="",
+                    department="",
+                    layout="grid",
+                    tiles=(
+                        Tile(name="Robot vacuums", query="robot vacuum", drawing=""),
+                        Tile(name="Vacuum cleaners", query="vacuum cleaner", drawing=""),
+                    ),
+                ),
+            ),
+            departments=(),
+            popular_drawings={},
+        )
+        drums = vacuums("Drum Vacuum Cleaner", [20, 30, 40, 50, 60], 1)
+        self._serve(drums)
+        facts = home_store_facts.work_out_home_facts(lists=lists, products=(), prepared_at=None)
+        self.assertEqual([pick.query for pick in facts.picks], ["vacuum cleaner"])
+        self.assertEqual(facts.tiles_with_products, frozenset({"vacuum cleaner"}))
+        # Its search is as it was: the broader kind, and the word it could not match.
+        page = self._page("robot vacuum")
+        self.assertIn("Drum Vacuum Cleaner", page)
+        self.assertIn("PicWise could not match: robot", _visible_text(page))
+        # With robot vacuums in the catalogue both are shown, each its own.
+        self._serve(drums + vacuums("Robot Vacuum Cleaner", [100, 200, 300], 11))
+        facts = home_store_facts.work_out_home_facts(lists=lists, products=(), prepared_at=None)
+        self.assertEqual([pick.query for pick in facts.picks], ["robot vacuum", "vacuum cleaner"])
+        self.assertIn("Robot Vacuum Cleaner", facts.picks[0].title)
+        self.assertEqual(facts.tiles_with_products, frozenset({"robot vacuum", "vacuum cleaner"}))
+
     def test_a_search_that_fails_leaves_its_card_and_tile_out(self) -> None:
         def broken(_query: str):
             raise RuntimeError("fixture")
