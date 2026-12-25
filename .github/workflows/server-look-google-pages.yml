@@ -1,0 +1,135 @@
+# How many pages for Google the catalogue can carry and which come first, and what a click to a shop
+# that pays is worth by Awin's own figures: the numbers of the plan's part on Google (owner,
+# 2026-12-25, 15:41 and 15:43 Athens: «Μέσα στο πλάνο σου δεν βλέπω τα pages έχουμε πει ότι κινούμαστε
+# και μέσω seo», «θα γίνουνε pages για όλο το site σταδιακά»). Read-only: nothing on the server or the site
+# changes, nothing is given to Google, no shop is asked, nothing is asked of any AI.
+#
+# 1. worth: Awin's Publisher API, each joined programme's figures, told only for groups of shops
+#    together (.github/scripts/awin_worth.py).
+# 2. pages: the server's prepared catalogue copied to GitHub's runner, and beside it the shops about to
+#    come in, prepared there by themselves; the pages counted (deployment/server/look_google_pages.py).
+#    The copies hold the shops' links: never uploaded anywhere, removed at the end.
+#
+# The repository is public and so is this log: secrets and links never printed; counts, kinds, words of
+# titles and shops' names only.
+#
+# Run: 2026-12-25 15:55 Athens, the first (to run again, change this line and push to claude/look-google-pages).
+name: The pages for Google, counted (read-only)
+on:
+  push:
+    branches: [claude/look-google-pages]
+    paths:
+      - '.github/workflows/server-look-google-pages.yml'
+      - '.github/scripts/awin_worth.py'
+      - 'deployment/server/look_google_pages.py'
+permissions:
+  contents: read
+concurrency:
+  group: look-google-pages
+  cancel-in-progress: false
+jobs:
+  worth:
+    name: What a click is worth, by Awin's figures
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Each joined programme's figures, told together
+        env:
+          AWIN_API_TOKEN: ${{ secrets.AWIN_API_TOKEN }}
+          AWIN_PUBLISHER_ID: ${{ secrets.AWIN_PUBLISHER_ID }}
+        run: python3 .github/scripts/awin_worth.py
+  pages:
+    name: The pages the catalogue can carry
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Connect with the key, check the server's identity, mask its names
+        id: connect
+        env:
+          SERVER_HOST: ${{ secrets.SERVER_HOST }}
+          SERVER_SSH_KEY: ${{ secrets.SERVER_SSH_KEY }}
+        run: |
+          install -m 700 -d ~/.ssh
+          # A key pasted on Windows may carry carriage returns, which ssh refuses.
+          printf '%s\n' "$SERVER_SSH_KEY" | tr -d '\r' > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          # As server-deploy.yml: the server must show a login the host key pinned in
+          # .github/server-host-key.pin, and every connection below accepts that key only.
+          seen="$RUNNER_TEMP/seen"
+          : > "$seen"
+          ssh -F /dev/null -o BatchMode=yes -o ConnectTimeout=15 -o HostKeyAlgorithms=ssh-ed25519 \
+            -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile="$seen" -o GlobalKnownHostsFile=/dev/null \
+            -o PubkeyAuthentication=no -o PasswordAuthentication=no -o KbdInteractiveAuthentication=no \
+            -o HostbasedAuthentication=no -o GSSAPIAuthentication=no -o LogLevel=QUIET \
+            "ubuntu@$SERVER_HOST" true 2>/dev/null || true
+          host_key=$(awk 'NF >= 3 {print $2, $3; exit}' "$seen")
+          rm -f "$seen"
+          [ -n "$host_key" ] || { echo "the server showed a login no host key"; exit 1; }
+          pin=$(HOST_KEY="$host_key" python3 .github/scripts/host_key_pin.py)
+          expected=$( (grep -v '^#' .github/server-host-key.pin || true) | tr -d '[:space:]')
+          if [ "$pin" != "$expected" ]; then
+            echo "the server does NOT match the pin (reinstalled, or not our server); its pin: $pin"
+            exit 1
+          fi
+          echo "the server matches the pin"
+          echo "picwise-server $host_key" > ~/.ssh/known_hosts_picwise
+          cat > ~/.ssh/config <<EOF
+          Host picwise
+            HostName $SERVER_HOST
+            HostKeyAlias picwise-server
+            UserKnownHostsFile ~/.ssh/known_hosts_picwise
+            StrictHostKeyChecking yes
+            User ubuntu
+            IdentityFile ~/.ssh/deploy_key
+            IdentitiesOnly yes
+            BatchMode yes
+            ConnectTimeout 15
+            ServerAliveInterval 15
+            ServerAliveCountMax 8
+            LogLevel ERROR
+          EOF
+          chmod 600 ~/.ssh/config
+          # The host name resolves to the address, so it is masked like the address.
+          names=$(ssh -n picwise 'hostname; hostname -f; hostname -I')
+          for name in $names; do echo "::add-mask::$name"; done
+          echo "connected"
+      - name: Copy the server's prepared catalogue and its public note
+        if: steps.connect.outcome == 'success'
+        run: |
+          mkdir -p "$RUNNER_TEMP/look/run"
+          ssh -n picwise 'sudo cat /srv/picwise/shared/prepared/catalogue.json.gz' > "$RUNNER_TEMP/look/catalogue.json.gz"
+          ssh -n picwise 'sudo cat /srv/picwise/shared/public/prepared.json' > "$RUNNER_TEMP/look/prepared.json"
+          echo "the catalogue: $(( $(stat -c %s "$RUNNER_TEMP/look/catalogue.json.gz") / 1048576 )) MB"
+      - name: Remove the key from the runner
+        if: always()
+        run: rm -f ~/.ssh/deploy_key ~/.ssh/config
+      - name: The shops about to come in, prepared by themselves
+        env:
+          AWIN_FEED_URL_AWIN: ${{ secrets.AWIN_FEED_URL_AWIN }}
+          AWIN_API_TOKEN: ${{ secrets.AWIN_API_TOKEN }}
+          AWIN_PUBLISHER_ID: ${{ secrets.AWIN_PUBLISHER_ID }}
+          AWIN_FEED_MAX_BYTES: "2147483648"
+        run: python3 .github/scripts/trial_joined_shops.py only "$RUNNER_TEMP/look"
+      - name: Prepare them
+        env:
+          PICWISE_CAP_SHARE: "1"
+          PICWISE_CAP_CATEGORY_MAX: "12000"
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          AWIN_FEED_FILE_AWIN="$RUNNER_TEMP/look/joined.bin" python3 tools/prepare_catalogue.py --keep-going \
+            --feed-file "$RUNNER_TEMP/look/first.csv" --out "$RUNNER_TEMP/look/run/catalogue.json.gz" \
+            --static-dir "$RUNNER_TEMP/look/run" 2>&1 | grep -E "^prepare_catalogue: [0-9]|failed|could not" | cut -c1-300 || true
+      - name: The pages, counted
+        run: |
+          python3 deployment/server/look_google_pages.py "$RUNNER_TEMP/look/catalogue.json.gz" --more "$RUNNER_TEMP/look/run/catalogue.json.gz" \
+            --paying "Back to the Office" --paying "Tyres UK" --paying "Living and Home" --paying "Ready Steady Bed" --paying "Game Over" --paying "Gardenista" \
+            --paying "My Tool Shed" --paying "Lights.co.uk" --paying "Discount Golf Store" --paying "ShopTo.Net" --paying "Original Penguin" --paying "Farah" --paying "Yale Store"
+      - name: Remove the copies
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/look"

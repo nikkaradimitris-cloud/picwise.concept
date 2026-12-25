@@ -5,6 +5,8 @@ nothing is asked of any AI.
 
     trial_joined_shops.py ask  <folder>   # Awin's lists read, the feeds named, both links downloaded
     trial_joined_shops.py rows <folder>   # why rows of the shops that came are left out before judging
+    trial_joined_shops.py only <folder>   # the joined shops' feeds alone (joined.bin), beside a first feed of
+                                          # one invented product (first.csv), to prepare them by themselves
     trial_joined_shops.py tell <folder>   # after tools/prepare_catalogue.py: what each shop brings
 
 `ask` goes the night's own way: the programmes and the feed list read as the checks' recording
@@ -101,6 +103,40 @@ def ask(folder: Path) -> int:
     return 0
 
 
+def only(folder: Path) -> int:
+    """The feeds of the joined shops neither link carries, downloaded alone: what they bring is then
+    prepared by itself in minutes (`tools/prepare_catalogue.py --feed-file first.csv` with
+    `AWIN_FEED_FILE_AWIN=joined.bin`). The shops the links carry are told by the site's public note."""
+    import csv
+
+    link = str(os.environ.get("AWIN_FEED_URL_AWIN") or "").strip()
+    token, publisher = str(os.environ.get("AWIN_API_TOKEN") or "").strip(), str(os.environ.get("AWIN_PUBLISHER_ID") or "").strip()
+    key = awin.feed_key(link)
+    mask = awin.Masked([token, publisher, key, link])
+    publisher = publisher or awin.find_publisher(token, awin._get)
+    listed = awin.programmes(publisher, token, awin._get, time.sleep, lambda line: None)
+    joined = {ident for ident, programme in listed.items() if programme.get("relationship") == "joined"}
+    feed_rows = awin.feed_list(key, awin._get)
+    note = json.loads((folder / "prepared.json").read_text(encoding="utf-8"))
+    on_site = {" ".join(str(entry.get("shop") or "").split()).casefold()
+               for entry in ((note.get("intake") or {}).get("shops") or []) if isinstance(entry, dict)}
+    names = {awin._column(row, "Advertiser ID"): awin._column(row, "Advertiser Name").casefold() for row in feed_rows}
+    J.MOST_NEW = 1000
+    choice = J.choose_feeds(joined, feed_rows, [link], in_copies={ident for ident, name in names.items() if name in on_site},
+                            today=datetime.now(timezone.utc).date(), left_out=LEFT_OUT_SHOPS)
+    print(mask(J.say_choice(choice, on=True)))
+    alone = J._FEEDS.sub(lambda match: match.group(1) + ",".join(feed.feed for feed in choice.feeds), link, count=1)
+    ok, errors = awin_adapter._download_feed(alone, str(folder / "joined.bin"))
+    print(mask(f"their feeds alone: {'downloaded' if ok else 'not given: ' + ', '.join(errors)}"))
+    with (folder / "first.csv").open("w", newline="", encoding="utf-8") as handle:
+        writer = csv.writer(handle)
+        writer.writerow(["aw_product_id", "product_name", "merchant_id", "merchant_name", "search_price", "currency", "aw_deep_link",
+                         "merchant_image_url", "in_stock", "merchant_category"])
+        writer.writerow(["1", "Invented kettle", "1", "No shop", "19.99", "GBP", "https://shop.example.invalid/1",
+                         "https://shop.example.invalid/1.jpg", "1", "Kettles"])
+    return 0 if ok else 1
+
+
 def rows(folder: Path) -> int:
     """Of each shop that came, how many rows its feed gives and how many the second link's first
     reading leaves out (`awin_adapter.second_row_keep_of`), by what each lacks."""
@@ -164,4 +200,4 @@ def tell(folder: Path) -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit({"ask": ask, "rows": rows, "tell": tell}[sys.argv[1]](Path(sys.argv[2])))
+    raise SystemExit({"ask": ask, "only": only, "rows": rows, "tell": tell}[sys.argv[1]](Path(sys.argv[2])))
