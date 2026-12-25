@@ -212,7 +212,9 @@ class ThePageTests(_Switch, unittest.TestCase):
         self.assertEqual(head, old_head)
         self.assertIn('<link rel="canonical" href="https://picwise.subby.cloud/">', head)
         self.assertNotIn('name="robots"', head)
-        self.assertNotIn("application/ld+json", self.page)
+        # Who publishes the site, for Google, since the site declares itself to it (owner, 2026-12-25).
+        self.assertEqual(head.count('<script type="application/ld+json">'), 1)
+        self.assertEqual(self.page.count("application/ld+json"), 1)
         # The site's own search without words is the same page, kept out of Google.
         self.assertIn('<meta name="robots" content="noindex">', _get("/search", "q="))
         self.assertIn("pw-hs-h1", _get("/search", "q="))

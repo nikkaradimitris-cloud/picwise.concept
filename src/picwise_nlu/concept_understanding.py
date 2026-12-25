@@ -865,17 +865,42 @@ def _drop_uncertain_ties(spans: list[_Span]) -> list[_Span]:
     return [span for span in spans if (span.start, span.end) not in uncertain]
 
 
-def _choose_spans(spans: list[_Span]) -> list[_Span]:
+def _choose_spans(spans: list[_Span], *, later: bool = False) -> list[_Span]:
+    """The names a text holds, none over another: the longest, then the surest, then the first. In an
+    English search (`later`) the last of two as long and as sure, English naming the thing last:
+    a "smart tv stand" is a stand, a "mountain bike helmet" a bike's helmet. A narrower kind is not
+    given up for its broader one: a "robotic vacuum cleaner" is a robot vacuum."""
     chosen: list[_Span] = []
     taken: set[int] = set()
     spans = _drop_uncertain_ties(spans)
-    for span in sorted(spans, key=lambda s: (-(s.end - s.start), s.cost, s.start, s.concept_id)):
+    later = later and all(span.kind == "en" for span in spans)
+    if later:
+        spans = [
+            span
+            for span in spans
+            if not any(
+                other.start < span.end
+                and span.start < other.end
+                and other.end - other.start == span.end - span.start
+                and other.cost <= span.cost
+                and span.concept_id in broader_concepts(other.concept_id)[1:]
+                for other in spans
+            )
+        ]
+    for span in sorted(
+        spans, key=lambda s: (-(s.end - s.start), s.cost, -s.start if later else s.start, s.concept_id)
+    ):
         positions = set(range(span.start, span.end))
         if positions & taken:
             continue
         chosen.append(span)
         taken |= positions
     return sorted(chosen, key=lambda s: s.start)
+
+
+# Kinds a product of another kind comes with, named after it: a "Rocking Chair & Footstool Set" is the
+# chair, an "Armchair + Footstool" too.
+_COMES_WITH = {"footstool": frozenset({"chair", "office_chair", "sofa", "sofa_bed", "garden_furniture"})}
 
 
 def _names_what_follows(span: _Span, tokens: tuple[str, ...], spec_positions: set[int]) -> bool:
@@ -911,7 +936,10 @@ def _pick_head(spans: list[_Span], tokens: tuple[str, ...], cut: int | None = No
         if any(other.concept_id in chain for other in before if other is not span):
             return span
     if all(span.kind == "en" for span in before):
-        return before[-1]
+        last, seat = before[-1], before[-2]
+        if seat.concept_id in _COMES_WITH.get(last.concept_id, ()):
+            return seat
+        return last
     return before[0]
 
 
@@ -1182,7 +1210,8 @@ def _understand_product_query(query: str, greek: bool) -> ConceptReading:
             span
             for span in _find_spans(tokens, candidates, query=True)
             if not _names_what_follows(span, tokens, spec_positions)
-        ]
+        ],
+        later=True,
     )
     purpose_words = _query_purpose_words(greek)
     covered = {i for span in spans for i in range(span.start, span.end)}
@@ -3449,6 +3478,21 @@ _COLOUR_TAIL_WORDS = frozenset(
 # were doubtful in four sizes of five (its "Natural/2XL" read as a hoodie already).
 
 
+# What "light" says a colour of: "Storage Bench Light Grey" and "Hoodie Light Pink" name no light, as
+# "Mirror Light" does (found on 2026-12-26: a bench, a headboard and a hoodie so titled were read as
+# lights for one, and shown for no search of their kind).
+_LIGHT_COLOURS = frozenset(
+    """
+    grey gray blue green pink brown beige yellow orange purple red gold silver cream khaki olive teal
+    turquoise taupe lilac coral stone sand oak pine ash beech walnut wood wooden wash natural tan tint
+    """.split()
+)
+
+
+def _says_a_light_colour(tokens: tuple[str, ...], index: int) -> bool:
+    return tokens[index] == "light" and index + 1 < len(tokens) and tokens[index + 1] in _LIGHT_COLOURS
+
+
 @lru_cache(maxsize=4096)
 def _one_word_names(concept_id: str) -> frozenset[str]:
     """A kind's own names of one word, weak ones included ("ring", "rings" of the ring): right after
@@ -3556,7 +3600,7 @@ def _head_of_text(
         # Celeron 64GB SSD" a laptop.
         head = spans[0]
         for span in spans[1:]:
-            if span.start != head.end:
+            if span.start != head.end or head.concept_id in _COMES_WITH.get(span.concept_id, ()):
                 break
             head = span
         named = [span for span in spans if span.start < cut]
@@ -3572,6 +3616,7 @@ def _head_of_text(
         head.kind == "en"
         and head.end < cut
         and tokens[head.end] in _MODIFIER_TAIL_WORDS
+        and not _says_a_light_colour(tokens, head.end)
         and not _broader_named_after(head, spans, cut)
     ):
         # "table runner", "cable ties": the product name describes what the thing is
@@ -3618,6 +3663,7 @@ def _head_of_text(
         and not _is_descriptor_word(tokens[head.end])
         and tokens[head.end] not in _METAL_TAIL_WORDS
         and tokens[head.end] not in _COLOUR_TAIL_WORDS
+        and not _says_a_light_colour(tokens, head.end)
         and tokens[head.end] not in _one_word_names(head.concept_id)
     ):
         # The text names the product in passing, with a word PicWise cannot read right

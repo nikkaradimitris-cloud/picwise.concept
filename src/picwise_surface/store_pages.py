@@ -237,7 +237,12 @@ PAGES_EYEBROW = "ABOUT PICWISE"
 PAGES_UPDATED = "Last updated: 24 November 2026"
 
 
-def _doc(title: str, intro: str, body: str, *, parts: frozenset[str] | None, address: str) -> str:
+def _doc(
+    title: str, intro: str, body: str, *, parts: frozenset[str] | None, address: str, description: str = ""
+) -> str:
+    """One of the four pages of how PicWise works. `description` is what a search result shows under
+    the title; the page's own first sentence unless given."""
+    description = description or intro
     main = (
         '<article class="pw-hs-doc" aria-labelledby="pw-hs-h1">'
         f'<p class="pw-hs-eyebrow">{escape(PAGES_EYEBROW)}</p>'
@@ -249,8 +254,8 @@ def _doc(title: str, intro: str, body: str, *, parts: frozenset[str] | None, add
     # Google may index these four once the site declares itself to it (`seo.METHOD_PATHS`).
     head = (
         f"<title>{escape(title)} — PicWise</title>"
-        f'<meta name="description" content="{escape(intro, quote=True)}">'
-        f"{icon_links_html()}{indexable_head_html(address, title=f'{title} — PicWise', description=intro)}"
+        f'<meta name="description" content="{escape(description, quote=True)}">'
+        f"{icon_links_html()}{indexable_head_html(address, title=f'{title} — PicWise', description=description)}"
         if declares_to_google()
         else ""
     )
@@ -385,7 +390,14 @@ def render_our_shops_page(*, facts: HomeFacts | None | Any = ..., parts: frozens
         if count
         else "PicWise shows products from UK shops."
     )
-    return _doc("Our shops", intro, body, parts=parts, address=hs.PART_ADDRESSES["our_shops"])
+    return _doc(
+        "Our shops",
+        intro,
+        body,
+        parts=parts,
+        address=hs.PART_ADDRESSES["our_shops"],
+        description=f"{intro} Here they are from A to Z; their own lists are read again every night.",
+    )
 
 
 # ---- Part C: the offers (the specification, 7.2) ----
