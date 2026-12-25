@@ -13,8 +13,8 @@
 # The repository is public and so is this log: secrets and links never printed; counts, kinds, words of
 # titles and shops' names only.
 #
-# Run: 2026-12-25 16:00 Athens, the second: the pages of the first batch one by one (the first, run 51794660148: 44 kinds,
-# 402 pages of a kind with a property, 2,217 products of two shops or more, with the shops about to come in).
+# Run: 2026-12-26 00:20 Athens, the third: what each kind's products are called, to choose the pages by hand
+# (the first, run 51794660148; the second, 51795164811, the candidates of the first batch one by one).
 name: The pages for Google, counted (read-only)
 on:
   push:
@@ -23,6 +23,7 @@ on:
       - '.github/workflows/server-look-google-pages.yml'
       - '.github/scripts/awin_worth.py'
       - 'deployment/server/look_google_pages.py'
+      - 'deployment/server/look_page_facets.py'
 permissions:
   contents: read
 concurrency:
@@ -127,12 +128,9 @@ jobs:
           AWIN_FEED_FILE_AWIN="$RUNNER_TEMP/look/joined.bin" python3 tools/prepare_catalogue.py --keep-going \
             --feed-file "$RUNNER_TEMP/look/first.csv" --out "$RUNNER_TEMP/look/run/catalogue.json.gz" \
             --static-dir "$RUNNER_TEMP/look/run" 2>&1 | grep -E "^prepare_catalogue: [0-9]|failed|could not" | cut -c1-300 || true
-      - name: The pages, counted
+      - name: What each kind's products are called
         run: |
-          python3 deployment/server/look_google_pages.py "$RUNNER_TEMP/look/catalogue.json.gz" --more "$RUNNER_TEMP/look/run/catalogue.json.gz" \
-            --paying "Back to the Office" --paying "Tyres UK" --paying "Living and Home" --paying "Ready Steady Bed" --paying "Game Over" --paying "Gardenista" \
-            --paying "My Tool Shed" --paying "Lights.co.uk" --paying "Discount Golf Store" --paying "ShopTo.Net" --paying "Original Penguin" --paying "Farah" --paying "Yale Store" --kinds 1 \
-            --page "lamp:table" --page "lamp:outdoor" --page "lamp:flush" --page "lamp:floor" --page "lamp:crystal" --page "lamp:brass" --page "lamp:bathroom" --page "lamp:outdoor+wall" --page "lamp:chandelier" --page "lamp:pendant" --page "sofa:3 seater" --page "sofa:corner" --page "sofa:2 seater" --page "chair:dining" --page "chair:gaming" --page "table:coffee" --page "bed:ottoman" --page "fan" --page "fan:ceiling" --page "ladder" --page "ladder:platform" --page "air_compressor" --page "heater" --page "bag:golf" --page "bag" --page "office_chair" --page "shelving" --page "garden_furniture:dining" --page "jacket:golf" --page "jacket:waterproof" --page "drill:cordless" --page "drill" --page "angle_grinder" --page "circular_saw" --page "mitre_saw" --page "pressure_washer" --page "impact_driver" --page "tool_box" --page "laptop" --page "monitor"
+          python3 deployment/server/look_page_facets.py "$RUNNER_TEMP/look/catalogue.json.gz" --more "$RUNNER_TEMP/look/run/catalogue.json.gz" --most 110
       - name: Remove the copies
         if: always()
         run: rm -rf "$RUNNER_TEMP/look"
