@@ -1678,6 +1678,38 @@ def product_text_names_concept(text: str, concept_id: str) -> bool:
     return _head_of_text(text, strict_tail=True) == concept_id
 
 
+# "Light" before a colour is the colour's: "Storage Bench Light Grey" and "Hoodie Light Pink" name no
+# light, as "Mirror Light" does (found on 2026-12-26: a bench, a headboard and a hoodie so titled were
+# read as lights for one, or as doubtful, and shown for no search of their kind).
+_LIGHT_OF_A_COLOUR_RE = re.compile(
+    r"(?:(?P<before>[^\W\d_]+)(?P<gap>\W+))?(?<!\w)light\s+(?=(?:gr[ea]y|blue|green|pink|brown|beige|yellow|orange|purple|"
+    r"red|gold|silver|cream|khaki|olive|teal|turquoise|taupe|lilac|coral|stone|sand|oak|pine|ash|beech|walnut|"
+    r"wood|natural|tan)\b)",
+    flags=re.IGNORECASE,
+)
+
+
+@lru_cache(maxsize=1)
+def _names_of_lights() -> frozenset[str]:
+    """The lamp's names a feed is trusted with that end so ("wall light"), not a buyer's own ("desk
+    light": a "Desk Light Oak" is a desk)."""
+    lamp = get_product_concepts_by_id().get("lamp")
+    return frozenset(name for name in (set(lamp.english) - set(lamp.weak) if lamp else ()) if name.endswith(" light"))
+
+
+def _without_light_of_a_colour(title: str) -> str:
+    """A title with the "Light" of its colour left out, "Wall Light Grey" kept: a wall light."""
+
+    def kept(match: re.Match[str]) -> str:
+        before, gap = match.group("before") or "", match.group("gap") or ""
+        if gap.isspace() and any(name.endswith(f"{before.lower()} light") for name in _names_of_lights() if before):
+            return match.group(0)
+        return before + gap
+
+    text = str(title or "")
+    return _LIGHT_OF_A_COLOUR_RE.sub(kept, text) if "light" in text.lower() else text
+
+
 @lru_cache(maxsize=262144)
 def annotate_product_concepts(product_type: str, category: str, title: str) -> frozenset[str]:
     """Which concepts one feed product is an instance of, including broader ones.
@@ -1703,6 +1735,7 @@ def annotate_product_concepts(product_type: str, category: str, title: str) -> f
     products carry a context marker (`PET_MARKER`, `CAMPING_MARKER`) that the search
     reads against the buyer's words: a dog bed answers "dog bed", not "bed".
     """
+    title = _without_light_of_a_colour(title)
     return _with_context_markers(_annotate_kinds(product_type, category, title), category, title)
 
 
@@ -3478,21 +3511,6 @@ _COLOUR_TAIL_WORDS = frozenset(
 # were doubtful in four sizes of five (its "Natural/2XL" read as a hoodie already).
 
 
-# What "light" says a colour of: "Storage Bench Light Grey" and "Hoodie Light Pink" name no light, as
-# "Mirror Light" does (found on 2026-12-26: a bench, a headboard and a hoodie so titled were read as
-# lights for one, and shown for no search of their kind).
-_LIGHT_COLOURS = frozenset(
-    """
-    grey gray blue green pink brown beige yellow orange purple red gold silver cream khaki olive teal
-    turquoise taupe lilac coral stone sand oak pine ash beech walnut wood wooden wash natural tan tint
-    """.split()
-)
-
-
-def _says_a_light_colour(tokens: tuple[str, ...], index: int) -> bool:
-    return tokens[index] == "light" and index + 1 < len(tokens) and tokens[index + 1] in _LIGHT_COLOURS
-
-
 @lru_cache(maxsize=4096)
 def _one_word_names(concept_id: str) -> frozenset[str]:
     """A kind's own names of one word, weak ones included ("ring", "rings" of the ring): right after
@@ -3616,7 +3634,6 @@ def _head_of_text(
         head.kind == "en"
         and head.end < cut
         and tokens[head.end] in _MODIFIER_TAIL_WORDS
-        and not _says_a_light_colour(tokens, head.end)
         and not _broader_named_after(head, spans, cut)
     ):
         # "table runner", "cable ties": the product name describes what the thing is
@@ -3663,7 +3680,6 @@ def _head_of_text(
         and not _is_descriptor_word(tokens[head.end])
         and tokens[head.end] not in _METAL_TAIL_WORDS
         and tokens[head.end] not in _COLOUR_TAIL_WORDS
-        and not _says_a_light_colour(tokens, head.end)
         and tokens[head.end] not in _one_word_names(head.concept_id)
     ):
         # The text names the product in passing, with a word PicWise cannot read right

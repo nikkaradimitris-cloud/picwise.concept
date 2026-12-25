@@ -1825,6 +1825,7 @@ def _filter_units(
                     terms=(word, following),
                     pattern=_pack_pattern(following, kind_names),
                     known=True,
+                    fields=_TITLE_ALONE,
                 )
             )
             index += 2

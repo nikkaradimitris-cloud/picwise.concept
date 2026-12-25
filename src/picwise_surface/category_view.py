@@ -562,7 +562,9 @@ def _page_html(page: CategoryPage, main: str, head: str) -> str:
     )
 
 
-DEPARTMENT_LINE = "{count} kinds from UK shops, listed as in stock and read again every night."
+def department_line(count: int) -> str:
+    kinds = "One kind" if count == 1 else f"{count} kinds"
+    return f"{kinds} from UK shops, listed as in stock and read again every night."
 
 
 def render_department_hub(page: CategoryPage) -> str:
@@ -611,7 +613,7 @@ def render_department_hub(page: CategoryPage) -> str:
     )
     main = (
         f'{crumbs}<header class="pw-gp-head"><h1 class="pw-hs-h1">{escape(page.name)}</h1>'
-        f'<p class="pw-gp-facts">{escape(DEPARTMENT_LINE.format(count=len(kinds)))}</p></header>'
+        f'<p class="pw-gp-facts">{escape(department_line(len(kinds)))}</p></header>'
         + (f'<section class="pw-hs-kinds" aria-label="{escape(page.name, quote=True)}"><div class="pw-hs-grid">{tiles}</div></section>' if tiles else "")
         + band
         + blocks
