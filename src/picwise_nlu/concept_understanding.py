@@ -878,6 +878,22 @@ def _choose_spans(spans: list[_Span]) -> list[_Span]:
     return sorted(chosen, key=lambda s: s.start)
 
 
+def _names_what_follows(span: _Span, tokens: tuple[str, ...], spec_positions: set[int]) -> bool:
+    """Whether a name of several words that only a buyer's text is trusted with says what the word after
+    it is for: an "outdoor light switch" is a switch, a "led light bulb" a bulb. English says the thing
+    last and the word before it in the singular, so "outdoor lights black" are lights."""
+    if not span.weak or span.end - span.start < 2 or span.end >= len(tokens) or tokens[span.end - 1].endswith("s"):
+        return False
+    following = tokens[span.end]
+    return not (
+        span.end in spec_positions
+        or following.isdigit()
+        or following in CONNECTIVE_WORDS
+        or following in _PURPOSE_WORDS
+        or _is_exact_qualifier(following)
+    )
+
+
 def _pick_head(spans: list[_Span], tokens: tuple[str, ...], cut: int | None = None) -> _Span | None:
     if not spans:
         return None
@@ -998,11 +1014,19 @@ def _condition_tables() -> tuple[set[str], set[str], _FuzzyIndex]:
     return lexicon.english_condition_words, lexicon.english_condition_phrases, lexicon.english_condition_fuzzy
 
 
+# English words a letter or two from "renewed" that a buyer writes for themselves: "recessed ceiling
+# light" once asked for a second-hand one and lost the word (found on 2026-12-26 with the categories'
+# pages; the only such words of the 60,000 most common ones that a product's name may hold).
+_NO_CONDITION_WORDS = frozenset({"recessed", "reviewed", "renowned", "rendered"})
+
+
 def _token_asks_for_non_new(token: str) -> bool:
     words, _phrases, fuzzy = _condition_tables()
     keys = _condition_keys_for_token(token)
     if any(key in words for key in keys):
         return True
+    if token in _NO_CONDITION_WORDS:
+        return False
     # Only long words are corrected, as with preference words: at four letters "used"
     # is one mistake away from ordinary words, and reading those as a request for a
     # second-hand item would hide every new product the buyer actually wanted.
@@ -1153,7 +1177,13 @@ def _understand_product_query(query: str, greek: bool) -> ConceptReading:
         )
         for i, token in enumerate(tokens)
     ]
-    spans = _choose_spans(_find_spans(tokens, candidates, query=True))
+    spans = _choose_spans(
+        [
+            span
+            for span in _find_spans(tokens, candidates, query=True)
+            if not _names_what_follows(span, tokens, spec_positions)
+        ]
+    )
     purpose_words = _query_purpose_words(greek)
     covered = {i for span in spans for i in range(span.start, span.end)}
     head = _pick_head(
