@@ -64,7 +64,10 @@ standing words): the work branch's code at `4c2049e`, once both test jobs of tha
 the day's one preparation of 25/12 is spent. The session of his Project that built it wakes at 00:05 for
 it; if at 01:00 the site's branch is not there and nothing says why, the day's session does it, before
 04:00 Athens (02:00 UTC), or leaves it for after 09:30. The night's recording (03:07 UTC) then names the
-first three shops, and the preparation of 04:17 asks for them. Going back: `c4a4d08`.
+first three shops, and the preparation of 04:17 asks for them. Going back: `c4a4d08`. **Up at 00:06
+Athens on 26/12** (the session of his Project; run 51855000627, success; prepared 22:52 UTC: 79,938
+products of 101 shops; 15 of 15 pages and 12 of 12 searches the same; health 51860685300 within every
+limit, 91 pages answered).
 
 **The order, the first not done first:**
 
@@ -91,8 +94,15 @@ first three shops, and the preparation of 04:17 asks for them. Going back: `c4a4
    change, all printers, "printer" 223 -> 177, its Recommended a Canon i-SENSYS; run 51791729512).
    Then question (8), a narrower kind with no product shows none in its search too, its broader kind
    the first of the two searches to try; **not for the winter and summer tyres**: the shops' rows
-   carry no season (run 50452565930), so "none" would be false, and Tyres UK pays. Until a page is
-   right a post does not lead to it (read before the post goes out).
+   carry no season (run 50452565930), so "none" would be false, and Tyres UK pays. **Built 26/12
+   behind its switch, off** (`6672066`, `975227a`; `picwise_providers.narrower_none`,
+   `data/narrower_none_switch.json`, read only when a search answers, so turning it prepares
+   nothing again): on the catalogue of 25/12 22:52 UTC (look 51863702912) 7 of the 45 narrower
+   kinds change, "play tent" 1,296 (miniatures as toys), "safety shoes" 867, "work trousers" 375,
+   "hiking boots" 80, "work gloves" 51, "robot vacuum" 9, "electric scooter" 1 -> none, 2,679 cards
+   of another kind gone; the tyres' seasons kept (5,945); the meter's other 47 searches the same.
+   Its «ανέβασε» is his: it changes what those searches show. Until a page is right a post does not
+   lead to it (read before the post goes out).
 3. **How many came, and from where, never who** (his word of 24/11, «πόσοι ... όχι ποιος»): the
    visits and the presses of a shop's button counted by the word our own links carry (a post's
    `?s=ig`, `?s=pin`), numbers only, no cookie, nothing kept of a person; the same word passed on
