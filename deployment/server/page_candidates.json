@@ -78,7 +78,7 @@
 },
 {
 "name": "Lanterns",
-"query": "lantern",
+"query": "lantern light",
 "parent": "Lighting",
 "by": "type",
 "slug": "lanterns"
@@ -163,7 +163,7 @@
 {
 "name": "Bathroom ceiling lights",
 "query": "bathroom ceiling light",
-"parent": "Ceiling lights",
+"parent": "Bathroom lights",
 "by": "type",
 "slug": "bathroom-ceiling-lights"
 },
@@ -645,7 +645,7 @@
 },
 {
 "name": "3 light pendant lights",
-"query": "3 light pendant",
+"query": "3 light pendant light",
 "parent": "Pendant lights",
 "by": "type",
 "slug": "3-light-pendant-lights"
@@ -884,7 +884,7 @@
 {
 "name": "Bathroom wall lights",
 "query": "bathroom wall light",
-"parent": "Wall lights",
+"parent": "Bathroom lights",
 "by": "type",
 "slug": "bathroom-wall-lights"
 },
@@ -1206,7 +1206,7 @@
 {
 "name": "Security lights",
 "query": "security light",
-"parent": "Outdoor lights",
+"parent": "Lighting",
 "by": "type",
 "slug": "security-lights"
 },
@@ -1808,7 +1808,7 @@
 {
 "name": "Bathroom downlights",
 "query": "bathroom downlight",
-"parent": "Downlights",
+"parent": "Bathroom lights",
 "by": "type",
 "slug": "bathroom-downlights"
 },
@@ -3963,7 +3963,7 @@
 },
 {
 "name": "Kids beds",
-"query": "kid bed",
+"query": "kids bed",
 "parent": "Beds",
 "by": "type",
 "slug": "kids-beds"
@@ -4322,7 +4322,7 @@
 "name": "Single divan beds",
 "query": "single divan bed",
 "parent": "Divan beds",
-"by": "size",
+"by": "type",
 "slug": "single-divan-beds"
 },
 {
@@ -4336,14 +4336,14 @@
 "name": "Double divan beds",
 "query": "double divan bed",
 "parent": "Divan beds",
-"by": "size",
+"by": "type",
 "slug": "double-divan-beds"
 },
 {
 "name": "King size divan beds",
 "query": "king size divan bed",
 "parent": "Divan beds",
-"by": "size",
+"by": "type",
 "slug": "king-size-divan-beds"
 },
 {
@@ -4509,7 +4509,7 @@
 },
 {
 "name": "Kids single beds",
-"query": "kid single bed",
+"query": "kids single bed",
 "parent": "Single beds",
 "by": "type",
 "slug": "kids-single-beds"
@@ -4901,7 +4901,7 @@
 },
 {
 "name": "Kids mattresses",
-"query": "kid mattress",
+"query": "kids mattress",
 "parent": "Mattresses",
 "by": "size",
 "slug": "kids-mattresses"
@@ -5829,5 +5829,642 @@
 "parent": "Garden furniture",
 "by": "type",
 "slug": "green-garden-furniture"
+},
+{
+"name": "Kitchen lights",
+"query": "kitchen light",
+"parent": "Lighting",
+"by": "type",
+"slug": "kitchen-lights"
+},
+{
+"name": "Bedroom lights",
+"query": "bedroom light",
+"parent": "Lighting",
+"by": "type",
+"slug": "bedroom-lights"
+},
+{
+"name": "Living room lights",
+"query": "living room light",
+"parent": "Lighting",
+"by": "type",
+"slug": "living-room-lights"
+},
+{
+"name": "Dining room lights",
+"query": "dining room light",
+"parent": "Lighting",
+"by": "type",
+"slug": "dining-room-lights"
+},
+{
+"name": "Hallway lights",
+"query": "hallway light",
+"parent": "Lighting",
+"by": "type",
+"slug": "hallway-lights"
+},
+{
+"name": "LED lights",
+"query": "led light",
+"parent": "Lighting",
+"by": "type",
+"slug": "led-lights"
+},
+{
+"name": "Floodlights",
+"query": "floodlight",
+"parent": "Lighting",
+"by": "type",
+"slug": "floodlights"
+},
+{
+"name": "Uplighters",
+"query": "uplighter",
+"parent": "Lighting",
+"by": "type",
+"slug": "uplighters"
+},
+{
+"name": "Step lights",
+"query": "step light",
+"parent": "Lighting",
+"by": "type",
+"slug": "step-lights"
+},
+{
+"name": "Cupboard lights",
+"query": "cupboard light",
+"parent": "Lighting",
+"by": "type",
+"slug": "cupboard-lights"
+},
+{
+"name": "Reading lights",
+"query": "reading light",
+"parent": "Lighting",
+"by": "type",
+"slug": "reading-lights"
+},
+{
+"name": "Bedside lights",
+"query": "bedside light",
+"parent": "Lighting",
+"by": "type",
+"slug": "bedside-lights"
+},
+{
+"name": "Bedside lamps",
+"query": "bedside lamp",
+"parent": "Lighting",
+"by": "type",
+"slug": "bedside-lamps"
+},
+{
+"name": "Night lights",
+"query": "night light",
+"parent": "Lighting",
+"by": "type",
+"slug": "night-lights"
+},
+{
+"name": "Flush lights",
+"query": "flush light",
+"parent": "Lighting",
+"by": "type",
+"slug": "flush-lights"
+},
+{
+"name": "Recessed lights",
+"query": "recessed light",
+"parent": "Lighting",
+"by": "type",
+"slug": "recessed-lights"
+},
+{
+"name": "Dimmable lights",
+"query": "dimmable lamp",
+"parent": "Lighting",
+"by": "type",
+"slug": "dimmable-lights"
+},
+{
+"name": "Hanging lights",
+"query": "hanging light",
+"parent": "Lighting",
+"by": "type",
+"slug": "hanging-lights"
+},
+{
+"name": "Vintage lights",
+"query": "vintage lamp",
+"parent": "Lighting",
+"by": "type",
+"slug": "vintage-lights"
+},
+{
+"name": "Modern lights",
+"query": "modern lamp",
+"parent": "Lighting",
+"by": "type",
+"slug": "modern-lights"
+},
+{
+"name": "Rattan lights",
+"query": "rattan lamp",
+"parent": "Lighting",
+"by": "type",
+"slug": "rattan-lights"
+},
+{
+"name": "Glass lights",
+"query": "glass lamp",
+"parent": "Lighting",
+"by": "type",
+"slug": "glass-lights"
+},
+{
+"name": "Brass lights",
+"query": "brass lamp",
+"parent": "Lighting",
+"by": "type",
+"slug": "brass-lights"
+},
+{
+"name": "Crystal lights",
+"query": "crystal lamp",
+"parent": "Lighting",
+"by": "type",
+"slug": "crystal-lights"
+},
+{
+"name": "Chrome lights",
+"query": "chrome lamp",
+"parent": "Lighting",
+"by": "type",
+"slug": "chrome-lights"
+},
+{
+"name": "Black lights",
+"query": "black lamp",
+"parent": "Lighting",
+"by": "type",
+"slug": "black-lights"
+},
+{
+"name": "White lights",
+"query": "white lamp",
+"parent": "Lighting",
+"by": "type",
+"slug": "white-lights"
+},
+{
+"name": "Gold lights",
+"query": "gold lamp",
+"parent": "Lighting",
+"by": "type",
+"slug": "gold-lights"
+},
+{
+"name": "Wooden lights",
+"query": "wooden lamp",
+"parent": "Lighting",
+"by": "type",
+"slug": "wooden-lights"
+},
+{
+"name": "Kids lights",
+"query": "kids lamp",
+"parent": "Lighting",
+"by": "type",
+"slug": "kids-lights"
+},
+{
+"name": "Black outdoor lights",
+"query": "black outdoor light",
+"parent": "Outdoor lights",
+"by": "type",
+"slug": "black-outdoor-lights"
+},
+{
+"name": "White outdoor lights",
+"query": "white outdoor light",
+"parent": "Outdoor lights",
+"by": "type",
+"slug": "white-outdoor-lights"
+},
+{
+"name": "LED outdoor lights",
+"query": "led outdoor light",
+"parent": "Outdoor lights",
+"by": "type",
+"slug": "led-outdoor-lights"
+},
+{
+"name": "Solar outdoor lights",
+"query": "solar outdoor light",
+"parent": "Outdoor lights",
+"by": "type",
+"slug": "solar-outdoor-lights"
+},
+{
+"name": "Outdoor lights with sensor",
+"query": "outdoor light with sensor",
+"parent": "Outdoor lights",
+"by": "type",
+"slug": "outdoor-lights-with-sensor"
+},
+{
+"name": "Stainless steel outdoor lights",
+"query": "stainless steel outdoor light",
+"parent": "Outdoor lights",
+"by": "type",
+"slug": "stainless-steel-outdoor-lights"
+},
+{
+"name": "Outdoor lanterns",
+"query": "outdoor lantern light",
+"parent": "Outdoor lights",
+"by": "type",
+"slug": "outdoor-lanterns"
+},
+{
+"name": "Outdoor floodlights",
+"query": "outdoor floodlight",
+"parent": "Outdoor lights",
+"by": "type",
+"slug": "outdoor-floodlights"
+},
+{
+"name": "Bathroom spotlights",
+"query": "bathroom spotlight",
+"parent": "Bathroom lights",
+"by": "type",
+"slug": "bathroom-spotlights"
+},
+{
+"name": "LED bathroom lights",
+"query": "led bathroom light",
+"parent": "Bathroom lights",
+"by": "type",
+"slug": "led-bathroom-lights"
+},
+{
+"name": "Black bathroom lights",
+"query": "black bathroom light",
+"parent": "Bathroom lights",
+"by": "type",
+"slug": "black-bathroom-lights"
+},
+{
+"name": "IP44 bathroom lights",
+"query": "ip44 bathroom light",
+"parent": "Bathroom lights",
+"by": "type",
+"slug": "ip44-bathroom-lights"
+},
+{
+"name": "Set of 6 dining chairs",
+"query": "set of 6 dining chairs",
+"parent": "Dining chairs",
+"by": "type",
+"slug": "set-of-6-dining-chairs"
+},
+{
+"name": "Set of 2 bar stools",
+"query": "set of 2 bar stools",
+"parent": "Bar stools",
+"by": "type",
+"slug": "set-of-2-bar-stools"
+},
+{
+"name": "Set of 4 bar stools",
+"query": "set of 4 bar stools",
+"parent": "Bar stools",
+"by": "type",
+"slug": "set-of-4-bar-stools"
+},
+{
+"name": "Set of 2 bedside tables",
+"query": "set of 2 bedside tables",
+"parent": "Bedside tables",
+"by": "type",
+"slug": "set-of-2-bedside-tables"
+},
+{
+"name": "Bar stools with backs",
+"query": "bar stool with back",
+"parent": "Bar stools",
+"by": "type",
+"slug": "bar-stools-with-backs"
+},
+{
+"name": "Black bar stools",
+"query": "black bar stool",
+"parent": "Bar stools",
+"by": "colour",
+"slug": "black-bar-stools"
+},
+{
+"name": "White bar stools",
+"query": "white bar stool",
+"parent": "Bar stools",
+"by": "colour",
+"slug": "white-bar-stools"
+},
+{
+"name": "Grey bar stools",
+"query": "grey bar stool",
+"parent": "Bar stools",
+"by": "colour",
+"slug": "grey-bar-stools"
+},
+{
+"name": "Velvet bar stools",
+"query": "velvet bar stool",
+"parent": "Bar stools",
+"by": "material",
+"slug": "velvet-bar-stools"
+},
+{
+"name": "Leather bar stools",
+"query": "leather bar stool",
+"parent": "Bar stools",
+"by": "material",
+"slug": "leather-bar-stools"
+},
+{
+"name": "Wooden bar stools",
+"query": "wooden bar stool",
+"parent": "Bar stools",
+"by": "material",
+"slug": "wooden-bar-stools"
+},
+{
+"name": "Counter stools",
+"query": "counter stool",
+"parent": "Bar stools",
+"by": "type",
+"slug": "counter-stools"
+},
+{
+"name": "Swivel bar stools",
+"query": "swivel bar stool",
+"parent": "Bar stools",
+"by": "type",
+"slug": "swivel-bar-stools"
+},
+{
+"name": "Adjustable bar stools",
+"query": "adjustable bar stool",
+"parent": "Bar stools",
+"by": "type",
+"slug": "adjustable-bar-stools"
+},
+{
+"name": "Boucle bar stools",
+"query": "boucle bar stool",
+"parent": "Bar stools",
+"by": "material",
+"slug": "boucle-bar-stools"
+},
+{
+"name": "Rattan bar stools",
+"query": "rattan bar stool",
+"parent": "Bar stools",
+"by": "material",
+"slug": "rattan-bar-stools"
+},
+{
+"name": "Green chairs",
+"query": "green chair",
+"parent": "Chairs",
+"by": "colour",
+"slug": "green-chairs"
+},
+{
+"name": "Grey chairs",
+"query": "grey chair",
+"parent": "Chairs",
+"by": "colour",
+"slug": "grey-chairs"
+},
+{
+"name": "Black chairs",
+"query": "black chair",
+"parent": "Chairs",
+"by": "colour",
+"slug": "black-chairs"
+},
+{
+"name": "White chairs",
+"query": "white chair",
+"parent": "Chairs",
+"by": "colour",
+"slug": "white-chairs"
+},
+{
+"name": "Beige chairs",
+"query": "beige chair",
+"parent": "Chairs",
+"by": "colour",
+"slug": "beige-chairs"
+},
+{
+"name": "Cream chairs",
+"query": "cream chair",
+"parent": "Chairs",
+"by": "colour",
+"slug": "cream-chairs"
+},
+{
+"name": "Brown chairs",
+"query": "brown chair",
+"parent": "Chairs",
+"by": "colour",
+"slug": "brown-chairs"
+},
+{
+"name": "Blue chairs",
+"query": "blue chair",
+"parent": "Chairs",
+"by": "colour",
+"slug": "blue-chairs"
+},
+{
+"name": "Pink chairs",
+"query": "pink chair",
+"parent": "Chairs",
+"by": "colour",
+"slug": "pink-chairs"
+},
+{
+"name": "Oak tables",
+"query": "oak table",
+"parent": "Tables",
+"by": "material",
+"slug": "oak-tables"
+},
+{
+"name": "Marble tables",
+"query": "marble table",
+"parent": "Tables",
+"by": "material",
+"slug": "marble-tables"
+},
+{
+"name": "Glass tables",
+"query": "glass table",
+"parent": "Tables",
+"by": "material",
+"slug": "glass-tables"
+},
+{
+"name": "Walnut tables",
+"query": "walnut table",
+"parent": "Tables",
+"by": "material",
+"slug": "walnut-tables"
+},
+{
+"name": "Wooden tables",
+"query": "wooden table",
+"parent": "Tables",
+"by": "material",
+"slug": "wooden-tables"
+},
+{
+"name": "Round tables",
+"query": "round table",
+"parent": "Tables",
+"by": "shape",
+"slug": "round-tables"
+},
+{
+"name": "Black tables",
+"query": "black table",
+"parent": "Tables",
+"by": "colour",
+"slug": "black-tables"
+},
+{
+"name": "White tables",
+"query": "white table",
+"parent": "Tables",
+"by": "colour",
+"slug": "white-tables"
+},
+{
+"name": "Kids bunk beds",
+"query": "kids bunk bed",
+"parent": "Bunk beds",
+"by": "type",
+"slug": "kids-bunk-beds"
+},
+{
+"name": "Metal double beds",
+"query": "metal double bed",
+"parent": "Double beds",
+"by": "type",
+"slug": "metal-double-beds"
+},
+{
+"name": "Metal single beds",
+"query": "metal single bed",
+"parent": "Single beds",
+"by": "type",
+"slug": "metal-single-beds"
+},
+{
+"name": "Metal king size beds",
+"query": "metal king size bed",
+"parent": "King size beds",
+"by": "type",
+"slug": "metal-king-size-beds"
+},
+{
+"name": "Fabric double beds",
+"query": "fabric double bed",
+"parent": "Double beds",
+"by": "type",
+"slug": "fabric-double-beds"
+},
+{
+"name": "Fabric king size beds",
+"query": "fabric king size bed",
+"parent": "King size beds",
+"by": "type",
+"slug": "fabric-king-size-beds"
+},
+{
+"name": "Oak double beds",
+"query": "oak double bed",
+"parent": "Double beds",
+"by": "type",
+"slug": "oak-double-beds"
+},
+{
+"name": "White small double beds",
+"query": "white small double bed",
+"parent": "Beds",
+"by": "type",
+"slug": "white-small-double-beds"
+},
+{
+"name": "Grey small double beds",
+"query": "grey small double bed",
+"parent": "Beds",
+"by": "type",
+"slug": "grey-small-double-beds"
+},
+{
+"name": "White king size beds",
+"query": "white king size bed",
+"parent": "King size beds",
+"by": "type",
+"slug": "white-king-size-beds"
+},
+{
+"name": "Black king size beds",
+"query": "black king size bed",
+"parent": "King size beds",
+"by": "type",
+"slug": "black-king-size-beds"
+},
+{
+"name": "Black single beds",
+"query": "black single bed",
+"parent": "Single beds",
+"by": "type",
+"slug": "black-single-beds"
+},
+{
+"name": "Grey super king beds",
+"query": "grey super king bed",
+"parent": "Beds",
+"by": "type",
+"slug": "grey-super-king-beds"
+},
+{
+"name": "Grey velvet beds",
+"query": "grey velvet bed",
+"parent": "Beds",
+"by": "type",
+"slug": "grey-velvet-beds"
+},
+{
+"name": "Leather double beds",
+"query": "leather double bed",
+"parent": "Double beds",
+"by": "type",
+"slug": "leather-double-beds"
+},
+{
+"name": "Storage double beds",
+"query": "double storage bed",
+"parent": "Double beds",
+"by": "type",
+"slug": "storage-double-beds"
 }
 ]

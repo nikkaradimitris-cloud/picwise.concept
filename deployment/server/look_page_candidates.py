@@ -14,6 +14,7 @@ Titles, prices and shops' names as the site shows them; never a link or an id. A
 """
 from __future__ import annotations
 
+import dataclasses
 import gzip
 import json
 import os
@@ -36,6 +37,18 @@ def ask(root: Path, searches: Path, out: Path) -> None:
         stated = re.search(r'"code": "([0-9a-f]{64})"', handle.read(4000))
     if stated:
         prepared_catalogue.code_fingerprint = lambda **_kwargs: stated.group(1)
+    other_kinds = os.environ.get("PICWISE_LOOK_KINDS", "")
+    if other_kinds:
+        # The products another version of the code gives another kind (`look_kinds_changed.py`).
+        changed = {int(place): frozenset(kinds) for place, kinds in json.loads(Path(other_kinds).read_text()).items()}
+        as_prepared = prepared_catalogue._catalogue_from_payload
+
+        def with_changes(*args, **kwargs):
+            prepared = as_prepared(*args, **kwargs)
+            kinds = [changed.get(place, held) for place, held in enumerate(prepared.kinds)]
+            return dataclasses.replace(prepared, kinds=type(prepared.kinds)(kinds))
+
+        prepared_catalogue._catalogue_from_payload = with_changes
     from picwise_providers.decision_labels import parse_price_amount
     from picwise_providers.state import peek_search_catalogue_counts, prepared_catalogue_status
     from picwise_search import resolve_live_search
