@@ -155,6 +155,9 @@ desktop_pc|CO||desktop pc,desktop pcs,desktop computer,desktop computers,worksta
 monitor|CO||monitor,monitors,computer monitor,computer monitors,pc monitor,pc monitors,pc screen,pc screens,computer screen,computer screens,~screen|οθόνη υπολογιστή,οθόνες υπολογιστή,οθόνη,οθόνες,μόνιτορ
 printer|CO||printer,printers,multifunction printer,multifunction printers,all in one printer|εκτυπωτής,εκτυπωτές,πολυμηχάνημα,πολυμηχανήματα
 label_printer|CO||label printer,label printers,label maker,label makers|ετικετογράφος,ετικετογράφοι,εκτυπωτής ετικετών
+receipt_printer|CO||receipt printer,receipt printers,pos printer,pos printers,ticket printer,ticket printers,till printer,till printers|εκτυπωτής αποδείξεων,εκτυπωτές αποδείξεων
+card_printer|CO||card printer,card printers,id card printer,id card printers,plastic card printer,plastic card printers|εκτυπωτής καρτών,εκτυπωτές καρτών
+large_format_printer|CO||large format printer,large format printers,wide format printer,wide format printers|εκτυπωτής μεγάλου μεγέθους,εκτυπωτές μεγάλου μεγέθους
 toner|CO||toner,toners,toner cartridge,toner cartridges|τόνερ
 ink_cartridge|CO||ink cartridge,ink cartridges,printer ink,ink|μελάνι,μελάνια,μελάνι εκτυπωτή,μελάνια εκτυπωτή,φυσίγγιο μελανιού,αμπούλα,αμπούλες
 router|CO||router,routers,wifi router,network router,network routers,modem router,modem routers|ρούτερ

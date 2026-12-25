@@ -1,0 +1,69 @@
+# The trial before the shops that say yes at Awin come in by themselves (the general manager's
+# order, step 1, docs/PICWISE_DAILY_WORK.md; owner, 2026-12-25: «θα βάλουμε κι άλλους μέσα δεν θα
+# ξαναπώ ότι πρέπει να γίνει ναι»; picwise_providers.joined_shops). On GitHub's runner, never on the
+# server; read-only: nothing on the server or the site changes, no shop is asked, nothing is asked of
+# any AI. Awin is asked its programmes and its feed list (never a click), and for the second link with
+# the joined shops' feeds beside its own; then the catalogue is prepared as the server's night does,
+# in packages, and what each new shop brings is told, with the night's memory and time
+# (.github/scripts/trial_joined_shops.py says what the runner does not have).
+#
+# The repository is public and so is this log: the links, the token and the account's number are
+# secrets, never printed; counts and shops' names only.
+#
+# Run: 2026-12-25, the first (to run again, change this line and push to claude/trial-joined-shops).
+name: The joined shops coming in, a trial (read-only)
+on:
+  push:
+    branches: [claude/trial-joined-shops]
+    paths:
+      - '.github/workflows/trial-joined-shops.yml'
+      - '.github/scripts/trial_joined_shops.py'
+permissions:
+  contents: read
+concurrency:
+  group: trial-joined-shops
+  cancel-in-progress: false
+jobs:
+  trial:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      AWIN_FEED_CACHE_DIR: /mnt/trial/cache
+      AWIN_FEED_MAX_BYTES: "2147483648"
+      AWIN_FEED_CACHE_TTL_SECONDS: "86400"
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Awin's lists, the feeds named, both links downloaded
+        env:
+          AWIN_FEED_URL: ${{ secrets.AWIN_FEED_URL }}
+          AWIN_FEED_URL_AWIN: ${{ secrets.AWIN_FEED_URL_AWIN }}
+          AWIN_API_TOKEN: ${{ secrets.AWIN_API_TOKEN }}
+          AWIN_PUBLISHER_ID: ${{ secrets.AWIN_PUBLISHER_ID }}
+        run: |
+          set -e
+          sudo mkdir -p /mnt/trial && sudo chown "$USER" /mnt/trial
+          mkdir -p /mnt/trial/cache /mnt/trial/run /mnt/trial/packages
+          df -h /mnt | awk 'NR==2 {print "the trial disk: " $4 " free"}'
+          python3 .github/scripts/trial_joined_shops.py ask /mnt/trial
+      - name: Prepare, as the server's night (in packages, the products light)
+        env:
+          AWIN_FEED_URL: ${{ secrets.AWIN_FEED_URL }}
+          AWIN_FEED_URL_AWIN: ${{ secrets.AWIN_FEED_URL_AWIN }}
+          PICWISE_FEED_PACKAGES: /mnt/trial/packages
+          PICWISE_FEED_LIGHT: "yes"
+          PICWISE_CAP_SHARE: "0.15"
+          PICWISE_CAP_CATEGORY_MAX: "12000"
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          set -e
+          /usr/bin/time -o /mnt/trial/time.txt -f "%M %e" python3 tools/prepare_catalogue.py --keep-going \
+            --out /mnt/trial/run/catalogue.json.gz --static-dir /mnt/trial/run 2>&1 \
+            | grep -E "^prepare_catalogue: [0-9]|the cap:|judged in packages|how many of a shop|main category|categories' list|failed|could not" | cut -c1-400 || true
+          awk '{printf "the preparation: peak memory %.2f GB, %.1f minutes\n", $1 / 1048576, $2 / 60}' /mnt/trial/time.txt
+      - name: What each shop that came brings
+        run: python3 .github/scripts/trial_joined_shops.py tell /mnt/trial
+      - name: Remove the feeds
+        if: always()
+        run: sudo rm -rf /mnt/trial

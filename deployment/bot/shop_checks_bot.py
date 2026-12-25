@@ -885,10 +885,12 @@ def owner_yes(path: Path = OWNER_WORDS) -> dict[str, bool]:
 
 def read_awin(environ: Mapping[str, str], *, cache_dir: str, say: Callable[[str], None],
               get: Callable | None = None, sleep: Callable[[float], None] = time.sleep,
+              seen: dict[str, Any] | None = None,
               ) -> tuple[dict[str, tuple[str | None, str]] | None, dict[str, date | None]]:
     """Awin's word on each shop of the feed (5.6.3) and each feed's last import (5.6.4),
     from its API (`print_programmes`); (None, {}) when it does not answer: the last
-    reading stands."""
+    reading stands. `seen`, when given, gets what `name_joined_feeds` works from, only
+    when the programmes and the feed list both answered."""
     import print_programmes as awin
 
     get = get or awin._get
@@ -918,7 +920,12 @@ def read_awin(environ: Mapping[str, str], *, cache_dir: str, say: Callable[[str]
     imports: dict[str, date | None] = {}
     if key:
         try:
-            for row in awin.feed_list(key, get):
+            feed_rows = awin.feed_list(key, get)
+            if seen is not None and feed_rows:
+                seen.update(feed_rows=feed_rows, links=links, in_copies=set(shops),
+                            joined={ident for ident, programme in listed.items()
+                                    if str(programme.get("relationship") or "") == "joined"})
+            for row in feed_rows:
                 ident = awin._column(row, "Advertiser ID", "advertiser_id")
                 stamp = awin._column(row, "Last Imported", "last_imported")[:10]
                 try:
@@ -937,6 +944,31 @@ def read_awin(environ: Mapping[str, str], *, cache_dir: str, say: Callable[[str]
     say(f"Awin: {len(listed):,} programmes read; the feed's {len(shops)} shops: "
         + ", ".join(f"{word} {count}" for word, count in Counter(r or "in no list" for r, _l in reading.values()).most_common()))
     return reading, imports
+
+
+def name_joined_feeds(seen: Mapping[str, Any], checks: Path, *, night: date,
+                      say: Callable[[str], None]) -> dict[str, Any]:
+    """The feeds of the joined shops neither link carries, named for the preparation
+    (`picwise_providers.joined_shops`; the general manager's order, step 1): from what `read_awin`
+    saw this night; without it, the last list stands. Returns what the night's note keeps of it. It
+    never stops the night's recording."""
+    if not seen.get("feed_rows"):
+        say("the joined shops in neither link: Awin's lists not read whole; the last list stands")
+        return {"why": "Awin's lists not read whole"}
+    try:
+        from picwise_providers import joined_shops as J
+        from picwise_providers.eligibility import LEFT_OUT_SHOPS
+
+        path, on = checks / J.LIST_NAME, J.joined_shops_on()
+        choice = J.choose_feeds(seen["joined"], seen["feed_rows"], seen["links"], in_copies=seen["in_copies"],
+                                before=J.read_list(path) if on else (), today=night, left_out=LEFT_OUT_SHOPS)
+        choice = choice if on else J.only_told(choice)
+        J.write_list(path, choice)
+        say(J.say_choice(choice, on=on))
+        return J.note_of(choice, on=on)
+    except Exception as error:  # the night's checks are recorded whatever happens here
+        say(f"the joined shops in neither link: not named ({type(error).__name__}); the last list stands")
+        return {"why": f"not named ({type(error).__name__})"}
 
 
 # ---- the night ---------------------------------------------------------------------
@@ -1563,7 +1595,8 @@ def _record_night(args: argparse.Namespace, *, night: date, sleep: Callable[[flo
     from picwise_providers.shop_cap import shop_cap_on
 
     scanned = shop_cap_on() if args.shop_rule == "file" else args.shop_rule == "on"
-    awin, feeds = read_awin(environ, cache_dir=args.cache, say=say)
+    seen: dict[str, Any] = {}
+    awin, feeds = read_awin(environ, cache_dir=args.cache, say=say, seen=seen)
     cut_shops, awin_word = owner_words()
     yes = owner_yes()
     result, made = record_round(found.rows, rounds, shown=found.shown, parts=found.parts, shared_ids=found.shared_ids,
@@ -1573,6 +1606,7 @@ def _record_night(args: argparse.Namespace, *, night: date, sleep: Callable[[flo
                                 scanned=scanned)
     L.save(ledger, args.checks / L.LEDGER_NAME)
     L.write_decisions(made, args.checks / L.DECISIONS_NAME)
+    result.note["joined_shops"] = name_joined_feeds(seen, args.checks, night=night, say=say)
     (args.checks / NOTE_NAME).write_text(json.dumps(result.note, indent=1, sort_keys=True), encoding="utf-8")
     _forget_the_night(args.checks)
     print_night(result.note, made, ledger, say)
@@ -1605,7 +1639,8 @@ def _night(args: argparse.Namespace, *, readers: Readers, scanned: bool, night: 
         mine = B.shops_of(found.bot_of, clones.rest)
         say(f"bots of their own: {', '.join(str(number) for number in beside)} of {clones.clones}; the bot alone asks "
             f"the shops of the others: {len(mine)} of {len(found.bot_of)}")
-    awin, feeds = read_awin(environ, cache_dir=args.cache, say=say)
+    seen: dict[str, Any] = {}
+    awin, feeds = read_awin(environ, cache_dir=args.cache, say=say, seen=seen)
     cut_shops, awin_word = owner_words()
     yes = owner_yes()
     if beside and not mine:
@@ -1638,6 +1673,7 @@ def _night(args: argparse.Namespace, *, readers: Readers, scanned: bool, night: 
     else:
         L.save(ledger, args.checks / L.LEDGER_NAME)
         L.write_decisions(made, args.checks / L.DECISIONS_NAME)
+        result.note["joined_shops"] = name_joined_feeds(seen, args.checks, night=night, say=say)
         (args.checks / NOTE_NAME).write_text(json.dumps(result.note, indent=1, sort_keys=True), encoding="utf-8")
         _forget_the_night(args.checks)
     print_night(result.note, made, ledger, say)

@@ -62,6 +62,18 @@ SHRUNK_SHARE = 0.5
 SHRUNK_FROM_ROWS = 50
 
 
+def _joined_shops() -> dict[str, object] | None:
+    """The joined shops' feeds beside the second link (`picwise_providers.joined_shops`): how many
+    the list names and how the download went; None where the preparation is given no list."""
+    from picwise_providers.awin_adapter import last_joined
+    from picwise_providers.joined_shops import LIST_FILE_ENV, joined_shops_on, read_list
+
+    path = str(os.environ.get(LIST_FILE_ENV) or "").strip()
+    if not path:
+        return None
+    return {"on": joined_shops_on(), "feeds": len(read_list(path)), "asked": last_joined()}
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--feed-file", type=Path, help="read this feed file instead of the configured feed")
@@ -121,6 +133,13 @@ def main(argv: list[str] | None = None) -> int:
               + (f"{packages['rows']:,} rows, {packages['packages']} packages, the largest {packages['largest_package']:,} rows, "
                  f"{packages.get('disk_mb', 0):,.0f} MB on disk"
                  if packages.get("used") else f"no, the whole feed read ({packages.get('why')})"))
+    # The shops that said yes at Awin and neither link carries (`joined_shops`): how many feeds were
+    # asked for beside the second link's own, and whether Awin gave them.
+    joined = _joined_shops()
+    if joined is not None:
+        print(f"prepare_catalogue: the joined shops' feeds beside the second link: {joined['feeds']} on the list, "
+              + {"asked": "asked for with it", "refused": "REFUSED: the link asked as it is",
+                 }.get(joined["asked"], "not asked for (a copy already here, or the switch off)"))
     # The products a card can show, kept on disk and light in memory until the caps (`eligible_store`;
     # the packages' plan, step 3; owner, 2026-12-05).
     from picwise_providers.state import last_light

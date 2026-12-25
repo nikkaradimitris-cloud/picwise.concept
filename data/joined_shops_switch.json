@@ -1,0 +1,6 @@
+{
+  "_about": "The switch of the shops that say yes to PicWise at Awin coming in by themselves (picwise_providers.joined_shops; docs/PICWISE_DAILY_WORK.md, \"The general manager's order\", step 1). on true: the night's preparation asks Awin for the feeds of the list the checks' recording writes each night (the joined programmes neither link carries, one English feed for the UK each, imported within 7 days, at most 4 new shops a night) beside the second link's own, in the same link. on false: the list is empty, the night's log says which shops would come, and nothing is asked for beside the links. Read with the code (prepared_catalogue._FROZEN_FILES): turning it prepares the catalogue again.",
+  "on": false,
+  "why": "The owner, 2026-12-25 14:24 Athens: «ξεκίνα να προωθεί στα καταστήματα που πληρώνουνε μετά αφού φέρουμε λίγο traffic θα ξανακάνουμε αιτήματα και θα βάλουμε κι άλλους μέσα δεν θα ξαναπώ ότι πρέπει να γίνει ναι». Turned true once its numbers are read (which shops come in, their products, the preparation's time and memory).",
+  "set": "2026-12-25"
+}
