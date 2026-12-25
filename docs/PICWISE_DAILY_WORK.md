@@ -38,7 +38,8 @@ and every one advertised shops the account is not joined to (Geepas, InStock UK)
 2. **The shop window tells the truth.** A narrower kind with no product shows none (question 8),
    and its card and banner link leave the home page: on 25/12 "One honest pick for each kind"
    recommends a drum vacuum as the robot vacuum, a thermal ticket printer as the printer and a
-   signage display as the TV. No visitor is brought by a post before this is on the site.
+   signage display as the TV. Until it is on the site a post leads only to a page that is right
+   that day (read before the post goes out).
 3. **How many came, and from where, never who** (his word of 24/11, «πόσοι ... όχι ποιος»): the
    visits and the presses of a shop's button counted by the word our own links carry (a post's
    `?s=ig`, `?s=pin`), numbers only, no cookie, nothing kept of a person; the same word passed on
@@ -61,8 +62,14 @@ One approval for about two weeks of posts. The campaign, its look, its words and
 template: the Project's doc `claude/PicWise-social-kampania.md`. A product shown in a post is from
 a shop the account is joined to; the site's order and its Recommended never change for it.
 
+Before a post goes out its count, price and stock are read again on the site: one that changed does
+not go out as approved, it is drawn again and shown to him.
+
 - **Batch 1 (three posts, Instagram and Pinterest), made and put to him on 25/12: WAITS FOR HIS
-  «ναι».** Nothing scheduled. Until it is answered no other post is prepared.
+  «ναι».** Proposed for 26/12, 28/12 and 30/12, 12:00 Greek time. Nothing scheduled. Until it is
+  answered no other post is prepared.
+
+## Since 2026-11-07
 
 The owner, 2026-11-07: «Εφόσον ξέρεις το στόχο και το mission με ποιο τρόπο μπορούν να σε
 εξουσιοδοτήσω έτσι ώστε να τρέχεις εσύ το project μέχρι την υλοποίηση του ... εσύ να βλέπεις
