@@ -38,6 +38,7 @@ from picwise_nlu.product_concepts import broader_concepts, get_product_concepts_
 from picwise_taxonomy.comparison_rules import comparison_rule
 
 from .answer_only import answer_only
+from . import narrower_none
 from .ai_shelves import checked_kinds, key_of
 from .shop_words import learned_kind
 from .brand_list import OWN_SHARE, SEVERAL_KINDS, BrandAnswer, brand_key, is_placeholder, mend_letters, plain, spoken
@@ -519,9 +520,14 @@ class ProviderProductSelectionResult:
     # The price the bar ends at, when the buyer chose one (owner, 2026-11-15), or None.
     price_to: float | None = None
     answer_count: int = 0
+    # A narrower kind with no product, shown none with its switch on (`narrower_none`): the
+    # search the page offers to try first, its broader kind's name ("vacuum cleaner"); ""
+    # for every other answer.
+    try_first: str = ""
 
     def to_dict(self) -> dict[str, Any]:
         return {
+            "try_first": self.try_first,
             "price_first": self.price_first,
             "price_low": self.price_low,
             "price_high": self.price_high,
@@ -2454,6 +2460,40 @@ def _brand_members(
     return own
 
 
+@answer_only
+def _none_of_the_narrower_kind(
+    reading: ConceptReading,
+    concept_id: str,
+    broader_id: str,
+    *,
+    safe_max: int,
+    shown: int,
+    condition_request: tuple[str, ...],
+) -> ProviderProductSelectionResult:
+    """The answer to a search for a narrower kind of which the catalogue holds no product,
+    with its switch on (`narrower_none`): no product, as for a kind with none, and its
+    broader kind's name as the search to try first."""
+    filters = tuple(term for term in reading.filters if term not in _CONNECTIVE_TOKENS)
+    feed_terms = tuple(reading.feed_terms)
+    empty = _price_first_result(
+        [],
+        (),
+        (),
+        [],
+        [],
+        safe_max=safe_max,
+        shown=shown,
+        understood_concept=concept_id,
+        effective_query=" ".join(dict.fromkeys(feed_terms + filters)),
+        name_terms=feed_terms,
+        condition_request=condition_request,
+        also_unmatched=(),
+        reason_code="product_concept_understood",
+    )
+    broader = get_product_concepts_by_id().get(broader_id)
+    return replace(empty, try_first=str(broader.primary_english or "") if broader is not None else "")
+
+
 def _select_products_for_concept(
     reading: ConceptReading,
     eligible: tuple[ProviderProduct, ...],
@@ -2517,6 +2557,18 @@ def _select_products_for_concept(
         # belongs to and say which word of the name could not be honoured. One product
         # of the narrower kind is answer enough: fewer and right (owner, 2026-10-16).
         broader_members = members_for(reading.fallback_concept_id)
+        if broader_members and narrower_none.shows_none(concept_id):
+            # With its switch on, none of it either, as a kind with none shows; its broader
+            # kind is the first search the page offers to try (question (8) of 2026-12-25,
+            # `narrower_none`).
+            return _none_of_the_narrower_kind(
+                reading,
+                concept_id,
+                str(reading.fallback_concept_id),
+                safe_max=safe_max,
+                shown=shown,
+                condition_request=condition_request,
+            )
         if broader_members:
             members = broader_members
             concept_id = reading.fallback_concept_id

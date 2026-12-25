@@ -109,6 +109,10 @@ class LiveSearchResolution:
     provider_feed_unmatched_query_terms: tuple[str, ...] = field(default_factory=tuple)
     provider_feed_partially_matched_terms: tuple[tuple[str, int], ...] = field(default_factory=tuple)
     provider_feed_ambiguous_product_families: tuple[str, ...] = field(default_factory=tuple)
+    # A narrower kind with no product, shown none with its switch on
+    # (`picwise_providers.narrower_none`): its broader kind's name, the search the page
+    # offers to try first ("vacuum cleaner"); "" for every other answer.
+    provider_feed_try_first: str = ""
     provider_feed_matched_count: int = 0
     provider_feed_selected_count: int = 0
     provider_feed_selected_products: tuple[dict[str, Any], ...] = field(default_factory=tuple)
@@ -217,6 +221,8 @@ class LiveSearchResolution:
             payload["provider_feed_ambiguous_product_families"] = list(
                 self.provider_feed_ambiguous_product_families
             )
+            if self.provider_feed_try_first:
+                payload["provider_feed_try_first"] = self.provider_feed_try_first
             payload["provider_feed_matched_count"] = self.provider_feed_matched_count
             payload["provider_feed_selected_count"] = self.provider_feed_selected_count
             payload["provider_feed_selected_products"] = list(self.provider_feed_selected_products)
@@ -645,6 +651,7 @@ def resolve_live_search(
     provider_feed_unmatched_query_terms: tuple[str, ...] = ()
     provider_feed_partially_matched_terms: tuple[tuple[str, int], ...] = ()
     provider_feed_ambiguous_product_families: tuple[str, ...] = ()
+    provider_feed_try_first = ""
     provider_feed_matched_count = 0
     provider_feed_selected_count = 0
     provider_feed_selected_products: tuple[dict[str, Any], ...] = ()
@@ -770,6 +777,7 @@ def resolve_live_search(
                     provider_feed_ambiguous_product_families = (
                         selection.ambiguous_product_families
                     )
+                    provider_feed_try_first = str(getattr(selection, "try_first", "") or "")
                     provider_feed_matched_count = selection.matched_count
                     provider_feed_selected_count = len(selection.selected_products)
                     provider_feed_price_first = selection.price_first
@@ -972,6 +980,7 @@ def resolve_live_search(
         provider_feed_unmatched_query_terms=provider_feed_unmatched_query_terms,
         provider_feed_partially_matched_terms=provider_feed_partially_matched_terms,
         provider_feed_ambiguous_product_families=provider_feed_ambiguous_product_families,
+        provider_feed_try_first=provider_feed_try_first,
         provider_feed_matched_count=provider_feed_matched_count,
         provider_feed_selected_count=provider_feed_selected_count,
         provider_feed_selected_products=provider_feed_selected_products,
