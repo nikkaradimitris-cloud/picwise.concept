@@ -36,6 +36,7 @@ from picwise_surface.home_store import (  # noqa: E402
     Banner,
     BannerKind,
     HomeFacts,
+    Pick,
     banner_as_shown,
     load_departments,
     load_home_lists,
@@ -292,6 +293,37 @@ class AComputersWholeRowsTests(unittest.TestCase):
         sections = re.findall(r'<section class="pw-hs-sec(?: pw-hs-sec-row)?( pw-hs-phone)?"', body)
         # Comfort at home short of four; of the three left, the last is a phone's alone.
         self.assertEqual(sections.count(""), 2)
+
+    def _band(self, *missing: str) -> list[tuple[str, bool]]:
+        """Each card of the Recommended band as (its search, on a computer too), with every
+        kind's Recommended known but the `missing` ones'."""
+        picks = tuple(
+            Pick(query=kind.query, kind=kind.kind, link=kind.link, title=f"Fixturon {kind.kind}", price="£10.00",
+                 shop="Fixture Store One", image="https://fixture.example.invalid/img/1.jpg")
+            for kind in load_home_lists().recommended
+            if kind.query not in missing
+        )
+        body = self._page(HomeFacts(prepared_at=None, picks=picks))
+        return [
+            (query.replace("%20", " "), not phone)
+            for phone, query in re.findall(r'<a class="pw-hs-pick( pw-hs-phone)?" href="/search\?q=([^"]+)">', body)
+        ]
+
+    def test_the_band_s_row_is_whole_when_a_kind_has_no_recommended(self) -> None:
+        own = ["drill", "air fryer", "printer", "robot vacuum", "lawn mower", "dehumidifier"]
+        band = self._band()
+        self.assertEqual(len(band), 12)
+        self.assertEqual([query for query, on_pc in band if on_pc], own)
+        # One of its own missing: the first of a phone's own takes its place, six again.
+        band = self._band("robot vacuum")
+        self.assertEqual(len(band), 11)
+        self.assertEqual(
+            [query for query, on_pc in band if on_pc], ["drill", "air fryer", "printer", "lawn mower", "dehumidifier", "laptop"]
+        )
+        band = self._band("robot vacuum", "printer", "laptop")
+        self.assertEqual(
+            [query for query, on_pc in band if on_pc], ["drill", "air fryer", "lawn mower", "dehumidifier", "monitor", "tv"]
+        )
 
     def test_offers_and_departments_in_whole_rows(self) -> None:
         from picwise_surface.home_store import HOME_STORE_STYLES

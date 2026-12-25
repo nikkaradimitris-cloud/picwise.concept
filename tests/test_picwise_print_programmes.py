@@ -199,6 +199,24 @@ class ProgrammesTests(unittest.TestCase):
         programmes.report_joined_feeds(applied, {"201": {"relationship": "pending"}}, feeds, quiet.append)
         self.assertEqual(quiet, [])
 
+    def test_how_a_link_asks_is_told_without_the_link(self) -> None:
+        # Whether the second link names its feeds one by one, so that a joined shop's feed can
+        # be asked for beside them (25/12): the words and how many values, never a value.
+        link = (f"https://feeds.example.invalid/datafeed/download/apikey/{KEY}/language/en/cid//fid/4711,4712,4713/"
+                "columns/aw_deep_link,product_name,ean/format/csv/delimiter/%2C/compression/gzip/")
+        self.assertEqual(
+            programmes.link_shape(link),
+            "language en; cid (0); fid (3); columns (3): aw_deep_link, product_name, ean; format csv; delimiter ,; compression gzip",
+        )
+        self.assertEqual(programmes.link_shape(SECOND), "fid (1); format csv; one word more")
+        self.assertEqual(programmes.link_shape(f"https://feeds.example.invalid/f/apikey/{KEY}?fid=4711&columns=a"),
+                         "asked too: columns, fid")
+        self.assertEqual(programmes.link_shape(f"https://feeds.example.invalid/f?apikey={KEY}"), "no key in its path")
+        self.assertEqual(programmes.link_shape(""), "not set")
+        for told in (link, SECOND):
+            for secret in (KEY, "4711", "feeds.example.invalid"):
+                self.assertNotIn(secret, programmes.link_shape(told))
+
     def test_the_workflow_is_started_by_hand_and_only_reads(self) -> None:
         # The daily session starts it once a day on the work branch (10/12); it asks Awin only.
         workflow = (ROOT / ".github" / "workflows" / "server-programmes.yml").read_text(encoding="utf-8")

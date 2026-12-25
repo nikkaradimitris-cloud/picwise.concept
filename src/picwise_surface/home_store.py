@@ -1050,13 +1050,20 @@ def _updated_words(prepared_at: datetime | None) -> str:
     return BAND_UPDATED.format(day=f"{prepared_at.day} {prepared_at:%b}".upper())
 
 
-def _band_html(facts: HomeFacts | None, parts: frozenset[str], *, phone_only: frozenset[str] = frozenset()) -> str:
+def _band_html(
+    facts: HomeFacts | None, parts: frozenset[str], *, phone_only: frozenset[str] = frozenset(), on_pc: int = 0
+) -> str:
     """The Recommended band (the specification, 5.7): each kind's Recommended as its
     search shows it tonight, a link to that search; left out under two cards. The kinds
-    of `phone_only` (their searches' words) are a phone's alone."""
+    of `phone_only` (their searches' words) are a phone's alone, but for the first of them
+    a computer needs tonight to show its `on_pc` cards, one whole row, when a kind of its
+    own has none (owner, 2026-12-07: «να στοιχίζονται σωστά και να μην υπάρχουν μισές
+    γραμμές»), as a tile in reserve fills a section."""
     picks = tuple(facts.picks) if facts is not None else ()
     if len(picks) < MIN_PICKS:
         return ""
+    short = max(0, on_pc - sum(pick.query not in phone_only for pick in picks))
+    phone_only = phone_only - frozenset([pick.query for pick in picks if pick.query in phone_only][:short])
     # With fewer than two cards for a computer, the band is a phone's alone.
     band_only = f" {PHONE_ONLY}" if sum(pick.query not in phone_only for pick in picks) < MIN_PICKS else ""
     cards = "".join(
@@ -1653,6 +1660,12 @@ def render_home_store_page(
     popular_html = _popular_html(trends, lists)
     sections_html = _sections_html(lists, facts, parts)
     offers_html = _offers_html(facts, parts)
+    band_html = _band_html(
+        facts,
+        parts,
+        phone_only=frozenset(kind.query for kind in lists.recommended if kind.phone),
+        on_pc=sum(not kind.phone for kind in lists.recommended),
+    )
     # The shops' count is the list's on "Our shops" once tonight's is known (owner,
     # 2026-11-24): a name that names no shop is in neither.
     if catalogue and facts is not None and facts.shop_count > 0:
@@ -1662,7 +1675,7 @@ def render_home_store_page(
         f"{_banners_html(lists, parts, offers_shown=bool(offers_html), facts=facts)}"
         f"{offers_html}"
         f"{popular_html}"
-        f"{_band_html(facts, parts, phone_only=frozenset(kind.query for kind in lists.recommended if kind.phone))}"
+        f"{band_html}"
         f"{_departments_html(lists, parts)}"
         + (f'<div class="pw-hs-secs">{sections_html}</div>' if sections_html else "")
         + f"{_vows_html(catalogue, parts)}"
