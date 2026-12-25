@@ -58,20 +58,9 @@ SHOPS_NAMED = 8
 PARTS_SHOWN = 9
 BESIDE = 12
 
-_GROUP_WORDS = {
-    "type": "{name} by type",
-    "colour": "{name} by colour",
-    "material": "{name} by material",
-    "size": "{name} by size",
-    "shape": "{name} by shape",
-    "firmness": "{name} by firmness",
-    "room": "{name} by room",
-    "season": "{name} by season",
-    "brand": "{name} by brand",
-    "stone": "{name} by stone",
-    "metal": "{name} by metal",
-    "power": "{name} by power",
-}
+# What a page's parts may be told apart by ("Wall lights by material"); any other word heads them "More
+# wall lights".
+_GROUPS = frozenset("type colour material size shape firmness room season brand stone metal power".split())
 
 CATEGORY_STYLES = (
     ".pw-gp-crumbs{padding:4px 16px 0;}"
@@ -285,7 +274,7 @@ def _parts_html(page: CategoryPage, parts: list[CategoryPage]) -> str:
     blocks = ""
     for by, members in groups.items():
         members = _by_count(members)
-        title = _GROUP_WORDS.get(by, "More {name}").format(name=page.name if by in _GROUP_WORDS else in_a_sentence(page.name))
+        title = f"{page.name} by {by}" if by in _GROUPS else f"More {in_a_sentence(page.name)}"
         first, rest = members[:PARTS_SHOWN], members[PARTS_SHOWN:]
         if len(rest) == 1:
             first, rest = members, []

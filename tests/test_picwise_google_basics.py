@@ -7,19 +7,22 @@ none named in `robots.txt`; no icon (`/favicon.ico` answered 404); no structured
 one title for every search and no heading on a search's page. Pinned here, through both
 route tables (`picwise_surface.seo`, `docs/PICWISE_GOOGLE_PAGES_SPEC.md` section 2):
 
-- the seven pages Google may index each say their one address, on the site's primary
-  domain whatever host answered; a search's page says none and still carries `noindex`;
-- nothing is declared to Google while the owner says so (2026-11-12: «Δεν θέλω να
-  δηλωθεί τίποτα στην google ακόμα»; `seo.DECLARE_TO_GOOGLE`): `/sitemap.xml` answers as
-  a page not found, `robots.txt` names no sitemap, the home page carries no structured
-  data; once declared, the sitemap lists those seven addresses and nothing else,
-  `robots.txt` names it, and the home page says who publishes the site, as schema.org
-  data, claiming no rating, no review and no search box;
+- the pages Google may index each say their one address, on the site's primary domain
+  whatever host answered: the seven, the store's four of how PicWise works, and the
+  categories' (tests/test_picwise_category_pages.py); a search's page says none and still
+  carries `noindex`;
+- the site declares itself to Google since 2026-12-26 (the owner, 2026-12-25, 15:50: «βγάλε live
+  σελίδες των κατηγοριών ... η υποδομή στο google φτιάξε με τα κριτήρια της google»;
+  `seo.DECLARE_TO_GOOGLE`): the sitemap lists those addresses and nothing else, `robots.txt`
+  names it, and the home page says who publishes the site, as schema.org data, claiming no
+  rating, no review and no search box; switched off, as from 2026-11-12 to that day («Δεν θέλω
+  να δηλωθεί τίποτα στην google ακόμα»), `/sitemap.xml` answers as a page not found,
+  `robots.txt` names no sitemap and the home page carries no structured data;
 - every page carries the site's icon; the icon's files are the site's own and are served;
 - a search's page is titled and headed by the search; the home page keeps its own title;
 - the pages are English as written for the United Kingdom.
 
-No page is added to Google by any of this.
+Nothing here speaks to Google: Search Console is the owner's own sign-in.
 """
 from __future__ import annotations
 
@@ -39,13 +42,15 @@ for path in (HERE, ROOT, ROOT / "src"):
     if str(path) not in sys.path:
         sys.path.insert(0, str(path))
 
-from picwise_surface import home_store, seo  # noqa: E402
+from picwise_surface import category_pages, home_store, seo  # noqa: E402
 import test_picwise_google_protection as protection  # noqa: E402
 from test_picwise_google_protection import _NOINDEX, _SEARCH_PAGES, _call_wsgi, _NoFeedMixin  # noqa: E402
 from test_picwise_prepared_catalogue import _PreparedMixin, _feed_rows  # noqa: E402
 
 _ORIGIN = "https://picwise.subby.cloud"
 _INDEXABLE = ("/", "/about", "/terms", "/privacy", "/cookies", "/affiliate-disclosure", "/contact")
+# The store's pages that say how PicWise works, each its own page since the categories' pages.
+_METHOD = ("/how-picwise-works", "/how-we-choose", "/our-checks", "/our-shops")
 
 
 def _canonical(body: str) -> list[str]:
@@ -55,7 +60,8 @@ def _canonical(body: str) -> list[str]:
 class OneAddressTests(_NoFeedMixin, unittest.TestCase):
     def test_each_page_google_may_index_says_its_one_address(self) -> None:
         self.assertEqual(seo.INDEXABLE_PATHS, _INDEXABLE)
-        for path in _INDEXABLE:
+        self.assertEqual(seo.METHOD_PATHS, _METHOD)
+        for path in _INDEXABLE + _METHOD:
             with self.subTest(path=path):
                 status, _headers, body = _call_wsgi(path)
                 self.assertEqual(status, "200 OK")
@@ -94,48 +100,58 @@ class OneAddressTests(_NoFeedMixin, unittest.TestCase):
             self.assertEqual(seo.canonical_url("/about"), _ORIGIN + "/about")
 
 
-class NothingDeclaredTests(_NoFeedMixin, unittest.TestCase):
-    def test_nothing_is_declared_to_google_while_the_owner_says_so(self) -> None:
-        self.assertIs(seo.DECLARE_TO_GOOGLE, False)
-        status, _headers, body = _call_wsgi("/sitemap.xml")
-        self.assertEqual(status, "404 Not Found")
-        self.assertNotIn("<urlset", body)
-        _status, _headers, robots = _call_wsgi("/robots.txt")
-        self.assertNotIn("Sitemap", robots)
-        _status, _headers, home = _call_wsgi("/")
-        self.assertNotIn("application/ld+json", home)
-        # What declares nothing stays: the home page's own address and the icon.
-        self.assertEqual(_canonical(home), [_ORIGIN + "/"])
-        self.assertIn('<link rel="icon" href="/assets/picwise/favicon.svg" type="image/svg+xml">', home)
-
-
-class SitemapTests(_NoFeedMixin, unittest.TestCase):
-    """Once the owner has the site declare itself to Google."""
+class _NoCategoriesMixin:
+    """The site without the categories' pages, which have tests of their own."""
 
     def setUp(self) -> None:
         super().setUp()
-        declared = mock.patch.object(seo, "DECLARE_TO_GOOGLE", True)
-        declared.start()
-        self.addCleanup(declared.stop)
+        category_pages.set_tree_for_tests(category_pages.NO_PAGES)
+        self.addCleanup(category_pages.set_tree_for_tests, None)
+
+
+class NothingDeclaredTests(_NoFeedMixin, unittest.TestCase):
+    def test_nothing_is_declared_to_google_with_the_switch_off(self) -> None:
+        # The way back: one line of `seo.py`.
+        with mock.patch.object(seo, "DECLARE_TO_GOOGLE", False):
+            status, _headers, body = _call_wsgi("/sitemap.xml")
+            self.assertEqual(status, "404 Not Found")
+            self.assertNotIn("<urlset", body)
+            _status, _headers, robots = _call_wsgi("/robots.txt")
+            self.assertNotIn("Sitemap", robots)
+            _status, _headers, home = _call_wsgi("/")
+            self.assertNotIn("application/ld+json", home)
+            # What declares nothing stays: the home page's own address and the icon.
+            self.assertEqual(_canonical(home), [_ORIGIN + "/"])
+            self.assertIn('<link rel="icon" href="/assets/picwise/favicon.svg" type="image/svg+xml">', home)
+
+
+class SitemapTests(_NoCategoriesMixin, _NoFeedMixin, unittest.TestCase):
+    """The site declares itself to Google (owner, 2026-12-25, 15:50)."""
+
+    def test_the_site_declares_itself(self) -> None:
+        self.assertIs(seo.DECLARE_TO_GOOGLE, True)
 
     def test_the_sitemap_lists_the_pages_google_may_index_and_nothing_else(self) -> None:
         status, headers, body = _call_wsgi("/sitemap.xml")
         self.assertEqual(status, "200 OK")
         self.assertEqual(headers["Content-Type"], "application/xml; charset=utf-8")
         self.assertTrue(body.startswith('<?xml version="1.0" encoding="UTF-8"?>'))
-        self.assertEqual(re.findall(r"<loc>(.*?)</loc>", body), [_ORIGIN + path for path in _INDEXABLE])
+        self.assertEqual(re.findall(r"<loc>(.*?)</loc>", body), [_ORIGIN + path for path in _INDEXABLE + _METHOD])
         self.assertNotIn("lastmod", body)
         self.assertNotIn("/search", body)
-        # Each address it lists is a page that says that address of itself.
+        # Each address it lists is a page that says that address of itself and is open to Google.
         for address in re.findall(r"<loc>(.*?)</loc>", body):
-            _status, _headers, page = _call_wsgi(address.removeprefix(_ORIGIN))
+            status, _headers, page = _call_wsgi(address.removeprefix(_ORIGIN))
+            self.assertEqual(status, "200 OK", address)
             self.assertEqual(_canonical(page), [address])
+            self.assertNotIn("noindex", page, address)
 
     def test_robots_txt_names_the_sitemap(self) -> None:
         _status, _headers, body = _call_wsgi("/robots.txt")
         self.assertIn(f"Sitemap: {_ORIGIN}/sitemap.xml\n", body)
         self.assertNotIn("Disallow: /sitemap", body)
         self.assertNotIn("Disallow: /search", body)
+        self.assertNotIn("Disallow: /uk", body)
 
 
 class IconTests(_NoFeedMixin, unittest.TestCase):
@@ -182,14 +198,6 @@ def _call_wsgi_bytes(path: str) -> tuple[str, dict[str, str], bytes]:
 
 
 class WhoPublishesTests(_NoFeedMixin, unittest.TestCase):
-    """Once the owner has the site declare itself to Google."""
-
-    def setUp(self) -> None:
-        super().setUp()
-        declared = mock.patch.object(seo, "DECLARE_TO_GOOGLE", True)
-        declared.start()
-        self.addCleanup(declared.stop)
-
     def test_the_home_page_says_who_publishes_the_site_and_claims_nothing_else(self) -> None:
         _status, _headers, body = _call_wsgi("/")
         blocks = re.findall(r'<script type="application/ld\+json">(.*?)</script>', body, flags=re.S)
@@ -269,19 +277,18 @@ class LocalServerBasicsTests(protection.LocalServerTests):
     test_json_routes_are_kept_out_of_the_index = None
 
     def test_the_sitemap_and_robots_are_the_deployments(self) -> None:
-        status, _headers, body = self._get("/robots.txt")
-        self.assertEqual(status, 200)
-        self.assertEqual(body, _call_wsgi("/robots.txt")[2])
-        self.assertNotIn("Sitemap", body)
-        # No sitemap while nothing is declared to Google (owner, 2026-11-12).
-        with self.assertRaises(HTTPError) as missing:
-            self._get("/sitemap.xml")
-        self.assertEqual(missing.exception.code, 404)
-        with mock.patch.object(seo, "DECLARE_TO_GOOGLE", True):
-            for path in ("/sitemap.xml", "/robots.txt"):
-                status, _headers, body = self._get(path)
-                self.assertEqual(status, 200)
-                self.assertEqual(body, _call_wsgi(path)[2])
+        for path in ("/sitemap.xml", "/robots.txt"):
+            status, _headers, body = self._get(path)
+            self.assertEqual(status, 200)
+            self.assertEqual(body, _call_wsgi(path)[2])
+        # With the site's declaration switched off, no sitemap on either.
+        with mock.patch.object(seo, "DECLARE_TO_GOOGLE", False):
+            status, _headers, body = self._get("/robots.txt")
+            self.assertEqual((status, body), (200, _call_wsgi("/robots.txt")[2]))
+            self.assertNotIn("Sitemap", body)
+            with self.assertRaises(HTTPError) as missing:
+                self._get("/sitemap.xml")
+            self.assertEqual(missing.exception.code, 404)
 
     def test_the_home_page_says_its_address(self) -> None:
         _status, _headers, home = self._get("/")

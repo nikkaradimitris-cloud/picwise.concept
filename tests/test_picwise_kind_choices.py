@@ -19,7 +19,7 @@ none ("robertson suit"); a word that is half of a phrase is read whole ("3 piece
 "slim fit suit"), a word many titles name with other words before it is not ("dining
 chair"); no choice keeps 90% of its kind ("extension cable"); the noun as the titles
 write it ("bootcut jeans", which the search reads, not "bootcut jean", which it does
-not); no two choices searched the same ("cross pendant", "cross necklace"). Every row is
+not); no two choices one within the other ("cross pendant", "cross necklace"). Every row is
 local test data: fictional brands and shops, `.invalid` addresses.
 """
 from __future__ import annotations
@@ -190,7 +190,8 @@ class BuiltChoicesTests(unittest.TestCase):
             + [("Fixturon Extension Cable 3m", "", {"cable"})] * 360
             + [("Fixturon HDMI Cable 2m", "", {"cable"})] * 20
             + [("Fixturon Coaxial Cable 5m", "", {"cable"})] * 20
-            # A pendant is a necklace: "cross pendant" and "cross necklace" are one search.
+            # A pendant is a necklace: a "cross necklace" is one of the 55, a "cross pendant" one of
+            # the 30 (until 2026-12-26 both were every one of the 55), and one of the two is offered.
             + [("Fixturon Cross Pendant", "", {"necklace"})] * 30
             + [("Fixturon Cross Necklace", "", {"necklace"})] * 25
             + [("Fixturon Initial Necklace", "", {"necklace"})] * 20
@@ -224,7 +225,7 @@ class BuiltChoicesTests(unittest.TestCase):
         self.assertEqual(choices["jeans"], ["bootcut jeans", "slim fit jeans"])
         self.assertEqual(choices["chair"], ["dining chair", "office chair"])
         self.assertEqual(choices["cable"], ["coaxial cable", "hdmi cable"])
-        self.assertEqual(choices["necklace"], ["cross pendant", "initial necklace"])
+        self.assertEqual(choices["necklace"], ["cross necklace", "initial necklace"])
         self.assertEqual(choices["socks"], ["thermal socks", "cotton socks"])
         # The largest by what each one's search finds: "diamond" before "bracelet", one
         # word between at most, in 45 bracelets, "tennis" in 25.
@@ -271,7 +272,7 @@ class BuiltChoicesTests(unittest.TestCase):
         self.assertEqual(outcome[("suit", "piece suit")], kind_choices.HALF_PHRASE)
         self.assertEqual(outcome[("suit", "fit suit")], kind_choices.HALF_PHRASE)
         self.assertEqual(outcome[("cable", "extension cable")], kind_choices.WHOLE_KIND)
-        self.assertEqual(outcome[("necklace", "cross necklace")], kind_choices.SAME_SEARCH)
+        self.assertEqual(outcome[("necklace", "cross pendant")], kind_choices.SAME_SEARCH)
         shops = {(kind, row.text): row.shops for kind, rows_of in considered.items() for row in rows_of}
         self.assertEqual(shops[("socks", "thermal socks")], 1)
         found = {(kind, row.text): row.found for kind, rows_of in considered.items() for row in rows_of}
@@ -299,7 +300,7 @@ class BuiltChoicesTests(unittest.TestCase):
 
     def test_one_search_twice_without_the_rule(self) -> None:
         rules = kind_choices.CHOICE_RULES - {kind_choices.RULE_SAME_SEARCH}
-        self.assertEqual(self._choices(rules)["necklace"], ["cross pendant", "cross necklace", "initial necklace"])
+        self.assertEqual(self._choices(rules)["necklace"], ["cross necklace", "cross pendant", "initial necklace"])
 
 
 if __name__ == "__main__":

@@ -473,12 +473,14 @@ def _shelf_choice(shelf: str, nouns: Collection[str]) -> str:
     return f"{word} {words[1]}"
 
 
-def _search_key(text: str) -> tuple:
-    """What a search for `text` asks of the feed: its kind, the words it filters by and
-    its specs, whatever their order."""
+def _search_key(text: str) -> tuple[tuple, frozenset[str]]:
+    """What a search for `text` asks of the feed: its kind, the words it filters by and its specs,
+    whatever their order; and, apart, the words its name itself asks for when it names a part of the
+    kind ("pendant", of the necklaces)."""
     reading = understand_product_query(text)
-    filters = frozenset(term for term in reading.filters if term not in _CONNECTIVE_TOKENS)
-    return (reading.concept_id, filters, frozenset(spec.token for spec in reading.specs))
+    names = frozenset(reading.name_words)
+    filters = frozenset(term for term in reading.filters if term not in _CONNECTIVE_TOKENS) - names
+    return (reading.concept_id, filters, frozenset(spec.token for spec in reading.specs)), names
 
 
 @dataclass(frozen=True)
@@ -522,9 +524,10 @@ class _KindSearch:
         units = _filter_units(
             filters,
             reading.filter_sources,
-            spec_values=frozenset(spec.token for spec in reading.specs) | frozenset(reading.name_words),
+            spec_values=frozenset(spec.token for spec in reading.specs),
             modifier=_kind_modifier(reading, self.brand_words),
             kind_names=_kind_name_pattern(concept),
+            name_words=tuple(reading.name_words),
         )
         return sum(1 for place in places if all(_carries(unit, self.haystacks[place]) for unit in units))
 
@@ -650,18 +653,20 @@ def choice_candidates_of(
             judged.append([text, count, found, outcome, shops])
         judged.sort(key=lambda row: (bool(row[3]), -(row[2] or 0), -row[1], row[0]))
         offered = 0
-        searches: set[tuple] = set()
+        searches: dict[tuple, set[frozenset[str]]] = {}
         for row in judged:
             if row[3]:
                 continue
             if RULE_SAME_SEARCH in rules:
-                # "diamond cross pendant" and "diamond cross necklace" are one search: a
-                # necklace with "diamond" and "cross".
-                same = _search_key(row[0])
-                if same in searches:
+                # "diamond cross pendant" is within "diamond cross necklace", a necklace with "diamond"
+                # and "cross", and one of the two is enough; a "black wall light" and a "black pendant
+                # light" are two.
+                same, names = _search_key(row[0])
+                before = searches.setdefault(same, set())
+                if names in before or (before and (not names or frozenset() in before)):
                     row[3] = SAME_SEARCH
                     continue
-                searches.add(same)
+                before.add(names)
             if offered >= CHOICES_OFFERED:
                 row[3] = BEYOND
                 continue
