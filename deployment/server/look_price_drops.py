@@ -1300,6 +1300,99 @@ def note_path_look(note_path: Path | None, dotted: str) -> None:
         print(f"the night's note at {dotted}: {plain(value)}")
 
 
+def narrower_look(catalogue: Path, queries: Sequence[str] = (), *, cards: int = 3) -> None:
+    """Every narrower kind of the lexicon searched by its first name on the copy, with the switch of a
+    narrower kind with no product off and on (`--narrower`, the daily task of 26/12; question (8) of
+    25/12, `picwise_providers.narrower_none`): how many each way finds, the word it could not match, the
+    search the page offers first, and, for each search that changes, its first cards no longer shown.
+    Then the searches given (`--search`) off and on, only those that differ (none should). The copy's
+    gone photos, offers and families are not read, the same off and on. Never a link or an id."""
+    import look_itself
+    from picwise_nlu.product_concepts import get_product_concepts_by_id
+    from picwise_providers import narrower_none
+    from picwise_search import resolve_live_search
+
+    prepared = look_itself._load(catalogue, gone="", offers="", families="")
+    print()
+    if prepared is None:
+        print("a narrower kind with no product: the copy is not a prepared catalogue")
+        return
+    switch = narrower_none.read_switch()
+    concepts = get_product_concepts_by_id()
+    previous = os.environ.get(narrower_none.SWITCH_ENV)
+
+    def answer(query: str, word: str) -> Any:
+        os.environ[narrower_none.SWITCH_ENV] = word
+        try:
+            return resolve_live_search(query, shown=12)
+        except Exception as error:  # a look only
+            return error
+
+    def told(resolution: Any) -> str:
+        if isinstance(resolution, Exception):
+            return f"error {type(resolution).__name__}"
+        total = int(getattr(resolution, "provider_feed_total_count", 0) or 0)
+        unmatched = tuple(getattr(resolution, "provider_feed_unmatched_query_terms", ()) or ())
+        first = str(getattr(resolution, "provider_feed_try_first", "") or "")
+        return (f"{total:,}" + (f", could not match: {', '.join(unmatched)}" if unmatched else "")
+                + (f", try first \"{first}\"" if first else ""))
+
+    def first_cards(resolution: Any) -> list[str]:
+        if isinstance(resolution, Exception):
+            return []
+        rows = list(getattr(resolution, "provider_feed_selected_products", ()) or ())
+        return [f"£{row.get('price') or row.get('price_text') or '?'} {_short(row.get('title'), 60)} | "
+                f"{row.get('merchant_name') or '?'}" for row in rows[:cards]]
+
+    print(f"a narrower kind with no product, the switch off and on (its file: {'on' if switch.on else 'off'}; "
+          f"answered by their broader kind either way: {', '.join(sorted(switch.keep_broader)) or 'none'}):")
+    tallies: Counter = Counter()
+    left_out = 0
+    try:
+        for kind, concept in sorted(concepts.items()):
+            if not concept.broader:
+                continue
+            query = concept.primary_english
+            off, on = answer(query, "off"), answer(query, "on")
+            off_total = 0 if isinstance(off, Exception) else int(off.provider_feed_total_count or 0)
+            on_total = 0 if isinstance(on, Exception) else int(on.provider_feed_total_count or 0)
+            fell_back = not isinstance(off, Exception) and bool(tuple(off.provider_feed_unmatched_query_terms or ()))
+            if isinstance(off, Exception) or isinstance(on, Exception):
+                state = "error"
+            elif off_total and not fell_back:
+                state = "products of its own"
+            elif not off_total:
+                state = "none either way"
+            elif kind in switch.keep_broader:
+                state = "answered by its broader kind, kept so"
+            elif on_total == 0:
+                state = "answered by its broader kind, none with the switch on"
+                left_out += off_total
+            else:
+                state = "answered by its broader kind, the same with the switch on (not as built)"
+            tallies[state] += 1
+            print(f"  \"{query}\" ({kind} < {concept.broader[0]}): {state}; off {told(off)}; on {told(on)}")
+            if state.startswith("answered by its broader kind"):
+                for line in first_cards(off):
+                    print(f"      off: {line}")
+        print("  in all: " + "; ".join(f"{state} {count}" for state, count in tallies.most_common())
+              + f"; products no longer shown on their searches {left_out:,}")
+        differ = []
+        for query in queries:
+            off, on = answer(query, "off"), answer(query, "on")
+            if told(off) != told(on) or first_cards(off) != first_cards(on):
+                differ.append((query, told(off), told(on)))
+        if queries:
+            print(f"  the {len(queries)} searches given, off and on: {len(differ)} differ")
+            for query, before, after in differ:
+                print(f"    \"{query}\": off {before}; on {after}")
+    finally:
+        if previous is None:
+            os.environ.pop(narrower_none.SWITCH_ENV, None)
+        else:
+            os.environ[narrower_none.SWITCH_ENV] = previous
+
+
 def main(argv: Sequence[str]) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("catalogue")
@@ -1318,6 +1411,7 @@ def main(argv: Sequence[str]) -> int:
     parser.add_argument("--left", default="")
     parser.add_argument("--note-shop", default="")
     parser.add_argument("--note-path", action="append", default=[])
+    parser.add_argument("--narrower", action="store_true")
     parser.add_argument("--unread-detail", type=int, default=12)
     args = parser.parse_args(list(argv))
     if args.shelves:
@@ -1371,7 +1465,9 @@ def main(argv: Sequence[str]) -> int:
             if args.unread_lines:
                 unread_lines_look(prepared, again=args.kinds_again, listed=max(30, args.unread_detail),
                                   detailed=args.unread_detail)
-            if args.search:
+            if args.narrower:
+                narrower_look(Path(args.catalogue), args.search)
+            elif args.search:
                 searches_again_look(Path(args.catalogue), args.search)
         finally:
             if db is not None:
