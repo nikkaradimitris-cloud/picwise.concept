@@ -10,6 +10,7 @@ import sys
 import tempfile
 import time
 import zlib
+from http.client import HTTPException
 from typing import IO, Any, Callable, Iterator, Mapping
 from urllib.error import URLError
 from urllib.request import urlopen
@@ -64,6 +65,13 @@ _DEFAULT_FEED_MAX_STALE_SECONDS = 24 * 3600
 _DEFAULT_FEED_MAX_BYTES = 300 * 1024 * 1024
 _FAILED_FETCH_RETRY_SECONDS = 60
 _FAILED_FETCHES: dict[str, float] = {}
+# The second link with the joined shops' feeds beside its own (`joined_shops`): asked twice, this
+# long apart, before the link is asked as the owner gave it; and taken only when it is no smaller
+# than this share of the copy it replaces.
+_JOINED_RETRY_SECONDS = 60.0
+_JOINED_LEAST_SHARE = 0.6
+# How the last download of it went: "asked" or "refused", or None when it was not asked for.
+_LAST_JOINED: str | None = None
 
 
 def _int_env(name: str, default: int) -> int:
@@ -99,7 +107,8 @@ def _download_feed(feed_url: str, destination: str) -> tuple[bool, tuple[str, ..
             raise ValueError("feed_download_empty")
         os.replace(partial, destination)
         return True, tuple()
-    except (URLError, OSError, ValueError) as exc:
+    except (URLError, OSError, ValueError, HTTPException) as exc:
+        # An answer cut short (`http.client.IncompleteRead`) is a download that failed, too.
         detail = str(exc) if isinstance(exc, ValueError) and str(exc).startswith("feed_") else exc.__class__.__name__
         return False, (f"feed_url_fetch_failed:{detail}",)
     finally:
@@ -110,13 +119,68 @@ def _download_feed(feed_url: str, destination: str) -> tuple[bool, tuple[str, ..
                 pass
 
 
-def materialize_feed_url(feed_url: str, *, now: float | None = None) -> tuple[str | None, tuple[str, ...]]:
+def _is_a_feed(path: str) -> bool:
+    """True when the file opens as an Awin feed: a header that names the shop or the product."""
+    try:
+        with _open_feed_text(path, gzipped=_is_gzip_file(path), encoding="utf-8-sig") as text:
+            header = next(csv.reader([text.readline(1024 * 1024)]), [])
+    except (OSError, EOFError, ValueError, zlib.error, csv.Error):
+        return False
+    names = {name.strip().lower() for name in header}
+    return len(names) > 2 and bool(names & {*_SHOP_ID_KEYS, "aw_product_id"})
+
+
+def _download_with_joined(longer: str, path: str, sleep: Callable[[float], None]) -> bool:
+    """The second link with the joined shops' feeds (`joined_shops`) downloaded in the place of
+    its copy; False, and the copy as it was, when Awin refuses it twice or answers with
+    something that is no feed or far smaller than the copy: these shops never cost the others."""
+    global _LAST_JOINED
+    beside = f"{path}.joined"
+    try:
+        least = os.stat(path).st_size * _JOINED_LEAST_SHARE
+    except OSError:
+        least = 0.0
+    try:
+        for attempt in range(2):
+            if attempt:
+                sleep(_JOINED_RETRY_SECONDS)
+            ok, _errors = _download_feed(longer, beside)
+            if ok and _is_a_feed(beside) and os.stat(beside).st_size >= least:
+                os.replace(beside, path)
+                _LAST_JOINED = "asked"
+                return True
+    except OSError:
+        pass
+    finally:
+        try:
+            os.remove(beside)
+        except OSError:
+            pass
+    _LAST_JOINED = "refused"
+    return False
+
+
+def last_joined() -> str | None:
+    """How the joined shops' feeds were asked for in this process: "asked", "refused" (the link
+    as the owner gave it was asked instead), or None when they were not."""
+    return _LAST_JOINED
+
+
+def materialize_feed_url(
+    feed_url: str,
+    *,
+    now: float | None = None,
+    with_joined: str | None = None,
+    sleep: Callable[[float], None] = time.sleep,
+) -> tuple[str | None, tuple[str, ...]]:
     """Return a local file holding the feed at `feed_url`, downloading when stale.
 
     Fresh copy (younger than the TTL): used as is. Older: re-downloaded. If the
     download fails, the previous copy keeps serving until it is older than the
     maximum staleness, and a failed URL is not retried for a minute so a broken feed
-    does not cost every request a timeout.
+    does not cost every request a timeout. `with_joined`, when given, is the same link
+    asking for the joined shops' feeds too (`joined_shops`): it is asked first, and its
+    copy has this link's name.
     """
     url = str(feed_url or "").strip()
     if not url:
@@ -136,6 +200,10 @@ def materialize_feed_url(feed_url: str, *, now: float | None = None) -> tuple[st
     if last_failure is not None and current - last_failure < _FAILED_FETCH_RETRY_SECONDS:
         errors: tuple[str, ...] = ("feed_url_fetch_failed:recently",)
     else:
+        longer = str(with_joined or "").strip()
+        if longer and longer != url and _download_with_joined(longer, path, sleep):
+            _FAILED_FETCHES.pop(path, None)
+            return path, tuple()
         ok, errors = _download_feed(url, path)
         if ok:
             _FAILED_FETCHES.pop(path, None)
@@ -385,13 +453,16 @@ def clear_awin_feed_parse_cache() -> None:
 
 
 def second_feed_config_from_env() -> ProviderFeedConfig | None:
-    """The second Awin link (`SECOND_FEED_URL_ENV`), or a local file of it, when set."""
+    """The second Awin link (`SECOND_FEED_URL_ENV`), or a local file of it, when set; the link
+    asked for the joined shops' feeds beside its own while their switch is on (`joined_shops`)."""
+    from .joined_shops import link_with_joined
+
     feed_file = str(os.environ.get(SECOND_FEED_FILE_ENV) or "").strip() or None
     feed_url = str(os.environ.get(SECOND_FEED_URL_ENV) or "").strip() or None
     if feed_file is None and feed_url is None:
         return None
     if feed_file is None and feed_url is not None:
-        cached, _errors = materialize_feed_url(feed_url)
+        cached, _errors = materialize_feed_url(feed_url, with_joined=link_with_joined(feed_url))
         if cached is not None:
             return ProviderFeedConfig(provider_key=_AWIN_PROVIDER_KEY, feed_file=cached)
     return ProviderFeedConfig(provider_key=_AWIN_PROVIDER_KEY, feed_file=feed_file, feed_url=feed_url)
