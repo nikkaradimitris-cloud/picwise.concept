@@ -13,8 +13,8 @@
 # public: counts, titles, shops, prices and kinds' names only.
 #
 # On a push of its own branch that changes the script or this file.
-# Run: 2026-12-25 08:25 Athens, look 0 alone again: the meter's wrong cards of the 7 days to 25/12 (its day of 25/12 the package's fourth, judged at 06:20 UTC), to read the new day's by cause (the daily task of 25/12).
-# (before: 2026-12-24 08:28 Athens, run 51526736704, look 0 alone, the 7 days to 24/12: 246 wrong of 2,096; 2026-12-23 08:35 Athens, run 51267152915, look 0 alone, the 7 days to 23/12: 221 wrong of 1,989; 2026-12-23 01:09 Athens, run 51194297733, look 0 alone, the 7 days to 22/12: 230 wrong of 1,911; 2026-12-22 01:15 Athens, run 50922075924, look 0 alone, the 7 days to 21/12: 250 wrong of 1,898; 2026-12-21 01:20 Athens, run 50692884594, look 0 alone, the 7 days to 20/12: 248 wrong of 1,902; 2026-12-20 01:15 Athens, run 50551995109, look 0 alone, the 7 days to 19/12: 241 wrong of 1,897; 2026-12-19 01:20 Athens, run 50407888009, look 0 alone, the 7 days to 18/12: 235 wrong of 1,935; 2026-12-18 01:30 Athens, run 50180816246, look 0 alone, the 7 days to 17/12: 263 wrong of 1,964; 2026-12-17 01:25 Athens, run 49928728782, look 0 alone, the 7 days to 16/12: 269 wrong of 2,020; 2026-12-14 01:55 Athens, run 49181101945, look 0 alone, the 7 days to 13/12: 307 wrong of 2,236; 2026-12-03 01:40 Athens, the nights each wrong card was kept (before: 01:25, run 46994432448; 01:30, run
+# Run: 2026-12-25 08:35 Athens, look 0 alone, the meter's wrong cards seen on 25/12 only (`--wrong-days 1`): the day's 48 kinds fell to 83.3% (87.9% on 24/12), to read that day by cause (the daily task of 25/12).
+# (before: 2026-12-25 08:25 Athens, run 51739147289, look 0 alone, the 7 days to 25/12: 223 wrong of 2,069; 2026-12-24 08:28 Athens, run 51526736704, look 0 alone, the 7 days to 24/12: 246 wrong of 2,096; 2026-12-23 08:35 Athens, run 51267152915, look 0 alone, the 7 days to 23/12: 221 wrong of 1,989; 2026-12-23 01:09 Athens, run 51194297733, look 0 alone, the 7 days to 22/12: 230 wrong of 1,911; 2026-12-22 01:15 Athens, run 50922075924, look 0 alone, the 7 days to 21/12: 250 wrong of 1,898; 2026-12-21 01:20 Athens, run 50692884594, look 0 alone, the 7 days to 20/12: 248 wrong of 1,902; 2026-12-20 01:15 Athens, run 50551995109, look 0 alone, the 7 days to 19/12: 241 wrong of 1,897; 2026-12-19 01:20 Athens, run 50407888009, look 0 alone, the 7 days to 18/12: 235 wrong of 1,935; 2026-12-18 01:30 Athens, run 50180816246, look 0 alone, the 7 days to 17/12: 263 wrong of 1,964; 2026-12-17 01:25 Athens, run 49928728782, look 0 alone, the 7 days to 16/12: 269 wrong of 2,020; 2026-12-14 01:55 Athens, run 49181101945, look 0 alone, the 7 days to 13/12: 307 wrong of 2,236; 2026-12-03 01:40 Athens, the nights each wrong card was kept (before: 01:25, run 46994432448; 01:30, run
 # 46995157805, its first night kept; to run again,
 # change this line and push the commit to its branch).
 name: Server look at the quality's fall (read-only, nothing asked)
@@ -169,7 +169,7 @@ jobs:
             "$RUNNER_TEMP/site/catalogue.json.gz" --meter "$RUNNER_TEMP/site/meter" --since 2026-11-27 \
             --shelves "$RUNNER_TEMP/site/shelves.jsonl.gz" --itself "$RUNNER_TEMP/site/itself.jsonl.gz" \
             --memory "$RUNNER_TEMP/site/memory.sqlite" --gone "$RUNNER_TEMP/site/gone.json" --offers "$RUNNER_TEMP/site/offers.json" \
-            --families "$RUNNER_TEMP/site/families.json" --wrong-days 7 --only-wrong
+            --families "$RUNNER_TEMP/site/families.json" --wrong-days 1 --only-wrong
       - name: Remove the key and the copies from the runner
         if: always()
         run: |
