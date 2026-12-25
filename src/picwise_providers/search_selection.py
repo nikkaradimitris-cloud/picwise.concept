@@ -1560,14 +1560,25 @@ _FILTER_WORD_ALIASES = {
     "gray": ("grey",),
     "grey": ("gray",),
 }
-# Two words that say one thing together: read side by side, never apart. "Small double" is a size
-# of its own (4 ft), "rose gold" a metal, "semi flush" a way to hang a light.
+# Two words that say one thing together, read side by side: "small double" is a size of its own
+# (4 ft), "rose gold" a metal, "semi flush" a way to hang a light.
 _WORD_PAIRS = frozenset(
     tuple(pair.split())
     for pair in """
     small double|small single|super king|semi flush|rose gold|white gold|yellow gold|antique brass|stainless steel
     |faux leather|memory foam|reflex foam|open coil|solid wood|solid oak|stained glass|smoked glass|high back
-    |dark grey|light grey|high sleeper|mid sleeper|medium firm|extra firm
+    |dark grey|light grey|high sleeper|mid sleeper|medium firm|extra firm|living room|dining room
+    """.replace("\n", "").split("|")
+    if len(pair.split()) == 2
+)
+# Of these, the pairs whose words are read apart where no product of the kind says them together: "solid
+# oak table" is then one that says both, and "dark grey" a grey one, the page naming what it could not
+# match. A size, a metal or "high back" is itself or nothing.
+_PAIRS_READ_APART = frozenset(
+    tuple(pair.split())
+    for pair in """
+    semi flush|antique brass|stainless steel|faux leather|memory foam|reflex foam|open coil|solid wood|solid oak
+    |stained glass|smoked glass|dark grey|light grey|extra firm
     """.replace("\n", "").split("|")
     if len(pair.split()) == 2
 )
@@ -1603,6 +1614,9 @@ class _FilterUnit:
     # Which text it is read in: the fields that say what a product is, or only its
     # title and type, for a word naming a sub-kind with the kind's name.
     fields: tuple[str, ...] = _FILTER_FIELDS
+    # Whether it says which of the kind is meant ("dressing" of "small dressing table", "table" of
+    # "rechargeable table lamp", "chandelier"): the last a search that asks too much gives up.
+    names: bool = False
 
 
 # Words that say what a product has or is made of, never which kind of it it is: they
@@ -1713,6 +1727,20 @@ def _kind_modifier(reading: ConceptReading, brand_words: frozenset[str]) -> str:
     return word
 
 
+_PACK_WORDS = frozenset({"set", "sets", "pack", "packs"})
+
+
+def _pack_pattern(number: str, kind_names: str) -> re.Pattern[str]:
+    """How a title says that so many come together: "Set of 4", "(4 Pack)", "4 x", "x4", "4 Dining
+    Chairs", "4pcs"."""
+    many = rf"|{number}[\s-]+(?:\w+[\s-]+){{0,2}}(?:{kind_names})(?!\w)" if kind_names else ""
+    return re.compile(
+        rf"(?<!\w)(?:(?:sets?|packs?|bundles?)\s+of\s+{number}(?!\w)"
+        rf"|{number}[\s-]*(?:x|pcs?|pieces?|packs?|sets?)(?!\w)|x\s*{number}(?!\w){many})",
+        flags=re.IGNORECASE,
+    )
+
+
 def _filter_units(
     filters: tuple[str, ...],
     sources: dict[str, str],
@@ -1720,6 +1748,8 @@ def _filter_units(
     spec_values: frozenset[str] = frozenset(),
     modifier: str = "",
     kind_names: str = "",
+    name_words: tuple[str, ...] = (),
+    apart: frozenset[tuple[str, str]] = frozenset(),
 ) -> tuple[_FilterUnit, ...]:
     """The search's filters as whole words, each found in a product's text or not.
 
@@ -1733,14 +1763,27 @@ def _filter_units(
     - the word naming a sub-kind (`modifier`, from `_kind_modifier`) is read with the
       kind's name after it: "floor lamp" is not a table lamp on a "Floor & Table Lamps"
       shelf, nor "coffee table" a side table in "Coffee Wood Effect";
-    - "set" followed by "of" is the size of a pack.
+    - "set" followed by "of" is the size of a pack: "set of 4 dining chairs" (its "of" is no
+      filter) are the chairs sold four together, however the title says it;
+    - two words that say one thing (`_WORD_PAIRS`) are read side by side, but for those in `apart`.
     """
     units: list[_FilterUnit] = []
     index = 0
     while index < len(filters):
         word = filters[index]
         following = filters[index + 1] if index + 1 < len(filters) else ""
-        if (word, following) in _WORD_PAIRS:
+        if word in _PACK_WORDS and _BARE_NUMBER_RE.match(following):
+            units.append(
+                _FilterUnit(
+                    display=f"{sources.get(word, word)} of {sources.get(following, following)}",
+                    terms=(word, following),
+                    pattern=_pack_pattern(following, kind_names),
+                    known=True,
+                )
+            )
+            index += 2
+            continue
+        if (word, following) in _WORD_PAIRS and (word, following) not in apart:
             # "small double": the two side by side, as one thing.
             first, second = ("|".join(re.escape(form) for form in _word_forms(part)) for part in (word, following))
             units.append(
@@ -1749,6 +1792,7 @@ def _filter_units(
                     terms=(word, following),
                     pattern=re.compile(rf"(?<!\w)(?:{first})[\s-]*(?:{second})(?!\w)", flags=re.IGNORECASE),
                     known=True,
+                    names=word in name_words and following in name_words,
                 )
             )
             index += 2
@@ -1786,6 +1830,7 @@ def _filter_units(
                         rf"(?<!\w)(?:{forms})(?:[\s-]+\w+)?[\s-]+(?:{kind_names})(?!\w)"
                     ),
                     fields=_KIND_PHRASE_FIELDS,
+                    names=word not in _DESCRIBING_WORDS,
                 )
             )
             index += 1
@@ -1795,7 +1840,8 @@ def _filter_units(
                 display=sources.get(word, word),
                 terms=(word,),
                 pattern=re.compile(rf"(?<!\w){other_size}(?:{forms})(?!\w){not_a_count}", flags=re.IGNORECASE),
-                known=word in spec_values or word in _qualifier_feed_words(),
+                known=word in spec_values or word in name_words or word in _qualifier_feed_words(),
+                names=word in name_words,
             )
         )
         index += 1
@@ -1948,16 +1994,18 @@ def _honoured_filter_units(
 
     When no product carries them all, the search is partly unanswerable, and the set of
     words kept must still be a reading of it:
-    - specs, counts and the preferences the lexicon knows (`_FilterUnit.known`) are
-      kept while one product carries them: "power bank 20000mah for iphone" is answered
-      with the one 20000mAh power bank, though none says iPhone;
+    - specs, counts, the preferences the lexicon knows (`_FilterUnit.known`) and the word that says
+      which of the kind is meant are kept while one product carries them: "power bank 20000mah for
+      iphone" is answered with the one 20000mAh power bank, though none says iPhone;
     - any other word is kept only if a full page of products carries it with them (all
       the products, if fewer). One product that happens to carry it is no reading of
       the search: "web cam for zoom calls" once answered with the one webcam whose
       title mentions a digital zoom.
-    Of the sets that qualify, the one with the most known filters, then the most
-    filters, then the one more products carry, then the one keeping the words typed
-    first. The page names every dropped filter.
+    Of the sets that qualify, the one keeping the words that say which of the kind is meant
+    (`_FilterUnit.names`: no "outdoor chandelier" is answered with the outdoor lamps, nor a "small
+    dressing table" with the small side tables; the pages of 2026-12-26), then the one with the
+    most known filters, then the most filters, then the one more products carry, then the one
+    keeping the words typed first. The page names every dropped filter.
     """
     relaxable = units[:_MAX_RELAXABLE_FILTERS]
     beyond = units[_MAX_RELAXABLE_FILTERS:]
@@ -1975,10 +2023,11 @@ def _honoured_filter_units(
         return relaxable, beyond
     enough = max(1, min(page_size, len(haystacks)))
     known_mask = sum(1 << index for index, unit in enumerate(relaxable) if unit.known)
-    best: tuple[tuple[int, int, int, int], int] | None = None
+    names_mask = sum(1 << index for index, unit in enumerate(relaxable) if unit.names)
+    best: tuple[tuple[int, ...], int] | None = None
     for subset in range(full, 0, -1):
         support = sum(count for mask, count in masks.items() if mask & subset == subset)
-        if support < (1 if subset & ~known_mask == 0 else enough):
+        if support < (1 if subset & ~(known_mask | names_mask) == 0 else enough):
             continue
         # Keeping an earlier word ranks higher: bit i of the typed order is worth more
         # the earlier the word was typed.
@@ -1987,7 +2036,13 @@ def _honoured_filter_units(
             for index in range(len(relaxable))
             if subset & (1 << index)
         )
-        rank = (bin(subset & known_mask).count("1"), bin(subset).count("1"), support, typed_first)
+        rank = (
+            bin(subset & names_mask).count("1"),
+            bin(subset & known_mask).count("1"),
+            bin(subset).count("1"),
+            support,
+            typed_first,
+        )
         if best is None or rank > best[0]:
             best = (rank, subset)
     kept_mask = best[1] if best else 0
@@ -2590,14 +2645,21 @@ def _select_products_for_concept(
     brand_words = frozenset(
         word for _product, fields in members for word in fields.get("brand", "").split()
     )
-    units = _filter_units(
-        filters,
-        reading.filter_sources,
-        # The words of a name that says which of the kind is meant are asked for as a spec is.
-        spec_values=frozenset(spec.token for spec in reading.specs) | frozenset(reading.name_words),
-        modifier=_kind_modifier(reading, brand_words),
-        kind_names=_kind_name_pattern(concept_id),
-    )
+    modifier, kind_names = _kind_modifier(reading, brand_words), _kind_name_pattern(concept_id)
+
+    def units_of(apart: frozenset[tuple[str, str]] = frozenset()) -> tuple[_FilterUnit, ...]:
+        return _filter_units(
+            filters,
+            reading.filter_sources,
+            spec_values=frozenset(spec.token for spec in reading.specs),
+            modifier=modifier,
+            kind_names=kind_names,
+            # The words of a name that says which of the kind is meant, asked for as a spec is.
+            name_words=tuple(reading.name_words),
+            apart=apart,
+        )
+
+    units = units_of()
     haystacks = [
         {
             scope: " ".join(fields[name] for name in scope if fields.get(name))
@@ -2605,6 +2667,13 @@ def _select_products_for_concept(
         }
         for _product, fields in members
     ]
+    nowhere = frozenset(
+        unit.terms
+        for unit in units
+        if unit.terms in _PAIRS_READ_APART and not any(_carries(unit, haystack) for haystack in haystacks)
+    )
+    if nowhere:
+        units = units_of(nowhere)
     # Owner, 2026-11-07: a word the kind cannot explain ("laptop bgs", "tv stand") means
     # the search is not for the kind: never its products (`_unexplained_words`).
     unexplained = _unexplained_words(reading, concept_id, units, haystacks, eligible_fields)
