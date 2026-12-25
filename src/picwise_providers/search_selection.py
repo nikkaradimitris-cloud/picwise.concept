@@ -1560,6 +1560,18 @@ _FILTER_WORD_ALIASES = {
     "gray": ("grey",),
     "grey": ("gray",),
 }
+# Whom a thing is made for, as a buyer types it and as the titles say it: "mens watch" missed "Men's
+# Watch" and "Gents Watch" and answered with every watch, a ladies' one second (found on 2026-12-26 with
+# the categories' pages). What a buyer may type : what a title says ("Men's" is read by "men"; "man" and
+# "lady" are looked for only as typed, "Iron Man" being no men's T-shirt).
+_AUDIENCES = (
+    ("men mens men's man mans man's gents gent's gent gentlemen gentlemens gentlemen's male", "men mens gents gentlemen gentleman male unisex"),
+    ("women womens women's woman womans woman's ladies ladys lady lady's female", "women womens ladies female unisex"),
+    ("kids kid kid's children childrens children's child childs child's", "kids kid children childrens child"),
+    ("boys boy boy's", "boys boy"),
+    ("girls girl girl's", "girls girl"),
+)
+_AUDIENCE_FORMS = {typed: tuple(said.split()) for typing, said in _AUDIENCES for typed in typing.split()}
 # Two words that say one thing together, read side by side: "small double" is a size of its own
 # (4 ft), "rose gold" a metal, "semi flush" a way to hang a light.
 _WORD_PAIRS = frozenset(
@@ -1645,7 +1657,7 @@ def _qualifier_feed_words() -> frozenset[str]:
         for qualifier in get_qualifiers()
         if qualifier.english
         for word in qualifier.english.split()
-    ) | _PROPERTY_WORDS
+    ) | _PROPERTY_WORDS | frozenset(_AUDIENCE_FORMS)
 
 
 @dataclass(frozen=True)
@@ -1669,6 +1681,8 @@ def _word_forms(word: str) -> tuple[str, ...]:
     """A filter word with its singular or plural, so "burners" finds "4 Burner Gas BBQ"."""
     if len(word) < 3 or any(char.isdigit() for char in word):
         return (word,)
+    if word in _AUDIENCE_FORMS:
+        return tuple(sorted({word, *_AUDIENCE_FORMS[word]}, key=lambda form: (-len(form), form)))
     forms = {word, *_FILTER_WORD_ALIASES.get(word, ())}
     if word.endswith("ies"):
         forms.add(word[:-3] + "y")
