@@ -28,8 +28,12 @@ counted.
   logs), counted by where they came from: our own links' word (`?s=ig`, `?s=pin`, ...),
   else the site the visitor came from (Instagram, Pinterest, Google ...), else none; with the
   shops' buttons pressed (`/out/feed`). Robots, tools and PicWise's own looks are left out
-  by what they say they are. Numbers only, and only the words of `CHANNELS` and `SITES`:
-  nothing of a visitor is kept or printed, nothing new is written anywhere.
+  by what they say they are; a robot that says it is a browser is not, so the pages asked
+  by browsers are more than the people who read them (on 26/12: 188 searches in 7 days,
+  where the pages' own script, which only a browser runs, reported 5). The arrivals from
+  our links and from Instagram or Pinterest are the posts' measure. Numbers only, and only
+  the words of `CHANNELS` and `SITES`: nothing of a visitor is kept or printed, nothing new
+  is written anywhere.
 
 The standard library only: the server's own python3 runs it, outside the site's packages.
 """
@@ -256,8 +260,8 @@ def where_from(target: str, referrer: str) -> str:
 
 
 def _visit_days(lines: Iterable[str], days: set[date]) -> dict[date, dict[str, Counter]]:
-    """Per day: the pages people read and the arrivals by source, the buttons pressed, what
-    robots and tools asked."""
+    """Per day: the pages browsers asked and the arrivals by source, the buttons pressed, what
+    robots and tools that say so asked."""
     counted: dict[date, dict[str, Counter]] = {
         day: {"pages": Counter(), "from": Counter(), "pressed": Counter(), "not people": Counter()} for day in days
     }
@@ -296,9 +300,9 @@ def _visits_line(label: str, held: dict[str, Counter]) -> str:
     arrivals = sum(held["from"].values())
     sources = ", ".join(f"{name} {count}" for name, count in sorted(held["from"].items(), key=lambda row: (-row[1], row[0])))
     pressed = sum(held["pressed"].values())
-    return (f"visits, {label}: {held['pages']['all']} pages read by people ({held['pages']['searches']} of them searches), "
+    return (f"visits, {label}: {held['pages']['all']} pages asked by browsers ({held['pages']['searches']} of them searches), "
             f"{arrivals} arrivals from outside" + (f" ({sources})" if sources else "")
-            + f"; the shops' buttons pressed {pressed}; asked by robots and tools {held['not people']['asked']}")
+            + f"; the shops' buttons pressed {pressed}; asked by robots and tools that say so {held['not people']['asked']}")
 
 
 def visits_summary(today: date, *, read: ReadLog = read_access_log, days: int = DAYS) -> list[str]:

@@ -734,14 +734,14 @@ class CountVisitsTests(unittest.TestCase):
     def test_the_visits_are_counted_by_where_they_came_from_numbers_only(self) -> None:
         text = self.printed(self.LINES)
         self.assertIn(
-            "visits, yesterday (2026-11-21): 4 pages read by people (2 of them searches), 3 arrivals from outside "
-            "(another site 1, google 1, our link ig 1); the shops' buttons pressed 1; asked by robots and tools 4\n",
+            "visits, yesterday (2026-11-21): 4 pages asked by browsers (2 of them searches), 3 arrivals from outside "
+            "(another site 1, google 1, our link ig 1); the shops' buttons pressed 1; asked by robots and tools that say so 4\n",
             text,
         )
         self.assertIn(
-            "visits, the 7 days 2026-11-15 to 2026-11-21: 6 pages read by people (2 of them searches), 5 arrivals from "
+            "visits, the 7 days 2026-11-15 to 2026-11-21: 6 pages asked by browsers (2 of them searches), 5 arrivals from "
             "outside (another site 1, google 1, our link ig 1, our link, another word 1, pinterest 1); the shops' buttons "
-            "pressed 1; asked by robots and tools 4 (the log holds them from 2026-11-19)\n",
+            "pressed 1; asked by robots and tools that say so 4 (the log holds them from 2026-11-19)\n",
             text,
         )
         # Nothing of a visitor: no search's words, no word typed into an address, no browser, no address.
