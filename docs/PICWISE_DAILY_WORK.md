@@ -59,17 +59,17 @@ rejected. Instagram 1 follower, Pinterest 0; the four posts of November were see
 and every one advertised shops the account is not joined to (Geepas, InStock UK).
 
 **The release of the night of 25 to 26/12** (the printers' kinds and the joined shops, under his
-standing words): the work branch's code at `119d929`, once both test jobs of that commit are green
-(run 51792446911), up between 00:05 and 02:30 Athens: it prepares the catalogue (about 45 minutes), and
+standing words): the work branch's code at `4c2049e`, once both test jobs of that commit are green
+(run 51793901529), up between 00:05 and 02:30 Athens: it prepares the catalogue (about 45 minutes), and
 the day's one preparation of 25/12 is spent. The session of his Project that built it wakes at 00:05 for
 it; if at 01:00 the site's branch is not there and nothing says why, the day's session does it, before
 04:00 Athens (02:00 UTC), or leaves it for after 09:30. The night's recording (03:07 UTC) then names the
-first three shops, and the preparation of 04:17 asks for them.
+first three shops, and the preparation of 04:17 asks for them. Going back: `c4a4d08`.
 
 **The order, the first not done first:**
 
 1. **A shop that pays comes in by itself** (question (4) of 25/12, answered by the role). Built and
-   tried on 25/12 (`4d21121`, `119d929`; `picwise_providers.joined_shops`), its switch on
+   tried on 25/12 (`4d21121` to `4c2049e`; `picwise_providers.joined_shops`), its switch on
    (`data/joined_shops_switch.json`, with the numbers): the checks' recording names each night, from
    Awin's programmes and feed list, the feeds of the joined programmes neither link carries (one
    English feed for the UK each, imported within 7 days, 3 new shops a night, the largest first), and
@@ -77,7 +77,10 @@ first three shops, and the preparation of 04:17 asks for them.
    as he gave it. No new link is asked of him for an approval any more. The trial (run 51788338106):
    8 shops come in, 7 with products, at most 19,207 of them, so about 31% of the catalogue would pay
    in place of 15.6%. Their products show only once the checks passed them on their own sites, so they
-   come over the days after. To read each morning: the health's line "checks, the joined shops in
+   come over the days after. Left out for now: The Happy Puzzle Company, whose 1,813 rows carry no
+   category words (run 51792522224; the AI could name them from their titles); Direnza, McIntosh UK and
+   Tech Trade, feeds not imported for a week and more; Geekbuying and GL Technologies, joined of old,
+   whose feeds are for the United States and date from May. To read each morning: the health's line "checks, the joined shops in
    neither link", the shops new in the night, the AI's cost, what the checks say of each new shop.
 2. **The shop window tells the truth.** The home page and the departments show a kind only when its
    search answers with it: on the site since 25/12 13:15 UTC (`c4a4d08`): the drum vacuum shown as the
