@@ -2576,20 +2576,6 @@
 "slug": "bar-stools"
 },
 {
-"name": "Gaming chairs",
-"query": "gaming chair",
-"parent": "Chairs",
-"by": "type",
-"slug": "gaming-chairs"
-},
-{
-"name": "Bean bag chairs",
-"query": "bean bag chair",
-"parent": "Chairs",
-"by": "type",
-"slug": "bean-bag-chairs"
-},
-{
 "name": "Rocking chairs",
 "query": "rocking chair",
 "parent": "Chairs",
@@ -3120,48 +3106,6 @@
 "parent": "Recliner chairs",
 "by": "type",
 "slug": "swivel-recliner-chairs"
-},
-{
-"name": "Gaming bean bags",
-"query": "gaming bean bag chair",
-"parent": "Bean bag chairs",
-"by": "type",
-"slug": "gaming-bean-bags"
-},
-{
-"name": "Kids bean bags",
-"query": "kids bean bag chair",
-"parent": "Bean bag chairs",
-"by": "type",
-"slug": "kids-bean-bags"
-},
-{
-"name": "Outdoor bean bags",
-"query": "outdoor bean bag chair",
-"parent": "Bean bag chairs",
-"by": "type",
-"slug": "outdoor-bean-bags"
-},
-{
-"name": "Adult bean bags",
-"query": "adult bean bag chair",
-"parent": "Bean bag chairs",
-"by": "type",
-"slug": "adult-bean-bags"
-},
-{
-"name": "Large bean bags",
-"query": "large bean bag chair",
-"parent": "Bean bag chairs",
-"by": "type",
-"slug": "large-bean-bags"
-},
-{
-"name": "Bean bags with footstools",
-"query": "bean bag chair with footstool",
-"parent": "Bean bag chairs",
-"by": "type",
-"slug": "bean-bags-with-footstools"
 },
 {
 "name": "Mesh office chairs",
@@ -6466,5 +6410,1160 @@
 "parent": "Double beds",
 "by": "type",
 "slug": "storage-double-beds"
+},
+{
+"name": "Sideboards",
+"query": "sideboard",
+"parent": "Furniture",
+"by": "type",
+"slug": "sideboards"
+},
+{
+"name": "White sideboards",
+"query": "white sideboard",
+"parent": "Sideboards",
+"by": "colour",
+"slug": "white-sideboards"
+},
+{
+"name": "Grey sideboards",
+"query": "grey sideboard",
+"parent": "Sideboards",
+"by": "colour",
+"slug": "grey-sideboards"
+},
+{
+"name": "Black sideboards",
+"query": "black sideboard",
+"parent": "Sideboards",
+"by": "colour",
+"slug": "black-sideboards"
+},
+{
+"name": "Cream sideboards",
+"query": "cream sideboard",
+"parent": "Sideboards",
+"by": "colour",
+"slug": "cream-sideboards"
+},
+{
+"name": "Green sideboards",
+"query": "green sideboard",
+"parent": "Sideboards",
+"by": "colour",
+"slug": "green-sideboards"
+},
+{
+"name": "Blue sideboards",
+"query": "blue sideboard",
+"parent": "Sideboards",
+"by": "colour",
+"slug": "blue-sideboards"
+},
+{
+"name": "Gold sideboards",
+"query": "gold sideboard",
+"parent": "Sideboards",
+"by": "colour",
+"slug": "gold-sideboards"
+},
+{
+"name": "Brown sideboards",
+"query": "brown sideboard",
+"parent": "Sideboards",
+"by": "colour",
+"slug": "brown-sideboards"
+},
+{
+"name": "Oak sideboards",
+"query": "oak sideboard",
+"parent": "Sideboards",
+"by": "material",
+"slug": "oak-sideboards"
+},
+{
+"name": "Walnut sideboards",
+"query": "walnut sideboard",
+"parent": "Sideboards",
+"by": "material",
+"slug": "walnut-sideboards"
+},
+{
+"name": "Rattan sideboards",
+"query": "rattan sideboard",
+"parent": "Sideboards",
+"by": "material",
+"slug": "rattan-sideboards"
+},
+{
+"name": "Mango wood sideboards",
+"query": "mango wood sideboard",
+"parent": "Sideboards",
+"by": "material",
+"slug": "mango-wood-sideboards"
+},
+{
+"name": "Marble sideboards",
+"query": "marble sideboard",
+"parent": "Sideboards",
+"by": "material",
+"slug": "marble-sideboards"
+},
+{
+"name": "High gloss sideboards",
+"query": "high gloss sideboard",
+"parent": "Sideboards",
+"by": "material",
+"slug": "high-gloss-sideboards"
+},
+{
+"name": "Glass sideboards",
+"query": "glass sideboard",
+"parent": "Sideboards",
+"by": "material",
+"slug": "glass-sideboards"
+},
+{
+"name": "Small sideboards",
+"query": "small sideboard",
+"parent": "Sideboards",
+"by": "type",
+"slug": "small-sideboards"
+},
+{
+"name": "Large sideboards",
+"query": "large sideboard",
+"parent": "Sideboards",
+"by": "type",
+"slug": "large-sideboards"
+},
+{
+"name": "Tall sideboards",
+"query": "tall sideboard",
+"parent": "Sideboards",
+"by": "type",
+"slug": "tall-sideboards"
+},
+{
+"name": "Narrow sideboards",
+"query": "narrow sideboard",
+"parent": "Sideboards",
+"by": "type",
+"slug": "narrow-sideboards"
+},
+{
+"name": "2 door sideboards",
+"query": "2 door sideboard",
+"parent": "Sideboards",
+"by": "type",
+"slug": "2-door-sideboards"
+},
+{
+"name": "3 door sideboards",
+"query": "3 door sideboard",
+"parent": "Sideboards",
+"by": "type",
+"slug": "3-door-sideboards"
+},
+{
+"name": "4 door sideboards",
+"query": "4 door sideboard",
+"parent": "Sideboards",
+"by": "type",
+"slug": "4-door-sideboards"
+},
+{
+"name": "Modern sideboards",
+"query": "modern sideboard",
+"parent": "Sideboards",
+"by": "type",
+"slug": "modern-sideboards"
+},
+{
+"name": "Sideboards with drawers",
+"query": "sideboard with drawers",
+"parent": "Sideboards",
+"by": "type",
+"slug": "sideboards-with-drawers"
+},
+{
+"name": "Chests of drawers",
+"query": "chest of drawers",
+"parent": "Furniture",
+"by": "type",
+"slug": "chests-of-drawers"
+},
+{
+"name": "White chests of drawers",
+"query": "white chest of drawers",
+"parent": "Chests of drawers",
+"by": "colour",
+"slug": "white-chests-of-drawers"
+},
+{
+"name": "Grey chests of drawers",
+"query": "grey chest of drawers",
+"parent": "Chests of drawers",
+"by": "colour",
+"slug": "grey-chests-of-drawers"
+},
+{
+"name": "Black chests of drawers",
+"query": "black chest of drawers",
+"parent": "Chests of drawers",
+"by": "colour",
+"slug": "black-chests-of-drawers"
+},
+{
+"name": "Cream chests of drawers",
+"query": "cream chest of drawers",
+"parent": "Chests of drawers",
+"by": "colour",
+"slug": "cream-chests-of-drawers"
+},
+{
+"name": "Green chests of drawers",
+"query": "green chest of drawers",
+"parent": "Chests of drawers",
+"by": "colour",
+"slug": "green-chests-of-drawers"
+},
+{
+"name": "Blue chests of drawers",
+"query": "blue chest of drawers",
+"parent": "Chests of drawers",
+"by": "colour",
+"slug": "blue-chests-of-drawers"
+},
+{
+"name": "Beige chests of drawers",
+"query": "beige chest of drawers",
+"parent": "Chests of drawers",
+"by": "colour",
+"slug": "beige-chests-of-drawers"
+},
+{
+"name": "Pink chests of drawers",
+"query": "pink chest of drawers",
+"parent": "Chests of drawers",
+"by": "colour",
+"slug": "pink-chests-of-drawers"
+},
+{
+"name": "Oak chests of drawers",
+"query": "oak chest of drawers",
+"parent": "Chests of drawers",
+"by": "material",
+"slug": "oak-chests-of-drawers"
+},
+{
+"name": "Walnut chests of drawers",
+"query": "walnut chest of drawers",
+"parent": "Chests of drawers",
+"by": "material",
+"slug": "walnut-chests-of-drawers"
+},
+{
+"name": "Pine chests of drawers",
+"query": "pine chest of drawers",
+"parent": "Chests of drawers",
+"by": "material",
+"slug": "pine-chests-of-drawers"
+},
+{
+"name": "High gloss chests of drawers",
+"query": "high gloss chest of drawers",
+"parent": "Chests of drawers",
+"by": "material",
+"slug": "high-gloss-chests-of-drawers"
+},
+{
+"name": "Mirrored chests of drawers",
+"query": "mirrored chest of drawers",
+"parent": "Chests of drawers",
+"by": "material",
+"slug": "mirrored-chests-of-drawers"
+},
+{
+"name": "Wooden chests of drawers",
+"query": "wooden chest of drawers",
+"parent": "Chests of drawers",
+"by": "material",
+"slug": "wooden-chests-of-drawers"
+},
+{
+"name": "Rattan chests of drawers",
+"query": "rattan chest of drawers",
+"parent": "Chests of drawers",
+"by": "material",
+"slug": "rattan-chests-of-drawers"
+},
+{
+"name": "3 drawer chests",
+"query": "3 drawer chest",
+"parent": "Chests of drawers",
+"by": "type",
+"slug": "3-drawer-chests"
+},
+{
+"name": "4 drawer chests",
+"query": "4 drawer chest",
+"parent": "Chests of drawers",
+"by": "type",
+"slug": "4-drawer-chests"
+},
+{
+"name": "5 drawer chests",
+"query": "5 drawer chest",
+"parent": "Chests of drawers",
+"by": "type",
+"slug": "5-drawer-chests"
+},
+{
+"name": "6 drawer chests",
+"query": "6 drawer chest",
+"parent": "Chests of drawers",
+"by": "type",
+"slug": "6-drawer-chests"
+},
+{
+"name": "Tallboys",
+"query": "tallboy",
+"parent": "Chests of drawers",
+"by": "type",
+"slug": "tallboys"
+},
+{
+"name": "Narrow chests of drawers",
+"query": "narrow chest of drawers",
+"parent": "Chests of drawers",
+"by": "type",
+"slug": "narrow-chests-of-drawers"
+},
+{
+"name": "Wide chests of drawers",
+"query": "wide chest of drawers",
+"parent": "Chests of drawers",
+"by": "type",
+"slug": "wide-chests-of-drawers"
+},
+{
+"name": "Tall chests of drawers",
+"query": "tall chest of drawers",
+"parent": "Chests of drawers",
+"by": "type",
+"slug": "tall-chests-of-drawers"
+},
+{
+"name": "Kids chests of drawers",
+"query": "kids chest of drawers",
+"parent": "Chests of drawers",
+"by": "type",
+"slug": "kids-chests-of-drawers"
+},
+{
+"name": "Fabric chests of drawers",
+"query": "fabric chest of drawers",
+"parent": "Chests of drawers",
+"by": "type",
+"slug": "fabric-chests-of-drawers"
+},
+{
+"name": "TV stands",
+"query": "tv stand",
+"parent": "Furniture",
+"by": "type",
+"slug": "tv-stands"
+},
+{
+"name": "White TV stands",
+"query": "white tv stand",
+"parent": "TV stands",
+"by": "colour",
+"slug": "white-tv-stands"
+},
+{
+"name": "Grey TV stands",
+"query": "grey tv stand",
+"parent": "TV stands",
+"by": "colour",
+"slug": "grey-tv-stands"
+},
+{
+"name": "Black TV stands",
+"query": "black tv stand",
+"parent": "TV stands",
+"by": "colour",
+"slug": "black-tv-stands"
+},
+{
+"name": "Cream TV stands",
+"query": "cream tv stand",
+"parent": "TV stands",
+"by": "colour",
+"slug": "cream-tv-stands"
+},
+{
+"name": "Green TV stands",
+"query": "green tv stand",
+"parent": "TV stands",
+"by": "colour",
+"slug": "green-tv-stands"
+},
+{
+"name": "Blue TV stands",
+"query": "blue tv stand",
+"parent": "TV stands",
+"by": "colour",
+"slug": "blue-tv-stands"
+},
+{
+"name": "Brown TV stands",
+"query": "brown tv stand",
+"parent": "TV stands",
+"by": "colour",
+"slug": "brown-tv-stands"
+},
+{
+"name": "Oak TV stands",
+"query": "oak tv stand",
+"parent": "TV stands",
+"by": "material",
+"slug": "oak-tv-stands"
+},
+{
+"name": "Walnut TV stands",
+"query": "walnut tv stand",
+"parent": "TV stands",
+"by": "material",
+"slug": "walnut-tv-stands"
+},
+{
+"name": "Glass TV stands",
+"query": "glass tv stand",
+"parent": "TV stands",
+"by": "material",
+"slug": "glass-tv-stands"
+},
+{
+"name": "High gloss TV stands",
+"query": "high gloss tv stand",
+"parent": "TV stands",
+"by": "material",
+"slug": "high-gloss-tv-stands"
+},
+{
+"name": "Wooden TV stands",
+"query": "wooden tv stand",
+"parent": "TV stands",
+"by": "material",
+"slug": "wooden-tv-stands"
+},
+{
+"name": "Rattan TV stands",
+"query": "rattan tv stand",
+"parent": "TV stands",
+"by": "material",
+"slug": "rattan-tv-stands"
+},
+{
+"name": "Marble TV stands",
+"query": "marble tv stand",
+"parent": "TV stands",
+"by": "material",
+"slug": "marble-tv-stands"
+},
+{
+"name": "Corner TV stands",
+"query": "corner tv stand",
+"parent": "TV stands",
+"by": "type",
+"slug": "corner-tv-stands"
+},
+{
+"name": "TV stands with drawers",
+"query": "tv stand with drawers",
+"parent": "TV stands",
+"by": "type",
+"slug": "tv-stands-with-drawers"
+},
+{
+"name": "TV stands with storage",
+"query": "tv stand with storage",
+"parent": "TV stands",
+"by": "type",
+"slug": "tv-stands-with-storage"
+},
+{
+"name": "2 door TV stands",
+"query": "2 door tv stand",
+"parent": "TV stands",
+"by": "type",
+"slug": "2-door-tv-stands"
+},
+{
+"name": "LED TV stands",
+"query": "led tv stand",
+"parent": "TV stands",
+"by": "type",
+"slug": "led-tv-stands"
+},
+{
+"name": "Media units",
+"query": "media unit",
+"parent": "TV stands",
+"by": "type",
+"slug": "media-units"
+},
+{
+"name": "Floating TV stands",
+"query": "floating tv stand",
+"parent": "TV stands",
+"by": "type",
+"slug": "floating-tv-stands"
+},
+{
+"name": "Modern TV stands",
+"query": "modern tv stand",
+"parent": "TV stands",
+"by": "type",
+"slug": "modern-tv-stands"
+},
+{
+"name": "Large TV stands",
+"query": "large tv stand",
+"parent": "TV stands",
+"by": "type",
+"slug": "large-tv-stands"
+},
+{
+"name": "Small TV stands",
+"query": "small tv stand",
+"parent": "TV stands",
+"by": "type",
+"slug": "small-tv-stands"
+},
+{
+"name": "Benches",
+"query": "bench",
+"parent": "Furniture",
+"by": "type",
+"slug": "benches"
+},
+{
+"name": "White benches",
+"query": "white bench",
+"parent": "Benches",
+"by": "colour",
+"slug": "white-benches"
+},
+{
+"name": "Grey benches",
+"query": "grey bench",
+"parent": "Benches",
+"by": "colour",
+"slug": "grey-benches"
+},
+{
+"name": "Black benches",
+"query": "black bench",
+"parent": "Benches",
+"by": "colour",
+"slug": "black-benches"
+},
+{
+"name": "Cream benches",
+"query": "cream bench",
+"parent": "Benches",
+"by": "colour",
+"slug": "cream-benches"
+},
+{
+"name": "Green benches",
+"query": "green bench",
+"parent": "Benches",
+"by": "colour",
+"slug": "green-benches"
+},
+{
+"name": "Blue benches",
+"query": "blue bench",
+"parent": "Benches",
+"by": "colour",
+"slug": "blue-benches"
+},
+{
+"name": "Pink benches",
+"query": "pink bench",
+"parent": "Benches",
+"by": "colour",
+"slug": "pink-benches"
+},
+{
+"name": "Velvet benches",
+"query": "velvet bench",
+"parent": "Benches",
+"by": "material",
+"slug": "velvet-benches"
+},
+{
+"name": "Leather benches",
+"query": "leather bench",
+"parent": "Benches",
+"by": "material",
+"slug": "leather-benches"
+},
+{
+"name": "Oak benches",
+"query": "oak bench",
+"parent": "Benches",
+"by": "material",
+"slug": "oak-benches"
+},
+{
+"name": "Wooden benches",
+"query": "wooden bench",
+"parent": "Benches",
+"by": "material",
+"slug": "wooden-benches"
+},
+{
+"name": "Boucle benches",
+"query": "boucle bench",
+"parent": "Benches",
+"by": "material",
+"slug": "boucle-benches"
+},
+{
+"name": "Fabric benches",
+"query": "fabric bench",
+"parent": "Benches",
+"by": "material",
+"slug": "fabric-benches"
+},
+{
+"name": "Rattan benches",
+"query": "rattan bench",
+"parent": "Benches",
+"by": "material",
+"slug": "rattan-benches"
+},
+{
+"name": "Linen benches",
+"query": "linen bench",
+"parent": "Benches",
+"by": "material",
+"slug": "linen-benches"
+},
+{
+"name": "Storage benches",
+"query": "storage bench",
+"parent": "Benches",
+"by": "type",
+"slug": "storage-benches"
+},
+{
+"name": "Dining benches",
+"query": "dining bench",
+"parent": "Benches",
+"by": "type",
+"slug": "dining-benches"
+},
+{
+"name": "Hallway benches",
+"query": "hallway bench",
+"parent": "Benches",
+"by": "type",
+"slug": "hallway-benches"
+},
+{
+"name": "Shoe benches",
+"query": "shoe bench",
+"parent": "Benches",
+"by": "type",
+"slug": "shoe-benches"
+},
+{
+"name": "Upholstered benches",
+"query": "upholstered bench",
+"parent": "Benches",
+"by": "type",
+"slug": "upholstered-benches"
+},
+{
+"name": "Bedroom benches",
+"query": "bedroom bench",
+"parent": "Benches",
+"by": "type",
+"slug": "bedroom-benches"
+},
+{
+"name": "Outdoor benches",
+"query": "outdoor bench",
+"parent": "Benches",
+"by": "type",
+"slug": "outdoor-benches"
+},
+{
+"name": "Ottoman benches",
+"query": "ottoman bench",
+"parent": "Benches",
+"by": "type",
+"slug": "ottoman-benches"
+},
+{
+"name": "Footstools",
+"query": "footstool",
+"parent": "Furniture",
+"by": "type",
+"slug": "footstools"
+},
+{
+"name": "White footstools",
+"query": "white footstool",
+"parent": "Footstools",
+"by": "colour",
+"slug": "white-footstools"
+},
+{
+"name": "Grey footstools",
+"query": "grey footstool",
+"parent": "Footstools",
+"by": "colour",
+"slug": "grey-footstools"
+},
+{
+"name": "Black footstools",
+"query": "black footstool",
+"parent": "Footstools",
+"by": "colour",
+"slug": "black-footstools"
+},
+{
+"name": "Cream footstools",
+"query": "cream footstool",
+"parent": "Footstools",
+"by": "colour",
+"slug": "cream-footstools"
+},
+{
+"name": "Green footstools",
+"query": "green footstool",
+"parent": "Footstools",
+"by": "colour",
+"slug": "green-footstools"
+},
+{
+"name": "Blue footstools",
+"query": "blue footstool",
+"parent": "Footstools",
+"by": "colour",
+"slug": "blue-footstools"
+},
+{
+"name": "Pink footstools",
+"query": "pink footstool",
+"parent": "Footstools",
+"by": "colour",
+"slug": "pink-footstools"
+},
+{
+"name": "Beige footstools",
+"query": "beige footstool",
+"parent": "Footstools",
+"by": "colour",
+"slug": "beige-footstools"
+},
+{
+"name": "Velvet footstools",
+"query": "velvet footstool",
+"parent": "Footstools",
+"by": "material",
+"slug": "velvet-footstools"
+},
+{
+"name": "Leather footstools",
+"query": "leather footstool",
+"parent": "Footstools",
+"by": "material",
+"slug": "leather-footstools"
+},
+{
+"name": "Boucle footstools",
+"query": "boucle footstool",
+"parent": "Footstools",
+"by": "material",
+"slug": "boucle-footstools"
+},
+{
+"name": "Fabric footstools",
+"query": "fabric footstool",
+"parent": "Footstools",
+"by": "material",
+"slug": "fabric-footstools"
+},
+{
+"name": "Linen footstools",
+"query": "linen footstool",
+"parent": "Footstools",
+"by": "material",
+"slug": "linen-footstools"
+},
+{
+"name": "Corduroy footstools",
+"query": "corduroy footstool",
+"parent": "Footstools",
+"by": "material",
+"slug": "corduroy-footstools"
+},
+{
+"name": "Storage footstools",
+"query": "storage footstool",
+"parent": "Footstools",
+"by": "type",
+"slug": "storage-footstools"
+},
+{
+"name": "Ottomans",
+"query": "ottoman",
+"parent": "Footstools",
+"by": "type",
+"slug": "ottomans"
+},
+{
+"name": "Storage ottomans",
+"query": "storage ottoman",
+"parent": "Footstools",
+"by": "type",
+"slug": "storage-ottomans"
+},
+{
+"name": "Pouffes",
+"query": "pouffe",
+"parent": "Footstools",
+"by": "type",
+"slug": "pouffes"
+},
+{
+"name": "Round footstools",
+"query": "round footstool",
+"parent": "Footstools",
+"by": "type",
+"slug": "round-footstools"
+},
+{
+"name": "Large footstools",
+"query": "large footstool",
+"parent": "Footstools",
+"by": "type",
+"slug": "large-footstools"
+},
+{
+"name": "Small footstools",
+"query": "small footstool",
+"parent": "Footstools",
+"by": "type",
+"slug": "small-footstools"
+},
+{
+"name": "Headboards",
+"query": "headboard",
+"parent": "Furniture",
+"by": "type",
+"slug": "headboards"
+},
+{
+"name": "White headboards",
+"query": "white headboard",
+"parent": "Headboards",
+"by": "colour",
+"slug": "white-headboards"
+},
+{
+"name": "Grey headboards",
+"query": "grey headboard",
+"parent": "Headboards",
+"by": "colour",
+"slug": "grey-headboards"
+},
+{
+"name": "Black headboards",
+"query": "black headboard",
+"parent": "Headboards",
+"by": "colour",
+"slug": "black-headboards"
+},
+{
+"name": "Cream headboards",
+"query": "cream headboard",
+"parent": "Headboards",
+"by": "colour",
+"slug": "cream-headboards"
+},
+{
+"name": "Green headboards",
+"query": "green headboard",
+"parent": "Headboards",
+"by": "colour",
+"slug": "green-headboards"
+},
+{
+"name": "Blue headboards",
+"query": "blue headboard",
+"parent": "Headboards",
+"by": "colour",
+"slug": "blue-headboards"
+},
+{
+"name": "Beige headboards",
+"query": "beige headboard",
+"parent": "Headboards",
+"by": "colour",
+"slug": "beige-headboards"
+},
+{
+"name": "Pink headboards",
+"query": "pink headboard",
+"parent": "Headboards",
+"by": "colour",
+"slug": "pink-headboards"
+},
+{
+"name": "Velvet headboards",
+"query": "velvet headboard",
+"parent": "Headboards",
+"by": "material",
+"slug": "velvet-headboards"
+},
+{
+"name": "Fabric headboards",
+"query": "fabric headboard",
+"parent": "Headboards",
+"by": "material",
+"slug": "fabric-headboards"
+},
+{
+"name": "Leather headboards",
+"query": "leather headboard",
+"parent": "Headboards",
+"by": "material",
+"slug": "leather-headboards"
+},
+{
+"name": "Linen headboards",
+"query": "linen headboard",
+"parent": "Headboards",
+"by": "material",
+"slug": "linen-headboards"
+},
+{
+"name": "Boucle headboards",
+"query": "boucle headboard",
+"parent": "Headboards",
+"by": "material",
+"slug": "boucle-headboards"
+},
+{
+"name": "Wooden headboards",
+"query": "wooden headboard",
+"parent": "Headboards",
+"by": "material",
+"slug": "wooden-headboards"
+},
+{
+"name": "Oak headboards",
+"query": "oak headboard",
+"parent": "Headboards",
+"by": "material",
+"slug": "oak-headboards"
+},
+{
+"name": "Single headboards",
+"query": "single headboard",
+"parent": "Headboards",
+"by": "type",
+"slug": "single-headboards"
+},
+{
+"name": "Small double headboards",
+"query": "small double headboard",
+"parent": "Headboards",
+"by": "type",
+"slug": "small-double-headboards"
+},
+{
+"name": "Double headboards",
+"query": "double headboard",
+"parent": "Headboards",
+"by": "type",
+"slug": "double-headboards"
+},
+{
+"name": "King size headboards",
+"query": "king size headboard",
+"parent": "Headboards",
+"by": "type",
+"slug": "king-size-headboards"
+},
+{
+"name": "Super king headboards",
+"query": "super king headboard",
+"parent": "Headboards",
+"by": "type",
+"slug": "super-king-headboards"
+},
+{
+"name": "Upholstered headboards",
+"query": "upholstered headboard",
+"parent": "Headboards",
+"by": "type",
+"slug": "upholstered-headboards"
+},
+{
+"name": "Bean bags",
+"query": "bean bag",
+"parent": "Furniture",
+"by": "type",
+"slug": "bean-bags"
+},
+{
+"name": "Black bean bags",
+"query": "black bean bag",
+"parent": "Bean bags",
+"by": "colour",
+"slug": "black-bean-bags"
+},
+{
+"name": "Grey bean bags",
+"query": "grey bean bag",
+"parent": "Bean bags",
+"by": "colour",
+"slug": "grey-bean-bags"
+},
+{
+"name": "Blue bean bags",
+"query": "blue bean bag",
+"parent": "Bean bags",
+"by": "colour",
+"slug": "blue-bean-bags"
+},
+{
+"name": "Pink bean bags",
+"query": "pink bean bag",
+"parent": "Bean bags",
+"by": "colour",
+"slug": "pink-bean-bags"
+},
+{
+"name": "Brown bean bags",
+"query": "brown bean bag",
+"parent": "Bean bags",
+"by": "colour",
+"slug": "brown-bean-bags"
+},
+{
+"name": "Green bean bags",
+"query": "green bean bag",
+"parent": "Bean bags",
+"by": "colour",
+"slug": "green-bean-bags"
+},
+{
+"name": "Red bean bags",
+"query": "red bean bag",
+"parent": "Bean bags",
+"by": "colour",
+"slug": "red-bean-bags"
+},
+{
+"name": "Corduroy bean bags",
+"query": "corduroy bean bag",
+"parent": "Bean bags",
+"by": "material",
+"slug": "corduroy-bean-bags"
+},
+{
+"name": "Velvet bean bags",
+"query": "velvet bean bag",
+"parent": "Bean bags",
+"by": "material",
+"slug": "velvet-bean-bags"
+},
+{
+"name": "Faux fur bean bags",
+"query": "faux fur bean bag",
+"parent": "Bean bags",
+"by": "material",
+"slug": "faux-fur-bean-bags"
+},
+{
+"name": "Leather bean bags",
+"query": "leather bean bag",
+"parent": "Bean bags",
+"by": "material",
+"slug": "leather-bean-bags"
+},
+{
+"name": "Kids bean bags",
+"query": "kids bean bag",
+"parent": "Bean bags",
+"by": "type",
+"slug": "kids-bean-bags"
+},
+{
+"name": "Gaming bean bags",
+"query": "gaming bean bag",
+"parent": "Bean bags",
+"by": "type",
+"slug": "gaming-bean-bags"
+},
+{
+"name": "Large bean bags",
+"query": "large bean bag",
+"parent": "Bean bags",
+"by": "type",
+"slug": "large-bean-bags"
+},
+{
+"name": "Adult bean bags",
+"query": "adult bean bag",
+"parent": "Bean bags",
+"by": "type",
+"slug": "adult-bean-bags"
+},
+{
+"name": "Outdoor bean bags",
+"query": "outdoor bean bag",
+"parent": "Bean bags",
+"by": "type",
+"slug": "outdoor-bean-bags"
+},
+{
+"name": "Bean bags with footstools",
+"query": "bean bag with footstool",
+"parent": "Bean bags",
+"by": "type",
+"slug": "bean-bags-with-footstools"
+},
+{
+"name": "High back bean bags",
+"query": "high back bean bag",
+"parent": "Bean bags",
+"by": "type",
+"slug": "high-back-bean-bags"
+},
+{
+"name": "Bean bag armchairs",
+"query": "bean bag armchair",
+"parent": "Bean bags",
+"by": "type",
+"slug": "bean-bag-armchairs"
+},
+{
+"name": "Bean bag footstools",
+"query": "bean bag footstool",
+"parent": "Bean bags",
+"by": "type",
+"slug": "bean-bag-footstools"
 }
 ]
