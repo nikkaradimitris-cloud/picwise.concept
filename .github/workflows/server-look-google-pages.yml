@@ -13,7 +13,8 @@
 # The repository is public and so is this log: secrets and links never printed; counts, kinds, words of
 # titles and shops' names only.
 #
-# Run: 2026-12-25 15:55 Athens, the first (to run again, change this line and push to claude/look-google-pages).
+# Run: 2026-12-25 16:00 Athens, the second: the pages of the first batch one by one (the first, run 51794660148: 44 kinds,
+# 402 pages of a kind with a property, 2,217 products of two shops or more, with the shops about to come in).
 name: The pages for Google, counted (read-only)
 on:
   push:
@@ -30,6 +31,7 @@ concurrency:
 jobs:
   worth:
     name: What a click is worth, by Awin's figures
+    if: false
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -129,7 +131,8 @@ jobs:
         run: |
           python3 deployment/server/look_google_pages.py "$RUNNER_TEMP/look/catalogue.json.gz" --more "$RUNNER_TEMP/look/run/catalogue.json.gz" \
             --paying "Back to the Office" --paying "Tyres UK" --paying "Living and Home" --paying "Ready Steady Bed" --paying "Game Over" --paying "Gardenista" \
-            --paying "My Tool Shed" --paying "Lights.co.uk" --paying "Discount Golf Store" --paying "ShopTo.Net" --paying "Original Penguin" --paying "Farah" --paying "Yale Store"
+            --paying "My Tool Shed" --paying "Lights.co.uk" --paying "Discount Golf Store" --paying "ShopTo.Net" --paying "Original Penguin" --paying "Farah" --paying "Yale Store" --kinds 1 \
+            --page "lamp:table" --page "lamp:outdoor" --page "lamp:flush" --page "lamp:floor" --page "lamp:crystal" --page "lamp:brass" --page "lamp:bathroom" --page "lamp:outdoor+wall" --page "lamp:chandelier" --page "lamp:pendant" --page "sofa:3 seater" --page "sofa:corner" --page "sofa:2 seater" --page "chair:dining" --page "chair:gaming" --page "table:coffee" --page "bed:ottoman" --page "fan" --page "fan:ceiling" --page "ladder" --page "ladder:platform" --page "air_compressor" --page "heater" --page "bag:golf" --page "bag" --page "office_chair" --page "shelving" --page "garden_furniture:dining" --page "jacket:golf" --page "jacket:waterproof" --page "drill:cordless" --page "drill" --page "angle_grinder" --page "circular_saw" --page "mitre_saw" --page "pressure_washer" --page "impact_driver" --page "tool_box" --page "laptop" --page "monitor"
       - name: Remove the copies
         if: always()
         run: rm -rf "$RUNNER_TEMP/look"

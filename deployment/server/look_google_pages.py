@@ -2,7 +2,7 @@
 (owner, 2026-12-25: «Μέσα στο πλάνο σου δεν βλέπω τα pages έχουμε πει ότι κινούμαστε και μέσω seo»,
 «χτυπάμε τα χαμηλά λέξεις κλειδιά και ότι θα γίνουνε pages για όλο το site σταδιακά»).
 
-    look_google_pages.py CATALOGUE [--more CATALOGUE] [--paying "Shop" ...] [--kinds 60]
+    look_google_pages.py CATALOGUE [--more CATALOGUE] [--paying "Shop" ...] [--kinds 60] [--page kind:word ...]
 
 A page answers a distinct set of products, never a wording (docs/PICWISE_GOOGLE_PAGES_SPEC.md,
 section 1), and goes to Google only past the strategy's gate of 27/11: a list page with at least
@@ -58,10 +58,12 @@ def _ready() -> None:
 
 
 class Row:
-    __slots__ = ("shop", "price", "kinds", "code", "words", "brand")
+    __slots__ = ("shop", "price", "kinds", "code", "words", "brand", "title")
 
-    def __init__(self, shop: str, price: float, kinds: frozenset[str], code: str, words: frozenset[str], brand: str) -> None:
+    def __init__(self, shop: str, price: float, kinds: frozenset[str], code: str, words: frozenset[str], brand: str,
+                 title: str) -> None:
         self.shop, self.price, self.kinds, self.code, self.words, self.brand = shop, price, kinds, code, words, brand
+        self.title = title
 
 
 def properties_of(title: str, brand: str) -> frozenset[str]:
@@ -102,6 +104,7 @@ def rows_of(path: Path) -> list[Row]:
             code=same_product_key(raw, brand=brand),
             words=properties_of(str(product.title or ""), brand),
             brand=brand.casefold(),
+            title=" ".join(str(product.title or "").split()),
         ))
     return rows
 
@@ -190,12 +193,40 @@ def look(rows: Sequence[Row], paying: frozenset[str], *, label: str, listed: int
                   + (" | brands " + ", ".join(f"{name} {count}/{shops_count}" for name, count, shops_count in brands[:8]) if brands else ""))
 
 
+def one_page(rows: Sequence[Row], paying: frozenset[str], named: str) -> None:
+    """One page asked for (`kind` or `kind:word`, `kind:word+word`): its products, shops, prices, the
+    share of the shops that pay, whether it is past the gate, and a few titles over its prices."""
+    kind, _, words = named.partition(":")
+    wanted = {word.strip() for word in words.split("+") if word.strip()}
+    members = [row for row in rows if kind in row.kinds and wanted <= row.words]
+    if not members:
+        print(f"  {named}: none")
+        return
+    shops = Counter(row.shop for row in members)
+    prices = sorted(row.price for row in members if row.price)
+    sellers: dict[str, set[str]] = defaultdict(set)
+    for row in rows:
+        if row.code:
+            sellers[row.code].add(row.shop)
+    shared = {row.code for row in members if row.code and len(sellers[row.code]) >= 2}
+    print(f"  {named}: {len(members):,} products, {sum(1 for row in members if row.price >= DEAR):,} of £80 or more, £{prices[0]:,.0f} to "
+          f"£{prices[-1]:,.0f}, middle £{statistics.median(prices):,.0f}; {len(shops)} shops ("
+          + ", ".join(f"{shop} {count}" for shop, count in shops.most_common(5))
+          + f"); pay {100 * sum(1 for row in members if row.shop.casefold() in paying) / len(members):.0f}%; sold by two or more {len(shared):,}; "
+          + ("past the gate" if passes(shops) else "NOT past the gate"))
+    ordered = sorted(members, key=lambda row: row.price)
+    for place in sorted({0, len(ordered) // 3, 2 * len(ordered) // 3, len(ordered) - 1}):
+        row = ordered[place]
+        print(f"      £{row.price:,.2f} {row.title[:90]} | {row.shop}")
+
+
 def main(argv: Iterable[str]) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("catalogue", type=Path)
     parser.add_argument("--more", type=Path, action="append", default=[])
     parser.add_argument("--paying", action="append", default=[])
     parser.add_argument("--kinds", type=int, default=60)
+    parser.add_argument("--page", action="append", default=[], help="kind, or kind:word, or kind:word+word")
     args = parser.parse_args(list(argv))
     _ready()
     paying = frozenset(" ".join(name.split()).casefold() for name in args.paying)
@@ -205,6 +236,10 @@ def main(argv: Iterable[str]) -> int:
         rows = rows + rows_of(path)
     if args.more:
         look(rows, paying, label="with the shops about to come in, as if every product passed the checks", listed=args.kinds)
+    if args.page:
+        print("\n== the pages asked for, with the shops about to come in ==")
+        for named in args.page:
+            one_page(rows, paying, named)
     return 0
 
 
