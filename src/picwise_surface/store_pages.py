@@ -24,7 +24,10 @@ The owner decided them on 2026-11-24 («Ναι σε όλα»), to the pictures o
   header (without the departments' row) and over its footer, on its ground; on the
   search's page two colours a little darker, so that they read (5.12).
 
-Every page is kept out of Google (`noindex`): nothing of the store is declared (section 2).
+Every page is kept out of Google (`noindex`) but the four of Part D, once the site declares itself to
+Google (`seo.DECLARE_TO_GOOGLE`, on since the owner's word of 2026-12-25); the departments and kinds
+Google sees are the categories' pages (`category_pages`), and a department's page here leads to
+its page there once that is open.
 What a page knows of the catalogue is worked out once a night (`home_store_facts`), never
 while it is drawn; what is not known yet is left out, never filled.
 """
@@ -42,6 +45,7 @@ from urllib.parse import quote
 from . import home_store as hs
 from .home_store_facts import DepartmentsFacts, KindFacts, current_home_facts, current_kind_facts
 from .home_store import Department, DeptKind, HomeFacts, OfferCard, Pick
+from .seo import declares_to_google, icon_links_html, indexable_head_html
 
 DEPARTMENTS_TITLE = "All departments"
 DEPARTMENTS_LINE = "From UK shops, in stock only."
@@ -233,7 +237,7 @@ PAGES_EYEBROW = "ABOUT PICWISE"
 PAGES_UPDATED = "Last updated: 24 November 2026"
 
 
-def _doc(title: str, intro: str, body: str, *, parts: frozenset[str] | None) -> str:
+def _doc(title: str, intro: str, body: str, *, parts: frozenset[str] | None, address: str) -> str:
     main = (
         '<article class="pw-hs-doc" aria-labelledby="pw-hs-h1">'
         f'<p class="pw-hs-eyebrow">{escape(PAGES_EYEBROW)}</p>'
@@ -242,7 +246,17 @@ def _doc(title: str, intro: str, body: str, *, parts: frozenset[str] | None) -> 
         f'<p class="pw-hs-doc-updated">{escape(PAGES_UPDATED)}</p>'
         "</article>"
     )
-    return hs.render_store_page(title=f"{title} — PicWise", main_html=main, styles=STORE_PAGES_STYLES, parts=parts)
+    # Google may index these four once the site declares itself to it (`seo.METHOD_PATHS`).
+    head = (
+        f"<title>{escape(title)} — PicWise</title>"
+        f'<meta name="description" content="{escape(intro, quote=True)}">'
+        f"{icon_links_html()}{indexable_head_html(address, title=f'{title} — PicWise', description=intro)}"
+        if declares_to_google()
+        else ""
+    )
+    return hs.render_store_page(
+        title=f"{title} — PicWise", main_html=main, styles=STORE_PAGES_STYLES, parts=parts, head=head
+    )
 
 
 def _step(number: str, name: str, *, gold: bool = False) -> str:
@@ -289,7 +303,7 @@ def render_how_picwise_works_page(*, parts: frozenset[str] | None = None) -> str
     )
     intro = ("PicWise is a product search for shoppers in the United Kingdom who already know what they want to buy. "
              "It works in three steps.")
-    return _doc("How PicWise works", intro, body, parts=parts)
+    return _doc("How PicWise works", intro, body, parts=parts, address=hs.PART_ADDRESSES["how_picwise_works"])
 
 
 def render_how_we_choose_page(*, parts: frozenset[str] | None = None) -> str:
@@ -318,7 +332,7 @@ def render_how_we_choose_page(*, parts: frozenset[str] | None = None) -> str:
         + _go("/terms", "Terms of Use")
     )
     intro = "Every search shows four choices, and one of them is marked Recommended. This is the whole rule."
-    return _doc("How we choose the Recommended", intro, body, parts=parts)
+    return _doc("How we choose the Recommended", intro, body, parts=parts, address=hs.PART_ADDRESSES["how_we_choose"])
 
 
 def render_our_checks_page(*, parts: frozenset[str] | None = None) -> str:
@@ -343,7 +357,7 @@ def render_our_checks_page(*, parts: frozenset[str] | None = None) -> str:
     )
     intro = ("A wrong price or a product that is gone wastes your time. PicWise checks products on the shops' own websites, "
              "all day, every day.")
-    return _doc("Our checks", intro, body, parts=parts)
+    return _doc("Our checks", intro, body, parts=parts, address=hs.PART_ADDRESSES["our_checks"])
 
 
 def _letter(name: str) -> str:
@@ -371,7 +385,7 @@ def render_our_shops_page(*, facts: HomeFacts | None | Any = ..., parts: frozens
         if count
         else "PicWise shows products from UK shops."
     )
-    return _doc("Our shops", intro, body, parts=parts)
+    return _doc("Our shops", intro, body, parts=parts, address=hs.PART_ADDRESSES["our_shops"])
 
 
 # ---- Part C: the offers (the specification, 7.2) ----

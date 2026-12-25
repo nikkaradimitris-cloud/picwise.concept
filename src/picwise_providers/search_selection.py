@@ -1555,7 +1555,26 @@ _BARE_NUMBER_RE = re.compile(r"^\d+$")
 _FILTER_WORD_ALIASES = {
     "mic": ("microphone",),
     "mics": ("microphones",),
+    # A mattress of pockets is "pocket sprung" in a search and "pocket spring" in most titles.
+    "sprung": ("spring", "springs"),
+    "gray": ("grey",),
+    "grey": ("gray",),
 }
+# Two words that say one thing together: read side by side, never apart. "Small double" is a size
+# of its own (4 ft), "rose gold" a metal, "semi flush" a way to hang a light.
+_WORD_PAIRS = frozenset(
+    tuple(pair.split())
+    for pair in """
+    small double|small single|super king|semi flush|rose gold|white gold|yellow gold|antique brass|stainless steel
+    |faux leather|memory foam|reflex foam|open coil|solid wood|solid oak|stained glass|smoked glass|high back
+    |dark grey|light grey|high sleeper|mid sleeper|medium firm|extra firm
+    """.replace("\n", "").split("|")
+    if len(pair.split()) == 2
+)
+# The bed sizes whose name another size's holds: a "double" is no "small double", a "king" no
+# "super king", unless the search says so.
+_NOT_AFTER = {"double": "small", "single": "small", "king": "super"}
+_BED_SIZES = frozenset({"single", "double", "king", "queen", "twin"})
 # Where a search's words are looked for: the fields that name this one product. The
 # keywords and description are marketing text each merchant writes its own way, and a
 # shop's shelf is shared by many products and joins kinds together ("Floor & Table
@@ -1590,11 +1609,17 @@ class _FilterUnit:
 # are read anywhere in what identifies the product, not as a sub-kind with the kind's
 # name ("bluetooth earbuds" are earbuds that are Bluetooth, wherever the title says so).
 # The lexicon's preference words (`get_qualifiers`) are the same in the buyer's Greek.
+# From 2026-12-26 with the finishes, cloths, woods, colours and shapes a title says anywhere: "Wall
+# light, brass" was no "brass wall light", nor "3 Seater Sofa in Navy" a "navy sofa".
 _PROPERTY_WORDS = frozenset(
     """
     bluetooth usb led solar rechargeable foldable folding adjustable outdoor indoor
     wooden wood glass metal steel stainless velvet fabric rattan wicker plastic bamboo
     oak pine marble wifi hdmi rgb automatic manual mini small tall round square
+    brass antique chrome copper nickel bronze crystal ceramic concrete acrylic mirrored
+    linen boucle chenille corduroy tweed suede cotton walnut mahogany teak acacia mango
+    navy beige cream brown charcoal olive ivory burgundy teal turquoise mustard khaki anthracite
+    oval rectangular curved extending extendable swivel upholstered dimmable
     """.split()
 )
 
@@ -1715,6 +1740,23 @@ def _filter_units(
     while index < len(filters):
         word = filters[index]
         following = filters[index + 1] if index + 1 < len(filters) else ""
+        if (word, following) in _WORD_PAIRS:
+            # "small double": the two side by side, as one thing.
+            first, second = ("|".join(re.escape(form) for form in _word_forms(part)) for part in (word, following))
+            units.append(
+                _FilterUnit(
+                    display=f"{sources.get(word, word)} {sources.get(following, following)}",
+                    terms=(word, following),
+                    pattern=re.compile(rf"(?<!\w)(?:{first})[\s-]*(?:{second})(?!\w)", flags=re.IGNORECASE),
+                    known=True,
+                )
+            )
+            index += 2
+            continue
+        if word == "size" and index and filters[index - 1] in _BED_SIZES:
+            # "King size bed": most titles say "5ft King", without the word.
+            index += 1
+            continue
         if _BARE_NUMBER_RE.match(word) and following.isalpha():
             noun = "|".join(re.escape(form) for form in _word_forms(following))
             units.append(
@@ -1731,6 +1773,8 @@ def _filter_units(
         # "Set of 2" is how many come in the pack, not a set of furniture: "patio set"
         # once answered with a pair of folding chairs.
         not_a_count = r"(?!\s+of\b)" if word in {"set", "sets"} else ""
+        # A "double" is no "small double".
+        other_size = rf"(?<!{_NOT_AFTER[word]}[\s-])" if word in _NOT_AFTER else ""
         if word == modifier and kind_names:
             # "floor lamp": the word with the kind's name after it, one word between
             # at most ("Floor Standing Lamp"), in the product's own title or type.
@@ -1750,7 +1794,7 @@ def _filter_units(
             _FilterUnit(
                 display=sources.get(word, word),
                 terms=(word,),
-                pattern=re.compile(rf"(?<!\w)(?:{forms})(?!\w){not_a_count}", flags=re.IGNORECASE),
+                pattern=re.compile(rf"(?<!\w){other_size}(?:{forms})(?!\w){not_a_count}", flags=re.IGNORECASE),
                 known=word in spec_values or word in _qualifier_feed_words(),
             )
         )
@@ -2549,7 +2593,8 @@ def _select_products_for_concept(
     units = _filter_units(
         filters,
         reading.filter_sources,
-        spec_values=frozenset(spec.token for spec in reading.specs),
+        # The words of a name that says which of the kind is meant are asked for as a spec is.
+        spec_values=frozenset(spec.token for spec in reading.specs) | frozenset(reading.name_words),
         modifier=_kind_modifier(reading, brand_words),
         kind_names=_kind_name_pattern(concept_id),
     )

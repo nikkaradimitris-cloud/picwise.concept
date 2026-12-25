@@ -28,6 +28,7 @@ absorbed into the product name.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from difflib import get_close_matches
 from functools import lru_cache
 
 _MEGA = {
@@ -572,6 +573,155 @@ def get_product_concepts() -> tuple[ProductConcept, ...]:
 @lru_cache(maxsize=1)
 def get_product_concepts_by_id() -> dict[str, ProductConcept]:
     return {concept.concept_id: concept for concept in get_product_concepts()}
+
+
+# Names of a kind that say which of its products are meant: a chandelier is a lamp, and a
+# search for one is no search for every lamp. Absorbed into the kind's name they were lost, as
+# the docstring above says a preference must never be: "wall light", "pendant light" and
+# "chandelier" each answered with all 4,877 lamps, a £6 recessed light first, "armchair" with
+# every chair, "step ladder" with every ladder, "torque wrench" with every spanner (found on
+# 2026-12-26 while the categories' pages were built; seen before, in `kind_choices._narrows`,
+# for the choices of a general word alone). After each name, the words a product must carry to be
+# one; none given, the name's own. A name that only says the kind in other words ("couch",
+# "nightstand", "wrench") is not here, nor one most of its products do not say of themselves
+# ("electric heater", "computer desk", "bed frame").
+_NARROWER_NAMES_TABLE = """
+clothes_airer | heated airer: heated; heated clothes airer: heated; heated clothes dryer: heated
+refrigerator | fridge freezer: freezer
+freezer | chest freezer: chest
+fire_pit | chiminea
+sauna | infrared sauna: infrared; outdoor sauna: outdoor
+heater | electric fire: fire; electric fireplace: fireplace; fireplace; fireplace stove: stove; log burner: burner; wood burner: burner
+water_heater | immersion heater: immersion
+iron | steam generator iron: generator
+coffee_machine | espresso machine: espresso
+cooker | range cooker: range
+hob | induction hob: induction
+mixer | stand mixer: stand; hand mixer: hand
+cookware | saucepan; stock pot: stock
+chair | armchair; recliner; accent chair: accent
+bed | divan; divan bed: divan; divan base: divan
+lamp | desk lamp: desk; ceiling light: ceiling; pendant light: pendant; wall light: wall; chandelier; downlight; spotlight
+light_bulb | led bulb: led; smart bulb: smart
+smartphone | galaxy phone: galaxy
+mobile_phone | flip phone: flip; big button phone: button
+desk_phone | conference phone: conference
+phone_charger | wall charger: wall; usb charger: usb
+charging_cable | lightning cable: lightning
+smartwatch | fitness tracker: tracker
+desktop_pc | workstation
+memory_card | micro sd card: micro; microsd card: microsd; compactflash card: compactflash
+battery | rechargeable battery: rechargeable; alkaline battery: alkaline; aa battery: aa; aaa battery: aaa
+pen | ballpoint pen: ballpoint; ballpoint; gel pen: gel; rollerball pen: rollerball; fountain pen: fountain
+marker | permanent marker: permanent; whiteboard marker: whiteboard; highlighter
+network_switch | gigabit switch: gigabit; poe switch: poe; managed switch: managed; unmanaged switch: unmanaged
+storage_drive | external hard drive: external; ssd; solid state drive: ssd
+docking_station | usb hub: hub
+television | smart tv: smart
+speaker | bluetooth speaker: bluetooth; portable speaker: portable
+headphones | headset; earbud
+camera | mirrorless camera: mirrorless; dslr
+amplifier | av receiver: receiver
+brake_pads | brake disc: disc
+child_car_seat | booster seat: booster
+bicycle | city bike: city; mountain bike: mountain
+drill | drill driver: driver; combi drill: combi; impact drill: impact; hammer drill: hammer
+rotary_hammer | sds drill: sds; demolition hammer: demolition
+sander | orbital sander: orbital; belt sander: belt
+nail_gun | staple gun: staple
+spanner | torque wrench: torque
+spirit_level | laser level: laser
+hand_saw | pruning saw: pruning
+ladder | step ladder: step; telescopic ladder: telescopic
+tap | mixer tap: mixer
+paint | wall paint: wall; primer
+smoke_detector | carbon monoxide detector: monoxide
+massager | massage gun: gun
+hair_clipper | beard trimmer: beard
+cot | travel cot: travel
+barbell | barbell set: set; curl bar: curl
+weight_plates | olympic plate: olympic; bumper plate: bumper
+trousers | chino; cargo trousers: cargo
+jacket | coat
+sweater | cardigan
+underwear | boxer; brief
+swimwear | swimsuit; swim shorts: shorts; bikini
+jumpsuit | playsuit; romper; romper suit: romper
+boots | ankle boot: ankle
+sandals | slider
+slippers | flip flop: flip
+ring | gold ring: gold; silver ring: silver; engagement ring: engagement; eternity band: eternity; wedding band: wedding
+necklace | pendant
+earrings | ear stud: stud; stud earring: stud
+laptop_bag | laptop sleeve: sleeve
+handbag | shoulder bag: shoulder; crossbody bag: crossbody; tote bag: tote
+wallet | purse
+hat | cap; beanie
+tablet | ipad
+e_reader | kindle
+ram_memory | ddr4 ram: ddr4; ddr5 ram: ddr5
+pc_cooling | case fan: fan; pc fan: fan; cpu cooler: cooler; liquid cooler: liquid
+tv_box | tv stick: stick; streaming stick: stick
+selfie_stick | tripod
+car_audio | car speaker: speaker
+knife_set | chef knife: chef
+dinnerware | dinner plate: plate; plate
+glassware | wine glass: wine
+grill | gas grill: gas; gas bbq: gas; charcoal grill: charcoal; charcoal bbq: charcoal
+garden_furniture | garden chair: chair
+pool | paddling pool: paddling
+flower_pot | planter; planter box: planter; planter bed: planter; raised garden bed: raised; raised bed: raised; raised flower bed: raised
+greenhouse | grow tent: tent; polytunnel; cold frame: cold
+towels | bath towel: bath; beach towel: beach
+bed_linen | duvet cover: duvet; bed sheet: sheet
+curtains | blind
+wall_clock | alarm clock: alarm
+game_table | football table: football; foosball table: foosball; pool table: pool; snooker table: snooker; air hockey table: hockey; table tennis table: tennis; ping pong table: pong; poker table: poker
+makeup | foundation; mascara; lipstick
+wheelchair | rollator; walking frame: walking
+"""
+
+
+def _name_key(name: str) -> str:
+    """A name in the singular, each word of it: "ceiling lights" and "ceiling light" alike."""
+    words = []
+    for word in name.lower().split():
+        if len(word) > 4 and word.endswith("ies"):
+            word = word[:-3] + "y"
+        elif len(word) > 3 and word.endswith("s") and not word.endswith("ss"):
+            word = word[:-1]
+        words.append(word)
+    return " ".join(words)
+
+
+@lru_cache(maxsize=1)
+def _narrower_names() -> dict[str, dict[str, tuple[str, ...]]]:
+    table: dict[str, dict[str, tuple[str, ...]]] = {}
+    for line in _NARROWER_NAMES_TABLE.strip().splitlines():
+        concept_id, _, names = line.partition("|")
+        held = table.setdefault(concept_id.strip(), {})
+        for item in names.split(";"):
+            name, _, words = item.partition(":")
+            held[_name_key(name)] = tuple((words or name).split())
+    return table
+
+
+def narrower_name_words(concept_id: str, name: str) -> tuple[str, ...]:
+    """The words a product of the kind must carry when a search names it by `name`:
+    ("pendant",) for "pendant lights"; () for a name that says the whole kind. A name a letter
+    or two off, as a search may type it, is read as the nearest of the kind's names."""
+    names = _narrower_names().get(concept_id)
+    if not names:
+        return ()
+    key = _name_key(name)
+    if key in names:
+        return names[key]
+    concept = get_product_concepts_by_id().get(concept_id)
+    every = {_name_key(known) for known in (concept.english if concept else ())} | set(names)
+    if key in every:
+        return ()
+    nearest = get_close_matches(key, sorted(every), n=1, cutoff=0.75)
+    return names.get(nearest[0], ()) if nearest else ()
 
 
 def broader_concepts(concept_id: str) -> tuple[str, ...]:
