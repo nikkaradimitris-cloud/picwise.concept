@@ -648,6 +648,16 @@ class TillCardAndLargeFormatPrintersTests(unittest.TestCase):
                 self.assertEqual(_kinds(product_type, category, title), {"printer"})
         self.assertEqual(_kinds("Label Printers", "Label Printers", "Fixturon QL-820 label printer"), {"label_printer"})
 
+    def test_the_dots_alone_say_no_document_and_not_which(self) -> None:
+        for title, kinds in (
+            ("Fixturon TSP143III 203 x 203 DPI Wired & Wireless", {"__uncertain_kind__"}),
+            ("Fixturon TM88 180 x 180 DPI Wired", {"__uncertain_kind__"}),
+            ("Fixturon HL-L8230CDW laser printer Colour 600 x 600 DPI A4", {"printer"}),
+            ("Fixturon CP1500 photo printer Dye-sublimation 300 x 300 DPI", {"printer"}),
+        ):
+            with self.subTest(title=title):
+                self.assertEqual(_kinds(self.PATH + "Mobile Printers", self.LINE, title), kinds)
+
     def test_their_parts_are_none_of_them(self) -> None:
         line = "Electronics > Print, Copy, Scan & Fax > Printer, Copier & Fax Machine Accessories"
         for title in ("Fixturon Receipt Printer Paper Roll 80mm", "Power supply for POS printer"):
