@@ -1725,6 +1725,8 @@ def _annotate_kinds(product_type: str, category: str, title: str, *, aisle_rule:
         bases = _kinds_a_shelf_keeps_apart(bases, category)
     if "printer" in bases:
         apart = _printer_the_title_says(title)
+        if apart is UNCERTAIN_MARKER:
+            return frozenset({UNCERTAIN_MARKER})
         if apart is not None:
             bases = list(dict.fromkeys(apart if base == "printer" else base for base in bases))
     if not bases:
@@ -1812,6 +1814,8 @@ def _annotate_kinds(product_type: str, category: str, title: str, *, aisle_rule:
     if "printer" in concepts:
         # Named by the title itself ("Thermal Transfer Printer"), as by a shelf above.
         apart = _printer_the_title_says(title)
+        if apart is UNCERTAIN_MARKER:
+            return frozenset({UNCERTAIN_MARKER})
         if apart is not None:
             concepts.discard("printer")
             concepts.update(broader_concepts(apart))
@@ -1847,21 +1851,27 @@ def _title_says_smartphone(title: str) -> bool:
 # is. It names one ("... Direct thermal POS printer"), or a way of printing that no printer of
 # documents has: direct thermal and thermal transfer print labels and tickets. The home page's
 # pick for a printer on 25/12 was "CUSTOM D4 302-K 203 x 203 DPI Wired Direct thermal / Thermal
-# transfer". A photo printer that prints by thermal transfer stays a printer.
+# transfer". A photo printer that prints by thermal transfer stays a printer. One of 180 or 203
+# dots an inch prints no document either, but that alone does not say whether tickets or labels
+# ("Star Micronics TSP143III 203 x 203 DPI Wired & Wireless"): it is doubtful, found by its words.
 _PRINTERS_APART = ("label_printer", "receipt_printer", "card_printer", "large_format_printer")
 _LABEL_PRINTING_RE = re.compile(r"\b(?:direct\s+thermal|thermal\s+transfer)\b", flags=re.IGNORECASE)
+_TICKET_DOTS_RE = re.compile(r"\b(?:180|203)\s*x\s*(?:180|203)\s*dpi\b", flags=re.IGNORECASE)
 _PHOTO_WORD_RE = re.compile(r"\bphotos?\b", flags=re.IGNORECASE)
 
 
 def _printer_the_title_says(title: str) -> str | None:
-    """The printer kept apart from a document printer that the title names, or None."""
+    """The printer kept apart from a document printer that the title names, doubtful
+    (`UNCERTAIN_MARKER`) when it says only that it prints no documents, or None."""
     text = str(title or "")
     for kind in _kinds_named_before_purpose(text):
         if kind in _PRINTERS_APART:
             return kind
-    if _LABEL_PRINTING_RE.search(text) and not _PHOTO_WORD_RE.search(text):
+    if _PHOTO_WORD_RE.search(text):
+        return None
+    if _LABEL_PRINTING_RE.search(text):
         return "label_printer"
-    return None
+    return UNCERTAIN_MARKER if _TICKET_DOTS_RE.search(text) else None
 
 
 # Products that belong with another product rather than being it: "Washing Machine
