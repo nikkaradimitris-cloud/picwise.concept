@@ -21,12 +21,24 @@ counted.
   searches, the most searched first, within `MAX_CHECK_SECONDS`; the rest are counted as
   not checked.
 
+- With `--visits` (the general manager's order of 2026-12-25, step 3: «πόσοι ... όχι ποιος»,
+  the owner's word of 24/11): the visits of the last whole day and of the last `DAYS`, read
+  from the site's own access log (gunicorn's, kept by systemd's journal for `picwise-web`:
+  the pages requested and where from, which the privacy page names among the technical
+  logs), counted by where they came from: our own links' word (`?s=ig`, `?s=pin`, ...),
+  else the site the visitor came from (Instagram, Pinterest, Google ...), else none; with the
+  shops' buttons pressed (`/out/feed`). Robots, tools and PicWise's own looks are left out
+  by what they say they are. Numbers only, and only the words of `CHANNELS` and `SITES`:
+  nothing of a visitor is kept or printed, nothing new is written anywhere.
+
 The standard library only: the server's own python3 runs it, outside the site's packages.
 """
 from __future__ import annotations
 
 import argparse
 import json
+import re
+import subprocess
 import time
 import urllib.error
 import urllib.parse
@@ -170,14 +182,162 @@ def summary(folder: Path, today: date, *, do_check: bool, fetch: Fetch = fetch_p
     return lines
 
 
-def main(argv: list[str] | None = None, *, fetch: Fetch = fetch_page, now: datetime | None = None) -> int:
+# Our own links' word (`?s=`), each a channel of the posts: printed by name. Any other word is
+# counted as "another word", never printed (anyone can type one into an address).
+CHANNELS = ("ig", "pin", "tt", "fb", "yt", "x", "email")
+# Where a visitor came from, by the referring site's name: printed by these names alone.
+SITES = (
+    ("instagram", ("instagram.com",)),
+    ("pinterest", ("pinterest.",)),
+    ("tiktok", ("tiktok.com",)),
+    ("facebook", ("facebook.com", "fb.com", "fb.me")),
+    ("google", ("google.",)),
+    ("bing", ("bing.com",)),
+    ("duckduckgo", ("duckduckgo.com",)),
+    ("yahoo", ("yahoo.",)),
+    ("chatgpt", ("chatgpt.com", "openai.com")),
+)
+# What robots, tools and PicWise's own looks say they are; a person's browser says none of these.
+NOT_A_PERSON = re.compile(
+    r"picwise|bot\b|bot/|bot;|crawl|spider|slurp|curl|wget|python|httpx|go-http|java/|okhttp|headless|"
+    r"lighthouse|monitor|uptime|preview|facebookexternalhit|scanner|libwww|axios|node-fetch|ahrefs|"
+    r"semrush|bytespider|gptbot|claude|anthropic|perplexity|^-?$",
+    re.IGNORECASE,
+)
+# A line of gunicorn's access log: '127.0.0.1 - - [25/Dec/2026:22:58:20 +0000] "GET /search?q=kettle
+# HTTP/1.1" 200 51234 "referrer" "browser"'.
+ACCESS_LINE = re.compile(
+    r'\[(?P<day>\d{2}/[A-Za-z]{3}/\d{4}):[^\]]*\] "(?P<method>[A-Z]+) (?P<target>\S+) [^"]*" '
+    r'(?P<status>\d{3}) \S+ "(?P<referrer>[^"]*)" "(?P<agent>[^"]*)"'
+)
+# Not pages a person reads: files, the page's own reports, the server's notes, the shops' button.
+NOT_A_PAGE = (
+    "/assets", "/static", "/searched", "/health", "/prepared.json", "/out/", "/assist", "/api",
+    "/cron", "/ai", "/favicon", "/robots.txt", "/sitemap", "/subby-proof", "/.well-known",
+)
+OWN_HOST = SITE_HOST
+# Reads the site's access log of the days from `since` to `until` (UTC, `until` left out).
+ReadLog = Callable[[date, date], "list[str] | None"]
+
+
+def read_access_log(since: date, until: date) -> list[str] | None:
+    """The site's access log lines of those days, from systemd's journal; None when it cannot
+    be read."""
+    try:
+        done = subprocess.run(
+            ["journalctl", "-u", "picwise-web.service", "-o", "cat", "--no-pager",
+             "--since", f"{since.isoformat()} 00:00:00 UTC", "--until", f"{until.isoformat()} 00:00:00 UTC"],
+            capture_output=True, text=True, timeout=120, check=False,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return None
+    if done.returncode != 0:
+        return None
+    return done.stdout.splitlines()
+
+
+def where_from(target: str, referrer: str) -> str:
+    """A visit's source: our link's word ("our link ig"), else the referring site's name, "the
+    site itself" for a page reached from another of PicWise's, "none" without a referrer, else
+    "another site"; "another word" for a word of ours not in `CHANNELS`."""
+    query = urllib.parse.parse_qs(urllib.parse.urlsplit(target).query)
+    word = (query.get("s") or [""])[0].strip().lower()
+    if word:
+        return f"our link {word}" if word in CHANNELS else "our link, another word"
+    host = (urllib.parse.urlsplit(referrer).hostname or "").lower() if referrer not in ("", "-") else ""
+    if not host:
+        return "none"
+    if host == OWN_HOST or host.endswith("." + OWN_HOST):
+        return "the site itself"
+    for name, marks in SITES:
+        if any(mark in host for mark in marks):
+            return name
+    return "another site"
+
+
+def _visit_days(lines: Iterable[str], days: set[date]) -> dict[date, dict[str, Counter]]:
+    """Per day: the pages people read and the arrivals by source, the buttons pressed, what
+    robots and tools asked."""
+    counted: dict[date, dict[str, Counter]] = {
+        day: {"pages": Counter(), "from": Counter(), "pressed": Counter(), "not people": Counter()} for day in days
+    }
+    for line in lines:
+        found = ACCESS_LINE.search(line)
+        if not found or found.group("method") != "GET":
+            continue
+        try:
+            day = datetime.strptime(found.group("day"), "%d/%b/%Y").date()
+        except ValueError:
+            continue
+        if day not in counted:
+            continue
+        held = counted[day]
+        if NOT_A_PERSON.search(found.group("agent")):
+            held["not people"]["asked"] += 1
+            continue
+        target, status = found.group("target"), found.group("status")
+        path = urllib.parse.urlsplit(target).path or "/"
+        source = where_from(target, found.group("referrer"))
+        if path.startswith("/out/feed"):
+            if status in ("200", "302"):
+                held["pressed"][source] += 1
+            continue
+        if status != "200" or path.startswith(NOT_A_PAGE) or "." in path.rsplit("/", 1)[-1]:
+            continue
+        held["pages"]["all"] += 1
+        if path == "/search":
+            held["pages"]["searches"] += 1
+        if source != "the site itself":
+            held["from"][source] += 1
+    return counted
+
+
+def _visits_line(label: str, held: dict[str, Counter]) -> str:
+    arrivals = sum(held["from"].values())
+    sources = ", ".join(f"{name} {count}" for name, count in sorted(held["from"].items(), key=lambda row: (-row[1], row[0])))
+    pressed = sum(held["pressed"].values())
+    return (f"visits, {label}: {held['pages']['all']} pages read by people ({held['pages']['searches']} of them searches), "
+            f"{arrivals} arrivals from outside" + (f" ({sources})" if sources else "")
+            + f"; the shops' buttons pressed {pressed}; asked by robots and tools {held['not people']['asked']}")
+
+
+def visits_summary(today: date, *, read: ReadLog = read_access_log, days: int = DAYS) -> list[str]:
+    """The lines to print: numbers only, the last whole day and the last `days`."""
+    span = _days(today, days)
+    lines = read(span[0], today)
+    if lines is None:
+        return ["visits: not read (the site's access log could not be read)"]
+    counted = _visit_days(lines, set(span))
+    total: dict[str, Counter] = {"pages": Counter(), "from": Counter(), "pressed": Counter(), "not people": Counter()}
+    for held in counted.values():
+        for name, counter in held.items():
+            total[name].update(counter)
+    first = next((day for day in span if sum(counted[day]["pages"].values()) or counted[day]["not people"]["asked"]), None)
+    return [
+        _visits_line(f"yesterday ({span[-1].isoformat()})", counted[span[-1]]),
+        _visits_line(f"the {days} days {span[0].isoformat()} to {span[-1].isoformat()}", total)
+        + (f" (the log holds them from {first.isoformat()})" if first is not None and first != span[0] else ""),
+    ]
+
+
+def main(
+    argv: list[str] | None = None,
+    *,
+    fetch: Fetch = fetch_page,
+    now: datetime | None = None,
+    read_log: ReadLog = read_access_log,
+) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--dir", type=Path, default=SEARCHES_DIR)
     parser.add_argument("--check", action="store_true", help="ask the site again which searches find no product")
+    parser.add_argument("--visits", action="store_true", help="count the visits by where they came from")
     args = parser.parse_args(argv)
     today = (now or datetime.now(timezone.utc)).astimezone(timezone.utc).date()
     for line in summary(args.dir, today, do_check=args.check, fetch=fetch):
         print(line)
+    if args.visits:
+        for line in visits_summary(today, read=read_log):
+            print(line)
     return 0
 
 
