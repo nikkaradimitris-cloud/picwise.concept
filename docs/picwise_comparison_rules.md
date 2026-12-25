@@ -108,7 +108,6 @@ And everything unrecognised, by the same decision.
 | `smart_speaker` | playtime | power | playtime decides where it is portable |
 | `smartphone` | storage, battery | screen | storage and battery decide; screen size is a choice |
 | `storage_drive` | storage | size | capacity decides |
-| `summer_tyres` | efficiency_class | fitment | the EU label decides; size must match |
 | `tablet` | storage, battery | screen | storage and battery decide; screen size is a choice |
 | `television` | efficiency_class | screen, resolution | inches are a choice, not a merit |
 | `tumble_dryer` | efficiency_class | capacity_kg | efficiency decides; kilos are a choice |
@@ -119,7 +118,6 @@ And everything unrecognised, by the same decision.
 | `washer_dryer` | efficiency_class | capacity_kg | efficiency decides; kilos are a choice |
 | `washing_machine` | efficiency_class | capacity_kg | efficiency decides; kilos are a choice |
 | `water_heater` | efficiency_class | capacity_l | efficiency decides |
-| `winter_tyres` | efficiency_class | fitment | the EU label decides; size must match |
 
 Note what is deliberately **not** a ranking criterion anywhere above: inches, kilos,
 litres, metres, watts and resolution. Every one of them is a size or a fit.

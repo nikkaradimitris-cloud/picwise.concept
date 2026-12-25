@@ -21,7 +21,10 @@ from picwise_nlu.concept_understanding import (
     UNCERTAIN_MARKER,
     ConceptReading,
     annotate_product_concepts,
+    names_a_tyre,
     normalize_spec_text,
+    tyre_size,
+    with_tyre_size,
     KindWordReading,
     read_kind_word,
     product_text_names_concept,
@@ -837,10 +840,14 @@ def _product_search_fields(product: ProviderProduct) -> dict[str, str]:
 
     # Accents are stripped and "<number> <unit>" is fused ("8 kg" -> "8kg") so feed
     # text meets the query in the same form the query normalisation produces.
+    title = normalize_spec_text(strip_accents_if_needed(str(product.title or "").strip().lower()))
+    category = strip_accents_if_needed(_build_secondary_category_text(raw, product))
+    if names_a_tyre(product_type, category):
+        title = with_tyre_size(title)
     return {
-        "title": normalize_spec_text(strip_accents_if_needed(str(product.title or "").strip().lower())),
+        "title": title,
         "product_type": strip_accents_if_needed(product_type.lower()),
-        "category": strip_accents_if_needed(_build_secondary_category_text(raw, product)),
+        "category": category,
         "brand": strip_accents_if_needed(str(product.brand or "").strip().lower()),
         "keywords": normalize_spec_text(strip_accents_if_needed(str(raw.get("keywords") or "").strip().lower())),
         "description": strip_accents_if_needed(description.lower()),
@@ -1557,6 +1564,25 @@ _FILTER_WORD_ALIASES = {
     "mics": ("microphones",),
     # A mattress of pockets is "pocket sprung" in a search and "pocket spring" in most titles.
     "sprung": ("spring", "springs"),
+    # A micro SD card is a "microSDHC" or "Micro SDXC" one in most titles.
+    "microsd": ("micro", "microsdhc", "microsdxc"),
+    "pouffe": ("pouf", "poufs", "pouffes"),
+    # A laptop's memory is a "SO-DIMM" in most titles.
+    "sodimm": ("so-dimm", "so dimm", "sodimms"),
+    # What the shops of computers write for a buyer's word: a "Wi-Fi" router, an "M.2" disk, a "LaserJet",
+    # a "bar code reader", an "Ultra HD" screen.
+    "wifi": ("wi-fi", "wi fi"),
+    "m2": ("m.2",),
+    "ssd": ("ssds", "solid state", "solid-state"),
+    "laser": ("laserjet",),
+    "inkjet": ("ink-jet", "officejet", "deskjet"),
+    "barcode": ("bar code", "bar-code"),
+    "colour": ("color",),
+    "color": ("colour",),
+    "4k": ("uhd", "ultra hd"),
+    "uhd": ("4k", "ultra hd"),
+    "touchscreen": ("touch screen", "touch-screen", "touch"),
+    "ultrawide": ("ultra-wide", "ultra wide"),
     "gray": ("grey",),
     "grey": ("gray",),
 }
@@ -1592,6 +1618,43 @@ def _made_for(word: str, kind: str) -> str:
     return ""
 # Two words that say one thing together, read side by side: "small double" is a size of its own
 # (4 ft), "rose gold" a metal, "semi flush" a way to hang a light.
+# A computer's memory and disk, as a title says them after their number.
+_MEMORY_RE = re.compile(r"^\d+(?:\.\d+)?(?:gb|tb)$")
+_WIFI_RE = re.compile(r"^[4-8]e?$")
+_MEMORY_SAID = {
+    "ram": r"ram|memory|(?:lp)?ddr\d\w*",
+    "memory": r"ram|memory|(?:lp)?ddr\d\w*",
+    "ssd": r"ssd|nvme|solid state(?: drive)?|storage",
+    "storage": r"storage|ssd|nvme|hdd|emmc|ufs|rom|flash",
+    "hdd": r"hdd|hard drive|storage",
+}
+# The kinds whose own number it is.
+_MEMORY_KINDS = frozenset({"ram_memory", "storage_drive", "memory_card", "usb_flash_drive"})
+# What only some titles of a kind say in the search's words and the rest in the names of their makers'
+# lines: a winter tyre is an "UltraGrip", a "Blizzak" or an "Alpin", an all-season one a "CrossClimate" or
+# a "Quatrac", a run flat one an "SSR" or a "ZP". "Winter tyres" answered with all 5,945 car tyres (found
+# on 2026-12-26 with the categories' pages). Read from the names of the 9,581 tyres of the catalogue,
+# maker by maker. "Summer" is said by one maker's alone: a tyre whose name says neither of the others.
+_WINTER_LINES = (
+    r"winter|wintrac|wintersaf|wintech|snow|snovanis|(?<!\w)ice(?!\w)|i\*(?:cept|pike|ce)(?!\w)|ice\s?(?:contact|guard)|x-ice|"
+    r"alpin(?!\w)|krisalp|transalp|blizzak|ultra\s?grip|viking\s?contact|hakkapeliitta|observe|arctic|nord-trac|"
+    r"(?<!\w)polaris|(?:speed|master|van)-grip|sottozero|(?<!\w)nordic|kristall|(?<!\w)frigo|eskimo|winspike|winguard|(?<!\w)(?:mw\d\d|wy01|w\.drive)(?!\w)"
+)
+_ALL_SEASON_LINES = (
+    r"all[\s-]*seasons?|(?:4|four|cross|multi)[\s-]*seasons?|seasonproof|crossclimate|weather\s?control|all[\s-]weather|quadraxer|quatrac|"
+    r"quartaris|(?<!\w)celsius|(?:kinergy|solus|portran|transpro|activan|bluearth|geolandar cv)[\s-]*4s|flexclimate|(?<!\w)vector 4|"
+    r"econodrive as|(?:vantra|ion) st as\d?|(?<!\w)a/s(?!\w)|fourtech|multicontrol|navigator|(?<!\w)mh22(?!\w)"
+)
+_LINES_OF_A_KIND = {
+    ("tyres", "winter"): _WINTER_LINES,
+    ("tyres", "all-season"): _ALL_SEASON_LINES,
+    ("tyres", "summer"): rf"\A(?=.*summer)|\A(?!.*(?:{_WINTER_LINES}|{_ALL_SEASON_LINES}))",
+    ("tyres", "run-flat"): r"run[\s-]?flat|(?<!\w)(?:rft|zps?|ssr|rof|emt|hrs|xrp|driveguard)(?!\w)",
+    # A "document scanner" is any that reads no bar codes, few titles saying the word.
+    ("scanner", "document"): r"document|\A(?!.*(?:bar[\s-]?code|(?<!\w)[12]d(?!\w)))",
+    # A van tyre's size ends in C ("195/75 R16C") or its load is said twice ("107/105R").
+    ("tyres", "van"): r"(?<!\w)van(?!\w)|\dr\d{2}c(?!\w)|(?<![\w/])\d{2,3}/\d{2,3}\s?[npqrsth](?!\w)",
+}
 _WORD_PAIRS = frozenset(
     tuple(pair.split())
     for pair in """
@@ -1653,6 +1716,9 @@ class _FilterUnit:
     # What a title says of a product that is not one, whatever its type says: a "Small Double Bed" on
     # the "Double Beds" shelf is no double, unless its title says double beside it too.
     unless: re.Pattern[str] | None = None
+    # Whether a product matching it carries one of the forms of its words: not so for the lines of a
+    # kind (`_LINES_OF_A_KIND`), nor for a dress whose title says no one it is for (`_made_for`).
+    by_words: bool = True
 
 
 # Words that say what a product has or is made of, never which kind of it it is: they
@@ -1671,6 +1737,8 @@ _PROPERTY_WORDS = frozenset(
     navy beige cream brown charcoal olive ivory burgundy teal turquoise mustard khaki anthracite
     oval rectangular curved extending extendable swivel upholstered dimmable
     single double king queen
+    inkjet thermal mono colour color nvme sata pcie sas external internal optical vertical wired corded
+    touchscreen ultrawide 4k uhd qhd oled qled ips rugged handheld flatbed barcode strap dual sim esim
     """.split()
 )
 
@@ -1705,7 +1773,7 @@ class _PricedProduct:
 def _word_forms(word: str) -> tuple[str, ...]:
     """A filter word with its singular or plural, so "burners" finds "4 Burner Gas BBQ"."""
     if len(word) < 3 or any(char.isdigit() for char in word):
-        return (word,)
+        return (word, *_FILTER_WORD_ALIASES.get(word, ()))
     if word in _AUDIENCE_FORMS:
         return tuple(sorted({word, *_AUDIENCE_FORMS[word]}, key=lambda form: (-len(form), form)))
     forms = {word, *_FILTER_WORD_ALIASES.get(word, ())}
@@ -1772,6 +1840,17 @@ def _unless(word: str) -> re.Pattern[str] | None:
     return re.compile(rf"(?<!\w){_NOT_AFTER[word]}[\s-]+{word}(?!\w)", flags=re.IGNORECASE)
 
 
+def _line_of_a_kind(kind: str, word: str, following: str) -> tuple[str, int]:
+    """The pattern of a kind's lines a search's word names (`_LINES_OF_A_KIND`), "winter", or two words
+    side by side, "all season" and "run flat", and how many of its words it takes."""
+    if not kind:
+        return "", 0
+    both = _LINES_OF_A_KIND.get((kind, f"{word}-{following.rstrip('s')}")) if following else None
+    if both:
+        return both, 2
+    return _LINES_OF_A_KIND.get((kind, word), ""), 1
+
+
 _PACK_WORDS = frozenset({"set", "sets", "pack", "packs"})
 
 
@@ -1830,6 +1909,48 @@ def _filter_units(
             )
             index += 2
             continue
+        line, taken = _line_of_a_kind(kind, word, following)
+        if line:
+            units.append(
+                _FilterUnit(
+                    display=" ".join(sources.get(part, part) for part in (word, following)[:taken]),
+                    terms=(word, following)[:taken],
+                    pattern=re.compile(line, flags=re.IGNORECASE | re.DOTALL),
+                    known=True,
+                    fields=_TITLE_ALONE,
+                    names=word in name_words,
+                    by_words=False,
+                )
+            )
+            index += taken
+            continue
+        if word == "wifi" and _WIFI_RE.match(following):
+            # "wifi 6 router": the standard, "Wi-Fi 6 (802.11ax)" and "WiFi 6E" in a title.
+            units.append(
+                _FilterUnit(
+                    display=f"{sources.get(word, word)} {sources.get(following, following)}",
+                    terms=(word, following),
+                    pattern=re.compile(rf"(?<!\w)wi[\s-]?fi[\s-]*{following}e?(?!\w)", flags=re.IGNORECASE),
+                    known=True,
+                )
+            )
+            index += 2
+            continue
+        if kind not in _MEMORY_KINDS and following in _MEMORY_SAID and _MEMORY_RE.match(word):
+            # "16gb ram", "512gb ssd": the number and what it counts, a word or two between at most
+            # ("16GB DDR5 RAM", "512 GB PCIe NVMe SSD").
+            units.append(
+                _FilterUnit(
+                    display=f"{sources.get(word, word)} {sources.get(following, following)}",
+                    terms=(word, following),
+                    pattern=re.compile(
+                        rf"(?<!\w){re.escape(word)}(?:\s+[\w.-]+){{0,2}}?\s+(?:{_MEMORY_SAID[following]})(?!\w)", flags=re.IGNORECASE
+                    ),
+                    known=True,
+                )
+            )
+            index += 2
+            continue
         if (word, following) in _WORD_PAIRS and (word, following) not in apart:
             # "small double": the two side by side, as one thing.
             first, second = ("|".join(re.escape(form) for form in _word_forms(part)) for part in (word, following))
@@ -1882,14 +2003,16 @@ def _filter_units(
             )
             index += 1
             continue
+        made_for = _made_for(word, kind)
         units.append(
             _FilterUnit(
                 display=sources.get(word, word),
                 terms=(word,),
                 pattern=re.compile(
-                    rf"(?<!\w){other_size}(?:{forms})(?!\w){not_a_count}{_made_for(word, kind)}",
+                    rf"(?<!\w){other_size}(?:{forms})(?!\w){not_a_count}{made_for}",
                     flags=re.IGNORECASE | re.DOTALL,
                 ),
+                by_words=not made_for,
                 known=word in spec_values or word in name_words or word in _qualifier_feed_words(),
                 names=word in name_words,
                 unless=_unless(word),
@@ -1975,7 +2098,7 @@ def _unit_words(unit: _FilterUnit) -> tuple[str, ...] | None:
     None when the unit can match inside a word, a count fused to its noun ("3seater"), or
     a form's part is not kept in the lookup (`_looked_up`).
     """
-    if len(unit.terms) != 1:
+    if len(unit.terms) != 1 or not unit.by_words:
         return None
     words: list[str] = []
     for form in _word_forms(unit.terms[0]):
@@ -2176,6 +2299,7 @@ def _variant_members(
             title = str(offer.title or "")
             brand = str(offer.brand or "")
             shop = shop_of(offer).strip()
+            size = tyre_size(title) if "/" in title else ""
             family = families.get(f"{shop}\x1f{str(offer.provider_product_id or '').strip()}") if families else None
             # Google's columns are filled on almost no row: read only where they are.
             columns = (
@@ -2192,6 +2316,10 @@ def _variant_members(
             ):
                 if not tie:
                     continue
+                if size:
+                    # A tyre of another size is another product, at its own price: never a choice
+                    # made at the shop (2026-12-26).
+                    tie = f"{tie}\x1f{size}"
                 met = holders.setdefault(tie, [])
                 other = None
                 for held in met:

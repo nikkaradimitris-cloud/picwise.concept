@@ -901,6 +901,14 @@ def _choose_spans(spans: list[_Span], *, later: bool = False) -> list[_Span]:
 # Kinds a product of another kind comes with, named after it: a "Rocking Chair & Footstool Set" is the
 # chair, an "Armchair + Footstool" too.
 _COMES_WITH = {"footstool": frozenset({"chair", "office_chair", "sofa", "sofa_bed", "garden_furniture"})}
+# The parts a computer is told by, each with its capacity before it: a "laptop 16gb ram 512gb ssd" and a
+# "mini pc 32gb ram" are the laptop and the PC, though English names the product last; a "laptop ssd" is
+# the drive, and so is a "1tb ssd" (2026-12-26).
+_COMPUTERS = frozenset(
+    {"laptop", "desktop_pc", "tablet", "smartphone", "mobile_phone", "server", "game_console", "graphics_card"}
+)
+_PARTS_WITH_A_CAPACITY = {"ram_memory": _COMPUTERS, "storage_drive": _COMPUTERS, "graphics_card": _COMPUTERS}
+_CAPACITY_RE = re.compile(r"^\d+(?:[.,]\d+)?(?:gb|tb)$")
 
 
 def _names_what_follows(span: _Span, tokens: tuple[str, ...], spec_positions: set[int]) -> bool:
@@ -939,6 +947,13 @@ def _pick_head(spans: list[_Span], tokens: tuple[str, ...], cut: int | None = No
         last, seat = before[-1], before[-2]
         if seat.concept_id in _COMES_WITH.get(last.concept_id, ()):
             return seat
+        for place in range(len(before) - 1, 0, -1):
+            # From the last name back over the parts told by a capacity, to what they are part of.
+            part, wholes = before[place], _PARTS_WITH_A_CAPACITY.get(before[place].concept_id, frozenset())
+            if not wholes or not any(_CAPACITY_RE.match(token) for token in tokens[max(0, part.start - 2) : part.start]):
+                break
+            if before[place - 1].concept_id in wholes and before[place - 1].concept_id != part.concept_id:
+                return before[place - 1]
         return last
     return before[0]
 
@@ -1178,7 +1193,7 @@ def known_english_words() -> frozenset[str]:
 @lru_cache(maxsize=4096)
 def _understand_product_query(query: str, greek: bool) -> ConceptReading:
     # `greek` keys the cache: the reading differs with the switch.
-    tokens = tuple(normalize_understanding_text(query).split())
+    tokens = tuple(_search_with_tyre_size(normalize_understanding_text(_M2_RE.sub("m2", str(query or "")))).split())
     if not tokens:
         return ConceptReading(query=str(query or ""), tokens=tokens)
 
@@ -1697,6 +1712,20 @@ def _names_of_lights() -> frozenset[str]:
     return frozenset(name for name in (set(lamp.english) - set(lamp.weak) if lamp else ()) if name.endswith(" light"))
 
 
+# Words of a title that name a product of their own where they stand and another inside a maker's name:
+# Yokohama's winter tyre is the "Ice Guard", so its 180 tyres were read as guards, accessories, and shown
+# for no search (2026-12-26).
+_MAKERS_NAMES = ((re.compile(r"(?<!\w)ice[\s-]guard(?!\w)", flags=re.IGNORECASE), "Iceguard"),)
+
+
+def _title_to_read(title: str) -> str:
+    """A title as its kind is read from it: the light of a colour left out, a maker's name as one word."""
+    text = _without_light_of_a_colour(title)
+    for pattern, name in _MAKERS_NAMES:
+        text = pattern.sub(name, text)
+    return text
+
+
 def _without_light_of_a_colour(title: str) -> str:
     """A title with the "Light" of its colour left out, "Wall Light Grey" kept: a wall light."""
 
@@ -1735,7 +1764,7 @@ def annotate_product_concepts(product_type: str, category: str, title: str) -> f
     products carry a context marker (`PET_MARKER`, `CAMPING_MARKER`) that the search
     reads against the buyer's words: a dog bed answers "dog bed", not "bed".
     """
-    title = _without_light_of_a_colour(title)
+    title = _title_to_read(title)
     return _with_context_markers(_annotate_kinds(product_type, category, title), category, title)
 
 
@@ -2141,7 +2170,9 @@ _UNINFORMATIVE_TYPES = frozenset(
 # daily task of 2026-12-16, the lines still unread by the day's code). "Clothes" is "clothing"'s
 # other word for that department: MoreThisWay types others "Boys' Clothes", so a "WWE William Regal
 # ... Youth T-Shirt" on the same shelf was still doubtful (the daily task of 2026-12-22, the lines
-# the deployed package still leaves unread).
+# the deployed package still leaves unread). "Jewellery" is a department too: Stattics types all it
+# sells "Men's Jewellery", so its 78 rings on Google's "Rings" were doubtful, and "mens rings" found
+# one (2026-12-26, with the categories' pages).
 _DEPARTMENT_WORDS = frozenset(
     """
     home house household garden kitchen electronics electronic computers computer
@@ -2150,6 +2181,7 @@ _DEPARTMENT_WORDS = frozenset(
     living
     men mens women womens ladies lady boys boy girls girl unisex children childrens kid
     tops bottoms
+    jewellery jewelry
     """.split()
 )
 
@@ -2171,7 +2203,7 @@ def _is_department_word(word: str) -> bool:
 _KIND_LABEL_WORDS = frozenset(
     """
     software hardware clothing paper furniture storage bedding
-    luggage jewellery jewelry footwear stationery packaging seating cookware tableware
+    luggage footwear stationery packaging seating cookware tableware
     glassware apparel workwear sportswear nightwear underwear media film
     """.split()
 )
@@ -3730,6 +3762,90 @@ def words_after_product_name(text: str, concept_id: str) -> str | None:
 
 
 _TYPE_LIST_SPLIT_RE = re.compile(r"\s*(?:&|,|/|\band\b|\bκαι\b)\s*", flags=re.IGNORECASE)
+
+
+# --------------------------------------------------------------------------------------
+# A tyre's size
+# --------------------------------------------------------------------------------------
+
+# A tyre's size is one thing said in many ways: "205/55 R16", "205 55 16", "205-55-R16", "225/45ZR17",
+# "195/75 R16C", a motorcycle's "120/70-17" and "130/80B17". It was read as words apart, so that
+# "205/55r16 tyres" found one tyre in sixty and "205 55 16 tyres", the way most of the UK types it,
+# none by its size (found on 2026-12-26 with the categories' pages; 8,878 tyres on the site).
+_TYRE_SIZE_RE = re.compile(
+    r"(?<![\w.,/])(?P<width>\d{2,3})\s*(?P<slash>[/ -])\s*(?P<profile>\d{2,3})\s*[/ -]?\s*(?P<letter>z?rf?|[bd])?\s*-?\s*"
+    r"(?P<rim>\d{2})(?P<van>c)?(?![\w.,/]|\s*(?:cm|mm|x)\b)",
+    flags=re.IGNORECASE,
+)
+_TWO_LOADS_RE = re.compile(r"(?<![\w/])\d{2,3}/\d{2,3}\s?[a-z](?!\w)", flags=re.IGNORECASE)
+# The disk "M.2", whose dot would part it ("m", "2").
+_M2_RE = re.compile(r"(?<!\w)m\s?\.\s?2(?!\w)", flags=re.IGNORECASE)
+_TYRE_WORDS = frozenset({"tyre", "tyres", "tire", "tires"})
+_MOTORCYCLE_WORDS = frozenset({"motorcycle", "motorcycles", "motorbike", "motorbikes", "moto", "scooter", "scooters", "bike"})
+
+
+def _tyre_size_of(match: re.Match[str]) -> str:
+    """The size a match names, written the one way ("205/55r16"), or "" for three numbers no tyre has.
+    A car's width ends in 5 (125 to 355), a motorcycle's in 0 (50 to 300)."""
+    width, profile, rim = (int(match.group(part)) for part in ("width", "profile", "rim"))
+    of_a_car = 125 <= width <= 355 and width % 10 == 5
+    of_a_motorcycle = 50 <= width <= 300 and width % 10 == 0
+    if not (of_a_car or of_a_motorcycle) or profile % 5 or not 20 <= profile <= 100 or not 8 <= rim <= 24:
+        return ""
+    return f"{width}/{profile}r{rim}"
+
+
+def tyre_size(text: str) -> str:
+    """The tyre size a tyre's title names, written the one way ("205/55r16"); "" for none."""
+    for match in _TYRE_SIZE_RE.finditer(str(text or "")):
+        size = _tyre_size_of(match)
+        if size:
+            return size
+    return ""
+
+
+def names_a_tyre(product_type: str, category: str) -> bool:
+    """Whether a product's type or shelf says tyres: a size is looked for in no other title."""
+    text = f"{product_type} {category}".lower()
+    return "tyre" in text or "tires" in text
+
+
+def with_tyre_size(title: str) -> str:
+    """A tyre's title as the search reads it, with its size written the one way beside it, its rim in
+    inches too ("16 inch tyres"), and a van tyre's with its "c"."""
+    for match in _TYRE_SIZE_RE.finditer(title):
+        size = _tyre_size_of(match)
+        if size:
+            rim = size.partition("r")[2]
+            # A van tyre's load is said for one wheel and for two ("195/75 R16 107/105R"), its "C" or not.
+            of_a_van = match.group("van") or _TWO_LOADS_RE.search(title, match.end())
+            return f"{title} {size}{f' {size}c' if of_a_van else ''} r{rim} {rim}inch"
+    return title
+
+
+def _search_with_tyre_size(query: str) -> str:
+    """A search with its tyre size written the one way and the tyre named: "205 55 16" asks for
+    "205/55r16 tyres", "tyres 120/70 zr17" for "motorcycle tyres 120/70r17". Three numbers that say
+    neither "R" nor "/" are a tyre's only beside the word, or alone with a word or two ("michelin 205
+    55 16"); a search that names another product ("alloy wheels 205/55 r16") keeps its product."""
+    match = _TYRE_SIZE_RE.search(query)
+    size = _tyre_size_of(match) if match else ""
+    if not size:
+        return query
+    before, after = query[: match.start()].strip(), query[match.end():].strip()
+    words = f"{before} {after}".split()
+    named = [word for word in words if word in _TYRE_WORDS]
+    if not named and not match.group("letter") and match.group("slash") != "/" and len(words) > 2:
+        return query
+    written = f"{before} {size}{'c' if match.group('van') else ''} {after}".strip()
+    of_a_motorcycle = int(match.group("width")) % 10 == 0
+    if not named:
+        if words and any(not span.weak for span in _concepts_in_text(" ".join(words))):
+            return written
+        return f"{written} {'motorcycle ' if of_a_motorcycle and not _MOTORCYCLE_WORDS & set(words) else ''}tyres"
+    if of_a_motorcycle and not _MOTORCYCLE_WORDS & set(words):
+        return re.sub(rf"(?<!\w){named[0]}(?!\w)", f"motorcycle {named[0]}", written, count=1)
+    return written
 
 
 # --------------------------------------------------------------------------------------
