@@ -218,8 +218,10 @@ class TheDownloadTests(unittest.TestCase):
             patcher.start()
             self.addCleanup(patcher.stop)
         awin_adapter._FAILED_FETCHES.clear()
+        awin_adapter._REFUSED_JOINED.clear()
         awin_adapter._LAST_JOINED = None
         self.addCleanup(awin_adapter._FAILED_FETCHES.clear)
+        self.addCleanup(awin_adapter._REFUSED_JOINED.clear)
         self.addCleanup(setattr, awin_adapter, "_LAST_JOINED", None)
         self.own = self.folder / "awin" / "fid" / "21,22" / "feed.csv"
         self.longer = self.folder / "awin" / "fid" / "21,22,31" / "feed.csv"
@@ -240,9 +242,48 @@ class TheDownloadTests(unittest.TestCase):
         self.assertEqual(errors, ())
         self.assertEqual(path, awin_adapter._feed_cache_path(self.link))
         self.assertEqual(self.shops(path), {"201", "202", "301"})
-        self.assertEqual([item.name for item in self.cache.iterdir()], [Path(path).name])
+        # One copy for the bots to read (`picwise_awin_feed_*.bin`), and its mark beside it, which
+        # tells nothing of the link.
+        self.assertEqual([item.name for item in self.cache.glob("picwise_awin_feed_*.bin")], [Path(path).name])
+        self.assertEqual({item.name for item in self.cache.iterdir()}, {Path(path).name, Path(path).name + ".asked"})
+        self.assertRegex(Path(f"{path}.asked").read_text(encoding="ascii"), r"^[0-9a-f]{20}$")
         self.assertEqual(awin_adapter.last_joined(), "asked")
         self.assertEqual(self.slept, [])
+
+    def test_a_fresh_copy_asked_without_them_is_asked_for_again_and_once(self) -> None:
+        # A deployment of the evening of 25/12 would have left a copy under six hours old for the
+        # night's preparation, which would have passed the shops over without a word.
+        path, _errors = awin_adapter.materialize_feed_url(self.link)
+        self.assertEqual(self.shops(path), {"201", "202"})
+        _feed(self.longer, {"201": ("Sofa Shop", 40), "202": ("Desk Shop", 40), "301": ("Golf Shop", 5)})
+        self.assertEqual(self.shops(self.ask()[0]), {"201", "202", "301"})
+        # Fresh now for the same list, and for whoever is given no list; asked again for another.
+        self.longer.unlink()
+        self.own.unlink()
+        self.assertEqual(self.shops(self.ask()[0]), {"201", "202", "301"})
+        self.assertEqual(self.shops(awin_adapter.materialize_feed_url(self.link)[0]), {"201", "202", "301"})
+        other = self.folder / "awin" / "fid" / "21,22,31,32" / "feed.csv"
+        _feed(other, {"201": ("Sofa Shop", 40), "202": ("Desk Shop", 40), "301": ("Golf Shop", 5), "302": ("Toy Shop", 5)})
+        again, _errors = awin_adapter.materialize_feed_url(self.link, with_joined=J.with_feeds(self.link, ["31", "32"]))
+        self.assertEqual(self.shops(again), {"201", "202", "301", "302"})
+        self.assertEqual(self.slept, [])
+
+    def test_refused_while_the_copy_is_fresh_it_serves_and_is_not_asked_again(self) -> None:
+        path, _errors = awin_adapter.materialize_feed_url(self.link)
+        self.own.unlink()
+        for _time in range(2):
+            again, errors = self.ask()
+            self.assertEqual((again, errors, self.shops(again)), (path, (), {"201", "202"}))
+        self.assertEqual(self.slept, [awin_adapter._JOINED_RETRY_SECONDS])
+        self.assertEqual(awin_adapter.last_joined(), "refused")
+
+    def test_the_link_as_it_is_leaves_no_mark(self) -> None:
+        _feed(self.longer, {"201": ("Sofa Shop", 40), "202": ("Desk Shop", 40), "301": ("Golf Shop", 5)})
+        path, _errors = self.ask()
+        os.utime(path, (0, 0))
+        awin_adapter.materialize_feed_url(self.link)
+        self.assertEqual([item.name for item in self.cache.iterdir()], [Path(path).name])
+        self.assertEqual(self.shops(path), {"201", "202"})
 
     def test_refused_twice_the_link_is_asked_as_he_gave_it(self) -> None:
         path, errors = self.ask()  # no such longer feed
