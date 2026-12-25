@@ -13,8 +13,8 @@
 # The repository is public and so is this log: secrets and links never printed; counts, kinds, words of
 # titles and shops' names only.
 #
-# Run: 2026-12-26 01:40 Athens, the ninth: the furniture kinds the lexicon lacked, whom a product is for, a bed's size
-# and the last name of a search, before and after, and the candidate pages with them (the eighth, run 51860781999).
+# Run: 2026-12-26 01:25 Athens, the tenth: how the shops' titles write their measures (tyres, memory cards, screens),
+# and the candidate pages of the later parts: computers, tyres, watches, perfume, fashion (the ninth, run 51861986537).
 name: The pages for Google, counted (read-only)
 on:
   push:
@@ -29,6 +29,8 @@ on:
       - 'deployment/server/look_audience.py'
       - 'deployment/server/look_no_kind.py'
       - 'deployment/server/page_candidates.json'
+      - 'deployment/server/page_candidates_2.json'
+      - 'deployment/server/look_samples.py'
       - 'deployment/server/searches_before_after.json'
 permissions:
   contents: read
@@ -132,25 +134,20 @@ jobs:
           python3 deployment/server/look_kinds_changed.py read "$PWD" "$RUNNER_TEMP/look/kinds-new.json" &
           wait
           python3 deployment/server/look_kinds_changed.py changes "$RUNNER_TEMP/look/kinds-old.json" "$RUNNER_TEMP/look/kinds-new.json" "$RUNNER_TEMP/look/kinds-changed.json"
-      - name: The search before and after, on the kinds' own words, their narrower names and others
+      - name: How the titles are written
         env:
           PICWISE_PREPARED_CATALOGUE_FILE: ${{ runner.temp }}/look/catalogue.json.gz
           PYTHONDONTWRITEBYTECODE: "1"
-        run: |
-          look=deployment/server/look_page_candidates.py; list=deployment/server/searches_before_after.json
-          python3 $look ask "$PWD/old" $list "$RUNNER_TEMP/look/old.json" &
-          PICWISE_LOOK_KINDS="$RUNNER_TEMP/look/kinds-changed.json" python3 $look ask "$PWD" $list "$RUNNER_TEMP/look/new.json" &
-          wait
-          python3 $look changes "$RUNNER_TEMP/look/old.json" "$RUNNER_TEMP/look/new.json"
+        run: python3 deployment/server/look_samples.py
       - name: What the site's own search answers for each candidate page
         env:
           PICWISE_PREPARED_CATALOGUE_FILE: ${{ runner.temp }}/look/catalogue.json.gz
           PICWISE_LOOK_KINDS: ${{ runner.temp }}/look/kinds-changed.json
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
-          python3 -c "import json;print(json.dumps(sorted({row['query'] for row in json.load(open('deployment/server/page_candidates.json'))})))" > "$RUNNER_TEMP/look/queries.json"
+          python3 -c "import json;print(json.dumps(sorted({row['query'] for row in json.load(open('deployment/server/page_candidates_2.json'))})))" > "$RUNNER_TEMP/look/queries.json"
           python3 deployment/server/look_page_candidates.py ask "$PWD" "$RUNNER_TEMP/look/queries.json" "$RUNNER_TEMP/look/pages.json"
-          python3 deployment/server/look_page_candidates.py pages deployment/server/page_candidates.json "$RUNNER_TEMP/look/pages.json"
+          python3 deployment/server/look_page_candidates.py pages deployment/server/page_candidates_2.json "$RUNNER_TEMP/look/pages.json"
       - name: Remove the copies
         if: always()
         run: rm -rf "$RUNNER_TEMP/look"
