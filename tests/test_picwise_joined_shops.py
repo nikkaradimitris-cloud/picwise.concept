@@ -96,13 +96,13 @@ class TheNightsListTests(unittest.TestCase):
         rows = [_row(str(30 + n), str(300 + n), f"Shop {n}", str(n * 100)) for n in range(1, 7)]
         joined = {str(300 + n) for n in range(1, 7)}
         first = self.choose(joined, rows)
-        self.assertEqual([feed.shop for feed in first.feeds], ["Shop 6", "Shop 5", "Shop 4", "Shop 3"])
-        self.assertEqual(first.waiting, ("Shop 2", "Shop 1"))
-        # The next night the first four are in the second link's copy: the list's own, not a link's.
-        copies = {"101", "102", "201", "202", "303", "304", "305", "306"}
+        self.assertEqual([feed.shop for feed in first.feeds], ["Shop 6", "Shop 5", "Shop 4"])
+        self.assertEqual(first.waiting, ("Shop 3", "Shop 2", "Shop 1"))
+        # The next night the first three are in the second link's copy: the list's own, not a link's.
+        copies = {"101", "102", "201", "202", "304", "305", "306"}
         second = self.choose(joined, rows, before=first.feeds, in_copies=copies, today=date(2026, 12, 27))
         self.assertEqual({feed.shop for feed in second.feeds}, {f"Shop {n}" for n in range(1, 7)})
-        self.assertEqual([feed.shop for feed in second.new], ["Shop 2", "Shop 1"])
+        self.assertEqual([feed.shop for feed in second.new], ["Shop 3", "Shop 2", "Shop 1"])
         self.assertEqual({feed.since for feed in second.feeds}, {"2026-12-26", "2026-12-27"})
 
     def test_a_shop_found_in_the_copies_is_a_links_whatever_the_link_says(self) -> None:
@@ -357,7 +357,7 @@ class TheRecordingTests(unittest.TestCase):
         self.assertIn("the switch is off, these would come: Shop 6, Shop 5, Shop 4, Shop 3, Shop 2, Shop 1", said[-1])
         with mock.patch.object(J, "joined_shops_on", return_value=True):
             note = bot.name_joined_feeds(seen, folder, night=date(2026, 12, 27), say=lambda line: None)
-        self.assertEqual((note["listed"], note["new"], note["waiting"]), (4, ["Shop 6", "Shop 5", "Shop 4", "Shop 3"], 2))
+        self.assertEqual((note["listed"], note["new"], note["waiting"]), (3, ["Shop 6", "Shop 5", "Shop 4"], 3))
 
     def test_awins_reading_gives_it_what_it_needs_only_when_whole(self) -> None:
         import print_programmes as awin
