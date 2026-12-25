@@ -1723,6 +1723,10 @@ def _annotate_kinds(product_type: str, category: str, title: str, *, aisle_rule:
                 bases = [title_head]
     if bases:
         bases = _kinds_a_shelf_keeps_apart(bases, category)
+    if "printer" in bases:
+        apart = _printer_the_title_says(title)
+        if apart is not None:
+            bases = list(dict.fromkeys(apart if base == "printer" else base for base in bases))
     if not bases:
         if _type_is_informative(product_type):
             # The type is the authority, and it names no kind PicWise knows. Reading the
@@ -1805,6 +1809,12 @@ def _annotate_kinds(product_type: str, category: str, title: str, *, aisle_rule:
             concepts.update(broader_concepts("smartphone"))
         else:
             concepts.discard("smartphone")
+    if "printer" in concepts:
+        # Named by the title itself ("Thermal Transfer Printer"), as by a shelf above.
+        apart = _printer_the_title_says(title)
+        if apart is not None:
+            concepts.discard("printer")
+            concepts.update(broader_concepts(apart))
     return frozenset(concepts)
 
 
@@ -1830,6 +1840,28 @@ def _title_says_smartphone(title: str) -> bool:
         if unit.lower() == "tb" or float(value.replace(",", ".")) >= 16:
             return True
     return any(4.0 <= float(value.replace(",", ".")) <= 8.0 for value in _SCREEN_RE.findall(text))
+
+
+# Google files every printer on one line ("Printers, Copiers & Fax Machines") and a shop's
+# type can be as wide ("Mobile Printers"): the title says which of the printers kept apart it
+# is. It names one ("... Direct thermal POS printer"), or a way of printing that no printer of
+# documents has: direct thermal and thermal transfer print labels and tickets. The home page's
+# pick for a printer on 25/12 was "CUSTOM D4 302-K 203 x 203 DPI Wired Direct thermal / Thermal
+# transfer". A photo printer that prints by thermal transfer stays a printer.
+_PRINTERS_APART = ("label_printer", "receipt_printer", "card_printer", "large_format_printer")
+_LABEL_PRINTING_RE = re.compile(r"\b(?:direct\s+thermal|thermal\s+transfer)\b", flags=re.IGNORECASE)
+_PHOTO_WORD_RE = re.compile(r"\bphotos?\b", flags=re.IGNORECASE)
+
+
+def _printer_the_title_says(title: str) -> str | None:
+    """The printer kept apart from a document printer that the title names, or None."""
+    text = str(title or "")
+    for kind in _kinds_named_before_purpose(text):
+        if kind in _PRINTERS_APART:
+            return kind
+    if _LABEL_PRINTING_RE.search(text) and not _PHOTO_WORD_RE.search(text):
+        return "label_printer"
+    return None
 
 
 # Products that belong with another product rather than being it: "Washing Machine

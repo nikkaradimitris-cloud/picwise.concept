@@ -606,9 +606,11 @@ class TillCardAndLargeFormatPrintersTests(unittest.TestCase):
     price of 225 "printers", of which the shops' own types and titles say 11 are POS printers, 14 large
     format ones and about as many print plastic ID cards (run 51786410035): the lexicon knew the label
     printer apart and none of these. A search for a printer is for one that prints documents. Google files
-    them all on one line, so the shops' words tell them. A "thermal printer" stays a printer (it may be a
-    till's, a label's or a sheet's), as a photo printer does; a till printer typed only "Mobile Printers"
-    is doubtful, its type naming a printer and its title another kind, as a label printer there is."""
+    them all on one line, and a shop's type can be as wide ("Mobile Printers"), so the title tells them:
+    one of them named in it, or "direct thermal" or "thermal transfer", which print labels and tickets and
+    no document (the card the home page showed after the kinds of their own: "CUSTOM D4 302-K 203 x 203
+    DPI Wired Direct thermal / Thermal transfer"). A bare "thermal printer" stays a printer (a till's, a
+    label's or a sheet's), as a photo printer does."""
 
     LINE = "Electronics > Print, Copy, Scan & Fax > Printers, Copiers & Fax Machines"
     PATH = "Default Category/Peripherals/Printers &amp; Accessories/"
@@ -623,6 +625,10 @@ class TillCardAndLargeFormatPrintersTests(unittest.TestCase):
             ("Large Format Printers", "Large Format Printers", "Fixturon T250 24-in Printer", "large_format_printer"),
             (self.PATH + "Plastic Card Printers", self.LINE, "Fixturon ZC300 plastic card printer Thermal transfer Colour", "card_printer"),
             (self.OTHER, self.LINE, "Fixturon 300 ID Card Printer with Smart Card Encoding (Dual-Sided)", "card_printer"),
+            (self.PATH + "Mobile Printers", self.LINE, "Fixturon D4 302-K 203 x 203 DPI Wired Direct thermal / Thermal transfer", "label_printer"),
+            (self.OTHER, self.LINE, "Fixturon T8306 Thermal Transfer Printer (6in wide. 300dpi)", "label_printer"),
+            (self.PATH + "Mobile Printers", self.LINE, "Fixturon SRP-350V 180 x 180 DPI Wired Direct thermal POS printer", "receipt_printer"),
+            (self.PATH + "Mobile Printers", self.LINE, "Fixturon TM-T70II (032) 180 x 180 DPI Wired Thermal POS printer", "receipt_printer"),
         ):
             with self.subTest(title=title):
                 self.assertEqual(_kinds(product_type, category, title), {kind})
@@ -634,6 +640,8 @@ class TillCardAndLargeFormatPrintersTests(unittest.TestCase):
             ("Inkjet Printers", "Inkjet Printers", "Fixturon MG2551S Inkjet Printer"),
             (self.PATH + "Laser Printers", self.LINE, "Fixturon LaserJet M209dw Printer"),
             (self.PATH + "Photo Printers", self.LINE, "Fixturon SQUARE Link - White photo printer Thermal 800 x 800 DPI"),
+            (self.PATH + "Photo Printers", self.LINE, "Fixturon Dock photo printer Dye-sublimation/Thermal transfer 300 x 300 DPI"),
+            (self.PATH + "Mobile Printers", self.LINE, "Fixturon TR150 Colour Inkjet Printer A4 Wi-Fi"),
             (self.OTHER, self.LINE, "Fixturon TP-230 Thermal Printer - Grey"),
         ):
             with self.subTest(title=title):
