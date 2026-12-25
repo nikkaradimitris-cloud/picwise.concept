@@ -12,8 +12,9 @@ shops with a feed were on no page of the site, while 84.5% of its products pay n
    for beside the second link's own: of every programme Awin lists as joined, of a shop neither
    link carries, one feed in English for the United Kingdom, the one with the most products. A
    new one only when Awin imported it within `FRESH_DAYS` days, and at most `MOST_NEW` new
-   shops a night, the largest first (each new shop is asked whole by the checks, and each of
-   its products' category of the AI). One that is in stays while its programme is joined and
+   shops a night, the largest first: each new shop's products are asked on its own site by the
+   checks and their category of the AI, so three shops of 5,000 products cost a morning under
+   $1.50 (a category about $0.00007). One that is in stays while its programme is joined and
    its feed listed, however old (an old feed's products are the checks' rule 5.6.4's). A shop
    the owner left out never comes (`eligibility.LEFT_OUT_SHOPS`). More than `MOST_OUT` of them
    gone in one reading is a reading gone wrong: the list stays as it was.
@@ -50,7 +51,7 @@ LIST_FILE_ENV = "PICWISE_JOINED_FEEDS_FILE"
 LIST_NAME = "joined_feeds.json"
 # As a feed is called old in the checks' rules (5.6.4) and in the programmes' look.
 FRESH_DAYS = 7
-MOST_NEW = 4
+MOST_NEW = 3
 MOST_OUT = 3
 _REGIONS = frozenset({"gb", "uk", "united kingdom", "great britain"})
 # The feeds a link names: a word of its path followed by their numbers.

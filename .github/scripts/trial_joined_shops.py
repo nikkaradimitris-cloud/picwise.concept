@@ -4,6 +4,7 @@ never on the server. Read-only: nothing on the server or the site changes, no sh
 nothing is asked of any AI.
 
     trial_joined_shops.py ask  <folder>   # Awin's lists read, the feeds named, both links downloaded
+    trial_joined_shops.py rows <folder>   # why rows of the shops that came are left out before judging
     trial_joined_shops.py tell <folder>   # after tools/prepare_catalogue.py: what each shop brings
 
 `ask` goes the night's own way: the programmes and the feed list read as the checks' recording
@@ -78,6 +79,11 @@ def ask(folder: Path) -> int:
     choice = J.choose_feeds(joined, feed_rows, links, **words)
     say("every one at once (this trial): " + J.say_choice(choice, on=True))
     J.write_list(folder / J.LIST_NAME, choice)
+    aside = {name for name, _why in choice.left_aside}
+    for row in feed_rows:
+        if awin._column(row, "Advertiser Name") in aside:
+            say("  left aside: " + " | ".join([awin._column(row, name) or "-" for name in (
+                "Advertiser Name", "Feed Name", "Language", "Primary Region", "No of products", "Last Imported")]))
     longer = J.with_feeds(links[1], (feed.feed for feed in choice.feeds))
     say(f"the second link names {len(J.feeds_of_link(links[1]))} feeds; with the joined shops' {len(J.feeds_of_link(longer))}")
     os.utime(before, (0, 0))
@@ -92,6 +98,38 @@ def ask(folder: Path) -> int:
         + f"; shops it lost: {', '.join(lost) or 'none'}")
     (folder / CAME).write_text(json.dumps({"came": sorted(came.values()), "asked": [feed.shop for feed in choice.feeds]}),
                                encoding="utf-8")
+    return 0
+
+
+def rows(folder: Path) -> int:
+    """Of each shop that came, how many rows its feed gives and how many the second link's first
+    reading leaves out (`awin_adapter.second_row_keep_of`), by what each lacks."""
+    came = set(json.loads((folder / CAME).read_text(encoding="utf-8"))["came"])
+    path = awin_adapter._feed_cache_path(str(os.environ.get("AWIN_FEED_URL_AWIN") or "").strip())
+    told: dict[str, Counter] = {name: Counter() for name in came}
+    keep = awin_adapter.second_row_keep_of(set())
+
+    def take(row: dict) -> None:
+        shop = " ".join(str(row.get("merchant_name") or "").split())
+        if shop not in told:
+            return
+        count = told[shop]
+        count["rows"] += 1
+        count["kept"] += 1 if keep(row) else 0
+        currency = str(row.get("currency") or "").strip().upper() or "none"
+        count[f"currency {currency}"] += 1
+        count["with a price"] += 1 if str(row.get("search_price") or row.get("price") or "").strip() not in ("", "0", "0.00") else 0
+        stock = str(row.get("in_stock") or row.get("stock_status") or "").strip().lower() or "says nothing"
+        count[f"stock {stock}"] += 1
+        words = [column for column in ("merchant_product_category_path", "category_name", "merchant_category", "product_type")
+                 if str(row.get(column) or "").strip()]
+        count["category words in " + (", ".join(words) or "no column")] += 1
+
+    awin_adapter.read_feed_rows_into(path, take)
+    for shop in sorted(told, key=lambda name: -told[name]["rows"]):
+        count = told[shop]
+        print(f"{shop}: {count.pop('rows', 0):,} rows, {count.pop('kept', 0):,} read on: "
+              + "; ".join(f"{what} {number:,}" for what, number in count.most_common(9)))
     return 0
 
 
@@ -126,4 +164,4 @@ def tell(folder: Path) -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit({"ask": ask, "tell": tell}[sys.argv[1]](Path(sys.argv[2])))
+    raise SystemExit({"ask": ask, "rows": rows, "tell": tell}[sys.argv[1]](Path(sys.argv[2])))

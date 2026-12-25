@@ -72,6 +72,8 @@ _JOINED_RETRY_SECONDS = 60.0
 _JOINED_LEAST_SHARE = 0.6
 # How the last download of it went: "asked" or "refused", or None when it was not asked for.
 _LAST_JOINED: str | None = None
+# The links Awin refused in this process (their marks, `_link_mark`), not asked again by it.
+_REFUSED_JOINED: set[str] = set()
 
 
 def _int_env(name: str, default: int) -> int:
@@ -119,6 +121,33 @@ def _download_feed(feed_url: str, destination: str) -> tuple[bool, tuple[str, ..
                 pass
 
 
+def _link_mark(link: str) -> str:
+    """A link told apart from another without a word of it kept (it carries the account's key)."""
+    return hashlib.sha256(link.encode("utf-8")).hexdigest()[:20]
+
+
+def _asked_with(path: str, link: str) -> bool:
+    """True when the copy at `path` was asked for by exactly this link with the joined shops'
+    feeds: its mark is kept beside such a copy, and beside no other."""
+    try:
+        with open(f"{path}.asked", encoding="ascii") as handle:
+            return handle.read().strip() == _link_mark(link)
+    except (OSError, ValueError):
+        return False
+
+
+def _note_asked(path: str, link: str | None) -> None:
+    """The mark of the longer link beside its copy; `None`, a copy of the link as it is: no mark."""
+    try:
+        if link is None:
+            os.remove(f"{path}.asked")
+        else:
+            with open(f"{path}.asked", "w", encoding="ascii") as handle:
+                handle.write(_link_mark(link))
+    except OSError:
+        pass
+
+
 def _is_a_feed(path: str) -> bool:
     """True when the file opens as an Awin feed: a header that names the shop or the product."""
     try:
@@ -147,6 +176,7 @@ def _download_with_joined(longer: str, path: str, sleep: Callable[[float], None]
             ok, _errors = _download_feed(longer, beside)
             if ok and _is_a_feed(beside) and os.stat(beside).st_size >= least:
                 os.replace(beside, path)
+                _note_asked(path, longer)
                 _LAST_JOINED = "asked"
                 return True
     except OSError:
@@ -156,6 +186,7 @@ def _download_with_joined(longer: str, path: str, sleep: Callable[[float], None]
             os.remove(beside)
         except OSError:
             pass
+    _REFUSED_JOINED.add(_link_mark(longer))
     _LAST_JOINED = "refused"
     return False
 
@@ -179,8 +210,9 @@ def materialize_feed_url(
     download fails, the previous copy keeps serving until it is older than the
     maximum staleness, and a failed URL is not retried for a minute so a broken feed
     does not cost every request a timeout. `with_joined`, when given, is the same link
-    asking for the joined shops' feeds too (`joined_shops`): it is asked first, and its
-    copy has this link's name.
+    asking for the joined shops' feeds too (`joined_shops`): it is asked first, its copy
+    has this link's name, and a copy asked without them is not fresh for it (a deployment
+    of the evening leaves a copy younger than the TTL for the night's preparation).
     """
     url = str(feed_url or "").strip()
     if not url:
@@ -193,20 +225,26 @@ def materialize_feed_url(
         age: float | None = current - os.stat(path).st_mtime
     except OSError:
         age = None
-    if age is not None and age < ttl:
+    longer = str(with_joined or "").strip()
+    if longer == url or _link_mark(longer) in _REFUSED_JOINED:
+        longer = ""
+    if age is not None and age < ttl and (not longer or _asked_with(path, longer)):
         return path, tuple()
 
     last_failure = _FAILED_FETCHES.get(path)
     if last_failure is not None and current - last_failure < _FAILED_FETCH_RETRY_SECONDS:
         errors: tuple[str, ...] = ("feed_url_fetch_failed:recently",)
     else:
-        longer = str(with_joined or "").strip()
-        if longer and longer != url and _download_with_joined(longer, path, sleep):
+        if longer and _download_with_joined(longer, path, sleep):
             _FAILED_FETCHES.pop(path, None)
+            return path, tuple()
+        if longer and age is not None and age < ttl:
+            # Refused with them, and the copy is fresh without them: it is not asked for again.
             return path, tuple()
         ok, errors = _download_feed(url, path)
         if ok:
             _FAILED_FETCHES.pop(path, None)
+            _note_asked(path, None)
             return path, tuple()
         _FAILED_FETCHES[path] = current
     if age is not None and age < max_stale:

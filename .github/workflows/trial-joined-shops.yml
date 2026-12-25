@@ -47,6 +47,10 @@ jobs:
           mkdir -p /mnt/trial/cache /mnt/trial/run /mnt/trial/packages
           df -h /mnt | awk 'NR==2 {print "the trial disk: " $4 " free"}'
           python3 .github/scripts/trial_joined_shops.py ask /mnt/trial
+      - name: Why rows of the shops that came are left out before judging
+        env:
+          AWIN_FEED_URL_AWIN: ${{ secrets.AWIN_FEED_URL_AWIN }}
+        run: python3 .github/scripts/trial_joined_shops.py rows /mnt/trial
       - name: Prepare, as the server's night (in packages, the products light)
         env:
           AWIN_FEED_URL: ${{ secrets.AWIN_FEED_URL }}
