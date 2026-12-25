@@ -10,7 +10,7 @@
 # The repository is public and so is this log: the links, the token and the account's number are
 # secrets, never printed; counts and shops' names only.
 #
-# Run: 2026-12-25, the first (to run again, change this line and push to claude/trial-joined-shops).
+# Run: 2026-12-25 15:35 Athens, the second, without the preparation: why the rows of The Happy Puzzle Company are left out, and what the joined shops left aside offer (the first, run 51788338106).
 name: The joined shops coming in, a trial (read-only)
 on:
   push:
@@ -52,6 +52,7 @@ jobs:
           AWIN_FEED_URL_AWIN: ${{ secrets.AWIN_FEED_URL_AWIN }}
         run: python3 .github/scripts/trial_joined_shops.py rows /mnt/trial
       - name: Prepare, as the server's night (in packages, the products light)
+        if: false
         env:
           AWIN_FEED_URL: ${{ secrets.AWIN_FEED_URL }}
           AWIN_FEED_URL_AWIN: ${{ secrets.AWIN_FEED_URL_AWIN }}
@@ -67,6 +68,7 @@ jobs:
             | grep -E "^prepare_catalogue: [0-9]|the cap:|judged in packages|how many of a shop|main category|categories' list|failed|could not" | cut -c1-400 || true
           awk '{printf "the preparation: peak memory %.2f GB, %.1f minutes\n", $1 / 1048576, $2 / 60}' /mnt/trial/time.txt
       - name: What each shop that came brings
+        if: false
         run: python3 .github/scripts/trial_joined_shops.py tell /mnt/trial
       - name: Remove the feeds
         if: always()
