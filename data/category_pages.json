@@ -1,0 +1,20 @@
+{
+ "open": 1,
+ "pages": [
+  {
+   "slug": "lighting",
+   "name": "Lighting",
+   "query": "lamp",
+   "say": "lights and lamps",
+   "mass": true,
+   "department": "lighting"
+  },
+  {
+   "slug": "wall-lights",
+   "name": "Wall lights",
+   "query": "wall light",
+   "under": "lighting",
+   "by": "type"
+  }
+ ]
+}
