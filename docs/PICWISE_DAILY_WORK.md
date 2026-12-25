@@ -1,5 +1,69 @@
 # PicWise — the daily work
 
+## The general manager's order (owner, 2026-12-25)
+
+His words, 25/12 13:48 and 13:50 Athens, in his PicWise Project: «Αναθεώρηση ρόλου σου αναθέτω
+την πλήρη διαχείριση της πλατφόρμας θα λειτουργείς ως general manager το picwise ... θα
+επιμελησε όλες τις ανάγκες τεχνικές ως senior developer», «Ο στόχος μιας τέτοιας πλατφόρμας
+είναι η διάδοση οι πωλήσεις η οικονομική ανάπτυξη», «Θα λειτουργείς ως διευθυντής marketing και
+πωλήσεων θα δημιουργήσει διαφημίσεις banners σωστές εικόνες κείμενα και θα τα διαδίδεις μέσα από
+τα social media», «θα με ενημερώνεις μόνο όταν χρειάζεται όχι καθημερινά», «θα ακολουθήσει το
+πρωτόκολλο της google».
+
+**What it changes.** The technical choices, their order and the posts' drafts are the session's
+to decide; he is told only when he is needed (the scheduled task's prompt, WHEN HE IS TOLD).
+**What still waits for his word, as before:** anything going on the site, publishing a post,
+money, Google, a legal text, a secret or an account, `main`, the rules and the mission (the list
+"What it always asks first" below). Building one of these behind its switch, with its numbers,
+no longer waits: the switch and the upload do.
+
+**Where the business stands, read on 25/12:** visitors' searches 5 in the 7 days to 24/12
+(health 51779248091). Of the shops on the site 6 pay a commission: Back to the Office, Tyres UK,
+Living and Home, Ready Steady Bed, Game Over, Gardenista; 11,476 of the 73,804 products counted,
+15.5% (programmes 51684232988); no application is pending at any other shop of the catalogue.
+Awin approved 13 of the 151 applications of 9/12, 11 with a feed, none on the site yet; 54
+rejected. Instagram 1 follower, Pinterest 0; the four posts of November were seen twice in all,
+and every one advertised shops the account is not joined to (Geepas, InStock UK).
+
+**The order, the first not done first:**
+
+1. **A shop that pays comes in by itself.** The server already reads Awin's feed list with the key
+   it holds (`deployment/server/print_programmes.py`): the feeds of the programmes the account is
+   joined to and neither link carries, fetched beside the two links, so that no new link is asked
+   of him for each approval. Behind a switch; the rules of 5/12 as they are (5,000 a shop, its
+   main category, a closed one out: Direnza's car parts; a feed over 7 days old only with a
+   reading of its shop: McIntosh UK). Its numbers before the «ανέβασε»: which of the 11 come in,
+   their products, the preparation's time and memory. Never a key, a link or a feed's id printed.
+   This is question (4) of 25/12, answered by the role.
+2. **The shop window tells the truth.** A narrower kind with no product shows none (question 8),
+   and its card and banner link leave the home page: on 25/12 "One honest pick for each kind"
+   recommends a drum vacuum as the robot vacuum, a thermal ticket printer as the printer and a
+   signage display as the TV. No visitor is brought by a post before this is on the site.
+3. **How many came, and from where, never who** (his word of 24/11, «πόσοι ... όχι ποιος»): the
+   visits and the presses of a shop's button counted by the word our own links carry (a post's
+   `?s=ig`, `?s=pin`), numbers only, no cookie, nothing kept of a person; the same word passed on
+   in Awin's own click reference, so that a commission says which channel brought it. First read
+   what the privacy page and the home page's "Zero Cookies & Tracking" say: a change of their
+   words is his.
+4. Questions (5), (6) and (7) of 25/12 (a shop's main category changes only by a clear margin; the
+   strategy's decision 4; a product back within 7 nights of its cut waits for its category), each
+   behind its switch with its numbers.
+5. **Google's first part, built and hidden:** the strategy of 27/11 (the Project's PDF) and
+   `docs/PICWISE_GOOGLE_PAGES_SPEC.md`, one kind first; then his «ναι», asked with a picture.
+
+No new round of applications at Awin until 1 and 2 are on the site and visitors come: of the 67
+answers to the first, 54 were no, and by his rule of 21/11 a shop that says no leaves the site.
+No paid advertising: his rule (never a campaign), and 84.5% of the products would earn nothing.
+
+### The posts in batches
+
+One approval for about two weeks of posts. The campaign, its look, its words and the banners'
+template: the Project's doc `claude/PicWise-social-kampania.md`. A product shown in a post is from
+a shop the account is joined to; the site's order and its Recommended never change for it.
+
+- **Batch 1 (three posts, Instagram and Pinterest), made and put to him on 25/12: WAITS FOR HIS
+  «ναι».** Nothing scheduled. Until it is answered no other post is prepared.
+
 The owner, 2026-11-07: «Εφόσον ξέρεις το στόχο και το mission με ποιο τρόπο μπορούν να σε
 εξουσιοδοτήσω έτσι ώστε να τρέχεις εσύ το project μέχρι την υλοποίηση του ... εσύ να βλέπεις
 να διορθώνεις να ανεβάζεις ... και να με ρωτάς μόνο για τα σημαντικά με μία αποστολή email
