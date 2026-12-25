@@ -12,10 +12,43 @@ His words, 25/12 13:48 and 13:50 Athens, in his PicWise Project: «Αναθεώ�
 
 **What it changes.** The technical choices, their order and the posts' drafts are the session's
 to decide; he is told only when he is needed (the scheduled task's prompt, WHEN HE IS TOLD).
-**What still waits for his word, as before:** anything going on the site, publishing a post,
-money, Google, a legal text, a secret or an account, `main`, the rules and the mission (the list
-"What it always asks first" below). Building one of these behind its switch, with its numbers,
-no longer waits: the switch and the upload do.
+
+**His standing words, 25/12, 14:15 and 14:24 Athens.** Asked four numbered questions, he answered
+«Ναι σε όλα»: the ready mends up; the first three posts; «Να ανεβάζω χωρίς να σε ρωτάω όσες
+διορθώσεις περνούν όλους τους ελέγχους; ... Κείμενα, εμφάνιση και Google θα τα εγκρίνεις πάντα
+εσύ»; the Google sign-in of 13/12 was his own (closed). Then, on the shops: «ξεκίνα να προωθεί στα καταστήματα που πληρώνουνε μετά αφού φέρουμε λίγο traffic θα
+ξανακάνουμε αιτήματα και θα βάλουμε κι άλλους μέσα δεν θα ξαναπώ ότι πρέπει να γίνει ναι»: the
+promotion of the shops that pay, the next round of applications once visitors come, and the approved
+shops on the site are not asked again.
+
+**A mend goes on the site without asking when every one of these holds:**
+
+- it corrects what a rule already says (a wrong kind, a wrong card, a page or a check that fails), or
+  carries something behind its switch, off; it changes no rule or contract, no word a visitor reads,
+  no look, nothing of Google, no legal text, no secret, not how products are ordered or recommended;
+- every test module passed on GitHub on that very commit (but the two known), and its numbers were
+  read on the server's catalogue before and after, none worse;
+- it does not go up between 02:30 and 07:30 UTC (the night's recording and preparation), and one
+  that prepares the catalogue goes up at most once a day;
+- its run is followed to the end, the health look is within every limit, and what a visitor sees is
+  read from outside; anything worse, the release before goes back the same hour and he is told;
+- it is written in PROGRESS.md and the handoff the same day.
+
+**What still waits for his word:** the site's words and its look, the rules and the mission, money,
+Google, a legal text, a secret or an account, `main` (the list "What it always asks first" below).
+Building one of these behind its switch, with its numbers, does not wait: the switch does.
+
+**The plan** (he asked for it on 25/12, 14:25: «ένα έγγραφο το οποίο να ξέρεις από πού ξεκινάς και
+πού θέλεις να φτάσεις ... να βάλεις τις διαδικασίες κάτω και γύρω από αυτές τις διαδικασίες να
+αυτοσχεδιάζεις»): https://claude.ai/artifact/AvgTMTVxQPCMs7y23cDy4E, in Greek, for him; the order
+below is its working list, and a change of one is a change of both. Its stops, visits a week and what
+is true by then: 31/1/2027 50, up to 17 shops that pay; 31/3 200, the first commission, the next
+applications; 30/6 1,000; 31/12 5,000 (what each is worth: in the document, estimated until step 3
+counts our own). When the way changes: by 28/2 the posts bring under 50 visits a week -> one post a
+week, the time to Google's pages; visitors come but fewer than 1 in 10 press a shop's button -> the
+page first, no promotion; over half of the new applications refused -> none until the visits double;
+end of June under 300 a week -> he is told plainly whether it is worth going on so. On the 1st of each
+month the document's states and numbers are brought up to date (Claude Docs).
 
 **Where the business stands, read on 25/12:** visitors' searches 5 in the 7 days to 24/12
 (health 51779248091). Of the shops on the site 6 pay a commission: Back to the Office, Tyres UK,
@@ -25,21 +58,38 @@ Awin approved 13 of the 151 applications of 9/12, 11 with a feed, none on the si
 rejected. Instagram 1 follower, Pinterest 0; the four posts of November were seen twice in all,
 and every one advertised shops the account is not joined to (Geepas, InStock UK).
 
+**The release of the night of 25 to 26/12** (the printers' kinds and the joined shops, under his
+standing words): the work branch's code at `119d929`, once both test jobs of that commit are green
+(run 51792446911), up between 00:05 and 02:30 Athens: it prepares the catalogue (about 45 minutes), and
+the day's one preparation of 25/12 is spent. The session of his Project that built it wakes at 00:05 for
+it; if at 01:00 the site's branch is not there and nothing says why, the day's session does it, before
+04:00 Athens (02:00 UTC), or leaves it for after 09:30. The night's recording (03:07 UTC) then names the
+first three shops, and the preparation of 04:17 asks for them.
+
 **The order, the first not done first:**
 
-1. **A shop that pays comes in by itself.** The server already reads Awin's feed list with the key
-   it holds (`deployment/server/print_programmes.py`): the feeds of the programmes the account is
-   joined to and neither link carries, fetched beside the two links, so that no new link is asked
-   of him for each approval. Behind a switch; the rules of 5/12 as they are (5,000 a shop, its
-   main category, a closed one out: Direnza's car parts; a feed over 7 days old only with a
-   reading of its shop: McIntosh UK). Its numbers before the «ανέβασε»: which of the 11 come in,
-   their products, the preparation's time and memory. Never a key, a link or a feed's id printed.
-   This is question (4) of 25/12, answered by the role.
-2. **The shop window tells the truth.** A narrower kind with no product shows none (question 8),
-   and its card and banner link leave the home page: on 25/12 "One honest pick for each kind"
-   recommends a drum vacuum as the robot vacuum, a thermal ticket printer as the printer and a
-   signage display as the TV. Until it is on the site a post leads only to a page that is right
-   that day (read before the post goes out).
+1. **A shop that pays comes in by itself** (question (4) of 25/12, answered by the role). Built and
+   tried on 25/12 (`4d21121`, `119d929`; `picwise_providers.joined_shops`), its switch on
+   (`data/joined_shops_switch.json`, with the numbers): the checks' recording names each night, from
+   Awin's programmes and feed list, the feeds of the joined programmes neither link carries (one
+   English feed for the UK each, imported within 7 days, 3 new shops a night, the largest first), and
+   the preparation asks for them in the second link itself; Awin refusing it twice, the link is asked
+   as he gave it. No new link is asked of him for an approval any more. The trial (run 51788338106):
+   8 shops come in, 7 with products, at most 19,207 of them, so about 31% of the catalogue would pay
+   in place of 15.6%. Their products show only once the checks passed them on their own sites, so they
+   come over the days after. To read each morning: the health's line "checks, the joined shops in
+   neither link", the shops new in the night, the AI's cost, what the checks say of each new shop.
+2. **The shop window tells the truth.** The home page and the departments show a kind only when its
+   search answers with it: on the site since 25/12 13:15 UTC (`c4a4d08`): the drum vacuum shown as the
+   honest pick of robot vacuums left, and with the lexicon of 23/12 the signage display shown as the
+   TV. The thermal ticket printer shown as the printer leaves with the printers' kinds of 25/12
+   (`9f34736`, `93d9f76`, `e000296`: till, plastic card and large format printers kinds of their own,
+   a title that prints by direct thermal or thermal transfer a label printer; 46 of 80,044 products
+   change, all printers, "printer" 223 -> 177, its Recommended a Canon i-SENSYS; run 51791729512).
+   Then question (8), a narrower kind with no product shows none in its search too, its broader kind
+   the first of the two searches to try; **not for the winter and summer tyres**: the shops' rows
+   carry no season (run 50452565930), so "none" would be false, and Tyres UK pays. Until a page is
+   right a post does not lead to it (read before the post goes out).
 3. **How many came, and from where, never who** (his word of 24/11, «πόσοι ... όχι ποιος»): the
    visits and the presses of a shop's button counted by the word our own links carry (a post's
    `?s=ig`, `?s=pin`), numbers only, no cookie, nothing kept of a person; the same word passed on
@@ -51,23 +101,37 @@ and every one advertised shops the account is not joined to (Geepas, InStock UK)
    behind its switch with its numbers.
 5. **Google's first part, built and hidden:** the strategy of 27/11 (the Project's PDF) and
    `docs/PICWISE_GOOGLE_PAGES_SPEC.md`, one kind first; then his «ναι», asked with a picture.
+6. **The price-drop notice** he asked for on 9/12 («θέλω να φτιαχτεί ο μηχανισμός για την ενημέρωση
+   της πτώσης τιμής»): not built; what it keeps of a visitor is read against the privacy page first.
+7. **The next round of applications at Awin,** when step 1 is on the site and step 3 counts 200
+   visits a week: his yes is given (25/12). Of the 67 answers to the first, 54 were no, and by his
+   rule of 21/11 a shop that says no leaves the site: so not before.
 
-No new round of applications at Awin until 1 and 2 are on the site and visitors come: of the 67
-answers to the first, 54 were no, and by his rule of 21/11 a shop that says no leaves the site.
 No paid advertising: his rule (never a campaign), and 84.5% of the products would earn nothing.
 
 ### The posts in batches
 
-One approval for about two weeks of posts. The campaign, its look, its words and the banners'
-template: the Project's doc `claude/PicWise-social-kampania.md`. A product shown in a post is from
-a shop the account is joined to; the site's order and its Recommended never change for it.
+About two weeks of posts at a time, sent to him before the first goes out. The campaign, its look, its
+words and the banners' template: the Project's doc `claude/PicWise-social-kampania.md`. A product shown
+in a post is from a shop the account is joined to; the site's order and its Recommended never change
+for it. At most five hashtags on Instagram, #ad among them (its limit since December 2025). The images
+go to the branch `claude/social-posts-files` (never merged, never deployed), whence Metricool copies
+them.
 
-Before a post goes out its count, price and stock are read again on the site: one that changed does
-not go out as approved, it is drawn again and shown to him.
+Before a post goes out its count, price and stock and the page it leads to are read again on the site:
+one that changed does not go out as approved, it is drawn again and shown to him.
 
-- **Batch 1 (three posts, Instagram and Pinterest), made and put to him on 25/12: WAITS FOR HIS
-  «ναι».** Proposed for 26/12, 28/12 and 30/12, 12:00 Greek time. Nothing scheduled. Until it is
-  answered no other post is prepared.
+- **Batch 1, approved by him on 25/12 (14:15), in Metricool since 14:21** (blogId 8144151, 12:00 Greek
+  time). 26/12 the price check, to the home page, and 28/12 the laptops, to `/search?q=laptop`:
+  scheduled, Instagram and Pinterest. 30/12 the office chair, to `/search?q=office%20chair`: a DRAFT on
+  both, because it says a price and a count ("24 office chairs in stock", £58.99 at Living and Home);
+  it is made to publish only that morning, when the chair is still the Recommended, in stock, at that
+  price, and the count is still 24. Look at 10:00 on each of the three days (updateScheduledPost,
+  `draft`; everything else sent back as getScheduledPosts gives it). The session of his Project that
+  made them wakes for the same look at 10:20: whoever finds it done leaves it.
+- **Batch 2:** six posts for 4/1 to 15/1, Monday, Wednesday, Friday, drawn by 2/1, of the shops that pay
+  then. Asked on 25/12 (14:35) whether the next batches may go out without waiting for his «ναι», a day
+  after he is sent them; until he answers, they wait for it.
 
 ## Since 2026-11-07
 
@@ -287,8 +351,9 @@ otherwise; on a post day the report's «Posts:» line says so.
 
 ## What it always asks first, in the report, and waits for
 
-- **Anything going on the site:** at most once a day, and only after the owner's «ναι»
-  or «ανέβασε» to that day's report.
+- **Anything going on the site** but a mend that passes every check (his standing word of
+  25/12, "The general manager's order" above): at most once a day, and only after the
+  owner's «ναι» or «ανέβασε» to that day's report.
 - AI spending over $2 in a day; any other cost.
 - Any change to `PROJECT_RULES.md`, `docs/MISSION.md`, the Decision Contract or another
   rule or contract; to what is shown or how products are ordered or recommended, beyond
