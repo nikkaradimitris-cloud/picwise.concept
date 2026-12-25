@@ -53,7 +53,7 @@ from __future__ import annotations
 import os
 import re
 import unicodedata
-from collections.abc import Iterable
+from collections.abc import Iterable, Iterator
 from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
@@ -3795,13 +3795,18 @@ def _tyre_size_of(match: re.Match[str]) -> str:
     return f"{width}/{profile}r{rim}"
 
 
-def tyre_size(text: str) -> str:
-    """The tyre size a tyre's title names, written the one way ("205/55r16"); "" for none."""
-    for match in _TYRE_SIZE_RE.finditer(str(text or "")):
-        size = _tyre_size_of(match)
+def _titled_sizes(title: str) -> Iterator[tuple[re.Match[str], str]]:
+    """The tyre sizes a title writes: with their letter, or a motorcycle's with a dash ("120/70-12"),
+    three bare numbers being anything in a title."""
+    for match in _TYRE_SIZE_RE.finditer(title):
+        size = _tyre_size_of(match) if match.group("letter") or "-" in match.group(0) else ""
         if size:
-            return size
-    return ""
+            yield match, size
+
+
+def tyre_size(title: str) -> str:
+    """The tyre size a tyre's title names, written the one way ("205/55r16"); "" for none."""
+    return next((size for _match, size in _titled_sizes(str(title or ""))), "")
 
 
 def names_a_tyre(product_type: str, category: str) -> bool:
@@ -3813,13 +3818,11 @@ def names_a_tyre(product_type: str, category: str) -> bool:
 def with_tyre_size(title: str) -> str:
     """A tyre's title as the search reads it, with its size written the one way beside it, its rim in
     inches too ("16 inch tyres"), and a van tyre's with its "c"."""
-    for match in _TYRE_SIZE_RE.finditer(title):
-        size = _tyre_size_of(match)
-        if size:
-            rim = size.partition("r")[2]
-            # A van tyre's load is said for one wheel and for two ("195/75 R16 107/105R"), its "C" or not.
-            of_a_van = match.group("van") or _TWO_LOADS_RE.search(title, match.end())
-            return f"{title} {size}{f' {size}c' if of_a_van else ''} r{rim} {rim}inch"
+    for match, size in _titled_sizes(title):
+        rim = size.partition("r")[2]
+        # A van tyre's load is said for one wheel and for two ("195/75 R16 107/105R"), its "C" or not.
+        of_a_van = match.group("van") or _TWO_LOADS_RE.search(title, match.end())
+        return f"{title} {size}{f' {size}c' if of_a_van else ''} r{rim} {rim}inch"
     return title
 
 

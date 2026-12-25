@@ -1648,6 +1648,9 @@ _ALL_SEASON_LINES = (
 _LINES_OF_A_KIND = {
     ("tyres", "winter"): _WINTER_LINES,
     ("tyres", "all-season"): _ALL_SEASON_LINES,
+    ("tyres", "all-weather"): _ALL_SEASON_LINES,
+    ("tyres", "4-season"): _ALL_SEASON_LINES,
+    ("tyres", "four-season"): _ALL_SEASON_LINES,
     ("tyres", "summer"): rf"\A(?=.*summer)|\A(?!.*(?:{_WINTER_LINES}|{_ALL_SEASON_LINES}))",
     ("tyres", "run-flat"): r"run[\s-]?flat|(?<!\w)(?:rft|zps?|ssr|rof|emt|hrs|xrp|driveguard)(?!\w)",
     # A "document scanner" is any that reads no bar codes, few titles saying the word.
