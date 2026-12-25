@@ -67,6 +67,7 @@ from .product_concepts import (
     get_product_concepts,
     get_product_concepts_by_id,
     get_qualifiers,
+    narrower_name_words,
     spec_fields_for_mega_category,
 )
 from .product_concepts import _MEGA as _DEPARTMENT_BY_CODE
@@ -682,6 +683,9 @@ class ConceptReading:
     need_words: tuple[str, ...] = ()
     words_after_name: tuple[str, ...] = ()
     product_words: tuple[str, ...] = ()
+    # The words the name itself asks a product to carry, when it names a part of the kind
+    # ("pendant" of "pendant light"; `product_concepts.narrower_name_words`): among `filters` too.
+    name_words: tuple[str, ...] = ()
 
     @property
     def understood(self) -> bool:
@@ -1182,8 +1186,17 @@ def _understand_product_query(query: str, greek: bool) -> ConceptReading:
     specs: list[SpecValue] = []
     spec_start = {start: (end, value, unit) for start, end, value, unit in spec_spans}
 
+    # A name that says which of the kind is meant ("chandelier", "step ladder") asks for its own
+    # words, as a word typed beside the kind's name does.
+    name_words = narrower_name_words(concept.concept_id, " ".join(tokens[head.start:head.end])) if head.kind != "el" else ()
+
     index = 0
     while index < len(tokens):
+        if index == head.start:
+            for word in name_words:
+                if word not in filters:
+                    filters.append(word)
+                    sources[word] = word
         if index in head_positions or index in condition.positions:
             index += 1
             continue
@@ -1223,7 +1236,11 @@ def _understand_product_query(query: str, greek: bool) -> ConceptReading:
         elif position >= head.end:
             words_after_name.append(token)
 
-    unknown_words = [term for term in filters if sources.get(term) == term and term not in {spec.token for spec in specs}]
+    unknown_words = [
+        term
+        for term in filters
+        if sources.get(term) == term and term not in {spec.token for spec in specs} and term not in name_words
+    ]
     if head.cost >= 0.5 and head.end - head.start == 1 and len(unknown_words) >= 2:
         # A corrected single word among several words PicWise does not know is more
         # likely an ordinary word than a misspelled product: "wedding cake topper" is
@@ -1270,6 +1287,7 @@ def _understand_product_query(query: str, greek: bool) -> ConceptReading:
             and token not in CONNECTIVE_WORDS
             and token not in _lexicon().english_judgements
         ),
+        name_words=name_words,
     )
 
 

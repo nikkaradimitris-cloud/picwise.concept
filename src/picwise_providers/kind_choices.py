@@ -440,8 +440,9 @@ BEYOND = f"beyond the {CHOICES_OFFERED} offered"
 def _narrows(text: str, kind: str) -> bool:
     """Does a search for `text` answer a narrower part of `kind`: a narrower kind, or the
     kind with a word to filter by? On the server's catalogue of 2026-10-29 "pendant
-    light" read as every lamp (one of the lamp's own names), and "funny shirt" as an
-    oven; neither is offered for what it would not answer."""
+    light" read as every lamp (one of the lamp's own names; from 2026-12-26 it asks for the
+    lamps that are pendants, `product_concepts.narrower_name_words`), and "funny shirt" as an
+    oven; neither was offered for what it would not answer."""
     reading = understand_product_query(text)
     if not reading.understood or reading.concept_id is None:
         return False
@@ -521,7 +522,7 @@ class _KindSearch:
         units = _filter_units(
             filters,
             reading.filter_sources,
-            spec_values=frozenset(spec.token for spec in reading.specs),
+            spec_values=frozenset(spec.token for spec in reading.specs) | frozenset(reading.name_words),
             modifier=_kind_modifier(reading, self.brand_words),
             kind_names=_kind_name_pattern(concept),
         )

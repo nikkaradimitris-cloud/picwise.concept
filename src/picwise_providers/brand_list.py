@@ -481,8 +481,8 @@ class BrandReader:
         ):
             return None
         reading = understand_product_query(query)
-        if reading.understood and not reading.filters and not reading.specs:
-            # "rugs", "lego": the kind's own name.
+        if reading.understood and set(reading.filters) <= set(reading.name_words) and not reading.specs:
+            # "rugs", "lego", "armchairs": the kind's own name.
             return None
         members = ([exact] if exact is not None else []) + [
             self.brands[key] for key in family if exact is None or key != exact.key

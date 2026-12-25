@@ -43,6 +43,7 @@ from .browser_lists import (
     header_buttons_html,
     panels_html,
 )
+from .category_pages import department_href_of, page_href_of
 from .fonts import FONT_PRELOAD_HTML
 from .legal import SHORT_AFFILIATE_NOTICE
 from .page_styles import _PAGE_STYLES
@@ -607,12 +608,19 @@ _MENU = (
 
 
 def _search_href(query: str) -> str:
-    return f"/search?q={quote(query, safe='')}"
+    """Where a kind's words lead: the kind's own page once it is open (`category_pages`; owner,
+    2026-12-25: «η σελίδες είναι η υποδομή στο google»), so that the pages are reached by plain
+    links from the home page; else its search."""
+    return page_href_of(query) or f"/search?q={quote(query, safe='')}"
 
 
 def _department_href(slug: str) -> str:
-    """A department's page; a department of one kind has none, and leads to that kind's
+    """A department's page, at its open category page's address once there is one
+    (`category_pages`); a department of one kind has none, and leads to that kind's
     search (the specification, 7.1)."""
+    opened = department_href_of(slug)
+    if opened:
+        return opened
     kinds = load_departments().kinds.get(slug, ())
     if len(kinds) == 1:
         return _search_href(kinds[0].query)
@@ -845,6 +853,9 @@ def _banner_href(banner: Banner, parts: frozenset[str], *, offers_shown: bool) -
         return ""
     if banner.part == "offers" and not offers_shown:
         return ""
+    if banner.href.startswith("/department/"):
+        # At its open page's address, once there is one.
+        return department_href_of(banner.href[len("/department/"):]) or banner.href
     return banner.href
 
 
