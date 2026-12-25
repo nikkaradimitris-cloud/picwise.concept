@@ -13,8 +13,8 @@
 # The repository is public and so is this log: secrets and links never printed; counts, kinds, words of
 # titles and shops' names only.
 #
-# Run: 2026-12-26 00:20 Athens, the third: what each kind's products are called, to choose the pages by hand
-# (the first, run 51794660148; the second, 51795164811, the candidates of the first batch one by one).
+# Run: 2026-12-26 01:00 Athens, the fourth: the site's own search for 833 candidate pages of lighting and furniture
+# (the third, run 51855588732: what each kind's products are called).
 name: The pages for Google, counted (read-only)
 on:
   push:
@@ -23,7 +23,8 @@ on:
       - '.github/workflows/server-look-google-pages.yml'
       - '.github/scripts/awin_worth.py'
       - 'deployment/server/look_google_pages.py'
-      - 'deployment/server/look_page_facets.py'
+      - 'deployment/server/look_page_candidates.py'
+      - 'deployment/server/page_candidates.json'
 permissions:
   contents: read
 concurrency:
@@ -112,25 +113,11 @@ jobs:
       - name: Remove the key from the runner
         if: always()
         run: rm -f ~/.ssh/deploy_key ~/.ssh/config
-      - name: The shops about to come in, prepared by themselves
+      - name: What the site's own search answers for each candidate page
         env:
-          AWIN_FEED_URL_AWIN: ${{ secrets.AWIN_FEED_URL_AWIN }}
-          AWIN_API_TOKEN: ${{ secrets.AWIN_API_TOKEN }}
-          AWIN_PUBLISHER_ID: ${{ secrets.AWIN_PUBLISHER_ID }}
-          AWIN_FEED_MAX_BYTES: "2147483648"
-        run: python3 .github/scripts/trial_joined_shops.py only "$RUNNER_TEMP/look"
-      - name: Prepare them
-        env:
-          PICWISE_CAP_SHARE: "1"
-          PICWISE_CAP_CATEGORY_MAX: "12000"
+          PICWISE_PREPARED_CATALOGUE_FILE: ${{ runner.temp }}/look/catalogue.json.gz
           PYTHONDONTWRITEBYTECODE: "1"
-        run: |
-          AWIN_FEED_FILE_AWIN="$RUNNER_TEMP/look/joined.bin" python3 tools/prepare_catalogue.py --keep-going \
-            --feed-file "$RUNNER_TEMP/look/first.csv" --out "$RUNNER_TEMP/look/run/catalogue.json.gz" \
-            --static-dir "$RUNNER_TEMP/look/run" 2>&1 | grep -E "^prepare_catalogue: [0-9]|failed|could not" | cut -c1-300 || true
-      - name: What each kind's products are called
-        run: |
-          python3 deployment/server/look_page_facets.py "$RUNNER_TEMP/look/catalogue.json.gz" --more "$RUNNER_TEMP/look/run/catalogue.json.gz" --most 110
+        run: python3 deployment/server/look_page_candidates.py deployment/server/page_candidates.json
       - name: Remove the copies
         if: always()
         run: rm -rf "$RUNNER_TEMP/look"

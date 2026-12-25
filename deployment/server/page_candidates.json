@@ -1,0 +1,5833 @@
+[
+{
+"name": "Ceiling lights",
+"query": "ceiling light",
+"parent": "Lighting",
+"by": "type",
+"slug": "ceiling-lights"
+},
+{
+"name": "Pendant lights",
+"query": "pendant light",
+"parent": "Lighting",
+"by": "type",
+"slug": "pendant-lights"
+},
+{
+"name": "Chandeliers",
+"query": "chandelier",
+"parent": "Lighting",
+"by": "type",
+"slug": "chandeliers"
+},
+{
+"name": "Wall lights",
+"query": "wall light",
+"parent": "Lighting",
+"by": "type",
+"slug": "wall-lights"
+},
+{
+"name": "Table lamps",
+"query": "table lamp",
+"parent": "Lighting",
+"by": "type",
+"slug": "table-lamps"
+},
+{
+"name": "Floor lamps",
+"query": "floor lamp",
+"parent": "Lighting",
+"by": "type",
+"slug": "floor-lamps"
+},
+{
+"name": "Outdoor lights",
+"query": "outdoor light",
+"parent": "Lighting",
+"by": "type",
+"slug": "outdoor-lights"
+},
+{
+"name": "Spotlights",
+"query": "spotlight",
+"parent": "Lighting",
+"by": "type",
+"slug": "spotlights"
+},
+{
+"name": "Downlights",
+"query": "downlight",
+"parent": "Lighting",
+"by": "type",
+"slug": "downlights"
+},
+{
+"name": "Bathroom lights",
+"query": "bathroom light",
+"parent": "Lighting",
+"by": "type",
+"slug": "bathroom-lights"
+},
+{
+"name": "Desk lamps",
+"query": "desk lamp",
+"parent": "Lighting",
+"by": "type",
+"slug": "desk-lamps"
+},
+{
+"name": "Lanterns",
+"query": "lantern",
+"parent": "Lighting",
+"by": "type",
+"slug": "lanterns"
+},
+{
+"name": "Kitchen island lights",
+"query": "kitchen island light",
+"parent": "Lighting",
+"by": "type",
+"slug": "kitchen-island-lights"
+},
+{
+"name": "Picture lights",
+"query": "picture light",
+"parent": "Lighting",
+"by": "type",
+"slug": "picture-lights"
+},
+{
+"name": "Solar lights",
+"query": "solar light",
+"parent": "Lighting",
+"by": "type",
+"slug": "solar-lights"
+},
+{
+"name": "Strip lights",
+"query": "strip light",
+"parent": "Lighting",
+"by": "type",
+"slug": "strip-lights"
+},
+{
+"name": "Bulkhead lights",
+"query": "bulkhead light",
+"parent": "Lighting",
+"by": "type",
+"slug": "bulkhead-lights"
+},
+{
+"name": "Tiffany lamps",
+"query": "tiffany lamp",
+"parent": "Lighting",
+"by": "type",
+"slug": "tiffany-lamps"
+},
+{
+"name": "Rechargeable lamps",
+"query": "rechargeable lamp",
+"parent": "Lighting",
+"by": "type",
+"slug": "rechargeable-lamps"
+},
+{
+"name": "Reading lamps",
+"query": "reading lamp",
+"parent": "Lighting",
+"by": "type",
+"slug": "reading-lamps"
+},
+{
+"name": "Track lights",
+"query": "track light",
+"parent": "Lighting",
+"by": "type",
+"slug": "track-lights"
+},
+{
+"name": "Flush ceiling lights",
+"query": "flush ceiling light",
+"parent": "Ceiling lights",
+"by": "type",
+"slug": "flush-ceiling-lights"
+},
+{
+"name": "Semi flush ceiling lights",
+"query": "semi flush ceiling light",
+"parent": "Ceiling lights",
+"by": "type",
+"slug": "semi-flush-ceiling-lights"
+},
+{
+"name": "Bathroom ceiling lights",
+"query": "bathroom ceiling light",
+"parent": "Ceiling lights",
+"by": "type",
+"slug": "bathroom-ceiling-lights"
+},
+{
+"name": "LED ceiling lights",
+"query": "led ceiling light",
+"parent": "Ceiling lights",
+"by": "type",
+"slug": "led-ceiling-lights"
+},
+{
+"name": "Dimmable ceiling lights",
+"query": "dimmable ceiling light",
+"parent": "Ceiling lights",
+"by": "type",
+"slug": "dimmable-ceiling-lights"
+},
+{
+"name": "Outdoor ceiling lights",
+"query": "outdoor ceiling light",
+"parent": "Ceiling lights",
+"by": "type",
+"slug": "outdoor-ceiling-lights"
+},
+{
+"name": "Modern ceiling lights",
+"query": "modern ceiling light",
+"parent": "Ceiling lights",
+"by": "type",
+"slug": "modern-ceiling-lights"
+},
+{
+"name": "Kitchen ceiling lights",
+"query": "kitchen ceiling light",
+"parent": "Ceiling lights",
+"by": "type",
+"slug": "kitchen-ceiling-lights"
+},
+{
+"name": "Bedroom ceiling lights",
+"query": "bedroom ceiling light",
+"parent": "Ceiling lights",
+"by": "type",
+"slug": "bedroom-ceiling-lights"
+},
+{
+"name": "Ceiling spotlights",
+"query": "ceiling spotlight",
+"parent": "Ceiling lights",
+"by": "type",
+"slug": "ceiling-spotlights"
+},
+{
+"name": "Ceiling lights with remote control",
+"query": "ceiling light with remote control",
+"parent": "Ceiling lights",
+"by": "type",
+"slug": "ceiling-lights-with-remote-control"
+},
+{
+"name": "Black ceiling lights",
+"query": "black ceiling light",
+"parent": "Ceiling lights",
+"by": "colour",
+"slug": "black-ceiling-lights"
+},
+{
+"name": "White ceiling lights",
+"query": "white ceiling light",
+"parent": "Ceiling lights",
+"by": "colour",
+"slug": "white-ceiling-lights"
+},
+{
+"name": "Gold ceiling lights",
+"query": "gold ceiling light",
+"parent": "Ceiling lights",
+"by": "colour",
+"slug": "gold-ceiling-lights"
+},
+{
+"name": "Grey ceiling lights",
+"query": "grey ceiling light",
+"parent": "Ceiling lights",
+"by": "colour",
+"slug": "grey-ceiling-lights"
+},
+{
+"name": "Silver ceiling lights",
+"query": "silver ceiling light",
+"parent": "Ceiling lights",
+"by": "colour",
+"slug": "silver-ceiling-lights"
+},
+{
+"name": "Brass ceiling lights",
+"query": "brass ceiling light",
+"parent": "Ceiling lights",
+"by": "material",
+"slug": "brass-ceiling-lights"
+},
+{
+"name": "Antique brass ceiling lights",
+"query": "antique brass ceiling light",
+"parent": "Ceiling lights",
+"by": "material",
+"slug": "antique-brass-ceiling-lights"
+},
+{
+"name": "Chrome ceiling lights",
+"query": "chrome ceiling light",
+"parent": "Ceiling lights",
+"by": "material",
+"slug": "chrome-ceiling-lights"
+},
+{
+"name": "Crystal ceiling lights",
+"query": "crystal ceiling light",
+"parent": "Ceiling lights",
+"by": "material",
+"slug": "crystal-ceiling-lights"
+},
+{
+"name": "Glass ceiling lights",
+"query": "glass ceiling light",
+"parent": "Ceiling lights",
+"by": "material",
+"slug": "glass-ceiling-lights"
+},
+{
+"name": "Wooden ceiling lights",
+"query": "wood ceiling light",
+"parent": "Ceiling lights",
+"by": "material",
+"slug": "wooden-ceiling-lights"
+},
+{
+"name": "Fabric ceiling lights",
+"query": "fabric ceiling light",
+"parent": "Ceiling lights",
+"by": "material",
+"slug": "fabric-ceiling-lights"
+},
+{
+"name": "Copper ceiling lights",
+"query": "copper ceiling light",
+"parent": "Ceiling lights",
+"by": "material",
+"slug": "copper-ceiling-lights"
+},
+{
+"name": "Rattan ceiling lights",
+"query": "rattan ceiling light",
+"parent": "Ceiling lights",
+"by": "material",
+"slug": "rattan-ceiling-lights"
+},
+{
+"name": "Metal ceiling lights",
+"query": "metal ceiling light",
+"parent": "Ceiling lights",
+"by": "material",
+"slug": "metal-ceiling-lights"
+},
+{
+"name": "Nickel ceiling lights",
+"query": "nickel ceiling light",
+"parent": "Ceiling lights",
+"by": "material",
+"slug": "nickel-ceiling-lights"
+},
+{
+"name": "Round ceiling lights",
+"query": "round ceiling light",
+"parent": "Ceiling lights",
+"by": "shape",
+"slug": "round-ceiling-lights"
+},
+{
+"name": "Square ceiling lights",
+"query": "square ceiling light",
+"parent": "Ceiling lights",
+"by": "shape",
+"slug": "square-ceiling-lights"
+},
+{
+"name": "Ring ceiling lights",
+"query": "ring ceiling light",
+"parent": "Ceiling lights",
+"by": "shape",
+"slug": "ring-ceiling-lights"
+},
+{
+"name": "Small ceiling lights",
+"query": "small ceiling light",
+"parent": "Ceiling lights",
+"by": "shape",
+"slug": "small-ceiling-lights"
+},
+{
+"name": "Large ceiling lights",
+"query": "large ceiling light",
+"parent": "Ceiling lights",
+"by": "shape",
+"slug": "large-ceiling-lights"
+},
+{
+"name": "Glass pendant lights",
+"query": "glass pendant light",
+"parent": "Pendant lights",
+"by": "material",
+"slug": "glass-pendant-lights"
+},
+{
+"name": "Brass pendant lights",
+"query": "brass pendant light",
+"parent": "Pendant lights",
+"by": "material",
+"slug": "brass-pendant-lights"
+},
+{
+"name": "Rattan pendant lights",
+"query": "rattan pendant light",
+"parent": "Pendant lights",
+"by": "material",
+"slug": "rattan-pendant-lights"
+},
+{
+"name": "Bamboo pendant lights",
+"query": "bamboo pendant light",
+"parent": "Pendant lights",
+"by": "material",
+"slug": "bamboo-pendant-lights"
+},
+{
+"name": "Wooden pendant lights",
+"query": "wood pendant light",
+"parent": "Pendant lights",
+"by": "material",
+"slug": "wooden-pendant-lights"
+},
+{
+"name": "Metal pendant lights",
+"query": "metal pendant light",
+"parent": "Pendant lights",
+"by": "material",
+"slug": "metal-pendant-lights"
+},
+{
+"name": "Copper pendant lights",
+"query": "copper pendant light",
+"parent": "Pendant lights",
+"by": "material",
+"slug": "copper-pendant-lights"
+},
+{
+"name": "Chrome pendant lights",
+"query": "chrome pendant light",
+"parent": "Pendant lights",
+"by": "material",
+"slug": "chrome-pendant-lights"
+},
+{
+"name": "Crystal pendant lights",
+"query": "crystal pendant light",
+"parent": "Pendant lights",
+"by": "material",
+"slug": "crystal-pendant-lights"
+},
+{
+"name": "Fabric pendant lights",
+"query": "fabric pendant light",
+"parent": "Pendant lights",
+"by": "material",
+"slug": "fabric-pendant-lights"
+},
+{
+"name": "Linen pendant lights",
+"query": "linen pendant light",
+"parent": "Pendant lights",
+"by": "material",
+"slug": "linen-pendant-lights"
+},
+{
+"name": "Antique brass pendant lights",
+"query": "antique brass pendant light",
+"parent": "Pendant lights",
+"by": "material",
+"slug": "antique-brass-pendant-lights"
+},
+{
+"name": "Smoked glass pendant lights",
+"query": "smoked glass pendant light",
+"parent": "Pendant lights",
+"by": "material",
+"slug": "smoked-glass-pendant-lights"
+},
+{
+"name": "Concrete pendant lights",
+"query": "concrete pendant light",
+"parent": "Pendant lights",
+"by": "material",
+"slug": "concrete-pendant-lights"
+},
+{
+"name": "Ceramic pendant lights",
+"query": "ceramic pendant light",
+"parent": "Pendant lights",
+"by": "material",
+"slug": "ceramic-pendant-lights"
+},
+{
+"name": "Handwoven pendant lights",
+"query": "handwoven pendant light",
+"parent": "Pendant lights",
+"by": "material",
+"slug": "handwoven-pendant-lights"
+},
+{
+"name": "Paper pendant lights",
+"query": "paper pendant light",
+"parent": "Pendant lights",
+"by": "material",
+"slug": "paper-pendant-lights"
+},
+{
+"name": "Black pendant lights",
+"query": "black pendant light",
+"parent": "Pendant lights",
+"by": "colour",
+"slug": "black-pendant-lights"
+},
+{
+"name": "White pendant lights",
+"query": "white pendant light",
+"parent": "Pendant lights",
+"by": "colour",
+"slug": "white-pendant-lights"
+},
+{
+"name": "Gold pendant lights",
+"query": "gold pendant light",
+"parent": "Pendant lights",
+"by": "colour",
+"slug": "gold-pendant-lights"
+},
+{
+"name": "Green pendant lights",
+"query": "green pendant light",
+"parent": "Pendant lights",
+"by": "colour",
+"slug": "green-pendant-lights"
+},
+{
+"name": "Grey pendant lights",
+"query": "grey pendant light",
+"parent": "Pendant lights",
+"by": "colour",
+"slug": "grey-pendant-lights"
+},
+{
+"name": "Blue pendant lights",
+"query": "blue pendant light",
+"parent": "Pendant lights",
+"by": "colour",
+"slug": "blue-pendant-lights"
+},
+{
+"name": "Red pendant lights",
+"query": "red pendant light",
+"parent": "Pendant lights",
+"by": "colour",
+"slug": "red-pendant-lights"
+},
+{
+"name": "Pink pendant lights",
+"query": "pink pendant light",
+"parent": "Pendant lights",
+"by": "colour",
+"slug": "pink-pendant-lights"
+},
+{
+"name": "LED pendant lights",
+"query": "led pendant light",
+"parent": "Pendant lights",
+"by": "type",
+"slug": "led-pendant-lights"
+},
+{
+"name": "Modern pendant lights",
+"query": "modern pendant light",
+"parent": "Pendant lights",
+"by": "type",
+"slug": "modern-pendant-lights"
+},
+{
+"name": "Vintage pendant lights",
+"query": "vintage pendant light",
+"parent": "Pendant lights",
+"by": "type",
+"slug": "vintage-pendant-lights"
+},
+{
+"name": "Industrial pendant lights",
+"query": "industrial pendant light",
+"parent": "Pendant lights",
+"by": "type",
+"slug": "industrial-pendant-lights"
+},
+{
+"name": "Tiffany pendant lights",
+"query": "tiffany pendant light",
+"parent": "Pendant lights",
+"by": "type",
+"slug": "tiffany-pendant-lights"
+},
+{
+"name": "Kitchen island pendant lights",
+"query": "kitchen island pendant light",
+"parent": "Pendant lights",
+"by": "type",
+"slug": "kitchen-island-pendant-lights"
+},
+{
+"name": "Japanese pendant lights",
+"query": "japanese pendant light",
+"parent": "Pendant lights",
+"by": "type",
+"slug": "japanese-pendant-lights"
+},
+{
+"name": "Dimmable pendant lights",
+"query": "dimmable pendant light",
+"parent": "Pendant lights",
+"by": "type",
+"slug": "dimmable-pendant-lights"
+},
+{
+"name": "Ring pendant lights",
+"query": "ring pendant light",
+"parent": "Pendant lights",
+"by": "type",
+"slug": "ring-pendant-lights"
+},
+{
+"name": "Large pendant lights",
+"query": "large pendant light",
+"parent": "Pendant lights",
+"by": "type",
+"slug": "large-pendant-lights"
+},
+{
+"name": "Small pendant lights",
+"query": "small pendant light",
+"parent": "Pendant lights",
+"by": "type",
+"slug": "small-pendant-lights"
+},
+{
+"name": "Dome pendant lights",
+"query": "dome pendant light",
+"parent": "Pendant lights",
+"by": "type",
+"slug": "dome-pendant-lights"
+},
+{
+"name": "Globe pendant lights",
+"query": "globe pendant light",
+"parent": "Pendant lights",
+"by": "type",
+"slug": "globe-pendant-lights"
+},
+{
+"name": "Linear pendant lights",
+"query": "linear pendant light",
+"parent": "Pendant lights",
+"by": "type",
+"slug": "linear-pendant-lights"
+},
+{
+"name": "3 light pendant lights",
+"query": "3 light pendant",
+"parent": "Pendant lights",
+"by": "type",
+"slug": "3-light-pendant-lights"
+},
+{
+"name": "Cluster pendant lights",
+"query": "cluster pendant light",
+"parent": "Pendant lights",
+"by": "type",
+"slug": "cluster-pendant-lights"
+},
+{
+"name": "Minimalist pendant lights",
+"query": "minimalist pendant light",
+"parent": "Pendant lights",
+"by": "type",
+"slug": "minimalist-pendant-lights"
+},
+{
+"name": "Scandinavian pendant lights",
+"query": "scandinavian pendant light",
+"parent": "Pendant lights",
+"by": "type",
+"slug": "scandinavian-pendant-lights"
+},
+{
+"name": "Dining room pendant lights",
+"query": "dining room pendant light",
+"parent": "Pendant lights",
+"by": "type",
+"slug": "dining-room-pendant-lights"
+},
+{
+"name": "Crystal chandeliers",
+"query": "crystal chandelier",
+"parent": "Chandeliers",
+"by": "material",
+"slug": "crystal-chandeliers"
+},
+{
+"name": "Glass chandeliers",
+"query": "glass chandelier",
+"parent": "Chandeliers",
+"by": "material",
+"slug": "glass-chandeliers"
+},
+{
+"name": "Brass chandeliers",
+"query": "brass chandelier",
+"parent": "Chandeliers",
+"by": "material",
+"slug": "brass-chandeliers"
+},
+{
+"name": "Antique brass chandeliers",
+"query": "antique brass chandelier",
+"parent": "Chandeliers",
+"by": "material",
+"slug": "antique-brass-chandeliers"
+},
+{
+"name": "Chrome chandeliers",
+"query": "chrome chandelier",
+"parent": "Chandeliers",
+"by": "material",
+"slug": "chrome-chandeliers"
+},
+{
+"name": "Gold chandeliers",
+"query": "gold chandelier",
+"parent": "Chandeliers",
+"by": "colour",
+"slug": "gold-chandeliers"
+},
+{
+"name": "Black chandeliers",
+"query": "black chandelier",
+"parent": "Chandeliers",
+"by": "colour",
+"slug": "black-chandeliers"
+},
+{
+"name": "White chandeliers",
+"query": "white chandelier",
+"parent": "Chandeliers",
+"by": "colour",
+"slug": "white-chandeliers"
+},
+{
+"name": "Silver chandeliers",
+"query": "silver chandelier",
+"parent": "Chandeliers",
+"by": "colour",
+"slug": "silver-chandeliers"
+},
+{
+"name": "Modern chandeliers",
+"query": "modern chandelier",
+"parent": "Chandeliers",
+"by": "type",
+"slug": "modern-chandeliers"
+},
+{
+"name": "Ring chandeliers",
+"query": "ring chandelier",
+"parent": "Chandeliers",
+"by": "type",
+"slug": "ring-chandeliers"
+},
+{
+"name": "LED chandeliers",
+"query": "led chandelier",
+"parent": "Chandeliers",
+"by": "type",
+"slug": "led-chandeliers"
+},
+{
+"name": "Flush chandeliers",
+"query": "flush chandelier",
+"parent": "Chandeliers",
+"by": "type",
+"slug": "flush-chandeliers"
+},
+{
+"name": "Large chandeliers",
+"query": "large chandelier",
+"parent": "Chandeliers",
+"by": "type",
+"slug": "large-chandeliers"
+},
+{
+"name": "Round chandeliers",
+"query": "round chandelier",
+"parent": "Chandeliers",
+"by": "type",
+"slug": "round-chandeliers"
+},
+{
+"name": "Spiral chandeliers",
+"query": "spiral chandelier",
+"parent": "Chandeliers",
+"by": "type",
+"slug": "spiral-chandeliers"
+},
+{
+"name": "Vintage chandeliers",
+"query": "vintage chandelier",
+"parent": "Chandeliers",
+"by": "type",
+"slug": "vintage-chandeliers"
+},
+{
+"name": "Rectangular chandeliers",
+"query": "rectangular chandelier",
+"parent": "Chandeliers",
+"by": "type",
+"slug": "rectangular-chandeliers"
+},
+{
+"name": "Bathroom chandeliers",
+"query": "bathroom chandelier",
+"parent": "Chandeliers",
+"by": "type",
+"slug": "bathroom-chandeliers"
+},
+{
+"name": "Dining room chandeliers",
+"query": "dining room chandelier",
+"parent": "Chandeliers",
+"by": "type",
+"slug": "dining-room-chandeliers"
+},
+{
+"name": "6 light chandeliers",
+"query": "6 light chandelier",
+"parent": "Chandeliers",
+"by": "type",
+"slug": "6-light-chandeliers"
+},
+{
+"name": "8 light chandeliers",
+"query": "8 light chandelier",
+"parent": "Chandeliers",
+"by": "type",
+"slug": "8-light-chandeliers"
+},
+{
+"name": "Small chandeliers",
+"query": "small chandelier",
+"parent": "Chandeliers",
+"by": "type",
+"slug": "small-chandeliers"
+},
+{
+"name": "Linear chandeliers",
+"query": "linear chandelier",
+"parent": "Chandeliers",
+"by": "type",
+"slug": "linear-chandeliers"
+},
+{
+"name": "Branch chandeliers",
+"query": "branch chandelier",
+"parent": "Chandeliers",
+"by": "type",
+"slug": "branch-chandeliers"
+},
+{
+"name": "60cm chandeliers",
+"query": "60cm chandelier",
+"parent": "Chandeliers",
+"by": "size",
+"slug": "60cm-chandeliers"
+},
+{
+"name": "80cm chandeliers",
+"query": "80cm chandelier",
+"parent": "Chandeliers",
+"by": "size",
+"slug": "80cm-chandeliers"
+},
+{
+"name": "100cm chandeliers",
+"query": "100cm chandelier",
+"parent": "Chandeliers",
+"by": "size",
+"slug": "100cm-chandeliers"
+},
+{
+"name": "Outdoor wall lights",
+"query": "outdoor wall light",
+"parent": "Wall lights",
+"by": "type",
+"slug": "outdoor-wall-lights"
+},
+{
+"name": "Bathroom wall lights",
+"query": "bathroom wall light",
+"parent": "Wall lights",
+"by": "type",
+"slug": "bathroom-wall-lights"
+},
+{
+"name": "LED wall lights",
+"query": "led wall light",
+"parent": "Wall lights",
+"by": "type",
+"slug": "led-wall-lights"
+},
+{
+"name": "Modern wall lights",
+"query": "modern wall light",
+"parent": "Wall lights",
+"by": "type",
+"slug": "modern-wall-lights"
+},
+{
+"name": "Up and down wall lights",
+"query": "up down wall light",
+"parent": "Wall lights",
+"by": "type",
+"slug": "up-and-down-wall-lights"
+},
+{
+"name": "Wall spotlights",
+"query": "wall spotlight",
+"parent": "Wall lights",
+"by": "type",
+"slug": "wall-spotlights"
+},
+{
+"name": "Dimmable wall lights",
+"query": "dimmable wall light",
+"parent": "Wall lights",
+"by": "type",
+"slug": "dimmable-wall-lights"
+},
+{
+"name": "Swing arm wall lights",
+"query": "swing arm wall light",
+"parent": "Wall lights",
+"by": "type",
+"slug": "swing-arm-wall-lights"
+},
+{
+"name": "Bedside wall lights",
+"query": "bedside wall light",
+"parent": "Wall lights",
+"by": "type",
+"slug": "bedside-wall-lights"
+},
+{
+"name": "Tiffany wall lights",
+"query": "tiffany wall light",
+"parent": "Wall lights",
+"by": "type",
+"slug": "tiffany-wall-lights"
+},
+{
+"name": "Vintage wall lights",
+"query": "vintage wall light",
+"parent": "Wall lights",
+"by": "type",
+"slug": "vintage-wall-lights"
+},
+{
+"name": "Wall lights with switch",
+"query": "wall light with switch",
+"parent": "Wall lights",
+"by": "type",
+"slug": "wall-lights-with-switch"
+},
+{
+"name": "Picture wall lights",
+"query": "picture wall light",
+"parent": "Wall lights",
+"by": "type",
+"slug": "picture-wall-lights"
+},
+{
+"name": "Battery wall lights",
+"query": "battery wall light",
+"parent": "Wall lights",
+"by": "type",
+"slug": "battery-wall-lights"
+},
+{
+"name": "Brass wall lights",
+"query": "brass wall light",
+"parent": "Wall lights",
+"by": "material",
+"slug": "brass-wall-lights"
+},
+{
+"name": "Antique brass wall lights",
+"query": "antique brass wall light",
+"parent": "Wall lights",
+"by": "material",
+"slug": "antique-brass-wall-lights"
+},
+{
+"name": "Glass wall lights",
+"query": "glass wall light",
+"parent": "Wall lights",
+"by": "material",
+"slug": "glass-wall-lights"
+},
+{
+"name": "Crystal wall lights",
+"query": "crystal wall light",
+"parent": "Wall lights",
+"by": "material",
+"slug": "crystal-wall-lights"
+},
+{
+"name": "Chrome wall lights",
+"query": "chrome wall light",
+"parent": "Wall lights",
+"by": "material",
+"slug": "chrome-wall-lights"
+},
+{
+"name": "Rattan wall lights",
+"query": "rattan wall light",
+"parent": "Wall lights",
+"by": "material",
+"slug": "rattan-wall-lights"
+},
+{
+"name": "Wooden wall lights",
+"query": "wood wall light",
+"parent": "Wall lights",
+"by": "material",
+"slug": "wooden-wall-lights"
+},
+{
+"name": "Copper wall lights",
+"query": "copper wall light",
+"parent": "Wall lights",
+"by": "material",
+"slug": "copper-wall-lights"
+},
+{
+"name": "Nickel wall lights",
+"query": "nickel wall light",
+"parent": "Wall lights",
+"by": "material",
+"slug": "nickel-wall-lights"
+},
+{
+"name": "Stainless steel wall lights",
+"query": "stainless steel wall light",
+"parent": "Wall lights",
+"by": "material",
+"slug": "stainless-steel-wall-lights"
+},
+{
+"name": "Fabric wall lights",
+"query": "fabric wall light",
+"parent": "Wall lights",
+"by": "material",
+"slug": "fabric-wall-lights"
+},
+{
+"name": "Ceramic wall lights",
+"query": "ceramic wall light",
+"parent": "Wall lights",
+"by": "material",
+"slug": "ceramic-wall-lights"
+},
+{
+"name": "Bronze wall lights",
+"query": "bronze wall light",
+"parent": "Wall lights",
+"by": "material",
+"slug": "bronze-wall-lights"
+},
+{
+"name": "Black wall lights",
+"query": "black wall light",
+"parent": "Wall lights",
+"by": "colour",
+"slug": "black-wall-lights"
+},
+{
+"name": "White wall lights",
+"query": "white wall light",
+"parent": "Wall lights",
+"by": "colour",
+"slug": "white-wall-lights"
+},
+{
+"name": "Gold wall lights",
+"query": "gold wall light",
+"parent": "Wall lights",
+"by": "colour",
+"slug": "gold-wall-lights"
+},
+{
+"name": "Silver wall lights",
+"query": "silver wall light",
+"parent": "Wall lights",
+"by": "colour",
+"slug": "silver-wall-lights"
+},
+{
+"name": "Grey wall lights",
+"query": "grey wall light",
+"parent": "Wall lights",
+"by": "colour",
+"slug": "grey-wall-lights"
+},
+{
+"name": "Black outdoor wall lights",
+"query": "black outdoor wall light",
+"parent": "Outdoor wall lights",
+"by": "type",
+"slug": "black-outdoor-wall-lights"
+},
+{
+"name": "White outdoor wall lights",
+"query": "white outdoor wall light",
+"parent": "Outdoor wall lights",
+"by": "type",
+"slug": "white-outdoor-wall-lights"
+},
+{
+"name": "Anthracite outdoor wall lights",
+"query": "anthracite outdoor wall light",
+"parent": "Outdoor wall lights",
+"by": "type",
+"slug": "anthracite-outdoor-wall-lights"
+},
+{
+"name": "Grey outdoor wall lights",
+"query": "grey outdoor wall light",
+"parent": "Outdoor wall lights",
+"by": "type",
+"slug": "grey-outdoor-wall-lights"
+},
+{
+"name": "Brass outdoor wall lights",
+"query": "brass outdoor wall light",
+"parent": "Outdoor wall lights",
+"by": "type",
+"slug": "brass-outdoor-wall-lights"
+},
+{
+"name": "Stainless steel outdoor wall lights",
+"query": "stainless steel outdoor wall light",
+"parent": "Outdoor wall lights",
+"by": "type",
+"slug": "stainless-steel-outdoor-wall-lights"
+},
+{
+"name": "LED outdoor wall lights",
+"query": "led outdoor wall light",
+"parent": "Outdoor wall lights",
+"by": "type",
+"slug": "led-outdoor-wall-lights"
+},
+{
+"name": "Outdoor wall lights with sensor",
+"query": "outdoor wall light sensor",
+"parent": "Outdoor wall lights",
+"by": "type",
+"slug": "outdoor-wall-lights-with-sensor"
+},
+{
+"name": "Up and down outdoor wall lights",
+"query": "up down outdoor wall light",
+"parent": "Outdoor wall lights",
+"by": "type",
+"slug": "up-and-down-outdoor-wall-lights"
+},
+{
+"name": "Lantern outdoor wall lights",
+"query": "lantern outdoor wall light",
+"parent": "Outdoor wall lights",
+"by": "type",
+"slug": "lantern-outdoor-wall-lights"
+},
+{
+"name": "Solar outdoor wall lights",
+"query": "solar outdoor wall light",
+"parent": "Outdoor wall lights",
+"by": "type",
+"slug": "solar-outdoor-wall-lights"
+},
+{
+"name": "Glass outdoor wall lights",
+"query": "glass outdoor wall light",
+"parent": "Outdoor wall lights",
+"by": "type",
+"slug": "glass-outdoor-wall-lights"
+},
+{
+"name": "Modern outdoor wall lights",
+"query": "modern outdoor wall light",
+"parent": "Outdoor wall lights",
+"by": "type",
+"slug": "modern-outdoor-wall-lights"
+},
+{
+"name": "Antique brass outdoor wall lights",
+"query": "antique brass outdoor wall light",
+"parent": "Outdoor wall lights",
+"by": "type",
+"slug": "antique-brass-outdoor-wall-lights"
+},
+{
+"name": "Garden lights",
+"query": "garden light",
+"parent": "Outdoor lights",
+"by": "type",
+"slug": "garden-lights"
+},
+{
+"name": "Security lights",
+"query": "security light",
+"parent": "Outdoor lights",
+"by": "type",
+"slug": "security-lights"
+},
+{
+"name": "Post lights",
+"query": "post light",
+"parent": "Outdoor lights",
+"by": "type",
+"slug": "post-lights"
+},
+{
+"name": "Path lights",
+"query": "path light",
+"parent": "Outdoor lights",
+"by": "type",
+"slug": "path-lights"
+},
+{
+"name": "Outdoor pendant lights",
+"query": "outdoor pendant light",
+"parent": "Outdoor lights",
+"by": "type",
+"slug": "outdoor-pendant-lights"
+},
+{
+"name": "Outdoor spotlights",
+"query": "outdoor spotlight",
+"parent": "Outdoor lights",
+"by": "type",
+"slug": "outdoor-spotlights"
+},
+{
+"name": "Outdoor floor lamps",
+"query": "outdoor floor lamp",
+"parent": "Outdoor lights",
+"by": "type",
+"slug": "outdoor-floor-lamps"
+},
+{
+"name": "Outdoor table lamps",
+"query": "outdoor table lamp",
+"parent": "Outdoor lights",
+"by": "type",
+"slug": "outdoor-table-lamps"
+},
+{
+"name": "Bollard lights",
+"query": "bollard light",
+"parent": "Outdoor lights",
+"by": "type",
+"slug": "bollard-lights"
+},
+{
+"name": "Outdoor string lights",
+"query": "outdoor string light",
+"parent": "Outdoor lights",
+"by": "type",
+"slug": "outdoor-string-lights"
+},
+{
+"name": "Tiffany table lamps",
+"query": "tiffany table lamp",
+"parent": "Table lamps",
+"by": "type",
+"slug": "tiffany-table-lamps"
+},
+{
+"name": "Bedside table lamps",
+"query": "bedside table lamp",
+"parent": "Table lamps",
+"by": "type",
+"slug": "bedside-table-lamps"
+},
+{
+"name": "LED table lamps",
+"query": "led table lamp",
+"parent": "Table lamps",
+"by": "type",
+"slug": "led-table-lamps"
+},
+{
+"name": "Touch table lamps",
+"query": "touch table lamp",
+"parent": "Table lamps",
+"by": "type",
+"slug": "touch-table-lamps"
+},
+{
+"name": "Rechargeable table lamps",
+"query": "rechargeable table lamp",
+"parent": "Table lamps",
+"by": "type",
+"slug": "rechargeable-table-lamps"
+},
+{
+"name": "Modern table lamps",
+"query": "modern table lamp",
+"parent": "Table lamps",
+"by": "type",
+"slug": "modern-table-lamps"
+},
+{
+"name": "Vintage table lamps",
+"query": "vintage table lamp",
+"parent": "Table lamps",
+"by": "type",
+"slug": "vintage-table-lamps"
+},
+{
+"name": "Small table lamps",
+"query": "small table lamp",
+"parent": "Table lamps",
+"by": "type",
+"slug": "small-table-lamps"
+},
+{
+"name": "Large table lamps",
+"query": "large table lamp",
+"parent": "Table lamps",
+"by": "type",
+"slug": "large-table-lamps"
+},
+{
+"name": "Dragonfly table lamps",
+"query": "dragonfly table lamp",
+"parent": "Table lamps",
+"by": "type",
+"slug": "dragonfly-table-lamps"
+},
+{
+"name": "Outdoor cordless table lamps",
+"query": "outdoor cordless table lamp",
+"parent": "Table lamps",
+"by": "type",
+"slug": "outdoor-cordless-table-lamps"
+},
+{
+"name": "Mushroom table lamps",
+"query": "mushroom table lamp",
+"parent": "Table lamps",
+"by": "type",
+"slug": "mushroom-table-lamps"
+},
+{
+"name": "Art deco table lamps",
+"query": "art deco table lamp",
+"parent": "Table lamps",
+"by": "type",
+"slug": "art-deco-table-lamps"
+},
+{
+"name": "Dimmable table lamps",
+"query": "dimmable table lamp",
+"parent": "Table lamps",
+"by": "type",
+"slug": "dimmable-table-lamps"
+},
+{
+"name": "Brass table lamps",
+"query": "brass table lamp",
+"parent": "Table lamps",
+"by": "material",
+"slug": "brass-table-lamps"
+},
+{
+"name": "Glass table lamps",
+"query": "glass table lamp",
+"parent": "Table lamps",
+"by": "material",
+"slug": "glass-table-lamps"
+},
+{
+"name": "Crystal table lamps",
+"query": "crystal table lamp",
+"parent": "Table lamps",
+"by": "material",
+"slug": "crystal-table-lamps"
+},
+{
+"name": "Ceramic table lamps",
+"query": "ceramic table lamp",
+"parent": "Table lamps",
+"by": "material",
+"slug": "ceramic-table-lamps"
+},
+{
+"name": "Marble table lamps",
+"query": "marble table lamp",
+"parent": "Table lamps",
+"by": "material",
+"slug": "marble-table-lamps"
+},
+{
+"name": "Wooden table lamps",
+"query": "wood table lamp",
+"parent": "Table lamps",
+"by": "material",
+"slug": "wooden-table-lamps"
+},
+{
+"name": "Fabric table lamps",
+"query": "fabric table lamp",
+"parent": "Table lamps",
+"by": "material",
+"slug": "fabric-table-lamps"
+},
+{
+"name": "Linen table lamps",
+"query": "linen table lamp",
+"parent": "Table lamps",
+"by": "material",
+"slug": "linen-table-lamps"
+},
+{
+"name": "Metal table lamps",
+"query": "metal table lamp",
+"parent": "Table lamps",
+"by": "material",
+"slug": "metal-table-lamps"
+},
+{
+"name": "Chrome table lamps",
+"query": "chrome table lamp",
+"parent": "Table lamps",
+"by": "material",
+"slug": "chrome-table-lamps"
+},
+{
+"name": "Copper table lamps",
+"query": "copper table lamp",
+"parent": "Table lamps",
+"by": "material",
+"slug": "copper-table-lamps"
+},
+{
+"name": "Stained glass table lamps",
+"query": "stained glass table lamp",
+"parent": "Table lamps",
+"by": "material",
+"slug": "stained-glass-table-lamps"
+},
+{
+"name": "Rattan table lamps",
+"query": "rattan table lamp",
+"parent": "Table lamps",
+"by": "material",
+"slug": "rattan-table-lamps"
+},
+{
+"name": "Walnut table lamps",
+"query": "walnut table lamp",
+"parent": "Table lamps",
+"by": "material",
+"slug": "walnut-table-lamps"
+},
+{
+"name": "Antique brass table lamps",
+"query": "antique brass table lamp",
+"parent": "Table lamps",
+"by": "material",
+"slug": "antique-brass-table-lamps"
+},
+{
+"name": "Black table lamps",
+"query": "black table lamp",
+"parent": "Table lamps",
+"by": "colour",
+"slug": "black-table-lamps"
+},
+{
+"name": "White table lamps",
+"query": "white table lamp",
+"parent": "Table lamps",
+"by": "colour",
+"slug": "white-table-lamps"
+},
+{
+"name": "Gold table lamps",
+"query": "gold table lamp",
+"parent": "Table lamps",
+"by": "colour",
+"slug": "gold-table-lamps"
+},
+{
+"name": "Silver table lamps",
+"query": "silver table lamp",
+"parent": "Table lamps",
+"by": "colour",
+"slug": "silver-table-lamps"
+},
+{
+"name": "Green table lamps",
+"query": "green table lamp",
+"parent": "Table lamps",
+"by": "colour",
+"slug": "green-table-lamps"
+},
+{
+"name": "Blue table lamps",
+"query": "blue table lamp",
+"parent": "Table lamps",
+"by": "colour",
+"slug": "blue-table-lamps"
+},
+{
+"name": "Red table lamps",
+"query": "red table lamp",
+"parent": "Table lamps",
+"by": "colour",
+"slug": "red-table-lamps"
+},
+{
+"name": "Grey table lamps",
+"query": "grey table lamp",
+"parent": "Table lamps",
+"by": "colour",
+"slug": "grey-table-lamps"
+},
+{
+"name": "Pink table lamps",
+"query": "pink table lamp",
+"parent": "Table lamps",
+"by": "colour",
+"slug": "pink-table-lamps"
+},
+{
+"name": "Brown table lamps",
+"query": "brown table lamp",
+"parent": "Table lamps",
+"by": "colour",
+"slug": "brown-table-lamps"
+},
+{
+"name": "Cream table lamps",
+"query": "cream table lamp",
+"parent": "Table lamps",
+"by": "colour",
+"slug": "cream-table-lamps"
+},
+{
+"name": "LED floor lamps",
+"query": "led floor lamp",
+"parent": "Floor lamps",
+"by": "type",
+"slug": "led-floor-lamps"
+},
+{
+"name": "Modern floor lamps",
+"query": "modern floor lamp",
+"parent": "Floor lamps",
+"by": "type",
+"slug": "modern-floor-lamps"
+},
+{
+"name": "Tripod floor lamps",
+"query": "tripod floor lamp",
+"parent": "Floor lamps",
+"by": "type",
+"slug": "tripod-floor-lamps"
+},
+{
+"name": "Arc floor lamps",
+"query": "arc floor lamp",
+"parent": "Floor lamps",
+"by": "type",
+"slug": "arc-floor-lamps"
+},
+{
+"name": "Reading floor lamps",
+"query": "reading floor lamp",
+"parent": "Floor lamps",
+"by": "type",
+"slug": "reading-floor-lamps"
+},
+{
+"name": "Dimmable floor lamps",
+"query": "dimmable floor lamp",
+"parent": "Floor lamps",
+"by": "type",
+"slug": "dimmable-floor-lamps"
+},
+{
+"name": "Tiffany floor lamps",
+"query": "tiffany floor lamp",
+"parent": "Floor lamps",
+"by": "type",
+"slug": "tiffany-floor-lamps"
+},
+{
+"name": "Adjustable floor lamps",
+"query": "adjustable floor lamp",
+"parent": "Floor lamps",
+"by": "type",
+"slug": "adjustable-floor-lamps"
+},
+{
+"name": "Corner floor lamps",
+"query": "corner floor lamp",
+"parent": "Floor lamps",
+"by": "type",
+"slug": "corner-floor-lamps"
+},
+{
+"name": "Floor lamps with shelves",
+"query": "floor lamp with shelves",
+"parent": "Floor lamps",
+"by": "type",
+"slug": "floor-lamps-with-shelves"
+},
+{
+"name": "Crystal floor lamps",
+"query": "crystal floor lamp",
+"parent": "Floor lamps",
+"by": "type",
+"slug": "crystal-floor-lamps"
+},
+{
+"name": "Brass floor lamps",
+"query": "brass floor lamp",
+"parent": "Floor lamps",
+"by": "material",
+"slug": "brass-floor-lamps"
+},
+{
+"name": "Wooden floor lamps",
+"query": "wood floor lamp",
+"parent": "Floor lamps",
+"by": "material",
+"slug": "wooden-floor-lamps"
+},
+{
+"name": "Metal floor lamps",
+"query": "metal floor lamp",
+"parent": "Floor lamps",
+"by": "material",
+"slug": "metal-floor-lamps"
+},
+{
+"name": "Marble floor lamps",
+"query": "marble floor lamp",
+"parent": "Floor lamps",
+"by": "material",
+"slug": "marble-floor-lamps"
+},
+{
+"name": "Rattan floor lamps",
+"query": "rattan floor lamp",
+"parent": "Floor lamps",
+"by": "material",
+"slug": "rattan-floor-lamps"
+},
+{
+"name": "Glass floor lamps",
+"query": "glass floor lamp",
+"parent": "Floor lamps",
+"by": "material",
+"slug": "glass-floor-lamps"
+},
+{
+"name": "Fabric floor lamps",
+"query": "fabric floor lamp",
+"parent": "Floor lamps",
+"by": "material",
+"slug": "fabric-floor-lamps"
+},
+{
+"name": "Linen floor lamps",
+"query": "linen floor lamp",
+"parent": "Floor lamps",
+"by": "material",
+"slug": "linen-floor-lamps"
+},
+{
+"name": "Antique brass floor lamps",
+"query": "antique brass floor lamp",
+"parent": "Floor lamps",
+"by": "material",
+"slug": "antique-brass-floor-lamps"
+},
+{
+"name": "Walnut floor lamps",
+"query": "walnut floor lamp",
+"parent": "Floor lamps",
+"by": "material",
+"slug": "walnut-floor-lamps"
+},
+{
+"name": "Black floor lamps",
+"query": "black floor lamp",
+"parent": "Floor lamps",
+"by": "colour",
+"slug": "black-floor-lamps"
+},
+{
+"name": "White floor lamps",
+"query": "white floor lamp",
+"parent": "Floor lamps",
+"by": "colour",
+"slug": "white-floor-lamps"
+},
+{
+"name": "Gold floor lamps",
+"query": "gold floor lamp",
+"parent": "Floor lamps",
+"by": "colour",
+"slug": "gold-floor-lamps"
+},
+{
+"name": "Grey floor lamps",
+"query": "grey floor lamp",
+"parent": "Floor lamps",
+"by": "colour",
+"slug": "grey-floor-lamps"
+},
+{
+"name": "Silver floor lamps",
+"query": "silver floor lamp",
+"parent": "Floor lamps",
+"by": "colour",
+"slug": "silver-floor-lamps"
+},
+{
+"name": "Crystal bathroom lights",
+"query": "crystal bathroom light",
+"parent": "Bathroom lights",
+"by": "type",
+"slug": "crystal-bathroom-lights"
+},
+{
+"name": "Bathroom mirror lights",
+"query": "bathroom mirror light",
+"parent": "Bathroom lights",
+"by": "type",
+"slug": "bathroom-mirror-lights"
+},
+{
+"name": "Chrome bathroom lights",
+"query": "chrome bathroom light",
+"parent": "Bathroom lights",
+"by": "type",
+"slug": "chrome-bathroom-lights"
+},
+{
+"name": "Gold bathroom lights",
+"query": "gold bathroom light",
+"parent": "Bathroom lights",
+"by": "type",
+"slug": "gold-bathroom-lights"
+},
+{
+"name": "LED spotlights",
+"query": "led spotlight",
+"parent": "Spotlights",
+"by": "type",
+"slug": "led-spotlights"
+},
+{
+"name": "Black spotlights",
+"query": "black spotlight",
+"parent": "Spotlights",
+"by": "type",
+"slug": "black-spotlights"
+},
+{
+"name": "White spotlights",
+"query": "white spotlight",
+"parent": "Spotlights",
+"by": "type",
+"slug": "white-spotlights"
+},
+{
+"name": "Brass spotlights",
+"query": "brass spotlight",
+"parent": "Spotlights",
+"by": "type",
+"slug": "brass-spotlights"
+},
+{
+"name": "LED downlights",
+"query": "led downlight",
+"parent": "Downlights",
+"by": "type",
+"slug": "led-downlights"
+},
+{
+"name": "Fire rated downlights",
+"query": "fire rated downlight",
+"parent": "Downlights",
+"by": "type",
+"slug": "fire-rated-downlights"
+},
+{
+"name": "White downlights",
+"query": "white downlight",
+"parent": "Downlights",
+"by": "type",
+"slug": "white-downlights"
+},
+{
+"name": "Bathroom downlights",
+"query": "bathroom downlight",
+"parent": "Downlights",
+"by": "type",
+"slug": "bathroom-downlights"
+},
+{
+"name": "Dimmable downlights",
+"query": "dimmable downlight",
+"parent": "Downlights",
+"by": "type",
+"slug": "dimmable-downlights"
+},
+{
+"name": "Sofas",
+"query": "sofa",
+"parent": "Furniture",
+"by": "type",
+"slug": "sofas"
+},
+{
+"name": "Sofa beds",
+"query": "sofa bed",
+"parent": "Furniture",
+"by": "type",
+"slug": "sofa-beds"
+},
+{
+"name": "Chairs",
+"query": "chair",
+"parent": "Furniture",
+"by": "type",
+"slug": "chairs"
+},
+{
+"name": "Tables",
+"query": "table",
+"parent": "Furniture",
+"by": "type",
+"slug": "tables"
+},
+{
+"name": "Beds",
+"query": "bed",
+"parent": "Furniture",
+"by": "type",
+"slug": "beds"
+},
+{
+"name": "Mattresses",
+"query": "mattress",
+"parent": "Furniture",
+"by": "type",
+"slug": "mattresses"
+},
+{
+"name": "Bedside tables",
+"query": "bedside table",
+"parent": "Furniture",
+"by": "type",
+"slug": "bedside-tables"
+},
+{
+"name": "Wardrobes",
+"query": "wardrobe",
+"parent": "Furniture",
+"by": "type",
+"slug": "wardrobes"
+},
+{
+"name": "Desks",
+"query": "desk",
+"parent": "Furniture",
+"by": "type",
+"slug": "desks"
+},
+{
+"name": "Shelving",
+"query": "shelving",
+"parent": "Furniture",
+"by": "type",
+"slug": "shelving"
+},
+{
+"name": "Bookcases",
+"query": "bookcase",
+"parent": "Furniture",
+"by": "type",
+"slug": "bookcases"
+},
+{
+"name": "Office chairs",
+"query": "office chair",
+"parent": "Furniture",
+"by": "type",
+"slug": "office-chairs"
+},
+{
+"name": "Garden furniture",
+"query": "garden furniture",
+"parent": "Furniture",
+"by": "type",
+"slug": "garden-furniture"
+},
+{
+"name": "2 seater sofas",
+"query": "2 seater sofa",
+"parent": "Sofas",
+"by": "size",
+"slug": "2-seater-sofas"
+},
+{
+"name": "3 seater sofas",
+"query": "3 seater sofa",
+"parent": "Sofas",
+"by": "size",
+"slug": "3-seater-sofas"
+},
+{
+"name": "4 seater sofas",
+"query": "4 seater sofa",
+"parent": "Sofas",
+"by": "size",
+"slug": "4-seater-sofas"
+},
+{
+"name": "Corner sofas",
+"query": "corner sofa",
+"parent": "Sofas",
+"by": "size",
+"slug": "corner-sofas"
+},
+{
+"name": "Small sofas",
+"query": "small sofa",
+"parent": "Sofas",
+"by": "size",
+"slug": "small-sofas"
+},
+{
+"name": "Compact sofas",
+"query": "compact sofa",
+"parent": "Sofas",
+"by": "size",
+"slug": "compact-sofas"
+},
+{
+"name": "Large sofas",
+"query": "large sofa",
+"parent": "Sofas",
+"by": "size",
+"slug": "large-sofas"
+},
+{
+"name": "Modular sofas",
+"query": "modular sofa",
+"parent": "Sofas",
+"by": "type",
+"slug": "modular-sofas"
+},
+{
+"name": "Chesterfield sofas",
+"query": "chesterfield sofa",
+"parent": "Sofas",
+"by": "type",
+"slug": "chesterfield-sofas"
+},
+{
+"name": "Curved sofas",
+"query": "curved sofa",
+"parent": "Sofas",
+"by": "type",
+"slug": "curved-sofas"
+},
+{
+"name": "Recliner sofas",
+"query": "recliner sofa",
+"parent": "Sofas",
+"by": "type",
+"slug": "recliner-sofas"
+},
+{
+"name": "Sectional sofas",
+"query": "sectional sofa",
+"parent": "Sofas",
+"by": "type",
+"slug": "sectional-sofas"
+},
+{
+"name": "L shaped sofas",
+"query": "l shaped sofa",
+"parent": "Sofas",
+"by": "type",
+"slug": "l-shaped-sofas"
+},
+{
+"name": "Modern sofas",
+"query": "modern sofa",
+"parent": "Sofas",
+"by": "type",
+"slug": "modern-sofas"
+},
+{
+"name": "Loveseat sofas",
+"query": "loveseat sofa",
+"parent": "Sofas",
+"by": "type",
+"slug": "loveseat-sofas"
+},
+{
+"name": "Fabric sofas",
+"query": "fabric sofa",
+"parent": "Sofas",
+"by": "material",
+"slug": "fabric-sofas"
+},
+{
+"name": "Velvet sofas",
+"query": "velvet sofa",
+"parent": "Sofas",
+"by": "material",
+"slug": "velvet-sofas"
+},
+{
+"name": "Leather sofas",
+"query": "leather sofa",
+"parent": "Sofas",
+"by": "material",
+"slug": "leather-sofas"
+},
+{
+"name": "Faux leather sofas",
+"query": "faux leather sofa",
+"parent": "Sofas",
+"by": "material",
+"slug": "faux-leather-sofas"
+},
+{
+"name": "Linen sofas",
+"query": "linen sofa",
+"parent": "Sofas",
+"by": "material",
+"slug": "linen-sofas"
+},
+{
+"name": "Boucle sofas",
+"query": "boucle sofa",
+"parent": "Sofas",
+"by": "material",
+"slug": "boucle-sofas"
+},
+{
+"name": "Chenille sofas",
+"query": "chenille sofa",
+"parent": "Sofas",
+"by": "material",
+"slug": "chenille-sofas"
+},
+{
+"name": "Grey sofas",
+"query": "grey sofa",
+"parent": "Sofas",
+"by": "colour",
+"slug": "grey-sofas"
+},
+{
+"name": "Dark grey sofas",
+"query": "dark grey sofa",
+"parent": "Sofas",
+"by": "colour",
+"slug": "dark-grey-sofas"
+},
+{
+"name": "Green sofas",
+"query": "green sofa",
+"parent": "Sofas",
+"by": "colour",
+"slug": "green-sofas"
+},
+{
+"name": "Olive green sofas",
+"query": "olive green sofa",
+"parent": "Sofas",
+"by": "colour",
+"slug": "olive-green-sofas"
+},
+{
+"name": "Beige sofas",
+"query": "beige sofa",
+"parent": "Sofas",
+"by": "colour",
+"slug": "beige-sofas"
+},
+{
+"name": "Cream sofas",
+"query": "cream sofa",
+"parent": "Sofas",
+"by": "colour",
+"slug": "cream-sofas"
+},
+{
+"name": "Navy sofas",
+"query": "navy sofa",
+"parent": "Sofas",
+"by": "colour",
+"slug": "navy-sofas"
+},
+{
+"name": "Blue sofas",
+"query": "blue sofa",
+"parent": "Sofas",
+"by": "colour",
+"slug": "blue-sofas"
+},
+{
+"name": "White sofas",
+"query": "white sofa",
+"parent": "Sofas",
+"by": "colour",
+"slug": "white-sofas"
+},
+{
+"name": "Black sofas",
+"query": "black sofa",
+"parent": "Sofas",
+"by": "colour",
+"slug": "black-sofas"
+},
+{
+"name": "Brown sofas",
+"query": "brown sofa",
+"parent": "Sofas",
+"by": "colour",
+"slug": "brown-sofas"
+},
+{
+"name": "Pink sofas",
+"query": "pink sofa",
+"parent": "Sofas",
+"by": "colour",
+"slug": "pink-sofas"
+},
+{
+"name": "Charcoal sofas",
+"query": "charcoal sofa",
+"parent": "Sofas",
+"by": "colour",
+"slug": "charcoal-sofas"
+},
+{
+"name": "Red sofas",
+"query": "red sofa",
+"parent": "Sofas",
+"by": "colour",
+"slug": "red-sofas"
+},
+{
+"name": "Grey 3 seater sofas",
+"query": "grey 3 seater sofa",
+"parent": "3 seater sofas",
+"by": "type",
+"slug": "grey-3-seater-sofas"
+},
+{
+"name": "Green 3 seater sofas",
+"query": "green 3 seater sofa",
+"parent": "3 seater sofas",
+"by": "type",
+"slug": "green-3-seater-sofas"
+},
+{
+"name": "Beige 3 seater sofas",
+"query": "beige 3 seater sofa",
+"parent": "3 seater sofas",
+"by": "type",
+"slug": "beige-3-seater-sofas"
+},
+{
+"name": "Blue 3 seater sofas",
+"query": "blue 3 seater sofa",
+"parent": "3 seater sofas",
+"by": "type",
+"slug": "blue-3-seater-sofas"
+},
+{
+"name": "Fabric 3 seater sofas",
+"query": "fabric 3 seater sofa",
+"parent": "3 seater sofas",
+"by": "type",
+"slug": "fabric-3-seater-sofas"
+},
+{
+"name": "Velvet 3 seater sofas",
+"query": "velvet 3 seater sofa",
+"parent": "3 seater sofas",
+"by": "type",
+"slug": "velvet-3-seater-sofas"
+},
+{
+"name": "Leather 3 seater sofas",
+"query": "leather 3 seater sofa",
+"parent": "3 seater sofas",
+"by": "type",
+"slug": "leather-3-seater-sofas"
+},
+{
+"name": "Cream 3 seater sofas",
+"query": "cream 3 seater sofa",
+"parent": "3 seater sofas",
+"by": "type",
+"slug": "cream-3-seater-sofas"
+},
+{
+"name": "Black 3 seater sofas",
+"query": "black 3 seater sofa",
+"parent": "3 seater sofas",
+"by": "type",
+"slug": "black-3-seater-sofas"
+},
+{
+"name": "Chesterfield 3 seater sofas",
+"query": "chesterfield 3 seater sofa",
+"parent": "3 seater sofas",
+"by": "type",
+"slug": "chesterfield-3-seater-sofas"
+},
+{
+"name": "Modern 3 seater sofas",
+"query": "modern 3 seater sofa",
+"parent": "3 seater sofas",
+"by": "type",
+"slug": "modern-3-seater-sofas"
+},
+{
+"name": "Grey 2 seater sofas",
+"query": "grey 2 seater sofa",
+"parent": "2 seater sofas",
+"by": "type",
+"slug": "grey-2-seater-sofas"
+},
+{
+"name": "Green 2 seater sofas",
+"query": "green 2 seater sofa",
+"parent": "2 seater sofas",
+"by": "type",
+"slug": "green-2-seater-sofas"
+},
+{
+"name": "Beige 2 seater sofas",
+"query": "beige 2 seater sofa",
+"parent": "2 seater sofas",
+"by": "type",
+"slug": "beige-2-seater-sofas"
+},
+{
+"name": "Blue 2 seater sofas",
+"query": "blue 2 seater sofa",
+"parent": "2 seater sofas",
+"by": "type",
+"slug": "blue-2-seater-sofas"
+},
+{
+"name": "Fabric 2 seater sofas",
+"query": "fabric 2 seater sofa",
+"parent": "2 seater sofas",
+"by": "type",
+"slug": "fabric-2-seater-sofas"
+},
+{
+"name": "Velvet 2 seater sofas",
+"query": "velvet 2 seater sofa",
+"parent": "2 seater sofas",
+"by": "type",
+"slug": "velvet-2-seater-sofas"
+},
+{
+"name": "Leather 2 seater sofas",
+"query": "leather 2 seater sofa",
+"parent": "2 seater sofas",
+"by": "type",
+"slug": "leather-2-seater-sofas"
+},
+{
+"name": "Small 2 seater sofas",
+"query": "small 2 seater sofa",
+"parent": "2 seater sofas",
+"by": "type",
+"slug": "small-2-seater-sofas"
+},
+{
+"name": "Cream 2 seater sofas",
+"query": "cream 2 seater sofa",
+"parent": "2 seater sofas",
+"by": "type",
+"slug": "cream-2-seater-sofas"
+},
+{
+"name": "Grey corner sofas",
+"query": "grey corner sofa",
+"parent": "Corner sofas",
+"by": "type",
+"slug": "grey-corner-sofas"
+},
+{
+"name": "Green corner sofas",
+"query": "green corner sofa",
+"parent": "Corner sofas",
+"by": "type",
+"slug": "green-corner-sofas"
+},
+{
+"name": "Beige corner sofas",
+"query": "beige corner sofa",
+"parent": "Corner sofas",
+"by": "type",
+"slug": "beige-corner-sofas"
+},
+{
+"name": "Fabric corner sofas",
+"query": "fabric corner sofa",
+"parent": "Corner sofas",
+"by": "type",
+"slug": "fabric-corner-sofas"
+},
+{
+"name": "Leather corner sofas",
+"query": "leather corner sofa",
+"parent": "Corner sofas",
+"by": "type",
+"slug": "leather-corner-sofas"
+},
+{
+"name": "Large corner sofas",
+"query": "large corner sofa",
+"parent": "Corner sofas",
+"by": "type",
+"slug": "large-corner-sofas"
+},
+{
+"name": "Corner sofas with storage",
+"query": "corner sofa with storage",
+"parent": "Corner sofas",
+"by": "type",
+"slug": "corner-sofas-with-storage"
+},
+{
+"name": "Grey sofa beds",
+"query": "grey sofa bed",
+"parent": "Sofa beds",
+"by": "colour",
+"slug": "grey-sofa-beds"
+},
+{
+"name": "Dark grey sofa beds",
+"query": "dark grey sofa bed",
+"parent": "Sofa beds",
+"by": "colour",
+"slug": "dark-grey-sofa-beds"
+},
+{
+"name": "Green sofa beds",
+"query": "green sofa bed",
+"parent": "Sofa beds",
+"by": "colour",
+"slug": "green-sofa-beds"
+},
+{
+"name": "Beige sofa beds",
+"query": "beige sofa bed",
+"parent": "Sofa beds",
+"by": "colour",
+"slug": "beige-sofa-beds"
+},
+{
+"name": "Blue sofa beds",
+"query": "blue sofa bed",
+"parent": "Sofa beds",
+"by": "colour",
+"slug": "blue-sofa-beds"
+},
+{
+"name": "Black sofa beds",
+"query": "black sofa bed",
+"parent": "Sofa beds",
+"by": "colour",
+"slug": "black-sofa-beds"
+},
+{
+"name": "Cream sofa beds",
+"query": "cream sofa bed",
+"parent": "Sofa beds",
+"by": "colour",
+"slug": "cream-sofa-beds"
+},
+{
+"name": "Brown sofa beds",
+"query": "brown sofa bed",
+"parent": "Sofa beds",
+"by": "colour",
+"slug": "brown-sofa-beds"
+},
+{
+"name": "Corner sofa beds",
+"query": "corner sofa bed",
+"parent": "Sofa beds",
+"by": "type",
+"slug": "corner-sofa-beds"
+},
+{
+"name": "2 seater sofa beds",
+"query": "2 seater sofa bed",
+"parent": "Sofa beds",
+"by": "type",
+"slug": "2-seater-sofa-beds"
+},
+{
+"name": "3 seater sofa beds",
+"query": "3 seater sofa bed",
+"parent": "Sofa beds",
+"by": "type",
+"slug": "3-seater-sofa-beds"
+},
+{
+"name": "Sofa beds with storage",
+"query": "sofa bed with storage",
+"parent": "Sofa beds",
+"by": "type",
+"slug": "sofa-beds-with-storage"
+},
+{
+"name": "Pull out sofa beds",
+"query": "pull out sofa bed",
+"parent": "Sofa beds",
+"by": "type",
+"slug": "pull-out-sofa-beds"
+},
+{
+"name": "Double sofa beds",
+"query": "double sofa bed",
+"parent": "Sofa beds",
+"by": "type",
+"slug": "double-sofa-beds"
+},
+{
+"name": "Single sofa beds",
+"query": "single sofa bed",
+"parent": "Sofa beds",
+"by": "type",
+"slug": "single-sofa-beds"
+},
+{
+"name": "Small sofa beds",
+"query": "small sofa bed",
+"parent": "Sofa beds",
+"by": "type",
+"slug": "small-sofa-beds"
+},
+{
+"name": "Folding sofa beds",
+"query": "folding sofa bed",
+"parent": "Sofa beds",
+"by": "type",
+"slug": "folding-sofa-beds"
+},
+{
+"name": "Fabric sofa beds",
+"query": "fabric sofa bed",
+"parent": "Sofa beds",
+"by": "material",
+"slug": "fabric-sofa-beds"
+},
+{
+"name": "Velvet sofa beds",
+"query": "velvet sofa bed",
+"parent": "Sofa beds",
+"by": "material",
+"slug": "velvet-sofa-beds"
+},
+{
+"name": "Linen sofa beds",
+"query": "linen sofa bed",
+"parent": "Sofa beds",
+"by": "material",
+"slug": "linen-sofa-beds"
+},
+{
+"name": "Leather sofa beds",
+"query": "leather sofa bed",
+"parent": "Sofa beds",
+"by": "material",
+"slug": "leather-sofa-beds"
+},
+{
+"name": "Corduroy sofa beds",
+"query": "corduroy sofa bed",
+"parent": "Sofa beds",
+"by": "material",
+"slug": "corduroy-sofa-beds"
+},
+{
+"name": "Dining chairs",
+"query": "dining chair",
+"parent": "Chairs",
+"by": "type",
+"slug": "dining-chairs"
+},
+{
+"name": "Armchairs",
+"query": "armchair",
+"parent": "Chairs",
+"by": "type",
+"slug": "armchairs"
+},
+{
+"name": "Lounge chairs",
+"query": "lounge chair",
+"parent": "Chairs",
+"by": "type",
+"slug": "lounge-chairs"
+},
+{
+"name": "Accent chairs",
+"query": "accent chair",
+"parent": "Chairs",
+"by": "type",
+"slug": "accent-chairs"
+},
+{
+"name": "Recliner chairs",
+"query": "recliner chair",
+"parent": "Chairs",
+"by": "type",
+"slug": "recliner-chairs"
+},
+{
+"name": "Swivel chairs",
+"query": "swivel chair",
+"parent": "Chairs",
+"by": "type",
+"slug": "swivel-chairs"
+},
+{
+"name": "High back chairs",
+"query": "high back chair",
+"parent": "Chairs",
+"by": "type",
+"slug": "high-back-chairs"
+},
+{
+"name": "Wingback chairs",
+"query": "wingback chair",
+"parent": "Chairs",
+"by": "type",
+"slug": "wingback-chairs"
+},
+{
+"name": "Folding chairs",
+"query": "folding chair",
+"parent": "Chairs",
+"by": "type",
+"slug": "folding-chairs"
+},
+{
+"name": "Bar stools",
+"query": "bar stool",
+"parent": "Chairs",
+"by": "type",
+"slug": "bar-stools"
+},
+{
+"name": "Gaming chairs",
+"query": "gaming chair",
+"parent": "Chairs",
+"by": "type",
+"slug": "gaming-chairs"
+},
+{
+"name": "Bean bag chairs",
+"query": "bean bag chair",
+"parent": "Chairs",
+"by": "type",
+"slug": "bean-bag-chairs"
+},
+{
+"name": "Rocking chairs",
+"query": "rocking chair",
+"parent": "Chairs",
+"by": "type",
+"slug": "rocking-chairs"
+},
+{
+"name": "Tub chairs",
+"query": "tub chair",
+"parent": "Chairs",
+"by": "type",
+"slug": "tub-chairs"
+},
+{
+"name": "Chairs with footstools",
+"query": "chair with footstool",
+"parent": "Chairs",
+"by": "type",
+"slug": "chairs-with-footstools"
+},
+{
+"name": "Bedroom chairs",
+"query": "bedroom chair",
+"parent": "Chairs",
+"by": "type",
+"slug": "bedroom-chairs"
+},
+{
+"name": "Reading chairs",
+"query": "reading chair",
+"parent": "Chairs",
+"by": "type",
+"slug": "reading-chairs"
+},
+{
+"name": "Kitchen chairs",
+"query": "kitchen chair",
+"parent": "Chairs",
+"by": "type",
+"slug": "kitchen-chairs"
+},
+{
+"name": "Occasional chairs",
+"query": "occasional chair",
+"parent": "Chairs",
+"by": "type",
+"slug": "occasional-chairs"
+},
+{
+"name": "Desk chairs",
+"query": "desk chair",
+"parent": "Chairs",
+"by": "type",
+"slug": "desk-chairs"
+},
+{
+"name": "Chaise lounges",
+"query": "chaise lounge",
+"parent": "Chairs",
+"by": "type",
+"slug": "chaise-lounges"
+},
+{
+"name": "Dining chair sets",
+"query": "dining chair set",
+"parent": "Chairs",
+"by": "type",
+"slug": "dining-chair-sets"
+},
+{
+"name": "Velvet chairs",
+"query": "velvet chair",
+"parent": "Chairs",
+"by": "material",
+"slug": "velvet-chairs"
+},
+{
+"name": "Boucle chairs",
+"query": "boucle chair",
+"parent": "Chairs",
+"by": "material",
+"slug": "boucle-chairs"
+},
+{
+"name": "Rattan chairs",
+"query": "rattan chair",
+"parent": "Chairs",
+"by": "material",
+"slug": "rattan-chairs"
+},
+{
+"name": "Leather chairs",
+"query": "leather chair",
+"parent": "Chairs",
+"by": "material",
+"slug": "leather-chairs"
+},
+{
+"name": "Faux leather chairs",
+"query": "faux leather chair",
+"parent": "Chairs",
+"by": "material",
+"slug": "faux-leather-chairs"
+},
+{
+"name": "Linen chairs",
+"query": "linen chair",
+"parent": "Chairs",
+"by": "material",
+"slug": "linen-chairs"
+},
+{
+"name": "Wooden chairs",
+"query": "wood chair",
+"parent": "Chairs",
+"by": "material",
+"slug": "wooden-chairs"
+},
+{
+"name": "Metal chairs",
+"query": "metal chair",
+"parent": "Chairs",
+"by": "material",
+"slug": "metal-chairs"
+},
+{
+"name": "Grey dining chairs",
+"query": "grey dining chair",
+"parent": "Dining chairs",
+"by": "colour",
+"slug": "grey-dining-chairs"
+},
+{
+"name": "Black dining chairs",
+"query": "black dining chair",
+"parent": "Dining chairs",
+"by": "colour",
+"slug": "black-dining-chairs"
+},
+{
+"name": "White dining chairs",
+"query": "white dining chair",
+"parent": "Dining chairs",
+"by": "colour",
+"slug": "white-dining-chairs"
+},
+{
+"name": "Beige dining chairs",
+"query": "beige dining chair",
+"parent": "Dining chairs",
+"by": "colour",
+"slug": "beige-dining-chairs"
+},
+{
+"name": "Green dining chairs",
+"query": "green dining chair",
+"parent": "Dining chairs",
+"by": "colour",
+"slug": "green-dining-chairs"
+},
+{
+"name": "Blue dining chairs",
+"query": "blue dining chair",
+"parent": "Dining chairs",
+"by": "colour",
+"slug": "blue-dining-chairs"
+},
+{
+"name": "Cream dining chairs",
+"query": "cream dining chair",
+"parent": "Dining chairs",
+"by": "colour",
+"slug": "cream-dining-chairs"
+},
+{
+"name": "Brown dining chairs",
+"query": "brown dining chair",
+"parent": "Dining chairs",
+"by": "colour",
+"slug": "brown-dining-chairs"
+},
+{
+"name": "Pink dining chairs",
+"query": "pink dining chair",
+"parent": "Dining chairs",
+"by": "colour",
+"slug": "pink-dining-chairs"
+},
+{
+"name": "Velvet dining chairs",
+"query": "velvet dining chair",
+"parent": "Dining chairs",
+"by": "material",
+"slug": "velvet-dining-chairs"
+},
+{
+"name": "Leather dining chairs",
+"query": "leather dining chair",
+"parent": "Dining chairs",
+"by": "material",
+"slug": "leather-dining-chairs"
+},
+{
+"name": "Faux leather dining chairs",
+"query": "faux leather dining chair",
+"parent": "Dining chairs",
+"by": "material",
+"slug": "faux-leather-dining-chairs"
+},
+{
+"name": "Fabric dining chairs",
+"query": "fabric dining chair",
+"parent": "Dining chairs",
+"by": "material",
+"slug": "fabric-dining-chairs"
+},
+{
+"name": "Linen dining chairs",
+"query": "linen dining chair",
+"parent": "Dining chairs",
+"by": "material",
+"slug": "linen-dining-chairs"
+},
+{
+"name": "Boucle dining chairs",
+"query": "boucle dining chair",
+"parent": "Dining chairs",
+"by": "material",
+"slug": "boucle-dining-chairs"
+},
+{
+"name": "Wooden dining chairs",
+"query": "wood dining chair",
+"parent": "Dining chairs",
+"by": "material",
+"slug": "wooden-dining-chairs"
+},
+{
+"name": "Oak dining chairs",
+"query": "oak dining chair",
+"parent": "Dining chairs",
+"by": "material",
+"slug": "oak-dining-chairs"
+},
+{
+"name": "Upholstered dining chairs",
+"query": "upholstered dining chair",
+"parent": "Dining chairs",
+"by": "material",
+"slug": "upholstered-dining-chairs"
+},
+{
+"name": "Rattan dining chairs",
+"query": "rattan dining chair",
+"parent": "Dining chairs",
+"by": "material",
+"slug": "rattan-dining-chairs"
+},
+{
+"name": "Metal dining chairs",
+"query": "metal dining chair",
+"parent": "Dining chairs",
+"by": "material",
+"slug": "metal-dining-chairs"
+},
+{
+"name": "Set of 2 dining chairs",
+"query": "set of 2 dining chairs",
+"parent": "Dining chairs",
+"by": "type",
+"slug": "set-of-2-dining-chairs"
+},
+{
+"name": "Set of 4 dining chairs",
+"query": "set of 4 dining chairs",
+"parent": "Dining chairs",
+"by": "type",
+"slug": "set-of-4-dining-chairs"
+},
+{
+"name": "High back dining chairs",
+"query": "high back dining chair",
+"parent": "Dining chairs",
+"by": "type",
+"slug": "high-back-dining-chairs"
+},
+{
+"name": "Modern dining chairs",
+"query": "modern dining chair",
+"parent": "Dining chairs",
+"by": "type",
+"slug": "modern-dining-chairs"
+},
+{
+"name": "Dining chairs with arms",
+"query": "dining chair with arms",
+"parent": "Dining chairs",
+"by": "type",
+"slug": "dining-chairs-with-arms"
+},
+{
+"name": "Swivel dining chairs",
+"query": "swivel dining chair",
+"parent": "Dining chairs",
+"by": "type",
+"slug": "swivel-dining-chairs"
+},
+{
+"name": "Cantilever dining chairs",
+"query": "cantilever dining chair",
+"parent": "Dining chairs",
+"by": "type",
+"slug": "cantilever-dining-chairs"
+},
+{
+"name": "Grey armchairs",
+"query": "grey armchair",
+"parent": "Armchairs",
+"by": "colour",
+"slug": "grey-armchairs"
+},
+{
+"name": "Green armchairs",
+"query": "green armchair",
+"parent": "Armchairs",
+"by": "colour",
+"slug": "green-armchairs"
+},
+{
+"name": "Beige armchairs",
+"query": "beige armchair",
+"parent": "Armchairs",
+"by": "colour",
+"slug": "beige-armchairs"
+},
+{
+"name": "Blue armchairs",
+"query": "blue armchair",
+"parent": "Armchairs",
+"by": "colour",
+"slug": "blue-armchairs"
+},
+{
+"name": "Brown armchairs",
+"query": "brown armchair",
+"parent": "Armchairs",
+"by": "colour",
+"slug": "brown-armchairs"
+},
+{
+"name": "Cream armchairs",
+"query": "cream armchair",
+"parent": "Armchairs",
+"by": "colour",
+"slug": "cream-armchairs"
+},
+{
+"name": "White armchairs",
+"query": "white armchair",
+"parent": "Armchairs",
+"by": "colour",
+"slug": "white-armchairs"
+},
+{
+"name": "Black armchairs",
+"query": "black armchair",
+"parent": "Armchairs",
+"by": "colour",
+"slug": "black-armchairs"
+},
+{
+"name": "Dark grey armchairs",
+"query": "dark grey armchair",
+"parent": "Armchairs",
+"by": "colour",
+"slug": "dark-grey-armchairs"
+},
+{
+"name": "Navy armchairs",
+"query": "navy armchair",
+"parent": "Armchairs",
+"by": "colour",
+"slug": "navy-armchairs"
+},
+{
+"name": "Swivel armchairs",
+"query": "swivel armchair",
+"parent": "Armchairs",
+"by": "type",
+"slug": "swivel-armchairs"
+},
+{
+"name": "Recliner armchairs",
+"query": "recliner armchair",
+"parent": "Armchairs",
+"by": "type",
+"slug": "recliner-armchairs"
+},
+{
+"name": "Wingback armchairs",
+"query": "wingback armchair",
+"parent": "Armchairs",
+"by": "type",
+"slug": "wingback-armchairs"
+},
+{
+"name": "Armchairs with footstools",
+"query": "armchair with footstool",
+"parent": "Armchairs",
+"by": "type",
+"slug": "armchairs-with-footstools"
+},
+{
+"name": "Modern armchairs",
+"query": "modern armchair",
+"parent": "Armchairs",
+"by": "type",
+"slug": "modern-armchairs"
+},
+{
+"name": "High back armchairs",
+"query": "high back armchair",
+"parent": "Armchairs",
+"by": "type",
+"slug": "high-back-armchairs"
+},
+{
+"name": "Electric recliner armchairs",
+"query": "electric recliner armchair",
+"parent": "Armchairs",
+"by": "type",
+"slug": "electric-recliner-armchairs"
+},
+{
+"name": "Small armchairs",
+"query": "small armchair",
+"parent": "Armchairs",
+"by": "type",
+"slug": "small-armchairs"
+},
+{
+"name": "Velvet armchairs",
+"query": "velvet armchair",
+"parent": "Armchairs",
+"by": "material",
+"slug": "velvet-armchairs"
+},
+{
+"name": "Fabric armchairs",
+"query": "fabric armchair",
+"parent": "Armchairs",
+"by": "material",
+"slug": "fabric-armchairs"
+},
+{
+"name": "Leather armchairs",
+"query": "leather armchair",
+"parent": "Armchairs",
+"by": "material",
+"slug": "leather-armchairs"
+},
+{
+"name": "Boucle armchairs",
+"query": "boucle armchair",
+"parent": "Armchairs",
+"by": "material",
+"slug": "boucle-armchairs"
+},
+{
+"name": "Linen armchairs",
+"query": "linen armchair",
+"parent": "Armchairs",
+"by": "material",
+"slug": "linen-armchairs"
+},
+{
+"name": "Faux leather armchairs",
+"query": "faux leather armchair",
+"parent": "Armchairs",
+"by": "material",
+"slug": "faux-leather-armchairs"
+},
+{
+"name": "Tweed armchairs",
+"query": "tweed armchair",
+"parent": "Armchairs",
+"by": "material",
+"slug": "tweed-armchairs"
+},
+{
+"name": "Chenille armchairs",
+"query": "chenille armchair",
+"parent": "Armchairs",
+"by": "material",
+"slug": "chenille-armchairs"
+},
+{
+"name": "Electric recliner chairs",
+"query": "electric recliner chair",
+"parent": "Recliner chairs",
+"by": "type",
+"slug": "electric-recliner-chairs"
+},
+{
+"name": "Fabric recliner chairs",
+"query": "fabric recliner chair",
+"parent": "Recliner chairs",
+"by": "type",
+"slug": "fabric-recliner-chairs"
+},
+{
+"name": "Leather recliner chairs",
+"query": "leather recliner chair",
+"parent": "Recliner chairs",
+"by": "type",
+"slug": "leather-recliner-chairs"
+},
+{
+"name": "Grey recliner chairs",
+"query": "grey recliner chair",
+"parent": "Recliner chairs",
+"by": "type",
+"slug": "grey-recliner-chairs"
+},
+{
+"name": "Swivel recliner chairs",
+"query": "swivel recliner chair",
+"parent": "Recliner chairs",
+"by": "type",
+"slug": "swivel-recliner-chairs"
+},
+{
+"name": "Gaming bean bags",
+"query": "gaming bean bag chair",
+"parent": "Bean bag chairs",
+"by": "type",
+"slug": "gaming-bean-bags"
+},
+{
+"name": "Kids bean bags",
+"query": "kids bean bag chair",
+"parent": "Bean bag chairs",
+"by": "type",
+"slug": "kids-bean-bags"
+},
+{
+"name": "Outdoor bean bags",
+"query": "outdoor bean bag chair",
+"parent": "Bean bag chairs",
+"by": "type",
+"slug": "outdoor-bean-bags"
+},
+{
+"name": "Adult bean bags",
+"query": "adult bean bag chair",
+"parent": "Bean bag chairs",
+"by": "type",
+"slug": "adult-bean-bags"
+},
+{
+"name": "Large bean bags",
+"query": "large bean bag chair",
+"parent": "Bean bag chairs",
+"by": "type",
+"slug": "large-bean-bags"
+},
+{
+"name": "Bean bags with footstools",
+"query": "bean bag chair with footstool",
+"parent": "Bean bag chairs",
+"by": "type",
+"slug": "bean-bags-with-footstools"
+},
+{
+"name": "Mesh office chairs",
+"query": "mesh office chair",
+"parent": "Office chairs",
+"by": "type",
+"slug": "mesh-office-chairs"
+},
+{
+"name": "Velvet office chairs",
+"query": "velvet office chair",
+"parent": "Office chairs",
+"by": "type",
+"slug": "velvet-office-chairs"
+},
+{
+"name": "Grey office chairs",
+"query": "grey office chair",
+"parent": "Office chairs",
+"by": "type",
+"slug": "grey-office-chairs"
+},
+{
+"name": "Black office chairs",
+"query": "black office chair",
+"parent": "Office chairs",
+"by": "type",
+"slug": "black-office-chairs"
+},
+{
+"name": "White office chairs",
+"query": "white office chair",
+"parent": "Office chairs",
+"by": "type",
+"slug": "white-office-chairs"
+},
+{
+"name": "Swivel office chairs",
+"query": "swivel office chair",
+"parent": "Office chairs",
+"by": "type",
+"slug": "swivel-office-chairs"
+},
+{
+"name": "Ergonomic office chairs",
+"query": "ergonomic office chair",
+"parent": "Office chairs",
+"by": "type",
+"slug": "ergonomic-office-chairs"
+},
+{
+"name": "Leather office chairs",
+"query": "leather office chair",
+"parent": "Office chairs",
+"by": "type",
+"slug": "leather-office-chairs"
+},
+{
+"name": "Home office chairs",
+"query": "home office chair",
+"parent": "Office chairs",
+"by": "type",
+"slug": "home-office-chairs"
+},
+{
+"name": "Dining tables",
+"query": "dining table",
+"parent": "Tables",
+"by": "type",
+"slug": "dining-tables"
+},
+{
+"name": "Coffee tables",
+"query": "coffee table",
+"parent": "Tables",
+"by": "type",
+"slug": "coffee-tables"
+},
+{
+"name": "Side tables",
+"query": "side table",
+"parent": "Tables",
+"by": "type",
+"slug": "side-tables"
+},
+{
+"name": "Console tables",
+"query": "console table",
+"parent": "Tables",
+"by": "type",
+"slug": "console-tables"
+},
+{
+"name": "Dressing tables",
+"query": "dressing table",
+"parent": "Tables",
+"by": "type",
+"slug": "dressing-tables"
+},
+{
+"name": "Nesting tables",
+"query": "nesting table",
+"parent": "Tables",
+"by": "type",
+"slug": "nesting-tables"
+},
+{
+"name": "Bar tables",
+"query": "bar table",
+"parent": "Tables",
+"by": "type",
+"slug": "bar-tables"
+},
+{
+"name": "End tables",
+"query": "end table",
+"parent": "Tables",
+"by": "type",
+"slug": "end-tables"
+},
+{
+"name": "Kitchen tables",
+"query": "kitchen table",
+"parent": "Tables",
+"by": "type",
+"slug": "kitchen-tables"
+},
+{
+"name": "Folding tables",
+"query": "folding table",
+"parent": "Tables",
+"by": "type",
+"slug": "folding-tables"
+},
+{
+"name": "Hallway tables",
+"query": "hallway table",
+"parent": "Tables",
+"by": "type",
+"slug": "hallway-tables"
+},
+{
+"name": "Dining table sets",
+"query": "dining table set",
+"parent": "Tables",
+"by": "type",
+"slug": "dining-table-sets"
+},
+{
+"name": "Lamp tables",
+"query": "lamp table",
+"parent": "Tables",
+"by": "type",
+"slug": "lamp-tables"
+},
+{
+"name": "Round dining tables",
+"query": "round dining table",
+"parent": "Dining tables",
+"by": "shape",
+"slug": "round-dining-tables"
+},
+{
+"name": "Oval dining tables",
+"query": "oval dining table",
+"parent": "Dining tables",
+"by": "shape",
+"slug": "oval-dining-tables"
+},
+{
+"name": "Square dining tables",
+"query": "square dining table",
+"parent": "Dining tables",
+"by": "shape",
+"slug": "square-dining-tables"
+},
+{
+"name": "Extending dining tables",
+"query": "extending dining table",
+"parent": "Dining tables",
+"by": "shape",
+"slug": "extending-dining-tables"
+},
+{
+"name": "Rectangular dining tables",
+"query": "rectangular dining table",
+"parent": "Dining tables",
+"by": "shape",
+"slug": "rectangular-dining-tables"
+},
+{
+"name": "Small dining tables",
+"query": "small dining table",
+"parent": "Dining tables",
+"by": "shape",
+"slug": "small-dining-tables"
+},
+{
+"name": "Large dining tables",
+"query": "large dining table",
+"parent": "Dining tables",
+"by": "shape",
+"slug": "large-dining-tables"
+},
+{
+"name": "Pedestal dining tables",
+"query": "pedestal dining table",
+"parent": "Dining tables",
+"by": "shape",
+"slug": "pedestal-dining-tables"
+},
+{
+"name": "Oak dining tables",
+"query": "oak dining table",
+"parent": "Dining tables",
+"by": "material",
+"slug": "oak-dining-tables"
+},
+{
+"name": "Marble dining tables",
+"query": "marble dining table",
+"parent": "Dining tables",
+"by": "material",
+"slug": "marble-dining-tables"
+},
+{
+"name": "Glass dining tables",
+"query": "glass dining table",
+"parent": "Dining tables",
+"by": "material",
+"slug": "glass-dining-tables"
+},
+{
+"name": "Walnut dining tables",
+"query": "walnut dining table",
+"parent": "Dining tables",
+"by": "material",
+"slug": "walnut-dining-tables"
+},
+{
+"name": "Wooden dining tables",
+"query": "wood dining table",
+"parent": "Dining tables",
+"by": "material",
+"slug": "wooden-dining-tables"
+},
+{
+"name": "Ceramic dining tables",
+"query": "ceramic dining table",
+"parent": "Dining tables",
+"by": "material",
+"slug": "ceramic-dining-tables"
+},
+{
+"name": "Solid wood dining tables",
+"query": "solid wood dining table",
+"parent": "Dining tables",
+"by": "material",
+"slug": "solid-wood-dining-tables"
+},
+{
+"name": "Stone dining tables",
+"query": "stone dining table",
+"parent": "Dining tables",
+"by": "material",
+"slug": "stone-dining-tables"
+},
+{
+"name": "Black dining tables",
+"query": "black dining table",
+"parent": "Dining tables",
+"by": "colour",
+"slug": "black-dining-tables"
+},
+{
+"name": "White dining tables",
+"query": "white dining table",
+"parent": "Dining tables",
+"by": "colour",
+"slug": "white-dining-tables"
+},
+{
+"name": "Grey dining tables",
+"query": "grey dining table",
+"parent": "Dining tables",
+"by": "colour",
+"slug": "grey-dining-tables"
+},
+{
+"name": "4 seater dining tables",
+"query": "4 seater dining table",
+"parent": "Dining tables",
+"by": "size",
+"slug": "4-seater-dining-tables"
+},
+{
+"name": "6 seater dining tables",
+"query": "6 seater dining table",
+"parent": "Dining tables",
+"by": "size",
+"slug": "6-seater-dining-tables"
+},
+{
+"name": "8 seater dining tables",
+"query": "8 seater dining table",
+"parent": "Dining tables",
+"by": "size",
+"slug": "8-seater-dining-tables"
+},
+{
+"name": "10 seater dining tables",
+"query": "10 seater dining table",
+"parent": "Dining tables",
+"by": "size",
+"slug": "10-seater-dining-tables"
+},
+{
+"name": "Oak coffee tables",
+"query": "oak coffee table",
+"parent": "Coffee tables",
+"by": "material",
+"slug": "oak-coffee-tables"
+},
+{
+"name": "Marble coffee tables",
+"query": "marble coffee table",
+"parent": "Coffee tables",
+"by": "material",
+"slug": "marble-coffee-tables"
+},
+{
+"name": "Glass coffee tables",
+"query": "glass coffee table",
+"parent": "Coffee tables",
+"by": "material",
+"slug": "glass-coffee-tables"
+},
+{
+"name": "Walnut coffee tables",
+"query": "walnut coffee table",
+"parent": "Coffee tables",
+"by": "material",
+"slug": "walnut-coffee-tables"
+},
+{
+"name": "Wooden coffee tables",
+"query": "wood coffee table",
+"parent": "Coffee tables",
+"by": "material",
+"slug": "wooden-coffee-tables"
+},
+{
+"name": "Metal coffee tables",
+"query": "metal coffee table",
+"parent": "Coffee tables",
+"by": "material",
+"slug": "metal-coffee-tables"
+},
+{
+"name": "Stone coffee tables",
+"query": "stone coffee table",
+"parent": "Coffee tables",
+"by": "material",
+"slug": "stone-coffee-tables"
+},
+{
+"name": "Travertine coffee tables",
+"query": "travertine coffee table",
+"parent": "Coffee tables",
+"by": "material",
+"slug": "travertine-coffee-tables"
+},
+{
+"name": "Round coffee tables",
+"query": "round coffee table",
+"parent": "Coffee tables",
+"by": "shape",
+"slug": "round-coffee-tables"
+},
+{
+"name": "Square coffee tables",
+"query": "square coffee table",
+"parent": "Coffee tables",
+"by": "shape",
+"slug": "square-coffee-tables"
+},
+{
+"name": "Oval coffee tables",
+"query": "oval coffee table",
+"parent": "Coffee tables",
+"by": "shape",
+"slug": "oval-coffee-tables"
+},
+{
+"name": "Rectangular coffee tables",
+"query": "rectangular coffee table",
+"parent": "Coffee tables",
+"by": "shape",
+"slug": "rectangular-coffee-tables"
+},
+{
+"name": "Large coffee tables",
+"query": "large coffee table",
+"parent": "Coffee tables",
+"by": "shape",
+"slug": "large-coffee-tables"
+},
+{
+"name": "Small coffee tables",
+"query": "small coffee table",
+"parent": "Coffee tables",
+"by": "shape",
+"slug": "small-coffee-tables"
+},
+{
+"name": "Coffee tables with storage",
+"query": "coffee table with storage",
+"parent": "Coffee tables",
+"by": "shape",
+"slug": "coffee-tables-with-storage"
+},
+{
+"name": "Coffee tables with drawers",
+"query": "coffee table with drawers",
+"parent": "Coffee tables",
+"by": "shape",
+"slug": "coffee-tables-with-drawers"
+},
+{
+"name": "Nesting coffee tables",
+"query": "nesting coffee table",
+"parent": "Coffee tables",
+"by": "shape",
+"slug": "nesting-coffee-tables"
+},
+{
+"name": "Lift top coffee tables",
+"query": "lift top coffee table",
+"parent": "Coffee tables",
+"by": "shape",
+"slug": "lift-top-coffee-tables"
+},
+{
+"name": "Black coffee tables",
+"query": "black coffee table",
+"parent": "Coffee tables",
+"by": "colour",
+"slug": "black-coffee-tables"
+},
+{
+"name": "White coffee tables",
+"query": "white coffee table",
+"parent": "Coffee tables",
+"by": "colour",
+"slug": "white-coffee-tables"
+},
+{
+"name": "Grey coffee tables",
+"query": "grey coffee table",
+"parent": "Coffee tables",
+"by": "colour",
+"slug": "grey-coffee-tables"
+},
+{
+"name": "Gold coffee tables",
+"query": "gold coffee table",
+"parent": "Coffee tables",
+"by": "colour",
+"slug": "gold-coffee-tables"
+},
+{
+"name": "Brown coffee tables",
+"query": "brown coffee table",
+"parent": "Coffee tables",
+"by": "colour",
+"slug": "brown-coffee-tables"
+},
+{
+"name": "Oak side tables",
+"query": "oak side table",
+"parent": "Side tables",
+"by": "material",
+"slug": "oak-side-tables"
+},
+{
+"name": "Marble side tables",
+"query": "marble side table",
+"parent": "Side tables",
+"by": "material",
+"slug": "marble-side-tables"
+},
+{
+"name": "Glass side tables",
+"query": "glass side table",
+"parent": "Side tables",
+"by": "material",
+"slug": "glass-side-tables"
+},
+{
+"name": "Walnut side tables",
+"query": "walnut side table",
+"parent": "Side tables",
+"by": "material",
+"slug": "walnut-side-tables"
+},
+{
+"name": "Wooden side tables",
+"query": "wood side table",
+"parent": "Side tables",
+"by": "material",
+"slug": "wooden-side-tables"
+},
+{
+"name": "Metal side tables",
+"query": "metal side table",
+"parent": "Side tables",
+"by": "material",
+"slug": "metal-side-tables"
+},
+{
+"name": "Round side tables",
+"query": "round side table",
+"parent": "Side tables",
+"by": "type",
+"slug": "round-side-tables"
+},
+{
+"name": "Small side tables",
+"query": "small side table",
+"parent": "Side tables",
+"by": "type",
+"slug": "small-side-tables"
+},
+{
+"name": "Side tables with drawers",
+"query": "side table with drawer",
+"parent": "Side tables",
+"by": "type",
+"slug": "side-tables-with-drawers"
+},
+{
+"name": "Square side tables",
+"query": "square side table",
+"parent": "Side tables",
+"by": "type",
+"slug": "square-side-tables"
+},
+{
+"name": "Nesting side tables",
+"query": "nesting side table",
+"parent": "Side tables",
+"by": "type",
+"slug": "nesting-side-tables"
+},
+{
+"name": "Black side tables",
+"query": "black side table",
+"parent": "Side tables",
+"by": "colour",
+"slug": "black-side-tables"
+},
+{
+"name": "White side tables",
+"query": "white side table",
+"parent": "Side tables",
+"by": "colour",
+"slug": "white-side-tables"
+},
+{
+"name": "Gold side tables",
+"query": "gold side table",
+"parent": "Side tables",
+"by": "colour",
+"slug": "gold-side-tables"
+},
+{
+"name": "Grey side tables",
+"query": "grey side table",
+"parent": "Side tables",
+"by": "colour",
+"slug": "grey-side-tables"
+},
+{
+"name": "Oak console tables",
+"query": "oak console table",
+"parent": "Console tables",
+"by": "material",
+"slug": "oak-console-tables"
+},
+{
+"name": "Marble console tables",
+"query": "marble console table",
+"parent": "Console tables",
+"by": "material",
+"slug": "marble-console-tables"
+},
+{
+"name": "Glass console tables",
+"query": "glass console table",
+"parent": "Console tables",
+"by": "material",
+"slug": "glass-console-tables"
+},
+{
+"name": "Walnut console tables",
+"query": "walnut console table",
+"parent": "Console tables",
+"by": "material",
+"slug": "walnut-console-tables"
+},
+{
+"name": "Wooden console tables",
+"query": "wood console table",
+"parent": "Console tables",
+"by": "material",
+"slug": "wooden-console-tables"
+},
+{
+"name": "Metal console tables",
+"query": "metal console table",
+"parent": "Console tables",
+"by": "material",
+"slug": "metal-console-tables"
+},
+{
+"name": "Black console tables",
+"query": "black console table",
+"parent": "Console tables",
+"by": "type",
+"slug": "black-console-tables"
+},
+{
+"name": "White console tables",
+"query": "white console table",
+"parent": "Console tables",
+"by": "type",
+"slug": "white-console-tables"
+},
+{
+"name": "Console tables with drawers",
+"query": "console table with drawers",
+"parent": "Console tables",
+"by": "type",
+"slug": "console-tables-with-drawers"
+},
+{
+"name": "Narrow console tables",
+"query": "narrow console table",
+"parent": "Console tables",
+"by": "type",
+"slug": "narrow-console-tables"
+},
+{
+"name": "Gold console tables",
+"query": "gold console table",
+"parent": "Console tables",
+"by": "type",
+"slug": "gold-console-tables"
+},
+{
+"name": "Grey console tables",
+"query": "grey console table",
+"parent": "Console tables",
+"by": "type",
+"slug": "grey-console-tables"
+},
+{
+"name": "Large console tables",
+"query": "large console table",
+"parent": "Console tables",
+"by": "type",
+"slug": "large-console-tables"
+},
+{
+"name": "Small console tables",
+"query": "small console table",
+"parent": "Console tables",
+"by": "type",
+"slug": "small-console-tables"
+},
+{
+"name": "White dressing tables",
+"query": "white dressing table",
+"parent": "Dressing tables",
+"by": "type",
+"slug": "white-dressing-tables"
+},
+{
+"name": "Black dressing tables",
+"query": "black dressing table",
+"parent": "Dressing tables",
+"by": "type",
+"slug": "black-dressing-tables"
+},
+{
+"name": "Dressing tables with mirrors",
+"query": "dressing table with mirror",
+"parent": "Dressing tables",
+"by": "type",
+"slug": "dressing-tables-with-mirrors"
+},
+{
+"name": "Oak dressing tables",
+"query": "oak dressing table",
+"parent": "Dressing tables",
+"by": "type",
+"slug": "oak-dressing-tables"
+},
+{
+"name": "Grey dressing tables",
+"query": "grey dressing table",
+"parent": "Dressing tables",
+"by": "type",
+"slug": "grey-dressing-tables"
+},
+{
+"name": "Dressing tables with drawers",
+"query": "dressing table with drawers",
+"parent": "Dressing tables",
+"by": "type",
+"slug": "dressing-tables-with-drawers"
+},
+{
+"name": "Small dressing tables",
+"query": "small dressing table",
+"parent": "Dressing tables",
+"by": "type",
+"slug": "small-dressing-tables"
+},
+{
+"name": "Dressing table sets",
+"query": "dressing table set",
+"parent": "Dressing tables",
+"by": "type",
+"slug": "dressing-table-sets"
+},
+{
+"name": "Ottoman beds",
+"query": "ottoman bed",
+"parent": "Beds",
+"by": "type",
+"slug": "ottoman-beds"
+},
+{
+"name": "Divan beds",
+"query": "divan bed",
+"parent": "Beds",
+"by": "type",
+"slug": "divan-beds"
+},
+{
+"name": "Storage beds",
+"query": "storage bed",
+"parent": "Beds",
+"by": "type",
+"slug": "storage-beds"
+},
+{
+"name": "Bunk beds",
+"query": "bunk bed",
+"parent": "Beds",
+"by": "type",
+"slug": "bunk-beds"
+},
+{
+"name": "Upholstered beds",
+"query": "upholstered bed",
+"parent": "Beds",
+"by": "type",
+"slug": "upholstered-beds"
+},
+{
+"name": "Wooden beds",
+"query": "wooden bed",
+"parent": "Beds",
+"by": "type",
+"slug": "wooden-beds"
+},
+{
+"name": "Oak beds",
+"query": "oak bed",
+"parent": "Beds",
+"by": "type",
+"slug": "oak-beds"
+},
+{
+"name": "Pine beds",
+"query": "pine bed",
+"parent": "Beds",
+"by": "type",
+"slug": "pine-beds"
+},
+{
+"name": "TV beds",
+"query": "tv bed",
+"parent": "Beds",
+"by": "type",
+"slug": "tv-beds"
+},
+{
+"name": "Kids beds",
+"query": "kid bed",
+"parent": "Beds",
+"by": "type",
+"slug": "kids-beds"
+},
+{
+"name": "Cabin beds",
+"query": "cabin bed",
+"parent": "Beds",
+"by": "type",
+"slug": "cabin-beds"
+},
+{
+"name": "High sleeper beds",
+"query": "high sleeper bed",
+"parent": "Beds",
+"by": "type",
+"slug": "high-sleeper-beds"
+},
+{
+"name": "Mid sleeper beds",
+"query": "mid sleeper bed",
+"parent": "Beds",
+"by": "type",
+"slug": "mid-sleeper-beds"
+},
+{
+"name": "Metal beds",
+"query": "metal bed",
+"parent": "Beds",
+"by": "type",
+"slug": "metal-beds"
+},
+{
+"name": "Velvet beds",
+"query": "velvet bed",
+"parent": "Beds",
+"by": "type",
+"slug": "velvet-beds"
+},
+{
+"name": "Fabric beds",
+"query": "fabric bed",
+"parent": "Beds",
+"by": "type",
+"slug": "fabric-beds"
+},
+{
+"name": "Leather beds",
+"query": "leather bed",
+"parent": "Beds",
+"by": "type",
+"slug": "leather-beds"
+},
+{
+"name": "Wingback beds",
+"query": "wingback bed",
+"parent": "Beds",
+"by": "type",
+"slug": "wingback-beds"
+},
+{
+"name": "Sleigh beds",
+"query": "sleigh bed",
+"parent": "Beds",
+"by": "type",
+"slug": "sleigh-beds"
+},
+{
+"name": "Four poster beds",
+"query": "four poster bed",
+"parent": "Beds",
+"by": "type",
+"slug": "four-poster-beds"
+},
+{
+"name": "Bed frames",
+"query": "bed frame",
+"parent": "Beds",
+"by": "type",
+"slug": "bed-frames"
+},
+{
+"name": "Day beds",
+"query": "day bed",
+"parent": "Beds",
+"by": "type",
+"slug": "day-beds"
+},
+{
+"name": "Guest beds",
+"query": "guest bed",
+"parent": "Beds",
+"by": "type",
+"slug": "guest-beds"
+},
+{
+"name": "Low beds",
+"query": "low bed",
+"parent": "Beds",
+"by": "type",
+"slug": "low-beds"
+},
+{
+"name": "Loft beds",
+"query": "loft bed",
+"parent": "Beds",
+"by": "type",
+"slug": "loft-beds"
+},
+{
+"name": "Single beds",
+"query": "single bed",
+"parent": "Beds",
+"by": "size",
+"slug": "single-beds"
+},
+{
+"name": "Small double beds",
+"query": "small double bed",
+"parent": "Beds",
+"by": "size",
+"slug": "small-double-beds"
+},
+{
+"name": "Double beds",
+"query": "double bed",
+"parent": "Beds",
+"by": "size",
+"slug": "double-beds"
+},
+{
+"name": "King size beds",
+"query": "king size bed",
+"parent": "Beds",
+"by": "size",
+"slug": "king-size-beds"
+},
+{
+"name": "Super king size beds",
+"query": "super king size bed",
+"parent": "Beds",
+"by": "size",
+"slug": "super-king-size-beds"
+},
+{
+"name": "3ft beds",
+"query": "3ft bed",
+"parent": "Beds",
+"by": "size",
+"slug": "3ft-beds"
+},
+{
+"name": "4ft beds",
+"query": "4ft bed",
+"parent": "Beds",
+"by": "size",
+"slug": "4ft-beds"
+},
+{
+"name": "4ft6 beds",
+"query": "4ft6 bed",
+"parent": "Beds",
+"by": "size",
+"slug": "4ft6-beds"
+},
+{
+"name": "5ft beds",
+"query": "5ft bed",
+"parent": "Beds",
+"by": "size",
+"slug": "5ft-beds"
+},
+{
+"name": "6ft beds",
+"query": "6ft bed",
+"parent": "Beds",
+"by": "size",
+"slug": "6ft-beds"
+},
+{
+"name": "Grey beds",
+"query": "grey bed",
+"parent": "Beds",
+"by": "colour",
+"slug": "grey-beds"
+},
+{
+"name": "White beds",
+"query": "white bed",
+"parent": "Beds",
+"by": "colour",
+"slug": "white-beds"
+},
+{
+"name": "Black beds",
+"query": "black bed",
+"parent": "Beds",
+"by": "colour",
+"slug": "black-beds"
+},
+{
+"name": "Cream beds",
+"query": "cream bed",
+"parent": "Beds",
+"by": "colour",
+"slug": "cream-beds"
+},
+{
+"name": "Beige beds",
+"query": "beige bed",
+"parent": "Beds",
+"by": "colour",
+"slug": "beige-beds"
+},
+{
+"name": "Green beds",
+"query": "green bed",
+"parent": "Beds",
+"by": "colour",
+"slug": "green-beds"
+},
+{
+"name": "Dark grey beds",
+"query": "dark grey bed",
+"parent": "Beds",
+"by": "colour",
+"slug": "dark-grey-beds"
+},
+{
+"name": "Silver beds",
+"query": "silver bed",
+"parent": "Beds",
+"by": "colour",
+"slug": "silver-beds"
+},
+{
+"name": "Blue beds",
+"query": "blue bed",
+"parent": "Beds",
+"by": "colour",
+"slug": "blue-beds"
+},
+{
+"name": "Pink beds",
+"query": "pink bed",
+"parent": "Beds",
+"by": "colour",
+"slug": "pink-beds"
+},
+{
+"name": "Single ottoman beds",
+"query": "single ottoman bed",
+"parent": "Ottoman beds",
+"by": "size",
+"slug": "single-ottoman-beds"
+},
+{
+"name": "Small double ottoman beds",
+"query": "small double ottoman bed",
+"parent": "Ottoman beds",
+"by": "size",
+"slug": "small-double-ottoman-beds"
+},
+{
+"name": "Double ottoman beds",
+"query": "double ottoman bed",
+"parent": "Ottoman beds",
+"by": "size",
+"slug": "double-ottoman-beds"
+},
+{
+"name": "King size ottoman beds",
+"query": "king size ottoman bed",
+"parent": "Ottoman beds",
+"by": "size",
+"slug": "king-size-ottoman-beds"
+},
+{
+"name": "Super king ottoman beds",
+"query": "super king ottoman bed",
+"parent": "Ottoman beds",
+"by": "size",
+"slug": "super-king-ottoman-beds"
+},
+{
+"name": "Grey ottoman beds",
+"query": "grey ottoman bed",
+"parent": "Ottoman beds",
+"by": "type",
+"slug": "grey-ottoman-beds"
+},
+{
+"name": "Velvet ottoman beds",
+"query": "velvet ottoman bed",
+"parent": "Ottoman beds",
+"by": "type",
+"slug": "velvet-ottoman-beds"
+},
+{
+"name": "Fabric ottoman beds",
+"query": "fabric ottoman bed",
+"parent": "Ottoman beds",
+"by": "type",
+"slug": "fabric-ottoman-beds"
+},
+{
+"name": "Black ottoman beds",
+"query": "black ottoman bed",
+"parent": "Ottoman beds",
+"by": "type",
+"slug": "black-ottoman-beds"
+},
+{
+"name": "White ottoman beds",
+"query": "white ottoman bed",
+"parent": "Ottoman beds",
+"by": "type",
+"slug": "white-ottoman-beds"
+},
+{
+"name": "End lift ottoman beds",
+"query": "end lift ottoman bed",
+"parent": "Ottoman beds",
+"by": "type",
+"slug": "end-lift-ottoman-beds"
+},
+{
+"name": "Side lift ottoman beds",
+"query": "side lift ottoman bed",
+"parent": "Ottoman beds",
+"by": "type",
+"slug": "side-lift-ottoman-beds"
+},
+{
+"name": "Upholstered ottoman beds",
+"query": "upholstered ottoman bed",
+"parent": "Ottoman beds",
+"by": "type",
+"slug": "upholstered-ottoman-beds"
+},
+{
+"name": "Wooden ottoman beds",
+"query": "wooden ottoman bed",
+"parent": "Ottoman beds",
+"by": "type",
+"slug": "wooden-ottoman-beds"
+},
+{
+"name": "Leather ottoman beds",
+"query": "leather ottoman bed",
+"parent": "Ottoman beds",
+"by": "type",
+"slug": "leather-ottoman-beds"
+},
+{
+"name": "Single divan beds",
+"query": "single divan bed",
+"parent": "Divan beds",
+"by": "size",
+"slug": "single-divan-beds"
+},
+{
+"name": "Small double divan beds",
+"query": "small double divan bed",
+"parent": "Divan beds",
+"by": "size",
+"slug": "small-double-divan-beds"
+},
+{
+"name": "Double divan beds",
+"query": "double divan bed",
+"parent": "Divan beds",
+"by": "size",
+"slug": "double-divan-beds"
+},
+{
+"name": "King size divan beds",
+"query": "king size divan bed",
+"parent": "Divan beds",
+"by": "size",
+"slug": "king-size-divan-beds"
+},
+{
+"name": "Super king divan beds",
+"query": "super king divan bed",
+"parent": "Divan beds",
+"by": "size",
+"slug": "super-king-divan-beds"
+},
+{
+"name": "Divan beds with drawers",
+"query": "divan bed with drawers",
+"parent": "Divan beds",
+"by": "type",
+"slug": "divan-beds-with-drawers"
+},
+{
+"name": "Divan beds with 2 drawers",
+"query": "divan bed 2 drawers",
+"parent": "Divan beds",
+"by": "type",
+"slug": "divan-beds-with-2-drawers"
+},
+{
+"name": "Divan beds with 4 drawers",
+"query": "divan bed 4 drawers",
+"parent": "Divan beds",
+"by": "type",
+"slug": "divan-beds-with-4-drawers"
+},
+{
+"name": "Divan beds with headboards",
+"query": "divan bed with headboard",
+"parent": "Divan beds",
+"by": "type",
+"slug": "divan-beds-with-headboards"
+},
+{
+"name": "Ottoman divan beds",
+"query": "ottoman divan bed",
+"parent": "Divan beds",
+"by": "type",
+"slug": "ottoman-divan-beds"
+},
+{
+"name": "Divan bases",
+"query": "divan base",
+"parent": "Divan beds",
+"by": "type",
+"slug": "divan-bases"
+},
+{
+"name": "Divan beds without headboards",
+"query": "divan bed no headboard",
+"parent": "Divan beds",
+"by": "type",
+"slug": "divan-beds-without-headboards"
+},
+{
+"name": "Single storage beds",
+"query": "single storage bed",
+"parent": "Storage beds",
+"by": "size",
+"slug": "single-storage-beds"
+},
+{
+"name": "Small double storage beds",
+"query": "small double storage bed",
+"parent": "Storage beds",
+"by": "size",
+"slug": "small-double-storage-beds"
+},
+{
+"name": "Double storage beds",
+"query": "double storage bed",
+"parent": "Storage beds",
+"by": "size",
+"slug": "double-storage-beds"
+},
+{
+"name": "King size storage beds",
+"query": "king size storage bed",
+"parent": "Storage beds",
+"by": "size",
+"slug": "king-size-storage-beds"
+},
+{
+"name": "Beds with drawers",
+"query": "bed with drawers",
+"parent": "Storage beds",
+"by": "size",
+"slug": "beds-with-drawers"
+},
+{
+"name": "Grey double beds",
+"query": "grey double bed",
+"parent": "Double beds",
+"by": "type",
+"slug": "grey-double-beds"
+},
+{
+"name": "White double beds",
+"query": "white double bed",
+"parent": "Double beds",
+"by": "type",
+"slug": "white-double-beds"
+},
+{
+"name": "Wooden double beds",
+"query": "wooden double bed",
+"parent": "Double beds",
+"by": "type",
+"slug": "wooden-double-beds"
+},
+{
+"name": "Black double beds",
+"query": "black double bed",
+"parent": "Double beds",
+"by": "type",
+"slug": "black-double-beds"
+},
+{
+"name": "Upholstered double beds",
+"query": "upholstered double bed",
+"parent": "Double beds",
+"by": "type",
+"slug": "upholstered-double-beds"
+},
+{
+"name": "Double bed frames",
+"query": "double bed frame",
+"parent": "Double beds",
+"by": "type",
+"slug": "double-bed-frames"
+},
+{
+"name": "Velvet double beds",
+"query": "velvet double bed",
+"parent": "Double beds",
+"by": "type",
+"slug": "velvet-double-beds"
+},
+{
+"name": "White single beds",
+"query": "white single bed",
+"parent": "Single beds",
+"by": "type",
+"slug": "white-single-beds"
+},
+{
+"name": "Wooden single beds",
+"query": "wooden single bed",
+"parent": "Single beds",
+"by": "type",
+"slug": "wooden-single-beds"
+},
+{
+"name": "Grey single beds",
+"query": "grey single bed",
+"parent": "Single beds",
+"by": "type",
+"slug": "grey-single-beds"
+},
+{
+"name": "Kids single beds",
+"query": "kid single bed",
+"parent": "Single beds",
+"by": "type",
+"slug": "kids-single-beds"
+},
+{
+"name": "Pine single beds",
+"query": "pine single bed",
+"parent": "Single beds",
+"by": "type",
+"slug": "pine-single-beds"
+},
+{
+"name": "Grey king size beds",
+"query": "grey king size bed",
+"parent": "King size beds",
+"by": "type",
+"slug": "grey-king-size-beds"
+},
+{
+"name": "Upholstered king size beds",
+"query": "upholstered king size bed",
+"parent": "King size beds",
+"by": "type",
+"slug": "upholstered-king-size-beds"
+},
+{
+"name": "Wooden king size beds",
+"query": "wooden king size bed",
+"parent": "King size beds",
+"by": "type",
+"slug": "wooden-king-size-beds"
+},
+{
+"name": "Velvet king size beds",
+"query": "velvet king size bed",
+"parent": "King size beds",
+"by": "type",
+"slug": "velvet-king-size-beds"
+},
+{
+"name": "Oak king size beds",
+"query": "oak king size bed",
+"parent": "King size beds",
+"by": "type",
+"slug": "oak-king-size-beds"
+},
+{
+"name": "White bunk beds",
+"query": "white bunk bed",
+"parent": "Bunk beds",
+"by": "type",
+"slug": "white-bunk-beds"
+},
+{
+"name": "Wooden bunk beds",
+"query": "wooden bunk bed",
+"parent": "Bunk beds",
+"by": "type",
+"slug": "wooden-bunk-beds"
+},
+{
+"name": "Bunk beds with storage",
+"query": "bunk bed with storage",
+"parent": "Bunk beds",
+"by": "type",
+"slug": "bunk-beds-with-storage"
+},
+{
+"name": "Triple bunk beds",
+"query": "triple bunk bed",
+"parent": "Bunk beds",
+"by": "type",
+"slug": "triple-bunk-beds"
+},
+{
+"name": "Grey bunk beds",
+"query": "grey bunk bed",
+"parent": "Bunk beds",
+"by": "type",
+"slug": "grey-bunk-beds"
+},
+{
+"name": "Pine bunk beds",
+"query": "pine bunk bed",
+"parent": "Bunk beds",
+"by": "type",
+"slug": "pine-bunk-beds"
+},
+{
+"name": "Memory foam mattresses",
+"query": "memory foam mattress",
+"parent": "Mattresses",
+"by": "type",
+"slug": "memory-foam-mattresses"
+},
+{
+"name": "Pocket sprung mattresses",
+"query": "pocket sprung mattress",
+"parent": "Mattresses",
+"by": "type",
+"slug": "pocket-sprung-mattresses"
+},
+{
+"name": "Hybrid mattresses",
+"query": "hybrid mattress",
+"parent": "Mattresses",
+"by": "type",
+"slug": "hybrid-mattresses"
+},
+{
+"name": "Open coil mattresses",
+"query": "open coil mattress",
+"parent": "Mattresses",
+"by": "type",
+"slug": "open-coil-mattresses"
+},
+{
+"name": "Reflex foam mattresses",
+"query": "reflex foam mattress",
+"parent": "Mattresses",
+"by": "type",
+"slug": "reflex-foam-mattresses"
+},
+{
+"name": "Shorty mattresses",
+"query": "shorty mattress",
+"parent": "Mattresses",
+"by": "type",
+"slug": "shorty-mattresses"
+},
+{
+"name": "Contract mattresses",
+"query": "contract mattress",
+"parent": "Mattresses",
+"by": "type",
+"slug": "contract-mattresses"
+},
+{
+"name": "Orthopaedic mattresses",
+"query": "orthopaedic mattress",
+"parent": "Mattresses",
+"by": "type",
+"slug": "orthopaedic-mattresses"
+},
+{
+"name": "Cooling mattresses",
+"query": "cooling mattress",
+"parent": "Mattresses",
+"by": "type",
+"slug": "cooling-mattresses"
+},
+{
+"name": "Quilted mattresses",
+"query": "quilted mattress",
+"parent": "Mattresses",
+"by": "type",
+"slug": "quilted-mattresses"
+},
+{
+"name": "Coolmax mattresses",
+"query": "coolmax mattress",
+"parent": "Mattresses",
+"by": "type",
+"slug": "coolmax-mattresses"
+},
+{
+"name": "Latex mattresses",
+"query": "latex mattress",
+"parent": "Mattresses",
+"by": "type",
+"slug": "latex-mattresses"
+},
+{
+"name": "1000 pocket sprung mattresses",
+"query": "1000 pocket sprung mattress",
+"parent": "Mattresses",
+"by": "type",
+"slug": "1000-pocket-sprung-mattresses"
+},
+{
+"name": "2000 pocket sprung mattresses",
+"query": "2000 pocket sprung mattress",
+"parent": "Mattresses",
+"by": "type",
+"slug": "2000-pocket-sprung-mattresses"
+},
+{
+"name": "Pillow top mattresses",
+"query": "pillow top mattress",
+"parent": "Mattresses",
+"by": "type",
+"slug": "pillow-top-mattresses"
+},
+{
+"name": "Tufted mattresses",
+"query": "tufted mattress",
+"parent": "Mattresses",
+"by": "type",
+"slug": "tufted-mattresses"
+},
+{
+"name": "Foam mattresses",
+"query": "foam mattress",
+"parent": "Mattresses",
+"by": "type",
+"slug": "foam-mattresses"
+},
+{
+"name": "Sprung mattresses",
+"query": "sprung mattress",
+"parent": "Mattresses",
+"by": "type",
+"slug": "sprung-mattresses"
+},
+{
+"name": "Bamboo mattresses",
+"query": "bamboo mattress",
+"parent": "Mattresses",
+"by": "type",
+"slug": "bamboo-mattresses"
+},
+{
+"name": "Waterproof mattresses",
+"query": "waterproof mattress",
+"parent": "Mattresses",
+"by": "type",
+"slug": "waterproof-mattresses"
+},
+{
+"name": "Rolled mattresses",
+"query": "rolled mattress",
+"parent": "Mattresses",
+"by": "type",
+"slug": "rolled-mattresses"
+},
+{
+"name": "Gel mattresses",
+"query": "gel mattress",
+"parent": "Mattresses",
+"by": "type",
+"slug": "gel-mattresses"
+},
+{
+"name": "Wool mattresses",
+"query": "wool mattress",
+"parent": "Mattresses",
+"by": "type",
+"slug": "wool-mattresses"
+},
+{
+"name": "Single mattresses",
+"query": "single mattress",
+"parent": "Mattresses",
+"by": "size",
+"slug": "single-mattresses"
+},
+{
+"name": "Small single mattresses",
+"query": "small single mattress",
+"parent": "Mattresses",
+"by": "size",
+"slug": "small-single-mattresses"
+},
+{
+"name": "Small double mattresses",
+"query": "small double mattress",
+"parent": "Mattresses",
+"by": "size",
+"slug": "small-double-mattresses"
+},
+{
+"name": "Double mattresses",
+"query": "double mattress",
+"parent": "Mattresses",
+"by": "size",
+"slug": "double-mattresses"
+},
+{
+"name": "King size mattresses",
+"query": "king size mattress",
+"parent": "Mattresses",
+"by": "size",
+"slug": "king-size-mattresses"
+},
+{
+"name": "Super king mattresses",
+"query": "super king mattress",
+"parent": "Mattresses",
+"by": "size",
+"slug": "super-king-mattresses"
+},
+{
+"name": "2ft6 mattresses",
+"query": "2ft6 mattress",
+"parent": "Mattresses",
+"by": "size",
+"slug": "2ft6-mattresses"
+},
+{
+"name": "3ft mattresses",
+"query": "3ft mattress",
+"parent": "Mattresses",
+"by": "size",
+"slug": "3ft-mattresses"
+},
+{
+"name": "4ft mattresses",
+"query": "4ft mattress",
+"parent": "Mattresses",
+"by": "size",
+"slug": "4ft-mattresses"
+},
+{
+"name": "4ft6 mattresses",
+"query": "4ft6 mattress",
+"parent": "Mattresses",
+"by": "size",
+"slug": "4ft6-mattresses"
+},
+{
+"name": "5ft mattresses",
+"query": "5ft mattress",
+"parent": "Mattresses",
+"by": "size",
+"slug": "5ft-mattresses"
+},
+{
+"name": "6ft mattresses",
+"query": "6ft mattress",
+"parent": "Mattresses",
+"by": "size",
+"slug": "6ft-mattresses"
+},
+{
+"name": "European size mattresses",
+"query": "european mattress",
+"parent": "Mattresses",
+"by": "size",
+"slug": "european-size-mattresses"
+},
+{
+"name": "European double mattresses",
+"query": "european double mattress",
+"parent": "Mattresses",
+"by": "size",
+"slug": "european-double-mattresses"
+},
+{
+"name": "European single mattresses",
+"query": "european single mattress",
+"parent": "Mattresses",
+"by": "size",
+"slug": "european-single-mattresses"
+},
+{
+"name": "European king size mattresses",
+"query": "european king size mattress",
+"parent": "Mattresses",
+"by": "size",
+"slug": "european-king-size-mattresses"
+},
+{
+"name": "EU 140 x 200 mattresses",
+"query": "140cm x 200cm mattress",
+"parent": "Mattresses",
+"by": "size",
+"slug": "eu-140-x-200-mattresses"
+},
+{
+"name": "90 x 200 mattresses",
+"query": "90cm x 200cm mattress",
+"parent": "Mattresses",
+"by": "size",
+"slug": "90-x-200-mattresses"
+},
+{
+"name": "160 x 200 mattresses",
+"query": "160cm x 200cm mattress",
+"parent": "Mattresses",
+"by": "size",
+"slug": "160-x-200-mattresses"
+},
+{
+"name": "Bunk bed mattresses",
+"query": "bunk bed mattress",
+"parent": "Mattresses",
+"by": "size",
+"slug": "bunk-bed-mattresses"
+},
+{
+"name": "Kids mattresses",
+"query": "kid mattress",
+"parent": "Mattresses",
+"by": "size",
+"slug": "kids-mattresses"
+},
+{
+"name": "Firm mattresses",
+"query": "firm mattress",
+"parent": "Mattresses",
+"by": "firmness",
+"slug": "firm-mattresses"
+},
+{
+"name": "Medium firm mattresses",
+"query": "medium firm mattress",
+"parent": "Mattresses",
+"by": "firmness",
+"slug": "medium-firm-mattresses"
+},
+{
+"name": "Soft mattresses",
+"query": "soft mattress",
+"parent": "Mattresses",
+"by": "firmness",
+"slug": "soft-mattresses"
+},
+{
+"name": "Medium mattresses",
+"query": "medium mattress",
+"parent": "Mattresses",
+"by": "firmness",
+"slug": "medium-mattresses"
+},
+{
+"name": "Extra firm mattresses",
+"query": "extra firm mattress",
+"parent": "Mattresses",
+"by": "firmness",
+"slug": "extra-firm-mattresses"
+},
+{
+"name": "Single memory foam mattresses",
+"query": "single memory foam mattress",
+"parent": "Single mattresses",
+"by": "type",
+"slug": "single-memory-foam-mattresses"
+},
+{
+"name": "Single pocket sprung mattresses",
+"query": "single pocket sprung mattress",
+"parent": "Single mattresses",
+"by": "type",
+"slug": "single-pocket-sprung-mattresses"
+},
+{
+"name": "Single firm mattresses",
+"query": "single firm mattress",
+"parent": "Single mattresses",
+"by": "type",
+"slug": "single-firm-mattresses"
+},
+{
+"name": "Single hybrid mattresses",
+"query": "single hybrid mattress",
+"parent": "Single mattresses",
+"by": "type",
+"slug": "single-hybrid-mattresses"
+},
+{
+"name": "Single reflex foam mattresses",
+"query": "single reflex foam mattress",
+"parent": "Single mattresses",
+"by": "type",
+"slug": "single-reflex-foam-mattresses"
+},
+{
+"name": "Single medium firm mattresses",
+"query": "single medium firm mattress",
+"parent": "Single mattresses",
+"by": "type",
+"slug": "single-medium-firm-mattresses"
+},
+{
+"name": "Single foam mattresses",
+"query": "single foam mattress",
+"parent": "Single mattresses",
+"by": "type",
+"slug": "single-foam-mattresses"
+},
+{
+"name": "Single quilted mattresses",
+"query": "single quilted mattress",
+"parent": "Single mattresses",
+"by": "type",
+"slug": "single-quilted-mattresses"
+},
+{
+"name": "Small double memory foam mattresses",
+"query": "small double memory foam mattress",
+"parent": "Small double mattresses",
+"by": "type",
+"slug": "small-double-memory-foam-mattresses"
+},
+{
+"name": "Small double pocket sprung mattresses",
+"query": "small double pocket sprung mattress",
+"parent": "Small double mattresses",
+"by": "type",
+"slug": "small-double-pocket-sprung-mattresses"
+},
+{
+"name": "Small double firm mattresses",
+"query": "small double firm mattress",
+"parent": "Small double mattresses",
+"by": "type",
+"slug": "small-double-firm-mattresses"
+},
+{
+"name": "Small double hybrid mattresses",
+"query": "small double hybrid mattress",
+"parent": "Small double mattresses",
+"by": "type",
+"slug": "small-double-hybrid-mattresses"
+},
+{
+"name": "Small double reflex foam mattresses",
+"query": "small double reflex foam mattress",
+"parent": "Small double mattresses",
+"by": "type",
+"slug": "small-double-reflex-foam-mattresses"
+},
+{
+"name": "Small double medium firm mattresses",
+"query": "small double medium firm mattress",
+"parent": "Small double mattresses",
+"by": "type",
+"slug": "small-double-medium-firm-mattresses"
+},
+{
+"name": "Small double foam mattresses",
+"query": "small double foam mattress",
+"parent": "Small double mattresses",
+"by": "type",
+"slug": "small-double-foam-mattresses"
+},
+{
+"name": "Small double quilted mattresses",
+"query": "small double quilted mattress",
+"parent": "Small double mattresses",
+"by": "type",
+"slug": "small-double-quilted-mattresses"
+},
+{
+"name": "Double memory foam mattresses",
+"query": "double memory foam mattress",
+"parent": "Double mattresses",
+"by": "type",
+"slug": "double-memory-foam-mattresses"
+},
+{
+"name": "Double pocket sprung mattresses",
+"query": "double pocket sprung mattress",
+"parent": "Double mattresses",
+"by": "type",
+"slug": "double-pocket-sprung-mattresses"
+},
+{
+"name": "Double firm mattresses",
+"query": "double firm mattress",
+"parent": "Double mattresses",
+"by": "type",
+"slug": "double-firm-mattresses"
+},
+{
+"name": "Double hybrid mattresses",
+"query": "double hybrid mattress",
+"parent": "Double mattresses",
+"by": "type",
+"slug": "double-hybrid-mattresses"
+},
+{
+"name": "Double reflex foam mattresses",
+"query": "double reflex foam mattress",
+"parent": "Double mattresses",
+"by": "type",
+"slug": "double-reflex-foam-mattresses"
+},
+{
+"name": "Double medium firm mattresses",
+"query": "double medium firm mattress",
+"parent": "Double mattresses",
+"by": "type",
+"slug": "double-medium-firm-mattresses"
+},
+{
+"name": "Double foam mattresses",
+"query": "double foam mattress",
+"parent": "Double mattresses",
+"by": "type",
+"slug": "double-foam-mattresses"
+},
+{
+"name": "Double quilted mattresses",
+"query": "double quilted mattress",
+"parent": "Double mattresses",
+"by": "type",
+"slug": "double-quilted-mattresses"
+},
+{
+"name": "King size memory foam mattresses",
+"query": "king size memory foam mattress",
+"parent": "King size mattresses",
+"by": "type",
+"slug": "king-size-memory-foam-mattresses"
+},
+{
+"name": "King size pocket sprung mattresses",
+"query": "king size pocket sprung mattress",
+"parent": "King size mattresses",
+"by": "type",
+"slug": "king-size-pocket-sprung-mattresses"
+},
+{
+"name": "King size firm mattresses",
+"query": "king size firm mattress",
+"parent": "King size mattresses",
+"by": "type",
+"slug": "king-size-firm-mattresses"
+},
+{
+"name": "King size hybrid mattresses",
+"query": "king size hybrid mattress",
+"parent": "King size mattresses",
+"by": "type",
+"slug": "king-size-hybrid-mattresses"
+},
+{
+"name": "King size reflex foam mattresses",
+"query": "king size reflex foam mattress",
+"parent": "King size mattresses",
+"by": "type",
+"slug": "king-size-reflex-foam-mattresses"
+},
+{
+"name": "King size medium firm mattresses",
+"query": "king size medium firm mattress",
+"parent": "King size mattresses",
+"by": "type",
+"slug": "king-size-medium-firm-mattresses"
+},
+{
+"name": "King size foam mattresses",
+"query": "king size foam mattress",
+"parent": "King size mattresses",
+"by": "type",
+"slug": "king-size-foam-mattresses"
+},
+{
+"name": "King size quilted mattresses",
+"query": "king size quilted mattress",
+"parent": "King size mattresses",
+"by": "type",
+"slug": "king-size-quilted-mattresses"
+},
+{
+"name": "Super king memory foam mattresses",
+"query": "super king memory foam mattress",
+"parent": "Super king mattresses",
+"by": "type",
+"slug": "super-king-memory-foam-mattresses"
+},
+{
+"name": "Super king pocket sprung mattresses",
+"query": "super king pocket sprung mattress",
+"parent": "Super king mattresses",
+"by": "type",
+"slug": "super-king-pocket-sprung-mattresses"
+},
+{
+"name": "Super king firm mattresses",
+"query": "super king firm mattress",
+"parent": "Super king mattresses",
+"by": "type",
+"slug": "super-king-firm-mattresses"
+},
+{
+"name": "Super king hybrid mattresses",
+"query": "super king hybrid mattress",
+"parent": "Super king mattresses",
+"by": "type",
+"slug": "super-king-hybrid-mattresses"
+},
+{
+"name": "Super king reflex foam mattresses",
+"query": "super king reflex foam mattress",
+"parent": "Super king mattresses",
+"by": "type",
+"slug": "super-king-reflex-foam-mattresses"
+},
+{
+"name": "Super king medium firm mattresses",
+"query": "super king medium firm mattress",
+"parent": "Super king mattresses",
+"by": "type",
+"slug": "super-king-medium-firm-mattresses"
+},
+{
+"name": "Super king foam mattresses",
+"query": "super king foam mattress",
+"parent": "Super king mattresses",
+"by": "type",
+"slug": "super-king-foam-mattresses"
+},
+{
+"name": "Super king quilted mattresses",
+"query": "super king quilted mattress",
+"parent": "Super king mattresses",
+"by": "type",
+"slug": "super-king-quilted-mattresses"
+},
+{
+"name": "Small single memory foam mattresses",
+"query": "small single memory foam mattress",
+"parent": "Small single mattresses",
+"by": "type",
+"slug": "small-single-memory-foam-mattresses"
+},
+{
+"name": "Small single pocket sprung mattresses",
+"query": "small single pocket sprung mattress",
+"parent": "Small single mattresses",
+"by": "type",
+"slug": "small-single-pocket-sprung-mattresses"
+},
+{
+"name": "Small single firm mattresses",
+"query": "small single firm mattress",
+"parent": "Small single mattresses",
+"by": "type",
+"slug": "small-single-firm-mattresses"
+},
+{
+"name": "Small single hybrid mattresses",
+"query": "small single hybrid mattress",
+"parent": "Small single mattresses",
+"by": "type",
+"slug": "small-single-hybrid-mattresses"
+},
+{
+"name": "Small single reflex foam mattresses",
+"query": "small single reflex foam mattress",
+"parent": "Small single mattresses",
+"by": "type",
+"slug": "small-single-reflex-foam-mattresses"
+},
+{
+"name": "Small single medium firm mattresses",
+"query": "small single medium firm mattress",
+"parent": "Small single mattresses",
+"by": "type",
+"slug": "small-single-medium-firm-mattresses"
+},
+{
+"name": "Small single foam mattresses",
+"query": "small single foam mattress",
+"parent": "Small single mattresses",
+"by": "type",
+"slug": "small-single-foam-mattresses"
+},
+{
+"name": "Small single quilted mattresses",
+"query": "small single quilted mattress",
+"parent": "Small single mattresses",
+"by": "type",
+"slug": "small-single-quilted-mattresses"
+},
+{
+"name": "Oak bedside tables",
+"query": "oak bedside table",
+"parent": "Bedside tables",
+"by": "type",
+"slug": "oak-bedside-tables"
+},
+{
+"name": "White bedside tables",
+"query": "white bedside table",
+"parent": "Bedside tables",
+"by": "type",
+"slug": "white-bedside-tables"
+},
+{
+"name": "Black bedside tables",
+"query": "black bedside table",
+"parent": "Bedside tables",
+"by": "type",
+"slug": "black-bedside-tables"
+},
+{
+"name": "Grey bedside tables",
+"query": "grey bedside table",
+"parent": "Bedside tables",
+"by": "type",
+"slug": "grey-bedside-tables"
+},
+{
+"name": "Mirrored bedside tables",
+"query": "mirrored bedside table",
+"parent": "Bedside tables",
+"by": "type",
+"slug": "mirrored-bedside-tables"
+},
+{
+"name": "Glass bedside tables",
+"query": "glass bedside table",
+"parent": "Bedside tables",
+"by": "type",
+"slug": "glass-bedside-tables"
+},
+{
+"name": "Walnut bedside tables",
+"query": "walnut bedside table",
+"parent": "Bedside tables",
+"by": "type",
+"slug": "walnut-bedside-tables"
+},
+{
+"name": "Brass bedside tables",
+"query": "brass bedside table",
+"parent": "Bedside tables",
+"by": "type",
+"slug": "brass-bedside-tables"
+},
+{
+"name": "Gold bedside tables",
+"query": "gold bedside table",
+"parent": "Bedside tables",
+"by": "type",
+"slug": "gold-bedside-tables"
+},
+{
+"name": "Wooden bedside tables",
+"query": "wood bedside table",
+"parent": "Bedside tables",
+"by": "type",
+"slug": "wooden-bedside-tables"
+},
+{
+"name": "1 drawer bedside tables",
+"query": "1 drawer bedside table",
+"parent": "Bedside tables",
+"by": "type",
+"slug": "1-drawer-bedside-tables"
+},
+{
+"name": "2 drawer bedside tables",
+"query": "2 drawer bedside table",
+"parent": "Bedside tables",
+"by": "type",
+"slug": "2-drawer-bedside-tables"
+},
+{
+"name": "3 drawer bedside tables",
+"query": "3 drawer bedside table",
+"parent": "Bedside tables",
+"by": "type",
+"slug": "3-drawer-bedside-tables"
+},
+{
+"name": "Round bedside tables",
+"query": "round bedside table",
+"parent": "Bedside tables",
+"by": "type",
+"slug": "round-bedside-tables"
+},
+{
+"name": "Narrow bedside tables",
+"query": "narrow bedside table",
+"parent": "Bedside tables",
+"by": "type",
+"slug": "narrow-bedside-tables"
+},
+{
+"name": "Small bedside tables",
+"query": "small bedside table",
+"parent": "Bedside tables",
+"by": "type",
+"slug": "small-bedside-tables"
+},
+{
+"name": "Floating bedside tables",
+"query": "floating bedside table",
+"parent": "Bedside tables",
+"by": "type",
+"slug": "floating-bedside-tables"
+},
+{
+"name": "Modern bedside tables",
+"query": "modern bedside table",
+"parent": "Bedside tables",
+"by": "type",
+"slug": "modern-bedside-tables"
+},
+{
+"name": "Marble bedside tables",
+"query": "marble bedside table",
+"parent": "Bedside tables",
+"by": "type",
+"slug": "marble-bedside-tables"
+},
+{
+"name": "Rattan bedside tables",
+"query": "rattan bedside table",
+"parent": "Bedside tables",
+"by": "type",
+"slug": "rattan-bedside-tables"
+},
+{
+"name": "2 door wardrobes",
+"query": "2 door wardrobe",
+"parent": "Wardrobes",
+"by": "type",
+"slug": "2-door-wardrobes"
+},
+{
+"name": "3 door wardrobes",
+"query": "3 door wardrobe",
+"parent": "Wardrobes",
+"by": "type",
+"slug": "3-door-wardrobes"
+},
+{
+"name": "Sliding door wardrobes",
+"query": "sliding door wardrobe",
+"parent": "Wardrobes",
+"by": "type",
+"slug": "sliding-door-wardrobes"
+},
+{
+"name": "White wardrobes",
+"query": "white wardrobe",
+"parent": "Wardrobes",
+"by": "type",
+"slug": "white-wardrobes"
+},
+{
+"name": "Oak wardrobes",
+"query": "oak wardrobe",
+"parent": "Wardrobes",
+"by": "type",
+"slug": "oak-wardrobes"
+},
+{
+"name": "Grey wardrobes",
+"query": "grey wardrobe",
+"parent": "Wardrobes",
+"by": "type",
+"slug": "grey-wardrobes"
+},
+{
+"name": "Mirrored wardrobes",
+"query": "mirrored wardrobe",
+"parent": "Wardrobes",
+"by": "type",
+"slug": "mirrored-wardrobes"
+},
+{
+"name": "Wardrobes with drawers",
+"query": "wardrobe with drawers",
+"parent": "Wardrobes",
+"by": "type",
+"slug": "wardrobes-with-drawers"
+},
+{
+"name": "Small wardrobes",
+"query": "small wardrobe",
+"parent": "Wardrobes",
+"by": "type",
+"slug": "small-wardrobes"
+},
+{
+"name": "Double wardrobes",
+"query": "double wardrobe",
+"parent": "Wardrobes",
+"by": "type",
+"slug": "double-wardrobes"
+},
+{
+"name": "Black wardrobes",
+"query": "black wardrobe",
+"parent": "Wardrobes",
+"by": "type",
+"slug": "black-wardrobes"
+},
+{
+"name": "Pine wardrobes",
+"query": "pine wardrobe",
+"parent": "Wardrobes",
+"by": "type",
+"slug": "pine-wardrobes"
+},
+{
+"name": "Computer desks",
+"query": "computer desk",
+"parent": "Desks",
+"by": "type",
+"slug": "computer-desks"
+},
+{
+"name": "Oak desks",
+"query": "oak desk",
+"parent": "Desks",
+"by": "type",
+"slug": "oak-desks"
+},
+{
+"name": "White desks",
+"query": "white desk",
+"parent": "Desks",
+"by": "type",
+"slug": "white-desks"
+},
+{
+"name": "Black desks",
+"query": "black desk",
+"parent": "Desks",
+"by": "type",
+"slug": "black-desks"
+},
+{
+"name": "Desks with drawers",
+"query": "desk with drawers",
+"parent": "Desks",
+"by": "type",
+"slug": "desks-with-drawers"
+},
+{
+"name": "Corner desks",
+"query": "corner desk",
+"parent": "Desks",
+"by": "type",
+"slug": "corner-desks"
+},
+{
+"name": "Standing desks",
+"query": "standing desk",
+"parent": "Desks",
+"by": "type",
+"slug": "standing-desks"
+},
+{
+"name": "Small desks",
+"query": "small desk",
+"parent": "Desks",
+"by": "type",
+"slug": "small-desks"
+},
+{
+"name": "Writing desks",
+"query": "writing desk",
+"parent": "Desks",
+"by": "type",
+"slug": "writing-desks"
+},
+{
+"name": "Gaming desks",
+"query": "gaming desk",
+"parent": "Desks",
+"by": "type",
+"slug": "gaming-desks"
+},
+{
+"name": "Folding desks",
+"query": "folding desk",
+"parent": "Desks",
+"by": "type",
+"slug": "folding-desks"
+},
+{
+"name": "Home office desks",
+"query": "home office desk",
+"parent": "Desks",
+"by": "type",
+"slug": "home-office-desks"
+},
+{
+"name": "Shelving units",
+"query": "shelving unit",
+"parent": "Shelving",
+"by": "type",
+"slug": "shelving-units"
+},
+{
+"name": "Wall shelves",
+"query": "wall shelf",
+"parent": "Shelving",
+"by": "type",
+"slug": "wall-shelves"
+},
+{
+"name": "Floating shelves",
+"query": "floating shelf",
+"parent": "Shelving",
+"by": "type",
+"slug": "floating-shelves"
+},
+{
+"name": "Storage shelves",
+"query": "storage shelf",
+"parent": "Shelving",
+"by": "type",
+"slug": "storage-shelves"
+},
+{
+"name": "Garage shelving",
+"query": "garage shelving",
+"parent": "Shelving",
+"by": "type",
+"slug": "garage-shelving"
+},
+{
+"name": "Wooden shelves",
+"query": "wooden shelf",
+"parent": "Shelving",
+"by": "type",
+"slug": "wooden-shelves"
+},
+{
+"name": "Metal shelves",
+"query": "metal shelf",
+"parent": "Shelving",
+"by": "type",
+"slug": "metal-shelves"
+},
+{
+"name": "White bookcases",
+"query": "white bookcase",
+"parent": "Bookcases",
+"by": "type",
+"slug": "white-bookcases"
+},
+{
+"name": "Oak bookcases",
+"query": "oak bookcase",
+"parent": "Bookcases",
+"by": "type",
+"slug": "oak-bookcases"
+},
+{
+"name": "Tall bookcases",
+"query": "tall bookcase",
+"parent": "Bookcases",
+"by": "type",
+"slug": "tall-bookcases"
+},
+{
+"name": "Black bookcases",
+"query": "black bookcase",
+"parent": "Bookcases",
+"by": "type",
+"slug": "black-bookcases"
+},
+{
+"name": "Garden dining sets",
+"query": "garden dining set",
+"parent": "Garden furniture",
+"by": "type",
+"slug": "garden-dining-sets"
+},
+{
+"name": "Garden sofa sets",
+"query": "garden sofa set",
+"parent": "Garden furniture",
+"by": "type",
+"slug": "garden-sofa-sets"
+},
+{
+"name": "Corner garden furniture sets",
+"query": "corner garden furniture set",
+"parent": "Garden furniture",
+"by": "type",
+"slug": "corner-garden-furniture-sets"
+},
+{
+"name": "Rattan garden furniture",
+"query": "rattan garden furniture",
+"parent": "Garden furniture",
+"by": "type",
+"slug": "rattan-garden-furniture"
+},
+{
+"name": "Garden chairs",
+"query": "garden chair",
+"parent": "Garden furniture",
+"by": "type",
+"slug": "garden-chairs"
+},
+{
+"name": "Garden tables",
+"query": "garden table",
+"parent": "Garden furniture",
+"by": "type",
+"slug": "garden-tables"
+},
+{
+"name": "Garden benches",
+"query": "garden bench",
+"parent": "Garden furniture",
+"by": "type",
+"slug": "garden-benches"
+},
+{
+"name": "Bistro sets",
+"query": "bistro set",
+"parent": "Garden furniture",
+"by": "type",
+"slug": "bistro-sets"
+},
+{
+"name": "Garden lounge sets",
+"query": "garden lounge set",
+"parent": "Garden furniture",
+"by": "type",
+"slug": "garden-lounge-sets"
+},
+{
+"name": "Sun loungers",
+"query": "sun lounger",
+"parent": "Garden furniture",
+"by": "type",
+"slug": "sun-loungers"
+},
+{
+"name": "Metal garden furniture",
+"query": "metal garden furniture",
+"parent": "Garden furniture",
+"by": "type",
+"slug": "metal-garden-furniture"
+},
+{
+"name": "Wooden garden furniture",
+"query": "wooden garden furniture",
+"parent": "Garden furniture",
+"by": "type",
+"slug": "wooden-garden-furniture"
+},
+{
+"name": "Teak garden furniture",
+"query": "teak garden furniture",
+"parent": "Garden furniture",
+"by": "type",
+"slug": "teak-garden-furniture"
+},
+{
+"name": "Hanging egg chairs",
+"query": "hanging egg chair",
+"parent": "Garden furniture",
+"by": "type",
+"slug": "hanging-egg-chairs"
+},
+{
+"name": "Folding garden furniture",
+"query": "folding garden furniture",
+"parent": "Garden furniture",
+"by": "type",
+"slug": "folding-garden-furniture"
+},
+{
+"name": "Aluminium garden furniture",
+"query": "aluminium garden furniture",
+"parent": "Garden furniture",
+"by": "type",
+"slug": "aluminium-garden-furniture"
+},
+{
+"name": "Round garden furniture sets",
+"query": "round garden furniture set",
+"parent": "Garden furniture",
+"by": "type",
+"slug": "round-garden-furniture-sets"
+},
+{
+"name": "2 seater garden furniture",
+"query": "2 seater garden furniture",
+"parent": "Garden furniture",
+"by": "type",
+"slug": "2-seater-garden-furniture"
+},
+{
+"name": "4 seater garden furniture sets",
+"query": "4 seater garden furniture",
+"parent": "Garden furniture",
+"by": "type",
+"slug": "4-seater-garden-furniture-sets"
+},
+{
+"name": "6 seater garden furniture sets",
+"query": "6 seater garden furniture",
+"parent": "Garden furniture",
+"by": "type",
+"slug": "6-seater-garden-furniture-sets"
+},
+{
+"name": "8 seater garden furniture sets",
+"query": "8 seater garden furniture",
+"parent": "Garden furniture",
+"by": "type",
+"slug": "8-seater-garden-furniture-sets"
+},
+{
+"name": "Grey garden furniture",
+"query": "grey garden furniture",
+"parent": "Garden furniture",
+"by": "type",
+"slug": "grey-garden-furniture"
+},
+{
+"name": "Black garden furniture",
+"query": "black garden furniture",
+"parent": "Garden furniture",
+"by": "type",
+"slug": "black-garden-furniture"
+},
+{
+"name": "Green garden furniture",
+"query": "green garden furniture",
+"parent": "Garden furniture",
+"by": "type",
+"slug": "green-garden-furniture"
+}
+]
