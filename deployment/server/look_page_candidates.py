@@ -46,7 +46,14 @@ def ask(root: Path, searches: Path, out: Path) -> None:
         def with_changes(*args, **kwargs):
             prepared = as_prepared(*args, **kwargs)
             kinds = [changed.get(place, held) for place, held in enumerate(prepared.kinds)]
-            return dataclasses.replace(prepared, kinds=type(prepared.kinds)(kinds))
+            sys.path.insert(0, str(Path(__file__).resolve().parent))
+            from look_names import as_this_code_names
+
+            products, fields, _places = as_this_code_names(prepared.products, prepared.search_fields)
+            return dataclasses.replace(
+                prepared, kinds=type(prepared.kinds)(kinds), products=type(prepared.products)(products),
+                search_fields=type(prepared.search_fields)(fields),
+            )
 
         prepared_catalogue._catalogue_from_payload = with_changes
     from picwise_providers.decision_labels import parse_price_amount

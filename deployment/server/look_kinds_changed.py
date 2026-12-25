@@ -38,9 +38,16 @@ def read(root: Path, out: Path) -> None:
     from picwise_providers.search_selection import product_kind_key
 
     prepared, began = _prepared(), time.monotonic()
+    products, all_fields = prepared.products, prepared.search_fields
+    if (root / "deployment" / "server" / "look_names.py").exists():
+        sys.path.insert(0, str(root / "deployment" / "server"))
+        from look_names import as_this_code_names
+
+        products, all_fields, places = as_this_code_names(products, all_fields)
+        print(f"{len(places)} tyres named as this code names them, such as: " + "; ".join(products[place].title for place in places[:6]))
     kinds = [
         sorted(annotate_product_concepts(*product_kind_key(product, fields)))
-        for product, fields in zip(prepared.products, prepared.search_fields)
+        for product, fields in zip(products, all_fields)
     ]
     out.write_text(json.dumps(kinds), encoding="utf-8")
     print(f"{len(kinds)} products read in {time.monotonic() - began:.0f} s")
