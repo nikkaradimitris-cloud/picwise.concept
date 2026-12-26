@@ -4,8 +4,9 @@ order", step 2).
 
 Pinned here:
 
-- the switch's file: off as built; the tyres' seasons answered by their broader kind either
-  way, each with why; not frozen with the catalogue, and read only when a search answers;
+- the switch's file: off as built; a kind answered by its broader kind either way is named with
+  why (none now: the tyres' seasons are no kinds since 2026-12-26); not frozen with the
+  catalogue, and read only when a search answers;
 - off: a search for a narrower kind with no product is answered as before, with its broader
   kind's products and "PicWise could not match: robot" (the owner's 2026-10-16);
 - on: no product, "No products found", and the broader kind the first of the two searches to
@@ -34,6 +35,7 @@ for path in (HERE, ROOT, SRC):
         sys.path.insert(0, str(path))
 
 import test_picwise_price_first as price_first  # noqa: E402
+from picwise_nlu.concept_understanding import understand_product_query  # noqa: E402
 from picwise_nlu.product_concepts import get_product_concepts_by_id  # noqa: E402
 from picwise_providers import narrower_none, prepared_catalogue, search_selection  # noqa: E402
 from picwise_providers.narrower_none import SWITCH_ENV, Switch  # noqa: E402
@@ -104,17 +106,18 @@ class TheSwitchFileTests(_Switched, unittest.TestCase):
         self.assertFalse(narrower_none.current_switch().on)
         self.assertFalse(narrower_none.shows_none("robot_vacuum"))
 
-    def test_the_tyres_seasons_are_kept_each_with_why(self) -> None:
+    def test_a_kind_kept_is_a_narrower_kind_with_its_why(self) -> None:
         data = json.loads(narrower_none.SWITCH_FILE.read_text(encoding="utf-8"))
-        self.assertEqual(set(data["keep_broader"]), {"winter_tyres", "summer_tyres"})
         concepts = get_product_concepts_by_id()
         for kind, why in data["keep_broader"].items():
             self.assertTrue(concepts[kind].broader, kind)
-            self.assertIn("season", why)
-        switch = Switch(on=True, keep_broader=narrower_none.read_switch().keep_broader)
-        self.assertFalse(narrower_none.shows_none("summer_tyres", switch=switch))
-        self.assertFalse(narrower_none.shows_none("winter_tyres", switch=switch))
-        self.assertTrue(narrower_none.shows_none("robot_vacuum", switch=switch))
+            self.assertTrue(why, kind)
+        # The tyres' seasons are no kinds: their searches are answered by the tyres themselves.
+        self.assertNotIn("winter_tyres", concepts)
+        self.assertEqual(understand_product_query("winter tyres").concept_id, "tyres")
+        switch = Switch(on=True, keep_broader=frozenset({"robot_vacuum"}))
+        self.assertFalse(narrower_none.shows_none("robot_vacuum", switch=switch))
+        self.assertTrue(narrower_none.shows_none("play_tent", switch=switch))
         self.assertFalse(narrower_none.shows_none("", switch=switch))
 
     def test_turning_it_prepares_nothing_again(self) -> None:
@@ -137,7 +140,7 @@ class TheSwitchFileTests(_Switched, unittest.TestCase):
     def test_the_environment_s_word_stands_in_for_on_alone(self) -> None:
         os.environ[SWITCH_ENV] = "on"
         self.assertTrue(narrower_none.current_switch().on)
-        self.assertFalse(narrower_none.shows_none("summer_tyres"))
+        self.assertTrue(narrower_none.shows_none("robot_vacuum"))
         os.environ[SWITCH_ENV] = "off"
         self.assertFalse(narrower_none.current_switch().on)
         os.environ[SWITCH_ENV] = "maybe"

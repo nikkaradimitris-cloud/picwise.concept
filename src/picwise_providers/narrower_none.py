@@ -18,9 +18,10 @@ the page offers to try ("vacuum cleaner"). A narrower kind with one product show
 as before; one of a broader kind the categories' list closes is answered as before.
 
 A kind stays answered by its broader one when the shops' rows do not say which narrower kind
-a product is, so that "none" would be false: the tyres' seasons (the rows carry no season,
-run 50452565930; Tyres UK pays a commission). Each is in the switch's file with why
-(`keep_broader`).
+a product is, so that "none" would be false: each such kind is in the switch's file with why
+(`keep_broader`). The tyres' seasons were such until they stopped being kinds (2026-12-26): a
+season is a word of a tyres' search, known by the makers' names of their lines
+(`search_selection._LINES_OF_A_KIND`).
 
 Read when a search answers, never by the night's preparation (`answer_only`), and the file is
 not frozen with the catalogue (`prepared_catalogue._FROZEN_FILES`): turning it deploys in
