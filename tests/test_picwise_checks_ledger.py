@@ -407,6 +407,24 @@ class Rules53And52ProvenReaderTests(unittest.TestCase):
         ledger, rows = self._night_without_vat(14)
         self.assertEqual(len(L.decisions(ledger, NIGHT, rows, shown=rows.keys())["prices"]), 20)
 
+    def test_7_5_the_pages_price_by_hand_where_a_look_found_the_feed_wrong(self) -> None:
+        """MyBeauty.Boutique and others, 2026-12-26: their feed gives the regular price, their pages sell at
+        the sale price: read every night, never the feed's, so the card stood at the regular one."""
+        self.assertTrue(all(why.startswith("20") and len(why) > 40 for why in L.PAGE_PRICE_STANDS.values()))
+        for shop, stands in (("MyBeauty.Boutique", True), (" mybeauty.boutique ", True), ("Santoro Milan", True),
+                             ("My Beauty", False), ("Optimum Nutrition UK", False)):
+            with self.subTest(shop=shop):
+                rows = _rows(shop, 3, price=40.0)
+                # The sale price, one of them under half of the regular one.
+                said = dict(zip(rows, (27.99, 25.99, 9.99)))
+                ledger = L.Ledger()
+                _night(ledger, NIGHT, rows, {key: L.Reading(page=OK, site_price=price, tie="variant id")
+                                             for key, price in said.items()})
+                made = L.decisions(ledger, NIGHT, rows, shown=rows.keys())
+                self.assertEqual(made["cut"], {})
+                self.assertEqual({key: price for key, (price, _on) in made["prices"].items()},
+                                 {key: f"{price:.2f}" for key, price in said.items()} if stands else {})
+
     def test_7_5_a_few_prices_the_vat_apart_prove_nothing(self) -> None:
         for less_vat, count in ((13, 20), (19, 19)):
             with self.subTest(less_vat=less_vat, count=count):
