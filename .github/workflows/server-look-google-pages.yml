@@ -13,8 +13,8 @@
 # The repository is public and so is this log: secrets and links never printed; counts, kinds, words of
 # titles and shops' names only.
 #
-# Run: 2026-12-26 15:00 Athens, the twenty-fourth: whether a search's answer changes with the order of its words, and
-# which words are read only beside a kind's name; Awin's figures are not read.
+# Run: 2026-12-26 15:20 Athens, the twenty-fifth: which words titles say beside a kind's name and which anywhere;
+# Awin's figures are not read.
 name: The pages for Google, counted (read-only)
 on:
   push:
@@ -37,6 +37,7 @@ on:
       - 'deployment/server/look_cap_note.py'
       - 'deployment/server/look_tyres_sizes.py'
       - 'deployment/server/look_word_order.py'
+      - 'deployment/server/look_modifiers.py'
       - 'deployment/server/searches_before_after.json'
 permissions:
   contents: read
@@ -130,7 +131,7 @@ jobs:
         env:
           PICWISE_PREPARED_CATALOGUE_FILE: ${{ runner.temp }}/look/catalogue.json.gz
           PYTHONDONTWRITEBYTECODE: "1"
-        run: python3 deployment/server/look_word_order.py words sizes searches
+        run: python3 deployment/server/look_modifiers.py 60
       - name: Remove the copies
         if: always()
         run: rm -rf "$RUNNER_TEMP/look"
