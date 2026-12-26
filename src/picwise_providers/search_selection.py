@@ -47,7 +47,7 @@ from .shop_words import learned_kind
 from .brand_list import OWN_SHARE, SEVERAL_KINDS, BrandAnswer, brand_key, is_placeholder, mend_letters, plain, spoken
 from .catalogue_balance import _narrowest_kind
 from .contracts import FeedAvailabilityContext, OfferHealth, ProviderProduct
-from .normalization import extract_merchant_name, extra_image_urls
+from .normalization import extract_merchant_name, extra_image_urls, large_image_url
 from .decision_labels import parse_price_amount
 from .product_description import has_sufficient_description
 from .product_specs import read_product_specs
@@ -668,6 +668,8 @@ def provider_product_to_backend_dict(
         "image_url": str(product.image_url or "").strip(),
         # The shop's further photos, shown when the photo is opened (owner, 2026-11-15).
         "extra_image_urls": list(extra_image_urls(raw, str(product.image_url or ""))),
+        # The same photo at the shop's own size, for when it is opened; "" when the card's is that.
+        "large_image_url": large_image_url(raw, str(product.image_url or "")),
         "product_url": str(product.product_url or "").strip(),
         "product_url_masked": mask_provider_product_url(product.product_url),
         "card_eligible": product_eligibility.card_eligible,

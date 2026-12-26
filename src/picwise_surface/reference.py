@@ -626,6 +626,7 @@ def _build_provider_feed_result_cards(
                 "image": str(product.get("image_url") or "").strip(),
                 # The shop's further photos, opened with the photo (owner, 2026-11-15).
                 "extra_images": [str(url) for url in (product.get("extra_image_urls") or ()) if str(url).strip()],
+                "photo_at_full_size": str(product.get("large_image_url") or "").strip(),
                 "recommended": is_recommended,
                 "rec_note": (
                     _RECOMMENDATION_CONFIDENCE_REC_NOTE[recommendation_confidence]
@@ -845,6 +846,7 @@ def _build_price_first_cards(
                 "image": str(product.get("image_url") or "").strip(),
                 # The shop's further photos, opened with the photo (owner, 2026-11-15).
                 "extra_images": [str(url) for url in (product.get("extra_image_urls") or ()) if str(url).strip()],
+                "photo_at_full_size": str(product.get("large_image_url") or "").strip(),
                 "recommended": is_recommended,
                 # The price's history under the price (owner, 2026-11-13), on every card.
                 "price_note": (
@@ -1215,7 +1217,7 @@ def _render_choice_card(
         f'<article class="pw-card{rec_class}" data-choice-id="{escape(choice_id, quote=True)}">'
         f"{anchor}"
         # The photo opens large at a tap, with the shop's further photos (owner, 2026-11-15).
-        f'<div class="pw-product-image-wrap pw-zoomable"{photo_wrap_attributes(name, extra_images)}>'
+        f'<div class="pw-product-image-wrap pw-zoomable"{photo_wrap_attributes(name, extra_images, str(card.get("photo_at_full_size") or ""))}>'
         f'<img class="pw-product-image" src="{escape(str(card["image"]), quote=True)}" '
         f'alt="{escape(name)} product image" width="400" height="400" loading="{loading}"{priority} decoding="async">'
         f"{photo_extras_html(name, extra_images)}"

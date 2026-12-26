@@ -334,6 +334,26 @@ def extra_image_urls(raw: Mapping[str, Any] | None, main_url: str = "") -> tuple
     return tuple(found)
 
 
+# The shop's own picture at its full size. Awin's format gives, beside the copy Awin serves 200 pixels wide
+# (`aw_image_url`), the shop's own address of it.
+_LARGE_IMAGE_KEY = "merchant_image_url"
+
+
+def large_image_url(raw: Mapping[str, Any] | None, main_url: str = "") -> str:
+    """The picture to show when the photo is opened large, when the card's own is a small copy of it: opened over a
+    phone's width, 200 pixels are a blur (the photo's opening: owner, 2026-11-15, «η εικόνα να μεγαλώνει πολύ»). "" when
+    the feed gives no other than the card's."""
+    if not isinstance(raw, Mapping):
+        return ""
+    url = str(raw.get(_LARGE_IMAGE_KEY) or "").strip()
+    if not url or url == str(main_url or "").strip() or any(char.isspace() for char in url):
+        return ""
+    # The site is served over https, where a browser loads no picture over http.
+    if url[:7].lower() == "http://":
+        url = "https://" + url[7:]
+    return url if is_valid_http_url(url) and not is_no_picture(url) else ""
+
+
 def normalize_feed_row_to_provider_product(
     row: Mapping[str, Any],
     *,
