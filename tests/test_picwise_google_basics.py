@@ -147,6 +147,25 @@ class SitemapTests(_NoCategoriesMixin, _NoFeedMixin, unittest.TestCase):
             self.assertEqual(_canonical(page), [address])
             self.assertNotIn("noindex", page, address)
 
+    def test_the_file_bing_reads_and_what_it_is_told(self) -> None:
+        # IndexNow: the key's file at the root, whole and alone; the open pages told in one call, each once.
+        import importlib.util
+
+        status, headers, body = _call_wsgi(seo.INDEXNOW_PATH)
+        self.assertEqual(status, "200 OK")
+        self.assertTrue(headers["Content-Type"].startswith("text/plain"))
+        self.assertEqual(body, seo.INDEXNOW_KEY)
+        self.assertRegex(seo.INDEXNOW_KEY, r"^[0-9a-f]{32}$")
+        self.assertNotIn(seo.INDEXNOW_PATH, _call_wsgi("/sitemap.xml")[2])
+        spec = importlib.util.spec_from_file_location("indexnow", ROOT / ".github" / "scripts" / "indexnow.py")
+        indexnow = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(indexnow)
+        origin = seo.DEFAULT_CANONICAL_ORIGIN
+        told = indexnow.addresses(f"<loc>{origin}/</loc><loc> {origin}/uk/tvs/ </loc><loc>{origin}/</loc><loc>https://other.example.invalid/x</loc>")
+        self.assertEqual(told, [f"{origin}/", f"{origin}/uk/tvs/"])
+        said = json.loads(indexnow.body(told))
+        self.assertEqual(said, {"host": "picwise.subby.cloud", "key": seo.INDEXNOW_KEY, "keyLocation": origin + seo.INDEXNOW_PATH, "urlList": told})
+
     def test_googles_proof_that_the_site_is_the_owners(self) -> None:
         # The file of his account's Search Console, whole and alone: Google reads it letter for letter, and again
         # from time to time; it is in no sitemap and on no page.

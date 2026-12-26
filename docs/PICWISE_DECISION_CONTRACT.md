@@ -1069,6 +1069,58 @@ price", from 2026-11-19; from 2026-11-15 to 2026-11-19 they were read after offe
   departments: twenty times took out that monitor and a motherboard at the same price, nothing else, and forty
   still takes out both; ten times would take out real products (a handmade £880 knife, a £3,504 dinner service).
 - Pinned by `tests/test_picwise_price_bar.py`.
+- **A price written in the search, 2026-12-26** (within the owner's «φτιάξε ό,τι θεωρείς μετά από δική σου έρευνα ότι
+  στέκει»): "laptop under £300", "£100 to £200 watch", "£500 laptop", "watch £300 or less", "sofa under 500" answer as the
+  bar does at that price: the price leaves the words, the products outside it leave the answer, and there is no
+  Recommended, as with any price chosen. "Around £400" is a fifth either way. The heading and the bar say the prices read,
+  so a wrong reading is seen and changed with a finger; the bar moved wins over the words. Until then its words were words
+  to find: of 366 searches as shoppers write them, each of the 17 with a budget answered nothing or a wrong thing
+  ("trainers under £50" the shoe "Under Armour"). A number is a price only when it surely is one
+  (`picwise_search/price_words.py`): with a pound sign, or the word pounds where no weight is meant; else only after words
+  a limit follows, twenty or more, never before a unit, never below a hundred for a thing with a screen.
+- Where no product stands at the price written, the page shows the nearest, as the bar does, and one line above the results
+  says so: "Nothing up to £100 today. The cheapest here is £218." (`price_bar.price_not_met_note`).
+- Pinned by `tests/test_picwise_price_words.py`.
+
+## A photo at the size it is shown, 2026-12-27
+
+Google's Lighthouse, run on seven live pages as a phone on 26 December 2026, gave them 100 for accessibility and for SEO
+and 76 to 100 for speed: 400 to 1,400 KB of each page were photos larger than the screen shows. A card's photo is 96
+pixels wide on a phone, some 290 on a computer. So (`picwise_surface/photo_sizes.py`):
+
+- a photo on a server that gives it at the width asked (Shopify's and BigCommerce's: 57,000 of the 77,943 products) is
+  asked for at the widths a screen may need, and the browser takes one; opened large, at 1,280 pixels;
+- a card with Awin's copy, 200 pixels wide, takes the shop's own from such a server, or from one that gives a single
+  light size (`_ONE_SIZE`), where the screen needs more than the copy; if it does not come, the copy is shown;
+- the small photos of a page's list and of the home page are asked for at their size too.
+
+No photo is changed, kept or served by PicWise: each still comes from the shop's server or Awin's. Pinned by
+`tests/test_picwise_photo_sizes.py`.
+
+## A search that fits several kinds, 2026-12-26
+
+Within the owner's «φτιάξε ό,τι θεωρείς μετά από δική σου έρευνα ότι στέκει», and by his rule for a general kind (2026-10-28:
+the search asks which is meant, above its results). "Samsung galaxy", "rtx 5070", "ryzen 7" or "switch" fit several
+kinds. Until then the page said so in a sentence, with nothing to press and no product. Now
+(`picwise_search/several_kinds.py`):
+
+- it shows the products of the largest of the kinds, never of several together, and its heading says as what the search
+  was read: "Results for: samsung galaxy, cheapest first · Understood as: samsung galaxy smartphone";
+- above them it asks which is meant, with a link to each kind's search: "What kind of samsung galaxy?";
+- a kind is offered only when its search finds products and leaves none of the search's words out, five at most; when none
+  does, the sentence stays;
+- a search for a gift and for whom, and nothing else ("gifts for men", "christmas gift ideas for mum"), is answered the
+  same way with what people give; one that says what it is ("golf gifts", "personalised gift for dad") by its own words. A
+  price in it stays in the choices ("mens watch under £50").
+
+- a general word alone ("furniture", "clothes", "tools", "living room", "gym equipment"; `picwise_search/general_words.py`)
+  is answered the same way with what people look for by it: no shop's title says it, and the live site had answered
+  "clothes" with lamps, "sports" with a Seiko 5 Sports watch and "furniture" with the sentence. Of a place the page asks
+  "What are you looking for?";
+- a name made of the word before the search's own is offered only when it is a kind ("coffee machine") or eight products
+  have it ("kvm switch"): "hd computer" and "silent bathroom" are not offered.
+
+Pinned by `tests/test_picwise_several_kinds.py`.
 
 ## The price's history on the cards, decided by the owner, 2026-11-13
 

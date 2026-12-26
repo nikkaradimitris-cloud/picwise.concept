@@ -344,13 +344,11 @@ class RenderedCardContractTests(unittest.TestCase):
             # (owner, 2026-11-12; `test_unverified_cards_...` below); the card says whose
             # word its stock is.
             self.assertIn("Listed as available by the shop", card["key_reasons"], card)
-        # Price first (owner, 2026-10-16): the Recommended says it is mid-priced, and a
-        # card cheaper than it says "Lowest price". The fixture holds six laptops, so
-        # the first page also shows one dearer than the Recommended, and that one
-        # claims no price label at all rather than a false "lowest".
+        # Price first (owner, 2026-10-16): the Recommended says it is mid-priced, and the
+        # cheapest card alone "Lowest price" (from 2026-12-26); the others claim no price label.
         self.assertEqual(cards[0]["role_label"], "Mid-priced for this category")
         self.assertEqual(
-            [card["role_label"] for card in cards[1:]], ["Lowest price", "Lowest price", ""]
+            [card["role_label"] for card in cards[1:]], ["Lowest price", "", ""]
         )
 
     def test_choice_id_is_the_real_product_id_not_a_placeholder(self) -> None:

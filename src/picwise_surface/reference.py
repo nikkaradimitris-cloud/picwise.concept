@@ -7,6 +7,7 @@ from decimal import Decimal, InvalidOperation
 from html import escape
 from urllib.parse import quote
 
+from picwise_checks.page_options import NAMED, PRICES_DIFFER
 from picwise_providers import category_scope
 from picwise_providers.decision_labels import (
     UNVERIFIED_RISK,
@@ -28,7 +29,8 @@ from .browser_lists import (
 from .assist import ASSIST_SCRIPT, ASSIST_STYLES, AssistView, assist_block_html, fit_line_html
 from .fonts import FONT_PRELOAD_HTML
 from .page_styles import _PAGE_STYLES
-from .price_bar import PRICE_BAR_SCRIPT, PRICE_BAR_STYLES
+from .price_bar import PRICE_BAR_SCRIPT, PRICE_BAR_STYLES, pounds
+from .photo_sizes import LARGE_WIDTH, at_width, card_photo, photo_attributes
 from .photo_viewer import PHOTO_VIEWER_SCRIPT, PHOTO_VIEWER_STYLES, photo_extras_html, photo_wrap_attributes
 from .price_notes import PRICE_NOTE_STYLES, price_note_html
 from .search_script import _SEARCH_SCRIPT
@@ -158,9 +160,12 @@ _FEED_SAFE_NOTE = "Recommended from these 4. Prices and availability come direct
 
 # Price first (owner, 2026-10-15 and 2026-10-16; docs/picwise_price_first_plan_2026-10-15.md).
 # The card wording is the owner's: "Recommended" with "Mid-priced for this category"
-# under it, and "Lowest price" on the cheap cards, "Sold by N shops" when one product is
-# sold by several shops ("Lowest price of N shops" until 2026-12-06, when the owner chose
-# the new words so that no card reads as price comparison: «Φτιάξε το μήνυμα πρώτα sold by»).
+# under it, "Sold by N shops" when one product is sold by several shops ("Lowest price of N
+# shops" until 2026-12-06, when the owner chose the new words so that no card reads as price
+# comparison: «Φτιάξε το μήνυμα πρώτα sold by»), and "Lowest price" on the cheapest card alone:
+# until 2026-12-26 it stood on up to three, each "2nd cheapest of 45" in its own line, and an
+# outside reader took them for one another (owner, the same day: «φτιάξε ό,τι θεωρείς μετά από
+# δική σου έρευνα ότι στέκει και είναι σωστό»).
 _PRICE_FIRST_RECOMMENDED_BADGE = "&#9733; Recommended"
 _PRICE_FIRST_RECOMMENDED_LABEL = "Mid-priced for this category"
 _PRICE_FIRST_LOWEST_LABEL = "Lowest price"
@@ -177,24 +182,41 @@ _VARIANT_HEADINGS = {
     "capacities": "Capacities",
     "power": "Power",
 }
-_VARIANTS_NAMED = 6
+# How many of a kind a line names: eight at most ("XS, S, M, L, XL, 2XL, 3XL, 4XL"), and no more than the two lines a
+# phone's card has room for hold, two values at least; "+3 more" says the rest.
+_VARIANTS_NAMED = 8
+_VARIANTS_LETTERS = 68
 
 
 def _variant_lines(kinds: object) -> list[str]:
-    """ "Colours at the shop: Black, Pink, White", one line a kind, six values at most and
-    then how many more."""
-    lines: list[str] = []
+    """ "Colours at the shop: Black, Pink, White", one line a kind, the first values and then how
+    many more. An option of the shop's own keeps its name ("Lock type at the shop: Key Lock,
+    Electronic Lock"). Where its choices differ in price and the card's is not the lowest of
+    them, the last line says so before it names them: a size beside one price would be read as
+    sold at it."""
+    named: list[tuple[str, list[str]]] = []
+    differ = False
     for kind, values in tuple(kinds or ()):  # type: ignore[arg-type]
-        heading = _VARIANT_HEADINGS.get(str(kind))
+        differ = differ or kind == PRICES_DIFFER
+        heading = str(kind)[len(NAMED):] if str(kind).startswith(NAMED) else _VARIANT_HEADINGS.get(str(kind))
         values = [str(value) for value in values if str(value).strip()]
         # One size in stock is a fact the shop's page gave (owner, 2026-11-24: «Μόνο τα
         # διαθέσιμα»); one value of another kind is the product's own.
-        if not heading or len(values) < (1 if kind == "sizes" else 2):
-            continue
-        named = ", ".join(values[:_VARIANTS_NAMED])
-        more = len(values) - _VARIANTS_NAMED
-        lines.append(f"{heading} at the shop: {named}" + (f" +{more} more" if more > 0 else ""))
+        if heading and len(values) >= (1 if kind == "sizes" else 2):
+            named.append((f"{'Size' if len(values) == 1 else heading} at the shop", values))
+    if differ and named:
+        named[-1] = (f"{named[-1][0]}, prices differ", named[-1][1])
+    lines = []
+    for heading, values in named:
+        for count in range(min(_VARIANTS_NAMED, len(values)), 0, -1):
+            more = len(values) - count
+            line = f"{heading}: {', '.join(values[:count])}" + (f" +{more} more" if more else "")
+            if len(line) <= _VARIANTS_LETTERS or count <= 2:
+                break
+        lines.append(line)
     return lines
+
+
 _PRICE_FROM_KIND = "price_from"
 # A size at a title's end, after " - ", " | ", " / " or ", " ("Tenconi Zip Up Hoodie - L",
 # "Bomber Jacket – Small", "Trainers - Size 10").
@@ -792,11 +814,11 @@ def _build_price_first_cards(
             )
         elif offer:
             role_label = _OFFER_LABEL
-        elif product_id in cheapest:
-            role_label = shops_label or _PRICE_FIRST_LOWEST_LABEL
+        elif product_id in cheapest and places.get(product_id) == 1:
+            role_label = _PRICE_FIRST_LOWEST_LABEL
         else:
-            # A dearer product on a short first page, or one "More" opened: it is not
-            # the lowest price of the answer, only of the shops selling it.
+            # A dearer product, or one "More" opened: it is not the lowest price of the
+            # answer, only of the shops selling it.
             role_label = shops_label
         # The design of 2026-10-31: the card names the shop, the price, what the shop
         # says of its stock and where the price stands in the answer, each on its own
@@ -828,7 +850,7 @@ def _build_price_first_cards(
                 "brand": str(product.get("brand") or "").strip(),
                 "stock_line": stock_line,
                 "stock_state": stock_state,
-                "extra_line": shops_label if is_recommended or (offer and shops_label) else "",
+                "extra_line": shops_label if role_label != shops_label else "",
                 # Its variants at the shop, where the visitor chooses them.
                 "variant_lines": _variant_lines(kinds),
                 # A variant another shop sells cheaper is a card of its own higher up (owner's
@@ -885,12 +907,6 @@ def _price_notes():
         return None
 
 
-def _pounds(amount: float) -> str:
-    """A price the bar names: "£150", or "£149.99" with pence."""
-    value = float(amount)
-    return f"£{value:,.0f}" if value.is_integer() else f"£{value:,.2f}"
-
-
 def _price_from(resolution: LiveSearchResolution) -> float | None:
     """The price the buyer chose on the price bar for this answer, or None."""
     chosen = getattr(resolution, "provider_feed_price_from", None)
@@ -906,11 +922,11 @@ def _price_to(resolution: LiveSearchResolution) -> float | None:
 def _price_words(price_from: float | None, price_to: float | None) -> str:
     """"Any price", "From £30", "Up to £80", "£30 – £80"."""
     if price_from is not None and price_to is not None:
-        return _PRICE_BAR_FROM_TO.format(low=_pounds(price_from), high=_pounds(price_to))
+        return _PRICE_BAR_FROM_TO.format(low=pounds(price_from), high=pounds(price_to))
     if price_from is not None:
-        return _PRICE_BAR_FROM.format(price=_pounds(price_from))
+        return _PRICE_BAR_FROM.format(price=pounds(price_from))
     if price_to is not None:
-        return _PRICE_BAR_UP_TO.format(price=_pounds(price_to))
+        return _PRICE_BAR_UP_TO.format(price=pounds(price_to))
     return _PRICE_BAR_ANY
 
 
@@ -919,7 +935,7 @@ def _price_params(resolution: LiveSearchResolution) -> str:
     params = ""
     for name, chosen in (("min", _price_from(resolution)), ("max", _price_to(resolution))):
         if chosen is not None:
-            params += f"&{name}=" + _pounds(chosen).lstrip("£").replace(",", "")
+            params += f"&{name}=" + pounds(chosen).lstrip("£").replace(",", "")
     return params
 
 
@@ -1178,7 +1194,10 @@ def _render_choice_card(
     shop = str(card.get("shop") or "")
     if card.get("href"):
         label = (
-            f'View<span class="pw-cta-at"> at {escape(shop)}</span>'
+            # On a phone, where the shop's name stands on the card and would be cut on the
+            # button, "View at shop": "View" alone did not say that it leaves for the shop.
+            # One piece of text: in a button laid out as a row, a space between two pieces is dropped ("Viewat shop").
+            f'<span class="pw-cta-at">View at <span class="pw-cta-shop">{escape(shop)}</span></span>'
             if shop and str(card["cta"]) == f"View at {shop}"
             else escape(str(card["cta"]))
         )
@@ -1200,7 +1219,8 @@ def _render_choice_card(
             title=name,
             price=str(card["price"]),
             shop=shop,
-            image=str(card["image"]),
+            # Shown 48 pixels wide in the Favourites panel.
+            image=at_width(str(card["image"]), 200),
         )
         if card.get("href") and card.get("choice_id")
         else ""
@@ -1212,13 +1232,14 @@ def _render_choice_card(
     # (docs/PICWISE_AUDIT_FIXES.md, section 4, A.1). One photo a page, never more.
     priority = ' fetchpriority="high"' if idx == 1 else ""
     single_line = f'<p class="pw-single-only">{escape(_SINGLE_PRODUCT_LINE)}</p>' if single else ""
-    extra_images = [str(url) for url in (card.get("extra_images") or ())]  # type: ignore[union-attr]
+    extra_images = [at_width(str(url), LARGE_WIDTH) for url in (card.get("extra_images") or ())]  # type: ignore[union-attr]
+    photo = card_photo(str(card["image"]), str(card.get("photo_at_full_size") or ""))
     return (
         f'<article class="pw-card{rec_class}" data-choice-id="{escape(choice_id, quote=True)}">'
         f"{anchor}"
         # The photo opens large at a tap, with the shop's further photos (owner, 2026-11-15).
-        f'<div class="pw-product-image-wrap pw-zoomable"{photo_wrap_attributes(name, extra_images, str(card.get("photo_at_full_size") or ""))}>'
-        f'<img class="pw-product-image" src="{escape(str(card["image"]), quote=True)}" '
+        f'<div class="pw-product-image-wrap pw-zoomable"{photo_wrap_attributes(name, extra_images, photo.large)}>'
+        f'<img class="pw-product-image" {photo_attributes(photo, alone=single)} '
         f'alt="{escape(name)} product image" width="400" height="400" loading="{loading}"{priority} decoding="async">'
         f"{photo_extras_html(name, extra_images)}"
         f"{heart}</div>"
@@ -1256,7 +1277,8 @@ def _kind_choices_html(resolution: LiveSearchResolution) -> str:
     name = str(getattr(resolution, "kind_choices_name", "") or "").strip()
     if not choices or not name:
         return ""
-    question = f"What kind of {name}?"
+    # Of a place the question is whole: "What are you looking for?" (`picwise_search.general_words`).
+    question = name if name.endswith("?") else f"What kind of {name}?"
     links = "".join(
         f'<a class="pw-kind-choice" href="/search?q={quote(text, safe="")}">{escape(text)}</a>'
         for text in choices

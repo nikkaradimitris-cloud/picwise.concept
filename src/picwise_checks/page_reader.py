@@ -24,6 +24,8 @@ import re
 from dataclasses import dataclass, field, replace
 from typing import Any, Iterable, Iterator, Mapping
 
+from .page_options import DIFFER, FROM, pre_ordered
+
 # The schema.org words of availability (the last part of their address, lower case).
 # Owner, 2026-11-12 and the rules' section 5.2: in stock is a state that lets the buyer
 # order now for delivery; pre-order, back-order and "in store only" are not (Proposed).
@@ -56,6 +58,9 @@ class Offer:
     variant: str = ""
     # Its option values, in the order of the page's `option_names` ("M", "Navy").
     options: tuple[str, ...] = ()
+    # The regular price the page says beside it, when it sells for less ("Sale price £27.99,
+    # Regular price £40.99"); None when it says none.
+    regular: float | None = None
 
 
 @dataclass(frozen=True)
@@ -170,6 +175,24 @@ def _as_list(value: Any) -> list[Any]:
     return [] if value is None else [value]
 
 
+# schema.org's price types that are not the price the product sells at but the one it is told beside.
+_REGULAR_PRICES = frozenset({"listprice", "strikethroughprice", "regularprice", "srp", "msrp"})
+
+
+def _above(regular: float | None, price: float | None) -> float | None:
+    """A regular price, only when it is over the price the product sells at."""
+    return regular if regular is not None and price is not None and regular > price else None
+
+
+def _regular_of(node: Mapping[str, Any]) -> float | None:
+    """An offer's regular price, as schema.org writes it: the price of a specification whose
+    `priceType` is the list's or the one struck through."""
+    for spec in _as_list(node.get("priceSpecification")):
+        if isinstance(spec, dict) and str(spec.get("priceType") or "").rsplit("/", 1)[-1].lower() in _REGULAR_PRICES:
+            return amount(spec.get("price"))
+    return None
+
+
 def _offers_of(product: Mapping[str, Any]) -> list[Offer]:
     sku = _code(product.get("sku"))
     gtin = next((gtin14(product.get(key)) for key in _GTIN_KEYS if gtin14(product.get(key))), "")
@@ -194,6 +217,7 @@ def _offers_of(product: Mapping[str, Any]) -> list[Offer]:
         offers.append(
             Offer(
                 price=amount(price),
+                regular=_above(_regular_of(node), amount(price)),
                 currency=_code(node.get("priceCurrency")).upper(),
                 availability=availability_word(node.get("availability")),
                 sku=_code(node.get("sku")) or sku,
@@ -377,17 +401,21 @@ def read_shopify_product(data: Mapping[str, Any], *, pence: bool) -> PageRead:
     for variant in data.get("variants") or ():
         if not isinstance(variant, Mapping):
             continue
-        price = amount(variant.get("price"))
-        if pence and price is not None:
-            price = round(price / 100, 2)
+        price, regular = amount(variant.get("price")), amount(variant.get("compare_at_price"))
+        if pence:
+            price = round(price / 100, 2) if price is not None else None
+            regular = round(regular / 100, 2) if regular is not None else None
         available = variant.get("available")
         values = variant.get("options")
         if not isinstance(values, (list, tuple)):
             values = [variant.get(f"option{place}") for place in range(1, len(names) + 1)]
+        # A variant that can be ordered now for later is "available" too; its words say so (5.2: not in stock).
+        later = bool(available) and pre_ordered(" ".join([*map(_code, values), _code(variant.get("title"))]))
         offers.append(
             Offer(
                 price=price,
-                availability="" if available is None else ("instock" if available else "outofstock"),
+                regular=_above(regular, price),
+                availability="" if available is None else "preorder" if later else "instock" if available else "outofstock",
                 sku=_code(variant.get("sku")),
                 gtin=gtin14(variant.get("barcode")),
                 variant=_code(variant.get("id")),
@@ -433,6 +461,16 @@ def options_in_stock(read: PageRead) -> str:
         if values:
             found.append((name, list(values.values())[:OPTION_VALUES_KEPT]))
     return json.dumps(found, ensure_ascii=False, separators=(",", ":")) if found else ""
+
+
+def with_prices_of_choices(options: str, read: PageRead, tied: Offer | None) -> str:
+    """The options in stock with the page's word on their prices, when they differ: `FROM` where the card's own offer
+    (`tied`) is the cheapest of them, else `DIFFER` (a size named beside one price would be read as sold at it)."""
+    prices = {offer.price for offer in read.offers if offer.availability == "instock" and offer.price is not None}
+    if not options or len(prices) < 2:
+        return options
+    cheapest = tied is not None and tied.price is not None and tied.price <= min(prices) + 0.005
+    return f'{options[:-1]},["{FROM if cheapest else DIFFER}"]]'
 
 
 def words(text: str) -> set[str]:

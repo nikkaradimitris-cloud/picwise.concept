@@ -20,6 +20,43 @@ nothing. The two never cross.
 """
 from __future__ import annotations
 
+from html import escape
+
+# The price a buyer wrote in the search ("laptop under £100", `picwise_search.price_words`) and no product of the
+# answer stands at: said above the results, where the heading shows the nearest price instead.
+PRICE_NOT_MET = "Nothing {asked} today."
+PRICE_NEAREST = {"cheapest": "The cheapest here is {price}.", "dearest": "The dearest here is {price}.",
+                 "next": "The next price up is {price}."}
+
+
+def pounds(amount: float) -> str:
+    """A price the page names: "£150", or "£149.99" with pence."""
+    value = float(amount)
+    return f"£{value:,.0f}" if value.is_integer() else f"£{value:,.2f}"
+
+
+def price_not_met_note(resolution: object, low: float | None, high: float | None) -> str:
+    """The line that says no product stands between the prices the buyer wrote, and which price is nearest; "" where one
+    does. An answer never empties (`search_selection`, "The price bar"): it starts or ends at that nearest price."""
+    first = getattr(resolution, "provider_feed_price_from", None)
+    last = getattr(resolution, "provider_feed_price_to", None)
+    if high is not None and last is not None and float(last) > float(high) + 0.004:
+        lowest = float(getattr(resolution, "provider_feed_price_low", 0.0) or 0.0)
+        nearest, place = float(last), "cheapest" if float(last) <= lowest + 0.004 else "next"
+    elif low is not None and first is not None and float(first) < float(low) - 0.004:
+        nearest, place = float(first), "dearest"
+    else:
+        return ""
+    if low is not None and high is not None:
+        asked = f"from {pounds(low)} to {pounds(high)}"
+    else:
+        asked = f"up to {pounds(high)}" if high is not None else f"from {pounds(low)}"
+    return (
+        f'<p class="pw-gone-note" role="status"><strong>{escape(PRICE_NOT_MET.format(asked=asked))}</strong> '
+        f"{escape(PRICE_NEAREST[place].format(price=pounds(nearest)))}</p>"
+    )
+
+
 PRICE_BAR_SCRIPT = r"""
 (function(){
 "use strict";

@@ -1,6 +1,7 @@
 {
   "_about": "The switch of a narrower kind with no product (picwise_providers.narrower_none; docs/PICWISE_DAILY_WORK.md, \"The general manager's order\", step 2, question (8) of 2026-12-25). on true: a search for a narrower kind of which the catalogue holds no product tonight (\"robot vacuum\", \"safety shoes\", \"play tent\") shows no product, as a kind with none does (\"No products found\"), and its broader kind, when it has products, is the first of the two searches the page offers to try. on false: such a search is answered with its broader kind's products and the page says which word it could not match (the owner's 2026-10-16), as before. keep_broader: the narrower kinds answered by their broader kind either way, each with why (kind: why); none since 2026-12-26, when the tyres' seasons stopped being kinds and a season became a word read by the makers' names of their lines (search_selection._LINES_OF_A_KIND). Not frozen with the catalogue: turning it prepares nothing again. Turned on only on the owner's «ανέβασε».",
-  "on": false,
+  "on": true,
   "keep_broader": {},
-  "built": "2026-12-26, the daily task, behind the switch, off"
+  "built": "2026-12-26, the daily task, behind the switch, off",
+  "turned_on": "2026-12-26, 14:45 Athens, the owner, to the list whose first question this was: «Μη με ζαλίζεις πολύ φτιάξε ό,τι θεωρείς μετά από δική σου έρευνα ότι στέκει και είναι σωστό»"
 }

@@ -226,10 +226,22 @@ class Reading:
 
     page: Verdict
     site_price: float | None = None
+    # The regular price the page says beside it, when it sells for less.
+    regular: float | None = None
     tie: str = ""
     stock: str = ""
     # Its options in stock, as JSON (`page_reader.options_in_stock`); "" when none were read.
     options: str = ""
+
+
+def agrees(reading: Reading, feed: float | None) -> bool:
+    """7.5: whether the page says what the feed says: its price, or its regular price beside the
+    lower one it sells at, which the feed leaves out (MyBeauty.Boutique, 2026-12-26: "Sale price
+    £27.99, Regular price £40.99", £40.99 in the feed). Either way the reader read this product's
+    price, in pounds."""
+    if reading.site_price is None or not feed:
+        return False
+    return same_price(reading.site_price, feed) or (reading.regular is not None and same_price(reading.regular, feed))
 
 
 def row_signature(row: Row) -> str:
@@ -527,7 +539,7 @@ def record_night(
             product.feed_price = f"{row.price:.2f}"
             product.price_on, product.tie = tonight, reading.tie
             proof_tonight[row.shop][0] += 1
-            proof_tonight[row.shop][1] += same_price(reading.site_price, row.price)
+            proof_tonight[row.shop][1] += agrees(reading, row.price)
             shop = ledger.shop(row.shop)
             shop.ratios = (shop.ratios + [[reading.site_price, row.price]])[-RATIOS_KEPT:]
         if reading.page.state == PASSED:
@@ -556,7 +568,8 @@ def record_night(
         product = ledger.products[key]
         verdict = reading.page
         if verdict.state == PASSED and reading.site_price is not None and row.price \
-                and far_apart(reading.site_price, row.price) and proven(ledger.shop(row.shop)):
+                and far_apart(reading.site_price, row.price) and not agrees(reading, row.price) \
+                and proven(ledger.shop(row.shop)):
             verdict = Verdict(FAILED, "price far apart")
         if verdict.state == PASSED:
             decided[row.shop] += 1
@@ -684,9 +697,10 @@ def _hold(product: Product, by: str, night: date) -> None:
 
 
 def proven(shop: Shop) -> bool:
-    """7.5: the shop's reader of prices is proven: it says what the feed says on most products,
-    or what the feed says with the VAT on it, where the feed leaves the VAT out
-    (`brakes.feed_leaves_vat_out`): its page's price stands either way."""
+    """7.5: the shop's reader of prices is proven: it says what the feed says on most products
+    (`agrees`: as its price, or as the regular price beside it), or what the feed says with the VAT
+    on it, where the feed leaves the VAT out (`brakes.feed_leaves_vat_out`): its page's price
+    stands either way."""
     return brakes.reader_proven((tied, same) for _night, tied, same in shop.proof) \
         or brakes.feed_leaves_vat_out(shop.ratios)
 

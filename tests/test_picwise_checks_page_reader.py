@@ -92,6 +92,20 @@ class ReaderTwoJsonLdTests(unittest.TestCase):
             "@type": "Offer", "priceSpecification": {"price": "19.50", "priceCurrency": "GBP"}}}))
         self.assertEqual((page.offers[0].price, page.offers[0].currency), (19.5, "GBP"))
 
+    def test_the_regular_price_beside_the_one_it_sells_at(self) -> None:
+        def offer(*specifications: dict, price: str = "11.99"):
+            return read_page(_ld({"@type": "Product", "name": "Zentra Kettle", "sku": "ZK", "offers": {
+                "@type": "Offer", "price": price, "priceCurrency": "GBP", "availability": "InStock",
+                "priceSpecification": list(specifications)}})).offers[0]
+
+        listed = {"@type": "UnitPriceSpecification", "price": "19.99", "priceType": "https://schema.org/ListPrice"}
+        sold = {"@type": "UnitPriceSpecification", "price": "11.99", "priceCurrency": "GBP"}
+        self.assertEqual([(found.price, found.regular) for found in (offer(sold, listed), offer({**listed, "priceType": "StrikethroughPrice"}))],
+                         [(11.99, 19.99)] * 2)
+        # A regular price not over the price, one of another kind, and none at all.
+        for specifications in ((sold,), (listed, ), ({**listed, "priceType": "https://schema.org/InvoicePrice"},)):
+            self.assertIsNone(offer(*specifications, price="19.99").regular)
+
     def test_a_category_page_lists_products_but_has_none_of_its_own(self) -> None:
         page = read_page(_ld({"@type": "ItemList", "itemListElement": [
             {"@type": "ListItem", "item": {"@type": "Product", "name": "One", "offers": {"price": "1"}}}]}))
@@ -169,6 +183,17 @@ class ReaderOneShopifyTests(unittest.TestCase):
 
 
 class WordsAndNumbersTests(unittest.TestCase):
+    def test_the_price_shopify_strikes_through(self) -> None:
+        def read(pence: bool, *prices):
+            data = {"title": "Zentra Kettle", "variants": [
+                {"id": place, "price": price, "compare_at_price": above} for place, (price, above) in enumerate(prices)]}
+            return [(offer.price, offer.regular) for offer in read_shopify_product(data, pence=pence).offers]
+
+        self.assertEqual(read(True, (2799, 4099), (2799, None), (2799, 2799), (2799, 0)),
+                         [(27.99, 40.99), (27.99, None), (27.99, None), (27.99, None)])
+        self.assertEqual(read(False, ("27.99", "40.99"), ("27.99", None), ("27.99", ""), ("40.99", "27.99")),
+                         [(27.99, 40.99), (27.99, None), (27.99, None), (40.99, None)])
+
     def test_amounts_as_written(self) -> None:
         for text, expected in (("£12.99", 12.99), ("1,299.00", 1299.0), ("1.299,00", 1299.0), ("12,99", 12.99),
                                (7, 7.0), ("free", None), ("", None), (None, None), (True, None)):

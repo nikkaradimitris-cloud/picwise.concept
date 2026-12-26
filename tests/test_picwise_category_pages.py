@@ -16,6 +16,12 @@ Pinned here, through the deployed entry point:
   sitemap and the site's links;
 - every link to a shop is `sponsored nofollow`, through `/out/`; nothing reads as a price comparison,
   nothing says "best";
+- under each title of the list the two or three facts its shop's title says, and nothing it does not say;
+  what the products cost by the fact they are chosen by, where most titles say it, and by their maker;
+- a page of mattresses or of beds says each British size in feet and centimetres, linked to its own page, and a size's own
+  page what the size is;
+- a page of tyres says what the loads and speeds its own tyres carry mean, by the trade's own table; two shops of
+  one company are said to be one company's, and not counted as two;
 - the site's own tree (`data/category_pages.json`): every page's search is read as a kind, no two pages ask
   the same, no page's name says what only a visitor can judge.
 
@@ -41,7 +47,13 @@ for path in (HERE, ROOT, ROOT / "src"):
 from api.index import app as wsgi_app  # noqa: E402
 from picwise_nlu.concept_understanding import understand_product_query  # noqa: E402
 from picwise_surface import category_facts, category_pages, category_view, home_store, seo  # noqa: E402
+from picwise_surface.bed_sizes import said_of  # noqa: E402
 from picwise_surface.category_pages import CategoryPage, tree_from  # noqa: E402
+from picwise_surface.page_guides import GUIDES, guide_of  # noqa: E402
+from picwise_surface.page_styles import _PAGE_STYLES  # noqa: E402
+from picwise_surface.price_notes import PRICE_NOTE_STYLES  # noqa: E402
+from picwise_surface.title_facts import facts_of_title, groups_by_fact  # noqa: E402
+from picwise_surface.tyre_marks import load_of, marks_of  # noqa: E402
 from test_picwise_prepared_catalogue import _PreparedMixin  # noqa: E402
 from test_picwise_price_first import _ean  # noqa: E402
 
@@ -210,6 +222,231 @@ class PageTests(_TreeMixin, unittest.TestCase):
         # Of the kind alone: no table lamp in it.
         self.assertNotIn("Table Lamp", _markup(page).split("pw-gp-crumbs", 1)[1].split("More lighting")[0])
 
+    def test_a_name_that_begins_with_a_number_does_not_follow_a_count(self) -> None:
+        # "190 205/55 R16 tyres", read by eye on 26/12/2026 before the tyres' sizes were opened.
+        category_pages.set_tree_for_tests(tree_from({
+            "open": 1,
+            "pages": [
+                _TREE["pages"][0],
+                {"slug": "2-light-wall-lights", "name": "2 light wall lights", "query": "wall light", "under": "lighting", "by": "type"},
+            ],
+        }))
+        page = _call("/uk/2-light-wall-lights/")[2]
+        text = _text(page)
+        self.assertIn("40 listed in stock by 3 UK shops, from £23.00 to £140.00.", text)
+        self.assertIn("2 light wall lights: all 40, cheapest first", text)
+        self.assertNotIn("40 2 light", html.unescape(page))
+        description = html.unescape(re.search(r'<meta name="description" content="([^"]*)">', page).group(1))
+        self.assertTrue(description.startswith("2 light wall lights: 40 listed in stock by 3 UK shops, from £23.00 to £140.00."))
+
+    def test_the_facts_under_the_titles_and_what_each_memory_costs(self) -> None:
+        rows = [
+            _lamp(f"p{index}", f'Fixturon Book {index} 14" Laptop - Core i5, {memory}GB RAM, 512GB SSD', 200 + 10 * index + 20 * memory,
+                  _SHOPS[index % 3], "Laptops")
+            for index, memory in enumerate([8] * 5 + [16] * 6, start=1)
+        ]
+        for row in rows:
+            row[4] = "Electronics > Computers > Laptops"
+        self._write_feed(rows)
+        category_pages.set_tree_for_tests(tree_from({
+            "open": 1,
+            "pages": [
+                {"slug": "computers", "name": "Computers", "department": "computers"},
+                {"slug": "laptops", "name": "Laptops", "query": "laptop", "under": "computers", "by": "type"},
+                {"slug": "16gb-laptops", "name": "16GB laptops", "query": "16gb ram laptop", "under": "laptops", "by": "memory"},
+            ],
+        }))
+        page = _call("/uk/laptops/")[2]
+        self.assertIn('<span class="pw-gp-spec">14-inch screen · 8GB memory · 512GB SSD</span>', page)
+        self.assertEqual(page.count('<span class="pw-gp-spec">'), 11)
+        text = _text(page)
+        self.assertIn("What laptops cost by memory", text)
+        self.assertIn("Memory In stock From Middle price", text)
+        # Five of 8GB from £370 to £410, six of 16GB from £580 to £630.
+        self.assertIn("8GB 5 £370.00 £390", text)
+        self.assertIn("16GB laptops 6 £580.00 £605", text)
+        # The link says its page's whole name, the part the table does not show to a screen reader and to Google.
+        self.assertIn('<td><a href="/uk/16gb-laptops/">16GB<span class="pw-ph-sr"> laptops</span></a></td>', page)
+        # Its one page by memory is linked there: not listed again under a heading of its own.
+        self.assertNotIn("Laptops by memory", text)
+        self.assertIn("<td>8GB</td>", page)
+        # All of one memory: nothing to tell apart.
+        self.assertNotIn("cost by memory", _text(_call("/uk/16gb-laptops/")[2]))
+
+    def test_what_the_products_cost_by_their_maker(self) -> None:
+        rows = []
+        for index, maker in enumerate(["Fixturon"] * 6 + ["TESTMARK"] * 5 + ["Samplex"] * 4 + ["Rarely"] * 2, start=1):
+            rows.append(_lamp(f"m{index}", f"{maker} Opal Wall Light {index}", 20.0 + index, _SHOPS[index % 3]))
+        self._write_feed(rows)
+        category_pages.set_tree_for_tests(tree_from({
+            "open": 1,
+            "pages": [
+                {"slug": "lighting", "name": "Lighting", "query": "lamp", "say": "lights and lamps", "mass": True, "department": "lighting"},
+                {"slug": "wall-lights", "name": "Wall lights", "query": "wall light", "under": "lighting", "by": "type"},
+                {"slug": "samplex-wall-lights", "name": "Samplex wall lights", "query": "samplex wall light", "under": "wall-lights", "by": "brand"},
+            ],
+        }))
+        page = _call("/uk/wall-lights/")[2]
+        text = _text(page)
+        self.assertIn("What wall lights cost by maker Maker In stock From Middle price", text)
+        # The lowest price to the penny, as its shop asks it; the middle one, £23.50, to the nearest pound.
+        self.assertIn("Fixturon 6 £21.00 £24", text)
+        self.assertIn("Testmark 5 £27.00 £29", text)
+        self.assertIn("Samplex wall lights 4 £32.00 £34", text)
+        self.assertIn('<td><a href="/uk/samplex-wall-lights/">Samplex<span class="pw-ph-sr"> wall lights</span></a></td>', page)
+        # Two products say nothing of what a maker costs.
+        self.assertNotIn("Rarely 2", text)
+        # One maker's own page tells no makers apart.
+        self.assertNotIn("cost by maker", _text(_call("/uk/samplex-wall-lights/")[2]))
+
+    def test_a_makers_name_as_it_writes_itself(self) -> None:
+        for written, shown in (
+            ("HANKOOK", "Hankook"), ("BF Goodrich", "BFGoodrich"), ("Benq", "BenQ"), ("DELL", "Dell"), ("TP-LINK", "TP-Link"),
+            ("TELTONIKA NETWORKS", "Teltonika Networks"), ("ADATA", "ADATA"), ("MSI", "MSI"), ("iiyama", "iiyama"), ("be quiet!", "be quiet!"),
+            ("Geepas | For you. For life.", "Geepas"), ("POLY", "Poly"), ("Samsung UK", "Samsung"), ("GROOV-E", "groov-e"), ("CHERRY", "Cherry"),
+        ):
+            self.assertEqual(category_facts.maker_name(written), shown)
+
+    def test_a_label_of_one_shop_alone_is_no_maker(self) -> None:
+        # A shop with one label for all it sells ("Perfume Shop S" on 1,486 scents) says no maker; another shop's do.
+        makers = [(maker, "Fixture Scents", 20.0 + number) for maker in ("Aa", "Bb", "Cc", "Dd") for number in range(6)]
+        own = [("Scent House S", "Scent House", 5.0 + number) for number in range(9)]
+        found = category_facts.makers_of(makers + own)
+        self.assertEqual([group.name for group in found], ["Aa", "Bb", "Cc", "Dd"])
+        # What a shop writes for want of a maker is none either, however many makers it has beside it.
+        found = category_facts.makers_of(makers + [("Perfume Shop S", "Fixture Scents", 11.0)] * 9)
+        self.assertEqual([group.name for group in found], ["Aa", "Bb", "Cc", "Dd"])
+        # The same label at a second shop is a maker's.
+        found = category_facts.makers_of(makers + own + [("Scent House S", "Fixture Scents", 9.0)])
+        self.assertEqual(found[0].name, "Scent House S")
+
+    def test_no_makers_among_furnitures_ranges(self) -> None:
+        self._write_feed([
+            _lamp(f"s{index}", f"{maker} Sofa {index}", 200.0 + index, _SHOPS[index % 3], "Sofas")
+            for index, maker in enumerate(["Denver"] * 5 + ["Nebraska"] * 5 + ["Naples"] * 5, start=1)
+        ])
+        category_pages.set_tree_for_tests(tree_from({
+            "open": 1,
+            "pages": [
+                {"slug": "furniture", "name": "Furniture", "department": "furniture"},
+                {"slug": "sofas", "name": "Sofas", "query": "sofa", "under": "furniture", "by": "type"},
+            ],
+        }))
+        text = _text(_call("/uk/sofas/")[2])
+        self.assertIn("15 sofas listed in stock", text)
+        self.assertNotIn("cost by maker", text)
+
+    def test_a_shops_own_name_is_no_maker(self) -> None:
+        rows = [("Fixture Lamp House", "Fixture Lamp House", 10.0 + number) for number in range(20)]
+        rows += [(maker, "Fixture Lights Direct", 10.0 + number) for maker in ("Aa", "Bb", "Cc") for number in range(5)]
+        self.assertEqual(category_facts.makers_of(rows), ())
+        found = category_facts.makers_of(rows[12:])
+        self.assertEqual([(group.name, group.count, group.low, group.middle) for group in found],
+                         [("Aa", 5, 10.0, 12.0), ("Bb", 5, 10.0, 12.0), ("Cc", 5, 10.0, 12.0)])
+
+    def test_a_page_of_tyres_says_what_their_marks_mean_and_whose_the_shops_are(self) -> None:
+        marks = ["91V", "91H", "94W XL", "94V XL", "91V"] * 3
+        rows = [
+            _lamp(f"y{index}", f"Fixturon Road {index} ( 205/55 R16 {mark} )", 50.0 + index, ("Tyres UK", "Tirendo UK")[index % 2], "Car Tyres")
+            for index, mark in enumerate(marks, start=1)
+        ]
+        for row in rows:
+            row[4] = "Vehicles & Parts > Vehicle Parts & Accessories > Motor Vehicle Parts > Motor Vehicle Wheel Systems > Motor Vehicle Tyres"
+        self._write_feed(rows)
+        category_pages.set_tree_for_tests(tree_from({
+            "open": 1,
+            "pages": [{"slug": "tyres", "name": "Tyres", "query": "tyres", "say": "car tyres", "department": "car-tyres"}],
+        }))
+        page = _call("/uk/tyres/")[2]
+        text = _text(page)
+        self.assertIn("What the marks on these tyres mean", text)
+        # The example is the mark most of its tyres carry whole.
+        self.assertIn("such as 91V: the most weight each tyre may carry, and the highest speed it is made for", text)
+        self.assertIn("Load Up to, each tyre Tyres here 91 615 kg 9 94 670 kg 6", text)
+        self.assertIn("Speed Up to Tyres here H 130 mph 3 V 149 mph 9 W 168 mph 3", text)
+        # Two names, one company: said under the table, and not counted as two shops to compare.
+        self.assertIn("These shops belong to one company, Delticom.", text)
+        self.assertNotIn("2 UK shops", page)
+        self.assertIn("<title>Tyres: 15 in stock from £51.00 — PicWise</title>", page)
+        self.assertIn("15 car tyres listed in stock, from £51.00 to £65.00.", text)
+
+    def test_the_sizes_of_mattresses_in_feet_and_centimetres(self) -> None:
+        sizes = [("3ft Single", "90 x 190", 6), ("4ft6 Double", "135 x 190", 5), ("5ft King Size", "150 x 200", 4), ("European Double", "140 x 200", 4)]
+        rows, number = [], 0
+        for name, centimetres, many in sizes:
+            for _ in range(many):
+                number += 1
+                # Two titles in three say the size by its name alone, as the shops' own do: no table of what each size costs.
+                said = f"{name} ({centimetres} cm)" if number % 3 == 0 else name
+                rows.append(_lamp(f"m{number}", f"Fixturon Mattress {number} - {said}", 60.0 + number, _SHOPS[number % 2], "Mattresses"))
+                rows[-1][4] = "Home & Garden > Beds & Mattresses > Mattresses"
+        self._write_feed(rows)
+        category_pages.set_tree_for_tests(tree_from({
+            "open": 1,
+            "pages": [
+                {"slug": "mattresses", "name": "Mattresses", "query": "mattress", "department": "furniture"},
+                {"slug": "single-mattresses", "name": "Single (3ft) mattresses", "query": "single mattress", "under": "mattresses", "by": "size"},
+                {"slug": "double-mattresses", "name": "Double (4ft6) mattresses", "query": "double mattress", "under": "mattresses", "by": "size"},
+                {"slug": "king-size-mattresses", "name": "King size (5ft) mattresses", "query": "king size mattress", "under": "mattresses", "by": "size"},
+                {"slug": "european-double-mattresses", "name": "European double mattresses (140 x 200 cm)", "query": "european double mattress", "under": "mattresses", "by": "size"},
+                {"slug": "king-size-beds", "name": "King size (5ft) beds", "query": "king size bed", "under": "mattresses", "by": "type"},
+            ],
+        }))
+        # A size's own page says what the size is; the European one that it is no British size.
+        king = _text(_call("/uk/king-size-mattresses/")[2])
+        self.assertIn("A king size mattress is 150 \u00d7 200 cm (5ft \u00d7 6ft 6in).", king)
+        self.assertNotIn("UK mattress sizes", king)
+        self.assertIn("A European double mattress is 140 \u00d7 200 cm, not a British size.", _text(_call("/uk/european-double-mattresses/")[2]))
+        category_facts.set_facts_for_tests([category_facts.facts_of(category_pages.open_page(f"{size}-mattresses")) for size in ("king-size", "european-double")])
+        page = _call("/uk/mattresses/")[2]
+        text = _text(page)
+        self.assertIn("UK mattress sizes in feet and centimetres Size Width \u00d7 length In stock Small single, 2ft 6in 75 \u00d7 190 cm Single, 3ft mattresses 90 \u00d7 190 cm", text)
+        self.assertIn("King size, 5ft mattresses 150 \u00d7 200 cm 4 from \u00a372.00 Super king, 6ft 180 \u00d7 200 cm European double mattresses 140 \u00d7 200 cm 4 from \u00a376.00", text)
+        self.assertIn("A European mattress does not fit a British frame of the same name.", text)
+        # Every size is linked from the table once more than from the row of links at the top, and not in a list by size as well.
+        self.assertNotIn("Mattresses by size", text)
+        self.assertEqual(_links(page).count("/uk/king-size-mattresses/"), 2)
+
+    def test_the_mattress_each_bed_takes(self) -> None:
+        self.assertEqual(said_of("Super king size (6ft) beds"), "A super king bed takes a mattress of 180 \u00d7 200 cm (6ft \u00d7 6ft 6in).")
+        self.assertEqual(said_of("Small double (4ft) mattresses"), "A small double mattress is 120 \u00d7 190 cm (4ft \u00d7 6ft 3in).")
+        # A page that names no size, a size no bed has, and a size of something else: nothing.
+        for name in ("Mattresses", "Double memory foam mattresses", "Curtains (7ft) mattresses", "Wardrobes (6ft)", "European mattresses (200 x 200 cm)"):
+            self.assertEqual(said_of(name), "", name)
+
+    def test_shops_of_one_company_among_others(self) -> None:
+        shops = ("Starlight Beds", "The Sleep People", "Extreme Comfort", "Fixture Home Store")
+        rows = [_lamp(f"b{index}", f"Fixturon Mattress {index}", 50.0 + index, shops[index % 4], "Mattresses") for index in range(1, 21)]
+        for row in rows:
+            row[4] = "Home & Garden > Beds & Mattresses > Mattresses"
+        self._write_feed(rows)
+        category_pages.set_tree_for_tests(tree_from({
+            "open": 1, "pages": [{"slug": "mattresses", "name": "Mattresses", "query": "mattress", "department": "furniture"}],
+        }))
+        page = _call("/uk/mattresses/")[2]
+        text = _text(page)
+        # Four shops, two companies: said in the line at the top and under the shops' table, and the title counts no shops.
+        self.assertIn("20 mattresses listed in stock by 4 UK shops of 2 companies, from \u00a351.00 to \u00a370.00.", text)
+        self.assertIn("Extreme Comfort, Starlight Beds and The Sleep People belong to one company, The Sleep People.", text)
+        self.assertIn("<title>Mattresses: 20 in stock from \u00a351.00 \u2014 PicWise</title>", page)
+
+    def test_one_shop_is_said_by_its_name(self) -> None:
+        # The computers' pages once GamingKit was left out (27/12/2026): no table of shops to say whose they are.
+        self._write_feed([_lamp(f"l{index}", f"Fixturon Wall Light {index}", 20.0 + index, "Fixture Home Store") for index in range(1, 13)])
+        page = _call("/uk/wall-lights/")[2]
+        self.assertIn("12 wall lights listed in stock by one UK shop, Fixture Home Store, from £21.00 to £32.00.", _text(page))
+        self.assertIn("<title>Wall lights: 12 in stock from £21.00 — PicWise</title>", page)
+        self.assertNotIn("Shops with wall lights", _text(page))
+
+    def test_the_trades_table_of_loads(self) -> None:
+        self.assertEqual([load_of(index) for index in (61, 62, 75, 91, 94, 100, 113, 126, 127)],
+                         [None, 265, 387, 615, 670, 800, 1150, 1700, None])
+        # A van's pair: the first is the tyre alone. A mark in no table, or on one tyre only, is not told.
+        loads, speeds, example = marks_of(["A ( 215/65 R16C 109/107T )", "B ( 215/65 R16C 109/107T )", "C ( 215/65 R16 98H )", "D 120/70 ZR17 (58W)"])
+        self.assertEqual([(mark.mark, mark.most, mark.count) for mark in loads], [("109", "1,030 kg", 2)])
+        self.assertEqual([(mark.mark, mark.most, mark.count) for mark in speeds], [("T", "118 mph", 2)])
+        self.assertEqual(example, "109T")
+
     def test_what_it_says_of_itself_to_google(self) -> None:
         _status, headers, page = _call("/uk/wall-lights/")
         self.assertIn("<title>Wall lights: 40 in stock at 3 UK shops — PicWise</title>", page)
@@ -323,6 +560,35 @@ class PageTests(_TreeMixin, unittest.TestCase):
                       "No shop can pay for a place here.", "PicWise earns a commission from some shops"):
             self.assertIn(words, _text(page))
 
+    def test_a_joke_in_coarse_words_is_in_the_search_and_on_no_page(self) -> None:
+        rows = _rows() + [
+            _lamp("j901", "Fixturon Brass Wall Light Sh*t Happens", 9.0, _SHOPS[0]),
+            _lamp("j902", "Fixturon Brass Wall Light Santa Sack", 9.5, "Bad Shirt Club"),
+        ]
+        self._write_feed(rows)
+        page = _call("/uk/brass-wall-lights/")[2]
+        self.assertIn("12 brass wall lights", _text(page))
+        for joke in ("Sh*t", "Santa Sack", "Bad Shirt Club"):
+            self.assertNotIn(joke, _text(page))
+        # Its places and its Recommended are those of what it shows; the search finds all fourteen.
+        self.assertIn("Cheapest of 12", _text(page))
+        found = _text(_call("/search", "q=brass+wall+light&shown=16")[2])
+        self.assertIn("of 14", found)
+
+    def test_what_a_shopper_has_to_know_first(self) -> None:
+        """A guide stands on its own page alone, once, on the first page of its list, with who says so."""
+        page = _call("/uk/table-lamps/")[2]
+        guide = guide_of("table-lamps")
+        self.assertEqual(_markup(page).count('id="pw-gp-guide"'), 1)
+        for words in (guide.heading, "60 W 800 lumens", f"{guide.then} From the Energy Saving Trust, read on 26 December 2026."):
+            self.assertIn(words, _text(page))
+        self.assertNotIn("pw-gp-guide", _markup(_call("/uk/wall-lights/")[2]))
+        # A table of words reads from the left, one of figures from the right.
+        self.assertNotIn("pw-gp-words", _markup(page))
+        with mock.patch.dict(GUIDES, {"wall-lights": GUIDES["pendant-lights"]}):
+            self.assertIn('class="pw-gp-table pw-gp-guide pw-gp-words"', _markup(_call("/uk/wall-lights/")[2]))
+            self.assertNotIn("pw-gp-guide", _markup(_call("/uk/wall-lights/", "page=2")[2]))
+
     def test_an_answer_that_left_out_a_word_of_the_search_is_not_the_pages(self) -> None:
         facts = category_facts.work_out_page(category_pages.open_page("rattan-wall-lights"))
         self.assertEqual(facts.count, 0)
@@ -379,6 +645,103 @@ class PageTests(_TreeMixin, unittest.TestCase):
         self.assertNotIn("/department/lighting", links)
 
 
+def _light(colour: str) -> float:
+    parts = [int(colour[place:place + 2], 16) / 255 for place in (1, 3, 5)]
+    red, green, blue = (part / 12.92 if part <= 0.04045 else ((part + 0.055) / 1.055) ** 2.4 for part in parts)
+    return 0.2126 * red + 0.7152 * green + 0.0722 * blue
+
+
+def _contrast(words: str, behind: str) -> float:
+    low, high = sorted((_light(words), _light(behind)))
+    return (high + 0.05) / (low + 0.05)
+
+
+class ReadableTests(unittest.TestCase):
+    """Google's own test of `/uk/winter-tyres/` (26/12/2026) gave 97 of 100 for reading: the grey of "The shop
+    gives no description of this product." was 3.5 to 1 on its white card and the green of "Price down" 4.49 on
+    its pale green, where small words need 4.5. A shade darker, on the search's page and on these."""
+
+    def test_the_small_words_stand_out_from_what_is_behind_them(self) -> None:
+        behind = re.search(r"\.pw-ph-down \.pw-ph-chip\{color:#[0-9a-f]{6};background:(#[0-9a-f]{6});\}", PRICE_NOTE_STYLES)
+        cream = re.search(r"--hs-cream:(#[0-9a-f]{6})", home_store.HOME_STORE_STYLES)
+        self.assertIsNotNone(behind)
+        self.assertIsNotNone(cream)
+        names = dict(re.findall(r"(--[\w-]+):(#[0-9a-f]{3,6})", home_store.HOME_STORE_STYLES + _PAGE_STYLES))
+        for part, background, sheet in (
+            (".pw-card-note", "#ffffff", _PAGE_STYLES),
+            (".pw-card-shop", "#ffffff", _PAGE_STYLES),
+            (".pw-card-description", "#ffffff", _PAGE_STYLES),
+            (".pw-stock-listed", "#ffffff", _PAGE_STYLES),
+            (".pw-reference-disclaimer", cream.group(1), _PAGE_STYLES),
+            (".pw-demo-note", cream.group(1), _PAGE_STYLES),
+            (".pw-ph-same .pw-ph-pop", "#ffffff", PRICE_NOTE_STYLES),
+            (".pw-ph-down .pw-ph-chip", behind.group(1), PRICE_NOTE_STYLES),
+            (".pw-ph-down .pw-ph-pop", "#ffffff", PRICE_NOTE_STYLES),
+            (".pw-gp-fall", "#ffffff", category_view.CATEGORY_STYLES),
+            (".pw-gp-spec", "#ffffff", category_view.CATEGORY_STYLES),
+            (".pw-gp .pw-counter", cream.group(1), category_view.CATEGORY_STYLES),
+            (".pw-gp-note", cream.group(1), category_view.CATEGORY_STYLES),
+        ):
+            with self.subTest(part):
+                colours = [
+                    colour
+                    for parts, colour in re.findall(r"([^{}]+)\{[^{}]*?(?<![\w-])color:([^;}]+)", sheet)
+                    if part in (each.strip() for each in parts.split(","))
+                ]
+                self.assertTrue(colours)
+                for colour in colours:
+                    named = re.fullmatch(r"var\((--[\w-]+)(?:,[^)]*)?\)", colour)
+                    self.assertGreaterEqual(_contrast(names[named.group(1)] if named else colour, background), 4.5)
+
+
+class FactsUnderATitleTests(unittest.TestCase):
+    """What tells one product of a page's list from the next, from its shop's own title (`title_facts`)."""
+
+    def test_the_facts_of_real_titles(self) -> None:
+        for kind, title, facts in (
+            ("laptop", 'Fixturon 255 G10 15.6" Full HD Laptop - AMD Ryzen 5 7530U, 16GB RAM, 512GB SSD, Windows 11 Home',
+             ("15.6-inch screen", "16GB memory", "512GB SSD")),
+            ("laptop", 'Fixturon Book 16 G7 Intel Core Ultra 5 125U Laptop 40.6 cm (16") WUXGA 16 GB DDR5-SDRAM 1 TB SSD Wi-Fi 6E',
+             ("16-inch screen", "16GB memory", "1TB SSD")),
+            ("laptop", "Testmark Aspire Go 15 Intel Core 3 N355 8GB 512GB SSD 15.6 Inch Windows 11 Home Laptop",
+             ("15.6-inch screen", "8GB memory", "512GB SSD")),
+            ("tablet", "Testmark Tab A9+ 11 inch 128GB 8GB RAM WiFi Graphite", ("11-inch screen", "128GB storage", "8GB memory")),
+            ("monitor", 'Testmark 23.8" Full HD 144Hz Gaming Monitor (24B36X)', ("23.8-inch screen", "Full HD", "144Hz")),
+            ("television", 'Testmark 55" QE55S90F 4K OLED Smart TV', ("55-inch screen", "4K", "OLED")),
+            ("ram_memory", "Testmark memory module 16 GB 1 x 16 GB DDR4 260-pin SO-DIMM", ("16GB", "DDR4", "for laptops")),
+            ("storage_drive", 'Testmark Blue 3.5-Inch PC HDD internal hard drive 4 TB 5400 RPM 128 MB 3.5" Serial ATA', ("4TB", "SATA")),
+            ("tyres", "Testmark Pilot Sport 4S ( 255/30 ZR19 (91Y) XL EV Suitable, with rim protection (MFS) )",
+             ("255/30 R19", "load and speed 91Y")),
+            ("mattress", 'Fixturon 7" Deep Hybrid Memory Foam & Spring Mattress. White - 5ft King Size Mattress (150cm by 200cm)',
+             ("150 x 200 cm", "7 inches deep", "Hybrid")),
+            ("mattress", '8" Deep Cool Touch Medium Firm All-foam Mattress - King (150cm by 200cm)', ("150 x 200 cm", "8 inches deep", "Medium firm")),
+            ("mattress", "Fixturon Bamboo Mattress - King (200 x 150cm) / Firm", ("150 x 200 cm", "Firm")),
+            ("mattress", "Fixturon | Memory Foam Mattress with a luxurious Soft Cool cover - 3ft Single (90cm x 190cm)", ("90 x 190 cm", "Memory foam")),
+            ("eau_de_parfum", "Testmark Bloom Eau de Parfum 30ml Spray", ("30 ml",)),
+            # Nothing is said that the title does not say, and nothing of a kind with no facts here.
+            ("laptop", "Testmark Notebook with charger", ()),
+            ("storage_drive", "Testmark hard drive 256 GB, 8 GB cache", ()),
+            ("sofa", "Fixturon 3 Seater Sofa - Grey", ()),
+        ):
+            with self.subTest(title):
+                self.assertEqual(facts_of_title(title, kind), facts)
+
+    def test_what_each_group_costs(self) -> None:
+        rows = [(f"Fixturon Laptop {memory}GB RAM 256GB SSD", price) for memory, prices in
+                ((8, (300, 200, 250, 500)), (16, (700, 600, 650, 800, 900)), (32, (1500, 1400, 1300, 1200)), (64, (3000,))) for price in prices]
+        name, groups = groups_by_fact(rows, "laptop")
+        self.assertEqual(name, "memory")
+        # In the fact's own order; one product says nothing of what 64GB costs.
+        self.assertEqual([(group.name, group.count, group.low, group.middle) for group in groups],
+                         [("8GB", 4, 200, 275), ("16GB", 5, 600, 700), ("32GB", 4, 1200, 1350)])
+        # Too few say it, or all say the same, or the kind has none.
+        self.assertEqual(groups_by_fact(rows[:4], "laptop"), ("", ()))
+        self.assertEqual(groups_by_fact(rows + [("Fixturon Laptop", 100.0)] * 20, "laptop"), ("", ()))
+        self.assertEqual(groups_by_fact(rows, "sofa"), ("", ()))
+        beds = [(f"Mattress ({size})", price) for size in ("90cm x 190cm", "150 x 200cm", "123 x 200cm") for price in (50, 60, 70, 80)]
+        self.assertEqual([group.name for group in groups_by_fact(beds, "mattress")[1]], ["Single, 90 x 190 cm", "King, 150 x 200 cm"])
+
+
 class SitemapTests(_TreeMixin, unittest.TestCase):
     def test_every_open_page_is_in_the_sitemap_and_open_to_google(self) -> None:
         body = _call("/sitemap.xml")[2]
@@ -417,6 +780,62 @@ class TheSitesOwnTreeTests(unittest.TestCase):
             if page.under:
                 self.assertIn(page.by, category_view._GROUPS, page.slug)
             self.assertLessEqual(len(f"{page.name} from UK shops — PicWise"), 70, page.name)
+
+    def test_a_makers_name_and_a_model_keep_their_capital_inside_a_sentence(self) -> None:
+        # "17 samsung tablets", "22 ryzen 7 laptops", read by eye on 26/12/2026.
+        makers = {page.name.split()[0] for page in self.tree.pages.values() if page.by == "brand"}
+        self.assertGreater(len(makers), 50)
+        for page in self.tree.pages.values():
+            first = page.name.split()[0]
+            if first in makers or first in ("Arabian", "Bluetooth", "Core", "Nvidia", "Ryzen") or any(letter.isdigit() for letter in first):
+                self.assertIn(first, page.say.split(), page.slug)
+                self.assertEqual(page.said.split()[0], first, page.slug)
+
+    def test_every_guide_is_on_an_open_page_and_says_who_says_so(self) -> None:
+        for slug, guide in GUIDES.items():
+            page = self.tree.pages[slug]
+            self.assertTrue(page.query and page.batch <= self.tree.open, slug)
+            for row in guide.rows:
+                self.assertEqual(len(row), len(guide.head), (slug, row))
+                self.assertTrue(all(row), (slug, row))
+            words = " ".join([guide.heading, guide.says, guide.then, *guide.head, *(cell for row in guide.rows for cell in row)])
+            self.assertNotRegex(words, r"(?i)\bbest\b|\bcompar|£|\u2014", slug)
+            # Read somewhere, or worked out and said so.
+            self.assertTrue(guide.read_at or guide.then.startswith("Worked out"), slug)
+        self.assertEqual(len({guide.heading for guide in GUIDES.values()}), len(GUIDES))
+
+    def test_the_guides_figures_that_are_worked_out(self) -> None:
+        import math
+
+        for screen, width in GUIDES["tv-stands"].rows:
+            inches = float(screen.split()[0])
+            self.assertEqual(width, f"{inches * 2.54 * 16 / math.hypot(16, 9):.0f} cm")
+        for screen, size in GUIDES["monitors"].rows:
+            wide, high = {"24": (16, 9), "27": (16, 9), "32": (16, 9), "34": (3440, 1440), "49": (32, 9)}[screen.split()[0]]
+            scale = float(screen.split()[0]) * 2.54 / math.hypot(wide, high)
+            self.assertEqual(size, f"{wide * scale:.0f} \u00d7 {high * scale:.0f} cm")
+        for table, chandelier in GUIDES["chandeliers"].rows:
+            width = int(table.split()[0])
+            self.assertEqual(chandelier, f"{width / 2:.0f}\u2013{width * 2 / 3:.0f} cm")
+        for letter, around, across in GUIDES["rings"].rows:
+            self.assertEqual(across, f"{float(around.split()[0]) / math.pi:.1f} mm", letter)
+
+    def test_what_is_not_counted_by_itself_says_what_is(self) -> None:
+        # "How much does 16GB RAM cost?", "38 modules of 16GB RAM"; never "How much do 16GB RAM cost?".
+        for page in self.tree.pages.values():
+            if page.query and re.search(r"\b(?:RAM|furniture|shelving|lighting|perfume|parfum|toilette|jewellery)$", page.name, re.IGNORECASE):
+                self.assertTrue(page.mass, page.slug)
+                self.assertNotEqual(page.say, page.said, page.slug)
+
+    def test_a_second_name_in_a_title_is_read_as_the_page_s_search(self) -> None:
+        # "TV stands & units" answers "tv stand": true only while "tv unit" is the same kind to the search.
+        named = {page.slug: page for page in self.tree.pages.values()}
+        for slug, other in (("tv-stands", "tv unit"), ("footstools", "pouffe"), ("bedside-tables", "bedside cabinet"),
+                            ("office-chairs", "desk chair"), ("bookcases", "bookshelf"), ("usb-flash-drives", "usb stick")):
+            with self.subTest(slug=slug):
+                self.assertIn(" & ", named[slug].name)
+                self.assertNotIn("&", named[slug].say)
+                self.assertEqual(understand_product_query(other).concept_id, understand_product_query(named[slug].query).concept_id)
 
     def test_every_departments_page_is_a_department_of_the_site(self) -> None:
         known = {item["slug"] for item in json.loads((ROOT / "data" / "home_store.json").read_text(encoding="utf-8"))["departments"]}

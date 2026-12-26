@@ -407,6 +407,22 @@ class Rules53And52ProvenReaderTests(unittest.TestCase):
         ledger, rows = self._night_without_vat(14)
         self.assertEqual(len(L.decisions(ledger, NIGHT, rows, shown=rows.keys())["prices"]), 20)
 
+    def test_7_5_a_feed_that_gives_the_regular_price_agrees_with_its_page(self) -> None:
+        """A shop on sale whose feed keeps the regular price: its page says both, so its reader is proven and
+        the price it sells at is the card's, however far under the regular one."""
+        ledger, rows = L.Ledger(), _rows("Alpha", 20, price=40.0)
+        readings = {key: L.Reading(page=OK, site_price=rows[key].price, tie="variant id") if index % 2 else
+                    L.Reading(page=OK, site_price=9.99, regular=rows[key].price, tie="variant id")
+                    for index, key in enumerate(rows)}
+        _night(ledger, NIGHT, rows, readings)
+        made = L.decisions(ledger, NIGHT, rows, shown=rows.keys())
+        self.assertEqual((made["cut"], len(made["prices"])), ({}, 10))
+        self.assertEqual({price for price, _on in made["prices"].values()}, {"9.99"})
+        # A regular price that is not the feed's says nothing; one far apart then fails its product.
+        key = next(iter(rows))
+        _night(ledger, NIGHT + timedelta(days=1), rows, {key: L.Reading(page=OK, site_price=9.99, regular=55.0, tie="variant id")})
+        self.assertEqual((ledger.products[key].state, ledger.products[key].reason), (FAILED, "price far apart"))
+
     def test_7_5_the_pages_price_by_hand_where_a_look_found_the_feed_wrong(self) -> None:
         """MyBeauty.Boutique and others, 2026-12-26: their feed gives the regular price, their pages sell at
         the sale price: read every night, never the feed's, so the card stood at the regular one."""

@@ -29,6 +29,7 @@ from typing import Any, Iterable
 from urllib.parse import quote
 
 from . import home_store as hs
+from .bed_sizes import BRITISH, said_of, size_of
 from .category_facts import CategoryFacts, Listed, PriceRange, facts_of, known_facts
 from .category_pages import (
     KEEP_PRODUCTS,
@@ -42,11 +43,15 @@ from .category_pages import (
     stands,
 )
 from .home_store_facts import current_kind_facts
+from .photo_sizes import at_width
 from .photo_viewer import PHOTO_VIEWER_SCRIPT, PHOTO_VIEWER_STYLES
 from .price_notes import PRICE_NOTE_STYLES
 from .reference import _PRICE_FIRST_DISCLOSURES, _build_price_first_cards, _render_choice_card
 from .seo import NOINDEX_META, SITE_NAME, canonical_url, icon_links_html, indexable_head_html
 from .store_pages import STORE_PAGES_STYLES
+from .title_facts import Group
+from .page_guides import READ_ON, guide_of, joined
+from .tyre_marks import Mark
 
 # How many products a page of the list holds.
 PER_PAGE = 24
@@ -56,12 +61,16 @@ TOP_PARTS = 10
 SHOPS_NAMED = 8
 PARTS_SHOWN = 9
 BESIDE = 12
+# The fewest sizes of a bed among a page's parts for the table of them: a page of beds or mattresses, not of one kind of them.
+_SIZES = 3
 # The drawings of a department's kinds, a row of the computer's width at a time.
 TILES_IN_A_ROW = 4
 
 # What a page's parts may be told apart by ("Wall lights by material"); any other word heads them "More
 # wall lights".
-_GROUPS = frozenset("type colour material size shape firmness room season brand stone metal power".split())
+_GROUPS = frozenset(
+    "type colour material size shape firmness room season brand stone metal power processor memory storage speed".split()
+)
 
 CATEGORY_STYLES = (
     ".pw-gp-crumbs{padding:8px 16px 4px;}"
@@ -79,7 +88,7 @@ CATEGORY_STYLES = (
     ".pw-gp-chip span{font-size:13px;font-weight:500;color:var(--hs-muted);}"
     ".pw-gp-cards{padding:14px 12px 0;}"
     ".pw-gp .pw-counter{color:var(--hs-muted);}"
-    ".pw-gp .pw-stock-listed,.pw-gp .pw-stock-verified{color:#187a44;}"
+    ".pw-gp-fall{color:#137a39;}"
     ".pw-gp-sec{margin-top:14px;padding:20px 16px 18px;background:#fff;}"
     ".pw-gp-sec .pw-hs-h2{margin:0;}"
     ".pw-gp-sec p{margin:10px 0 0;font-size:15px;line-height:1.55;color:#33425c;}"
@@ -93,7 +102,12 @@ CATEGORY_STYLES = (
     ".pw-gp-table{width:100%;margin-top:12px;border-collapse:collapse;font-size:14px;color:var(--hs-ink);}"
     ".pw-gp-table th{padding:0 0 8px;text-align:left;font-size:12px;font-weight:700;color:var(--hs-muted);}"
     ".pw-gp-table td{height:48px;border-top:1px solid var(--hs-line);}"
+    ".pw-gp-table td a{display:inline-flex;align-items:center;min-height:48px;color:var(--hs-acc);font-weight:600;text-decoration:none;}"
     ".pw-gp-table th+th,.pw-gp-table td+td{text-align:right;padding-left:12px;font-variant-numeric:tabular-nums;white-space:nowrap;}"
+    # A guide's table (`page_guides`), with nothing to press in it; one of words reads from the left, as tall as its words.
+    ".pw-gp-guide td{height:40px;}"
+    ".pw-gp-words td{height:auto;padding:10px 0;vertical-align:top;line-height:1.4;}"
+    ".pw-gp-words th+th,.pw-gp-words td+td{text-align:left;white-space:normal;padding-left:16px;}"
     ".pw-gp-parts+.pw-gp-parts{margin-top:22px;}"
     ".pw-gp-links{list-style:none;margin:8px 0 0;padding:0;}"
     ".pw-gp-links a{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;border-top:1px solid var(--hs-line);color:var(--hs-ink);text-decoration:none;font-size:15px;line-height:1.3;font-weight:600;}"
@@ -104,12 +118,13 @@ CATEGORY_STYLES = (
     ".pw-gp-fold .pw-gp-links{margin-top:0;}"
     ".pw-gp-list{list-style:none;margin:12px 0 0;padding:0;}"
     ".pw-gp-item a{display:grid;grid-template-columns:80px minmax(0,1fr);gap:4px 12px;align-items:center;padding:12px 0;border-top:1px solid var(--hs-line);color:var(--hs-ink);text-decoration:none;}"
-    ".pw-gp-pic{grid-row:1 / span 2;width:80px;height:80px;border-radius:10px;border:1px solid #edf2fa;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;}"
+    ".pw-gp-pic{grid-row:1 / span 3;width:80px;height:80px;border-radius:10px;border:1px solid #edf2fa;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;}"
     ".pw-gp-pic img{display:block;width:100%;height:100%;object-fit:contain;}"
     ".pw-gp-item h3{margin:0;align-self:end;font-size:14px;line-height:1.35;font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}"
     ".pw-gp-line{align-self:start;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;font-size:13px;color:var(--hs-muted);}"
+    ".pw-gp-spec{font-size:13px;line-height:1.35;color:var(--hs-ink2);}"
     ".pw-gp-line b{font-size:17px;font-weight:800;color:var(--hs-ink);}"
-    ".pw-gp-fall{color:#15803d;font-weight:700;}"
+    ".pw-gp-fall{font-weight:700;}"
     ".pw-gp-pager{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:18px;}"
     ".pw-gp-pager a,.pw-gp-pager span{display:inline-flex;align-items:center;justify-content:center;min-width:48px;height:48px;padding:0 14px;border-radius:999px;border:1px solid var(--hs-line);background:#fff;color:var(--hs-ink);font-size:15px;font-weight:700;text-decoration:none;}"
     ".pw-gp-pager .is-on{background:var(--hs-ink);border-color:var(--hs-ink);color:#fff;}"
@@ -126,6 +141,7 @@ CATEGORY_STYLES = (
     ".pw-gp-cards{padding:18px 0 0;}"
     ".pw-gp-sec,.pw-gp-kind{margin-top:20px;border-radius:20px;padding:24px 28px 22px;}"
     ".pw-gp-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 20px;align-items:start;}"
+    ".pw-gp-guide{max-width:560px;}.pw-gp-words{max-width:760px;}"
     ".pw-gp-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 32px;}"
     ".pw-gp-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 32px;}"
     "}"
@@ -147,6 +163,11 @@ def _whole(amount: float, *, up: bool = False) -> str:
     if amount < 10:
         return f"£{amount:,.2f}"
     return f"£{(math.ceil(amount) if up else math.floor(amount)):,}"
+
+
+def _near(amount: float) -> str:
+    """A middle price to the nearest pound, "£1,174" of £1,173.99, or to the penny under £10."""
+    return f"£{amount:,.2f}" if amount < 10 else f"£{math.floor(amount + 0.5):,}"
 
 
 def _day(when: datetime | None) -> str:
@@ -176,21 +197,35 @@ def _range_href(query: str, item: PriceRange) -> str:
     return href
 
 
+def _begins_with_a_number(page: CategoryPage) -> bool:
+    """"205/55 R16 tyres", "2 door wardrobes": after a count two numbers would be read as one."""
+    return page.say[:1].isdigit()
+
+
 def facts_line(page: CategoryPage, facts: CategoryFacts) -> str:
-    """"64 brass wall lights listed in stock by 6 UK shops, from £25.99 to £1,150.\""""
+    """"64 brass wall lights listed in stock by 6 UK shops, from £25.99 to £1,150."; under "205/55 R16
+    tyres", whose name begins with a number, "190 listed in stock by 2 UK shops, ...\""""
     if facts.count == 1:
         return f"One product listed in stock tonight, at {facts.low}."
     prices = f"from {facts.low} to {facts.high}" if facts.low != facts.high else f"at {facts.low}"
-    shops = f" by {_shops_words(len(facts.shops))}" if facts.shops else ""
-    return f"{facts.count:,} {page.say} listed in stock{shops}, {prices}."
+    # Two shops of one company are not two shops to compare: the table of the shops says whose they are.
+    shops = f" by {_shops_words(len(facts.shops))}" if facts.shops and not facts.company else ""
+    if len(facts.shops) == 1:
+        # One shop's products: said by its name, since the page has no table of shops to say it.
+        shops += f", {facts.shops[0].name}"
+    elif shops and facts.owned:
+        shops += f" of {facts.sellers} companies"
+    counted = f"{facts.count:,}" if _begins_with_a_number(page) else f"{facts.count:,} {page.say}"
+    return f"{counted} listed in stock{shops}, {prices}."
 
 
 def page_title(page: CategoryPage, facts: CategoryFacts | None, number: int = 1) -> str:
     """The page's title for a browser and a search result: its own name first, then what makes it
     PicWise's; the count left out where the title would be cut."""
     name = page.name if number <= 1 else f"{page.name}, page {number}"
-    if facts is not None and facts.count >= KEEP_PRODUCTS and len(facts.shops) > 1:
-        longer = f"{name}: {facts.count:,} in stock at {len(facts.shops):,} UK shops — {SITE_NAME}"
+    if facts is not None and facts.count >= KEEP_PRODUCTS and facts.shops:
+        where = f"from {facts.low}" if facts.owned or len(facts.shops) == 1 else f"at {len(facts.shops):,} UK shops"
+        longer = f"{name}: {facts.count:,} in stock {where} — {SITE_NAME}"
         if len(longer) <= 70:
             return longer
     longer = f"{name} from UK shops — {SITE_NAME}"
@@ -201,7 +236,7 @@ def page_description(page: CategoryPage, facts: CategoryFacts | None) -> str:
     """What the page holds, in its own figures, for Google to show under its title."""
     if facts is None or facts.count < 2:
         return f"{page.name} from UK shops, listed as in stock and updated every night."
-    words = facts_line(page, facts)
+    words = f"{page.name}: {facts_line(page, facts)}" if _begins_with_a_number(page) else facts_line(page, facts)
     if facts.ranges:
         words += f" Half cost between {_whole(facts.lower)} and {_whole(facts.upper, up=True)}."
     return f"{words} One mid-priced choice is Recommended, never by commission. Updated every night."
@@ -266,14 +301,78 @@ def _links_html(pages: Iterable[CategoryPage]) -> str:
     )
 
 
-def _parts_html(page: CategoryPage, parts: list[CategoryPage]) -> str:
+def _sized_parts(parts: Iterable[CategoryPage]) -> dict[str, CategoryPage]:
+    """The parts that are a bed's size, by its name ("King size", "European double"); none of a page with fewer than
+    `_SIZES`, which is not one of beds or mattresses by size."""
+    found: dict[str, CategoryPage] = {}
+    for part in parts:
+        size = size_of(part.name) if part.by == "size" else None
+        if size is not None:
+            found.setdefault(size.name, part)
+    return found if len(found) >= _SIZES else {}
+
+
+def _sizes_html(page: CategoryPage, parts: Iterable[CategoryPage], facts: CategoryFacts) -> str:
+    """Every British size in feet and in centimetres, and the European ones the page has, each with its own page's
+    products (`bed_sizes`); not under a table of what each size costs, which names them already."""
+    sized = _sized_parts(parts)
+    if not sized or any(by == "size" for by, _groups in _groups_of(page, facts)):
+        return ""
+    european = [size_of(part.name) for name, part in sized.items() if name.startswith("European")]
+    rows = ""
+    for size in [*BRITISH.values(), *sorted(european, key=lambda size: size.wide)]:
+        part = sized.get(size.name)
+        # "2ft 6in" is not cut at the end of a line.
+        name = escape(f"{size.name}, {size.feet}".replace("ft ", "ft\u00a0") if size.feet else size.name)
+        if part is not None:
+            name = f'<a href="{page_path(part)}">{name}<span class="pw-ph-sr"> {escape(page.said)}</span></a>'
+        rows += f"<tr><td>{name}</td><td>{size.centimetres}</td><td>{escape(_part_meta(part)) if part is not None else ''}</td></tr>"
+    of_beds = "mattress" not in page.name.lower()
+    heading = "UK bed sizes, and the mattress each takes" if of_beds else "UK mattress sizes in feet and centimetres"
+    note = (
+        "A frame is wider and longer than the mattress it holds: its shop\u2019s page says by how much."
+        if of_beds
+        else "A European mattress does not fit a British frame of the same name. Measure the frame first."
+    )
+    return (
+        '<section class="pw-gp-sec" aria-labelledby="pw-gp-sizes">'
+        f'<h2 class="pw-hs-h2" id="pw-gp-sizes">{heading}</h2>'
+        f'<table class="pw-gp-table"><thead><tr><th scope="col">Size</th><th scope="col">{"Mattress" if of_beds else "Width \u00d7 length"}</th>'
+        f'<th scope="col">In stock</th></tr></thead><tbody>{rows}</tbody></table><p class="pw-gp-small">{note}</p></section>'
+    )
+
+
+def _guide_html(page: CategoryPage) -> str:
+    """What a shopper of this kind has to know first, when the page has a guide (`page_guides`), with who says so."""
+    guide = guide_of(page.slug)
+    if guide is None:
+        return ""
+    head = "".join(f'<th scope="col">{escape(name)}</th>' for name in guide.head)
+    rows = "".join(f"<tr>{''.join(f'<td>{escape(joined(cell))}</td>' for cell in row)}</tr>" for row in guide.rows)
+    said_by = f" From {guide.read_at}, read on {READ_ON}." if guide.read_at else ""
+    return (
+        '<section class="pw-gp-sec" aria-labelledby="pw-gp-guide">'
+        f'<h2 class="pw-hs-h2" id="pw-gp-guide">{escape(guide.heading)}</h2><p>{escape(joined(guide.says))}</p>'
+        f'<table class="pw-gp-table pw-gp-guide{"" if guide.figures else " pw-gp-words"}"><thead><tr>{head}</tr></thead><tbody>{rows}</tbody></table>'
+        f'<p class="pw-gp-small">{escape(joined(guide.then))}{escape(said_by)}</p></section>'
+    )
+
+
+def _parts_html(page: CategoryPage, parts: list[CategoryPage], facts: CategoryFacts | None = None) -> str:
     """Every part of the page's kind, under its heading ("Wall lights by material"): how many
-    products and from what price, the rest of a long heading folded, its links in the page."""
+    products and from what price, the rest of a long heading folded, its links in the page. A heading
+    whose every page the tables above link to ("Laptops by brand") is not said twice."""
     groups: dict[str, list[CategoryPage]] = {}
     for part in parts:
         groups.setdefault(part.by, []).append(part)
+    linked = [_part_of_group(page, group.name) for _by, held in _groups_of(page, facts) for group in held] if facts else []
+    above = {part.slug for part in linked if part is not None}
+    if facts:
+        above |= {part.slug for part in _sized_parts(parts).values()}
     blocks = ""
     for by, members in groups.items():
+        if above.issuperset(part.slug for part in members):
+            continue
         members = _by_count(members)
         title = f"{page.name} by {by}" if by in _GROUPS else f"More {page.said}"
         first, rest = members[:PARTS_SHOWN], members[PARTS_SHOWN:]
@@ -311,8 +410,75 @@ def _cost_html(page: CategoryPage, facts: CategoryFacts) -> str:
         '<section class="pw-gp-sec" aria-labelledby="pw-gp-cost">'
         f'<h2 class="pw-hs-h2" id="pw-gp-cost">{escape(question)}</h2>'
         f"<p>Half of the {facts.count:,} cost between {_whole(facts.lower)} and {_whole(facts.upper, up=True)}. "
-        f"The middle price is {_whole(facts.middle)}, the lowest {escape(facts.low)} and the highest {escape(facts.high)}.</p>"
+        f"The middle price is {_near(facts.middle)}, the lowest {escape(facts.low)} and the highest {escape(facts.high)}.</p>"
         f'<ul class="pw-gp-ranges" aria-label="How many in each range of prices">{rows}</ul></section>'
+    )
+
+
+def _part_of_group(page: CategoryPage, name: str) -> CategoryPage | None:
+    """The page of a group's products, when one of this page's parts is it: "Lenovo laptops" of "Lenovo", "27 inch
+    monitors" of "27-inch"."""
+    first = name.partition(",")[0].replace("-", " ").lower()
+    for part in _shown_parts(open_children(page)):
+        rest = part.name.lower().removeprefix(first)
+        if rest != part.name.lower() and rest[:1] in {" ", ""} and part.by in {"memory", "storage", "size", "brand"}:
+            return part
+    return None
+
+
+def _groups_of(page: CategoryPage, facts: CategoryFacts) -> list[tuple[str, tuple[Group, ...]]]:
+    """The page's tables of what it costs: by the fact its kind is chosen by, by maker."""
+    found = [(facts.grouped_by, facts.groups)] if len(facts.groups) > 1 else []
+    return found + ([("maker", facts.makers)] if facts.makers else [])
+
+
+def _groups_table(page: CategoryPage, groups: Iterable[Group], by: str, place: str) -> str:
+    rows = ""
+    for group in groups:
+        part = _part_of_group(page, group.name)
+        name = escape(group.name)
+        if part is not None:
+            # The rest of the page's name is said, not shown: "Lenovo laptops" to a screen reader and to Google.
+            rest = part.name[len(group.name.partition(",")[0]):]
+            name = f'<a href="{page_path(part)}">{name}<span class="pw-ph-sr">{escape(rest)}</span></a>'
+        rows += f"<tr><td>{name}</td><td>{group.count:,}</td><td>£{group.low:,.2f}</td><td>{_near(group.middle)}</td></tr>"
+    heading = f"What {page.said} {'costs' if page.mass else 'cost'} by {by}"
+    return (
+        f'<section class="pw-gp-sec" aria-labelledby="{place}">'
+        f'<h2 class="pw-hs-h2" id="{place}">{escape(heading)}</h2>'
+        f'<table class="pw-gp-table"><thead><tr><th scope="col">{escape(by.capitalize())}</th><th scope="col">In stock</th>'
+        f'<th scope="col">From</th><th scope="col">Middle price</th></tr></thead><tbody>{rows}</tbody></table>'
+        '<p class="pw-gp-small">Counted tonight from the shops\u2019 own lists. Half of each row cost less than its middle price, half more.</p></section>'
+    )
+
+
+def _groups_html(page: CategoryPage, facts: CategoryFacts) -> str:
+    """What the page's products cost by the fact a shopper chooses them by and by their maker: how much 8GB, 16GB and
+    32GB laptops are, and Lenovo's, HP's and Dell's, from tonight's own titles, makers and prices."""
+    parts = [_groups_table(page, groups, by, f"pw-gp-by-{number}") for number, (by, groups) in enumerate(_groups_of(page, facts), start=1)]
+    return f'<div class="pw-gp-two">{"".join(parts)}</div>' if len(parts) > 1 else "".join(parts)
+
+
+def _marks_html(page: CategoryPage, facts: CategoryFacts) -> str:
+    """What the load and speed marks of the page's own tyres mean (`tyre_marks`)."""
+    if not facts.loads or not facts.speeds or not facts.mark:
+        return ""
+
+    def table(name: str, what: str, marks: Iterable[Mark]) -> str:
+        rows = "".join(f"<tr><td>{mark.mark}</td><td>{mark.most}</td><td>{mark.count:,}</td></tr>" for mark in marks)
+        return (
+            f'<table class="pw-gp-table"><thead><tr><th scope="col">{name}</th><th scope="col">{what}</th>'
+            f'<th scope="col">Tyres here</th></tr></thead><tbody>{rows}</tbody></table>'
+        )
+
+    return (
+        '<section class="pw-gp-sec" aria-labelledby="pw-gp-marks">'
+        '<h2 class="pw-hs-h2" id="pw-gp-marks">What the marks on these tyres mean</h2>'
+        f"<p>After its size a tyre has a number and a letter, such as {facts.mark}: the most weight each tyre may carry, and the "
+        "highest speed it is made for.</p>"
+        f'<div class="pw-gp-two">{table("Load", "Up to, each tyre", facts.loads)}{table("Speed", "Up to", facts.speeds)}</div>'
+        '<p class="pw-gp-small">Your vehicle\u2019s handbook says the size, load and speed it needs. XL is a tyre built to carry more '
+        "than another of its size.</p></section>"
     )
 
 
@@ -324,11 +490,17 @@ def _shops_html(page: CategoryPage, facts: CategoryFacts) -> str:
         f"<tr><td>{escape(shop.name)}</td><td>{shop.count:,}</td><td>{escape(shop.low)}</td></tr>" for shop in named
     )
     more = f'<p class="pw-gp-small">And {rest} more {"shop" if rest == 1 else "shops"}.</p>' if rest > 0 else ""
+    one = "".join(
+        '<p class="pw-gp-small">'
+        + escape("These shops" if facts.company else f"{', '.join(names[:-1])} and {names[-1]}")
+        + f" belong to one company, {escape(company)}.</p>"
+        for company, names in facts.owned
+    )
     return (
         '<section class="pw-gp-sec" aria-labelledby="pw-gp-shops">'
         f'<h2 class="pw-hs-h2" id="pw-gp-shops">{escape(f"Shops with {page.said}")}</h2>'
         '<table class="pw-gp-table"><thead><tr><th scope="col">Shop</th><th scope="col">Products</th>'
-        f'<th scope="col">From</th></tr></thead><tbody>{rows}</tbody></table>{more}</section>'
+        f'<th scope="col">From</th></tr></thead><tbody>{rows}</tbody></table>{more}{one}</section>'
     )
 
 
@@ -351,9 +523,10 @@ def _item_html(row: Listed, query: str) -> str:
     )
     return (
         f'<li class="pw-gp-item"><a href="{escape(href, quote=True)}" rel="nofollow sponsored noopener">'
-        f'<span class="pw-gp-pic"><img src="{escape(row.image, quote=True)}" alt="" width="80" height="80" loading="lazy" decoding="async"></span>'
+        f'<span class="pw-gp-pic"><img src="{escape(at_width(row.image, 240), quote=True)}" alt="" width="80" height="80" loading="lazy" decoding="async"></span>'
         f"<h3>{escape(row.title)}</h3>"
-        f'<span class="pw-gp-line"><b>{escape(row.price)}</b><span>at {escape(row.shop)}</span>'
+        + (f'<span class="pw-gp-spec">{escape(" · ".join(row.facts))}</span>' if row.facts else "")
+        + f'<span class="pw-gp-line"><b>{escape(row.price)}</b><span>at {escape(row.shop)}</span>'
         + (f'<span class="pw-gp-fall">{escape(fall)}</span>' if fall else "")
         + "</span></a></li>"
     )
@@ -373,8 +546,7 @@ def _changes_html(page: CategoryPage, facts: CategoryFacts) -> str:
         '<h2 class="pw-hs-h2" id="pw-gp-changes">Price changes in the last 30 nights</h2>'
         f"<p>{escape(words)}.</p>"
         + (f'<ul class="pw-gp-list" aria-label="The largest falls">{falls}</ul>' if falls else "")
-        + '<p class="pw-gp-small">Tonight\u2019s price beside the last one its shop kept for at least 7 nights, so a price raised '
-        "for a night and brought back is not counted as a fall.</p></section>"
+        + '<p class="pw-gp-small">Only against a price the shop had kept for 7 nights or more.</p></section>'
     )
 
 
@@ -408,9 +580,10 @@ def _list_html(page: CategoryPage, facts: CategoryFacts, number: int) -> str:
             f'<p class="pw-gp-small">The {len(facts.listed):,} cheapest of the {facts.count:,} are listed here. '
             "For the rest, choose a range of prices above or a narrower kind.</p>"
         )
+    heading = f"{page.name}: all {facts.count:,}" if _begins_with_a_number(page) else f"All {facts.count:,} {page.say}"
     return (
         '<section class="pw-gp-sec" aria-labelledby="all">'
-        f'<h2 class="pw-hs-h2" id="all">{escape(f"All {facts.count:,} {page.say}, cheapest first")}</h2>'
+        f'<h2 class="pw-hs-h2" id="all">{escape(heading)}, cheapest first</h2>'
         f'<ul class="pw-gp-list">{"".join(_item_html(row, page.query) for row in rows)}</ul>'
         f"{left_out}{pager}</section>"
     )
@@ -526,10 +699,11 @@ def render_list_page(page: CategoryPage, *, number: int = 1, facts: CategoryFact
         return _page_html(page, main, _head(page, None, number=number, indexed=False, data=data))
     status = str(facts.first.provider_feed_decision_status or "")
     note = _PRICE_FIRST_DISCLOSURES.get(status, "") if number == 1 else ""
+    size = said_of(page.name) if number == 1 else ""
     head = (
         '<header class="pw-gp-head">'
         f'<h1 class="pw-hs-h1">{escape(name)}</h1>'
-        f'<p class="pw-gp-facts">{escape(facts_line(page, facts))}</p>'
+        f'<p class="pw-gp-facts">{escape(facts_line(page, facts))}{f" {escape(size)}" if size else ""}</p>'
         f'<p class="pw-gp-note">Updated {escape(_day(facts.prepared_at))}. {escape(note)}</p></header>'
     )
     if number > 1:
@@ -542,7 +716,11 @@ def render_list_page(page: CategoryPage, *, number: int = 1, facts: CategoryFact
             f"{_chips_html(_by_count(parts)[:TOP_PARTS], label=f'Parts of {page.said}')}"
             f"{_cards_html(page, facts)}"
             + (f'<div class="pw-gp-two">{pair}</div>' if all(two) else pair)
-            + _parts_html(page, parts)
+            + _groups_html(page, facts)
+            + _marks_html(page, facts)
+            + _sizes_html(page, parts, facts)
+            + _guide_html(page)
+            + _parts_html(page, parts, facts)
             + _changes_html(page, facts)
             + _list_html(page, facts, 1)
             + _how_html(page, facts)

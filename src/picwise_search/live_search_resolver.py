@@ -34,6 +34,7 @@ from picwise_providers.search_selection import (
     provider_product_to_backend_dict,
 )
 from picwise_providers.state import (
+    loaded_prepared_at,
     resolve_search_provider_feed_brand_selection,
     resolve_search_provider_feed_metadata,
     resolve_search_provider_feed_product_selection,
@@ -42,7 +43,9 @@ from picwise_providers.state import (
     search_kind_choices,
 )
 
+from .general_words import general_search
 from .index_resolver_adapter import get_cached_offline_search_index, resolve_query_with_search_index
+from .several_kinds import gift_searches, largest_kind_first, names_of, searches_of_kinds
 
 
 # Categories served by a manually connected provider instead of the provider feed.
@@ -444,9 +447,56 @@ def resolve_live_search(
     min_price: float | None = None,
     max_price: float | None = None,
     fitting_for: Callable[[str], Iterable[str] | None] | None = None,
+) -> LiveSearchResolution:
+    """Resolve one search (`_resolve_one_search`). One whose words fit several kinds, a search for a gift and one of a
+    general word ("furniture") are answered with the first kind's products and the others to choose from
+    (`several_kinds`, `general_words`)."""
+
+    raw_query = str(query or "")
+
+    def resolve(text: str, reading: Callable[[str], Iterable[str] | None] | None = None) -> LiveSearchResolution:
+        return _resolve_one_search(text, shown=shown, min_price=min_price, max_price=max_price, fitting_for=reading)
+
+    general = general_search(raw_query)
+    meant = general.searches if general is not None else gift_searches(raw_query)
+    resolution = None if meant else resolve(raw_query, fitting_for)
+    families = () if resolution is None else resolution.provider_feed_ambiguous_product_families
+    if resolution is not None and (resolution.provider_feed_selected_products or not families):
+        return resolution
+    if resolution is not None and "index_status_matched" in resolution.reason_codes:
+        # The vocabulary knows it as a product of its own ("usb c hub") and the shops have none: a monitor with a hub in
+        # it is no answer, and neither is a question between the kinds that have one.
+        return replace(resolution, provider_feed_ambiguous_product_families=())
+    largest = largest_kind_first(
+        raw_query,
+        resolve,
+        searches=meant or searches_of_kinds(raw_query, families),
+        meant=bool(meant),
+        ask=general.ask if general is not None else "",
+        low=min_price,
+        high=max_price,
+        catalogue=loaded_prepared_at(),
+    )
+    if largest is not None:
+        return largest
+    # Of a general word the kinds its letters matched say nothing: "pet supplies" had asked between office and power
+    # supplies. The page says that no product was found, and what PicWise covers.
+    return replace(
+        resolution if resolution is not None else resolve(raw_query, fitting_for),
+        provider_feed_ambiguous_product_families=names_of(families),
+    )
+
+
+def _resolve_one_search(
+    query: str,
+    *,
+    shown: int = 0,
+    min_price: float | None = None,
+    max_price: float | None = None,
+    fitting_for: Callable[[str], Iterable[str] | None] | None = None,
     _brand_read: bool = False,
 ) -> LiveSearchResolution:
-    """Resolve one search. `shown` is how many products of a price-first answer the
+    """Resolve one search as it is written. `shown` is how many products of a price-first answer the
     page holds: 4, then 8, 12 and so on as "More" is pressed. 0 means the first page.
     `fitting_for` gives, for the signature of the products the AI layer reads, the ids of
     those its stored answer read as fitting a complex search, which then come first
@@ -462,7 +512,7 @@ def resolve_live_search(
     # search answered as if so typed and the page saying so.
     brand_search = search_brands().read(raw_query)
     if brand_search.corrected and not _brand_read:
-        corrected = resolve_live_search(
+        corrected = _resolve_one_search(
             brand_search.corrected,
             shown=shown,
             min_price=min_price,

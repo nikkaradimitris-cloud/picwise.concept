@@ -48,7 +48,7 @@ for path in (HERE, ROOT, SRC, SERVER):
     if str(path) not in sys.path:
         sys.path.insert(0, str(path))
 
-from picwise_providers import ai_shelves, category_scope  # noqa: E402
+from picwise_providers import ai_shelves, category_scope, narrower_none  # noqa: E402
 from picwise_providers.category_scope import levels_of  # noqa: E402
 
 
@@ -275,10 +275,17 @@ class TheSearchTests(unittest.TestCase):
         self.assertEqual(self._ids(page), [])
         self.assertIn("PicWise covers", page)
 
-    def test_with_the_lists_kinds_off_it_falls_back_to_the_bags_as_before(self) -> None:
+    def test_with_the_lists_kinds_off_a_kind_of_no_product_is_the_other_switchs_question(self) -> None:
+        # With no kind closed, a backpack is a narrower kind no product is of: the bags in its
+        # place as before, or none since the owner's word of 2026-12-26 (`narrower_none`).
         off = dataclasses.replace(category_scope.read_switches(), kinds=False)
         with mock.patch.object(category_scope, "read_switches", return_value=off):
-            self.assertTrue(self._ids(self._page("backpack")))
+            with mock.patch.dict(os.environ, {narrower_none.SWITCH_ENV: "off"}):
+                self.assertTrue(self._ids(self._page("backpack")))
+            with mock.patch.dict(os.environ, {narrower_none.SWITCH_ENV: "on"}):
+                page = self._page("backpack")
+        self.assertEqual(self._ids(page), [])
+        self.assertIn("No products found", page)
 
 
 class ThePreparationTests(unittest.TestCase):

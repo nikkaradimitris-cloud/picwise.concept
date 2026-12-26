@@ -111,12 +111,12 @@ class VariantValuesTests(unittest.TestCase):
 
 
 class CardLineTests(unittest.TestCase):
-    def test_the_card_names_six_and_how_many_more(self) -> None:
+    def test_the_card_names_what_two_lines_hold_and_how_many_more(self) -> None:
         from picwise_surface.reference import _variant_lines
 
         self.assertEqual(
             _variant_lines((("colours", ("Black", "White")), ("sizes", tuple(f"UK {n}" for n in range(3, 12))))),
-            ["Colours at the shop: Black, White", "Sizes at the shop: UK 3, UK 4, UK 5, UK 6, UK 7, UK 8 +3 more"],
+            ["Colours at the shop: Black, White", "Sizes at the shop: UK 3, UK 4, UK 5, UK 6, UK 7, UK 8, UK 9 +2 more"],
         )
         self.assertEqual(_variant_lines((("colours", ("Black",)),)), [])
         self.assertEqual(_variant_lines(None), [])

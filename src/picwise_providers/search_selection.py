@@ -3346,12 +3346,20 @@ def _price_first_answer(
     page_size: int,
 ) -> tuple[tuple[_FilterUnit, ...], tuple[_FilterUnit, ...], list[_PricedProduct]]:
     """The words the answer requires and drops, and its products cheapest first."""
+    from picwise_search.plain_words import answering_a_page, not_for_a_page
+
     kept, dropped = _honoured_filter_units(units, haystacks, page_size=page_size)
     carrying = [
         product
         for (product, _fields), haystack in zip(members, haystacks)
         if all(_carries(unit, haystack) for unit in kept)
     ]
+    if answering_a_page():
+        # A page given to Google is of its search's answer without jokes in coarse words.
+        carrying = [
+            product for product in carrying
+            if not not_for_a_page(product.title, extract_merchant_name(product.raw if isinstance(product.raw, dict) else {}))
+        ]
     return kept, dropped, _without_far_dearer(_price_first_products(carrying))
 
 
@@ -3552,16 +3560,15 @@ def _price_first_result(
     # With them, what the shop's own pages name in stock (owner, 2026-11-24: «τα νούμερα και
     # τα χρώματα να εμφανίζονται συγκεντρωτικά και στη δική μας κάρτα», «Μόνο τα
     # διαθέσιμα»), and whether its listings differ in price ("From £32.50 (Vintage Indigo)").
+    from picwise_checks.page_options import price_words
+
     variant_lists = tuple(
         (str(entry.product.provider_product_id or "").strip(), kinds)
         for entry in first_page + opened
-        for from_words in (_price_from(entry),)
+        for from_pages in (shop_option_values(_shop_options(entry)),)
         for kinds in (
-            merged_variants(
-                variant_values(_variant_titles(entry)) if entry.offers else (),
-                shop_option_values(_shop_options(entry)),
-            )
-            + (((PRICE_FROM, (from_words,)),) if from_words is not None else ()),
+            merged_variants(variant_values(_variant_titles(entry)) if entry.offers else (), from_pages)
+            + price_words(_price_from(entry), from_pages),
         )
         if kinds
     )
