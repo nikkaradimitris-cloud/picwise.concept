@@ -55,6 +55,20 @@ DECLARE_TO_GOOGLE = True
 # routes that act when called. The search is not blocked: its pages carry `noindex`,
 # which Google reads only on a page it may fetch (the spec, section 2).
 _ROBOTS_RULES = ("User-agent: *", "Disallow: /out/", "Disallow: /subby-proof", "Disallow: /cron/")
+# What a robot, a link's preview or a tool says it is, in the line where a browser names itself. Not every
+# robot listens to `robots.txt`: on 2026-12-26, hours after the categories' pages opened, one asked 1,750 of the
+# shops' buttons, and a shop's network counts whoever follows them as a visitor's click. "Cubot" is a phone.
+_ROBOT = re.compile(
+    r"(?<!cu)bot\b|crawl|spider|slurp|external(?:hit|agent|fetcher)|headless|lighthouse|^whatsapp/|scrapy|"
+    r"\bcurl/|\bwget/|python-|python/|aiohttp|httpx|libwww|go-http-client|okhttp|java/|axios|node-fetch|"
+    r"claude|anthropic|perplexity",
+    re.IGNORECASE,
+)
+
+
+def says_it_is_a_robot(agent: str | None) -> bool:
+    """Whether the asker names itself a robot or a tool; one that calls itself a browser is not known."""
+    return bool(_ROBOT.search(str(agent or "")))
 
 
 def declares_to_google() -> bool:
