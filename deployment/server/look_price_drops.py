@@ -1300,6 +1300,62 @@ def note_path_look(note_path: Path | None, dotted: str) -> None:
         print(f"the night's note at {dotted}: {plain(value)}")
 
 
+def returning_look(prepared: Any, decisions_path: Path, *, examples: int = 8) -> None:
+    """The products the night's decisions name as back within 7 nights of their cut (`--returning`, the
+    daily task of 26/12; question (7) of 25/12, `checks_applied.returning_needs_category`): how many,
+    how many of them tonight's catalogue holds, and of those the state of their category in the AI's
+    answers copied beside it (`--shelves`): a line, none, or not asked yet; by shop, with the cheapest.
+    The answers are those of the copy's hour, so a product the AI answered after the preparation reads
+    as answered. Counts, titles, shops and prices only, never a link or an id."""
+    import gzip
+
+    from picwise_providers import ai_shelves
+    from picwise_providers.catalogue_memory import product_key
+    from picwise_providers.decision_labels import parse_price_amount
+
+    print()
+    try:
+        with gzip.open(decisions_path, "rt", encoding="utf-8") as handle:
+            decided = json.load(handle)
+    except (OSError, EOFError, ValueError) as error:
+        print(f"back within 7 nights of their cut: the night's decisions could not be read ({type(error).__name__})")
+        return
+    returning = frozenset(decided.get("returning") or ())
+    products = getattr(prepared, "products", ()) or ()
+    answered = bool(str(os.environ.get(ai_shelves.AI_SHELVES_FILE_ENV) or "").strip()) and bool(ai_shelves.answers())
+    by_state: Counter = Counter()
+    by_shop: dict[str, Counter] = defaultdict(Counter)
+    samples: dict[str, list[Any]] = defaultdict(list)
+    held = 0
+    for product in products:
+        if product_key(product) not in returning:
+            continue
+        held += 1
+        raw = product.raw if isinstance(product.raw, Mapping) else {}
+        state = ai_shelves.category_state(product.title, product.brand, raw) if answered else ""
+        state = state or "no answers to read"
+        by_state[state] += 1
+        by_shop[str(raw.get("merchant_name") or "?")][state] += 1
+        samples[state].append(product)
+    print(f"back within 7 nights of their cut (the night {decided.get('night') or '?'}): {len(returning):,} named, "
+          f"{held:,} in tonight's catalogue; their category now: "
+          + ("; ".join(f"{state} {count:,}" for state, count in by_state.most_common()) or "none"))
+    for shop, counts in sorted(by_shop.items(), key=lambda item: -sum(item[1].values()))[:20]:
+        print(f"  {shop}: " + ", ".join(f"{state} {count:,}" for state, count in counts.most_common()))
+
+    def amount(product: Any) -> float:
+        value = parse_price_amount(product.price_text)
+        return float(value) if value is not None else float("inf")
+
+    for state, found in samples.items():
+        if state == "line":
+            continue
+        print(f"  {state}, the cheapest:")
+        for product in sorted(found, key=amount)[:examples]:
+            raw = product.raw if isinstance(product.raw, Mapping) else {}
+            print(f"    £{product.price_text} {_short(product.title, 70)} | {raw.get('merchant_name') or '?'}")
+
+
 def narrower_look(catalogue: Path, queries: Sequence[str] = (), *, cards: int = 3) -> None:
     """Every narrower kind of the lexicon searched by its first name on the copy, with the switch of a
     narrower kind with no product off and on (`--narrower`, the daily task of 26/12; question (8) of
@@ -1412,6 +1468,7 @@ def main(argv: Sequence[str]) -> int:
     parser.add_argument("--note-shop", default="")
     parser.add_argument("--note-path", action="append", default=[])
     parser.add_argument("--narrower", action="store_true")
+    parser.add_argument("--returning", action="store_true")
     parser.add_argument("--unread-detail", type=int, default=12)
     args = parser.parse_args(list(argv))
     if args.shelves:
@@ -1465,6 +1522,8 @@ def main(argv: Sequence[str]) -> int:
             if args.unread_lines:
                 unread_lines_look(prepared, again=args.kinds_again, listed=max(30, args.unread_detail),
                                   detailed=args.unread_detail)
+            if args.returning and args.decisions and Path(args.decisions).is_file():
+                returning_look(prepared, Path(args.decisions))
             if args.narrower:
                 narrower_look(Path(args.catalogue), args.search)
             elif args.search:
