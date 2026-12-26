@@ -1,0 +1,103 @@
+"""A search whose words fit several kinds shows the largest one's products and asks which is meant, with a link to each of
+the others; so does a search for a gift (`picwise_search.several_kinds`; 26 December 2026).
+
+Until then "samsung galaxy", "rtx 5070" and "gifts for men" were answered with a sentence and no product.
+Every product is a fixture: fictional brands and shops, `.invalid` addresses.
+"""
+from __future__ import annotations
+
+import re
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+for path in (ROOT, ROOT / "src", ROOT / "tests"):
+    if str(path) not in sys.path:
+        sys.path.insert(0, str(path))
+
+from picwise_search.several_kinds import gift_searches, searches_of_kinds  # noqa: E402
+from test_picwise_design_2026_10_31 import _FeedMixin, _call, _cards, _ean13, _text  # noqa: E402
+
+
+def _row(number: int, title: str, kind: str, price: float) -> dict[str, str]:
+    return {"pid": f"s{number}", "title": title, "type": kind, "price": f"{price:.2f}", "brand": title.split()[0],
+            "ean": _ean13(f"52{number:010d}"), "shop": f"Fixture Store {number % 3}"}
+
+
+_STOCK = [
+    *(_row(i, f"Fixturon Force Zetta 5070 Model {i} Graphics Card 12GB", "Graphics Cards", 500 + 10 * i) for i in range(1, 7)),
+    *(_row(10 + i, f"Testmark Raider {i} 16\" Laptop - Zetta 5070, 32GB RAM", "Laptops", 1500 + 10 * i) for i in range(1, 4)),
+    *(_row(20 + i, f"Testmark Tower {i} Desktop PC Zetta 5070", "Desktop PCs", 1800 + 10 * i) for i in range(1, 3)),
+    *(_row(30 + i, f"Fixturon Men's Chronograph Watch {i}", "Watches", 80 + 10 * i) for i in range(1, 6)),
+    *(_row(40 + i, f"Testmark Men's Rope Bracelet {i}", "Bracelets", 15 + i) for i in range(1, 4)),
+    *(_row(50 + i, f"Fixturon Heart Necklace for Women {i}", "Necklaces", 25 + i) for i in range(1, 4)),
+]
+
+
+def _choices(page: str) -> list[str]:
+    nav = re.search(r'<nav class="pw-kind-choices".*?</nav>', page, re.S)
+    return re.findall(r'<a class="pw-kind-choice" href="[^"]*">([^<]*)</a>', nav.group(0)) if nav else []
+
+
+class SeveralKindsTests(_FeedMixin, unittest.TestCase):
+    def setUp(self) -> None:
+        self._serve(_STOCK)
+
+    def test_the_largest_kind_s_products_and_the_others_to_choose(self) -> None:
+        page = _call("/search", {"q": "zetta 5070"})
+        cards = [_text(card) for card in _cards(page)]
+        self.assertEqual(len(cards), 4)
+        self.assertTrue(all("Graphics Card" in card for card in cards), cards)
+        self.assertEqual(_choices(page), ["zetta 5070 graphics cards", "zetta 5070 laptops", "zetta 5070 desktop pcs"])
+        heading = _text(re.search(r'<h1 class="pw-query-line">(.*?)</h1>', page, re.S).group(1))
+        # What is shown is said: as what the search was read.
+        self.assertIn("Results for: zetta 5070, cheapest first", heading)
+        self.assertIn("Understood as: zetta 5070 graphics card", heading)
+        self.assertNotIn("is not sure which product", _text(page))
+        # "More" asks the same search, answered the same way.
+        self.assertIn("/search?q=zetta%205070&amp;shown=8", page)
+
+    def test_a_choice_s_search_is_answered(self) -> None:
+        for choice, word in (("zetta 5070 laptop", "Laptop"), ("zetta 5070 desktop pc", "Desktop PC")):
+            with self.subTest(choice=choice):
+                cards = [_text(card) for card in _cards(_call("/search", {"q": choice}))]
+                self.assertTrue(cards and all(word in card for card in cards), cards)
+
+    def test_a_search_that_says_which_is_as_it_was(self) -> None:
+        page = _call("/search", {"q": "zetta 5070 graphics card"})
+        self.assertEqual(_choices(page), [])
+        self.assertEqual(len(_cards(page)), 4)
+
+    def test_a_gift_is_what_people_give(self) -> None:
+        page = _call("/search", {"q": "gifts for men"})
+        self.assertTrue(all("Men&#x27;s Chronograph Watch" in card or "Men's Chronograph Watch" in _text(card) for card in _cards(page)))
+        self.assertEqual(_choices(page), ["mens watch", "mens bracelet"])
+        self.assertIn("What kind of gifts for men?", _text(page))
+        hers = _call("/search", {"q": "birthday gift for mum"})
+        self.assertIn("Heart Necklace", _text(_cards(hers)[0]))
+
+    def test_a_gift_at_a_price_keeps_it_in_its_choices(self) -> None:
+        page = _call("/search", {"q": "gifts for him under £95"})
+        self.assertEqual(_choices(page), ["mens watch under £95", "mens bracelet under £95"])
+
+    def test_which_searches_ask_for_a_gift(self) -> None:
+        for query in ("gifts for men", "christmas gifts for dad", "best gift ideas for him", "Father's Day present"):
+            with self.subTest(query=query):
+                self.assertEqual(gift_searches(query)[0], "mens watch")
+        for query in ("gift for her", "valentines gifts for my wife", "mother's day gifts"):
+            with self.subTest(query=query):
+                self.assertEqual(gift_searches(query)[0], "necklace for women")
+        self.assertEqual(gift_searches("gifts for kids")[0], "toys")
+        self.assertEqual(gift_searches("secret santa gifts")[0], "perfume gift set")
+        for query in ("golf gifts for men", "personalised gift for dad", "perfume gift set", "gift card", "watch", ""):
+            with self.subTest(query=query):
+                self.assertEqual(gift_searches(query), ())
+
+    def test_a_kind_s_name_that_says_the_search_already(self) -> None:
+        self.assertEqual(searches_of_kinds("switch", ("network switch", "kvm switch")), ("network switch", "kvm switch"))
+        self.assertEqual(searches_of_kinds("samsung galaxy", ("smartphone", "tablet")), ("samsung galaxy smartphone", "samsung galaxy tablet"))
+
+
+if __name__ == "__main__":
+    unittest.main()

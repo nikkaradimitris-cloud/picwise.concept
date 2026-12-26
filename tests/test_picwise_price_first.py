@@ -762,9 +762,13 @@ class WordSearchPageTests(_PageMixin, unittest.TestCase):
         ]
         self._serve(rows)
         page = self._page("switch")
-        self.assertEqual(self._cards(page), [])
-        self.assertIn("not sure which product you mean", page)
-        self.assertIn("network switch", page)
+        # The kind most of them are, never both together, and a link to each to say which is
+        # meant (`picwise_search.several_kinds`; until 26 December 2026 a sentence alone).
+        self.assertEqual({card["id"][0] for card in self._cards(page)}, {"n"})
+        self.assertIn("Understood as: network switch", page)
+        self.assertIn("What kind of switch?", page)
+        self.assertIn('href="/search?q=network%20switch"', page)
+        self.assertIn('href="/search?q=kvm%20switch"', page)
 
     def test_a_model_name_is_answered_as_the_kind_its_products_are(self) -> None:
         # "fixbook 16gb ram" names no kind; three of the four products carrying its

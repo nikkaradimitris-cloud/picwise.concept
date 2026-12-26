@@ -43,6 +43,7 @@ from picwise_providers.state import (
 )
 
 from .index_resolver_adapter import get_cached_offline_search_index, resolve_query_with_search_index
+from .several_kinds import gift_searches, largest_kind_first, searches_of_kinds
 
 
 # Categories served by a manually connected provider instead of the provider feed.
@@ -444,9 +445,33 @@ def resolve_live_search(
     min_price: float | None = None,
     max_price: float | None = None,
     fitting_for: Callable[[str], Iterable[str] | None] | None = None,
+) -> LiveSearchResolution:
+    """Resolve one search (`_resolve_one_search`). One whose words fit several kinds, and a search for a gift, are
+    answered with the first kind's products and the others to choose from (`several_kinds`)."""
+
+    raw_query = str(query or "")
+    resolution = _resolve_one_search(raw_query, shown=shown, min_price=min_price, max_price=max_price, fitting_for=fitting_for)
+    gifts = gift_searches(raw_query)
+    if not gifts and (resolution.provider_feed_selected_products or not resolution.provider_feed_ambiguous_product_families):
+        return resolution
+    searches = gifts or searches_of_kinds(raw_query, resolution.provider_feed_ambiguous_product_families)
+
+    def resolve(text: str) -> LiveSearchResolution:
+        return _resolve_one_search(text, shown=shown, min_price=min_price, max_price=max_price)
+
+    return largest_kind_first(resolution, raw_query, resolve, searches=searches, low=min_price, high=max_price)
+
+
+def _resolve_one_search(
+    query: str,
+    *,
+    shown: int = 0,
+    min_price: float | None = None,
+    max_price: float | None = None,
+    fitting_for: Callable[[str], Iterable[str] | None] | None = None,
     _brand_read: bool = False,
 ) -> LiveSearchResolution:
-    """Resolve one search. `shown` is how many products of a price-first answer the
+    """Resolve one search as it is written. `shown` is how many products of a price-first answer the
     page holds: 4, then 8, 12 and so on as "More" is pressed. 0 means the first page.
     `fitting_for` gives, for the signature of the products the AI layer reads, the ids of
     those its stored answer read as fitting a complex search, which then come first
@@ -462,7 +487,7 @@ def resolve_live_search(
     # search answered as if so typed and the page saying so.
     brand_search = search_brands().read(raw_query)
     if brand_search.corrected and not _brand_read:
-        corrected = resolve_live_search(
+        corrected = _resolve_one_search(
             brand_search.corrected,
             shown=shown,
             min_price=min_price,
