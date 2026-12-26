@@ -1657,7 +1657,18 @@ _ALL_TERRAIN_LINES = (
     r"(?:all|trail)[\s-]?terrain|(?<!\w)a/t|(?<!metric )(?<!\w)(?:x-|ma-)?at(?:[\s-]?\d{1,3}\w{0,2})?(?!\w)|(?<!\w)atr(?!\w)"
 )
 _MUD_LINES = r"mud[\s-]?(?:terrain|star)|(?<!\w)m/t|(?<!\w)(?:ma-)?mt(?:[\s-]?\d{1,3}\w{0,2})?(?!\w)|bighorn"
+# A garden's table and chairs are sold as a set of many names; a table alone says none of them, nor is it what
+# a set comes "with".
+_GARDEN_SET_NAMES = (
+    r"(?:dining|bistro|patio|furniture|table|seater|piece)\s+(?:[\w-]+\s+){0,2}sets?(?!\w)|"
+    r"tables?\s*(?:and|&|\+)\s*(?:\d+\s+)?(?:[\w-]+\s+)?chairs?|chairs?\s*(?:and|&|\+)\s*tables?"
+)
 _LINES_OF_A_KIND = {
+    ("garden_furniture", "table-and-chairs"): _GARDEN_SET_NAMES,
+    ("garden_furniture", "table"): (
+        r"\A(?!.*(?<!\w)(?:sets?|bistro)(?!\w))(?:(?!(?<!\w)(?:with|for)(?!\w)).)*(?<!\w)tables?(?!\w)"
+    ),
+    ("garden_furniture", "bistro"): r"bistro\s+(?:[\w-]+\s+)?(?:sets?|tables?|chairs?)(?!\w)",
     ("tyres", "winter"): _WINTER_LINES,
     ("tyres", "all-season"): _ALL_SEASON_LINES,
     ("tyres", "all-weather"): _ALL_SEASON_LINES,

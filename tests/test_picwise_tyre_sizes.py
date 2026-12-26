@@ -115,6 +115,14 @@ class SizeTests(unittest.TestCase):
         self.assertEqual(_found("motorcycle tyres 130/80 17", stock), ["Fixturon Tour ( 130/80B17 TL 65H )"])
         self.assertEqual(understand_product_query("120/70 zr17").concept_id, "motorcycle_tyres")
 
+    def test_a_motorcycle_s_tyre_among_the_cars_is_a_motorcycle_s(self) -> None:
+        shelf = "Vehicles & Parts > Vehicle Parts & Accessories > Motor Vehicle Parts > Motor Vehicle Wheel Systems > Motor Vehicle Tires"
+        for title in ("Fixturon M61 100/90 D19 57H", "Fixturon Roadster ( 120/70 ZR17 TL (58W) M/C, Front wheel )"):
+            self.assertEqual(annotate_product_concepts("", shelf, title), frozenset({"motorcycle_tyres"}), title)
+        self.assertEqual(annotate_product_concepts("Tyres", shelf, "Fixturon Angel Scooter 140/70 D13 61P"), frozenset({"motorcycle_tyres"}))
+        for title in ("Fixturon Ventus 295/40 ZR19 108Y", "Fixturon Van ( 205/65 R16C 107/105T )"):
+            self.assertEqual(annotate_product_concepts("", shelf, title), frozenset({"tyres"}), title)
+
     def test_numbers_that_are_no_tyre_s_are_left_alone(self) -> None:
         for query in ("dining table 200 100 75", "shelving unit 180 90 40", "rug 160 230", "monitor 27 144hz", "drill bit set 1/4"):
             with self.subTest(query=query):

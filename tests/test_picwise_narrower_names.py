@@ -118,6 +118,31 @@ class NarrowerNameTests(_AskMixin, unittest.TestCase):
             self.assertTrue(known)
 
 
+class TheGardensSetsTests(_AskMixin, unittest.TestCase):
+    STOCK = _products(*((title, "Garden Furniture") for title in (
+        "Parsons 90cm Square Wooden Garden Dining Table",
+        "Fixturon Garden Table with Parasol Hole",
+        "Baltimore 2 Seater Garden Bistro Set With Table And Chairs",
+        "Kuta 2-Seater Rattan Bistro Set Grey Outdoor Chairs And Table",
+        "Stockholm 8 Seater Rattan Garden Corner Dining Set",
+        "Set of 6 Stacking Patio Dining Side Chairs for a Bistro",
+        "Lucia 4 Seater Rattan Effect Garden Sofa Set",
+        "Palma Rattan Cushion Storage Box for Grey Sofa Set",
+    )))
+
+    def test_a_table_alone_and_a_table_with_its_chairs(self) -> None:
+        self.assertEqual(self.ask("garden table", self.STOCK), (
+            ["Fixturon Garden Table with Parasol Hole", "Parsons 90cm Square Wooden Garden Dining Table"], ()))
+        sets = ["Baltimore 2 Seater Garden Bistro Set With Table And Chairs", "Kuta 2-Seater Rattan Bistro Set Grey Outdoor Chairs And Table",
+                "Stockholm 8 Seater Rattan Garden Corner Dining Set"]
+        for query in ("garden table and chairs", "patio table and chairs"):
+            self.assertEqual(self.ask(query, self.STOCK), (sets, ()), query)
+        self.assertEqual(self.ask("bistro sets", self.STOCK), (sets[:2], ()))
+
+    def test_a_box_for_a_set_s_cushions_is_no_set(self) -> None:
+        self.assertEqual(self.ask("garden sofa set", self.STOCK), (["Lucia 4 Seater Rattan Effect Garden Sofa Set"], ()))
+
+
 class LightsABuyerTypesTests(_AskMixin, unittest.TestCase):
     def test_by_room_and_place(self) -> None:
         self.assertEqual(self.ask("bathroom lights", LIGHTS), (["Bristol Bathroom Wall Light Chrome"], ()))

@@ -337,6 +337,23 @@ class PageTests(_TreeMixin, unittest.TestCase):
         self.assertEqual(_canonical(page), [f"{_ORIGIN}/uk/furniture/"])
         self.assertIn("One kind from UK shops, listed as in stock and read again every night.", _text(page))
 
+    def test_a_departments_kinds_with_parts_first_and_the_rest_in_one_list(self) -> None:
+        category_pages.set_tree_for_tests(tree_from({
+            "open": 1,
+            "pages": [
+                {"slug": "lights-and-more", "name": "Lights", "department": "lighting"},
+                {"slug": "table-lamps", "name": "Table lamps", "query": "table lamp", "under": "lights-and-more"},
+                {"slug": "wall-lights", "name": "Wall lights", "query": "wall light", "under": "lights-and-more"},
+                {"slug": "brass-wall-lights", "name": "Brass wall lights", "query": "brass wall light", "under": "wall-lights"},
+            ],
+        }))
+        page = _call("/uk/lights-and-more/")[2]
+        self.assertEqual(page.count('class="pw-gp-kind"'), 1)
+        body = _markup(page).split("pw-gp-head", 1)[1]
+        self.assertLess(body.index("See all wall lights"), body.index("More in Lights"))
+        self.assertGreater(body.index('href="/uk/table-lamps/"'), body.index("More in Lights"))
+        self.assertNotIn("See all table lamps", body)
+
     def test_the_site_leads_to_the_open_pages(self) -> None:
         self.assertEqual(category_pages.page_href_of("Lamp"), "/uk/lighting/")
         self.assertEqual(category_pages.department_href_of("lighting"), "/uk/lighting/")

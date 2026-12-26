@@ -1750,10 +1750,16 @@ _MAKERS_NAMES = (
 # What a title names with a kind's own word and is another thing: a serial server gives a machine's old port
 # a network, and the three cheapest "servers" of a page were such (2026-12-26).
 _NAMED_ALIKE = {
-    "server": re.compile(r"(?<!\w)(?:serial|device|print|terminal|port)[\s-]+servers?(?!\w)", flags=re.IGNORECASE),
+    "server": re.compile(r"(?<!\w)(?:serial|device|print|terminal|port|console)[\s-]+servers?(?!\w)", flags=re.IGNORECASE),
+    # A warranty's code names the tablet it covers; a box for a garden set's cushions names the set.
+    "tablet": re.compile(r"(?<!\w)ext(?:ended)?[\s-]*war(?:ranty)?(?!\w)", flags=re.IGNORECASE),
+    "garden_furniture": re.compile(r"(?<!\w)cushions?\s+(?:storage\s+)?(?:box|bag)(?:es|s)?(?!\w)", flags=re.IGNORECASE),
     # A laptop's or a till's screen filed under televisions, the cheapest "TV" of all.
     "television": re.compile(r"\A(?!.*(?<!\w)(?:tvs?|televisions?|smart)(?!\w)).*(?<!\w)(?:led|lcd)\s+disp\w*", flags=re.IGNORECASE),
 }
+# A motorcycle's tyre a shop files with the cars': "M/C", "Scooter" and a cross-ply size ("100/90 D19") say so,
+# and two of the three cheapest "19 inch tyres" were such (2026-12-26).
+_A_MOTORCYCLE_S_TYRE_RE = re.compile(r"(?<!\w)(?:m/c|scooter|\d{2,3}/\d{2,3}\s?d\s?\d{2})(?!\w)", flags=re.IGNORECASE)
 
 
 def _title_to_read(title: str) -> str:
@@ -1806,6 +1812,8 @@ def annotate_product_concepts(product_type: str, category: str, title: str) -> f
     kinds = _annotate_kinds(product_type, category, title)
     if any(kind in kinds and named.search(title) for kind, named in _NAMED_ALIKE.items()):
         return frozenset({ACCESSORY_MARKER})
+    if "tyres" in kinds and "motorcycle_tyres" not in kinds and _A_MOTORCYCLE_S_TYRE_RE.search(title):
+        kinds = kinds - {"tyres"} | {"motorcycle_tyres"}
     return _with_context_markers(kinds, category, title)
 
 
