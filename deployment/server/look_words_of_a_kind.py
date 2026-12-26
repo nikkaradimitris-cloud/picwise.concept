@@ -36,11 +36,12 @@ def main(argv: list[str]) -> int:
     held = prepared_catalogue.read_prepared_catalogue_to_measure(path)
     out = {name.casefold() for name in given.leave_out}
     of_kind, everything = defaultdict(list), []
-    for product, kinds in zip(held.products, held.kinds):
+    for product, kinds, fields in zip(held.products, held.kinds, held.search_fields):
         shop = " ".join(str(extract_merchant_name(product.raw) or "").split())
         if shop.casefold() in out:
             continue
-        row = (str(product.title or ""), shop, tuple(sorted(str(kind) for kind in kinds)))
+        row = (str(product.title or ""), shop, tuple(sorted(str(kind) for kind in kinds)),
+               f"type: {str(fields.get('product_type') or '')[:80]} | shelf: {str(product.category_text or '')[-110:]}")
         everything.append(row)
         for kind in kinds:
             of_kind[str(kind)].append(row)
@@ -65,7 +66,7 @@ def main(argv: list[str]) -> int:
         step = max(1, len(hits) // given.first)
         print(f"\nLOOSE /{words}/ {len(hits)}: {dict(kinds.most_common(8))} | shops {dict(Counter(row[1] for row in hits).most_common(5))}")
         for row in hits[::step][: given.first]:
-            print(f"    {row[0][:96]} | {','.join(row[2]) or '-'} | {row[1][:24]}")
+            print(f"    {row[0][:96]} | {','.join(row[2]) or '-'} | {row[1][:24]} | {row[3]}")
     return 0
 
 

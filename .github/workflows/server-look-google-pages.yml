@@ -13,7 +13,7 @@
 # The repository is public and so is this log: secrets and links never printed; counts, kinds, words of
 # titles and shops' names only.
 #
-# Run: 2026-12-26 22:10 Athens, the forty-seventh: the products and searches the shoppers' words change, all the pages' with them.
+# Run: 2026-12-26 22:30 Athens, the forty-eighth: the types and shelves of what the new kinds missed.
 name: The pages for Google, counted (read-only)
 on:
   push:
@@ -132,30 +132,13 @@ jobs:
       - name: Remove the key from the runner
         if: always()
         run: rm -f ~/.ssh/deploy_key ~/.ssh/config
-      - uses: actions/checkout@v5
-        with:
-          persist-credentials: false
-          ref: 512b657c9ab056d5034d9d38b4cf45c6f1c7161d
-          path: old
-      - uses: actions/checkout@v5
-        with:
-          persist-credentials: false
-          ref: claude/release-2812
-          path: new
-      - name: The products read as another kind, and the searches before and after
+      - name: What the types and shelves say
         env:
           PICWISE_PREPARED_CATALOGUE_FILE: ${{ runner.temp }}/look/catalogue.json.gz
           PYTHONDONTWRITEBYTECODE: "1"
-        run: |
-          kinds=deployment/server/look_kinds_changed.py; look=deployment/server/look_page_candidates.py; list=deployment/server/searches_before_after.json; at="$RUNNER_TEMP/look"
-          python3 $kinds read "$PWD/old" "$at/kinds-old.json" &
-          python3 $kinds read "$PWD/new" "$at/kinds-new.json" &
-          wait
-          (cd new && python3 ../$kinds changes "$at/kinds-old.json" "$at/kinds-new.json" "$at/kinds-changed.json")
-          python3 $look ask "$PWD/old" $list "$at/old.json" &
-          PICWISE_LOOK_KINDS="$at/kinds-changed.json" python3 $look ask "$PWD/new" $list "$at/new.json" &
-          wait
-          python3 $look changes "$at/old.json" "$at/new.json"
+        run: >-
+          python3 deployment/server/look_words_of_a_kind.py --leave-out "GamingKit" --first 14
+          --loose 'projector screen|projection screen' --loose 'Spray Cascade' --loose 'coat stand' --loose 'display cabinet' --loose 'Lighthouse LITE|OXYPOT' --loose '\bshed\b' --loose 'gazebo' --loose 'balance trainer' --loose 'free weight|hand weight|ankle weight' --loose 'dining set' --loose 'no mattress|mattress not|without mattress|excluding mattress' --loose 'trainer\b' --loose 'Bunches' --loose 'jigsaw|puzzle' --loose 'chaise longue|chaise lounge'
       - name: Remove the copies
         if: always()
         run: rm -rf "$RUNNER_TEMP/look"
