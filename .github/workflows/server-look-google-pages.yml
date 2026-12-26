@@ -13,8 +13,8 @@
 # The repository is public and so is this log: secrets and links never printed; counts, kinds, words of
 # titles and shops' names only.
 #
-# Run: 2026-12-26 02:40 Athens, the thirteenth: tyres by size and season, memory, phones, printers and the rest,
-# before and after, and every candidate page of all the departments (the twelfth, run 51864382317).
+# Run: 2026-12-26 03:20 Athens, the fourteenth: the last readings before and after, every candidate page, and the
+# tree's pages as the site's own code works them out and draws them (the thirteenth, run 51865321784).
 name: The pages for Google, counted (read-only)
 on:
   push:
@@ -32,6 +32,8 @@ on:
       - 'deployment/server/look_names.py'
       - 'deployment/server/look_samples.py'
       - 'deployment/server/look_tyres.py'
+      - 'deployment/server/look_pages_drawn.py'
+      - 'deployment/server/look_titles.py'
       - 'deployment/server/searches_before_after.json'
 permissions:
   contents: read
@@ -154,6 +156,14 @@ jobs:
           python3 -c "import json;print(json.dumps(sorted({row['query'] for row in json.load(open('deployment/server/page_candidates.json'))})))" > "$RUNNER_TEMP/look/queries.json"
           python3 deployment/server/look_page_candidates.py ask "$PWD" "$RUNNER_TEMP/look/queries.json" "$RUNNER_TEMP/look/pages.json"
           python3 deployment/server/look_page_candidates.py pages deployment/server/page_candidates.json "$RUNNER_TEMP/look/pages.json"
+      - name: The tree's pages as the site works them out and draws them
+        env:
+          PICWISE_PREPARED_CATALOGUE_FILE: ${{ runner.temp }}/look/catalogue.json.gz
+          PICWISE_LOOK_KINDS: ${{ runner.temp }}/look/kinds-changed.json
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python3 deployment/server/look_titles.py
+          python3 deployment/server/look_pages_drawn.py furniture lighting wall-lights brass-wall-lights sofas double-beds tyres winter-tyres computers-and-tech laptops
       - name: Remove the copies
         if: always()
         run: rm -rf "$RUNNER_TEMP/look"
