@@ -13,7 +13,7 @@
 # The repository is public and so is this log: secrets and links never printed; counts, kinds, words of
 # titles and shops' names only.
 #
-# Run: 2026-12-26 22:15 Athens, the forty-fifth: the searches that look wrong, in full.
+# Run: 2026-12-26 22:40 Athens, the forty-sixth: whom perfumes and jewellery are for, screens by their inches, kinds the lexicon lacks.
 name: The pages for Google, counted (read-only)
 on:
   push:
@@ -139,11 +139,13 @@ jobs:
           PICWISE_LEDGER_FILE: ${{ runner.temp }}/look/ledger.json.gz
           PYTHONDONTWRITEBYTECODE: "1"
         run: >-
-          python3 deployment/server/look_words.py --leave-out "GamingKit" --first 14
-          --titles "lampshade" --titles "samsung phone" --titles "dressing table" --titles "vanity desk" --titles "touch laptop" --titles "wedding band" --titles "phone holder" --titles "laptop bag"
-          "samsung galaxy" "rtx 5070" "ryzen 7" "computer" "gifts for men" "gift for her" "samsung smartphone" "motorola smartphone" "greenhouse" "gazebo" "shed" "lampshade" "desk" "computer desk" "home phone"
-          "dining table and chairs" "dining set" "drawers" "vacuum cleaner" "fan" "wedding ring" "wedding band" "budget laptop" "lightweight laptop" "touch screen laptop" "tie" "bench" "necklace for women"
-          "cheap laptop" "second hand laptop" "refurbished laptop" "laptop with windows 11 pro" "tv stand 65 inch" "sofa in a box" "kitchen table" "kitchen table and chairs" "wall art" "clock" "rug" "candle" "perfume gift set" "watch gift set"
+          python3 deployment/server/look_words_of_a_kind.py --leave-out "GamingKit"
+          'perfume=\b(?:women|womens|ladies|female)\b,\bfor her\b,\bfemme\b,\bwoman\b,\blady\b,\bdonna\b,\b(?:elle|girl)\b,\bmiss\b,\b(?:men|mens|gents|male)\b,\bfor him\b,\bhomme\b,\bman\b,\buomo\b,\bmister|mr\b,\bunisex\b,aftershave'
+          'eau_de_parfum=\bfor her\b,\bfemme\b,\bwoman\b,\bfor him\b,\bhomme\b,\bman\b' 'eau_de_toilette=\bfor her\b,\bfemme\b,\bwoman\b,\bfor him\b,\bhomme\b,\bman\b'
+          'necklace=\b(?:women|womens|ladies)\b,\b(?:men|mens|gents)\b' 'ring=\b(?:women|womens|ladies)\b,\b(?:men|mens|gents)\b' 'earrings=\b(?:women|womens|ladies)\b,\b(?:men|mens|gents)\b' 'bracelet=\b(?:women|womens|ladies)\b,\b(?:men|mens|gents)\b'
+          'laptop=\b11\.\d,\b13\.\d,\b14\.\d,\b15\.\d,\b16\.\d,\b17\.\d,\b1[1-8]("|”| ?inch|-inch)' 'monitor=\b21\.\d,\b23\.\d,\b24\.\d,\b26\.\d,\b27\.\d,\b31\.\d,\b34\.\d,\b22("|”| ?inch),\b24("|”| ?inch),\b32("|”| ?inch)' 'television=\d\d\.\d,\b43("|”| ?inch),\b50("|”| ?inch),\b55("|”| ?inch)'
+          'tablet=\b\d\d?\.\d,\b1[0-3]("|”| ?inch)' 'smartphone=\b\d\.\d' 'jacket=\bmotor(?:bike|cycle)\b,\bcoat\b,\bwinter\b' 'cooker=.' 'game_table=.' 'jigsaw=.' 'phone_charger=.'
+          --loose 'coat (?:rack|stand|hook|hanger)' --loose 'shoe (?:rack|cabinet|storage|cupboard)' --loose 'gazebo' --loose 'pergola' --loose 'grow tent' --loose 'propagator' --loose '\bshed\b' --loose 'log store' --loose 'air ?bed|inflatable (?:bed|mattress)' --loose 'projector screen|projection screen' --loose 'laptop charger|power adapter|ac adapter' --loose 'server rack|rack cabinet|network cabinet|wall mount(?:ed)? (?:rack|cabinet)' --loose 'chaise' --loose 'love ?seat' --loose 'day ?bed' --loose 'macbook' --loose 'airpods' --loose 'puzzle' --loose 'hot tub' --loose 'filing cabinet' --loose 'display cabinet' --loose 'kitchen (?:trolley|island|cart)' --loose 'dressing table' --loose 'Cascade' --loose 'bouquet' --loose 'aftershave' --loose 'table (?:&|and|with|\+) (?:\w+ ){0,3}(?:chairs|stools|benches|bench)' --loose 'nas\b' --loose 'chromebook' --loose 'running machine' --loose 'spin(?:ning)? bike' --loose 'room divider' --loose 'bangle' --loose 'golf'
       - name: Remove the copies
         if: always()
         run: rm -rf "$RUNNER_TEMP/look"
