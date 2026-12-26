@@ -42,6 +42,7 @@ from api.index import app as wsgi_app  # noqa: E402
 from picwise_nlu.concept_understanding import understand_product_query  # noqa: E402
 from picwise_surface import category_facts, category_pages, category_view, home_store, seo  # noqa: E402
 from picwise_surface.category_pages import CategoryPage, tree_from  # noqa: E402
+from picwise_surface.price_notes import PRICE_NOTE_STYLES  # noqa: E402
 from test_picwise_prepared_catalogue import _PreparedMixin  # noqa: E402
 from test_picwise_price_first import _ean  # noqa: E402
 
@@ -209,6 +210,23 @@ class PageTests(_TreeMixin, unittest.TestCase):
         self.assertIn("All 40 wall lights, cheapest first", text)
         # Of the kind alone: no table lamp in it.
         self.assertNotIn("Table Lamp", _markup(page).split("pw-gp-crumbs", 1)[1].split("More lighting")[0])
+
+    def test_a_name_that_begins_with_a_number_does_not_follow_a_count(self) -> None:
+        # "190 205/55 R16 tyres", read by eye on 26/12/2026 before the tyres' sizes were opened.
+        category_pages.set_tree_for_tests(tree_from({
+            "open": 1,
+            "pages": [
+                _TREE["pages"][0],
+                {"slug": "2-light-wall-lights", "name": "2 light wall lights", "query": "wall light", "under": "lighting", "by": "type"},
+            ],
+        }))
+        page = _call("/uk/2-light-wall-lights/")[2]
+        text = _text(page)
+        self.assertIn("40 listed in stock by 3 UK shops, from £23.00 to £140.00.", text)
+        self.assertIn("2 light wall lights: all 40, cheapest first", text)
+        self.assertNotIn("40 2 light", html.unescape(page))
+        description = html.unescape(re.search(r'<meta name="description" content="([^"]*)">', page).group(1))
+        self.assertTrue(description.startswith("2 light wall lights: 40 listed in stock by 3 UK shops, from £23.00 to £140.00."))
 
     def test_what_it_says_of_itself_to_google(self) -> None:
         _status, headers, page = _call("/uk/wall-lights/")
@@ -379,6 +397,49 @@ class PageTests(_TreeMixin, unittest.TestCase):
         self.assertNotIn("/department/lighting", links)
 
 
+def _light(colour: str) -> float:
+    parts = [int(colour[place:place + 2], 16) / 255 for place in (1, 3, 5)]
+    red, green, blue = (part / 12.92 if part <= 0.04045 else ((part + 0.055) / 1.055) ** 2.4 for part in parts)
+    return 0.2126 * red + 0.7152 * green + 0.0722 * blue
+
+
+def _contrast(words: str, behind: str) -> float:
+    low, high = sorted((_light(words), _light(behind)))
+    return (high + 0.05) / (low + 0.05)
+
+
+class ReadableTests(unittest.TestCase):
+    """Google's own test of `/uk/winter-tyres/` (26/12/2026) gave 97 of 100 for reading: the grey of "The shop
+    gives no description of this product." was 3.5 to 1 on its white card and the green of "Price down" 4.49 on
+    its pale green, where small words need 4.5. The pages have their own two shades; the search keeps its own."""
+
+    def test_the_small_words_of_a_card_stand_out_from_what_is_behind_them(self) -> None:
+        behind = re.search(r"\.pw-ph-down \.pw-ph-chip\{color:#[0-9a-f]{6};background:(#[0-9a-f]{6});\}", PRICE_NOTE_STYLES)
+        cream = re.search(r"--hs-cream:(#[0-9a-f]{6})", home_store.HOME_STORE_STYLES)
+        self.assertIsNotNone(behind)
+        self.assertIsNotNone(cream)
+        for part, background in (
+            (".pw-gp .pw-card-note", "#ffffff"),
+            (".pw-gp .pw-ph-same .pw-ph-pop", "#ffffff"),
+            (".pw-gp .pw-ph-down .pw-ph-chip", behind.group(1)),
+            (".pw-gp .pw-ph-down .pw-ph-pop", "#ffffff"),
+            (".pw-gp-fall", "#ffffff"),
+            (".pw-gp .pw-counter", cream.group(1)),
+            (".pw-gp .pw-stock-listed", "#ffffff"),
+            (".pw-gp-note", cream.group(1)),
+        ):
+            with self.subTest(part):
+                colours = [
+                    colour
+                    for parts, colour in re.findall(r"([^{}]+)\{[^{}]*?(?<![\w-])color:([^;}]+)", category_view.CATEGORY_STYLES)
+                    if part in (each.strip() for each in parts.split(","))
+                ]
+                self.assertEqual(len(colours), 1)
+                named = re.fullmatch(r"var\((--[\w-]+)\)", colours[0])
+                colour = re.search(re.escape(named.group(1)) + r":(#[0-9a-f]{6})", home_store.HOME_STORE_STYLES).group(1) if named else colours[0]
+                self.assertGreaterEqual(_contrast(colour, background), 4.5)
+
+
 class SitemapTests(_TreeMixin, unittest.TestCase):
     def test_every_open_page_is_in_the_sitemap_and_open_to_google(self) -> None:
         body = _call("/sitemap.xml")[2]
@@ -417,6 +478,23 @@ class TheSitesOwnTreeTests(unittest.TestCase):
             if page.under:
                 self.assertIn(page.by, category_view._GROUPS, page.slug)
             self.assertLessEqual(len(f"{page.name} from UK shops — PicWise"), 70, page.name)
+
+    def test_a_makers_name_and_a_model_keep_their_capital_inside_a_sentence(self) -> None:
+        # "17 samsung tablets", "22 ryzen 7 laptops", read by eye on 26/12/2026.
+        makers = {page.name.split()[0] for page in self.tree.pages.values() if page.by == "brand"}
+        self.assertGreater(len(makers), 50)
+        for page in self.tree.pages.values():
+            first = page.name.split()[0]
+            if first in makers or first in ("Arabian", "Bluetooth", "Core", "Nvidia", "Ryzen") or any(letter.isdigit() for letter in first):
+                self.assertIn(first, page.say.split(), page.slug)
+                self.assertEqual(page.said.split()[0], first, page.slug)
+
+    def test_what_is_not_counted_by_itself_says_what_is(self) -> None:
+        # "How much does 16GB RAM cost?", "38 modules of 16GB RAM"; never "How much do 16GB RAM cost?".
+        for page in self.tree.pages.values():
+            if page.query and re.search(r"\b(?:RAM|furniture|shelving|lighting|perfume|parfum|toilette|jewellery)$", page.name, re.IGNORECASE):
+                self.assertTrue(page.mass, page.slug)
+                self.assertNotEqual(page.say, page.said, page.slug)
 
     def test_every_departments_page_is_a_department_of_the_site(self) -> None:
         known = {item["slug"] for item in json.loads((ROOT / "data" / "home_store.json").read_text(encoding="utf-8"))["departments"]}

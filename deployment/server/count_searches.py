@@ -34,6 +34,10 @@ counted.
   our links and from Instagram or Pinterest are the posts' measure. Numbers only, and only
   the words of `CHANNELS` and `SITES`: nothing of a visitor is kept or printed, nothing new
   is written anywhere.
+  With them, of the pages given to Google since 26/12 (`/uk/`): how many different ones the
+  readers of Google and Bing have read, today so far too, how many of their askings were refused
+  or failed, and how many people came to those pages and from where. A reader is known by the
+  name it gives, which anyone can give; it is a machine, so no one is counted by name.
 
 The standard library only: the server's own python3 runs it, outside the site's packages.
 """
@@ -208,6 +212,9 @@ NOT_A_PERSON = re.compile(
     r"semrush|bytespider|gptbot|claude|anthropic|perplexity|^-?$",
     re.IGNORECASE,
 )
+# The readers of search engines, by the name they give, and the pages given to them.
+READERS = (("google", re.compile(r"googlebot|google-inspectiontool", re.IGNORECASE)), ("bing", re.compile(r"bingbot", re.IGNORECASE)))
+GIVEN = "/uk/"
 # A line of gunicorn's access log: '127.0.0.1 - - [25/Dec/2026:22:58:20 +0000] "GET /search?q=kettle
 # HTTP/1.1" 200 51234 "referrer" "browser"'.
 ACCESS_LINE = re.compile(
@@ -305,10 +312,56 @@ def _visits_line(label: str, held: dict[str, Counter]) -> str:
             + f"; the shops' buttons pressed {pressed}; asked by robots and tools that say so {held['not people']['asked']}")
 
 
+def given_pages_summary(lines: Iterable[str], since: date, today: date) -> list[str]:
+    """Of the pages given to Google (`GIVEN`), from `since` to this moment: how many different ones the
+    search engines' readers have read, and the people who came to them, by source. Numbers only."""
+    read: dict[str, set[str]] = {name: set() for name, _mark in READERS}
+    read_today: dict[str, set[str]] = {name: set() for name, _mark in READERS}
+    asked: dict[str, Counter] = {name: Counter() for name, _mark in READERS}
+    people, came = 0, Counter()
+    for line in lines:
+        found = ACCESS_LINE.search(line)
+        if not found or found.group("method") != "GET":
+            continue
+        try:
+            day = datetime.strptime(found.group("day"), "%d/%b/%Y").date()
+        except ValueError:
+            continue
+        if not since <= day <= today:
+            continue
+        path, status, agent = urllib.parse.urlsplit(found.group("target")).path or "/", found.group("status"), found.group("agent")
+        reader = next((name for name, mark in READERS if mark.search(agent)), "")
+        if reader:
+            asked[reader]["all"] += 1
+            asked[reader]["sitemap"] += path.startswith("/sitemap")
+            asked[reader]["failed"] += status[0] in "45"
+            if path.startswith(GIVEN) and status in ("200", "304"):
+                read[reader].add(path)
+                if day == today:
+                    read_today[reader].add(path)
+        elif path.startswith(GIVEN) and status == "200" and not NOT_A_PERSON.search(agent):
+            people += 1
+            source = where_from(found.group("target"), found.group("referrer"))
+            if source != "the site itself":
+                came[source] += 1
+    sources = ", ".join(f"{name} {count}" for name, count in sorted(came.items(), key=lambda row: (-row[1], row[0])))
+    told = f"{since.isoformat()} to {today.isoformat()} so far"
+    return [
+        f"search engines' readers, {told}: "
+        + "; ".join(
+            f"{name} read {len(read[name])} different pages under {GIVEN} ({len(read_today[name])} of them on the last day), asked "
+            f"{asked[name]['all']} addresses in all, the sitemap {asked[name]['sitemap']}, refused or failed {asked[name]['failed']}"
+            for name, _mark in READERS
+        ),
+        f"the pages under {GIVEN}, {told}: {people} asked by browsers, {sum(came.values())} arrivals from outside" + (f" ({sources})" if sources else ""),
+    ]
+
+
 def visits_summary(today: date, *, read: ReadLog = read_access_log, days: int = DAYS) -> list[str]:
-    """The lines to print: numbers only, the last whole day and the last `days`."""
+    """The lines to print: numbers only, the last whole day and the last `days`; then the pages given to
+    Google, today so far too."""
     span = _days(today, days)
-    lines = read(span[0], today)
+    lines = read(span[0], today + timedelta(days=1))
     if lines is None:
         return ["visits: not read (the site's access log could not be read)"]
     counted = _visit_days(lines, set(span))
@@ -321,6 +374,7 @@ def visits_summary(today: date, *, read: ReadLog = read_access_log, days: int = 
         _visits_line(f"yesterday ({span[-1].isoformat()})", counted[span[-1]]),
         _visits_line(f"the {days} days {span[0].isoformat()} to {span[-1].isoformat()}", total)
         + (f" (the log holds them from {first.isoformat()})" if first is not None and first != span[0] else ""),
+        *given_pages_summary(lines, span[0], today),
     ]
 
 
