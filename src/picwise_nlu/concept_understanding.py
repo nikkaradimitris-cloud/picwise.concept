@@ -1753,6 +1753,8 @@ _NAMED_ALIKE = {
     # A warranty's code names the tablet it covers; a box for a garden set's cushions names the set.
     "tablet": re.compile(r"(?<!\w)ext(?:ended)?[\s-]*war(?:ranty)?(?!\w)", flags=re.IGNORECASE),
     "garden_furniture": re.compile(r"(?<!\w)cushions?\s+(?:storage\s+)?(?:box|bag)(?:es|s)?(?!\w)", flags=re.IGNORECASE),
+    # A laptop's own screen sold as a part ("Lenovo HD IPS disply uni for"), its shop's spelling.
+    "monitor": re.compile(r"(?<!\w)disply\s+(?:uni|for)", flags=re.IGNORECASE),
     # A laptop's or a till's screen filed under televisions, the cheapest "TV" of all.
     "television": re.compile(r"\A(?!.*(?<!\w)(?:tvs?|televisions?|smart)(?!\w)).*(?<!\w)(?:led|lcd)\s+disp\w*", flags=re.IGNORECASE),
 }

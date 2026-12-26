@@ -1629,6 +1629,10 @@ def _made_for(word: str, kind: str) -> str:
 # A computer's memory and disk, as a title says them after their number.
 _MEMORY_RE = re.compile(r"^\d+(?:\.\d+)?(?:gb|tb)$")
 _WIFI_RE = re.compile(r"^[4-8]e?$")
+# Makers' lines told apart by a number after their name.
+_LINES_BY_NUMBER = frozenset({"ryzen", "ultra"})
+# A number that is not the tail of another: "8tb" is no "1.8TB", "5g" no "2.5G".
+_NO_DECIMALS_TAIL = r"(?<!\d\.)"
 _MEMORY_SAID = {
     "ram": r"ram|memory|(?:lp)?ddr\d\w*",
     "memory": r"ram|memory|(?:lp)?ddr\d\w*",
@@ -1681,7 +1685,9 @@ _LINES_OF_A_KIND = {
     ("tyres", "off-road"): rf"{_ALL_TERRAIN_LINES}|{_MUD_LINES}",
     ("tyres", "run-flat"): r"run[\s-]?flat|(?<!\w)(?:rft|zps?|ssr|rof|emt|hrs|xrp|driveguard)(?!\w)",
     # A "document scanner" is any that reads no bar codes, few titles saying the word.
-    ("scanner", "document"): r"document|\A(?!.*(?:bar[\s-]?code|(?<!\w)[12]d(?!\w)))",
+    ("scanner", "document"): (
+        r"document|\A(?!.*(?:bar[\s-]?code|(?<!\w)[12]d(?!\w)|(?<!\w)(?:ls|ds|li)\d{4}|datalogic|honeywell|zebra|(?<!\w)handheld))"
+    ),
     # A van tyre's size ends in C ("195/75 R16C") or its load is said twice ("107/105R").
     ("tyres", "van"): r"(?<!\w)van(?!\w)|\dr\d{2}c(?!\w)|(?<![\w/])\d{2,3}/\d{2,3}\s?[npqrsth](?!\w)",
 }
@@ -1988,6 +1994,20 @@ def _filter_units(
             )
             index += 2
             continue
+        if word in _LINES_BY_NUMBER and _BARE_NUMBER_RE.match(following):
+            # "ryzen 7 laptop": the number beside the line's name, "Ryzen™ 7 7730U", not the 7 of "3.7 GHz".
+            units.append(
+                _FilterUnit(
+                    display=f"{sources.get(word, word)} {sources.get(following, following)}",
+                    terms=(word, following),
+                    pattern=re.compile(
+                        rf"(?<!\w){word}\W{{0,3}}(?:(?:ai|pro)\W{{1,3}})?{following}(?![\w.])", flags=re.IGNORECASE
+                    ),
+                    known=True,
+                )
+            )
+            index += 2
+            continue
         if (word, following) in _WORD_PAIRS and (word, following) not in apart:
             # "small double": the two side by side, as one thing.
             first, second = ("|".join(re.escape(form) for form in _word_forms(part)) for part in (word, following))
@@ -2012,7 +2032,7 @@ def _filter_units(
                 _FilterUnit(
                     display=f"{sources.get(word, word)} {sources.get(following, following)}",
                     terms=(word, following),
-                    pattern=re.compile(rf"(?<!\w){word}(?:\s*\+\s*\d+)?[\s-]*(?:{noun})(?!\w)"),
+                    pattern=re.compile(rf"(?<!\w){_NO_DECIMALS_TAIL}{word}(?:\s*\+\s*\d+)?[\s-]*(?:{noun})(?!\w)"),
                     known=True,
                 )
             )
@@ -2041,12 +2061,13 @@ def _filter_units(
             index += 1
             continue
         made_for = _made_for(word, kind)
+        whole = _NO_DECIMALS_TAIL if word[:1].isdigit() else ""
         units.append(
             _FilterUnit(
                 display=sources.get(word, word),
                 terms=(word,),
                 pattern=re.compile(
-                    rf"(?<!\w){other_size}(?:{forms})(?!\w){not_a_count}{made_for}",
+                    rf"(?<!\w){whole}{other_size}(?:{forms})(?!\w){not_a_count}{made_for}",
                     flags=re.IGNORECASE | re.DOTALL,
                 ),
                 by_words=not made_for,

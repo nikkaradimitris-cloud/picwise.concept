@@ -146,6 +146,32 @@ class ShopsWordsTests(unittest.TestCase):
         self.assertEqual(_found("senior phone"), ["Fixturon Easy 2.4\""])
 
 
+class NumbersReadWholeTests(unittest.TestCase):
+    def test_a_number_is_not_the_tail_of_another(self) -> None:
+        drives = _products(("Testmark Small Disk internal hard drive 1.8 TB 10000 RPM", "Internal Hard Drives"),
+                           ("Fixturon Large Disk internal hard drive 8 TB 7200 RPM", "Internal Hard Drives"))
+        self.assertEqual(_found("8tb hard drive", drives), ["Fixturon Large Disk"])
+        routers = _products(("Fixturon Fusion Wired router 2.5G VDSL", "Routers"), ("Fixturon Eagle Mobile router 5G NR AX3000", "Routers"))
+        self.assertEqual(_found("5g router", routers), ["Fixturon Eagle Mobile"])
+
+    def test_a_line_by_its_number(self) -> None:
+        stock = _products(("Testmark Chip One Ryzen 5 7500F processor 3.7 GHz 32 MB L3 Box", "Processors"),
+                          ("Testmark Chip Two Ryzen 7 7700 processor 3.8 GHz 32 MB L3 Tray", "Processors"),
+                          ("Testmark Chip Three Ryzen™ 7 PRO 8700G processor 5 GHz", "Processors"))
+        self.assertEqual(_found("ryzen 7 processor", stock), ["Testmark Chip Two", "Testmark Chip Three"])
+        self.assertEqual(_found("ryzen 5 processor", stock), ["Testmark Chip One"])
+        self.assertEqual(_found("core ultra 5 laptop"), ["Fixturon Book Pro"])
+
+    def test_a_document_scanner_is_no_till_s(self) -> None:
+        stock = _products(("Testmark LS2208 Laser Black", "Scanners"), ("Fixturon CanoScan 300 flatbed scanner", "Scanners"))
+        self.assertEqual(_found("document scanner", stock), ["Fixturon CanoScan 300"])
+
+    def test_a_laptop_s_screen_is_no_monitor(self) -> None:
+        shelf = "Electronics > Video > Computer Monitors"
+        self.assertNotIn("monitor", annotate_product_concepts("Monitors", shelf, "Fixturon HD IPS disply uni for"))
+        self.assertEqual(annotate_product_concepts("Monitors", shelf, "Fixturon 24\" IPS display"), frozenset({"monitor"}))
+
+
 class FurnitureNamesTests(unittest.TestCase):
     def test_the_part_of_a_kind_its_name_says(self) -> None:
         stock = _products(
