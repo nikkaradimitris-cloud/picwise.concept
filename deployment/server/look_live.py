@@ -37,7 +37,7 @@ def main(asked: list[str]) -> int:
         took = time.monotonic() - began
         words = _text(page)
         title = re.search(r"<title>(.*?)</title>", page, re.S)
-        count = re.search(r"[^.]{0,60}\b(?:products?|listed in stock|results?|choices)\b[^.]{0,80}\.?", words)
+        count = re.search(r"\b\d+ of [\d,]+\b|\bNo products found[^.]{0,80}|[\d,]+ [^.]{0,60}listed in stock[^.]{0,140}\.", words)
         unmatched = re.findall(r"[^.]{0,40}could not match[^.]{0,80}", words)
         print(f"L|{item}|{status}|{len(page) // 1024} KB|{took:.2f} s|{html.unescape(title.group(1)) if title else ''}|{count.group(0).strip() if count else ''}" + (f"|UNMATCHED {unmatched[0].strip()}" if unmatched else ""))
         cards = re.findall(r"<article\b.*?</article>", page, re.S) or re.findall(r'<li class="pw-card.*?</li>', page, re.S)
