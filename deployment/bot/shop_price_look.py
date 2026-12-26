@@ -125,6 +125,7 @@ def main() -> int:
     parser.add_argument("--shop", action="append", default=[])
     parser.add_argument("--sample", type=int, default=SAMPLE)
     parser.add_argument("--every", action="store_true")
+    parser.add_argument("--all", action="store_true", help="products whose page says the feed's price too")
     args = parser.parse_args()
     from picwise_checks import bot_rows as B
     from picwise_checks import ledger as L
@@ -152,6 +153,8 @@ def main() -> int:
             if product is not None and product.site_price and product.feed_price and product.site_price != product.feed_price:
                 apart.append((row, product))
         print(f"== {shop}: {len(rows)} shown, {len(apart)} whose page said another price")
+        if args.all:
+            apart = [(row, book.products.get(row.key) or L.Product(shop=shop)) for row in sorted(rows, key=lambda row: row.key)]
         if not apart:
             continue
         chosen = [apart[round(place * (len(apart) - 1) / max(1, args.sample - 1))] for place in range(min(args.sample, len(apart)))]
@@ -173,7 +176,7 @@ def main() -> int:
             time.sleep(PAUSE)
             answer = look.fetch(row.address, 4 * 1024 * 1024)
             said = read(answer.body.decode("utf-8", "replace")) if answer.status == 200 else {}
-            print(f"   feed £{product.feed_price}, the bot read {product.site_price} ({product.tie}, {product.price_on}); the page answered {answer.status}")
+            print(f"   shown £{row.price}, feed £{product.feed_price}, the bot read {product.site_price} ({product.tie}, {product.price_on}); the page answered {answer.status}")
             for name, value in said.items():
                 if value and value != " ":
                     print(f"      {name}: {value}")
