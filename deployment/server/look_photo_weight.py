@@ -13,7 +13,8 @@ PHONE = "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, lik
 
 
 def read(url, accept="text/html"):
-    request = urllib.request.Request(url, headers={"User-Agent": PHONE, "Accept": accept})
+    request = urllib.request.Request(url, headers={"User-Agent": PHONE, "Accept": accept, "Referer": SITE + "/", "Sec-Fetch-Dest": "image", "Sec-Fetch-Mode": "no-cors",
+                                                    "Sec-Fetch-Site": "cross-site"})
     with urllib.request.urlopen(request, timeout=30) as answer:
         return answer.read(), answer.headers.get("Content-Type", ""), answer.status
 

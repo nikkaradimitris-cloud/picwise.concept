@@ -32,11 +32,12 @@ def smaller(url):
     found = {}
     if "bigcommerce.com" in url:
         if "/images/stencil/" in url:
-            found["stencil"] = re.sub(r"/images/stencil/[^/]+/", "/images/stencil/640x640/", url)
+            for width in (200, 480, 960):
+                found[f"stencil {width}"] = re.sub(r"/images/stencil/[^/]+/", f"/images/stencil/{width}x{width}/", url)
         match = re.match(r"(https://[^/]+/s-[^/]+)/products/(\d+)/images/(\d+)/(.+)", url)
         if match:
-            found["stencil of products"] = f"{match[1]}/images/stencil/640x640/products/{match[2]}/{match[3]}/{match[4]}"
-        found["386"] = re.sub(r"\.1280\.1280\.", ".386.513.", url)
+            for width in (200, 480, 960):
+                found[f"stencil of products {width}"] = f"{match[1]}/images/stencil/{width}x{width}/products/{match[2]}/{match[3]}/{match[4]}"
     return {name: other for name, other in found.items() if other != url}
 
 
@@ -61,7 +62,8 @@ def main() -> int:
             print(f"{shop} | {len(urls)} | {urlsplit(urls[0]).netloc}")
             for one, times in forms.most_common(3):
                 print(f"    {times} x {one}")
-            some = urls[:: max(1, len(urls) // 6)][:6]
+            some = urls[:: max(1, len(urls) // 24)][:24]
+            print(f"    as it is, asked from this site's page: {words(list(pool.map(weigh, some)))}")
             tried = defaultdict(list)
             for url in some:
                 for name, other in smaller(url).items():
