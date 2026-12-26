@@ -29,6 +29,7 @@ from pathlib import Path
 from typing import Any, Collection, Iterable, Mapping, Sequence
 
 from . import brakes
+from .page_prices import PAGE_PRICE_STANDS
 from .verdicts import ANOTHER_PRODUCT, FAILED, GONE, PASSED, Row, ShopNight, Verdict, awin_out, feed_is_old
 from .verdicts import BOTS_NOT_ALLOWED, NOTHING_ASKED, far_apart, quarantine_kind, same_price, shop_checkable
 
@@ -683,8 +684,20 @@ def _hold(product: Product, by: str, night: date) -> None:
 
 
 def proven(shop: Shop) -> bool:
-    """7.5: the shop's reader of prices is proven."""
-    return brakes.reader_proven((tied, same) for _night, tied, same in shop.proof)
+    """7.5: the shop's reader of prices is proven: it says what the feed says on most products,
+    or what the feed says with the VAT on it, where the feed leaves the VAT out
+    (`brakes.feed_leaves_vat_out`): its page's price stands either way."""
+    return brakes.reader_proven((tied, same) for _night, tied, same in shop.proof) \
+        or brakes.feed_leaves_vat_out(shop.ratios)
+
+
+_BY_HAND = frozenset(shop_name_key(name) for name in PAGE_PRICE_STANDS)
+
+
+def page_price_stands(name: str, shop: Shop) -> bool:
+    """7.5: the price of the shop's own page is its products' price on the site: its reader is
+    proven, or a look found its pages right and its feed not (`page_prices`)."""
+    return proven(shop) or shop_name_key(name) in _BY_HAND
 
 
 def stock_proven(shop: Shop) -> bool:
@@ -742,8 +755,8 @@ def decisions(ledger: Ledger, night: date, rows: Mapping[str, Row], *, shown: Co
       went to another product before they could be named for it (the look of task 7);
     - `enter`: the cap's candidates whose checks passed, the only products not shown
       last night that may take a place (9.4);
-    - `prices`: the shop's own page's price, tied to its row, where the shop's reader is
-      proven and the reading is of the row's present price (5.3, 7.5);
+    - `prices`: the shop's own page's price, tied to its row, where the page's price stands in
+      the shop (`page_price_stands`) and the reading is of the row's present price (5.3, 7.5);
     - `stock`: what a page reader read of stock, where it is proven, for 3 days (5.2);
     - `returning`: products that passed again within 7 nights of their cut (8.2);
     - `passed`, with `passed_over`: of the shops that show more than `passed_over` products,
@@ -768,6 +781,7 @@ def decisions(ledger: Ledger, night: date, rows: Mapping[str, Row], *, shown: Co
     enter: list[str] = []
     day_rule = pass_nights == PASS_NIGHTS_DAY
     passed_on: dict[str, list[str]] = defaultdict(list)
+    page_stands: dict[str, bool] = {}
     for key in shown | candidates:
         row = rows.get(key)
         if row is None:
@@ -793,9 +807,12 @@ def decisions(ledger: Ledger, night: date, rows: Mapping[str, Row], *, shown: Co
         if key in shown and shown_by_shop[row.shop] > passed_over > 0 and product.state == PASSED \
                 and not not_shown_until_checked(product, shop, night, old_feed_rule=old_feed_rule, pass_nights=pass_nights):
             passed.append(key)
-        if proven(shop) and product.site_price and product.feed_price and row.price is not None \
+        if product.site_price and product.feed_price and row.price is not None \
                 and product.feed_price == f"{row.price:.2f}" and product.site_price != product.feed_price:
-            prices[key] = [product.site_price, product.price_on]
+            if row.shop not in page_stands:
+                page_stands[row.shop] = page_price_stands(row.shop, shop)
+            if page_stands[row.shop]:
+                prices[key] = [product.site_price, product.price_on]
         read = _day(product.stock_on)
         if shop.reader == "page" and stock_proven(shop) and product.stock and read is not None \
                 and (night - read).days <= STOCK_DAYS:

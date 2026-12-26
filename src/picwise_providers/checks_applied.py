@@ -71,6 +71,12 @@ from .normalization import extract_merchant_name
 
 CHECKS_COLUMN = "checks_cut"
 PRICE_SOURCE_COLUMN = "price_source"
+# The feed's own price of a row that shows its page's: the bot holds the page's price against it
+# the next night (`picwise_checks.rows.row_of`). Held against the price shown, the page's own, the
+# two were the same every second night, the page's price was let go and the card took the feed's
+# again until the night after (found 2026-12-26: EXG Pro's six products and GamingKit's four
+# hundred took turns so, their price's history starting again each night).
+FEED_PRICE_COLUMN = "feed_price"
 # A product's options in stock on its shop's own page, as the bot read them in the last 3
 # days (JSON, `picwise_checks.page_reader.options_in_stock`): the card names them (owner,
 # 2026-11-24: «τα νούμερα και τα χρώματα να εμφανίζονται συγκεντρωτικά και στη δική μας
@@ -335,6 +341,7 @@ class ChecksRun:
                     for column in _SALE_COLUMNS:
                         raw.pop(column, None)
                     raw[PRICE_SOURCE_COLUMN] = SHOP_SITE
+                    raw[FEED_PRICE_COLUMN] = str(product.price_text or "")
                     counts["price_from_site"] += 1
                     return replace(product, price_text=str(self.prices[key][0]), raw=raw)
                 if key not in self.stock and OPTIONS_COLUMN not in raw:

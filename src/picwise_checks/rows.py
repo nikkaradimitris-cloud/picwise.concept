@@ -21,10 +21,14 @@ def row_of(product: Any) -> Row:
     """What the checks know of one product of the catalogue (`picwise_providers`)."""
     from picwise_providers.catalogue_cap import shop_of
     from picwise_providers.catalogue_memory import product_key
+    from picwise_providers.checks_applied import FEED_PRICE_COLUMN, PRICE_SOURCE_COLUMN, SHOP_SITE
     from picwise_providers.product_identity import MPN_KEYS, valid_gtin
     from picwise_providers.shop_catalogue import own_address, product_address_name
 
     raw = product.raw if isinstance(product.raw, Mapping) else {}
+    # A product that shows its page's price is known by its feed's (rules 5.3.4): the page is read
+    # again to be held against what the feed says, not against its own word of the night before.
+    price = raw.get(FEED_PRICE_COLUMN) if raw.get(PRICE_SOURCE_COLUMN) == SHOP_SITE else ""
     address = own_address(product.product_url, raw)
     handle, variant = product_address_name(address) if address else ("", "")
     skus = {str(raw.get(name) or "").strip() for name in ("merchant_product_id", "sku", "id")}
@@ -35,7 +39,7 @@ def row_of(product: Any) -> Row:
         product_id=str(product.provider_product_id or ""),
         address=address,
         title=" ".join(str(product.title or "").split()),
-        price=amount(product.price_text),
+        price=amount(price or product.price_text),
         currency=str(product.currency or "").upper(),
         gtin=gtin14(valid_gtin(raw)),
         mpn=next((" ".join(str(raw.get(name)).split()) for name in MPN_KEYS if str(raw.get(name) or "").strip()), ""),

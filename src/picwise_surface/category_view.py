@@ -203,7 +203,10 @@ def facts_line(page: CategoryPage, facts: CategoryFacts) -> str:
     prices = f"from {facts.low} to {facts.high}" if facts.low != facts.high else f"at {facts.low}"
     # Two shops of one company are not two shops to compare: the table of the shops says whose they are.
     shops = f" by {_shops_words(len(facts.shops))}" if facts.shops and not facts.company else ""
-    if shops and facts.owned:
+    if len(facts.shops) == 1:
+        # One shop's products: said by its name, since the page has no table of shops to say it.
+        shops += f", {facts.shops[0].name}"
+    elif shops and facts.owned:
         shops += f" of {facts.sellers} companies"
     counted = f"{facts.count:,}" if _begins_with_a_number(page) else f"{facts.count:,} {page.say}"
     return f"{counted} listed in stock{shops}, {prices}."
@@ -213,8 +216,8 @@ def page_title(page: CategoryPage, facts: CategoryFacts | None, number: int = 1)
     """The page's title for a browser and a search result: its own name first, then what makes it
     PicWise's; the count left out where the title would be cut."""
     name = page.name if number <= 1 else f"{page.name}, page {number}"
-    if facts is not None and facts.count >= KEEP_PRODUCTS and len(facts.shops) > 1:
-        where = f"from {facts.low}" if facts.owned else f"at {len(facts.shops):,} UK shops"
+    if facts is not None and facts.count >= KEEP_PRODUCTS and facts.shops:
+        where = f"from {facts.low}" if facts.owned or len(facts.shops) == 1 else f"at {len(facts.shops):,} UK shops"
         longer = f"{name}: {facts.count:,} in stock {where} — {SITE_NAME}"
         if len(longer) <= 70:
             return longer

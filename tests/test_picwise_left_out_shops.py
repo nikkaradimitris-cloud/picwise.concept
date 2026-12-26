@@ -1,4 +1,4 @@
-"""A shop the owner left out shows nothing, and the note says why (So Divine; PCHUB.UK from 10/12).
+"""A shop left out shows nothing, and the note says why (So Divine; PCHUB.UK from 10/12; GamingKit from 27/12).
 
 `src/picwise_providers/eligibility.py` (`LEFT_OUT_SHOPS`). Owner, 2026-10-26: «Θα κάνεις
 το 2 και το 3», the third being "So Divine out": it sells adult products, the server
@@ -71,8 +71,17 @@ class LeftOutShopTests(unittest.TestCase):
                 self.assertEqual(result.status, "blocked")
                 self.assertIn("shop_left_out", result.reason_codes)
 
+    def test_gamingkit_is_left_out_while_its_prices_leave_the_vat_out(self) -> None:
+        # 2026-12-26: its pages said £28.14 and £183.13, its basket charged £33.77 and £219.75.
+        for shop in ("GamingKit", "gamingkit", " GamingKit  "):
+            with self.subTest(shop=shop):
+                result = evaluate_provider_product_eligibility(_product(shop))
+                self.assertEqual(result.status, "blocked")
+                self.assertIn("shop_left_out", result.reason_codes)
+
     def test_another_shop_is_judged_as_before(self) -> None:
-        for shop in ("So Divine Candles", "Divine", "Fixture Kitchen Shop", "PCHUB", "PC HUB UK", "pchub.uk shop"):
+        for shop in ("So Divine Candles", "Divine", "Fixture Kitchen Shop", "PCHUB", "PC HUB UK", "pchub.uk shop",
+                     "Gaming Kit", "GamingKit Accessories"):
             with self.subTest(shop=shop):
                 result = evaluate_provider_product_eligibility(_product(shop))
                 self.assertEqual(result.status, "eligible")
