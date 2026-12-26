@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import logging
 import math
+import re
 import statistics
 import threading
 import time
@@ -36,7 +37,7 @@ from picwise_providers.price_history import DOWN, UP, notes_for_catalogue
 from picwise_providers.state import loaded_prepared_at
 from picwise_search import resolve_live_search
 
-from .category_pages import CategoryPage, note_count, open_pages
+from .category_pages import CategoryPage, note_count, open_pages, path_to
 from .home_store_facts import answers_its_kind, is_a_shop
 from .reference import (
     _display_price,
@@ -69,6 +70,18 @@ _SAY_THEIR_MAKER = 0.6
 _OF_A_MAKER = 4
 _MAKERS_LEAST = 3
 MAKERS_SHOWN = 8
+# A shop with this many products on a page, all of one maker nobody else there has, writes its own label for one.
+_OWN_LABEL = 8
+# The departments whose shops give a range's name for a maker ("Denver", "Nebraska"): theirs is not told.
+_NO_MAKERS_IN = frozenset({"furniture"})
+# Makers as they write themselves, where the shops' lists do not.
+_SPELT = {
+    "asrock": "ASRock", "asus": "ASUS", "benq": "BenQ", "bfgoodrich": "BFGoodrich", "bhs": "BHS", "dell": "Dell",
+    "draytek": "DrayTek", "eero": "eero", "groove": "groov-e", "mikrotik": "MikroTik", "nvidia": "NVIDIA",
+    "sandisk": "SanDisk", "toa": "TOA", "tplink": "TP-Link", "viewsonic": "ViewSonic", "watchguard": "WatchGuard",
+}
+# Written in capitals by their own makers too.
+_IN_CAPITALS = frozenset({"adata", "ledvance", "logix"})
 
 
 @dataclass(frozen=True)
@@ -132,6 +145,8 @@ class CategoryFacts:
     # Of a page of tyres, what the loads and the speeds its own tyres carry mean (`tyre_marks`).
     loads: tuple[Mark, ...] = ()
     speeds: tuple[Mark, ...] = ()
+    # The mark most of them carry whole ("91V").
+    mark: str = ""
     # The one company all the page's shops belong to, when it is one ("Delticom").
     company: str = ""
     # Whether the night's price notes were there when this was worked out.
@@ -160,22 +175,41 @@ def price_ranges(prices: list[float]) -> tuple[PriceRange, ...]:
     return tuple(found) if len(found) > 1 else ()
 
 
+def maker_name(written: str) -> str:
+    """A maker's name for a table of them: its own spelling where the shops' lists have another, no strapline after a
+    bar, and a name a shop shouts ("HANKOOK") with its first letter alone in capitals."""
+    name = shown_name(written.partition("|")[0].strip() or written)
+    key = brand_key(name)
+    if key in _SPELT:
+        return _SPELT[key]
+    if key in _IN_CAPITALS or not name.isupper():
+        return name
+    return " ".join(word.capitalize() if len(re.sub(r"[^A-Z]", "", word)) > 4 else word for word in name.split())
+
+
 def makers_of(rows: Iterable[tuple[str, str, float]]) -> tuple[Group, ...]:
     """(brand, shop, price) rows of a page by their maker, each written as most of its products write it, the most
     products first; () when too few say their maker or there is nothing to tell apart. A shop that gives its own
-    name for a maker says none."""
-    rows = list(rows)
+    name for a maker, or one label for all it sells, says none."""
+    rows = [(brand_key(mend_letters(" ".join(str(brand or "").split()))), brand, shop, price) for brand, shop, price in rows]
+    by_shop: dict[str, Counter] = {}
+    shops_of: dict[str, set[str]] = {}
+    for key, _brand, shop, _price in rows:
+        by_shop.setdefault(shop, Counter())[key] += 1
+        shops_of.setdefault(key, set()).add(shop)
+    own = {
+        key for shop, keys in by_shop.items() if len(keys) == 1 and keys.total() >= _OWN_LABEL
+        for key in keys if shops_of[key] == {shop}
+    }
     held: dict[str, list[float]] = {}
     forms: dict[str, Counter] = {}
     said = 0
-    for brand, shop, price in rows:
-        name = mend_letters(" ".join(str(brand or "").split()))
-        key = brand_key(name)
-        if is_placeholder(key) or key == brand_key(shop):
+    for key, brand, shop, price in rows:
+        if is_placeholder(key) or key == brand_key(shop) or key in own:
             continue
         said += 1
         held.setdefault(key, []).append(price)
-        forms.setdefault(key, Counter())[shown_name(name)] += 1
+        forms.setdefault(key, Counter())[maker_name(mend_letters(" ".join(str(brand).split())))] += 1
     if said < _SAY_THEIR_MAKER * len(rows):
         return ()
     found = [
@@ -291,16 +325,17 @@ def work_out_page(
         key=lambda row: (-row.fall_pence / (row.fall_pence + 100 * row.amount), row.amount),
     )
     grouped_by, groups = groups_by_fact(said, kind)
-    loads, speeds = marks_of(title for title, _price in said) if kind in {"tyres", "motorcycle_tyres"} else ((), ())
+    loads, speeds, mark = marks_of(title for title, _price in said) if kind in {"tyres", "motorcycle_tyres"} else ((), (), "")
     companies = {company_of(shop.name) for shop in shops}
     return CategoryFacts(
         slug=page.slug,
         prepared_at=prepared_at,
         grouped_by=grouped_by,
         groups=groups,
-        makers=makers_of(made),
+        makers=makers_of(made) if path_to(page)[0].department not in _NO_MAKERS_IN else (),
         loads=loads,
         speeds=speeds,
+        mark=mark,
         company=companies.pop() if len(shops) > 1 and len(companies) == 1 else "",
         count=max(int(getattr(answer, "provider_feed_total_count", 0) or 0), len(rows)),
         first=_first_page(answer),

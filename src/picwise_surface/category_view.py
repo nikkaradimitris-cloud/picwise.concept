@@ -155,6 +155,11 @@ def _whole(amount: float, *, up: bool = False) -> str:
     return f"£{(math.ceil(amount) if up else math.floor(amount)):,}"
 
 
+def _near(amount: float) -> str:
+    """A middle price to the nearest pound, "£1,174" of £1,173.99, or to the penny under £10."""
+    return f"£{amount:,.2f}" if amount < 10 else f"£{math.floor(amount + 0.5):,}"
+
+
 def _day(when: datetime | None) -> str:
     moment = when.astimezone(timezone.utc) if when is not None else datetime.now(timezone.utc)
     return f"{moment.day} {moment:%B %Y}"
@@ -281,14 +286,19 @@ def _links_html(pages: Iterable[CategoryPage]) -> str:
     )
 
 
-def _parts_html(page: CategoryPage, parts: list[CategoryPage]) -> str:
+def _parts_html(page: CategoryPage, parts: list[CategoryPage], facts: CategoryFacts | None = None) -> str:
     """Every part of the page's kind, under its heading ("Wall lights by material"): how many
-    products and from what price, the rest of a long heading folded, its links in the page."""
+    products and from what price, the rest of a long heading folded, its links in the page. A heading
+    whose every page the tables above link to ("Laptops by brand") is not said twice."""
     groups: dict[str, list[CategoryPage]] = {}
     for part in parts:
         groups.setdefault(part.by, []).append(part)
+    linked = [_part_of_group(page, group.name) for _by, held in _groups_of(page, facts) for group in held] if facts else []
+    above = {part.slug for part in linked if part is not None}
     blocks = ""
     for by, members in groups.items():
+        if above.issuperset(part.slug for part in members):
+            continue
         members = _by_count(members)
         title = f"{page.name} by {by}" if by in _GROUPS else f"More {page.said}"
         first, rest = members[:PARTS_SHOWN], members[PARTS_SHOWN:]
@@ -326,28 +336,38 @@ def _cost_html(page: CategoryPage, facts: CategoryFacts) -> str:
         '<section class="pw-gp-sec" aria-labelledby="pw-gp-cost">'
         f'<h2 class="pw-hs-h2" id="pw-gp-cost">{escape(question)}</h2>'
         f"<p>Half of the {facts.count:,} cost between {_whole(facts.lower)} and {_whole(facts.upper, up=True)}. "
-        f"The middle price is {_whole(facts.middle)}, the lowest {escape(facts.low)} and the highest {escape(facts.high)}.</p>"
+        f"The middle price is {_near(facts.middle)}, the lowest {escape(facts.low)} and the highest {escape(facts.high)}.</p>"
         f'<ul class="pw-gp-ranges" aria-label="How many in each range of prices">{rows}</ul></section>'
     )
 
 
-def _group_href(page: CategoryPage, name: str) -> str:
-    """The page of a group's products, when one of this page's parts is it ("16GB" of "16GB RAM", "27-inch" of
-    "27 inch monitors"), or ""."""
+def _part_of_group(page: CategoryPage, name: str) -> CategoryPage | None:
+    """The page of a group's products, when one of this page's parts is it: "Lenovo laptops" of "Lenovo", "27 inch
+    monitors" of "27-inch"."""
     first = name.partition(",")[0].replace("-", " ").lower()
     for part in _shown_parts(open_children(page)):
         rest = part.name.lower().removeprefix(first)
         if rest != part.name.lower() and rest[:1] in {" ", ""} and part.by in {"memory", "storage", "size", "brand"}:
-            return page_path(part)
-    return ""
+            return part
+    return None
+
+
+def _groups_of(page: CategoryPage, facts: CategoryFacts) -> list[tuple[str, tuple[Group, ...]]]:
+    """The page's tables of what it costs: by the fact its kind is chosen by, by maker."""
+    found = [(facts.grouped_by, facts.groups)] if len(facts.groups) > 1 else []
+    return found + ([("maker", facts.makers)] if facts.makers else [])
 
 
 def _groups_table(page: CategoryPage, groups: Iterable[Group], by: str, place: str) -> str:
     rows = ""
     for group in groups:
-        href = _group_href(page, group.name)
-        name = f'<a href="{href}">{escape(group.name)}</a>' if href else escape(group.name)
-        rows += f"<tr><td>{name}</td><td>{group.count:,}</td><td>{_whole(group.low)}</td><td>{_whole(group.middle)}</td></tr>"
+        part = _part_of_group(page, group.name)
+        name = escape(group.name)
+        if part is not None:
+            # The rest of the page's name is said, not shown: "Lenovo laptops" to a screen reader and to Google.
+            rest = part.name[len(group.name.partition(",")[0]):]
+            name = f'<a href="{page_path(part)}">{name}<span class="pw-ph-sr">{escape(rest)}</span></a>'
+        rows += f"<tr><td>{name}</td><td>{group.count:,}</td><td>£{group.low:,.2f}</td><td>{_near(group.middle)}</td></tr>"
     heading = f"What {page.said} {'costs' if page.mass else 'cost'} by {by}"
     return (
         f'<section class="pw-gp-sec" aria-labelledby="{place}">'
@@ -361,16 +381,13 @@ def _groups_table(page: CategoryPage, groups: Iterable[Group], by: str, place: s
 def _groups_html(page: CategoryPage, facts: CategoryFacts) -> str:
     """What the page's products cost by the fact a shopper chooses them by and by their maker: how much 8GB, 16GB and
     32GB laptops are, and Lenovo's, HP's and Dell's, from tonight's own titles, makers and prices."""
-    parts = [
-        _groups_table(page, facts.groups, facts.grouped_by, "pw-gp-groups") if len(facts.groups) > 1 else "",
-        _groups_table(page, facts.makers, "maker", "pw-gp-makers") if facts.makers else "",
-    ]
-    return f'<div class="pw-gp-two">{"".join(parts)}</div>' if all(parts) else "".join(parts)
+    parts = [_groups_table(page, groups, by, f"pw-gp-by-{number}") for number, (by, groups) in enumerate(_groups_of(page, facts), start=1)]
+    return f'<div class="pw-gp-two">{"".join(parts)}</div>' if len(parts) > 1 else "".join(parts)
 
 
 def _marks_html(page: CategoryPage, facts: CategoryFacts) -> str:
     """What the load and speed marks of the page's own tyres mean (`tyre_marks`)."""
-    if not facts.loads or not facts.speeds:
+    if not facts.loads or not facts.speeds or not facts.mark:
         return ""
 
     def table(name: str, what: str, marks: Iterable[Mark]) -> str:
@@ -380,11 +397,10 @@ def _marks_html(page: CategoryPage, facts: CategoryFacts) -> str:
             f'<th scope="col">Tyres here</th></tr></thead><tbody>{rows}</tbody></table>'
         )
 
-    example = f"{facts.loads[0].mark}{facts.speeds[0].mark}"
     return (
         '<section class="pw-gp-sec" aria-labelledby="pw-gp-marks">'
         '<h2 class="pw-hs-h2" id="pw-gp-marks">What the marks on these tyres mean</h2>'
-        f"<p>After its size a tyre has a number and a letter, such as {example}: the most weight each tyre may carry, and the "
+        f"<p>After its size a tyre has a number and a letter, such as {facts.mark}: the most weight each tyre may carry, and the "
         "highest speed it is made for.</p>"
         f'<div class="pw-gp-two">{table("Load", "Up to, each tyre", facts.loads)}{table("Speed", "Up to", facts.speeds)}</div>'
         '<p class="pw-gp-small">Your vehicle\u2019s handbook says the size, load and speed it needs. XL is a tyre built to carry more '
@@ -622,7 +638,7 @@ def render_list_page(page: CategoryPage, *, number: int = 1, facts: CategoryFact
             + (f'<div class="pw-gp-two">{pair}</div>' if all(two) else pair)
             + _groups_html(page, facts)
             + _marks_html(page, facts)
-            + _parts_html(page, parts)
+            + _parts_html(page, parts, facts)
             + _changes_html(page, facts)
             + _list_html(page, facts, 1)
             + _how_html(page, facts)

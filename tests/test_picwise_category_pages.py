@@ -259,9 +259,12 @@ class PageTests(_TreeMixin, unittest.TestCase):
         self.assertIn("What laptops cost by memory", text)
         self.assertIn("Memory In stock From Middle price", text)
         # Five of 8GB from £370 to £410, six of 16GB from £580 to £630.
-        self.assertIn("8GB 5 £370 £390", text)
-        self.assertIn("16GB 6 £580 £605", text)
-        self.assertIn('<td><a href="/uk/16gb-laptops/">16GB</a></td>', page)
+        self.assertIn("8GB 5 £370.00 £390", text)
+        self.assertIn("16GB laptops 6 £580.00 £605", text)
+        # The link says its page's whole name, the part the table does not show to a screen reader and to Google.
+        self.assertIn('<td><a href="/uk/16gb-laptops/">16GB<span class="pw-ph-sr"> laptops</span></a></td>', page)
+        # Its one page by memory is linked there: not listed again under a heading of its own.
+        self.assertNotIn("Laptops by memory", text)
         self.assertIn("<td>8GB</td>", page)
         # All of one memory: nothing to tell apart.
         self.assertNotIn("cost by memory", _text(_call("/uk/16gb-laptops/")[2]))
@@ -282,13 +285,49 @@ class PageTests(_TreeMixin, unittest.TestCase):
         page = _call("/uk/wall-lights/")[2]
         text = _text(page)
         self.assertIn("What wall lights cost by maker Maker In stock From Middle price", text)
-        self.assertIn("Fixturon 6 £21 £23", text)
-        self.assertIn("Samplex 4 £32 £33", text)
-        self.assertIn('<td><a href="/uk/samplex-wall-lights/">Samplex</a></td>', page)
+        # The lowest price to the penny, as its shop asks it; the middle one, £23.50, to the nearest pound.
+        self.assertIn("Fixturon 6 £21.00 £24", text)
+        self.assertIn("Testmark 5 £27.00 £29", text)
+        self.assertIn("Samplex wall lights 4 £32.00 £34", text)
+        self.assertIn('<td><a href="/uk/samplex-wall-lights/">Samplex<span class="pw-ph-sr"> wall lights</span></a></td>', page)
         # Two products say nothing of what a maker costs.
         self.assertNotIn("Rarely 2", text)
         # One maker's own page tells no makers apart.
         self.assertNotIn("cost by maker", _text(_call("/uk/samplex-wall-lights/")[2]))
+
+    def test_a_makers_name_as_it_writes_itself(self) -> None:
+        for written, shown in (
+            ("HANKOOK", "Hankook"), ("BF Goodrich", "BFGoodrich"), ("Benq", "BenQ"), ("DELL", "Dell"), ("TP-LINK", "TP-Link"),
+            ("TELTONIKA NETWORKS", "Teltonika Networks"), ("ADATA", "ADATA"), ("MSI", "MSI"), ("iiyama", "iiyama"), ("be quiet!", "be quiet!"),
+            ("Geepas | For you. For life.", "Geepas"), ("Samsung UK", "Samsung"), ("GROOV-E", "groov-e"), ("CHERRY", "Cherry"),
+        ):
+            self.assertEqual(category_facts.maker_name(written), shown)
+
+    def test_a_label_of_one_shop_alone_is_no_maker(self) -> None:
+        # A shop with one label for all it sells ("Perfume Shop S" on 1,486 scents) says no maker; another shop's do.
+        makers = [(maker, "Fixture Scents", 20.0 + number) for maker in ("Aa", "Bb", "Cc", "Dd") for number in range(6)]
+        own = [("Scent House S", "Scent House", 5.0 + number) for number in range(9)]
+        found = category_facts.makers_of(makers + own)
+        self.assertEqual([group.name for group in found], ["Aa", "Bb", "Cc", "Dd"])
+        # The same label at a second shop is a maker's.
+        found = category_facts.makers_of(makers + own + [("Scent House S", "Fixture Scents", 9.0)])
+        self.assertEqual(found[0].name, "Scent House S")
+
+    def test_no_makers_among_furnitures_ranges(self) -> None:
+        self._write_feed([
+            _lamp(f"s{index}", f"{maker} Sofa {index}", 200.0 + index, _SHOPS[index % 3], "Sofas")
+            for index, maker in enumerate(["Denver"] * 5 + ["Nebraska"] * 5 + ["Naples"] * 5, start=1)
+        ])
+        category_pages.set_tree_for_tests(tree_from({
+            "open": 1,
+            "pages": [
+                {"slug": "furniture", "name": "Furniture", "department": "furniture"},
+                {"slug": "sofas", "name": "Sofas", "query": "sofa", "under": "furniture", "by": "type"},
+            ],
+        }))
+        text = _text(_call("/uk/sofas/")[2])
+        self.assertIn("15 sofas listed in stock", text)
+        self.assertNotIn("cost by maker", text)
 
     def test_a_shops_own_name_is_no_maker(self) -> None:
         rows = [("Fixture Lamp House", "Fixture Lamp House", 10.0 + number) for number in range(20)]
@@ -314,7 +353,8 @@ class PageTests(_TreeMixin, unittest.TestCase):
         page = _call("/uk/tyres/")[2]
         text = _text(page)
         self.assertIn("What the marks on these tyres mean", text)
-        self.assertIn("such as 91H: the most weight each tyre may carry, and the highest speed it is made for", text)
+        # The example is the mark most of its tyres carry whole.
+        self.assertIn("such as 91V: the most weight each tyre may carry, and the highest speed it is made for", text)
         self.assertIn("Load Up to, each tyre Tyres here 91 615 kg 9 94 670 kg 6", text)
         self.assertIn("Speed Up to Tyres here H 130 mph 3 V 149 mph 9 W 168 mph 3", text)
         # Two names, one company: said under the table, and not counted as two shops to compare.
@@ -327,9 +367,10 @@ class PageTests(_TreeMixin, unittest.TestCase):
         self.assertEqual([load_of(index) for index in (61, 62, 75, 91, 94, 100, 113, 126, 127)],
                          [None, 265, 387, 615, 670, 800, 1150, 1700, None])
         # A van's pair: the first is the tyre alone. A mark in no table, or on one tyre only, is not told.
-        loads, speeds = marks_of(["A ( 215/65 R16C 109/107T )", "B ( 215/65 R16C 109/107T )", "C ( 215/65 R16 98H )", "D 120/70 ZR17 (58W)"])
+        loads, speeds, example = marks_of(["A ( 215/65 R16C 109/107T )", "B ( 215/65 R16C 109/107T )", "C ( 215/65 R16 98H )", "D 120/70 ZR17 (58W)"])
         self.assertEqual([(mark.mark, mark.most, mark.count) for mark in loads], [("109", "1,030 kg", 2)])
         self.assertEqual([(mark.mark, mark.most, mark.count) for mark in speeds], [("T", "118 mph", 2)])
+        self.assertEqual(example, "109T")
 
     def test_what_it_says_of_itself_to_google(self) -> None:
         _status, headers, page = _call("/uk/wall-lights/")
