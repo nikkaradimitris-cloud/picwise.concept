@@ -56,7 +56,9 @@ def main() -> None:
             print(f"  - {name} ({score}): {audit['title']} {audit.get('displayValue', '')} [{len(items)}]")
             places = Counter()
             for item in items:
-                node = item.get("node") or {}
+                if not isinstance(item, dict):
+                    continue
+                node = item.get("node") if isinstance(item.get("node"), dict) else {}
                 if node.get("selector"):
                     places[f"{node['selector'][-110:]} :: {(node.get('nodeLabel') or '')[:60]}"] += 1
                 elif isinstance(item.get("url"), str):
@@ -67,7 +69,9 @@ def main() -> None:
                 print(f"        {times} x {place}")
         lcp = (report["audits"].get("lcp-breakdown-insight") or report["audits"].get("largest-contentful-paint-element") or {}).get("details") or {}
         for item in lcp.get("items") or []:
-            for row in item.get("items") or [item]:
+            for row in (item.get("items") if isinstance(item, dict) else None) or [item]:
+                if not isinstance(row, dict):
+                    continue
                 node = row.get("node") or (row if row.get("type") == "node" else {})
                 if node.get("selector"):
                     print("  largest element:", node["selector"][-110:], "::", (node.get("nodeLabel") or "")[:80])
