@@ -161,6 +161,7 @@ _PAGE_STYLES = (
     ".pw-counter{margin:0;font-size:14px;font-weight:600;color:var(--ink-2);}"
     ".pw-more-button{display:inline-flex;align-items:center;justify-content:center;height:44px;padding:0 34px;border-radius:999px;background:#fff;border:1px solid var(--blue-2);color:var(--blue-2);font-size:15px;font-weight:700;text-decoration:none;}"
     ".pw-browse{justify-content:center;margin:28px 0 6px;}"
+    ".pw-browse .pw-kind-choices-ask{flex:0 0 100%;margin:0;text-align:center;}"
     ".pw-more-button:hover{background:#eef4ff;}"
     ".pw-more-button:focus-visible{outline:2px solid var(--blue);outline-offset:3px;}"
     ".pw-demo-note{text-align:center;font-size:12px;line-height:1.5;color:var(--muted);margin:18px auto 0;max-width:760px;}"
