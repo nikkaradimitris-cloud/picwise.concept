@@ -13,8 +13,8 @@
 # The repository is public and so is this log: secrets and links never printed; counts, kinds, words of
 # titles and shops' names only.
 #
-# Run: 2026-12-26 11:20 Athens, the twentieth: every page of the tree, the second batch's too, on the first catalogue
-# prepared with the code that is up.
+# Run: 2026-12-26 13:00 Athens, the twenty-first: the second batch's pages before it opens, seven of them drawn as a
+# visitor will get them, to be looked at by eye.
 name: The pages for Google, counted (read-only)
 on:
   push:
@@ -129,7 +129,7 @@ jobs:
         env:
           PICWISE_PREPARED_CATALOGUE_FILE: ${{ runner.temp }}/look/catalogue.json.gz
           PYTHONDONTWRITEBYTECODE: "1"
-        run: python3 deployment/server/look_pages_drawn.py
+        run: python3 deployment/server/look_pages_drawn.py 205-55-r16-tyres michelin-winter-tyres wireless-gaming-mice 128gb-micro-sd-cards samsung-tablets hp-monitors ryzen-7-laptops
       - name: Remove the copies
         if: always()
         run: rm -rf "$RUNNER_TEMP/look"
