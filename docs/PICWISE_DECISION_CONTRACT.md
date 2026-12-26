@@ -1083,6 +1083,21 @@ price", from 2026-11-19; from 2026-11-15 to 2026-11-19 they were read after offe
   says so: "Nothing up to £100 today. The cheapest here is £218." (`price_bar.price_not_met_note`).
 - Pinned by `tests/test_picwise_price_words.py`.
 
+## The UK price check, 2026-12-28
+
+1. `/uk-price-check` tells what the prices PicWise reads did in the last 30 nights: how many came down and how many went up,
+   how many of the falls only bring back a price the product already had in the same 30 nights, each department's figures, and
+   the largest falls tonight. It answers "is the sale price real?" with figures no shop gives.
+2. Every figure is counted by code from the night's catalogue and price notes, by the cards' rule: tonight's price against the
+   last one its shop kept for 7 nights or more, £1 and 1% at least, in pounds. The page says the day, how it counts, and that
+   the shops are those PicWise reads. When three shops made 40% of the falls or more it names them, because one shop's sale
+   moves a department's figures; for the rises it gives the part and no name.
+3. The falls it lists are the categories' own (`category_facts`), so each is a product the site shows, once and in one of its
+   sizes; at most 3 of a shop and 2 of a kind, none under £10, none over 70%, none that only brings a price back. A commission
+   changes nothing in it. Each leads to its shop with the site's marked link and to its kind's page.
+4. Below 200 changes there is no page, no line of it in the sitemap and no link to it: they come and go together.
+5. Pinned by `tests/test_picwise_price_check.py`.
+
 ## From a search to the page of its kind, and what a shared link shows, 2026-12-28
 
 - Under a search's results, after "More", stand links to the page of the same products ("All grey sofas"), to the page

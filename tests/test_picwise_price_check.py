@@ -21,6 +21,8 @@ for path in (ROOT, ROOT / "src"):
 
 from picwise_providers.price_history import DOWN, SAME, UP, PriceNote, PriceRun  # noqa: E402
 from picwise_surface import price_check  # noqa: E402
+from picwise_surface.category_facts import Listed  # noqa: E402
+from picwise_surface.category_pages import open_page  # noqa: E402
 from picwise_surface.price_check import render_price_check, work_out  # noqa: E402
 from api.index import app  # noqa: E402
 
@@ -63,7 +65,7 @@ def _product(number: int, *, shop: str = "Fixture Store", kind: str = "sofa", pe
     )
 
 
-def _check(*more: tuple[tuple[SimpleNamespace, frozenset[str]], PriceNote]):
+def _check(*more: tuple[tuple[SimpleNamespace, frozenset[str]], PriceNote], found: tuple = ()):
     """300 sofas: 120 fell from £200 to £150, 90 rose from £100 to £110, the rest stood; and `more`."""
     products, notes = [], {}
     for number in range(300):
@@ -74,7 +76,15 @@ def _check(*more: tuple[tuple[SimpleNamespace, frozenset[str]], PriceNote]):
     for product, note in more:
         products.append(product)
         notes[product[0].provider_product_id] = note
-    return work_out(products, _Notes(notes), prepared_at=WHEN)
+    return work_out(products, _Notes(notes), prepared_at=WHEN, found=found)
+
+
+def _listed(number: int, title: str, now: float, before: float, *, shop: str = "One Shop", page: str = "sofas") -> tuple[object, Listed]:
+    """A fall as a category's page holds it, with its page."""
+    return open_page(page), Listed(
+        product_id=f"p{number}", title=title, price=f"£{now:,.2f}", amount=now, shop=shop, image="https://fixture.example.invalid/a.jpg",
+        fall_pence=round(100 * (before - now)), since=date(2026, 12, 24),
+    )
 
 
 class CountingTests(unittest.TestCase):
@@ -86,33 +96,65 @@ class CountingTests(unittest.TestCase):
 
     def test_a_price_that_rose_first_is_counted_as_brought_back_and_not_listed(self) -> None:
         rose_first = _note((9, 8000), (8, 16000), (4, 8000))
-        check = _check((_product(900, pence=8000, title="Rose First Sofa"), rose_first))
+        found = (_listed(900, "Rose First Sofa", 80, 160), _listed(0, "Fixturon sofa 0", 150, 200))
+        check = _check((_product(900, pence=8000, title="Rose First Sofa"), rose_first), found=found)
         self.assertEqual((check.down, check.back), (121, 1))
-        self.assertNotIn("Rose First Sofa", [fall.item.title for fall in check.falls])
+        self.assertEqual([fall.item.title for fall in check.falls], ["Fixturon sofa 0"])
 
-    def test_the_list_holds_the_largest_a_few_of_a_shop_and_none_too_good(self) -> None:
-        check = _check(
-            (_product(901, shop="One Shop", kind="watch", pence=6000, title="Half Price Watch"), _note((10, 12000), (2, 6000))),
-            (_product(902, shop="One Shop", kind="watch", pence=1000, title="Too Good Watch"), _note((10, 90000), (2, 1000))),
-            (_product(903, shop="One Shop", kind="watch", pence=900, title="Under Ten Pounds"), _note((10, 1500), (2, 900))),
+    def test_the_list_holds_the_largest_a_few_of_a_shop_and_of_a_kind_and_none_too_good(self) -> None:
+        found = (
+            _listed(901, "Half Price Sofa", 60, 120),
+            _listed(901, "Half Price Sofa", 60, 120, page="2-seater-sofas"),
+            _listed(902, "Too Good Sofa", 10, 900),
+            _listed(903, "Under Ten Pounds", 9, 15),
+            _listed(904, "A Third Off Sofa", 60, 90),
+            _listed(905, "Third Of Its Kind", 60, 80),
+            _listed(906, "A Table", 60, 70, page="coffee-tables"),
+            _listed(907, "Fourth Of Its Shop", 60, 65, page="office-chairs"),
         )
-        self.assertEqual(check.falls[0].item.title, "Half Price Watch")
-        self.assertEqual((check.falls[0].before, round(check.falls[0].percent)), ("£120.00", 50))
-        titles = [fall.item.title for fall in check.falls]
-        self.assertNotIn("Too Good Watch", titles)
-        self.assertNotIn("Under Ten Pounds", titles)
-        # Three of a kind at most, though 120 sofas fell by a quarter.
-        self.assertEqual(sum("sofa" in title for title in titles), 3)
+        check = _check(found=found)
+        self.assertEqual([fall.item.title for fall in check.falls], ["Half Price Sofa", "A Third Off Sofa", "A Table"])
+        self.assertEqual([fall.page.slug for fall in check.falls], ["sofas", "sofas", "tables"])
+
+    def test_a_few_shops_that_made_most_of_the_falls_are_named(self) -> None:
+        self.assertEqual(_check().down_shops, ())
+        sale = [(_product(1000 + i, shop="Large Sale Store", pence=9000), _note((9, 12000), (4, 9000))) for i in range(200)]
+        check = _check(*sale)
+        self.assertEqual(check.down_shops[0], ("Large Sale Store", 200))
+        page = " ".join(unescape(re.sub(r"<[^>]+>", " ", render_price_check(check))).split())
+        self.assertIn("A few shops move these figures: 64% of the falls are at Large Sale Store (200), Fixture Store 0 (3) and Fixture Store 1 (3).", page)
 
     def test_too_few_changes_make_no_page(self) -> None:
         products = [_product(number) for number in range(400)]
         self.assertIsNone(work_out(products, _Notes({p.provider_product_id: _note((30, 10000)) for p, _kinds in products}), prepared_at=WHEN))
 
 
+class KeepingTests(unittest.TestCase):
+    """Worked out once for a catalogue, and again when it was asked for before the categories' falls were all there."""
+
+    def test_again_only_with_more_falls_found(self) -> None:
+        prepared = SimpleNamespace(prepared_at=WHEN, products=(), kinds=(), non_new=())
+        asked: list[int] = []
+        found: list[object] = []
+        with patch.dict(price_check._KEPT, {"when": None, "pages": 0, "check": None}), patch.dict(
+            "picwise_providers.state._PREPARED_STATE", {"prepared": prepared}
+        ), patch("picwise_providers.state._is_fresh", return_value=True), patch.object(
+            price_check, "notes_for_catalogue", return_value=_Notes({})
+        ), patch.object(price_check, "_found", side_effect=lambda: tuple(found)), patch.object(
+            price_check, "work_out", side_effect=lambda *_args, found, **_more: asked.append(len(found))
+        ):
+            price_check.refresh_price_check()
+            price_check.refresh_price_check()
+            found.extend([object(), object()])
+            price_check.refresh_price_check()
+            price_check.refresh_price_check()
+        self.assertEqual(asked, [0, 2])
+
+
 class PageTests(unittest.TestCase):
     def setUp(self) -> None:
         rose_first = [(_product(800 + i, pence=8000), _note((9, 8000), (8, 16000), (4, 8000))) for i in range(30)]
-        self.html = render_price_check(_check(*rose_first))
+        self.html = render_price_check(_check(*rose_first, found=(_listed(0, "Fixturon sofa 0", 150, 200), _listed(1, "Fixturon sofa 1", 150, 200))))
         self.words = " ".join(unescape(re.sub(r"<[^>]+>", " ", re.sub(r"<(script|style|svg)\b.*?</\1>", " ", self.html, flags=re.S))).split())
 
     def test_every_figure_is_said_with_its_day(self) -> None:
@@ -126,6 +168,10 @@ class PageTests(unittest.TestCase):
         for link in re.findall(r'<a href="/out/feed[^>]*>', self.html):
             self.assertIn('rel="nofollow sponsored noopener"', link)
         self.assertIn("PicWise earns a commission from some shops", self.words)
+
+    def test_it_leads_to_the_pages_of_the_kinds(self) -> None:
+        self.assertIn('<a class="pw-pc-more" href="/uk/sofas/">All sofas</a>', self.html)
+        self.assertIn('<th scope="row"><a href="/uk/furniture/">Furniture</a></th>', self.html)
 
     def test_it_promises_nothing(self) -> None:
         for word in ("best", "cheapest in the uk", "hurry", "deal", "comparison"):
