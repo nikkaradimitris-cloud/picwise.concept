@@ -13,7 +13,7 @@
 # The repository is public and so is this log: secrets and links never printed; counts, kinds, words of
 # titles and shops' names only.
 #
-# Run: 65, 2026-12-27 00:10 Athens: the price check's figures.
+# Run: 66, 2026-12-27 00:00 Athens: the price check with the pages' own falls.
 name: The pages for Google, counted (read-only)
 on:
   push:
