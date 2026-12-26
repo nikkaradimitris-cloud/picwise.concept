@@ -82,6 +82,7 @@ def ask(root: Path, searches: Path, out: Path) -> None:
         found[query] = {
             "total": int(answer.provider_feed_total_count or 0),
             "ids": [str(product.get("provider_product_id") or "") for product in products],
+            "titles": [f"{str(product.get('title') or '')[:80]}" for product in products],
             "shops": Counter(str(product.get("merchant_name") or "") for product in products).most_common(),
             "low": prices[0] if prices else 0, "middle": statistics.median(prices) if prices else 0, "high": prices[-1] if prices else 0,
             "unmatched": [str(term) for term in (answer.provider_feed_unmatched_query_terms or ())],
@@ -131,14 +132,16 @@ def changes(old_path: Path, new_path: Path) -> None:
     same = 0
     for query, after in new.items():
         before = old.get(query) or {}
-        if before.get("ids", []) == after.get("ids", []):
+        was, now = set(before.get("ids", [])), set(after.get("ids", []))
+        if was == now:
             same += 1
             continue
-        print(f"C|{query}|before {_line(before) if before.get('total') else before.get('state', 'none')}|after {_line(after) if after.get('total') else after.get('state', 'none')}")
-        if before.get("total"):
-            print("   was " + " ¦ ".join(before["first"]))
-        if after.get("total"):
-            print("   now " + " ¦ ".join(after["first"]))
+        came = [title for key, title in zip(after.get("ids", []), after.get("titles", [])) if key not in was]
+        went = [title for key, title in zip(before.get("ids", []), before.get("titles", [])) if key not in now]
+        told = lambda row: (f"{row.get('total', 0)}" + (f" not {','.join(row['unmatched'])}" if row.get("unmatched") else ""))  # noqa: E731
+        spread = lambda rows, many: rows if len(rows) <= many else [rows[round(i * (len(rows) - 1) / (many - 1))] for i in range(many)]  # noqa: E731
+        print(f"C|{query}|{told(before)}->{told(after)}|+{len(came)} " + " ¦ ".join(spread(sorted(set(came)), 4))
+              + (f" |-{len(went)} " + " ¦ ".join(spread(sorted(set(went)), 3)) if went and not before.get("unmatched") else ""))
     print(f"{len(new)} searches, {same} the same")
 
 

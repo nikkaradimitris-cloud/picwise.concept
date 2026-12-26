@@ -13,8 +13,8 @@
 # The repository is public and so is this log: secrets and links never printed; counts, kinds, words of
 # titles and shops' names only.
 #
-# Run: 2026-12-26 15:20 Athens, the twenty-fifth: which words titles say beside a kind's name and which anywhere;
-# Awin's figures are not read.
+# Run: 2026-12-26 15:30 Athens, the twenty-sixth: some 7,000 searches before and after the word before a kind's name is
+# read in the whole title, and the same search in two orders of its words; Awin's figures are not read.
 name: The pages for Google, counted (read-only)
 on:
   push:
@@ -38,6 +38,7 @@ on:
       - 'deployment/server/look_tyres_sizes.py'
       - 'deployment/server/look_word_order.py'
       - 'deployment/server/look_modifiers.py'
+      - 'deployment/server/look_search_lists.py'
       - 'deployment/server/searches_before_after.json'
 permissions:
   contents: read
@@ -127,11 +128,24 @@ jobs:
       - name: Remove the key from the runner
         if: always()
         run: rm -f ~/.ssh/deploy_key ~/.ssh/config
-      - name: The order of a search's words
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          ref: c0c3da3015e9b90a1275e15dc6d464616fdb51ff
+          path: old
+      - name: The searches before and after, and in two orders of their words
         env:
           PICWISE_PREPARED_CATALOGUE_FILE: ${{ runner.temp }}/look/catalogue.json.gz
           PYTHONDONTWRITEBYTECODE: "1"
-        run: python3 deployment/server/look_modifiers.py 60
+        run: |
+          look=deployment/server/look_page_candidates.py; at="$RUNNER_TEMP/look"
+          python3 deployment/server/look_search_lists.py make "$at/searches.json" "$at/pairs.json"
+          python3 $look ask "$PWD/old" "$at/searches.json" "$at/old.json" &
+          python3 $look ask "$PWD" "$at/with-orders.json" "$at/new-all.json" &
+          wait
+          python3 -c "import json,sys;n=json.load(open(sys.argv[1]));k=json.load(open(sys.argv[2]));json.dump({q:n[q] for q in k if q in n},open(sys.argv[3],'w'))" "$at/new-all.json" "$at/searches.json" "$at/new.json"
+          python3 $look changes "$at/old.json" "$at/new.json"
+          python3 deployment/server/look_search_lists.py orders "$at/new-all.json" "$at/pairs.json"
       - name: Remove the copies
         if: always()
         run: rm -rf "$RUNNER_TEMP/look"
