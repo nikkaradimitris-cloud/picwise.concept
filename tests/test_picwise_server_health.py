@@ -790,6 +790,12 @@ class CountVisitsTests(unittest.TestCase):
         self.assertIn("visits: not read (the site's access log could not be read)\n", text)
         self.assertTrue(text.startswith("searches by visitors: "))
 
+    def test_a_phone_of_the_maker_cubot_is_a_persons(self) -> None:
+        for agent in ("Mozilla/5.0 (Linux; Android 13; CUBOT X70)", "Mozilla/5.0 (Linux; Android 9; CUBOT)"):
+            self.assertIsNone(count_searches.NOT_A_PERSON.search(agent))
+        for agent in ("Mozilla/5.0 (compatible; Googlebot/2.1)", "Mozilla/5.0 (compatible; PetalBot;+x)", "Twitterbot", "AdsBot-Google"):
+            self.assertIsNotNone(count_searches.NOT_A_PERSON.search(agent))
+
     def test_where_a_visit_came_from(self) -> None:
         self.assertEqual(count_searches.where_from("/?s=pin", "https://www.pinterest.com/"), "our link pin")
         self.assertEqual(count_searches.where_from("/?s=IG", "-"), "our link ig")
