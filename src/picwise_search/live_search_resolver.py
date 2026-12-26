@@ -480,10 +480,13 @@ def resolve_live_search(
     if largest is not None:
         return largest
     # Of a general word the kinds its letters matched say nothing: "pet supplies" had asked between office and power
-    # supplies. The page says that no product was found, and what PicWise covers.
+    # supplies; nor where a word of the search is in none of them ("roof box": "ec box", a fan). The page says that no
+    # product was found, and what PicWise covers.
+    if resolution is None:
+        resolution = resolve(raw_query, fitting_for)
     return replace(
-        resolution if resolution is not None else resolve(raw_query, fitting_for),
-        provider_feed_ambiguous_product_families=names_of(families),
+        resolution,
+        provider_feed_ambiguous_product_families=() if resolution.provider_feed_unmatched_query_terms else names_of(families),
     )
 
 

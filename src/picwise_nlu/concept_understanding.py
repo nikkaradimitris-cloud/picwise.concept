@@ -3488,6 +3488,9 @@ def read_kind_word(product_type: str, title: str, word_forms: tuple[str, ...]) -
     forms.discard("")
     if not forms:
         return KindWordReading()
+    if not forms.isdisjoint(("light", "lights")):
+        # "Christmas Lighting" is the shelf of Christmas lights: "christmas tree lights" had found none of 32.
+        forms.add("lighting")
     last_crumb = str(product_type or "").split(">")[-1]
     type_tokens = normalize_understanding_text(last_crumb).split()
     type_says_something = bool(type_tokens) and not (

@@ -1124,6 +1124,9 @@ kinds. Until then the page said so in a sentence, with nothing to press and no p
   "What are you looking for?";
 - a name made of the word before the search's own is offered only when it is a kind ("coffee machine") or eight products
   have it ("kvm switch"): "hd computer" and "silent bathroom" are not offered.
+- a thing of its own, by the last words of Google's list of products ("umbrella", "guitar") or by the vocabulary ("usb c
+  hub"), is not answered with what has a place for one (a garden table with an umbrella hole), unless a shelf of eight or
+  more is sold by that word ("pearl" earrings): the page says that no product was found.
 
 Pinned by `tests/test_picwise_several_kinds.py`.
 

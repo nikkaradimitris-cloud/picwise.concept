@@ -44,6 +44,8 @@ _BY_NAMES: tuple[tuple[str, tuple[str, ...], str], ...] = (
      ("ceiling light", "pendant light", "table lamp", "wall light", "floor lamp", "outdoor light"), ""),
     # The shops' titles say "Christmas Tree Compact Lights 500 LEDs".
     ("fairy lights, string lights, christmas lights, xmas lights, twinkle lights", ("christmas tree lights", "solar light", "outdoor light"), _LOOKING_FOR),
+    # "28mm scale" is a miniature's.
+    ("scales, scale, weighing scales", ("kitchen scale", "bathroom scales", "digital scales", "luggage scale"), ""),
     ("clothes, clothing, fashion, apparel", ("jacket", "dress", "hoodie", "jeans", "t shirt", "jumper"), ""),
     ("mens clothes, mens clothing, menswear, mens fashion, clothes for men, mens wear",
      ("mens jacket", "mens hoodie", "mens t shirt", "mens trousers", "mens jumper", "mens shorts"), ""),

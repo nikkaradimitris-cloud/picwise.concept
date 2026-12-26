@@ -28,6 +28,7 @@ for path in (HERE, ROOT, ROOT / "src"):
 from picwise_nlu.concept_understanding import annotate_product_concepts, understand_product_query  # noqa: E402
 from picwise_providers.search_selection import select_provider_products_for_query  # noqa: E402
 from test_picwise_computer_words import _products  # noqa: E402
+from test_picwise_design_2026_10_31 import _FeedMixin, _call, _cards  # noqa: E402
 
 # search: (the kind it asks for, the words its products must carry)
 _READ = {
@@ -177,6 +178,20 @@ class ShoppersWordsInTheAnswerTests(unittest.TestCase):
         self._found("dining table with 4 chairs", SETS, "4 Velvet Grey Chairs")
         self._found("dining set", SETS, "4 Velvet Grey Chairs", "2 White Chairs")
         self._found("dining table", SETS, "4 Velvet Grey Chairs", "2 White Chairs", "Table White")
+
+
+class LightsOnAShelfOfLightingTests(_FeedMixin, unittest.TestCase):
+    def test_christmas_tree_lights_are_of_the_shelf_christmas_lighting(self) -> None:
+        # None of 32 was found on 26 December 2026: their type ends in "Lighting".
+        self._serve([
+            {"pid": f"x{i}", "title": f"Festive {4 + i}ft Christmas Tree Glow-Worm Lights {i}000 LEDs", "type": "Christmas Lighting", "price": f"{20 + i}.00"}
+            for i in range(1, 6)
+        ] + [{"pid": f"p{i}", "title": f"Fixturon Pendant Light {i}", "type": "Pendant Lights", "price": f"{30 + i}.00"} for i in range(1, 9)])
+        for query in ("christmas tree lights", "christmas lights", "fairy lights"):
+            with self.subTest(query=query):
+                cards = _cards(_call("/search", {"q": query}))
+                self.assertEqual(len(cards), 4)
+                self.assertTrue(all("Christmas Tree" in card for card in cards))
 
 
 if __name__ == "__main__":

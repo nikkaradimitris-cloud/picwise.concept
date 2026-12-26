@@ -16,7 +16,9 @@ from __future__ import annotations
 import re
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import replace
+from functools import lru_cache
 from html import unescape
+from pathlib import Path
 from typing import Any
 
 from picwise_nlu.concept_understanding import understand_product_query
@@ -84,18 +86,33 @@ def searches_of_kinds(query: str, families: Iterable[str]) -> tuple[str, ...]:
 # A name made of the word before the search's own that the search reads as no kind needs so many products to be offered:
 # "kvm switch", 76 of them, is one; "silent bathroom", three extractor fans, is not.
 _ENOUGH = 8
+_GOOGLE_S_LIST = Path(__file__).resolve().parents[2] / "data" / "taxonomy_sources" / "google" / "taxonomy.en-US.txt"
+
+
+@lru_cache(maxsize=1)
+def _product_nouns() -> frozenset[str]:
+    """The words things are named by, the last of each name in Google's list of products: "umbrella", "hub", "guitar";
+    no "galaxy", "rtx", "dior" or "christmas"."""
+    try:
+        lines = _GOOGLE_S_LIST.read_text(encoding="utf-8").splitlines()
+    except OSError:
+        return frozenset()
+    parts = (part for line in lines if line[:1] != "#" for part in re.split(r"\s*(?:&|,|/)\s*", line.rsplit(" > ", 1)[-1]))
+    return frozenset(words[-1] for words in map(_words, parts) if words)
 
 
 def _is_offered(text: str, query: str, answer: Any) -> bool:
     """Whether a choice names something to look for: a kind ("coffee machine"), a part of the kind asked ("pendant light"
-    of "light"), the search's own words with a kind's ("rtx 5070 laptop"), or a name enough products have."""
+    of "light"), the search's own words with a kind's ("rtx 5070 laptop"), or a name enough products have. "Umbrella" is a
+    thing of its own: a garden table with a hole for one is no umbrella, unless a shelf of them is sold by that word."""
     asked = " ".join(str(query or "").lower().split())
+    enough = int(getattr(answer, "provider_feed_total_count", 0) or 0) >= _ENOUGH
     if not set(_words(asked)) <= set(_words(text)) or text.lower().startswith(f"{asked} "):
-        return True
+        return enough or _words(asked)[-1:] == () or _words(asked)[-1] not in _product_nouns()
     read = understand_product_query(text)
     if read.concept_id and (not read.filters or read.concept_id == understand_product_query(asked).concept_id):
         return True
-    return not read.concept_id and int(getattr(answer, "provider_feed_total_count", 0) or 0) >= _ENOUGH
+    return not read.concept_id and enough
 
 
 def _priced(text: str, low: float | None, high: float | None) -> str:
