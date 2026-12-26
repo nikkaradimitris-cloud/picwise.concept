@@ -3,6 +3,8 @@
   "cut": true,
   "set": "2026-11-22",
   "by": "the owner's «Ανέβασε», 2026-11-22 12:50 Athens, after the look of task 7",
-  "returning_needs_category": false,
-  "_about_returning": "Question (7) of 2026-12-25 (docs/PICWISE_DAILY_WORK.md, \"The general manager's order\", step 4; picwise_providers.checks_applied.returning_needs_category): true: a product back within 7 nights of its cut (the rules' 8.2) waits for its category as a new one does (5.5, 9.4), at the cap's gate; false: it is kept as the night before, its category answered or not, as built. Frozen with the code: turning it prepares the catalogue again. Turned on only on the owner's «ανέβασε»."
+  "returning_needs_category": true,
+  "returning_set": "2026-12-27",
+  "returning_by": "the daily task, under the owner's word of 2026-12-26 14:45 Athens: «Μη με ζαλίζεις πολύ φτιάξε ό,τι θεωρείς μετά από δική σου έρευνα ότι στέκει και είναι σωστό» (false as built on 2026-12-26)",
+  "_about_returning": "Question (7) of 2026-12-25 (docs/PICWISE_DAILY_WORK.md, \"The general manager's order\", step 4; picwise_providers.checks_applied.returning_needs_category): true: a product back within 7 nights of its cut (the rules' 8.2) waits for its category as a new one does (5.5, 9.4), at the cap's gate; false: it is kept as the night before, its category answered or not, as built. Frozen with the code: turning it prepares the catalogue again. True from 2026-12-27 (the daily task, under the owner's word of 2026-12-26 14:45 Athens): it makes the categories' list hold for a product that comes back as it holds for a new one; on the nights of 25/12 to 27/12 it would have held none (9, 4 and 4 back, 0 of them with no category: the health runs' line \"checks, back within 7 nights of their cut\"), on 12/12 24 of PCHUB.UK's, shown with no category for a night."
 }
