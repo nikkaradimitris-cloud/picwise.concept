@@ -13,8 +13,8 @@
 # The repository is public and so is this log: secrets and links never printed; counts, kinds, words of
 # titles and shops' names only.
 #
-# Run: 2026-12-26 15:50 Athens, the twenty-seventh: the same 5,960 searches after what the twenty-sixth showed wrong
-# was mended, the pages whose products change and the candidates that may have a page now.
+# Run: 2026-12-26 16:20 Athens, the twenty-eighth: what the pages say beside their lists (what a kind costs by its
+# fact and by maker, the tyres' marks), ten of them drawn; the pictures that show no product; the Recommended of a few.
 name: The pages for Google, counted (read-only)
 on:
   push:
@@ -39,6 +39,8 @@ on:
       - 'deployment/server/look_word_order.py'
       - 'deployment/server/look_modifiers.py'
       - 'deployment/server/look_search_lists.py'
+      - 'deployment/server/look_page_tables.py'
+      - 'deployment/server/look_placeholder_pictures.py'
       - 'deployment/server/searches_before_after.json'
 permissions:
   contents: read
@@ -128,25 +130,15 @@ jobs:
       - name: Remove the key from the runner
         if: always()
         run: rm -f ~/.ssh/deploy_key ~/.ssh/config
-      - uses: actions/checkout@v5
-        with:
-          persist-credentials: false
-          ref: c0c3da3015e9b90a1275e15dc6d464616fdb51ff
-          path: old
-      - name: The searches before and after, and in two orders of their words
+      - name: What the pages say beside their lists, and the pictures that show no product
         env:
           PICWISE_PREPARED_CATALOGUE_FILE: ${{ runner.temp }}/look/catalogue.json.gz
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
-          look=deployment/server/look_page_candidates.py; at="$RUNNER_TEMP/look"
-          python3 deployment/server/look_search_lists.py make "$at/searches.json" "$at/pairs.json"
-          python3 $look ask "$PWD/old" "$at/searches.json" "$at/old.json" &
-          python3 $look ask "$PWD" "$at/with-orders.json" "$at/new-all.json" &
+          python3 deployment/server/look_page_tables.py laptops monitors tablets king-size-mattresses tyres 16-inch-tyres michelin-tyres mens-perfumes wall-lights sofas am5-motherboards desktop-pcs &
+          python3 deployment/server/look_placeholder_pictures.py laptop "gaming laptop" tablet monitor "gaming monitor" television desktop "office chair" sofa mattress printer smartphone headphones "running shoes" > "$RUNNER_TEMP/look/pictures.txt" &
           wait
-          python3 -c "import json,sys;n=json.load(open(sys.argv[1]));k=json.load(open(sys.argv[2]));json.dump({q:n[q] for q in k if q in n},open(sys.argv[3],'w'))" "$at/new-all.json" "$at/searches.json" "$at/new.json"
-          python3 $look changes "$at/old.json" "$at/new.json"
-          python3 $look standing "$at/old.json" "$at/new.json"
-          python3 deployment/server/look_search_lists.py orders "$at/new-all.json" "$at/pairs.json"
+          cat "$RUNNER_TEMP/look/pictures.txt"
       - name: Remove the copies
         if: always()
         run: rm -rf "$RUNNER_TEMP/look"
