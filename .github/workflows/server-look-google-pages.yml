@@ -13,7 +13,7 @@
 # The repository is public and so is this log: secrets and links never printed; counts, kinds, words of
 # titles and shops' names only.
 #
-# Run: 56, 2026-12-26 24:00 Athens: searches that fit several kinds, and gifts.
+# Run: 57, 2026-12-26 24:00 Athens: general words, in full.
 name: The pages for Google, counted (read-only)
 on:
   push:
@@ -147,7 +147,7 @@ jobs:
           PICWISE_PREPARED_CATALOGUE_FILE: ${{ runner.temp }}/look/catalogue.json.gz
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
-          cd new && python3 ../deployment/server/look_words.py --leave-out GamingKit --first 6 "samsung galaxy" "samsung" "rtx 5070" "rtx 4060" "ryzen 7" "intel core i7" "switch" "computer" "apple" "dyson" "sony" "hp" "lenovo" "dell" "logitech" "makita" "dewalt" "bosch" "milwaukee" "lego" "nike" "fila" "adidas" "casio" "seiko" "chanel" "dior" "hugo boss" "tommy hilfiger" "michelin" "light" "tree" "machine" "pump" "charger" "cable" "adapter" "stand" "case" "bag" "cover" "set" "frame" "rack" "tray" "storage" "kids" "christmas" "valentines" "gifts for men" "gifts for her" "gifts for him under £50" "gifts for kids" "birthday gifts" "secret santa gifts" "gifts" "garden" "kitchen" "bathroom" "bedroom" "office"
+          cd new && python3 ../deployment/server/look_words.py --leave-out GamingKit --first 4 "furniture" "living room" "bedroom" "dining room" "office" "kitchen" "appliances" "bathroom" "garden" "home decor" "lighting" "clothes" "mens clothes" "womens clothes" "jewellery" "mens jewellery" "womens jewellery" "tools" "electronics" "computer" "gaming" "gym equipment" "beauty" "skincare" "pet supplies" "kids" "baby" "bedding" "gifts for men" "gifts for her" "gifts for kids" "gifts" "computer desk" "tree" "pump" "machine" "switch" "rack" "samsung galaxy" "dior" "christmas" "light" "valentines"
       - name: Remove the copies
         if: always()
         run: rm -rf "$RUNNER_TEMP/look"
