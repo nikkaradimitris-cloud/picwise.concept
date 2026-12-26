@@ -283,6 +283,20 @@ class Rules7BrakesTests(unittest.TestCase):
         self.assertFalse(brakes.reader_proven([(100, 100)] + [(1, 0)] * 7))
         self.assertEqual(brakes.commonest_ratio([(8.71, 7.99), (21.79, 19.99), (10.0, 10.0)]), 1.09)
 
+    def test_7_5_a_feed_that_leaves_the_vat_out(self) -> None:
+        # The page's price and the feed's, of ANCHOR & CREW, 2026-12-26; the feed's rounded to the penny.
+        pairs = [(55.0, 45.83), (100.0, 83.33), (150.0, 125.0), (155.0, 129.17), (1050.0, 875.0), (155.0, 129.16)]
+        for site, feed in pairs:
+            with self.subTest(site=site, feed=feed):
+                self.assertTrue(brakes.vat_left_out(site, feed))
+        for site, feed in ((55.0, 55.0), (55.0, 45.80), (59.99, 50.0), (0.0, 0.0), (45.83, 55.0)):
+            with self.subTest(site=site, feed=feed):
+                self.assertFalse(brakes.vat_left_out(site, feed))
+        self.assertTrue(brakes.feed_leaves_vat_out(pairs * 4))
+        self.assertFalse(brakes.feed_leaves_vat_out(pairs * 3))
+        self.assertTrue(brakes.feed_leaves_vat_out([(60.0, 50.0)] * 14 + [(60.0, 60.0)] * 6))
+        self.assertFalse(brakes.feed_leaves_vat_out([(60.0, 50.0)] * 13 + [(60.0, 60.0)] * 7))
+
     def test_5_6_3_a_reading_of_awin_that_puts_many_out_waits(self) -> None:
         self.assertFalse(brakes.awin_waits(3, 10, 1000))
         self.assertTrue(brakes.awin_waits(4, 10, 1000))

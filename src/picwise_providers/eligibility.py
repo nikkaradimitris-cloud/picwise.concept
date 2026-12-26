@@ -10,8 +10,14 @@ from .normalization import derive_stable_provider_product_id, extract_merchant_n
 # 2026-12-08 (233 of the 238 the site showed on 10/12: processors, graphics cards,
 # motherboards), and its brake held the checks' cuts two nights running (owner,
 # 2026-12-10, about 14:25 Athens, to the day's report: «Αφαίρεσε το κατάστημα είναι
-# προβληματικό»). Back only on his word.
-LEFT_OUT_SHOPS = frozenset({"so divine", "pchub.uk"})
+# προβληματικό»). GamingKit's feed and its own pages say its prices without VAT, and only its
+# basket adds it: two products of two kinds put in a basket on 2026-12-26 cost £33.77 and
+# £219.75, their pages said £28.14 and £183.13; the 27 products it and Back to the Office
+# both had, by their codes, stood at 0.81 of the other's price in the middle. No price of it is
+# one a buyer pays (the general manager's work, owner, 2026-12-26, 14:45 Athens: «φτιάξε ό,τι
+# θεωρείς μετά από δική σου έρευνα ότι στέκει και είναι σωστό»). So Divine and PCHUB.UK back only on
+# his word; GamingKit once its own pages say the price its basket charges.
+LEFT_OUT_SHOPS = frozenset({"so divine", "pchub.uk", "gamingkit"})
 
 
 def shop_key(raw: object) -> str:

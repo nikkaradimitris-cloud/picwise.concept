@@ -683,8 +683,11 @@ def _hold(product: Product, by: str, night: date) -> None:
 
 
 def proven(shop: Shop) -> bool:
-    """7.5: the shop's reader of prices is proven."""
-    return brakes.reader_proven((tied, same) for _night, tied, same in shop.proof)
+    """7.5: the shop's reader of prices is proven: it says what the feed says on most products,
+    or what the feed says with the VAT on it, where the feed leaves the VAT out
+    (`brakes.feed_leaves_vat_out`): its page's price stands either way."""
+    return brakes.reader_proven((tied, same) for _night, tied, same in shop.proof) \
+        or brakes.feed_leaves_vat_out(shop.ratios)
 
 
 def stock_proven(shop: Shop) -> bool:
