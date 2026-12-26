@@ -77,8 +77,11 @@ HEAD_SCRIPT = (
     "?t.closest('.pw-card'):null;}"
     "document.addEventListener('load',function(e){var a=card(e.target);"
     "if(a){a.classList.add(e.target.naturalWidth>0?'pw-photo-ok':'pw-no-photo');}},true);"
-    "document.addEventListener('error',function(e){var a=card(e.target);"
-    "if(a){a.classList.add('pw-no-photo');}},true);"
+    "document.addEventListener('error',function(e){var a=card(e.target);if(!a){return;}"
+    # The shop's own photo did not come: Awin's small copy of it takes its place (`photo_sizes`).
+    "var copy=e.target.getAttribute('data-copy');"
+    "if(copy){e.target.removeAttribute('data-copy');e.target.removeAttribute('srcset');e.target.src=copy;return;}"
+    "a.classList.add('pw-no-photo');},true);"
     "if(!window.IntersectionObserver){return;}"
     "var late=new IntersectionObserver(function(es){for(var i=0;i<es.length;i++){"
     "if(!es[i].isIntersecting){continue;}var img=es[i].target;late.unobserve(img);"

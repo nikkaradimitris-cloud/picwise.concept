@@ -30,6 +30,7 @@ from .assist import ASSIST_SCRIPT, ASSIST_STYLES, AssistView, assist_block_html,
 from .fonts import FONT_PRELOAD_HTML
 from .page_styles import _PAGE_STYLES
 from .price_bar import PRICE_BAR_SCRIPT, PRICE_BAR_STYLES, pounds
+from .photo_sizes import LARGE_WIDTH, at_width, card_photo, photo_attributes
 from .photo_viewer import PHOTO_VIEWER_SCRIPT, PHOTO_VIEWER_STYLES, photo_extras_html, photo_wrap_attributes
 from .price_notes import PRICE_NOTE_STYLES, price_note_html
 from .search_script import _SEARCH_SCRIPT
@@ -1218,7 +1219,8 @@ def _render_choice_card(
             title=name,
             price=str(card["price"]),
             shop=shop,
-            image=str(card["image"]),
+            # Shown 48 pixels wide in the Favourites panel.
+            image=at_width(str(card["image"]), 200),
         )
         if card.get("href") and card.get("choice_id")
         else ""
@@ -1230,13 +1232,14 @@ def _render_choice_card(
     # (docs/PICWISE_AUDIT_FIXES.md, section 4, A.1). One photo a page, never more.
     priority = ' fetchpriority="high"' if idx == 1 else ""
     single_line = f'<p class="pw-single-only">{escape(_SINGLE_PRODUCT_LINE)}</p>' if single else ""
-    extra_images = [str(url) for url in (card.get("extra_images") or ())]  # type: ignore[union-attr]
+    extra_images = [at_width(str(url), LARGE_WIDTH) for url in (card.get("extra_images") or ())]  # type: ignore[union-attr]
+    photo = card_photo(str(card["image"]), str(card.get("photo_at_full_size") or ""))
     return (
         f'<article class="pw-card{rec_class}" data-choice-id="{escape(choice_id, quote=True)}">'
         f"{anchor}"
         # The photo opens large at a tap, with the shop's further photos (owner, 2026-11-15).
-        f'<div class="pw-product-image-wrap pw-zoomable"{photo_wrap_attributes(name, extra_images, str(card.get("photo_at_full_size") or ""))}>'
-        f'<img class="pw-product-image" src="{escape(str(card["image"]), quote=True)}" '
+        f'<div class="pw-product-image-wrap pw-zoomable"{photo_wrap_attributes(name, extra_images, photo.large)}>'
+        f'<img class="pw-product-image" {photo_attributes(photo, alone=single)} '
         f'alt="{escape(name)} product image" width="400" height="400" loading="{loading}"{priority} decoding="async">'
         f"{photo_extras_html(name, extra_images)}"
         f"{heart}</div>"
