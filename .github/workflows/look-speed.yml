@@ -1,0 +1,20 @@
+# How fast and how usable the live pages are on a phone, by Google's own Lighthouse, asked from GitHub's runner. Read-only:
+# pages of the site only, nothing pressed, no key. Run again: change the "Run" line and push claude/look-speed.
+#
+# Run: 2026-12-26 22:40 Athens, before the release of the night.
+name: The live pages' speed on a phone (read-only)
+on:
+  push:
+    branches: [claude/look-speed]
+    paths: ['.github/workflows/look-speed.yml', 'deployment/server/look_speed.py']
+permissions:
+  contents: read
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - run: python3 deployment/server/look_speed.py / "/search?q=laptop" "/search?q=grey+corner+sofa" /uk/sofas/ /uk/laptops/ /uk/perfume/ /uk/furniture/
