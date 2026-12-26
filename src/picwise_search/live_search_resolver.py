@@ -463,6 +463,10 @@ def resolve_live_search(
     families = () if resolution is None else resolution.provider_feed_ambiguous_product_families
     if resolution is not None and (resolution.provider_feed_selected_products or not families):
         return resolution
+    if resolution is not None and "index_status_matched" in resolution.reason_codes:
+        # The vocabulary knows it as a product of its own ("usb c hub") and the shops have none: a monitor with a hub in
+        # it is no answer, and neither is a question between the kinds that have one.
+        return replace(resolution, provider_feed_ambiguous_product_families=())
     largest = largest_kind_first(
         raw_query,
         resolve,
