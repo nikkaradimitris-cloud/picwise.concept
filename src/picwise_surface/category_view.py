@@ -43,6 +43,7 @@ from .category_pages import (
     stands,
 )
 from .home_store_facts import current_kind_facts
+from .photo_sizes import at_width
 from .photo_viewer import PHOTO_VIEWER_SCRIPT, PHOTO_VIEWER_STYLES
 from .price_notes import PRICE_NOTE_STYLES
 from .reference import _PRICE_FIRST_DISCLOSURES, _build_price_first_cards, _render_choice_card
@@ -522,7 +523,7 @@ def _item_html(row: Listed, query: str) -> str:
     )
     return (
         f'<li class="pw-gp-item"><a href="{escape(href, quote=True)}" rel="nofollow sponsored noopener">'
-        f'<span class="pw-gp-pic"><img src="{escape(row.image, quote=True)}" alt="" width="80" height="80" loading="lazy" decoding="async"></span>'
+        f'<span class="pw-gp-pic"><img src="{escape(at_width(row.image, 240), quote=True)}" alt="" width="80" height="80" loading="lazy" decoding="async"></span>'
         f"<h3>{escape(row.title)}</h3>"
         + (f'<span class="pw-gp-spec">{escape(" · ".join(row.facts))}</span>' if row.facts else "")
         + f'<span class="pw-gp-line"><b>{escape(row.price)}</b><span>at {escape(row.shop)}</span>'

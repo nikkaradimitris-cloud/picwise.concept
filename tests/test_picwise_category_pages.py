@@ -827,6 +827,16 @@ class TheSitesOwnTreeTests(unittest.TestCase):
                 self.assertTrue(page.mass, page.slug)
                 self.assertNotEqual(page.say, page.said, page.slug)
 
+    def test_a_second_name_in_a_title_is_read_as_the_page_s_search(self) -> None:
+        # "TV stands & units" answers "tv stand": true only while "tv unit" is the same kind to the search.
+        named = {page.slug: page for page in self.tree.pages.values()}
+        for slug, other in (("tv-stands", "tv unit"), ("footstools", "pouffe"), ("bedside-tables", "bedside cabinet"),
+                            ("office-chairs", "desk chair"), ("bookcases", "bookshelf"), ("usb-flash-drives", "usb stick")):
+            with self.subTest(slug=slug):
+                self.assertIn(" & ", named[slug].name)
+                self.assertNotIn("&", named[slug].say)
+                self.assertEqual(understand_product_query(other).concept_id, understand_product_query(named[slug].query).concept_id)
+
     def test_every_departments_page_is_a_department_of_the_site(self) -> None:
         known = {item["slug"] for item in json.loads((ROOT / "data" / "home_store.json").read_text(encoding="utf-8"))["departments"]}
         for page in self.tree.pages.values():

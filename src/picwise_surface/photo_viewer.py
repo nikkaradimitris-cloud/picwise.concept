@@ -120,7 +120,7 @@ function open(wrap){
   var images=wrap.querySelectorAll("img.pw-product-image, img.pw-photo-extra");
   photos=[];
   for(var i=0;i<images.length;i++){
-    var src=images[i].getAttribute("src");
+    var src=images[i].currentSrc||images[i].getAttribute("src");
     if(src&&!(images[i].complete&&images[i].naturalWidth===0&&i>0)){photos.push({src:src,alt:images[i].getAttribute("alt")||"",img:images[i],large:i===0?wrap.getAttribute("data-large"):""});}
   }
   if(!photos.length){return;}
@@ -165,7 +165,7 @@ window.addEventListener("popstate",function(){close(true);});
 /* A page of one product shows its photo across the page: the shop's own there too, once the page has loaded. */
 window.addEventListener("load",function(){
   var wrap=document.querySelector(".pw-zoomable[data-large]"),img=wrap&&wrap.querySelector("img.pw-product-image");
-  if(img&&wrap.clientWidth>=320){larger(wrap.getAttribute("data-large"),img,function(src){img.src=src;});}
+  if(img&&!img.getAttribute("srcset")&&wrap.clientWidth>=320){larger(wrap.getAttribute("data-large"),img,function(src){img.src=src;});}
 });
 })();
 """

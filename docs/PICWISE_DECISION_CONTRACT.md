@@ -1076,6 +1076,21 @@ price", from 2026-11-19; from 2026-11-15 to 2026-11-19 they were read after offe
   says so: "Nothing up to £100 today. The cheapest here is £218." (`price_bar.price_not_met_note`).
 - Pinned by `tests/test_picwise_price_words.py`.
 
+## A photo at the size it is shown, 2026-12-27
+
+Google's Lighthouse, run on seven live pages as a phone on 26 December 2026, gave them 100 for accessibility and for SEO
+and 76 to 100 for speed: 400 to 1,400 KB of each page were photos larger than the screen shows. A card's photo is 96
+pixels wide on a phone, some 290 on a computer. So (`picwise_surface/photo_sizes.py`):
+
+- a photo on a server that gives it at the width asked (Shopify's and BigCommerce's: 57,000 of the 77,943 products) is
+  asked for at the widths a screen may need, and the browser takes one; opened large, at 1,280 pixels;
+- a card with Awin's copy, 200 pixels wide, takes the shop's own from such a server, or from one that gives a single
+  light size (`_ONE_SIZE`), where the screen needs more than the copy; if it does not come, the copy is shown;
+- the small photos of a page's list and of the home page are asked for at their size too.
+
+No photo is changed, kept or served by PicWise: each still comes from the shop's server or Awin's. Pinned by
+`tests/test_picwise_photo_sizes.py`.
+
 ## A search that fits several kinds, 2026-12-26
 
 Within the owner's «φτιάξε ό,τι θεωρείς μετά από δική σου έρευνα ότι στέκει», and by his rule for a general kind (2026-10-28:

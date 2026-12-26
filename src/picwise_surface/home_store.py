@@ -47,6 +47,7 @@ from .category_pages import department_href_of, page_href_of
 from .fonts import FONT_PRELOAD_HTML
 from .legal import SHORT_AFFILIATE_NOTICE
 from .page_styles import _PAGE_STYLES
+from .photo_sizes import at_width
 from .reference import (
     _HOME_TITLE,
     _MIC_ICON,
@@ -1079,7 +1080,7 @@ def _band_html(
     band_only = f" {PHONE_ONLY}" if sum(pick.query not in phone_only for pick in picks) < MIN_PICKS else ""
     cards = "".join(
         f'<a class="pw-hs-pick{f" {PHONE_ONLY}" if pick.query in phone_only else ""}" href="{_search_href(pick.query)}">'
-        f'<span class="pw-hs-pick-pic"><img class="pw-hs-pick-img" src="{escape(pick.image, quote=True)}" '
+        f'<span class="pw-hs-pick-pic"><img class="pw-hs-pick-img" src="{escape(at_width(pick.image, 400), quote=True)}" '
         f'alt="" width="144" height="144" loading="lazy" decoding="async"></span>'
         f'<span class="pw-hs-pick-kind">{escape(pick.kind)}</span>'
         f'<span class="pw-hs-pick-title">{escape(pick.title)}</span>'
