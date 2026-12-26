@@ -541,11 +541,43 @@ def write_shelf_job(items: Sequence[Mapping[str, Any]], folder: str | os.PathLik
     return {"keys": len(items), "products": sum(int(item.get("products") or 0) for item in items)}
 
 
+def returning_needs_category(path: Path = SWITCH_FILE) -> bool:
+    """Question (7) of 2026-12-25 (the general manager's order, step 4), behind its own word in
+    the checks' switch (`returning_needs_category`, false until the owner's «ανέβασε»): a
+    product back within 7 nights of its cut (8.2) waits for its category as a new one does
+    (5.5, 9.4). On 12/12, 24 of PCHUB.UK's products came back so with no category, which the
+    owner's list closed once read. False or missing: such a product is kept as the night
+    before, its category answered or not, as built."""
+    try:
+        return json.loads(path.read_text(encoding="utf-8")).get("returning_needs_category") is True
+    except (OSError, ValueError, AttributeError):
+        return False
+
+
 def returning_row_keys(products: Sequence[ProviderProduct], row_key: Any) -> frozenset[str]:
-    """8.2: the cap's keys (`row_key`) of the products back within 7 nights of their cut."""
+    """8.2: the cap's keys (`row_key`) of the products back within 7 nights of their cut; with
+    `returning_needs_category` on, not those the AI has given no category yet (5.5), which
+    then wait at the cap's gate as a new product does, until their category is answered. The
+    checks' note counts them (`returning`)."""
     if _ACTIVE is None or not _ACTIVE["returning"]:
         return frozenset()
-    return frozenset(row_key(product) for product in products if _key(product) in _ACTIVE["returning"])
+    holds = returning_needs_category()
+    back: set[str] = set()
+    found = without = 0
+    for product in products:
+        key = _key(product)
+        if key not in _ACTIVE["returning"]:
+            continue
+        found += 1
+        if key in _ACTIVE["not_entering"]:
+            without += 1
+            if holds:
+                continue
+        back.add(row_key(product))
+    if _LAST_NOTE is not None:
+        _LAST_NOTE["returning"] = {"back": found, "without_a_category": without,
+                                   "held_for_it": without if holds else 0, "switch": holds}
+    return frozenset(back)
 
 
 def take_cut_products() -> list[ProviderProduct]:

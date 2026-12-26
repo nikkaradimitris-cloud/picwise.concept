@@ -106,6 +106,11 @@ def main(argv: list[str] | None = None) -> int:
         # memory ceiling (20/11, 10:30 UTC).
         feed_config = awin_feed_config_from_env()
         capping = _Cap(args.out)
+        # A shop's main category changes only by a clear margin (`shop_department.margin_of`,
+        # question (5) of 25/12): the night before's main categories, from its public note.
+        from picwise_providers import shop_department
+
+        shop_department.set_previous(_previous_note(args.static_dir))
         # The intake is measured as soon as every row is judged, and the rows that can never
         # be shown let go before the search catalogue, the kinds and the cap (owner,
         # 2026-11-25: «Να χειρίζονται σε πακέτα τα προϊόντα»; `state.prepare_feed_catalogue`).
@@ -637,8 +642,13 @@ def _main_department() -> dict[str, object]:
             f"{note.get('shops_out', 0)} of them out (their main category closed), {note.get('cut', 0):,} products"
             " outside their main category left out"
             + "".join(f"; {entry['shop']} {entry['kept']:,} of {entry['products']:,} ({entry['main']}"
-                      + (", CLOSED" if entry["closed"] else "") + ")" for entry in note.get("shops") or [])
+                      + (", CLOSED" if entry["closed"] else "")
+                      + (f", {entry.get('main_rows', 0):,} of its {entry.get('rows', 0):,} rows; second "
+                         f"{entry['second']} {entry.get('second_rows', 0):,}" if entry.get("second") else "")
+                      + ")" for entry in note.get("shops") or [])
             + (f"; no main category: {', '.join(note['no_main'])}" if note.get("no_main") else "")
+            + "".join(f"; {entry['shop']} kept at {entry['main']} by the margin ({entry['most_rows_tonight']} had more rows)"
+                      for entry in note.get("held_by_the_margin") or [])
         )
     return note
 
@@ -668,6 +678,15 @@ def _checks(capping: _Cap) -> dict[str, object]:
             + (f"; for the AI next: {written['for_the_ai']}" if written and written.get("for_the_ai") else "")
             + ("" if category.get("answers") else "; no answers file: nothing decided")
         )
+        returning = note.get("returning") or {}
+        if returning.get("back"):
+            # Question (7) of 25/12 (`checks_applied.returning_needs_category`).
+            print(
+                f"prepare_catalogue: back within 7 nights of their cut (8.2): {returning['back']:,} products, "
+                f"{returning.get('without_a_category', 0):,} with no category yet"
+                + (f", held at the gate for it {returning.get('held_for_it', 0):,}" if returning.get("switch")
+                   else ", kept as the night before (the word that holds them is off)")
+            )
     else:
         print(f"prepare_catalogue: the checks not applied ({note.get('why')})")
     if capping.gate_off:

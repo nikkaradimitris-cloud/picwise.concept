@@ -365,6 +365,8 @@ class HealthTests(_AServer, unittest.TestCase):
                                                   "not_shown_until_checked": 5200,
                                                   "not_shown_until_checked_by_reason": {"never checked": 5200},
                                                   "held_by_the_gate": 61000, "candidates": 6500,
+                                                  "returning": {"back": 31, "without_a_category": 4,
+                                                                "held_for_it": 0, "switch": False},
                                                   "category": {"answers": True, "no_category": 4093,
                                                                "held_by_its_brake": False, "not_asked_yet": 812}}})
         self.write(self.folder / "shelves-night.json", {"night": "2026-11-22", "asked": 812, "answered": 790,
@@ -378,6 +380,14 @@ class HealthTests(_AServer, unittest.TestCase):
                       "named for the bot's next night 6,500", lines)
         self.assertIn("checks, the AI's categories on 2026-11-22: 812 asked, 790 answered (21 no line fits), "
                       "0 refused, 22 left; $0.06", lines)
+        # Question (7) of 25/12: the products back within 7 nights of their cut, with no category yet.
+        self.assertIn("checks, back within 7 nights of their cut: 31 products, 4 of them with no category yet "
+                      "(kept as the night before: the word that holds them is off)", lines)
+        self.write(self.note, {**note, "checks": {"applied": True, "shops_out": {}, "cut": 1,
+                                                  "returning": {"back": 31, "without_a_category": 4,
+                                                                "held_for_it": 4, "switch": True}}})
+        self.assertIn("checks, back within 7 nights of their cut: 31 products, 4 of them with no category yet, "
+                      "held at the gate for it 4", self.printed())
         self.write(self.note, {**note, "checks": {"applied": True, "category": {"no_category": 90000,
                                                                                "held_by_its_brake": True}}})
         self.write(self.folder / "shelves-night.json", {"night": "2026-11-22", "asked": 9000, "cost_usd": 9.98,

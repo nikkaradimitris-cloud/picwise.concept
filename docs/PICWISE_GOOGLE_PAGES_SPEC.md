@@ -2,34 +2,78 @@
 
 Written on 2026-10-23 at the owner's word: «Ναι, γράψ' το ως προδιαγραφή μόνο εάν είναι
 ο βέλτιστος τρόπος ... μόνο εάν αυτό είναι πλήρως συμβατό με τις προδιαγραφές της
-google». Nothing in it is built. Each part is built in small steps, each told to the
-owner first, and reaches `main` only on the owner's yes.
+google». **The pages of the categories and their sub-categories are built and open to Google, in
+batches, on his word of 2026-12-25, 15:50 Athens** («Δεν με ενδιαφέρει να μάθω τώρα βγάλε live
+σελίδες των κατηγοριών τα καταστήματα αλλάζουν κατά καιρούς η σελίδες είναι η υποδομή στο google
+φτιάξε με τα κριτήρια της google το καλύτερο δυνατό αποτέλεσμα που πρέπει να έχουμε για να
+κερδίσουμε το σεο στα χαμηλά λέξεις κλειδιά δες πόσες υποκατηγορίες έχει φτιάξε τα [pages] και
+τμηματικά ανεβαζέτα»): section 0. The pages of single products (sections 4 to 6) are not built.
 
-Google's pages were read through web-search summaries of them, because
-`developers.google.com` cannot be opened from the session. Before a part is built, its
-rules are read again at the source: Google changes them.
+Google's own rules were read again on 2026-12-26, before the pages were built, through the pages
+themselves and web-search summaries of those that did not open. Before another part is built its
+rules are read again: Google changes them.
 
 ## Σύνοψη για τον ιδιοκτήτη
 
-- Η Google απαγορεύει ξεχωριστή σελίδα για κάθε διατύπωση μιας αναζήτησης (οδηγός της,
-  Μάιος 2026). Γι' αυτό κάθε σελίδα αντιστοιχεί σε ένα **διαφορετικό σύνολο προϊόντων**
-  (κατηγορία, είδος, είδος με ένα χαρακτηριστικό) ή σε ένα **προϊόν**. Τις μικρές
-  λέξεις-κλειδιά τις αντιστοιχίζει η ίδια η Google σε αυτές τις σελίδες.
-- Η Google βλέπει μόνο σελίδες που περνούν έλεγχο ποιότητας. Οι υπόλοιπες υπάρχουν για
-  τους επισκέπτες, αλλά λένε στη Google να μην τις καταχωρίσει.
-- Κανόνας του ιδιοκτήτη (29/10, `PROJECT_RULES.md` §13): το PicWise στήνεται ολόκληρο,
-  και όλα τα προϊόντα βρίσκονται στη δική μας αναζήτηση. Στη Google δίνουμε τμηματικά
-  μόνο όσα διαλέγει ο ιδιοκτήτης και περνούν το όριο του είδους τους: αρκετά προϊόντα,
-  από αρκετά καταστήματα, ελεγμένα. Ένα είδος μπορεί να έχει 15.000 προϊόντα στην
-  αναζήτηση και η Google να βλέπει τις σελίδες 100 ελεγμένων.
-- Τρία είδη σελίδων: η σελίδα λέξης-κλειδιού (4 προϊόντα, σύγκριση, τιμές), η σελίδα
-  προϊόντος από πολλά καταστήματα (όλες οι τιμές) και η σελίδα προϊόντος από ένα
-  κατάστημα (ελεγμένο κείμενο AI, παρόμοια προϊόντα).
-- Ο κατάλογος του server κρατά μόνο ζωντανά προϊόντα. Ένα προϊόν που χάνεται μένει 30
-  μέρες ως «προσωρινά μη διαθέσιμο» και μετά σβήνεται.
-- Οι σελίδες βγαίνουν σε δόσεις, και κάθε δόση μετριέται στο Search Console πριν βγει η
-  επόμενη.
+- Οι σελίδες των κατηγοριών και των υποκατηγοριών είναι χτισμένες και ανοίγουν στη Google σε
+  δόσεις (ενότητα 0). Η διεύθυνση κάθε σελίδας δεν αλλάζει ποτέ: τα καταστήματα αλλάζουν, οι
+  σελίδες μένουν.
+- Η Google απαγορεύει ξεχωριστή σελίδα για κάθε διατύπωση μιας αναζήτησης. Γι' αυτό κάθε
+  σελίδα αντιστοιχεί σε ένα **διαφορετικό σύνολο προϊόντων** (κατηγορία, είδος, είδος με ένα
+  χαρακτηριστικό). Τις μικρές λέξεις-κλειδιά τις αντιστοιχίζει η ίδια η Google σε αυτές.
+- Μια σελίδα ανοίγει όταν έχει αρκετά προϊόντα από δύο καταστήματα ή περισσότερα, και τα
+  πρώτα της προϊόντα τα έχουμε δει ένα ένα. Αν κάποια νύχτα μείνει με λιγότερα από 4, λέει
+  στη Google να μην την καταχωρίσει, μέχρι να ξαναγεμίσει.
+- Ό,τι γράφει μια σελίδα (πόσα προϊόντα, από πόσα καταστήματα, τιμές, τι έπεσε) το μετράει ο
+  κώδικας κάθε νύχτα από τα δικά μας δεδομένα. Κανένα κείμενο AI, κανένα «best».
+- Κάθε δόση διαβάζεται στο Search Console πριν μεγαλώσει πολύ η επόμενη.
 - Καμία εγγύηση κατάταξης: η Google κρίνει την αξία κάθε σελίδας και όλου του site.
+
+## 0. What is built (2026-12-26)
+
+**The tree** is `data/category_pages.json`: a department ("Furniture"), its kinds ("Sofas"), a
+kind's parts ("3 seater sofas", "Grey 3 seater sofas"). Each line: the address (`slug`), the name, the
+search the page answers (`query`), the page above it (`under`), the heading that page lists it under
+(`by`), its batch. The file's own `_about` says what each word means.
+
+- **Addresses:** `/uk/<slug>/`, flat, in small letters, with the closing slash; every other form of it is
+  a 301. A slug is never changed and never given to another page. The path from the home page is in the
+  page (Home › Lighting › Wall lights › Brass wall lights) and in its `BreadcrumbList`, not in the
+  address.
+- **What a page holds:** the site's own search for its `query`, so that a page and a search never
+  disagree: the same four cards with the Recommended in its place; then, all counted by code each
+  night from that answer: how many, of how many shops, from what price to what; the middle price and
+  how many fall in each range of prices; each shop's number and lowest price; what came down in price in
+  30 nights; every product, cheapest first, 24 a page, reached by plain links; its parts and the pages
+  beside it; how the page is put together. A department without products of its own holds its kinds.
+- **What Google reads:** a title and a description of the page's own figures; its one address; the path's
+  `BreadcrumbList` and no data of a product (section 3); page 2 and on `noindex, follow`; links to the shops
+  `sponsored nofollow`, through `/out/`, which `robots.txt` keeps crawlers off.
+- **Which pages there are:** 3,624 candidates, every kind of the site and its parts by type, material, colour,
+  size, shape, maker and season, each asked of the server's own catalogue
+  (`claude/look-google-pages`, read-only). A page is written in the tree with 8 products or more (10 at
+  the third level, 12 at the fourth), of 2 shops or more, no word of its search unmatched, no shop with more
+  than 95% of them (80% under 20 products), no twin (85% or more of its products another page's), and its
+  first products read by eye. It stays with Google while it has 4 (`KEEP_PRODUCTS`); under that it answers,
+  says `noindex` and leaves the sitemap and the site's links until they are back.
+- **The batches:** `open` in the file is the last batch open. A page of a later batch is nowhere: neither
+  served, linked nor in the sitemap.
+- **What the site declares** (`seo.DECLARE_TO_GOOGLE`, on since his word of 25/12): `/sitemap.xml` with the
+  open pages, its line in `robots.txt`, the home page's `Organization` and `WebSite` data. Nothing is
+  submitted in Google's own tools by Claude: Search Console is his.
+- **The rest of the site** leads to the pages: a tile, a chip or a menu's line that led to a kind's search
+  leads to its page once it is open (`category_pages.page_href_of`).
+
+**To open the next batch:** the look on the day's catalogue again (its workflow's "Run" line and a push of
+`claude/look-google-pages`), the batch's first products read, `open` raised by one (or the batch's pages
+written, then `open`), the tests, one commit, the work branch's head to the site's. The catalogue is not
+prepared again for it. **To take a page back:** its line goes and the address answers 404; to move one, a
+301 is written for it (none exists yet).
+
+**The modules:** `picwise_surface.category_pages` (the tree), `category_facts` (the night's figures),
+`category_view` (the page), `picwise_app.routes` (`/uk/...`, the sitemap); `tests/test_picwise_category_pages.py`.
+The search's own mends the pages needed (a narrower name answered by its own products, tyres by size and
+season, the new furniture kinds): PROGRESS.md, 26/12.
 
 ## 1. The rule that shapes everything: a page per distinct thing, never per wording
 
@@ -68,9 +112,9 @@ never one wording. The wording of those files changes only on the owner's yes.
 
 | Page | Address (UK; each market has its own prefix) | For Google |
 |---|---|---|
-| Home | `/uk/` | indexed |
-| Category, kind | `/uk/electronics/`, `/uk/power-banks/` | indexed once past the gate |
-| Facet (keyword page) | `/uk/power-banks/20000mah/` | indexed once past the gate |
+| Home | `/` | indexed |
+| Category, kind, facet (section 0) | `/uk/lighting/`, `/uk/wall-lights/`, `/uk/brass-wall-lights/` | indexed once past the gate and its batch open |
+| Page 2 and on of a page's list | `/uk/wall-lights/?page=2` | `noindex, follow`, its own address |
 | Product | `/uk/p/<name>-<id>/` | indexed once past the gate |
 | Product unavailable (up to 30 days) | the same address | indexed, marked unavailable |
 | Product gone (after 30 days) | the same address | 410 |
@@ -78,15 +122,17 @@ never one wording. The wording of those files changes only on the owner's yes.
 | The demo (a preview) | `/demo` | `noindex` |
 | The redirect to the shop, and routes that act when called | `/out/...`, `/subby-proof`, `/cron/...` | `Disallow` in `robots.txt` |
 | JSON routes | `/health`, `/suggest.json`, `/private-beta-readiness` | `X-Robots-Tag: noindex` |
-| Sorted or filtered variants | address parameters | canonical to the page without them; never in a sitemap |
-| A facet or kind with no products | — | 404, never an empty page with 200 (a soft 404) |
+| Sorted or filtered variants | none exist on these pages | — |
+| An open page with no products tonight | the same address | answers with what it knows, `noindex`, out of the sitemap, until they are back |
+| An address of no page | — | 404 |
 
 The order for `/search` matters. A page blocked by `robots.txt` is never fetched, so
 Google never sees its `noindex` and can still index the bare address. So `noindex`
 comes first, and `Disallow` only after Google has dropped those pages.
 
 **The gate**, for every page type (and `PROJECT_RULES.md`, section 13, owner, 2026-10-29:
-built whole, given to Google part by part, the parts the owner chooses):
+built whole, given to Google part by part, the parts the owner chooses). For the categories' pages
+its numbers are those of section 0; as written before they were built:
 
 - real data only;
 - products of the kind on a list page, with no minimum: even one, shown on a layout of
@@ -103,7 +149,7 @@ built whole, given to Google part by part, the parts the owner chooses):
 A page that fails the gate is still shown to visitors, carries `noindex` and stays out
 of the sitemaps.
 
-**Sitemaps:**
+**Sitemaps** (one file today, `/sitemap.xml`; more when the addresses pass 50,000):
 
 - one per page type and market, each with at most 50,000 addresses or 50 MB, all listed
   in a sitemap index;
@@ -270,6 +316,10 @@ the plan's limit, with an alert at 70%.
 
 ## Keywords, the owner's plan of 2026-11-13
 
+(On 25/12 he widened it: pages for the whole site, gradually, still at the low keywords, the shops coming
+and going under them; so the first batch is not ten pages of £80 and more but section 0's. The rest
+stands.)
+
 «Μας ενδιαφέρει η άντληση πληροφορίας για να κάνουμε σωστό ... κατανομή keywords στις
 σελίδες μας.. εστιάζουμε σε λέξεις κλειδιά χαμηλής επισκεψιμότητας μικρού ανταγωνισμού η
 κάθε σελίδα θα έχει πολλές το seo θα χτιστεί γύρω από αυτό για αρχή θα βγάλουμε 10
@@ -306,14 +356,19 @@ the plan's limit, with an alert at 70%.
 
 ## 9. Release in batches
 
-Pages reach Google in batches, each one the owner chooses (`PROJECT_RULES.md`, section
-13). First a small batch, a few hundred pages of one kind.
-Then Search Console is read before the next batch goes out: pages indexed or refused,
-impressions, clicks.
+Pages reach Google in batches (`PROJECT_RULES.md`, section 13; his word of 25/12: «τμηματικά
+ανεβαζέτα»):
 
-Google weighs the site as a whole: a high share of weak pages lowers the good ones too,
-and recovery takes months. A batch Google does not keep is fixed or withdrawn before
-more pages go out.
+1. Furniture and Lighting whole; the main kinds of Tyres (season, type, rim, maker), Computers & tech,
+   Jewellery & watches, Perfume, Sports;
+2. the sizes of tyres and what is under the kinds of computers;
+3. fashion, jewellery, watches and perfume under their kinds;
+4. garden, kitchen, appliances, tools, toys, golf and lighting again, as the shops that pay come in.
+
+The next batch opens a day or two after the one before is seen healthy on the site. Then Search Console is
+read: pages indexed or refused, impressions, clicks. Google weighs the site as a whole: a high share of
+weak pages lowers the good ones too, and recovery takes months. So a batch's pages Google does not keep
+are fixed or withdrawn, and the batches stop while they are.
 
 ## 10. What no specification can promise
 
@@ -350,9 +405,10 @@ Console, which is why section 9 exists.
      `PROJECT_RULES.md` section 13; `seo.DECLARE_TO_GOOGLE`, off): written and tested,
      served only once the owner turns them on. The canonical addresses, the icon, the
      titles and the language stay: they declare nothing;
-  2. the catalogue on the server;
-  3. the pages.
-- The AI system and its cost, measured on a sample.
+     **On since 2026-12-26** with the categories' pages, on his word of 25/12 (section 0).
+  2. the catalogue on the server: done (November);
+  3. the pages: the categories' built (section 0); a single product's (sections 4 to 6) not.
+- The AI system and its cost, measured on a sample: only for section 5's pages, not wanted now.
 
 ## Sources (Google)
 

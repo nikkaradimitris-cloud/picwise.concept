@@ -1747,10 +1747,9 @@ _MAKERS_NAMES = (
     # York Barbell makes weight plates and dumbbells too.
     (re.compile(r"(?<!\w)york\s+barbell(?!\w)(?=.*\w)", flags=re.IGNORECASE), "York"),
 )
-# What a title names with a kind's own word and is another thing: a serial server gives a machine's old port
-# a network, and the three cheapest "servers" of a page were such (2026-12-26).
+# What a title names with a kind's own word and is another thing. (Console and serial servers stay servers: the
+# owner took them as such, 2026-10-26.)
 _NAMED_ALIKE = {
-    "server": re.compile(r"(?<!\w)(?:serial|device|print|terminal|port|console)[\s-]+servers?(?!\w)", flags=re.IGNORECASE),
     # A warranty's code names the tablet it covers; a box for a garden set's cushions names the set.
     "tablet": re.compile(r"(?<!\w)ext(?:ended)?[\s-]*war(?:ranty)?(?!\w)", flags=re.IGNORECASE),
     "garden_furniture": re.compile(r"(?<!\w)cushions?\s+(?:storage\s+)?(?:box|bag)(?:es|s)?(?!\w)", flags=re.IGNORECASE),
@@ -1760,6 +1759,10 @@ _NAMED_ALIKE = {
 # A motorcycle's tyre a shop files with the cars': "M/C", "Scooter" and a cross-ply size ("100/90 D19") say so,
 # and two of the three cheapest "19 inch tyres" were such (2026-12-26).
 _A_MOTORCYCLE_S_TYRE_RE = re.compile(r"(?<!\w)(?:m/c|scooter|\d{2,3}/\d{2,3}\s?d\s?\d{2})(?!\w)", flags=re.IGNORECASE)
+# A stool a shop files with the chairs, named so before what it has or is for, no chair in its title.
+_A_STOOL_RE = re.compile(
+    r"\A(?!.*(?<!\w)(?:arm)?chairs?(?!\w))(?:(?!(?<!\w)(?:with|and|for)(?!\w)|[&+]).)*(?<!\w)stools?(?!\w)", flags=re.IGNORECASE
+)
 
 
 def _title_to_read(title: str) -> str:
@@ -1814,6 +1817,8 @@ def annotate_product_concepts(product_type: str, category: str, title: str) -> f
         return frozenset({ACCESSORY_MARKER})
     if "tyres" in kinds and "motorcycle_tyres" not in kinds and _A_MOTORCYCLE_S_TYRE_RE.search(title):
         kinds = kinds - {"tyres"} | {"motorcycle_tyres"}
+    if kinds == {"chair"} and _A_STOOL_RE.match(title):
+        kinds = frozenset({"stool"})
     return _with_context_markers(kinds, category, title)
 
 
