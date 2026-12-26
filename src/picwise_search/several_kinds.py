@@ -108,8 +108,17 @@ def _priced(text: str, low: float | None, high: float | None) -> str:
     return f"{text} over {pounds(low)}" if low is not None else text
 
 
+# Which searches have products, by the catalogue they were asked of: the same until the next one is loaded, and five or six
+# searches to work out, up to a second. Only the words are kept; the products are asked for each time.
+_KEPT: dict[tuple[Any, ...], tuple[str, ...]] = {}
+_MOST_KEPT = 500
+
+
+def _found(answer: Any) -> bool:
+    return bool(answer.provider_feed_selected_products and answer.provider_feed_price_first and not answer.provider_feed_unmatched_query_terms)
+
+
 def largest_kind_first(
-    resolution: Any,
     query: str,
     resolve: Callable[[str], Any],
     *,
@@ -118,36 +127,38 @@ def largest_kind_first(
     ask: str = "",
     low: float | None = None,
     high: float | None = None,
-) -> Any:
-    """`resolution`, a search answered with no products, or the answer of the first of `searches` that has some, told as
-    the search typed, with the rest that have some to choose from, under `ask` or "What kind of ...?". `meant`: the
-    searches are what people look for by a word of their own, not the names the products gave (`_is_offered`)."""
-    held: list[tuple[str, Any]] = []
-    for text in searches[:_TRIED]:
-        answer = resolve(text)
-        if (
-            answer.provider_feed_selected_products
-            and answer.provider_feed_price_first
-            and not answer.provider_feed_unmatched_query_terms
-            and (meant or _is_offered(text, query, answer))
-        ):
-            held.append((text, answer))
-        if len(held) == _OFFERED:
-            break
-    if not held:
-        # Of a general word the kinds its letters matched say nothing: "pet supplies" had asked between office and power
-        # supplies. The page says that no product was found, and what PicWise covers.
-        families = () if meant else names_of(resolution.provider_feed_ambiguous_product_families)
-        return replace(resolution, provider_feed_ambiguous_product_families=families)
-    text, first = held[0]
+    catalogue: Any = None,
+) -> Any | None:
+    """The answer of the first of `searches` that has products, told as the search typed, with the rest that have some to
+    choose from, under `ask` or "What kind of ...?"; None when none has. `meant`: the searches are what people look for
+    by a word of their own, not the names the products gave (`_is_offered`). `catalogue`: which one is asked, when known."""
+    key = (catalogue, query, tuple(searches), low, high)
+    offered = _KEPT.get(key) if catalogue is not None else None
+    first = resolve(offered[0]) if offered else None
+    if offered is None or (first is not None and not _found(first)):
+        held: list[tuple[str, Any]] = []
+        for text in searches[:_TRIED]:
+            answer = resolve(text)
+            if _found(answer) and (meant or _is_offered(text, query, answer)):
+                held.append((text, answer))
+            if len(held) == _OFFERED:
+                break
+        offered, first = tuple(text for text, _answer in held), held[0][1] if held else None
+        if catalogue is not None:
+            if len(_KEPT) >= _MOST_KEPT:
+                _KEPT.clear()
+            _KEPT[key] = offered
+    if first is None:
+        return None
+    several = len(offered) > 1
     return replace(
         first,
-        raw_query=resolution.raw_query,
-        display_query=resolution.display_query,
+        raw_query=query,
+        display_query=query,
         # The heading says what is shown: "Results for: samsung galaxy ... Understood as: samsung galaxy smartphone".
-        understood_concept_name=text,
+        understood_concept_name=offered[0],
         understood_by_correction=True,
-        kind_choices=tuple(_priced(choice, low, high) for choice, _answer in held) if len(held) > 1 else (),
-        kind_choices_name=(ask or str(resolution.display_query or query).strip()) if len(held) > 1 else "",
+        kind_choices=tuple(_priced(choice, low, high) for choice in offered) if several else (),
+        kind_choices_name=(ask or query.strip()) if several else "",
         reason_codes=tuple(sorted(set(first.reason_codes) | {"largest_of_several_kinds"})),
     )

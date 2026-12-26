@@ -34,6 +34,7 @@ from picwise_providers.search_selection import (
     provider_product_to_backend_dict,
 )
 from picwise_providers.state import (
+    loaded_prepared_at,
     resolve_search_provider_feed_brand_selection,
     resolve_search_provider_feed_metadata,
     resolve_search_provider_feed_product_selection,
@@ -44,7 +45,7 @@ from picwise_providers.state import (
 
 from .general_words import general_search
 from .index_resolver_adapter import get_cached_offline_search_index, resolve_query_with_search_index
-from .several_kinds import gift_searches, largest_kind_first, searches_of_kinds
+from .several_kinds import gift_searches, largest_kind_first, names_of, searches_of_kinds
 
 
 # Categories served by a manually connected provider instead of the provider feed.
@@ -452,24 +453,33 @@ def resolve_live_search(
     (`several_kinds`, `general_words`)."""
 
     raw_query = str(query or "")
-    resolution = _resolve_one_search(raw_query, shown=shown, min_price=min_price, max_price=max_price, fitting_for=fitting_for)
+
+    def resolve(text: str, reading: Callable[[str], Iterable[str] | None] | None = None) -> LiveSearchResolution:
+        return _resolve_one_search(text, shown=shown, min_price=min_price, max_price=max_price, fitting_for=reading)
+
     general = general_search(raw_query)
     meant = general.searches if general is not None else gift_searches(raw_query)
-    if not meant and (resolution.provider_feed_selected_products or not resolution.provider_feed_ambiguous_product_families):
+    resolution = None if meant else resolve(raw_query, fitting_for)
+    families = () if resolution is None else resolution.provider_feed_ambiguous_product_families
+    if resolution is not None and (resolution.provider_feed_selected_products or not families):
         return resolution
-
-    def resolve(text: str) -> LiveSearchResolution:
-        return _resolve_one_search(text, shown=shown, min_price=min_price, max_price=max_price)
-
-    return largest_kind_first(
-        resolution,
+    largest = largest_kind_first(
         raw_query,
         resolve,
-        searches=meant or searches_of_kinds(raw_query, resolution.provider_feed_ambiguous_product_families),
+        searches=meant or searches_of_kinds(raw_query, families),
         meant=bool(meant),
         ask=general.ask if general is not None else "",
         low=min_price,
         high=max_price,
+        catalogue=loaded_prepared_at(),
+    )
+    if largest is not None:
+        return largest
+    # Of a general word the kinds its letters matched say nothing: "pet supplies" had asked between office and power
+    # supplies. The page says that no product was found, and what PicWise covers.
+    return replace(
+        resolution if resolution is not None else resolve(raw_query, fitting_for),
+        provider_feed_ambiguous_product_families=names_of(families),
     )
 
 
