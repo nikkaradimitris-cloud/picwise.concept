@@ -29,6 +29,7 @@ from typing import Any, Iterable
 from urllib.parse import quote
 
 from . import home_store as hs
+from .bed_sizes import BRITISH, said_of, size_of
 from .category_facts import CategoryFacts, Listed, PriceRange, facts_of, known_facts
 from .category_pages import (
     KEEP_PRODUCTS,
@@ -58,6 +59,8 @@ TOP_PARTS = 10
 SHOPS_NAMED = 8
 PARTS_SHOWN = 9
 BESIDE = 12
+# The fewest sizes of a bed among a page's parts for the table of them: a page of beds or mattresses, not of one kind of them.
+_SIZES = 3
 # The drawings of a department's kinds, a row of the computer's width at a time.
 TILES_IN_A_ROW = 4
 
@@ -286,6 +289,47 @@ def _links_html(pages: Iterable[CategoryPage]) -> str:
     )
 
 
+def _sized_parts(parts: Iterable[CategoryPage]) -> dict[str, CategoryPage]:
+    """The parts that are a bed's size, by its name ("King size", "European double"); none of a page with fewer than
+    `_SIZES`, which is not one of beds or mattresses by size."""
+    found: dict[str, CategoryPage] = {}
+    for part in parts:
+        size = size_of(part.name) if part.by == "size" else None
+        if size is not None:
+            found.setdefault(size.name, part)
+    return found if len(found) >= _SIZES else {}
+
+
+def _sizes_html(page: CategoryPage, parts: Iterable[CategoryPage], facts: CategoryFacts) -> str:
+    """Every British size in feet and in centimetres, and the European ones the page has, each with its own page's
+    products (`bed_sizes`); not under a table of what each size costs, which names them already."""
+    sized = _sized_parts(parts)
+    if not sized or any(by == "size" for by, _groups in _groups_of(page, facts)):
+        return ""
+    european = [size_of(part.name) for name, part in sized.items() if name.startswith("European")]
+    rows = ""
+    for size in [*BRITISH.values(), *sorted(european, key=lambda size: size.wide)]:
+        part = sized.get(size.name)
+        # "2ft 6in" is not cut at the end of a line.
+        name = escape(f"{size.name}, {size.feet}".replace("ft ", "ft\u00a0") if size.feet else size.name)
+        if part is not None:
+            name = f'<a href="{page_path(part)}">{name}<span class="pw-ph-sr"> {escape(page.said)}</span></a>'
+        rows += f"<tr><td>{name}</td><td>{size.centimetres}</td><td>{escape(_part_meta(part)) if part is not None else ''}</td></tr>"
+    of_beds = "mattress" not in page.name.lower()
+    heading = "UK bed sizes, and the mattress each takes" if of_beds else "UK mattress sizes in feet and centimetres"
+    note = (
+        "A frame is wider and longer than the mattress it holds: its shop\u2019s page says by how much."
+        if of_beds
+        else "A European mattress does not fit a British frame of the same name. Measure the frame first."
+    )
+    return (
+        '<section class="pw-gp-sec" aria-labelledby="pw-gp-sizes">'
+        f'<h2 class="pw-hs-h2" id="pw-gp-sizes">{heading}</h2>'
+        f'<table class="pw-gp-table"><thead><tr><th scope="col">Size</th><th scope="col">{"Mattress" if of_beds else "Width \u00d7 length"}</th>'
+        f'<th scope="col">In stock</th></tr></thead><tbody>{rows}</tbody></table><p class="pw-gp-small">{note}</p></section>'
+    )
+
+
 def _parts_html(page: CategoryPage, parts: list[CategoryPage], facts: CategoryFacts | None = None) -> str:
     """Every part of the page's kind, under its heading ("Wall lights by material"): how many
     products and from what price, the rest of a long heading folded, its links in the page. A heading
@@ -295,6 +339,8 @@ def _parts_html(page: CategoryPage, parts: list[CategoryPage], facts: CategoryFa
         groups.setdefault(part.by, []).append(part)
     linked = [_part_of_group(page, group.name) for _by, held in _groups_of(page, facts) for group in held] if facts else []
     above = {part.slug for part in linked if part is not None}
+    if facts:
+        above |= {part.slug for part in _sized_parts(parts).values()}
     blocks = ""
     for by, members in groups.items():
         if above.issuperset(part.slug for part in members):
@@ -620,10 +666,11 @@ def render_list_page(page: CategoryPage, *, number: int = 1, facts: CategoryFact
         return _page_html(page, main, _head(page, None, number=number, indexed=False, data=data))
     status = str(facts.first.provider_feed_decision_status or "")
     note = _PRICE_FIRST_DISCLOSURES.get(status, "") if number == 1 else ""
+    size = said_of(page.name) if number == 1 else ""
     head = (
         '<header class="pw-gp-head">'
         f'<h1 class="pw-hs-h1">{escape(name)}</h1>'
-        f'<p class="pw-gp-facts">{escape(facts_line(page, facts))}</p>'
+        f'<p class="pw-gp-facts">{escape(facts_line(page, facts))}{f" {escape(size)}" if size else ""}</p>'
         f'<p class="pw-gp-note">Updated {escape(_day(facts.prepared_at))}. {escape(note)}</p></header>'
     )
     if number > 1:
@@ -638,6 +685,7 @@ def render_list_page(page: CategoryPage, *, number: int = 1, facts: CategoryFact
             + (f'<div class="pw-gp-two">{pair}</div>' if all(two) else pair)
             + _groups_html(page, facts)
             + _marks_html(page, facts)
+            + _sizes_html(page, parts, facts)
             + _parts_html(page, parts, facts)
             + _changes_html(page, facts)
             + _list_html(page, facts, 1)
