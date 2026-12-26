@@ -61,7 +61,9 @@ TILES_IN_A_ROW = 4
 
 # What a page's parts may be told apart by ("Wall lights by material"); any other word heads them "More
 # wall lights".
-_GROUPS = frozenset("type colour material size shape firmness room season brand stone metal power".split())
+_GROUPS = frozenset(
+    "type colour material size shape firmness room season brand stone metal power processor memory storage speed".split()
+)
 
 CATEGORY_STYLES = (
     ".pw-gp-crumbs{padding:8px 16px 4px;}"
@@ -178,13 +180,20 @@ def _range_href(query: str, item: PriceRange) -> str:
     return href
 
 
+def _begins_with_a_number(page: CategoryPage) -> bool:
+    """"205/55 R16 tyres", "2 door wardrobes": after a count two numbers would be read as one."""
+    return page.say[:1].isdigit()
+
+
 def facts_line(page: CategoryPage, facts: CategoryFacts) -> str:
-    """"64 brass wall lights listed in stock by 6 UK shops, from £25.99 to £1,150.\""""
+    """"64 brass wall lights listed in stock by 6 UK shops, from £25.99 to £1,150."; under "205/55 R16
+    tyres", whose name begins with a number, "190 listed in stock by 2 UK shops, ...\""""
     if facts.count == 1:
         return f"One product listed in stock tonight, at {facts.low}."
     prices = f"from {facts.low} to {facts.high}" if facts.low != facts.high else f"at {facts.low}"
     shops = f" by {_shops_words(len(facts.shops))}" if facts.shops else ""
-    return f"{facts.count:,} {page.say} listed in stock{shops}, {prices}."
+    counted = f"{facts.count:,}" if _begins_with_a_number(page) else f"{facts.count:,} {page.say}"
+    return f"{counted} listed in stock{shops}, {prices}."
 
 
 def page_title(page: CategoryPage, facts: CategoryFacts | None, number: int = 1) -> str:
@@ -203,7 +212,7 @@ def page_description(page: CategoryPage, facts: CategoryFacts | None) -> str:
     """What the page holds, in its own figures, for Google to show under its title."""
     if facts is None or facts.count < 2:
         return f"{page.name} from UK shops, listed as in stock and updated every night."
-    words = facts_line(page, facts)
+    words = f"{page.name}: {facts_line(page, facts)}" if _begins_with_a_number(page) else facts_line(page, facts)
     if facts.ranges:
         words += f" Half cost between {_whole(facts.lower)} and {_whole(facts.upper, up=True)}."
     return f"{words} One mid-priced choice is Recommended, never by commission. Updated every night."
@@ -410,9 +419,10 @@ def _list_html(page: CategoryPage, facts: CategoryFacts, number: int) -> str:
             f'<p class="pw-gp-small">The {len(facts.listed):,} cheapest of the {facts.count:,} are listed here. '
             "For the rest, choose a range of prices above or a narrower kind.</p>"
         )
+    heading = f"{page.name}: all {facts.count:,}" if _begins_with_a_number(page) else f"All {facts.count:,} {page.say}"
     return (
         '<section class="pw-gp-sec" aria-labelledby="all">'
-        f'<h2 class="pw-hs-h2" id="all">{escape(f"All {facts.count:,} {page.say}, cheapest first")}</h2>'
+        f'<h2 class="pw-hs-h2" id="all">{escape(heading)}, cheapest first</h2>'
         f'<ul class="pw-gp-list">{"".join(_item_html(row, page.query) for row in rows)}</ul>'
         f"{left_out}{pager}</section>"
     )

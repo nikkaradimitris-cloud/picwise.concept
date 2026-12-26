@@ -56,7 +56,8 @@ class CategoryPage:
     say: str
     mass: bool = False
     department: str = ""
-    # Whether its first word is a maker's name, "Michelin tyres", and keeps its capital in a sentence.
+    # Whether its first word is a maker's name, "Michelin tyres", and keeps its capital in a sentence: said in the
+    # file, or by the heading it is listed under ("Tablets by brand").
     proper: bool = False
 
     @property
@@ -79,13 +80,13 @@ _CACHE: dict[str, Any] = {"key": None, "tree": _EMPTY}
 _FOR_TESTS: dict[str, Any] = {}
 
 # A name whose first word keeps its capital inside a sentence.
-_PROPER = frozenset("Chesterfield Edison European Japanese Murano Scandinavian Tiffany".split())
+_PROPER = frozenset("Arabian Bluetooth Chesterfield Core Edison European Japanese Murano Ryzen Scandinavian Tiffany".split())
 
 
 def in_a_sentence(name: str, *, proper: bool = False) -> str:
-    """"brass wall lights", "LED ceiling lights", "Tiffany table lamps", "T-shirts"."""
+    """"brass wall lights", "LED ceiling lights", "Tiffany table lamps", "T-shirts", "B650 motherboards"."""
     first = name.split(" ", 1)[0]
-    if proper or first in _PROPER or first[1:2] == "-" or (len(first) > 1 and any(letter.isupper() for letter in first[1:])):
+    if proper or first in _PROPER or first[1:2] == "-" or any(letter.isupper() or letter.isdigit() for letter in first[1:]):
         return name
     return name[:1].lower() + name[1:]
 
@@ -121,18 +122,20 @@ def tree_from(payload: Any) -> CategoryTree:
             batch = int(item.get("batch") or 0)
         except (TypeError, ValueError):
             batch = 0
+        by = _text(item.get("by"))
+        proper = item.get("proper") is True or by == "brand"
         page = CategoryPage(
             slug=slug,
             name=name,
             query=_text(item.get("query")),
             under=under,
-            by=_text(item.get("by")),
+            by=by,
             # A page is never open before the page it is reached from.
             batch=max(batch or 1, pages[under].batch if under else 1),
-            say=_text(item.get("say")) or in_a_sentence(name, proper=item.get("proper") is True),
+            say=_text(item.get("say")) or in_a_sentence(name, proper=proper),
             mass=item.get("mass") is True,
             department=_text(item.get("department")),
-            proper=item.get("proper") is True,
+            proper=proper,
         )
         pages[slug] = page
         if under:

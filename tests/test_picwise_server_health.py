@@ -758,6 +758,33 @@ class CountVisitsTests(unittest.TestCase):
         for words in ("private", "laptop", "07700", "iphone", "windows", "android", "127.0.0.1", "example", "eight", "today"):
             self.assertNotIn(words, text.casefold())
 
+    def test_what_google_has_read_of_the_pages_given_to_it(self) -> None:
+        google = '"Mozilla/5.0 (Linux; Android 6.0.1; Nexus 5X) (compatible; Googlebot/2.1; +http://www.google.com/bot.html)"'
+        bing = '"Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)"'
+        person = '"Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X)"'
+        text = self.printed([
+            f'127.0.0.1 - - [21/Nov/2026:09:00:00 +0000] "GET /sitemap.xml HTTP/1.1" 200 5000 "-" {google}',
+            f'127.0.0.1 - - [21/Nov/2026:09:00:01 +0000] "GET /uk/wall-lights/ HTTP/1.1" 200 5000 "-" {google}',
+            f'127.0.0.1 - - [21/Nov/2026:09:00:02 +0000] "GET /uk/wall-lights/?page=2 HTTP/1.1" 200 5000 "-" {google}',
+            f'127.0.0.1 - - [21/Nov/2026:09:00:03 +0000] "GET /uk/wall-lights HTTP/1.1" 301 0 "-" {google}',
+            f'127.0.0.1 - - [21/Nov/2026:09:00:04 +0000] "GET /uk/no-such-page/ HTTP/1.1" 404 0 "-" {google}',
+            f'127.0.0.1 - - [22/Nov/2026:01:00:00 +0000] "GET /uk/table-lamps/ HTTP/1.1" 304 0 "-" {google}',
+            f'127.0.0.1 - - [22/Nov/2026:01:00:01 +0000] "GET /uk/table-lamps/ HTTP/1.1" 200 5000 "-" {bing}',
+            f'127.0.0.1 - - [22/Nov/2026:01:00:02 +0000] "GET /uk/my-private-page/ HTTP/1.1" 200 5000 "https://www.google.co.uk/" {person}',
+            f'127.0.0.1 - - [22/Nov/2026:01:00:03 +0000] "GET /uk/table-lamps/ HTTP/1.1" 200 5000 "https://picwise.subby.cloud/" {person}',
+            '127.0.0.1 - - [22/Nov/2026:01:00:04 +0000] "GET /uk/table-lamps/ HTTP/1.1" 200 5000 "-" "curl/8.5.0"',
+            f'127.0.0.1 - - [14/Nov/2026:01:00:00 +0000] "GET /uk/desks/ HTTP/1.1" 200 5000 "-" {google}',
+        ])
+        self.assertIn(
+            "search engines' readers, 2026-11-15 to 2026-11-22 so far: google read 2 different pages under /uk/ (1 of them on "
+            "the last day), asked 6 addresses in all, the sitemap 1, refused or failed 1; bing read 1 different pages under /uk/ "
+            "(1 of them on the last day), asked 1 addresses in all, the sitemap 0, refused or failed 0\n"
+            "the pages under /uk/, 2026-11-15 to 2026-11-22 so far: 2 asked by browsers, 1 arrivals from outside (google 1)\n",
+            text,
+        )
+        for words in ("private", "wall-lights", "iphone", "127.0.0.1"):
+            self.assertNotIn(words, text.casefold())
+
     def test_a_log_that_cannot_be_read_is_said_and_nothing_else(self) -> None:
         text = self.printed(None)
         self.assertIn("visits: not read (the site's access log could not be read)\n", text)
