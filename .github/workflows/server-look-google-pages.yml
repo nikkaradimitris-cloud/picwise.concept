@@ -13,7 +13,7 @@
 # The repository is public and so is this log: secrets and links never printed; counts, kinds, words of
 # titles and shops' names only.
 #
-# Run: 57, 2026-12-26 24:00 Athens: general words, in full.
+# Run: 58, 2026-12-26 24:00 Athens: what the general words could offer.
 name: The pages for Google, counted (read-only)
 on:
   push:
@@ -147,7 +147,7 @@ jobs:
           PICWISE_PREPARED_CATALOGUE_FILE: ${{ runner.temp }}/look/catalogue.json.gz
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
-          cd new && python3 ../deployment/server/look_words.py --leave-out GamingKit --first 4 "furniture" "living room" "bedroom" "dining room" "office" "kitchen" "appliances" "bathroom" "garden" "home decor" "lighting" "clothes" "mens clothes" "womens clothes" "jewellery" "mens jewellery" "womens jewellery" "tools" "electronics" "computer" "gaming" "gym equipment" "beauty" "skincare" "pet supplies" "kids" "baby" "bedding" "gifts for men" "gifts for her" "gifts for kids" "gifts" "computer desk" "tree" "pump" "machine" "switch" "rack" "samsung galaxy" "dior" "christmas" "light" "valentines"
+          cd new && python3 ../deployment/server/look_words.py --leave-out GamingKit --first 4 "mirror" "rug" "cushion" "vase" "wall clock" "candle" "picture frame" "curtains" "cookware" "frying pan" "knife set" "towel" "bath mat" "bathroom mirror" "shower head" "duvet cover" "pillow" "moisturiser" "shampoo" "makeup" "face cream" "cutlery set" "bin" "laundry basket" "wall art" "kids clothes" "football" "bike" "headphones" "trainers" "light" "gifts" "pet supplies" "home decor" "lights" "toaster" "kettle" "blender" "vacuum cleaner" "heater" "fan" "iron" "microwave"
       - name: Remove the copies
         if: always()
         run: rm -rf "$RUNNER_TEMP/look"
