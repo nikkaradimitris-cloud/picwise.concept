@@ -13,7 +13,7 @@
 # The repository is public and so is this log: secrets and links never printed; counts, kinds, words of
 # titles and shops' names only.
 #
-# Run: 2026-12-26 21:35 Athens, the forty-third: the Recommended of computers, and how many products are under a floor of facts.
+# Run: 2026-12-26 21:45 Athens, the forty-fourth: what people in the UK really type, some 380 searches.
 name: The pages for Google, counted (read-only)
 on:
   push:
@@ -138,7 +138,7 @@ jobs:
           PICWISE_PRICE_NOTES_FILE: ${{ runner.temp }}/look/price_notes.json.gz
           PICWISE_LEDGER_FILE: ${{ runner.temp }}/look/ledger.json.gz
           PYTHONDONTWRITEBYTECODE: "1"
-        run: python3 deployment/server/look_recommended.py "GamingKit"
+        run: python3 deployment/server/look_natural.py "GamingKit"
       - name: Remove the copies
         if: always()
         run: rm -rf "$RUNNER_TEMP/look"
