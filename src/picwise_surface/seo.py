@@ -44,6 +44,8 @@ INDEXABLE_PATHS = ("/", "/about", "/terms", "/privacy", "/cookies", "/affiliate-
 # "How PicWise works", "How we choose the Recommended", "Our checks", "Our shops": what Google's
 # guide asks a site to say of itself (who, how and why), read on 2026-12-26.
 METHOD_PATHS = ("/how-picwise-works", "/how-we-choose", "/our-checks", "/our-shops")
+# What the prices of UK shops did in 30 nights (`price_check`): in the sitemap and the footer on the nights it is there.
+PRICE_CHECK_PATH = "/uk-price-check"
 # Whether the site declares itself to Google: the sitemap of the pages Google may index
 # (`/sitemap.xml`), its line in `robots.txt`, and the home page's structured data. It was off on
 # the owner's word of 2026-11-12 («Δεν θέλω να δηλωθεί τίποτα στην google ακόμα») until his word of

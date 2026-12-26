@@ -37,12 +37,14 @@ from picwise_search.live_search_resolver import parse_min_price, parse_shown_cou
 from picwise_search.price_words import asked  # noqa: E402
 from picwise_surface.category_pages import PREFIX, department_href_of, indexed_paths, open_page  # noqa: E402
 from picwise_surface.category_view import render_category_page  # noqa: E402
+from picwise_surface.price_check import current_price_check, price_check_now, render_price_check  # noqa: E402
 from picwise_surface.seo import (  # noqa: E402
     GOOGLE_PROOF_PATH,
     INDEXABLE_PATHS,
     INDEXNOW_KEY,
     INDEXNOW_PATH,
     METHOD_PATHS,
+    PRICE_CHECK_PATH,
     SITEMAP_PATH,
     declares_to_google,
     google_proof,
@@ -76,7 +78,7 @@ _SUGGESTIONS_CACHE_CONTROL = "public, max-age=3600"
 # minutes, so that going back to it is immediate.
 CATEGORY_CACHE_CONTROL = "public, max-age=600"
 # Beside the categories' pages, what answers a request for its headers alone.
-_HEAD_PATHS = frozenset({"/", "/robots.txt", GOOGLE_PROOF_PATH, INDEXNOW_PATH, SITEMAP_PATH, *INDEXABLE_PATHS, *METHOD_PATHS})
+_HEAD_PATHS = frozenset({"/", "/robots.txt", GOOGLE_PROOF_PATH, INDEXNOW_PATH, SITEMAP_PATH, PRICE_CHECK_PATH, *INDEXABLE_PATHS, *METHOD_PATHS})
 
 
 def _response(
@@ -159,8 +161,14 @@ def answer(environ: dict[str, object], start_response: StartResponse, local_app:
     if path == SITEMAP_PATH and declares_to_google():
         # The pages Google may index, each at its one address (`picwise_surface.seo`): the
         # categories' open ones with them; while nothing is declared to Google, a page not found.
-        body = sitemap_xml(indexed_paths() if home_store_on() else ()).encode("utf-8")
+        more = (*indexed_paths(), *((PRICE_CHECK_PATH,) if current_price_check() is not None else ())) if home_store_on() else ()
+        body = sitemap_xml(more).encode("utf-8")
         return _response("200 OK", "application/xml; charset=utf-8", body, start_response)
+
+    if path == PRICE_CHECK_PATH and home_store_on() and (check := price_check_now()) is not None:
+        # What the prices of UK shops did in 30 nights; on a night without its figures, a page not found.
+        body = render_price_check(check).encode("utf-8")
+        return _response("200 OK", "text/html; charset=utf-8", body, start_response, cache_control=CATEGORY_CACHE_CONTROL)
 
     if path == "/":
         # Honour an inbound purchase-intent query: a visitor arriving from Google

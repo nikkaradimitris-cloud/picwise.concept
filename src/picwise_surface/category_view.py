@@ -47,7 +47,7 @@ from .photo_sizes import at_width
 from .photo_viewer import PHOTO_VIEWER_SCRIPT, PHOTO_VIEWER_STYLES
 from .price_notes import PRICE_NOTE_STYLES
 from .reference import _PRICE_FIRST_DISCLOSURES, _build_price_first_cards, _render_choice_card
-from .seo import NOINDEX_META, SITE_NAME, canonical_url, icon_links_html, indexable_head_html
+from .seo import NOINDEX_META, PRICE_CHECK_PATH, SITE_NAME, canonical_url, icon_links_html, indexable_head_html
 from .store_pages import STORE_PAGES_STYLES
 from .title_facts import Group
 from .page_guides import READ_ON, guide_of, joined
@@ -546,8 +546,15 @@ def _changes_html(page: CategoryPage, facts: CategoryFacts) -> str:
         '<h2 class="pw-hs-h2" id="pw-gp-changes">Price changes in the last 30 nights</h2>'
         f"<p>{escape(words)}.</p>"
         + (f'<ul class="pw-gp-list" aria-label="The largest falls">{falls}</ul>' if falls else "")
-        + '<p class="pw-gp-small">Only against a price the shop had kept for 7 nights or more.</p></section>'
+        + f'<p class="pw-gp-small">Only against a price the shop had kept for 7 nights or more.{_price_check_link()}</p></section>'
     )
+
+
+def _price_check_link() -> str:
+    """To what prices did in every department, on the nights it is worked out (`price_check`)."""
+    from .price_check import current_price_check
+
+    return f' <a href="{PRICE_CHECK_PATH}">What prices did across UK shops</a>' if current_price_check() is not None else ""
 
 
 def pages_of_list(facts: CategoryFacts) -> int:

@@ -1,0 +1,166 @@
+"""The price check page (`picwise_surface.price_check`, 28 December 2026): counted by the cards' own rule, told with its day.
+
+Every product is a fixture: fictional brands and shops, `.invalid` addresses.
+"""
+from __future__ import annotations
+
+import io
+import re
+import sys
+import unittest
+from datetime import date, datetime, timedelta, timezone
+from html import unescape
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
+
+ROOT = Path(__file__).resolve().parents[1]
+for path in (ROOT, ROOT / "src"):
+    if str(path) not in sys.path:
+        sys.path.insert(0, str(path))
+
+from picwise_providers.price_history import DOWN, SAME, UP, PriceNote, PriceRun  # noqa: E402
+from picwise_surface import price_check  # noqa: E402
+from picwise_surface.price_check import render_price_check, work_out  # noqa: E402
+from api.index import app  # noqa: E402
+
+NIGHT = date(2026, 12, 28)
+WHEN = datetime(2026, 12, 28, 4, 30, tzinfo=timezone.utc)
+
+
+def _runs(*prices: tuple[int, int]) -> tuple[PriceRun, ...]:
+    """Runs of (nights, pence), oldest first, the last ending tonight."""
+    found, end = [], NIGHT
+    for nights, pence in reversed(prices):
+        found.append(PriceRun(end - timedelta(days=nights - 1), end, nights, pence, "GBP"))
+        end -= timedelta(days=nights)
+    return tuple(reversed(found))
+
+
+def _note(*prices: tuple[int, int]) -> PriceNote:
+    runs = _runs(*prices)
+    if len(runs) == 1:
+        return PriceNote(SAME, NIGHT, "GBP", nights=runs[0].nights, runs=runs)
+    change = runs[-1].pence - runs[-2].pence
+    return PriceNote(DOWN if change < 0 else UP, NIGHT, "GBP", change_pence=abs(change), since=runs[-1].start, runs=runs)
+
+
+class _Notes:
+    night = NIGHT
+
+    def __init__(self, notes: dict[str, PriceNote]) -> None:
+        self.notes = notes
+
+    def note(self, shop: object, product_id: object, *, currency: str = "") -> PriceNote | None:
+        return self.notes.get(str(product_id))
+
+
+def _product(number: int, *, shop: str = "Fixture Store", kind: str = "sofa", pence: int = 10000, title: str = "") -> tuple[SimpleNamespace, frozenset[str]]:
+    return (
+        SimpleNamespace(provider_product_id=f"p{number}", title=title or f"Fixturon {kind} {number}", price_text=f"{pence / 100:.2f}", currency="GBP",
+                        image_url="https://fixture.example.invalid/a.jpg", raw={"merchant_name": shop}),
+        frozenset({kind}),
+    )
+
+
+def _check(*more: tuple[tuple[SimpleNamespace, frozenset[str]], PriceNote]):
+    """300 sofas: 120 fell from £200 to £150, 90 rose from £100 to £110, the rest stood; and `more`."""
+    products, notes = [], {}
+    for number in range(300):
+        note = _note((10, 20000), (5, 15000)) if number < 120 else _note((20, 10000), (3, 11000)) if number < 210 else _note((30, 9000))
+        product = _product(number, shop=f"Fixture Store {number % 40}", pence=note.runs[-1].pence)
+        products.append(product)
+        notes[product[0].provider_product_id] = note
+    for product, note in more:
+        products.append(product)
+        notes[product[0].provider_product_id] = note
+    return work_out(products, _Notes(notes), prepared_at=WHEN)
+
+
+class CountingTests(unittest.TestCase):
+    def test_what_came_down_and_what_went_up(self) -> None:
+        check = _check()
+        self.assertEqual((check.products, check.down, check.up, check.back, check.shops), (300, 120, 90, 0, 40))
+        sofas = check.departments[0]
+        self.assertEqual((sofas.name, sofas.products, sofas.down, sofas.up, sofas.fall, sofas.rise), ("Furniture", 300, 120, 90, 25.0, 10.0))
+
+    def test_a_price_that_rose_first_is_counted_as_brought_back_and_not_listed(self) -> None:
+        rose_first = _note((9, 8000), (8, 16000), (4, 8000))
+        check = _check((_product(900, pence=8000, title="Rose First Sofa"), rose_first))
+        self.assertEqual((check.down, check.back), (121, 1))
+        self.assertNotIn("Rose First Sofa", [fall.item.title for fall in check.falls])
+
+    def test_the_list_holds_the_largest_a_few_of_a_shop_and_none_too_good(self) -> None:
+        check = _check(
+            (_product(901, shop="One Shop", kind="watch", pence=6000, title="Half Price Watch"), _note((10, 12000), (2, 6000))),
+            (_product(902, shop="One Shop", kind="watch", pence=1000, title="Too Good Watch"), _note((10, 90000), (2, 1000))),
+            (_product(903, shop="One Shop", kind="watch", pence=900, title="Under Ten Pounds"), _note((10, 1500), (2, 900))),
+        )
+        self.assertEqual(check.falls[0].item.title, "Half Price Watch")
+        self.assertEqual((check.falls[0].before, round(check.falls[0].percent)), ("£120.00", 50))
+        titles = [fall.item.title for fall in check.falls]
+        self.assertNotIn("Too Good Watch", titles)
+        self.assertNotIn("Under Ten Pounds", titles)
+        # Three of a kind at most, though 120 sofas fell by a quarter.
+        self.assertEqual(sum("sofa" in title for title in titles), 3)
+
+    def test_too_few_changes_make_no_page(self) -> None:
+        products = [_product(number) for number in range(400)]
+        self.assertIsNone(work_out(products, _Notes({p.provider_product_id: _note((30, 10000)) for p, _kinds in products}), prepared_at=WHEN))
+
+
+class PageTests(unittest.TestCase):
+    def setUp(self) -> None:
+        rose_first = [(_product(800 + i, pence=8000), _note((9, 8000), (8, 16000), (4, 8000))) for i in range(30)]
+        self.html = render_price_check(_check(*rose_first))
+        self.words = " ".join(unescape(re.sub(r"<[^>]+>", " ", re.sub(r"<(script|style|svg)\b.*?</\1>", " ", self.html, flags=re.S))).split())
+
+    def test_every_figure_is_said_with_its_day(self) -> None:
+        self.assertIn("150 of the 330 products it follows in 41 shops cost less than the last price their shop kept for a week or more. 90 cost more.", self.words)
+        self.assertIn("Updated 28 December 2026", self.words)
+        self.assertIn("30 of the 150 falls (20%) only bring back a price", self.words)
+        self.assertIn("Furniture 330 150 25% 90 10%", self.words.replace("  ", " "))
+        self.assertIn("was £200.00, 25% less since 24 December", self.words)
+
+    def test_its_links_to_shops_are_marked_and_say_who_earns(self) -> None:
+        for link in re.findall(r'<a href="/out/feed[^>]*>', self.html):
+            self.assertIn('rel="nofollow sponsored noopener"', link)
+        self.assertIn("PicWise earns a commission from some shops", self.words)
+
+    def test_it_promises_nothing(self) -> None:
+        for word in ("best", "cheapest in the uk", "hurry", "deal", "comparison"):
+            with self.subTest(word=word):
+                self.assertNotRegex(self.words.lower().split("picwise is")[0], rf"\b{word}\b")
+
+
+class AddressTests(unittest.TestCase):
+    """Its page, its line in the sitemap and its link in the footer: all three on the nights it is worked out, none on the others."""
+
+    def _site(self, check: object) -> dict[str, tuple[str, str]]:
+        found = {}
+        with patch.dict(price_check._KEPT, {"when": WHEN if check else None, "check": check}), patch(
+            "picwise_providers.state.loaded_prepared_at", return_value=WHEN
+        ), patch("picwise_app.routes.home_store_on", return_value=True):
+            for path in ("/uk-price-check", "/sitemap.xml", "/about"):
+                said: list[str] = []
+                body = b"".join(app({"REQUEST_METHOD": "GET", "PATH_INFO": path, "QUERY_STRING": "", "wsgi.url_scheme": "https",
+                                     "SERVER_NAME": "localhost", "SERVER_PORT": "443", "wsgi.input": io.BytesIO(b"")},
+                                    lambda status, headers, said=said: said.append(status)))
+                found[path] = (said[0], body.decode("utf-8"))
+        return found
+
+    def test_a_night_with_its_figures(self) -> None:
+        site = self._site(_check())
+        self.assertEqual(site["/uk-price-check"][0], "200 OK")
+        self.assertIn("UK price check: the last 30 nights", site["/uk-price-check"][1])
+        self.assertIn("/uk-price-check</loc>", site["/sitemap.xml"][1])
+        self.assertIn('href="/uk-price-check"', site["/uk-price-check"][1])
+
+    def test_a_night_without_them(self) -> None:
+        site = self._site(None)
+        self.assertEqual(site["/uk-price-check"][0], "404 Not Found")
+        self.assertNotIn("uk-price-check", site["/sitemap.xml"][1])
+
+
+if __name__ == "__main__":
+    unittest.main()
