@@ -21,6 +21,12 @@ to decide; he is told only when he is needed (the scheduled task's prompt, WHEN 
 promotion of the shops that pay, the next round of applications once visitors come, and the approved
 shops on the site are not asked again.
 
+**His word on questions, 26/12, 14:16 Athens:** «μου όμως της ερωτήσεις με τη μορφή λίστας για να μπορώ να
+τις έχω μαζεμένες και να τις απαντάω μία-μία». Whatever waits for him is put as one numbered list, all the open
+ones together, each a line or two with what is proposed; a question keeps its number until he answers it. The list
+as it stands is in the handoff («THE OPEN QUESTIONS TO HIM»): every session puts that list, never one of its own,
+and takes a question off it, with his words, the moment he answers.
+
 **A mend goes on the site without asking when every one of these holds:**
 
 - it corrects what a rule already says (a wrong kind, a wrong card, a page or a check that fails), or

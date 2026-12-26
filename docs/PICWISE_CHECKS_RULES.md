@@ -2365,3 +2365,14 @@ are held light: it gains the night no memory, it changes only which products sho
 Left, each on the owner's word (put to him 5/12, 20:00 Athens): the «ανέβασε»; the main category
 off until the new shops fill those kinds (Claude's proposal; `"main_department": false` with his
 word), or on as he decided it; the closed categories (`kinds`) with it or not.
+
+### 25.4 Discount Golf Store kept whole (owner, 26/12, 14:16 Athens; up on the night of 26 to 27/12)
+
+Asked «Να κρατάμε και τα ρούχα και τα είδη golf του Discount Golf Store;», he answered: «Discount Golf Store
+κράτα το όλο». The shop, which pays, came into the feed on the night of 26/12 with 7,293 products; over 5,000, it kept
+only its main category (clothing: 4,214). `main_also` in `data/shop_cap_switch.json`
+(`{"Discount Golf Store": ["sporting goods"]}`; `shop_department.also_of`) keeps another of Google's categories beside
+the main one of a shop named there: 7,265 of its 7,293 products may pass, at most 5,000 on the site as for every
+shop, each after its first check. A shop not named is as before; a main category that closes still takes the shop out
+whole. Measured on the server's data (run 51935103686): the first night the same 40 searches card for card; the night
+after 87,678 -> 90,711 products, the shop 1,743 -> 3,421, no shop left with none.

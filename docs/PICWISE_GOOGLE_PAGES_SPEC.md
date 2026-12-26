@@ -48,7 +48,9 @@ search the page answers (`query`), the page above it (`under`), the heading that
   beside it; how the page is put together. A department without products of its own holds its kinds.
 - **What Google reads:** a title and a description of the page's own figures; its one address; the path's
   `BreadcrumbList` and no data of a product (section 3); page 2 and on `noindex, follow`; links to the shops
-  `sponsored nofollow`, through `/out/`, which `robots.txt` keeps crawlers off.
+  `sponsored nofollow`, through `/out/`, which `robots.txt` keeps crawlers off; a robot that comes all the
+  same and names itself is given no shop's address (403, `seo.says_it_is_a_robot`, since 26/12: Meta's
+  `meta-externalagent` had asked 3,371 of them in three hours).
 - **Which pages there are:** 3,624 candidates, every kind of the site and its parts by type, material, colour,
   size, shape, maker and season, each asked of the server's own catalogue
   (`claude/look-google-pages`, read-only). A page is written in the tree with 8 products or more (10 at
