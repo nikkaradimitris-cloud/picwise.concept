@@ -62,9 +62,10 @@ def _switches(tmp: Path, *, closed: tuple[str, ...] = ()) -> category_scope.Swit
     return category_scope.read_switches(path)
 
 
-def _switch_file(tmp: Path, *, on: bool = True, most: int = 3) -> Path:
+def _switch_file(tmp: Path, *, on: bool = True, most: int = 3, also: dict | None = None) -> Path:
     path = tmp / "shop_cap_switch.json"
-    path.write_text(json.dumps({"cap": True, "most": most, "asked": most * 2, "main_department": on}), encoding="utf-8")
+    path.write_text(json.dumps({"cap": True, "most": most, "asked": most * 2, "main_department": on,
+                                **({"main_also": also} if also is not None else {})}), encoding="utf-8")
     return path
 
 
@@ -182,9 +183,9 @@ class SettleTests(unittest.TestCase):
         self.addCleanup(shop_department.reset_for_tests)
         self.folder = Path(self.tmp.name)
 
-    def _settle(self, products, rows=None, *, closed=(), on=True, most=3):
+    def _settle(self, products, rows=None, *, closed=(), on=True, most=3, also=None):
         shop_department.remember(_count(rows if rows is not None else products))
-        with patch.object(shop_department, "SWITCH_FILE", _switch_file(self.folder, on=on, most=most)):
+        with patch.object(shop_department, "SWITCH_FILE", _switch_file(self.folder, on=on, most=most, also=also)):
             return shop_department.settle(products, most=most, switches=_switches(self.folder, closed=closed), table={})
 
     def test_a_shop_with_the_most_or_fewer_is_left_as_it_is(self) -> None:
@@ -219,6 +220,33 @@ class SettleTests(unittest.TestCase):
         products = [_product(n, shop="Own", category="Gadgets") for n in range(5)]
         self.assertIsNone(self._settle(products))
         self.assertEqual(shop_department.last_note()["no_main"], ["Own"])
+
+    def test_a_store_of_one_thing_under_two_of_googles_lines_keeps_both_when_named(self) -> None:
+        # Discount Golf Store: a few more clothes than clubs (26/12).
+        clothes, clubs = "Apparel & Accessories > Clothing > Shirts & Tops", "Sporting Goods > Outdoor Recreation > Golf"
+        products = ([_product(n, shop="Fairway", category=clothes) for n in range(4)]
+                    + [_product(10 + n, shop="Fairway", category=clubs) for n in range(3)]
+                    + [_product(20, shop="Fairway", category=_IRONING), _product(30, shop="Volt", category=clubs)])
+        alone, both = [True] * 4 + [False] * 4 + [True], [True] * 7 + [False, True]
+        self.assertEqual(self._settle(products), alone)
+        self.assertNotIn("also", shop_department.last_note()["shops"][0])
+        self.assertEqual(self._settle(products, also={"Fairway": ["Sporting Goods"]}), both)
+        entry = shop_department.last_note()["shops"][0]
+        self.assertEqual((entry["main"], entry["also"], entry["kept"]), ("apparel & accessories", ["sporting goods"], 7))
+        with patch.object(ai_shelves, "answers", return_value={}):
+            again = [_product(50, shop="Fairway", category=clubs), _product(51, shop="Fairway", category=_IRONING)]
+            self.assertEqual([product.provider_product_id for product in shop_department.passing(again)], ["fai-50"])
+        # Named for another shop, or written as no list: the rule as it is.
+        self.assertEqual(self._settle(products, also={"Other": ["Sporting Goods"]}), alone)
+        self.assertEqual(self._settle(products, also={"Fairway": "Sporting Goods"}), alone)
+
+    def test_none_is_named_with_its_main_category_as_built(self) -> None:
+        self.assertEqual(shop_department.also_of(), {})
+
+    def test_a_closed_main_category_takes_the_shop_whole_whatever_is_named(self) -> None:
+        products = ([_product(n, shop="Paws", category=_PETS) for n in range(4)] + [_product(10, shop="Paws", category=_ELECTRONICS)])
+        self.assertEqual(self._settle(products, closed=("Animals & Pet Supplies",), also={"Paws": ["Electronics"]}), [False] * 5)
+        self.assertEqual(shop_department.last_note()["shops_out"], 1)
 
     def test_the_switch_off_changes_nothing(self) -> None:
         products = ([_product(n, shop="Volt", category=_ELECTRONICS) for n in range(3)]
