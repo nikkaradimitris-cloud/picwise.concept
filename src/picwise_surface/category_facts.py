@@ -38,7 +38,7 @@ from picwise_providers.state import loaded_prepared_at
 from picwise_search import resolve_live_search
 
 from .category_pages import CategoryPage, note_count, open_pages, path_to
-from .home_store_facts import answers_its_kind, is_a_shop
+from .home_store_facts import answers_its_kind
 from .reference import (
     _display_price,
     _feed_product_dict_complete,
@@ -330,7 +330,7 @@ def work_out_page(
     prices = [row.amount for row in rows]
     by_shop: dict[str, list[Listed]] = {}
     for row in rows:
-        if row.shop and is_a_shop(row.shop):
+        if row.shop:
             by_shop.setdefault(row.shop, []).append(row)
     shops = tuple(
         ShopLine(name, len(items), items[0].price)

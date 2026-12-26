@@ -14,11 +14,17 @@ shop's own name, and nothing is added:
 - "Greenera (UK)" reads "Greenera", "SafeFort (UK)" "SafeFort".
 
 A name these would leave empty is kept as Awin gives it. Of the 75 shops of 12/11 these
-were the eight; "Shopping Ads: Google & Bing" names no shop and is kept as it is, for the
-owner to ask Awin about.
+were the eight.
+
+Some of Awin's names are not the shop's at all (`_OWN_NAMES`): 4,997 products of 26/12 said
+"View at Shopping Ads: Google & Bing", and the button opened Bennimarceau. There the card says
+what the shop's own site calls itself, read on its own pages (each shop's asked on 2026-12-26,
+from the server: `og:site_name` and the end of its pages' titles, `shop_price_look.py --names`
+on `claude/look-shop-prices`).
 """
 from __future__ import annotations
 
+import html
 import re
 
 _PROGRAMME_PREFIX = re.compile(r"^(?:affiliates?|affiliate\s+program(?:me)?)\s*[-–:]\s*", re.IGNORECASE)
@@ -32,6 +38,20 @@ _STRAPLINE = re.compile(r"\s+-(?=\S).*$")
 _COUNTRY_IN_BRACKETS = re.compile(r"\s*\((?:uk|gb)\)\s*$", re.IGNORECASE)
 
 
+# What a shop's own site calls itself, where Awin's name for its programme is another's, a description or stuffed
+# with words to be found by. By Awin's name, in small letters.
+_OWN_NAMES = {
+    "shopping ads: google & bing": "Bennimarceau",
+    "harfi": "Sophelia & Co",
+    "spacelift creators": "Dalby UK",
+    "tyres uk": "Tyres.net",
+    "opulensi perfumes lattafa sapil anfar": "Opulensi",
+    "bare kind bamboo socks": "Bare Kind",
+    "bluebells flora florist": "Bluebells Flora",
+    "boogie bounce fitness rebounders": "Boogie Bounce",
+    "happy days factory flowers": "Happy Days Factory",
+}
+
 # Shops of one company, which a buyer who compares them should know. By the name as `shop_display_name` writes it, in
 # small letters; both read on 2026-12-26.
 # - Awin's "Tyres UK" (programme 12715) is Tyres.net, and Delticom's own site names Tyres.net and Tirendo as its own
@@ -40,7 +60,7 @@ _COUNTRY_IN_BRACKETS = re.compile(r"\s*\((?:uk|gb)\)\s*$", re.IGNORECASE)
 #   brands of The Sleep People (bedadvice.co.uk/nbf-members/the-sleep-people; The Sleep People says the same of itself
 #   on OnBuy): one maker of mattresses in Ossett, in four shops of ours.
 _COMPANIES = {
-    "tyres uk": "Delticom", "tyres.net": "Delticom", "tirendo uk": "Delticom", "tirendo": "Delticom",
+    "tyres.net": "Delticom", "tirendo uk": "Delticom", "tirendo": "Delticom",
     "the sleep people": "The Sleep People", "starlight beds": "The Sleep People",
     "the foam people": "The Sleep People", "extreme comfort": "The Sleep People",
 }
@@ -54,6 +74,9 @@ def company_of(shown_name: str) -> str:
 def shop_display_name(name: str) -> str:
     """The shop's name without the words of its affiliate programme (see above)."""
     original = " ".join(str(name or "").split()).strip()
+    own = _OWN_NAMES.get(html.unescape(original).casefold())
+    if own:
+        return own
     shown = _PROGRAMME_PREFIX.sub("", original)
     shown = _PROGRAMME_SUFFIX.sub("", shown)
     shown = _STRAPLINE.sub("", shown)

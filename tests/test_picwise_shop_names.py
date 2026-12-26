@@ -1,7 +1,9 @@
 """A shop's name as a buyer knows it (owner, 2026-11-13; `picwise_surface.shop_names`).
 
 The button read "View at Geepas Partner Program": Awin names a shop after its affiliate
-programme. Only the programme's words come off; nothing is added.
+programme. Only the programme's words come off; nothing is added, but where Awin's name is not
+the shop's at all ("Shopping Ads: Google & Bing", whose button opens Bennimarceau): there the
+shop's own site says its name.
 """
 from __future__ import annotations
 
@@ -49,16 +51,30 @@ _READ_AS = {
     "Watch Enclave Affiliate Programme": "Watch Enclave",
 }
 
+# What the shop's own site calls itself (asked of each on 2026-12-26).
+_BY_ITS_OWN_SITE = {
+    "Harfi": "Sophelia & Co",
+    "Opulensi Perfumes Lattafa Sapil Anfar": "Opulensi",
+    "Shopping Ads: Google & Bing": "Bennimarceau",
+    "Spacelift Creators": "Dalby UK",
+}
+
 
 class ShopNameTests(unittest.TestCase):
     def test_the_programme_s_words_come_off_and_nothing_else(self) -> None:
         self.assertEqual(len(_LIVE_SHOPS), 75)
         for name in _LIVE_SHOPS:
-            self.assertEqual(shop_display_name(name), _READ_AS.get(name, name), name)
+            self.assertEqual(shop_display_name(name), _BY_ITS_OWN_SITE.get(name) or _READ_AS.get(name, name), name)
+
+    def test_a_name_that_is_not_the_shop_s_gives_way_to_its_own_site_s(self) -> None:
+        for name, own in (("Tyres UK", "Tyres.net"), ("  tyres  uk ", "Tyres.net"), ("Shopping Ads: Google &amp; Bing", "Bennimarceau"),
+                          ("Happy Days Factory Flowers", "Happy Days Factory"), ("Tirendo UK", "Tirendo UK"), ("Tyres UK Direct", "Tyres UK Direct")):
+            self.assertEqual(shop_display_name(name), own, name)
 
     def test_nothing_is_added_and_a_name_is_never_emptied(self) -> None:
         for name in _LIVE_SHOPS:
-            self.assertTrue(set(shop_display_name(name).split()) <= set(name.split()), name)
+            if name not in _BY_ITS_OWN_SITE:
+                self.assertTrue(set(shop_display_name(name).split()) <= set(name.split()), name)
         self.assertEqual(shop_display_name("Affiliate Programme"), "Affiliate Programme")
         self.assertEqual(shop_display_name("  Geepas   Partner Program "), "Geepas")
         # A dash with a space on both sides may belong to the name.
