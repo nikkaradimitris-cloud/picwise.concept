@@ -497,6 +497,17 @@ def look_at_checks(check: Health, runner: Run) -> None:
     if awin.get("waits"):
         check.say(f"checks, a reading of Awin waits for the owner's word: {int(awin.get('products') or 0):,} products")
     check.limit(bool(awin.get("waits")), "a reading of Awin that would put many shops out waits for the owner's word (rules 5.6.3)")
+    joined = note.get("joined_shops") if isinstance(note.get("joined_shops"), dict) else {}
+    if joined:
+        # The shops that said yes at Awin and neither link carries (`picwise_providers.joined_shops`).
+        check.say("checks, the joined shops in neither link: "
+                  + (f"{int(joined.get('listed') or 0)} on the list" + ("" if joined.get("on") else " (the switch off: not asked for)")
+                     + (f"; new {', '.join(map(str, joined['new']))}" if joined.get("new") else "")
+                     + (f"; out {', '.join(map(str, joined['out']))}" if joined.get("out") else "")
+                     + (f"; waiting {int(joined['waiting'])}" if joined.get("waiting") else "")
+                     if "listed" in joined else f"the last list stands: {joined.get('why')}"))
+    check.limit(bool(joined.get("kept_as_it_was")),
+                "more of the joined shops gone at once than a night puts out: Awin's reading looked wrong, the list kept as it was")
     if applied.get("applied"):
         check.say(f"checks applied by the preparation: {len(applied.get('shops_out') or {})} shops out "
                   f"({int(applied.get('products_of_shops_out') or 0):,} products), {int(applied.get('cut') or 0):,} products cut, "

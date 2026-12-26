@@ -45,6 +45,7 @@ import re
 import sys
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
@@ -303,6 +304,45 @@ def report_joined_feeds(applied: Mapping[str, tuple[str, str]], listed: Mapping[
         say(f"  {name} ({ident}, {department}): " + "; ".join(parts))
 
 
+# The words of a feed link whose value says nothing private, told as it is; of every other one
+# only how many values it holds (its columns by their names).
+_TOLD_WHOLE = ("language", "format", "delimiter", "compression", "adultcontent")
+
+
+def link_shape(link: str) -> str:
+    """How a feed link names what it asks for, told without the link: its words in their order,
+    each with how many values it holds ("fid (57)"), the columns and the format as they are;
+    never the key, a feed's number or the address (25/12, for the shops that pay to come in by
+    themselves: whether the second link names its feeds one by one, so that a joined shop's
+    feed can be asked for beside them, `docs/PICWISE_DAILY_WORK.md`, the order's step 1)."""
+    path, _, query = re.sub(r"^[a-z]+://[^/]+", "", str(link or "").strip(), flags=re.IGNORECASE).partition("?")
+    parts = [urllib.parse.unquote(part) for part in path.split("/")]
+    if "apikey" not in parts:
+        return "no key in its path" if any(parts) else "not set"
+    rest = parts[parts.index("apikey") + 2:]
+    while rest and not rest[-1]:
+        rest.pop()
+
+    def named(word: str) -> str:
+        return word if re.fullmatch(r"[A-Za-z][A-Za-z_-]*", word) else "a word not a name"
+
+    said = []
+    for word, value in zip(rest[::2], rest[1::2]):
+        values = [item for item in value.split(",") if item]
+        if word.lower() == "columns":
+            said.append(f"columns ({len(values)}): " + ", ".join(named(item) for item in values))
+        elif word.lower() in _TOLD_WHOLE:
+            said.append(f"{word} {value}")
+        else:
+            said.append(f"{named(word)} ({len(values)})")
+    if len(rest) % 2:
+        said.append("one word more")
+    if query:
+        names = {name for name, _ in urllib.parse.parse_qsl(query, keep_blank_values=True)}
+        said.append("asked too: " + ", ".join(sorted(named(name) for name in names)))
+    return "; ".join(said) or "nothing after its key"
+
+
 def feed_list(key: str, get: Get) -> list[dict[str, str]]:
     """The product feed list: one row a feed, its columns named as Awin names them."""
     status, body = get(FEED_LIST.format(key=key), {"Accept": "text/csv"})
@@ -394,6 +434,8 @@ def main(*, get: Get = _get, sleep: Callable[[float], None] = time.sleep, enviro
     def say(line: str) -> None:
         print(mask(line))
 
+    for number, link in enumerate(links, start=1):
+        say(f"the feed's link {number}, how it asks: {link_shape(link)}")
     copies = feed_copies(cache_dir)
     shops: dict[str, str] = {}
     for copy in copies:

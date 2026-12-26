@@ -601,5 +601,82 @@ class IpCordlessAndCordedPhonesTests(unittest.TestCase):
         self.assertEqual(broader_concepts("ip_phone"), ("ip_phone", "desk_phone"))
         self.assertEqual(broader_concepts("cordless_phone"), ("cordless_phone", "desk_phone"))
 
+class TillCardAndLargeFormatPrintersTests(unittest.TestCase):
+    """The home page's "One honest pick" for a printer on 25/12 was a till's receipt printer, the middle
+    price of 225 "printers", of which the shops' own types and titles say 11 are POS printers, 14 large
+    format ones and about as many print plastic ID cards (run 51786410035): the lexicon knew the label
+    printer apart and none of these. A search for a printer is for one that prints documents. Google files
+    them all on one line, and a shop's type can be as wide ("Mobile Printers"), so the title tells them:
+    one of them named in it, or "direct thermal" or "thermal transfer", which print labels and tickets and
+    no document (the card the home page showed after the kinds of their own: "CUSTOM D4 302-K 203 x 203
+    DPI Wired Direct thermal / Thermal transfer"). A bare "thermal printer" stays a printer (a till's, a
+    label's or a sheet's), as a photo printer does."""
+
+    LINE = "Electronics > Print, Copy, Scan & Fax > Printers, Copiers & Fax Machines"
+    PATH = "Default Category/Peripherals/Printers &amp; Accessories/"
+    OTHER = "Default Category/PC Components/Other"
+
+    def test_each_by_the_shops_words(self) -> None:
+        for product_type, category, title, kind in (
+            ("POS Printers", "POS Printers", "Fixturon TM-P80II (121): Mobile Receipt, Autocutter, Bluetooth, USB-C", "receipt_printer"),
+            ("POS Printers", "POS Printers", "Fixturon TM-T20IV, Thermal POS receipt printer, USB+Serial+Ethernet", "receipt_printer"),
+            ("POS Printers", "POS Printers", "Fixturon D4 thermal ticket printer", "receipt_printer"),
+            ("Large Format Printers", "Large Format Printers", "Fixturon TM-600 large format printer Wi-Fi Inkjet", "large_format_printer"),
+            ("Large Format Printers", "Large Format Printers", "Fixturon T250 24-in Printer", "large_format_printer"),
+            (self.PATH + "Plastic Card Printers", self.LINE, "Fixturon ZC300 plastic card printer Thermal transfer Colour", "card_printer"),
+            (self.OTHER, self.LINE, "Fixturon 300 ID Card Printer with Smart Card Encoding (Dual-Sided)", "card_printer"),
+            (self.PATH + "Mobile Printers", self.LINE, "Fixturon D4 302-K 203 x 203 DPI Wired Direct thermal / Thermal transfer", "label_printer"),
+            (self.OTHER, self.LINE, "Fixturon T8306 Thermal Transfer Printer (6in wide. 300dpi)", "label_printer"),
+            (self.PATH + "Mobile Printers", self.LINE, "Fixturon SRP-350V 180 x 180 DPI Wired Direct thermal POS printer", "receipt_printer"),
+            (self.PATH + "Mobile Printers", self.LINE, "Fixturon TM-T70II (032) 180 x 180 DPI Wired Thermal POS printer", "receipt_printer"),
+        ):
+            with self.subTest(title=title):
+                self.assertEqual(_kinds(product_type, category, title), {kind})
+
+    def test_a_document_or_photo_printer_keeps_its_kind(self) -> None:
+        for product_type, category, title in (
+            ("Multifunction Printers", "Multifunction Printers", "Fixturon Home XP-4205"),
+            ("Laser Printers", "Laser Printers", "Fixturon HL-L2445DW"),
+            ("Inkjet Printers", "Inkjet Printers", "Fixturon MG2551S Inkjet Printer"),
+            (self.PATH + "Laser Printers", self.LINE, "Fixturon LaserJet M209dw Printer"),
+            (self.PATH + "Photo Printers", self.LINE, "Fixturon SQUARE Link - White photo printer Thermal 800 x 800 DPI"),
+            (self.PATH + "Photo Printers", self.LINE, "Fixturon Dock photo printer Dye-sublimation/Thermal transfer 300 x 300 DPI"),
+            (self.PATH + "Mobile Printers", self.LINE, "Fixturon TR150 Colour Inkjet Printer A4 Wi-Fi"),
+            (self.OTHER, self.LINE, "Fixturon TP-230 Thermal Printer - Grey"),
+        ):
+            with self.subTest(title=title):
+                self.assertEqual(_kinds(product_type, category, title), {"printer"})
+        self.assertEqual(_kinds("Label Printers", "Label Printers", "Fixturon QL-820 label printer"), {"label_printer"})
+
+    def test_the_dots_alone_say_no_document_and_not_which(self) -> None:
+        for title, kinds in (
+            ("Fixturon TSP143III 203 x 203 DPI Wired & Wireless", {"__uncertain_kind__"}),
+            ("Fixturon TM88 180 x 180 DPI Wired", {"__uncertain_kind__"}),
+            ("Fixturon HL-L8230CDW laser printer Colour 600 x 600 DPI A4", {"printer"}),
+            ("Fixturon CP1500 photo printer Dye-sublimation 300 x 300 DPI", {"printer"}),
+        ):
+            with self.subTest(title=title):
+                self.assertEqual(_kinds(self.PATH + "Mobile Printers", self.LINE, title), kinds)
+
+    def test_their_parts_are_none_of_them(self) -> None:
+        line = "Electronics > Print, Copy, Scan & Fax > Printer, Copier & Fax Machine Accessories"
+        for title in ("Fixturon Receipt Printer Paper Roll 80mm", "Power supply for POS printer"):
+            with self.subTest(title=title):
+                self.assertFalse(_kinds("Printer Accessories", line, title) & {"printer", "receipt_printer"})
+
+    def test_the_searches_read_their_own_kinds(self) -> None:
+        for query, kind in (
+            ("printer", "printer"), ("laser printer", "printer"), ("photo printer", "printer"), ("thermal printer", "printer"),
+            ("receipt printer", "receipt_printer"), ("pos printers", "receipt_printer"), ("ticket printer", "receipt_printer"),
+            ("id card printer", "card_printer"), ("plastic card printer", "card_printer"),
+            ("large format printer", "large_format_printer"), ("wide format printers", "large_format_printer"),
+            ("label printer", "label_printer"), ("card reader", "card_reader"),
+        ):
+            with self.subTest(query=query):
+                self.assertEqual(understand_product_query(query).concept_id, kind)
+        for kind in ("receipt_printer", "card_printer", "large_format_printer"):
+            self.assertEqual(broader_concepts(kind), (kind,))
+
+
 if __name__ == "__main__":
     unittest.main()
