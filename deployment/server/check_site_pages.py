@@ -6,19 +6,22 @@ Run on GitHub's runner by `.github/workflows/site-pages.yml`, since a scheduled 
 neither (2/12). A page is asked as a browser asks it with no script, so no search of this is kept
 among the visitors' (`/searched` keeps what a page's own script sends): the monthly check's pages
 (the scheduled task's part C.2), then every link of the home page, its footer's too, to the site
-itself, one at a time; never a shop's link (anything under `/out/`), never a form. Then the
-site's https certificate: its last day and the days left; fewer than 21 means its renewal is
-failing (the scheduled task's part C.3).
+itself, one at a time; never a shop's link (anything under `/out/`), never a form. Then, since the
+categories' pages opened to Google (2026-12-26), the pages `/sitemap.xml` names, 60 a day and others
+each day: each answers, names its own address and does not say `noindex`. Then the site's https
+certificate: its last day and the days left; fewer than 21 means its renewal is failing (the
+scheduled task's part C.3).
 
 Printed: each page that does not answer 200, or answers empty or with an error page; how many
 were asked; the certificate's last day; each limit passed as "over the limit: ...", else
 "within every limit". Links are printed as the site's own paths only. Always exits 0.
 
-    python3 deployment/server/check_site_pages.py [--site https://picwise.subby.cloud]
+    python3 deployment/server/check_site_pages.py [--site https://picwise.subby.cloud] [--given 60]
 """
 from __future__ import annotations
 
 import argparse
+import re
 import socket
 import ssl
 import sys
@@ -35,6 +38,9 @@ SITE = "https://picwise.subby.cloud"
 PAGES = ("/", "/about", "/privacy", "/terms", "/cookies", "/contact", "/affiliate-disclosure", "/robots.txt", "/health")
 # The home page's links asked, at most.
 MOST_LINKS = 150
+# The pages given to Google, and how many of them are asked a day (`--given`, for a release them all).
+SITEMAP = "/sitemap.xml"
+GIVEN = 60
 PAUSE = 0.3
 TIMEOUT = 20.0
 CERTIFICATE_DAYS = 21
@@ -110,6 +116,36 @@ def site_links(page: str, site: str = SITE, most: int = MOST_LINKS) -> list[str]
     return paths[:most]
 
 
+def sitemap_paths(text: str, site: str = SITE) -> list[str]:
+    """The paths of the site's own pages a sitemap names, each once, in their order."""
+    host = urlsplit(site).netloc
+    paths: list[str] = []
+    for url in re.findall(r"<loc>\s*([^<\s]+)\s*</loc>", text):
+        parts = urlsplit(url)
+        path = parts.path or "/"
+        if parts.netloc == host and path not in paths:
+            paths.append(path)
+    return paths
+
+
+def of_the_day(paths: list[str], count: int, day: int) -> list[str]:
+    """So many of them, spread over the whole list, others each day."""
+    if count >= len(paths):
+        return list(paths)
+    return [paths[(day + index * len(paths) // count) % len(paths)] for index in range(max(0, count))]
+
+
+def given_wrong(path: str, body: bytes, site: str = SITE) -> str:
+    """What a page given to Google says that it must not, "" for nothing."""
+    text = body.decode("utf-8", "replace")
+    if re.search(r'<meta name="robots" content="[^"]*noindex', text):
+        return "is in the sitemap and says noindex"
+    named = re.findall(r'<link rel="canonical" href="([^"]*)"', text)
+    if named != [site + path]:
+        return f"names {len(named)} addresses, not its own alone" if len(named) != 1 else "names another address as its own"
+    return ""
+
+
 def judged(status: int, body: bytes, why: str) -> str:
     """"" for a page that answered well, else what was wrong, in a few words."""
     if status == 0:
@@ -127,6 +163,7 @@ def main(argv: Iterable[str] | None = None, *, get: Fetch = fetch, read_certific
          now: datetime | None = None, sleep: Callable[[float], None] = time.sleep) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--site", default=SITE)
+    parser.add_argument("--given", type=int, default=GIVEN)
     args = parser.parse_args(list(argv) if argv is not None else sys.argv[1:])
     site = args.site.rstrip("/")
     now = now or datetime.now(timezone.utc)
@@ -158,6 +195,25 @@ def main(argv: Iterable[str] | None = None, *, get: Fetch = fetch, read_certific
         limits.append(f"the page {line}")
     if not home:
         limits.append("the home page could not be read: its links were not asked")
+    status, body, _why = get(site + SITEMAP)
+    named = sitemap_paths(body.decode("utf-8", "replace"), site) if status == 200 else []
+    if not named:
+        print(f"given to Google: no page ({'the sitemap names none' if status == 200 else f'the sitemap answered {status}'})")
+        limits.append("the sitemap names no page")
+    else:
+        today = of_the_day(named, args.given, now.toordinal())
+        wrongs = []
+        for path in today:
+            status, body, why = get(site + path)
+            wrong = judged(status, body, why) or given_wrong(path, body, site)
+            if wrong:
+                wrongs.append(f"{path} {wrong}")
+            sleep(PAUSE)
+        print(f"given to Google: {len(named)} pages in the sitemap, {len(today)} asked"
+              + ("; all as they should be" if not wrongs else f"; {len(wrongs)} not"))
+        for line in wrongs:
+            print(f"given: {line}")
+            limits.append(f"the page given to Google {line}")
     host = urlsplit(site).netloc
     ends, why = read_certificate(host)
     if ends is None:
