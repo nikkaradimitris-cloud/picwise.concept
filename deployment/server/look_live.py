@@ -41,7 +41,13 @@ def main(asked: list[str]) -> int:
         unmatched = re.findall(r"[^.]{0,40}could not match[^.]{0,80}", words)
         print(f"L|{item}|{status}|{len(page) // 1024} KB|{took:.2f} s|{html.unescape(title.group(1)) if title else ''}|{count.group(0).strip() if count else ''}" + (f"|UNMATCHED {unmatched[0].strip()}" if unmatched else ""))
         cards = re.findall(r"<article\b.*?</article>", page, re.S) or re.findall(r'<li class="pw-card.*?</li>', page, re.S)
-        for card in cards[:6]:
+        choices = re.findall(r'<a class="pw-kind-choice"[^>]*>(.*?)</a>', page, re.S)
+        if choices:
+            print("   ASKS " + " · ".join(_text(choice) for choice in choices))
+        if not cards:
+            main_part = page[page.find('class="pw-query-line"'):] if 'class="pw-query-line"' in page else page
+            print("   SAYS " + _text("<p " + main_part)[:420])
+        for card in cards[:3]:
             said = _text(card)
             price = re.search(r"(?:From )?£[\d,]+(?:\.\d\d)?", said)
             shop = re.search(r'class="pw-card-shop">(.*?)</p>', card, re.S)
