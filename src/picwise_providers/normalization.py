@@ -80,28 +80,18 @@ def _normalize_text(value: Any) -> str:
     return " ".join(str(value or "").split()).strip()
 
 
-# A title its shop cut at a length of its own, in the middle of a code: "39.6 cm (15.6&q" says an inch
-# sign, "Black &am" nothing yet. Small letters alone, and an inch sign only after a number: "B&Q" and
-# "h&m" are names.
-_CUT_INCHES_RE = re.compile(r"(?<=\d)&q(?:uo?)?$")
-_CUT_CODE_RE = re.compile(r"(?:&#x?[0-9a-fA-F]{0,5}|\s&(?:am?|nbs?))$")
-
-
 def readable_title(value: Any) -> str:
     """A title as a buyer reads it: the HTML codes a feed left in it read once ("22&quot;"
     is 22", "&amp;" is &), twice for a text encoded twice, then its spaces made single.
     Some shops' feeds carry their titles encoded (owner, 2026-11-24, «Ναι φτιάξε και τη μικρή
     διόρθωση»: PCHUB.UK 1,564 and GamingKit 1,577 titles of the catalogue read "22&quot;" on
-    the card, since the page escapes the title again). A code cut in the middle at the title's end
-    is read too: GamingKit's titles end at 70 letters, some with "(15.6&q" (2026-12-26, seen on
-    the page of laptops)."""
-    text = _CUT_CODE_RE.sub("", str(value or "").rstrip())
+    the card, since the page escapes the title again)."""
+    text = str(value or "")
     for _ in range(2):
         read = html.unescape(text)
         if read == text:
             break
         text = read
-    text = _CUT_CODE_RE.sub("", _CUT_INCHES_RE.sub('"', text.rstrip()))
     return _normalize_text(text)
 
 
