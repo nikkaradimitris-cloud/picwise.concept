@@ -13,7 +13,7 @@
 # The repository is public and so is this log: secrets and links never printed; counts, kinds, words of
 # titles and shops' names only.
 #
-# Run: 60, 2026-12-26 24:10 Athens: general words and others with the release of 28/12.
+# Run: 61, 2026-12-26 24:20 Athens: more of what people type.
 name: The pages for Google, counted (read-only)
 on:
   push:
@@ -147,7 +147,7 @@ jobs:
           PICWISE_PREPARED_CATALOGUE_FILE: ${{ runner.temp }}/look/catalogue.json.gz
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
-          cd new && python3 ../deployment/server/look_words.py --leave-out GamingKit --first 3 "home decor" "mens clothes" "womens clothes" "gifts for men" "gifts for her" "kids" "garden" "office" "kitchen" "samsung" "apple" "sony" "hp" "makita" "nike" "fila" "chanel" "michelin" "cushion" "rack" "tray" "frame" "pump" "machine" "stand" "cover" "case" "bag" "storage" "set" "black dress" "party dress" "white trainers" "winter coat" "dressing gown" "double mattress" "single bed with drawers" "l shaped sofa" "chesterfield sofa" "extending dining table" "corner desk" "wardrobe with mirror" "kids bed" "led strip lights" "solar lights" "fairy lights" "light bulbs" "gold necklace" "engagement ring" "hoop earrings" "refurbished laptop" "mechanical keyboard" "55 inch tv" "wireless earbuds" "usb c hub" "printer ink" "slow cooker" "fan heater" "tool box" "ladder" "garden shed" "bbq" "patio heater" "dior sauvage" "perfume for women" "yoga mat" "board games"
+          cd new && python3 ../deployment/server/look_words.py --leave-out GamingKit --first 2 "christmas tree lights" "solar light" "fairy lights" "usb c hub" "docking station" "usb hub" "coat" "mens coat" "womens coat" "sleeping bag" "tent" "bean bag" "sofa under" "garden table" "oil diffuser" "candle holder" "photo frame" "money box" "lunch box" "water bottle" "umbrella" "backpack" "suitcase" "hair dryer" "hair straighteners" "electric toothbrush" "shaver" "scales" "clock" "alarm clock" "radio" "record player" "guitar" "keyboard piano" "dash cam" "car seat" "roof box" "bike lock" "helmet" "scooter" "skateboard" "football boots" "tennis racket" "golf clubs" "golf balls" "swimming goggles" "wetsuit"
       - name: Remove the copies
         if: always()
         run: rm -rf "$RUNNER_TEMP/look"
