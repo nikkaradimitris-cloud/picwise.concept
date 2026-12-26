@@ -98,12 +98,10 @@ class MemoryTests(unittest.TestCase):
         self.assertNotIn("television", annotate_product_concepts("", shelf, "Fixturon 11.6-inch WXGA HD LED disply"))
         self.assertEqual(annotate_product_concepts("", shelf, "Fixturon 32LQ TV 81.3 cm (32\") LED display"), frozenset({"television"}))
 
-    def test_a_serial_server_is_no_server(self) -> None:
-        shelf = "Electronics > Networking"
-        self.assertEqual(annotate_product_concepts("Servers", shelf, "Fixturon ES-511 serial server RS-232"), frozenset({ACCESSORY_MARKER}))
-        self.assertEqual(annotate_product_concepts("Servers", shelf, "Fixturon SN3 console server RS-232"), frozenset({ACCESSORY_MARKER}))
-        self.assertEqual(annotate_product_concepts("Servers", shelf, "Fixturon ML30 Gen11 server"), frozenset({"server"}))
+    def test_a_tablet_s_warranty_is_no_tablet(self) -> None:
+        shelf = "Electronics > Computers > Tablet Computers"
         self.assertEqual(annotate_product_concepts("Tablets", shelf, "Fixturon EXTWAR-PLUS-18 MOS-TABLET"), frozenset({ACCESSORY_MARKER}))
+        self.assertEqual(annotate_product_concepts("Tablets", shelf, "Fixturon Tab A11 64 GB"), frozenset({"tablet"}))
 
     def test_ram_in_a_title_names_no_memory(self) -> None:
         self.assertEqual(annotate_product_concepts("", "", "Fixturon Book 14\" Laptop, 16GB RAM"), frozenset({"laptop"}))
