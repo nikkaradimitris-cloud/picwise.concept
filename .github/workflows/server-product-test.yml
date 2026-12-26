@@ -1,31 +1,18 @@
-# One look at whether a shop the nightly bot never asks answers for its products one at a
-# time (owner, 2026-11-21, of InStock UK, never asked by the bot since 26/10: «Πρώτα δοκιμή
-# σε λίγα»). The work is deployment/bot/shop_product_test.py, run on the server, as the
-# site's user and from the server's own address, with the release in use: its robots.txt,
-# its catalogue's first page, then a few of its products, one request at a time, a few
-# seconds apart, only what robots.txt allows; never an Awin link. It changes nothing on
-# the server.
+# What a buyer in the UK reads as the price on a few products' own pages, for the shops whose reader of prices never
+# agrees with their feed (the checks' rules 7.5: a look names the cause). deployment/bot/shop_price_look.py, run on the
+# server, as the site's user and from the server's own address in London, with the release in use: each shop's
+# robots.txt, then three of its products, one request at a time, a few seconds apart, only what robots.txt allows; never
+# an Awin link. It changes nothing on the server. The repository is public and so is this log: the server's names and
+# addresses are masked; shops' names, prices and the few words around them only.
 #
-# On a push of its own branch that changes the script or this file, or by hand. The
-# repository is public and so is this log: the server's names and addresses are masked;
-# the script prints the shop's host and counts, never an address or a product's name.
-#
-# Run: 2026-11-21, InStock UK, 12 products (to run again, change this line and push).
-name: Server product test (read-only)
+# Run: 2026-12-26 20:45 Athens, the first.
+name: The price a UK buyer reads (read-only)
 on:
   push:
-    branches: [claude/product-test-2026-11-21]
+    branches: [claude/look-shop-prices]
     paths:
       - '.github/workflows/server-product-test.yml'
-      - 'deployment/bot/shop_product_test.py'
-  workflow_dispatch:
-    inputs:
-      shop:
-        description: "The shop, as the feed names it"
-        default: "InStock UK"
-      sample:
-        description: "How many of its products"
-        default: "12"
+      - 'deployment/bot/shop_price_look.py'
 permissions:
   contents: read
 # Shared with server-setup.yml and server-deploy.yml: never while the server is set up or
@@ -91,28 +78,17 @@ jobs:
           names=$(ssh -n picwise 'hostname; hostname -f; hostname -I')
           for name in $names; do echo "::add-mask::$name"; done
           echo "connected"
-      - name: Ask a few of the shop's products, once
+      - name: Ask three products of each shop, once
         if: steps.connect.outcome == 'success'
-        env:
-          SHOP: ${{ inputs.shop || 'InStock UK' }}
-          SAMPLE: ${{ inputs.sample || '12' }}
         run: |
-          case "$SHOP" in
-            *[!A-Za-z0-9\ \&.-]*|'') echo "a shop's name of letters, digits, spaces, '&', '.' and '-' only"; exit 1 ;;
-          esac
-          case "$SAMPLE" in
-            *[!0-9]*|'') echo "a number of products"; exit 1 ;;
-          esac
-          [ "$SAMPLE" -ge 1 ] && [ "$SAMPLE" -le 30 ] || { echo "1 to 30 products"; exit 1; }
-          # The script from stdin, in a unit of its own with its own limits; the site's code
-          # (the release in use) on its path, and the feed's copies the preparation
-          # downloaded, so no key is needed.
           ssh picwise "sudo systemd-run --quiet --wait --pipe --collect \
             -p User=picwise -p Group=picwise -p WorkingDirectory=/srv/picwise/current \
             -p Environment=PYTHONPATH=/srv/picwise/current/src -p Environment=PYTHONDONTWRITEBYTECODE=1 \
-            -p Nice=10 -p MemoryHigh=2G -p MemoryMax=3G -p RuntimeMaxSec=20min \
+            -p Nice=10 -p MemoryHigh=1500M -p MemoryMax=2G -p RuntimeMaxSec=20min \
             -p NoNewPrivileges=yes -p ProtectSystem=strict -p ProtectHome=yes -p PrivateTmp=yes \
-            /usr/bin/python3 - --shop '$SHOP' --sample '$SAMPLE'" < deployment/bot/shop_product_test.py
+            /usr/bin/python3 - --shop Finediam --shop 'Santoro Milan' --shop MyBeauty.Boutique \
+            --shop 'Webbs Motorcycles' --shop Chargrilled --shop 'Optimum Nutrition UK' --shop WAU \
+            --shop 'ANCHOR & CREW' --shop 'Happy Days Factory Flowers' --shop 'EXG Pro'" < deployment/bot/shop_price_look.py
       - name: Remove the key from the runner
         if: always()
         run: rm -f ~/.ssh/deploy_key ~/.ssh/config

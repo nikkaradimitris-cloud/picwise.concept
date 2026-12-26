@@ -1,0 +1,133 @@
+"""What a buyer in the UK reads as the price on a few products' own pages: a read-only look (26/12/2026).
+
+    ssh picwise 'sudo systemd-run ... /usr/bin/python3 - --shop "Finediam" ...' < deployment/bot/shop_price_look.py
+
+The checks' rules 7.5: where a shop's reader of prices never agrees with its feed, the feed's price stands until a look
+names the cause. For each shop named, its robots.txt and then `SAMPLE` of its products whose page said another price than
+the feed on the last night, one request at a time, a few seconds apart, only what its robots.txt allows; never an Awin
+link, and a redirect to another site is not followed. For each: the feed's price, the price the bot read, and what the
+page itself says: its price for machines (schema.org, og:price) with its currency, the money amounts a reader sees with
+the words before them, the currency its Shopify store is on, and any words around "VAT". Read from the server in London,
+as a buyer in the UK is answered.
+
+Prints shops' names, prices and the few words around them; never an address, an id or a product's name. Changes nothing.
+"""
+from __future__ import annotations
+
+import argparse
+import gzip
+import html
+import json
+import os
+import re
+import sys
+import time
+from pathlib import Path
+from urllib.parse import urlsplit
+
+sys.path[:0] = [os.path.join(os.getcwd(), "src"), os.path.join(os.getcwd(), "deployment", "bot")]
+
+import shop_catalogue_test as look  # noqa: E402
+
+CHECKS = Path("/srv/picwise/shared/checks")
+SAMPLE = 3
+PAUSE = 4.0
+_MONEY = re.compile(r"((?:£|€|\$|GBP|EUR|USD)\s?\d[\d,]*(?:\.\d{1,2})?|\d[\d,]*\.\d\d\s?(?:GBP|EUR|USD|€))")
+_META = re.compile(r"<meta[^>]+(?:property|name|itemprop)=[\"']((?:og:|product:)?price(?::amount|:currency|Currency)?)[\"'][^>]*content=[\"']([^\"']*)[\"']", re.I)
+_LD = re.compile(r"<script[^>]+application/ld\+json[^>]*>(.*?)</script>", re.I | re.S)
+
+
+def _offers(value, found):
+    if isinstance(value, dict):
+        if "price" in value or "lowPrice" in value:
+            found.append((str(value.get("price") or value.get("lowPrice")), str(value.get("priceCurrency") or ""),
+                          str(value.get("valueAddedTaxIncluded", ""))))
+        for part in value.values():
+            _offers(part, found)
+    elif isinstance(value, list):
+        for part in value:
+            _offers(part, found)
+
+
+def read(text: str) -> dict:
+    offers: list = []
+    for block in _LD.findall(text):
+        try:
+            _offers(json.loads(html.unescape(block) if "&quot;" in block else block), offers)
+        except ValueError:
+            continue
+    shopify = re.search(r"Shopify\.currency\s*=\s*(\{[^}]*\})", text)
+    country = re.search(r"Shopify\.country\s*=\s*\"(\w+)\"", text)
+    body = re.sub(r"<(script|style|noscript|template)\b.*?</\1>", " ", text, flags=re.I | re.S)
+    words = " ".join(html.unescape(re.sub(r"<[^>]+>", " ", body)).split())
+    seen, money = set(), []
+    for match in _MONEY.finditer(words):
+        before = words[max(0, match.start() - 34):match.start()].strip()
+        if (match.group(1), before) in seen:
+            continue
+        seen.add((match.group(1), before))
+        money.append(f"...{before} {match.group(1)}")
+    vat = [words[max(0, m.start() - 45):m.end() + 35] for m in re.finditer(r"\bVAT\b", words)]
+    return {"machine": sorted(set(offers))[:6], "meta": sorted(set(_META.findall(text)))[:6],
+            "shopify": (shopify.group(1) if shopify else "") + (" " + country.group(1) if country else ""),
+            "money": money[:14], "vat": vat[:3]}
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--shop", action="append", default=[])
+    parser.add_argument("--sample", type=int, default=SAMPLE)
+    args = parser.parse_args()
+    from picwise_checks import bot_rows as B
+    from picwise_checks import ledger as L
+
+    wanted = {L.shop_name_key(name): name for name in args.shop}
+    of_shop: dict[str, list] = {}
+    clones = B.clones_switch().clones
+    for number in range(1, clones + 1):
+        # The files the night's preparation wrote for the bots: light beside the whole catalogue.
+        with gzip.open(B.bot_file(CHECKS / L.CANDIDATES_NAME, number=number, clones=clones), "rt", encoding="utf-8") as handle:
+            payload = json.load(handle)
+        shown = set(payload["shown"])
+        for values in payload["rows"]:
+            if values[0] in shown and L.shop_name_key(values[1]) in wanted:
+                of_shop.setdefault(values[1], []).append(B.row_from_record(values))
+        del payload, shown
+    book = L.load(CHECKS / L.LEDGER_NAME, shops=frozenset(of_shop))
+    for shop, rows in sorted(of_shop.items()):
+        apart = []
+        for row in sorted(rows, key=lambda row: row.key):
+            product = book.products.get(row.key)
+            if product is not None and product.site_price and product.feed_price and product.site_price != product.feed_price:
+                apart.append((row, product))
+        print(f"== {shop}: {len(rows)} shown, {len(apart)} whose page said another price")
+        if not apart:
+            continue
+        chosen = [apart[round(place * (len(apart) - 1) / max(1, args.sample - 1))] for place in range(min(args.sample, len(apart)))]
+        parts = urlsplit(chosen[0][0].address)
+        if "awin" in parts.netloc or not parts.netloc:
+            print("   no address of its own")
+            continue
+        robots = look.fetch(f"{parts.scheme}://{parts.netloc}/robots.txt", look.ROBOTS_BYTES)
+        rules = look.robots_rules(robots.body.decode("utf-8", "replace"))[0] if robots.status == 200 else []
+        if robots.status not in (200, 404, 410):
+            print(f"   its robots.txt answered {robots.status or robots.error}: nothing asked")
+            continue
+        for row, product in chosen:
+            parts = urlsplit(row.address)
+            path = parts.path or "/"
+            if not look.robots_allows(rules, path):
+                print("   its robots.txt keeps this one from us")
+                continue
+            time.sleep(PAUSE)
+            answer = look.fetch(row.address, 4 * 1024 * 1024)
+            said = read(answer.body.decode("utf-8", "replace")) if answer.status == 200 else {}
+            print(f"   feed £{product.feed_price}, the bot read {product.site_price} ({product.tie}, {product.price_on}); the page answered {answer.status}")
+            for name, value in said.items():
+                if value and value != " ":
+                    print(f"      {name}: {value}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
