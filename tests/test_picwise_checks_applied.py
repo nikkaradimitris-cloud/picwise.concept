@@ -186,6 +186,43 @@ class Rules55TheCategoryTests(unittest.TestCase):
         with gzip.open(self.folder / applied.SHELF_JOBS_NAME, "rt", encoding="utf-8") as handle:
             self.assertEqual(len(handle.read().splitlines()), 2)
 
+    def test_question_7_a_product_back_within_seven_nights_waits_for_its_category_behind_its_switch(self) -> None:
+        # Question (7) of 2026-12-25 (the general manager's order, step 4): on 12/12, 24 of
+        # PCHUB.UK's products came back within 7 nights of their cut with no category.
+        products = tuple(_named(number) for number in range(1, 21))
+        kettles = "Home & Garden > Kitchen & Dining > Kitchen Appliances > Electric Kettles"
+        self.write([{"k": self.key(product), "line": kettles, "tries": 0} for product in products[1:]])
+        returning = [product_key(products[0]), product_key(products[1])]
+        both = frozenset({row_key(products[0]), row_key(products[1])})
+        applied.apply_checks(products, decisions=_decisions(returning=returning), switch=True)
+        # As built, the switch off: both kept as the night before, the one not asked yet too.
+        self.assertFalse(applied.returning_needs_category())
+        self.assertEqual(applied.returning_row_keys(products, row_key), both)
+        self.assertEqual(applied.last_checks_note()["returning"],
+                         {"back": 2, "without_a_category": 1, "held_for_it": 0, "switch": False})
+        # On: the one the AI has not answered waits at the cap's gate, as a new one does.
+        with mock.patch.object(applied, "returning_needs_category", lambda: True):
+            self.assertEqual(applied.returning_row_keys(products, row_key), frozenset({row_key(products[1])}))
+            self.assertEqual(applied.last_checks_note()["returning"],
+                             {"back": 2, "without_a_category": 1, "held_for_it": 1, "switch": True})
+            self.assertFalse(applied.may_enter(products[0]))
+            # Answered, it is back the next night as kept the night before.
+            self.write([{"k": self.key(product), "line": kettles, "tries": 0} for product in products])
+            applied.apply_checks(products, decisions=_decisions(returning=returning), switch=True)
+            self.assertEqual(applied.returning_row_keys(products, row_key), both)
+            self.assertEqual(applied.last_checks_note()["returning"]["held_for_it"], 0)
+
+    def test_question_7_its_word_in_the_checks_switch(self) -> None:
+        self.assertFalse(applied.returning_needs_category())
+        word = self.folder / "checks_switch.json"
+        word.write_text(json.dumps({"cut": True, "returning_needs_category": True}), encoding="utf-8")
+        self.assertTrue(applied.returning_needs_category(word))
+        word.write_text(json.dumps({"cut": True}), encoding="utf-8")
+        self.assertFalse(applied.returning_needs_category(word))
+        self.assertFalse(applied.returning_needs_category(self.folder / "none.json"))
+        self.assertIn("data/checks_switch.json", __import__("picwise_providers.prepared_catalogue",
+                                                            fromlist=["_FROZEN_FILES"])._FROZEN_FILES)
+
     def test_too_many_with_no_category_in_one_night_none_is_cut(self) -> None:
         products = tuple(_named(number) for number in range(1, 21))
         self.write([{"k": self.key(product), "line": "", "tries": 0} for product in products[:3]]

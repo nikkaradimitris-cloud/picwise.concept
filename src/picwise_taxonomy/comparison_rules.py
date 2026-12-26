@@ -247,8 +247,6 @@ _SPEC: dict[str, tuple[tuple[str, ...], tuple[str, ...], str]] = {
     "monitor": (("efficiency_class",), ("screen", "resolution", "frequency"), "inches are a choice"),
     "light_bulb": (("efficiency_class",), ("power",), "efficiency decides"),
     "tyres": (("efficiency_class",), ("fitment",), "the EU label's wet grip and efficiency decide; size must match"),
-    "winter_tyres": (("efficiency_class",), ("fitment",), "the EU label decides; size must match"),
-    "summer_tyres": (("efficiency_class",), ("fitment",), "the EU label decides; size must match"),
     "car_battery": (("battery",), ("fitment",), "capacity decides; it must still fit"),
     "vacuum_cleaner": (("playtime", "efficiency_class"), ("power",), "runtime decides where it is cordless"),
     "robot_vacuum": (("playtime", "battery"), tuple(), "runtime decides"),

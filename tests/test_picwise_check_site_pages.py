@@ -4,8 +4,9 @@
 
 Pinned here, with no network: the monthly check's pages are asked, then every link of the home
 page to the site itself, each once, never a shop's link, another site, a mail or a phone; a page
-that does not answer 200, answers empty, with an error page or not at all is a limit; a
-certificate with fewer than 21 days left, or that cannot be read, is a limit; with none passed the
+that does not answer 200, answers empty, with an error page or not at all is a limit; the pages the
+sitemap names, some a day and others each day, answer, name their own address and do not say
+`noindex` (2026-12-26); a certificate with fewer than 21 days left, or that cannot be read, is a limit; with none passed the
 last line says "within every limit"; nothing printed is a shop's link or another site's address.
 """
 from __future__ import annotations
@@ -35,6 +36,14 @@ HOME = """<html><body>
 </body></html>"""
 
 
+GIVEN = [f"/uk/kind-{number}/" for number in range(100)]
+SITEMAP = ("<urlset>" + "".join(f"<url><loc>{pages.SITE}{path}</loc></url>" for path in GIVEN) + "</urlset>").encode()
+
+
+def _given(path: str, head: str = "") -> bytes:
+    return f'<html><head>{head or f"""<link rel="canonical" href="{pages.SITE}{path}">"""}</head>a page</html>'.encode()
+
+
 def _site(answers: dict[str, tuple[int, bytes, str]]):
     asked: list[str] = []
 
@@ -43,7 +52,9 @@ def _site(answers: dict[str, tuple[int, bytes, str]]):
         path = url[len(pages.SITE):] or "/"
         if path == "/":
             return 200, HOME.encode(), ""
-        return answers.get(path, (200, b"<html>a page</html>", ""))
+        if path == pages.SITEMAP:
+            return answers.get(path, (200, SITEMAP, ""))
+        return answers.get(path, (200, _given(path) if path in GIVEN else b"<html>a page</html>", ""))
 
     return get, asked
 
@@ -71,7 +82,10 @@ class SitePagesTests(unittest.TestCase):
         self.assertTrue(printed.rstrip().endswith("within every limit"))
         paths = [url[len(pages.SITE):] for url in asked]
         self.assertEqual(paths[:9], list(pages.PAGES))
-        self.assertEqual(paths[9:], ["/search?q=laptop", "/department/home", "/sitemap-for-people"])
+        self.assertEqual(paths[9:12], ["/search?q=laptop", "/department/home", "/sitemap-for-people"])
+        self.assertEqual(paths[12], "/sitemap.xml")
+        self.assertIn("given to Google: 100 pages in the sitemap, 60 asked; all as they should be", printed)
+        self.assertEqual(len(set(paths[13:])), 60)
 
     def test_never_a_shop_another_site_a_mail_or_a_phone(self) -> None:
         printed, asked = _run()
@@ -95,6 +109,22 @@ class SitePagesTests(unittest.TestCase):
             self.assertIn(line, printed)
         self.assertIn("; 5 did not answer well", printed)
         self.assertNotIn("within every limit", printed)
+
+    def test_the_pages_given_to_google(self) -> None:
+        self.assertEqual(pages.of_the_day(GIVEN, 200, 5), GIVEN)
+        first, second = pages.of_the_day(GIVEN, 50, 5), pages.of_the_day(GIVEN, 50, 6)
+        self.assertEqual(sorted(set(first) | set(second)), sorted(GIVEN))
+        noindex = '<meta name="robots" content="noindex, follow">'
+        printed, _asked = _run({
+            path: (200, _given(path, noindex if place == 0 else f'<link rel="canonical" href="{pages.SITE}/uk/another/">'), "")
+            for place, path in enumerate(pages.of_the_day(GIVEN, 60, NOW.toordinal())[:2])
+        } | {pages.of_the_day(GIVEN, 60, NOW.toordinal())[2]: (500, b"", "")})
+        self.assertIn("given to Google: 100 pages in the sitemap, 60 asked; 3 not", printed)
+        for words in ("is in the sitemap and says noindex", "names another address as its own", "answered 500"):
+            self.assertIn(words, printed)
+        self.assertIn("over the limit: the page given to Google", printed)
+        printed, _asked = _run({"/sitemap.xml": (404, b"not here", "")})
+        self.assertIn("over the limit: the sitemap names no page", printed)
 
     def test_a_certificate_near_its_end_or_unread_is_a_limit(self) -> None:
         printed, _asked = _run(days=10.5)

@@ -1,0 +1,454 @@
+"""The categories' pages, open to Google (owner, 2026-12-25, 15:50: «βγάλε live σελίδες των
+κατηγοριών ... η σελίδες είναι η υποδομή στο google φτιάξε με τα κριτήρια της google»;
+docs/PICWISE_GOOGLE_PAGES_SPEC.md; `picwise_surface.category_pages`, `category_facts`, `category_view`).
+
+Pinned here, through the deployed entry point:
+
+- the tree: a page with no name, a slug already taken or no page above it is left out; a page of a
+  batch not open is nowhere, neither served, linked nor in the sitemap;
+- a page answers its own search: the same four cards in the same order, the same count, the
+  Recommended in its place; every product in the list, cheapest first, 24 a page;
+- what Google reads: one address with its slash, in small letters, page 1 without its number, each a
+  301; a title and a description of the page's own figures; the path as `BreadcrumbList` and no data of
+  a product; page 2 `noindex` with its own address, linked by plain links; a page number the list
+  does not have, and a slug of no page, 404;
+- a page with fewer than `KEEP_PRODUCTS` tonight, or with none, answers but says `noindex` and leaves the
+  sitemap and the site's links;
+- every link to a shop is `sponsored nofollow`, through `/out/`; nothing reads as a price comparison,
+  nothing says "best";
+- the site's own tree (`data/category_pages.json`): every page's search is read as a kind, no two pages ask
+  the same, no page's name says what only a visitor can judge.
+
+Every product is a fixture: fictional brands and shops, `.invalid` addresses.
+"""
+from __future__ import annotations
+
+import html
+import io
+import json
+import re
+import sys
+import unittest
+from pathlib import Path
+from unittest import mock
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
+for path in (HERE, ROOT, ROOT / "src"):
+    if str(path) not in sys.path:
+        sys.path.insert(0, str(path))
+
+from api.index import app as wsgi_app  # noqa: E402
+from picwise_nlu.concept_understanding import understand_product_query  # noqa: E402
+from picwise_surface import category_facts, category_pages, category_view, home_store, seo  # noqa: E402
+from picwise_surface.category_pages import CategoryPage, tree_from  # noqa: E402
+from test_picwise_prepared_catalogue import _PreparedMixin  # noqa: E402
+from test_picwise_price_first import _ean  # noqa: E402
+
+_ORIGIN = "https://picwise.subby.cloud"
+_SHOPS = ("Fixture Lamp House", "Fixture Lights Direct", "Fixture Home Store")
+_TREE = {
+    "open": 1,
+    "pages": [
+        {"slug": "lighting", "name": "Lighting", "query": "lamp", "say": "lights and lamps", "mass": True, "department": "lighting"},
+        {"slug": "wall-lights", "name": "Wall lights", "query": "wall light", "under": "lighting", "by": "type"},
+        {"slug": "table-lamps", "name": "Table lamps", "query": "table lamp", "under": "lighting", "by": "type"},
+        {"slug": "brass-wall-lights", "name": "Brass wall lights", "query": "brass wall light", "under": "wall-lights", "by": "material"},
+        {"slug": "chrome-wall-lights", "name": "Chrome wall lights", "query": "chrome wall light", "under": "wall-lights", "by": "material"},
+        {"slug": "rattan-wall-lights", "name": "Rattan wall lights", "query": "rattan wall light", "under": "wall-lights", "by": "material"},
+        {"slug": "black-wall-lights", "name": "Black wall lights", "query": "black wall light", "under": "wall-lights", "by": "colour", "batch": 2},
+        {"slug": "furniture", "name": "Furniture", "department": "furniture"},
+        {"slug": "kettles-page", "name": "Kettles", "query": "kettle", "under": "furniture", "by": "type"},
+    ],
+}
+
+
+def _lamp(pid: str, title: str, price: float, shop: str, kind: str = "Wall Lights") -> list[str]:
+    return [
+        pid, title, title.split()[0], kind, "Home & Garden > Lighting",
+        f"https://fixture.example.invalid/out/{pid}", f"https://fixture.example.invalid/img/{pid}.jpg",
+        f"{price:.2f}", "GBP", "1", shop, "A fixture of the tests.", "local_test_fixture",
+        _ean(500000060000 + int(re.sub(r"\D", "", pid))), "", "", f"https://fixture.example.invalid/thumb/{pid}.jpg", "3.95",
+    ]
+
+
+def _rows() -> list[list[str]]:
+    rows = [
+        _lamp(f"w{number}", f"Fixturon {name} Wall Light {number}", 20.0 + 3 * number, _SHOPS[number % 3])
+        for number, name in enumerate(["Brass"] * 12 + ["Chrome"] * 3 + ["Black"] * 15 + ["Glass"] * 10, start=1)
+    ]
+    rows += [
+        _lamp(f"t{number}", f"Testline Ceramic Table Lamp {number}", 30.0 + number, _SHOPS[number % 2], "Table Lamps")
+        for number in range(101, 111)
+    ]
+    return rows
+
+
+def _call(path: str, query: str = "", method: str = "GET") -> tuple[str, dict[str, str], str]:
+    seen: dict[str, object] = {}
+
+    def start_response(status: str, headers: list[tuple[str, str]]) -> None:
+        seen["status"], seen["headers"] = status, dict(headers)
+
+    body = b"".join(
+        wsgi_app(
+            {"REQUEST_METHOD": method, "PATH_INFO": path, "QUERY_STRING": query, "wsgi.input": io.BytesIO(b""),
+             "wsgi.url_scheme": "https", "HTTP_HOST": "backup.example.invalid"},
+            start_response,
+        )
+    ).decode("utf-8")
+    return str(seen["status"]), seen["headers"], body  # type: ignore[return-value]
+
+
+def _markup(page: str) -> str:
+    page = re.sub(r"<script\b.*?</script>", "", page, flags=re.S)
+    return re.sub(r"<style\b.*?</style>", "", page, flags=re.S)
+
+
+def _text(page: str) -> str:
+    return " ".join(html.unescape(re.sub(r"<[^>]+>", " ", _markup(page).split("<body", 1)[1])).split())
+
+
+def _links(page: str) -> list[str]:
+    return [html.unescape(href) for href in re.findall(r'<a\b[^>]*\bhref="([^"]*)"', _markup(page))]
+
+
+def _canonical(page: str) -> list[str]:
+    return re.findall(r'<link rel="canonical" href="([^"]*)">', page)
+
+
+def _card_titles(page: str) -> list[str]:
+    return [html.unescape(title) for title in re.findall(r'<h2\b[^>]*class="pw-card-title">(.*?)</h2>', page, flags=re.S)]
+
+
+class TreeTests(unittest.TestCase):
+    def test_a_page_that_cannot_stand_is_left_out_with_all_under_it(self) -> None:
+        tree = tree_from({
+            "open": 2,
+            "pages": [
+                {"slug": "lamps", "name": "Lamps", "query": "lamp"},
+                {"slug": "lamps", "name": "Lamps again", "query": "lamp"},
+                {"slug": "no-name", "query": "lamp"},
+                {"slug": "nowhere", "name": "Nowhere", "query": "lamp", "under": "missing"},
+                {"slug": "deeper", "name": "Deeper", "query": "lamp", "under": "nowhere"},
+                {"slug": "desk-lamps", "name": "Desk lamps", "query": "desk lamp", "under": "lamps", "batch": 2},
+                "not a page",
+            ],
+        })
+        self.assertEqual(list(tree.pages), ["lamps", "desk-lamps"])
+        self.assertEqual(tree.children, {"lamps": ("desk-lamps",)})
+        self.assertEqual(tree.pages["lamps"].name, "Lamps")
+        self.assertEqual(tree_from(None).pages, {})
+        self.assertEqual(tree_from({"open": "x", "pages": []}).open, 0)
+
+    def test_a_page_is_never_open_before_the_one_it_is_reached_from(self) -> None:
+        tree = tree_from({
+            "open": 1,
+            "pages": [
+                {"slug": "lamps", "name": "Lamps", "query": "lamp", "batch": 2},
+                {"slug": "desk-lamps", "name": "Desk lamps", "query": "desk lamp", "under": "lamps", "batch": 1},
+            ],
+        })
+        self.assertEqual(tree.pages["desk-lamps"].batch, 2)
+        self.assertFalse(category_pages.is_open(tree.pages["desk-lamps"], tree))
+
+    def test_a_name_inside_a_sentence(self) -> None:
+        for name, said in (("Brass wall lights", "brass wall lights"), ("LED ceiling lights", "LED ceiling lights"),
+                           ("TV stands", "TV stands"), ("Tiffany table lamps", "Tiffany table lamps"),
+                           ("2 seater sofas", "2 seater sofas")):
+            self.assertEqual(category_pages.in_a_sentence(name), said)
+
+    def test_a_missing_or_broken_file_leaves_the_site_without_the_pages(self) -> None:
+        with mock.patch.dict("os.environ", {category_pages.TREE_ENV: "/no/such/file.json"}):
+            self.assertEqual(category_pages.category_tree().pages, {})
+            self.assertIsNone(category_pages.page_href_of("lamp"))
+            self.assertEqual(_call("/uk/lighting/")[0], "404 Not Found")
+
+
+class PriceRangeTests(unittest.TestCase):
+    def test_the_ranges_have_round_edges_and_hold_every_product(self) -> None:
+        prices = sorted([12.0, 14.5, 19.99, 22.0, 24.0, 31.0, 39.0, 45.0, 58.0, 72.0, 99.0, 140.0, 260.0])
+        ranges = category_facts.price_ranges(prices)
+        self.assertEqual(sum(item.count for item in ranges), len(prices))
+        self.assertIsNone(ranges[0].low)
+        self.assertIsNone(ranges[-1].high)
+        for before, after in zip(ranges, ranges[1:]):
+            self.assertEqual(before.high, after.low)
+            self.assertIn(before.high, category_facts._EDGES)
+
+    def test_too_few_or_all_at_one_price_have_none(self) -> None:
+        self.assertEqual(category_facts.price_ranges([10.0] * 7), ())
+        self.assertEqual(category_facts.price_ranges([10.0] * 40), ())
+
+
+class _TreeMixin(_PreparedMixin):
+    def setUp(self) -> None:
+        super().setUp()
+        category_pages.set_tree_for_tests(tree_from(_TREE))
+        self.addCleanup(category_pages.set_tree_for_tests, None)
+        category_pages.reset_counts_for_tests()
+        self.addCleanup(category_pages.reset_counts_for_tests)
+        category_facts.set_facts_for_tests(None)
+        self.addCleanup(category_facts.set_facts_for_tests, None)
+        home_store.set_home_store_on_for_tests(True)
+        self.addCleanup(home_store.set_home_store_on_for_tests, None)
+        self._write_feed(_rows())
+
+
+class PageTests(_TreeMixin, unittest.TestCase):
+    def test_it_answers_with_its_own_search(self) -> None:
+        status, headers, page = _call("/uk/wall-lights/")
+        self.assertEqual(status, "200 OK")
+        search = _call("/search", "q=wall%20light")[2]
+        self.assertEqual(_card_titles(page), _card_titles(search)[:4])
+        self.assertEqual(len(_card_titles(page)), 4)
+        self.assertEqual(page.count("pw-rec-badge"), search.count("pw-rec-badge"))
+        text = _text(page)
+        self.assertIn("40 wall lights listed in stock by 3 UK shops, from £23.00 to £140.00.", text)
+        self.assertIn("4 of 40", text)
+        self.assertIn("All 40 wall lights, cheapest first", text)
+        # Of the kind alone: no table lamp in it.
+        self.assertNotIn("Table Lamp", _markup(page).split("pw-gp-crumbs", 1)[1].split("More lighting")[0])
+
+    def test_what_it_says_of_itself_to_google(self) -> None:
+        _status, headers, page = _call("/uk/wall-lights/")
+        self.assertIn("<title>Wall lights: 40 in stock at 3 UK shops — PicWise</title>", page)
+        self.assertEqual(_canonical(page), [f"{_ORIGIN}/uk/wall-lights/"])
+        self.assertNotIn('name="robots"', page)
+        self.assertNotIn("X-Robots-Tag", headers)
+        description = html.unescape(re.search(r'<meta name="description" content="([^"]*)">', page).group(1))
+        self.assertTrue(description.startswith("40 wall lights listed in stock by 3 UK shops, from £23.00 to £140.00."))
+        self.assertEqual(page.count("<h1"), 1)
+        self.assertIn('<h1 class="pw-hs-h1">Wall lights</h1>', page)
+        blocks = re.findall(r'<script type="application/ld\+json">(.*?)</script>', page, flags=re.S)
+        self.assertEqual(len(blocks), 1)
+        data = json.loads(blocks[0])
+        self.assertEqual(data["@type"], "BreadcrumbList")
+        self.assertEqual(
+            [(item["position"], item["name"], item["item"]) for item in data["itemListElement"]],
+            [(1, "Home", f"{_ORIGIN}/"), (2, "Lighting", f"{_ORIGIN}/uk/lighting/"), (3, "Wall lights", f"{_ORIGIN}/uk/wall-lights/")],
+        )
+        # A visitor's browser keeps it for minutes, never a night.
+        self.assertRegex(headers["Cache-Control"], r"max-age=\d{2,3}\b")
+
+    def test_one_address(self) -> None:
+        for path, query, to in (
+            ("/uk/wall-lights", "", "/uk/wall-lights/"),
+            ("/uk/Wall-Lights/", "", "/uk/wall-lights/"),
+            ("/uk/wall-lights/", "page=1", "/uk/wall-lights/"),
+            ("/uk/wall-lights", "page=2", "/uk/wall-lights/?page=2"),
+            ("/uk/", "", "/"),
+            ("/department/lighting", "", "/uk/lighting/"),
+        ):
+            status, headers, _body = _call(path, query)
+            self.assertEqual((status, headers.get("Location")), ("301 Moved Permanently", to), path)
+        for path, query in (("/uk/no-such-page/", ""), ("/uk/wall-lights/", "page=9"), ("/uk/wall-lights/", "page=x"),
+                            ("/uk/wall-lights/brass/", ""), ("/uk/wall-lights/", "page=0")):
+            self.assertEqual(_call(path, query)[0], "404 Not Found", (path, query))
+        status, _headers, body = _call("/uk/wall-lights/", method="HEAD")
+        self.assertEqual((status, body), ("200 OK", ""))
+
+    def test_every_product_by_plain_links_page_after_page(self) -> None:
+        first, second = _call("/uk/wall-lights/")[2], _call("/uk/wall-lights/", "page=2")[2]
+        prices = []
+        for page, count in ((first, 24), (second, 16)):
+            block = _markup(page).split('id="all"', 1)[1].split("</section>", 1)[0]
+            found = [float(price) for price in re.findall(r"<b>£([\d.]+)</b>", block)]
+            self.assertEqual(len(found), count)
+            prices += found
+        self.assertEqual(prices, sorted(prices))
+        self.assertIn("/uk/wall-lights/?page=2#all", _links(first))
+        self.assertIn("/uk/wall-lights/#all", _links(second))
+        # The second page is no page for Google: its own address, `noindex`, and its links followed.
+        self.assertIn('<meta name="robots" content="noindex">', second)
+        self.assertEqual(_canonical(second), [f"{_ORIGIN}/uk/wall-lights/?page=2"])
+        self.assertIn("<h1 class=\"pw-hs-h1\">Wall lights, page 2</h1>", second)
+        self.assertEqual(_card_titles(second), [])
+
+    def test_its_parts_and_the_pages_beside_it(self) -> None:
+        page = _call("/uk/wall-lights/")[2]
+        # The first request counts its own; the parts are linked until they are known to have too few.
+        links = _links(page)
+        for href in ("/uk/lighting/", "/uk/brass-wall-lights/", "/uk/chrome-wall-lights/", "/uk/table-lamps/"):
+            self.assertIn(href, links)
+        self.assertIn("Wall lights by material", _text(page))
+        self.assertNotIn("/uk/black-wall-lights/", links)
+        category_facts.facts_of(category_pages.open_page("chrome-wall-lights"))
+        category_facts.facts_of(category_pages.open_page("rattan-wall-lights"))
+        links = _links(_call("/uk/wall-lights/")[2])
+        self.assertIn("/uk/brass-wall-lights/", links)
+        self.assertNotIn("/uk/chrome-wall-lights/", links)
+        self.assertNotIn("/uk/rattan-wall-lights/", links)
+
+    def test_a_batch_not_open_is_nowhere(self) -> None:
+        self.assertEqual(_call("/uk/black-wall-lights/")[0], "404 Not Found")
+        self.assertIsNone(category_pages.page_href_of("black wall light"))
+        self.assertNotIn("/uk/black-wall-lights/", _call("/sitemap.xml")[2])
+        opened = tree_from({**_TREE, "open": 2})
+        category_pages.set_tree_for_tests(opened)
+        self.assertEqual(_call("/uk/black-wall-lights/")[0], "200 OK")
+        self.assertIn(f"<loc>{_ORIGIN}/uk/black-wall-lights/</loc>", _call("/sitemap.xml")[2])
+
+    def test_few_products_stay_out_of_google_until_they_are_back(self) -> None:
+        status, _headers, page = _call("/uk/chrome-wall-lights/")
+        self.assertEqual(status, "200 OK")
+        self.assertIn('<meta name="robots" content="noindex">', page)
+        self.assertIn("3 chrome wall lights listed in stock by 3 UK shops", _text(page))
+        status, _headers, page = _call("/uk/rattan-wall-lights/")
+        self.assertEqual(status, "200 OK")
+        self.assertIn('<meta name="robots" content="noindex">', page)
+        # None says rattan: the search shows every wall light and says so, the page none of them.
+        self.assertIn("No shop on PicWise lists rattan wall lights as in stock tonight.", _text(page))
+        self.assertEqual(_card_titles(page), [])
+        listed = _call("/sitemap.xml")[2]
+        self.assertIn(f"<loc>{_ORIGIN}/uk/brass-wall-lights/</loc>", listed)
+        self.assertNotIn("chrome-wall-lights", listed)
+        self.assertNotIn("rattan-wall-lights", listed)
+        self.assertIsNone(category_pages.page_href_of("chrome wall light"))
+
+    def test_the_links_to_the_shops_and_the_words(self) -> None:
+        page = _call("/uk/wall-lights/")[2]
+        anchors = re.findall(r"<a\b[^>]*>", _markup(page))
+        to_shops = [anchor for anchor in anchors if "/out/" in anchor]
+        self.assertGreaterEqual(len(to_shops), 28)
+        for anchor in to_shops:
+            rel = re.search(r'rel="([^"]*)"', anchor).group(1).split()
+            self.assertIn("nofollow", rel)
+            self.assertIn("sponsored", rel)
+        for href in _links(page):
+            self.assertTrue(href.startswith(("/", "#")), href)
+        text = _text(page).lower()
+        self.assertNotRegex(text, r"compar|\bbest\b|\bcheapest in\b")
+        for words in ("How much do wall lights cost?", "Shops with wall lights", "How PicWise puts this page together",
+                      "No shop can pay for a place here.", "PicWise earns a commission from some shops"):
+            self.assertIn(words, _text(page))
+
+    def test_an_answer_that_left_out_a_word_of_the_search_is_not_the_pages(self) -> None:
+        facts = category_facts.work_out_page(category_pages.open_page("rattan-wall-lights"))
+        self.assertEqual(facts.count, 0)
+        self.assertIsNone(facts.first)
+
+    def test_a_departments_page(self) -> None:
+        status, _headers, page = _call("/uk/furniture/")
+        self.assertEqual(status, "200 OK")
+        self.assertIn("<title>Furniture from UK shops — PicWise</title>", page)
+        self.assertIn("/uk/kettles-page/", _links(page))
+        self.assertIn('aria-current="page"', page)
+        self.assertEqual(_canonical(page), [f"{_ORIGIN}/uk/furniture/"])
+        self.assertIn("One kind from UK shops, listed as in stock and updated every night.", _text(page))
+
+    def test_a_departments_kinds_with_parts_first_and_the_rest_in_one_list(self) -> None:
+        category_pages.set_tree_for_tests(tree_from({
+            "open": 1,
+            "pages": [
+                {"slug": "lights-and-more", "name": "Lights", "department": "lighting"},
+                {"slug": "table-lamps", "name": "Table lamps", "query": "table lamp", "under": "lights-and-more"},
+                {"slug": "wall-lights", "name": "Wall lights", "query": "wall light", "under": "lights-and-more"},
+                {"slug": "brass-wall-lights", "name": "Brass wall lights", "query": "brass wall light", "under": "wall-lights"},
+            ],
+        }))
+        page = _call("/uk/lights-and-more/")[2]
+        self.assertEqual(page.count('class="pw-gp-kind"'), 1)
+        body = _markup(page).split("pw-gp-head", 1)[1]
+        self.assertLess(body.index("See all wall lights"), body.index("More in Lights"))
+        self.assertGreater(body.index('href="/uk/table-lamps/"'), body.index("More in Lights"))
+        self.assertNotIn("See all table lamps", body)
+
+    def test_a_department_most_of_whose_kinds_have_no_parts_lists_them_all_first(self) -> None:
+        category_pages.set_tree_for_tests(tree_from({
+            "open": 1,
+            "pages": [
+                {"slug": "lights-and-more", "name": "Lights", "department": "lighting"},
+                {"slug": "wall-lights", "name": "Wall lights", "query": "wall light", "under": "lights-and-more"},
+                {"slug": "brass-wall-lights", "name": "Brass wall lights", "query": "brass wall light", "under": "wall-lights"},
+                {"slug": "table-lamps", "name": "Table lamps", "query": "table lamp", "under": "lights-and-more"},
+                {"slug": "ceramic-table-lamps", "name": "Ceramic lamps", "query": "ceramic table lamp", "under": "lights-and-more"},
+            ],
+        }))
+        body = _markup(_call("/uk/lights-and-more/")[2]).split("pw-gp-head", 1)[1]
+        listed = body[body.index("All kinds in Lights"):body.index("See all wall lights")]
+        for slug in ("wall-lights", "table-lamps", "ceramic-table-lamps"):
+            self.assertIn(f'href="/uk/{slug}/"', listed)
+
+    def test_the_site_leads_to_the_open_pages(self) -> None:
+        self.assertEqual(category_pages.page_href_of("Lamp"), "/uk/lighting/")
+        self.assertEqual(category_pages.department_href_of("lighting"), "/uk/lighting/")
+        self.assertIsNone(category_pages.department_href_of("tools"))
+        links = _links(_call("/")[2])
+        self.assertIn("/uk/lighting/", links)
+        self.assertNotIn("/department/lighting", links)
+
+
+class SitemapTests(_TreeMixin, unittest.TestCase):
+    def test_every_open_page_is_in_the_sitemap_and_open_to_google(self) -> None:
+        body = _call("/sitemap.xml")[2]
+        addresses = re.findall(r"<loc>(.*?)</loc>", body)
+        self.assertEqual(len(addresses), len(set(addresses)))
+        ours = [address for address in addresses if "/uk/" in address]
+        self.assertEqual(
+            ours, [_ORIGIN + category_pages.page_path(page) for page in category_pages.open_pages()]
+        )
+        self.assertEqual(addresses[: len(addresses) - len(ours)], [_ORIGIN + path for path in seo.INDEXABLE_PATHS + seo.METHOD_PATHS])
+
+    def test_without_the_home_page_as_a_store_there_are_no_pages(self) -> None:
+        home_store.set_home_store_on_for_tests(False)
+        self.assertEqual(_call("/uk/wall-lights/")[0], "404 Not Found")
+        self.assertNotIn("/uk/", _call("/sitemap.xml")[2])
+
+
+class TheSitesOwnTreeTests(unittest.TestCase):
+    """`data/category_pages.json`, written by hand from what the site's own search answered."""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.payload = json.loads(category_pages.TREE_PATH.read_text(encoding="utf-8"))
+        cls.tree = tree_from(cls.payload)
+
+    def test_no_line_of_the_file_was_left_out(self) -> None:
+        self.assertEqual(len(self.tree.pages), len(self.payload["pages"]))
+        self.assertGreaterEqual(self.tree.open, 1)
+
+    def test_addresses_and_names(self) -> None:
+        names = [page.name for page in self.tree.pages.values()]
+        self.assertEqual(len(names), len(set(names)))
+        for page in self.tree.pages.values():
+            self.assertRegex(page.slug, r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+            self.assertNotRegex(page.name.lower(), r"\b(?:best|cheap|cheapest|top|deals?|sale|compare|comparison)\b")
+            if page.under:
+                self.assertIn(page.by, category_view._GROUPS, page.slug)
+            self.assertLessEqual(len(f"{page.name} from UK shops — PicWise"), 70, page.name)
+
+    def test_every_departments_page_is_a_department_of_the_site(self) -> None:
+        known = {item["slug"] for item in json.loads((ROOT / "data" / "home_store.json").read_text(encoding="utf-8"))["departments"]}
+        for page in self.tree.pages.values():
+            if page.department:
+                self.assertIn(page.department, known)
+            if not page.under:
+                self.assertTrue(page.department, page.slug)
+            if not page.query:
+                self.assertTrue(page.department, page.slug)
+
+    def test_every_search_is_read_and_no_two_ask_the_same(self) -> None:
+        asked: dict[tuple, str] = {}
+        for page in self.tree.pages.values():
+            if not page.query:
+                continue
+            reading = understand_product_query(page.query)
+            self.assertTrue(reading.understood, page.slug)
+            self.assertEqual(reading.judgements, (), page.slug)
+            self.assertEqual(reading.condition_request, (), page.slug)
+            # "mens" and "men" ask the same; no page says one wording of another's search.
+            key = (reading.concept_id, frozenset(reading.filters))
+            self.assertNotIn(key, asked, f"{page.slug} asks what {asked.get(key)} asks")
+            asked[key] = page.slug
+
+    def test_a_part_asks_for_more_than_the_page_above_it(self) -> None:
+        for page in self.tree.pages.values():
+            above = self.tree.pages.get(page.under)
+            if above is None or not above.query or not page.query:
+                continue
+            self.assertNotEqual(category_pages.query_key(page.query), category_pages.query_key(above.query))
+
+
+if __name__ == "__main__":
+    unittest.main()

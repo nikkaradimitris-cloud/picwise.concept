@@ -365,6 +365,8 @@ class HealthTests(_AServer, unittest.TestCase):
                                                   "not_shown_until_checked": 5200,
                                                   "not_shown_until_checked_by_reason": {"never checked": 5200},
                                                   "held_by_the_gate": 61000, "candidates": 6500,
+                                                  "returning": {"back": 31, "without_a_category": 4,
+                                                                "held_for_it": 0, "switch": False},
                                                   "category": {"answers": True, "no_category": 4093,
                                                                "held_by_its_brake": False, "not_asked_yet": 812}}})
         self.write(self.folder / "shelves-night.json", {"night": "2026-11-22", "asked": 812, "answered": 790,
@@ -378,6 +380,14 @@ class HealthTests(_AServer, unittest.TestCase):
                       "named for the bot's next night 6,500", lines)
         self.assertIn("checks, the AI's categories on 2026-11-22: 812 asked, 790 answered (21 no line fits), "
                       "0 refused, 22 left; $0.06", lines)
+        # Question (7) of 25/12: the products back within 7 nights of their cut, with no category yet.
+        self.assertIn("checks, back within 7 nights of their cut: 31 products, 4 of them with no category yet "
+                      "(kept as the night before: the word that holds them is off)", lines)
+        self.write(self.note, {**note, "checks": {"applied": True, "shops_out": {}, "cut": 1,
+                                                  "returning": {"back": 31, "without_a_category": 4,
+                                                                "held_for_it": 4, "switch": True}}})
+        self.assertIn("checks, back within 7 nights of their cut: 31 products, 4 of them with no category yet, "
+                      "held at the gate for it 4", self.printed())
         self.write(self.note, {**note, "checks": {"applied": True, "category": {"no_category": 90000,
                                                                                "held_by_its_brake": True}}})
         self.write(self.folder / "shelves-night.json", {"night": "2026-11-22", "asked": 9000, "cost_usd": 9.98,
@@ -690,6 +700,97 @@ class CountSearchesTests(unittest.TestCase):
         self.assertTrue(done.stdout.splitlines()[-1].startswith(("within every limit", "over the limit: ")))
 
 
+class CountVisitsTests(unittest.TestCase):
+    """The visits by where they came from (the general manager's order of 2026-12-25, step 3):
+    read from the site's own access log, numbers and the sources' names only."""
+
+    LINES = [
+        '127.0.0.1 - - [21/Nov/2026:10:00:00 +0000] "GET /?s=ig HTTP/1.1" 200 5000 "https://l.instagram.com/" '
+        '"Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X)"',
+        '127.0.0.1 - - [21/Nov/2026:10:00:05 +0000] "GET /search?q=my+private+words HTTP/1.1" 200 5000 '
+        '"https://picwise.subby.cloud/?s=ig" "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X)"',
+        '127.0.0.1 - - [21/Nov/2026:10:00:09 +0000] "GET /out/feed?pid=7&q=my+private+words HTTP/1.1" 302 0 '
+        '"https://picwise.subby.cloud/search?q=my+private+words" "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X)"',
+        '127.0.0.1 - - [21/Nov/2026:11:00:00 +0000] "GET /search?q=laptop HTTP/1.1" 200 5000 "https://www.google.co.uk/" '
+        '"Mozilla/5.0 (Windows NT 10.0; Win64; x64)"',
+        '127.0.0.1 - - [21/Nov/2026:11:00:01 +0000] "GET /assets/site.css HTTP/1.1" 200 900 "https://picwise.subby.cloud/" '
+        '"Mozilla/5.0 (Windows NT 10.0; Win64; x64)"',
+        '127.0.0.1 - - [21/Nov/2026:11:00:02 +0000] "POST /searched HTTP/1.1" 204 0 "https://picwise.subby.cloud/" '
+        '"Mozilla/5.0 (Windows NT 10.0; Win64; x64)"',
+        '127.0.0.1 - - [21/Nov/2026:11:00:03 +0000] "GET /nothing-here HTTP/1.1" 404 0 "-" "Mozilla/5.0 (X11; Linux)"',
+        '127.0.0.1 - - [21/Nov/2026:12:00:00 +0000] "GET / HTTP/1.1" 200 5000 "-" "Mozilla/5.0 (compatible; Googlebot/2.1)"',
+        '127.0.0.1 - - [21/Nov/2026:12:00:01 +0000] "GET / HTTP/1.1" 200 5000 "-" "curl/8.5.0"',
+        '127.0.0.1 - - [21/Nov/2026:12:00:02 +0000] "GET /search?q=tv HTTP/1.1" 200 5000 "-" "PicWise meter (read-only)"',
+        '127.0.0.1 - - [21/Nov/2026:12:00:03 +0000] "GET / HTTP/1.1" 200 5000 "-" "-"',
+        '127.0.0.1 - - [19/Nov/2026:09:00:00 +0000] "GET /?s=07700900123 HTTP/1.1" 200 5000 "-" "Mozilla/5.0 (Linux; Android 15)"',
+        '127.0.0.1 - - [19/Nov/2026:09:00:01 +0000] "GET /about HTTP/1.1" 200 5000 "https://www.pinterest.co.uk/" '
+        '"Mozilla/5.0 (Linux; Android 15)"',
+        '127.0.0.1 - - [21/Nov/2026:13:00:00 +0000] "GET /about HTTP/1.1" 200 5000 "https://example.invalid/blog" '
+        '"Mozilla/5.0 (Macintosh)"',
+        '127.0.0.1 - - [22/Nov/2026:01:00:00 +0000] "GET / HTTP/1.1" 200 5000 "-" "Mozilla/5.0 (today, not counted yet)"',
+        '127.0.0.1 - - [14/Nov/2026:01:00:00 +0000] "GET / HTTP/1.1" 200 5000 "-" "Mozilla/5.0 (eight days ago)"',
+        "[2026-11-21 10:00:00 +0000] [123] [INFO] Booting worker with pid: 123",
+    ]
+
+    def printed(self, lines) -> str:
+        out = io.StringIO()
+        with redirect_stdout(out):
+            self.assertEqual(
+                count_searches.main(["--dir", tempfile.mkdtemp(), "--visits"], now=NOW, read_log=lambda since, until: lines),
+                0,
+            )
+        return out.getvalue()
+
+    def test_the_visits_are_counted_by_where_they_came_from_numbers_only(self) -> None:
+        text = self.printed(self.LINES)
+        self.assertIn(
+            "visits, yesterday (2026-11-21): 4 pages asked by browsers (2 of them searches), 3 arrivals from outside "
+            "(another site 1, google 1, our link ig 1); the shops' buttons pressed 1; asked by robots and tools that say so 4\n",
+            text,
+        )
+        self.assertIn(
+            "visits, the 7 days 2026-11-15 to 2026-11-21: 6 pages asked by browsers (2 of them searches), 5 arrivals from "
+            "outside (another site 1, google 1, our link ig 1, our link, another word 1, pinterest 1); the shops' buttons "
+            "pressed 1; asked by robots and tools that say so 4 (the log holds them from 2026-11-19)\n",
+            text,
+        )
+        # Nothing of a visitor: no search's words, no word typed into an address, no browser, no address.
+        for words in ("private", "laptop", "07700", "iphone", "windows", "android", "127.0.0.1", "example", "eight", "today"):
+            self.assertNotIn(words, text.casefold())
+
+    def test_a_log_that_cannot_be_read_is_said_and_nothing_else(self) -> None:
+        text = self.printed(None)
+        self.assertIn("visits: not read (the site's access log could not be read)\n", text)
+        self.assertTrue(text.startswith("searches by visitors: "))
+
+    def test_where_a_visit_came_from(self) -> None:
+        self.assertEqual(count_searches.where_from("/?s=pin", "https://www.pinterest.com/"), "our link pin")
+        self.assertEqual(count_searches.where_from("/?s=IG", "-"), "our link ig")
+        self.assertEqual(count_searches.where_from("/", "https://l.instagram.com/?u=x"), "instagram")
+        self.assertEqual(count_searches.where_from("/", "https://www.bing.com/search?q=x"), "bing")
+        self.assertEqual(count_searches.where_from("/", "https://picwise.subby.cloud/search?q=x"), "the site itself")
+        self.assertEqual(count_searches.where_from("/", ""), "none")
+        self.assertEqual(count_searches.where_from("/", "not an address"), "none")
+
+    def test_the_log_is_the_site_s_own_of_those_days(self) -> None:
+        seen = {}
+
+        def run(argv, **kwargs):
+            seen["argv"] = argv
+            return subprocess.CompletedProcess(argv, 0, stdout="a line\n", stderr="")
+
+        with mock.patch.object(count_searches.subprocess, "run", run):
+            self.assertEqual(count_searches.read_access_log(date(2026, 11, 15), date(2026, 11, 22)), ["a line"])
+        self.assertEqual(seen["argv"][:3], ["journalctl", "-u", "picwise-web.service"])
+        self.assertIn("2026-11-15 00:00:00 UTC", seen["argv"])
+        self.assertIn("2026-11-22 00:00:00 UTC", seen["argv"])
+        with mock.patch.object(count_searches.subprocess, "run", side_effect=OSError("no journal")):
+            self.assertIsNone(count_searches.read_access_log(date(2026, 11, 15), date(2026, 11, 22)))
+        failed = subprocess.CompletedProcess([], 1, stdout="", stderr="no")
+        with mock.patch.object(count_searches.subprocess, "run", return_value=failed):
+            self.assertIsNone(count_searches.read_access_log(date(2026, 11, 15), date(2026, 11, 22)))
+
+
 class WorkflowTests(unittest.TestCase):
     def test_the_workflow_only_reads_pins_the_server_and_removes_the_key(self) -> None:
         workflow = (ROOT / ".github" / "workflows" / "server-health.yml").read_text(encoding="utf-8")
@@ -700,6 +801,7 @@ class WorkflowTests(unittest.TestCase):
         self.assertIn('echo "::add-mask::$name"', workflow)
         self.assertIn("ssh picwise 'sudo python3 -' < deployment/server/print_health.py", workflow)
         self.assertIn('< deployment/server/count_searches.py', workflow)
+        self.assertIn('sudo python3 - $check --visits" < deployment/server/count_searches.py', workflow)
         self.assertIn("if: always()\n        run: rm -f ~/.ssh/deploy_key ~/.ssh/config", workflow)
         # Nothing that changes the server, and no visitor's search read out.
         for word in ("systemctl restart", "systemctl start", "systemctl stop", "rm -rf", "shared/searches", "deploy.sh"):

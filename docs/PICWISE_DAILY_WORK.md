@@ -59,17 +59,20 @@ rejected. Instagram 1 follower, Pinterest 0; the four posts of November were see
 and every one advertised shops the account is not joined to (Geepas, InStock UK).
 
 **The release of the night of 25 to 26/12** (the printers' kinds and the joined shops, under his
-standing words): the work branch's code at `119d929`, once both test jobs of that commit are green
-(run 51792446911), up between 00:05 and 02:30 Athens: it prepares the catalogue (about 45 minutes), and
+standing words): the work branch's code at `4c2049e`, once both test jobs of that commit are green
+(run 51793901529), up between 00:05 and 02:30 Athens: it prepares the catalogue (about 45 minutes), and
 the day's one preparation of 25/12 is spent. The session of his Project that built it wakes at 00:05 for
 it; if at 01:00 the site's branch is not there and nothing says why, the day's session does it, before
 04:00 Athens (02:00 UTC), or leaves it for after 09:30. The night's recording (03:07 UTC) then names the
-first three shops, and the preparation of 04:17 asks for them.
+first three shops, and the preparation of 04:17 asks for them. Going back: `c4a4d08`. **Up at 00:06
+Athens on 26/12** (the session of his Project; run 51855000627, success; prepared 22:52 UTC: 79,938
+products of 101 shops; 15 of 15 pages and 12 of 12 searches the same; health 51860685300 within every
+limit, 91 pages answered).
 
 **The order, the first not done first:**
 
 1. **A shop that pays comes in by itself** (question (4) of 25/12, answered by the role). Built and
-   tried on 25/12 (`4d21121`, `119d929`; `picwise_providers.joined_shops`), its switch on
+   tried on 25/12 (`4d21121` to `4c2049e`; `picwise_providers.joined_shops`), its switch on
    (`data/joined_shops_switch.json`, with the numbers): the checks' recording names each night, from
    Awin's programmes and feed list, the feeds of the joined programmes neither link carries (one
    English feed for the UK each, imported within 7 days, 3 new shops a night, the largest first), and
@@ -77,7 +80,10 @@ first three shops, and the preparation of 04:17 asks for them.
    as he gave it. No new link is asked of him for an approval any more. The trial (run 51788338106):
    8 shops come in, 7 with products, at most 19,207 of them, so about 31% of the catalogue would pay
    in place of 15.6%. Their products show only once the checks passed them on their own sites, so they
-   come over the days after. To read each morning: the health's line "checks, the joined shops in
+   come over the days after. Left out for now: The Happy Puzzle Company, whose 1,813 rows carry no
+   category words (run 51792522224; the AI could name them from their titles); Direnza, McIntosh UK and
+   Tech Trade, feeds not imported for a week and more; Geekbuying and GL Technologies, joined of old,
+   whose feeds are for the United States and date from May. To read each morning: the health's line "checks, the joined shops in
    neither link", the shops new in the night, the AI's cost, what the checks say of each new shop.
 2. **The shop window tells the truth.** The home page and the departments show a kind only when its
    search answers with it: on the site since 25/12 13:15 UTC (`c4a4d08`): the drum vacuum shown as the
@@ -88,9 +94,20 @@ first three shops, and the preparation of 04:17 asks for them.
    change, all printers, "printer" 223 -> 177, its Recommended a Canon i-SENSYS; run 51791729512).
    Then question (8), a narrower kind with no product shows none in its search too, its broader kind
    the first of the two searches to try; **not for the winter and summer tyres**: the shops' rows
-   carry no season (run 50452565930), so "none" would be false, and Tyres UK pays. Until a page is
-   right a post does not lead to it (read before the post goes out).
-3. **How many came, and from where, never who** (his word of 24/11, «πόσοι ... όχι ποιος»): the
+   carry no season (run 50452565930), so "none" would be false, and Tyres UK pays. **Built 26/12
+   behind its switch, off** (`6672066`, `975227a`; `picwise_providers.narrower_none`,
+   `data/narrower_none_switch.json`, read only when a search answers, so turning it prepares
+   nothing again): on the catalogue of 25/12 22:52 UTC (look 51863702912) 7 of the 45 narrower
+   kinds change, "play tent" 1,296 (miniatures as toys), "safety shoes" 867, "work trousers" 375,
+   "hiking boots" 80, "work gloves" 51, "robot vacuum" 9, "electric scooter" 1 -> none, 2,679 cards
+   of another kind gone; the tyres' seasons kept (5,945); the meter's other 47 searches the same.
+   Its «ανέβασε» is his: it changes what those searches show. Until a page is right a post does not
+   lead to it (read before the post goes out).
+3. **How many came, and from where, never who** (his word of 24/11, «πόσοι ... όχι ποιος»). **Its
+   first half read-only since 26/12** (`count_searches.py --visits`, the health run: the visits by
+   where they came from, from the site's own access log, numbers only; the 7 days to 24/12: none from
+   Instagram, Pinterest or our links, no shop's button pressed). Its second half, below, when the
+   posts bring visits: the
    visits and the presses of a shop's button counted by the word our own links carry (a post's
    `?s=ig`, `?s=pin`), numbers only, no cookie, nothing kept of a person; the same word passed on
    in Awin's own click reference, so that a commission says which channel brought it. First read
@@ -98,7 +115,11 @@ first three shops, and the preparation of 04:17 asks for them.
    words is his.
 4. Questions (5), (6) and (7) of 25/12 (a shop's main category changes only by a clear margin; the
    strategy's decision 4; a product back within 7 nights of its cut waits for its category), each
-   behind its switch with its numbers.
+   behind its switch with its numbers. **(7) built 26/12** (`e15ddc4`, `returning_needs_category` in
+   `data/checks_switch.json`, off). **(5) built 26/12** (`e3681af`, `main_margin` in
+   `data/shop_cap_switch.json`, 0; the night's note names each capped shop's second category). (6), decision 4 of the strategy of 27/11: a shop over its most keeps
+   first the products other shops sell too, with all their offers (today a product a cheaper shop
+   keeps is last), for the product pages of step 5.
 5. **Google's first part, built and hidden:** the strategy of 27/11 (the Project's PDF) and
    `docs/PICWISE_GOOGLE_PAGES_SPEC.md`, one kind first; then his «ναι», asked with a picture.
 6. **The price-drop notice** he asked for on 9/12 («θέλω να φτιαχτεί ο μηχανισμός για την ενημέρωση

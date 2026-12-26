@@ -34,7 +34,16 @@ from picwise_integrations import (  # noqa: E402
     send_subby_live_proof_event,
 )
 from picwise_search.live_search_resolver import parse_min_price, parse_shown_count  # noqa: E402
-from picwise_surface.seo import SITEMAP_PATH, declares_to_google, robots_txt, sitemap_xml  # noqa: E402
+from picwise_surface.category_pages import PREFIX, department_href_of, indexed_paths, open_page  # noqa: E402
+from picwise_surface.category_view import render_category_page  # noqa: E402
+from picwise_surface.seo import (  # noqa: E402
+    INDEXABLE_PATHS,
+    METHOD_PATHS,
+    SITEMAP_PATH,
+    declares_to_google,
+    robots_txt,
+    sitemap_xml,
+)
 from picwise_surface.home_store import PART_ADDRESSES, PARTS_BUILT, home_store_on  # noqa: E402
 from picwise_surface.store_pages import dress_info_page, offer_page, render_offer_products, store_page  # noqa: E402
 from picwise_surface import (  # noqa: E402
@@ -57,6 +66,11 @@ if TYPE_CHECKING:
     from .app import PicwiseLocalApp
 
 _SUGGESTIONS_CACHE_CONTROL = "public, max-age=3600"
+# A category's page is the same for everyone until the night's catalogue: a browser keeps it for ten
+# minutes, so that going back to it is immediate.
+CATEGORY_CACHE_CONTROL = "public, max-age=600"
+# Beside the categories' pages, what answers a request for its headers alone.
+_HEAD_PATHS = frozenset({"/", "/robots.txt", SITEMAP_PATH, *INDEXABLE_PATHS, *METHOD_PATHS})
 
 
 def _response(
@@ -87,6 +101,11 @@ def answer(environ: dict[str, object], start_response: StartResponse, local_app:
     (`app.PicwiseRequestHandler`) alike."""
     method = str(environ.get("REQUEST_METHOD", "GET")).upper()
     path = str(environ.get("PATH_INFO", "/"))
+    if method == "HEAD" and (path.startswith(PREFIX) or path in _HEAD_PATHS):
+        # What a page would answer, without its words: asked by crawlers and link checkers of the
+        # pages Google may index. Never of the redirect to a shop, which records a click.
+        answer({**environ, "REQUEST_METHOD": "GET"}, start_response, local_app)
+        return [b""]
     host = str(environ.get("HTTP_HOST") or environ.get("SERVER_NAME") or "picwise.subby.cloud")
     scheme = str(environ.get("wsgi.url_scheme", "https"))
 
@@ -115,9 +134,9 @@ def answer(environ: dict[str, object], start_response: StartResponse, local_app:
         return _response("200 OK", "text/plain; charset=utf-8", body, start_response)
 
     if path == SITEMAP_PATH and declares_to_google():
-        # The pages Google may index, each at its one address (`picwise_surface.seo`);
-        # while nothing is declared to Google (owner, 12/11), a page not found.
-        body = sitemap_xml().encode("utf-8")
+        # The pages Google may index, each at its one address (`picwise_surface.seo`): the
+        # categories' open ones with them; while nothing is declared to Google, a page not found.
+        body = sitemap_xml(indexed_paths() if home_store_on() else ()).encode("utf-8")
         return _response("200 OK", "application/xml; charset=utf-8", body, start_response)
 
     if path == "/":
@@ -386,6 +405,24 @@ def answer(environ: dict[str, object], start_response: StartResponse, local_app:
             status, "application/json; charset=utf-8", body, start_response, cache_control="no-store"
         )
 
+    if home_store_on() and (path.startswith(PREFIX) or path == PREFIX.rstrip("/")):
+        # The categories' pages (`picwise_surface.category_pages`): an open page at its one
+        # address; the same without its last slash, or in capitals, leads there.
+        found = _category_answer(path, str(environ.get("QUERY_STRING", "")))
+        if found is not None:
+            status, headers, body = found
+            if status.startswith("301"):
+                start_response(status, [*headers, ("Content-Length", "0"), *SECURITY_HEADERS])
+                return [b""]
+            return _response(status, "text/html; charset=utf-8", body, start_response, cache_control=CATEGORY_CACHE_CONTROL)
+
+    if home_store_on() and path.startswith("/department/") and path.count("/") == 2:
+        # A department's page has moved to its category page once that is open.
+        moved = department_href_of(unquote(path[len("/department/"):]))
+        if moved:
+            start_response("301 Moved Permanently", [("Location", moved), ("Content-Length", "0"), *SECURITY_HEADERS])
+            return [b""]
+
     if home_store_on():
         # The store's other pages (docs/PICWISE_HOME_STORE_SPEC.md, section 7), only while
         # its switch is on and only those built; never indexed (`noindex` on each).
@@ -406,6 +443,26 @@ def answer(environ: dict[str, object], start_response: StartResponse, local_app:
     html = render_branded_not_found_page()
     body = html.encode("utf-8")
     return _response("404 Not Found", "text/html; charset=utf-8", body, start_response)
+
+
+def _category_answer(path: str, query_string: str) -> tuple[str, list[tuple[str, str]], bytes] | None:
+    """What a category's address answers: its page, a redirect to its one address, or None for a page
+    not found: a slug of no open page, or a page number its list does not have."""
+    if path in {PREFIX, PREFIX.rstrip("/")}:
+        # The market's own address: the home page is the United Kingdom's.
+        return "301 Moved Permanently", [("Location", "/")], b""
+    slug = unquote(path[len(PREFIX):]).strip("/")
+    page = open_page(slug.lower()) if slug and "/" not in slug else None
+    if page is None:
+        return None
+    asked = parse_qs(query_string).get("page", [])
+    if path != f"{PREFIX}{page.slug}/" or asked[:1] == ["1"]:
+        kept = f"?page={asked[0]}" if asked and asked[0].isascii() and asked[0].isdigit() and asked[0] != "1" else ""
+        return "301 Moved Permanently", [("Location", f"{PREFIX}{page.slug}/{kept}")], b""
+    if asked and not (len(asked) == 1 and asked[0].isascii() and asked[0].isdigit() and len(asked[0]) <= 4):
+        return None
+    html = render_category_page(page, number=int(asked[0]) if asked else 1)
+    return None if html is None else ("200 OK", [], html.encode("utf-8"))
 
 
 def _asset_response(path: str) -> tuple[str, bytes] | None:

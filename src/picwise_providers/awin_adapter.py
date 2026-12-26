@@ -6,6 +6,7 @@ import hashlib
 import io
 import json
 import os
+import re
 import sys
 import tempfile
 import time
@@ -519,6 +520,37 @@ def shop_key(product: ProviderProduct) -> str:
     return f"name:{name}" if name else ""
 
 
+# A shop that says a tyre in three columns, its maker, its model and, as its whole description, its size
+# ("Vredestein", "Wintrac", "205/55 R16 94H": Tyres UK, every one of its 4,778 tyres). Its card said
+# "Wintrac" at a price, of no size, all the sizes of a model were read as one product, and no search for a
+# size found it (found on 2026-12-26 with the categories' pages).
+_RIM_RE = re.compile(r"^(?:[vhs]?r|zr|rf|[bd])-?\d{1,2}(?:\.\d)?c?$", flags=re.IGNORECASE)
+_OF_A_SIZE_RE = re.compile(r"^[\w./x()+-]*\d[\w./x()+-]*$")
+_SIZE_AT_MOST = 30
+
+
+def _named_by_its_size(product: ProviderProduct, raw: Mapping[str, Any], shelf: str) -> str:
+    """The name of a tyre whose row says its size in its description alone, its maker and its size with
+    its model ("Vredestein Wintrac 205/55 R16 94H"), all the shop's own words; "" for any other row."""
+    size = " ".join(str(raw.get("description") or "").split())
+    if not size or len(size) > _SIZE_AT_MOST or "tires" not in shelf.lower():
+        return ""
+    parts = size.split()
+    if not any(_RIM_RE.match(part) for part in parts) or not all(_OF_A_SIZE_RE.match(part) for part in parts):
+        return ""
+    title = " ".join(str(product.title or "").split())
+    if not title or size.lower() in title.lower():
+        return ""
+    # "MICHELIN" as the maker is written everywhere else; "BKT" stays.
+    maker = " ".join(
+        word.capitalize() if word.isupper() and word.isalpha() and len(word) > 3 else word
+        for word in str(product.brand or "").split()
+    )
+    if maker.lower() in title.lower():
+        maker = ""
+    return f"{maker} {title} {size}".strip()
+
+
 def _with_aisle(product: ProviderProduct) -> ProviderProduct:
     """An Awin-format row given the Google shelf its words name (`awin_categories`), in the
     place and the form a Google-format row has it, its own category kept as its type: the
@@ -528,7 +560,7 @@ def _with_aisle(product: ProviderProduct) -> ProviderProduct:
     guess is read from the same words as the row's type, so it checked nothing."""
     from dataclasses import replace
 
-    from .ai_shelves import AI_KEY_COLUMN, second_link_answer
+    from .ai_shelves import AI_KEY_COLUMN, key_of, second_link_answer
     from .awin_categories import row_shelf
 
     raw = product.raw
@@ -543,6 +575,10 @@ def _with_aisle(product: ProviderProduct) -> ProviderProduct:
     shelf = by_ai or row_shelf(raw)
     if not shelf:
         return product
+    named = _named_by_its_size(product, raw, shelf)
+    if named and not key:
+        # The answers given for it stay under the name the shop wrote.
+        raw[AI_KEY_COLUMN] = key_of(product.title, product.brand, raw)
     shelf = sys.intern(shelf)
     own = " ".join(str(product.category_text or "").split())
     # In place: the row's own dict, made by the reader, so no row is copied.
@@ -555,7 +591,7 @@ def _with_aisle(product: ProviderProduct) -> ProviderProduct:
         raw[AI_KEY_COLUMN] = key
         for column in _AWIN_CATEGORY_COLUMNS:
             raw.pop(column, None)
-    return replace(product, category_text=shelf)
+    return replace(product, category_text=shelf, title=named or product.title)
 
 
 _OUT_OF_STOCK = {"0", "no", "n", "false", "out of stock", "out_of_stock", "outofstock", "sold out"}

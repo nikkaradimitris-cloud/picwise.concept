@@ -518,6 +518,13 @@ def look_at_checks(check: Health, runner: Run) -> None:
                       + (f" ({_counts(waiting)})" if isinstance(waiting, dict) and waiting else "")
                       + f"; at the cap's gate {int(applied.get('held_by_the_gate') or 0):,}, "
                       f"named for the bot's next night {int(applied.get('candidates') or 0):,}")
+        returning = applied.get("returning")
+        if isinstance(returning, dict) and returning.get("back"):
+            # Question (7) of 25/12: a product back within 7 nights of its cut, with no category.
+            check.say(f"checks, back within 7 nights of their cut: {int(returning.get('back') or 0):,} products, "
+                      f"{int(returning.get('without_a_category') or 0):,} of them with no category yet"
+                      + (f", held at the gate for it {int(returning.get('held_for_it') or 0):,}" if returning.get("switch")
+                         else " (kept as the night before: the word that holds them is off)"))
     elif applied:
         check.say(f"checks applied by the preparation: none ({applied.get('why')})")
     shops = applied.get("shop_cap") if isinstance(applied.get("shop_cap"), dict) else {}

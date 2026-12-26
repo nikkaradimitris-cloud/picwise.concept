@@ -1,0 +1,274 @@
+"""The categories' pages, each at an address of its own, for a visitor and for Google.
+
+The owner, 2026-12-25, 15:50: «βγάλε live σελίδες των κατηγοριών τα καταστήματα αλλάζουν
+κατά καιρούς η σελίδες είναι η υποδομή στο google φτιάξε με τα κριτήρια της google το καλύτερο
+δυνατό αποτέλεσμα που πρέπει να έχουμε για να κερδίσουμε το σεο στα χαμηλά λέξεις κλειδιά δες
+πόσες υποκατηγορίες έχει φτιάξε τα [pages] και τμηματικά ανεβαζέτα». The specification is
+docs/PICWISE_GOOGLE_PAGES_SPEC.md; this module holds which pages there are and where.
+
+`data/category_pages.json` is the tree, written by hand: a department ("Furniture"), its
+kinds ("Sofas"), a kind's parts ("3 seater sofas", "Grey 3 seater sofas"). Each page answers one
+distinct set of products, that of its own search (`query`), so a page and a search never
+disagree; never one wording among many (Google's guide of 2026-12-02: no separate page for
+each variation of a search).
+
+- An address never changes and is never used again for something else: the pages are what
+  stays while the shops come and go. `/uk/<slug>/`, the page's own name.
+- `open` is the last batch open: the pages of a later batch are nowhere, neither served nor
+  linked. A batch goes up by changing that number (nothing of the catalogue is prepared again).
+- A link of the site to a kind's search goes to the kind's page once it is open
+  (`page_href_of`), so that every page is reached by plain links from the home page.
+
+What a page knows of tonight's products is `category_facts`; how it is drawn, `category_view`.
+"""
+from __future__ import annotations
+
+import json
+import os
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any, Iterable
+from urllib.parse import quote
+
+PREFIX = "/uk/"
+TREE_PATH = Path(__file__).resolve().parents[2] / "data" / "category_pages.json"
+TREE_ENV = "PICWISE_CATEGORY_PAGES_FILE"
+# A page stays with Google while it has this many products or more; under it the page says
+# `noindex` and leaves the sitemap until they are back. It was opened from many more
+# (the tree's `_about`), so that a shop leaving for a night does not take it out.
+KEEP_PRODUCTS = 4
+
+
+@dataclass(frozen=True)
+class CategoryPage:
+    """One page of the tree. `query` is the search it answers; "" for a department's page,
+    which holds its kinds and no products of its own. `under` is the page above it, `by` the
+    heading that page lists it under ("material"). `say` is how a sentence names its
+    products after a number ("64 brass wall lights"), `mass` that its name takes "does", not
+    "do" ("How much does garden furniture cost?")."""
+
+    slug: str
+    name: str
+    query: str
+    under: str
+    by: str
+    batch: int
+    say: str
+    mass: bool = False
+    department: str = ""
+    # Whether its first word is a maker's name, "Michelin tyres", and keeps its capital in a sentence.
+    proper: bool = False
+
+    @property
+    def said(self) -> str:
+        """The page's name inside a sentence."""
+        return in_a_sentence(self.name, proper=self.proper)
+
+
+@dataclass(frozen=True)
+class CategoryTree:
+    open: int
+    pages: dict[str, CategoryPage]
+    children: dict[str, tuple[str, ...]] = field(default_factory=dict)
+    by_query: dict[str, str] = field(default_factory=dict)
+    by_department: dict[str, str] = field(default_factory=dict)
+
+
+_EMPTY = CategoryTree(open=0, pages={})
+_CACHE: dict[str, Any] = {"key": None, "tree": _EMPTY}
+_FOR_TESTS: dict[str, Any] = {}
+
+# A name whose first word keeps its capital inside a sentence.
+_PROPER = frozenset("Chesterfield Edison European Japanese Murano Scandinavian Tiffany".split())
+
+
+def in_a_sentence(name: str, *, proper: bool = False) -> str:
+    """"brass wall lights", "LED ceiling lights", "Tiffany table lamps", "T-shirts"."""
+    first = name.split(" ", 1)[0]
+    if proper or first in _PROPER or first[1:2] == "-" or (len(first) > 1 and any(letter.isupper() for letter in first[1:])):
+        return name
+    return name[:1].lower() + name[1:]
+
+
+def _text(value: Any) -> str:
+    return " ".join(str(value or "").split())
+
+
+def query_key(query: str) -> str:
+    return _text(query).casefold()
+
+
+def tree_from(payload: Any) -> CategoryTree:
+    """The tree of a file's content. A page without a name, with a slug already taken or
+    under a page that is not there is left out, and so is all that is under it."""
+    if not isinstance(payload, dict):
+        return _EMPTY
+    try:
+        last = int(payload.get("open") or 0)
+    except (TypeError, ValueError):
+        last = 0
+    pages: dict[str, CategoryPage] = {}
+    children: dict[str, list[str]] = {}
+    by_query: dict[str, str] = {}
+    by_department: dict[str, str] = {}
+    for item in payload.get("pages") or ():
+        if not isinstance(item, dict):
+            continue
+        slug, name, under = _text(item.get("slug")), _text(item.get("name")), _text(item.get("under"))
+        if not slug or not name or slug in pages or (under and under not in pages):
+            continue
+        try:
+            batch = int(item.get("batch") or 0)
+        except (TypeError, ValueError):
+            batch = 0
+        page = CategoryPage(
+            slug=slug,
+            name=name,
+            query=_text(item.get("query")),
+            under=under,
+            by=_text(item.get("by")),
+            # A page is never open before the page it is reached from.
+            batch=max(batch or 1, pages[under].batch if under else 1),
+            say=_text(item.get("say")) or in_a_sentence(name, proper=item.get("proper") is True),
+            mass=item.get("mass") is True,
+            department=_text(item.get("department")),
+            proper=item.get("proper") is True,
+        )
+        pages[slug] = page
+        if under:
+            children.setdefault(under, []).append(slug)
+        if page.query:
+            by_query.setdefault(query_key(page.query), slug)
+        if page.department:
+            by_department.setdefault(page.department, slug)
+    return CategoryTree(
+        open=last,
+        pages=pages,
+        children={slug: tuple(items) for slug, items in children.items()},
+        by_query=by_query,
+        by_department=by_department,
+    )
+
+
+def category_tree() -> CategoryTree:
+    """The tree, read again only when its file changes; empty when it is missing or
+    unreadable: then no page is served and every link leads to its search, as before them."""
+    if "tree" in _FOR_TESTS:
+        return _FOR_TESTS["tree"]
+    path = Path(str(os.environ.get(TREE_ENV) or "").strip() or TREE_PATH)
+    try:
+        stat = path.stat()
+        key = (str(path), stat.st_mtime_ns, stat.st_size)
+    except OSError:
+        return _EMPTY
+    if _CACHE["key"] != key:
+        try:
+            payload = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            payload = None
+        _CACHE.update(key=key, tree=tree_from(payload))
+    return _CACHE["tree"]
+
+
+def set_tree_for_tests(tree: CategoryTree | None) -> None:
+    """The tree a test gives; None leaves the site's own file again."""
+    if tree is None:
+        _FOR_TESTS.pop("tree", None)
+    else:
+        _FOR_TESTS["tree"] = tree
+
+
+NO_PAGES = _EMPTY
+
+
+def is_open(page: CategoryPage, tree: CategoryTree | None = None) -> bool:
+    tree = tree if tree is not None else category_tree()
+    return 1 <= page.batch <= tree.open
+
+
+def open_page(slug: str) -> CategoryPage | None:
+    """The page at this slug, once its batch is open."""
+    tree = category_tree()
+    page = tree.pages.get(slug)
+    return page if page is not None and is_open(page, tree) else None
+
+
+def open_pages() -> tuple[CategoryPage, ...]:
+    """Every open page, a page before those under it."""
+    tree = category_tree()
+    return tuple(page for page in tree.pages.values() if is_open(page, tree))
+
+
+def open_children(page: CategoryPage) -> tuple[CategoryPage, ...]:
+    tree = category_tree()
+    found = (tree.pages[slug] for slug in tree.children.get(page.slug, ()))
+    return tuple(child for child in found if is_open(child, tree))
+
+
+def path_to(page: CategoryPage) -> tuple[CategoryPage, ...]:
+    """The pages from the department down to this one, itself last."""
+    tree = category_tree()
+    found = [page]
+    while found[-1].under and len(found) < 10:
+        above = tree.pages.get(found[-1].under)
+        if above is None:
+            break
+        found.append(above)
+    return tuple(reversed(found))
+
+
+def page_path(page: CategoryPage | str) -> str:
+    slug = page if isinstance(page, str) else page.slug
+    return f"{PREFIX}{quote(slug, safe='-')}/"
+
+
+# How many products each page's search holds tonight, by the page's slug, as far as this
+# process has worked them out (`category_facts` writes it): a page known to have too few is
+# not linked in place of a search, nor in the sitemap.
+_COUNTS: dict[str, Any] = {"when": None, "counts": {}}
+
+
+def note_count(slug: str, count: int, when: Any) -> None:
+    if _COUNTS["when"] != when:
+        _COUNTS.update(when=when, counts={})
+    _COUNTS["counts"][slug] = int(count)
+
+
+def known_count(slug: str) -> int | None:
+    return _COUNTS["counts"].get(slug)
+
+
+def reset_counts_for_tests() -> None:
+    _COUNTS.update(when=None, counts={})
+
+
+def stands(page: CategoryPage) -> bool:
+    """Whether a page has enough tonight to be given to Google and linked from the site; a
+    department's page always, and a page not counted yet: it was opened having many."""
+    if not page.query:
+        return True
+    count = known_count(page.slug)
+    return count is None or count >= KEEP_PRODUCTS
+
+
+def page_href_of(query: str) -> str | None:
+    """The address of the open page that answers this search, or None: the site's links to a
+    kind lead there instead of the search, which Google is told not to index."""
+    tree = category_tree()
+    slug = tree.by_query.get(query_key(query))
+    page = tree.pages.get(slug or "")
+    if page is None or not is_open(page, tree) or not stands(page):
+        return None
+    return page_path(page)
+
+
+def department_href_of(department: str) -> str | None:
+    """The address of a department's open page (`data/home_store.json`'s slug), or None."""
+    tree = category_tree()
+    page = tree.pages.get(tree.by_department.get(department, ""))
+    return page_path(page) if page is not None and is_open(page, tree) else None
+
+
+def indexed_paths(pages: Iterable[CategoryPage] | None = None) -> tuple[str, ...]:
+    """The addresses the sitemap lists: every open page with enough products tonight."""
+    return tuple(page_path(page) for page in (open_pages() if pages is None else pages) if stands(page))

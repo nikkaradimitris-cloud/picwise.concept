@@ -24,6 +24,9 @@ on:
       packages:
         description: "Judge the feed in packages of rows on disk (feed_packages; yes or no)"
         default: "no"
+      shared_first:
+        description: "Decision 4 of 27/11 on, this code only: a capped shop keeps first what other shops sell too (yes or no)"
+        default: "no"
 permissions:
   contents: read
 jobs:
@@ -61,6 +64,8 @@ jobs:
           PICWISE_MEMORY_TRACE: "1"
           # The feed judged in packages (owner, 2026-11-25): its folder, or none.
           PICWISE_FEED_PACKAGES: ${{ inputs.packages == 'yes' && format('{0}/packages', runner.temp) || '' }}
+          # Decision 4 of 27/11 for this trial alone (shop_cap.SHARED_FIRST_ENV; question (6) of 25/12).
+          PICWISE_SHARED_FIRST: ${{ inputs.shared_first == 'yes' && 'on' || '' }}
         run: |
           mkdir -p "$RUNNER_TEMP/both"
           df -h "$RUNNER_TEMP" | awk 'NR==2 {print "the runner'"'"'s disk: " $4 " free"}'
@@ -107,6 +112,11 @@ jobs:
       - name: What each kept, by category and shop
         if: always()
         run: python3 .github/scripts/print_trial.py "$RUNNER_TEMP/one" "$RUNNER_TEMP/both"
+      - name: The products more than one shop sells, in each catalogue (decision 4 of 27/11)
+        if: always()
+        run: |
+          python3 .github/scripts/count_shared.py "the live site's code=$RUNNER_TEMP/live/catalogue.json.gz" \
+            "this code=$RUNNER_TEMP/both/catalogue.json.gz" || true
       - name: Remove the feeds
         if: always()
         run: rm -rf "$RUNNER_TEMP"/*.bin "$RUNNER_TEMP/one" "$RUNNER_TEMP/both" "$RUNNER_TEMP/live" "$RUNNER_TEMP/packages"

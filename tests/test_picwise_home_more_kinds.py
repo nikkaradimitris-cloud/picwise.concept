@@ -31,6 +31,7 @@ for path in (HERE, ROOT, SRC):
     if str(path) not in sys.path:
         sys.path.insert(0, str(path))
 
+from picwise_surface import category_pages  # noqa: E402
 from picwise_surface.home_store import (  # noqa: E402
     HOME_STORE_STYLES,
     Banner,
@@ -43,6 +44,16 @@ from picwise_surface.home_store import (  # noqa: E402
     render_home_store_page,
 )
 from picwise_surface.trends import load_trends_panel  # noqa: E402
+
+
+def setUpModule() -> None:
+    # With no category's page open: a link to a kind that has one leads there (`test_picwise_category_pages`).
+    category_pages.set_tree_for_tests(category_pages.NO_PAGES)
+
+
+def tearDownModule() -> None:
+    category_pages.set_tree_for_tests(None)
+
 
 # The sections and tiles of the home page of 2026-11-24: none of them is taken away.
 OF_24_11 = {

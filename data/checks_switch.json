@@ -2,5 +2,7 @@
   "_about": "The one switch of the checks' rules, 7.7 (docs/PICWISE_CHECKS_RULES.md). true: the preparation applies the checks' decisions (cuts, shops out, the page's price and stock, the cap's gate) and the photo check counts any failure as gone; false: none of it, the catalogue as before the checks. Read with the code (prepared_catalogue._FROZEN_FILES): turning it prepares the catalogue again. Owner, 2026-11-21: «Όχι, κόβει από το πρώτο βράδυ» (no nights of report only). True from 2026-11-22, on the owner's «Ανέβασε» after the look of task 7 (Fable): the checks cut from their first night live. Turned to false only on his word: every cut is then off from the next preparation, while the checks go on asking and recording.",
   "cut": true,
   "set": "2026-11-22",
-  "by": "the owner's «Ανέβασε», 2026-11-22 12:50 Athens, after the look of task 7"
+  "by": "the owner's «Ανέβασε», 2026-11-22 12:50 Athens, after the look of task 7",
+  "returning_needs_category": false,
+  "_about_returning": "Question (7) of 2026-12-25 (docs/PICWISE_DAILY_WORK.md, \"The general manager's order\", step 4; picwise_providers.checks_applied.returning_needs_category): true: a product back within 7 nights of its cut (the rules' 8.2) waits for its category as a new one does (5.5, 9.4), at the cap's gate; false: it is kept as the night before, its category answered or not, as built. Frozen with the code: turning it prepares the catalogue again. Turned on only on the owner's «ανέβασε»."
 }
