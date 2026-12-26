@@ -103,6 +103,77 @@ class MainCategoryTests(unittest.TestCase):
         self.assertEqual(mains, {"Volt": "electronics", "Even": "electronics"})
 
 
+class MarginTests(unittest.TestCase):
+    """Question (5) of 2026-12-25: a shop's main category changes only by a clear margin."""
+
+    def setUp(self) -> None:
+        shop_department.reset_for_tests()
+        self.addCleanup(shop_department.reset_for_tests)
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.folder = Path(self.tmp.name)
+
+    ROWS = ([_product(n, shop="Volt", category=_ELECTRONICS) for n in range(6)]
+            + [_product(10 + n, shop="Volt", category=_IRONING) for n in range(5)])
+
+    def test_the_night_before_s_main_stands_until_another_passes_it_by_the_margin(self) -> None:
+        count = _count(self.ROWS)
+        before = {"Volt": "home & garden"}
+        # 6 against 5 of 11 rows: one row is under a fifth of 11, over a twentieth.
+        self.assertEqual(count.mains(before, 0.2), {"Volt": "home & garden"})
+        self.assertEqual(count.held, {"Volt": ("home & garden", "electronics")})
+        self.assertEqual(count.mains(before, 0.05), {"Volt": "electronics"})
+        self.assertEqual(count.held, {})
+        # Without a margin, or without a night before, the most rows decide, as built.
+        self.assertEqual(count.mains(before, 0.0), {"Volt": "electronics"})
+        self.assertEqual(count.mains({}, 0.2), {"Volt": "electronics"})
+        # A main category of the night before with no row tonight gives way.
+        self.assertEqual(count.mains({"Volt": "animals & pet supplies"}, 0.2), {"Volt": "electronics"})
+        self.assertEqual(count.seconds({"Volt": "electronics"}), {"Volt": ("home & garden", 5)})
+
+    def test_its_word_in_the_switch(self) -> None:
+        self.assertEqual(shop_department.margin_of(), 0.0)  # as built
+        path = self.folder / "shop_cap_switch.json"
+        for value, share in ((0.1, 0.1), (0, 0.0), (1.5, 0.0), ("x", 0.0), (None, 0.0)):
+            path.write_text(json.dumps({"cap": True, "main_department": True, "main_margin": value}), encoding="utf-8")
+            self.assertEqual(shop_department.margin_of(path), share, value)
+        self.assertEqual(shop_department.margin_of(self.folder / "none.json"), 0.0)
+
+    def test_the_night_before_is_read_from_its_public_note(self) -> None:
+        shop_department.set_previous({"checks": {"main_department": {"shops": [
+            {"shop": "Volt", "main": "home & garden"}, {"shop": "", "main": "x"}, "junk"]}}})
+        self.assertEqual(shop_department._PREVIOUS, {"Volt": "home & garden"})
+        for note in (None, {}, {"checks": []}, {"checks": {"main_department": {"shops": "x"}}}):
+            shop_department.set_previous(note)
+            self.assertEqual(shop_department._PREVIOUS, {})
+
+    def test_the_margin_held_and_the_second_category_are_in_the_note(self) -> None:
+        shop_department.set_previous({"checks": {"main_department": {"shops": [{"shop": "Volt", "main": "home & garden"}]}}})
+        switch = self.folder / "shop_cap_switch.json"
+        switch.write_text(json.dumps({"cap": True, "most": 3, "asked": 6, "main_department": True, "main_margin": 0.2}),
+                          encoding="utf-8")
+        with patch.object(shop_department, "SWITCH_FILE", switch):
+            shop_department.remember(_count(self.ROWS))
+            keep = shop_department.settle(self.ROWS, most=3, switches=_switches(self.folder), table={})
+        self.assertEqual(keep, [False] * 6 + [True] * 5)
+        note = shop_department.last_note()
+        self.assertEqual(note["margin"], 0.2)
+        self.assertEqual(note["held_by_the_margin"], [{"shop": "Volt", "main": "home & garden",
+                                                       "most_rows_tonight": "electronics"}])
+        self.assertEqual((note["shops"][0]["main"], note["shops"][0]["second"], note["shops"][0]["second_rows"]),
+                         ("home & garden", "electronics", 6))
+        # As built (no margin): the most rows decide, and the note still names the second.
+        shop_department.reset_for_tests()
+        shop_department.set_previous({"checks": {"main_department": {"shops": [{"shop": "Volt", "main": "home & garden"}]}}})
+        with patch.object(shop_department, "SWITCH_FILE", _switch_file(self.folder)):
+            shop_department.remember(_count(self.ROWS))
+            keep = shop_department.settle(self.ROWS, most=3, switches=_switches(self.folder), table={})
+        self.assertEqual(keep, [True] * 6 + [False] * 5)
+        note = shop_department.last_note()
+        self.assertEqual((note["margin"], note["held_by_the_margin"]), (0.0, []))
+        self.assertEqual((note["shops"][0]["second"], note["shops"][0]["second_rows"]), ("home & garden", 5))
+
+
 class SettleTests(unittest.TestCase):
     def setUp(self) -> None:
         shop_department.reset_for_tests()
