@@ -111,12 +111,14 @@ def largest_kind_first(
     resolve: Callable[[str], Any],
     *,
     searches: Sequence[str],
+    meant: bool = False,
     ask: str = "",
     low: float | None = None,
     high: float | None = None,
 ) -> Any:
     """`resolution`, a search answered with no products, or the answer of the first of `searches` that has some, told as
-    the search typed, with the rest that have some to choose from, under `ask` or "What kind of ...?"."""
+    the search typed, with the rest that have some to choose from, under `ask` or "What kind of ...?". `meant`: the
+    searches are what people look for by a word of their own, not the names the products gave (`_is_offered`)."""
     held: list[tuple[str, Any]] = []
     for text in searches[:_TRIED]:
         answer = resolve(text)
@@ -124,13 +126,15 @@ def largest_kind_first(
             answer.provider_feed_selected_products
             and answer.provider_feed_price_first
             and not answer.provider_feed_unmatched_query_terms
-            and _is_offered(text, query, answer)
+            and (meant or _is_offered(text, query, answer))
         ):
             held.append((text, answer))
         if len(held) == _OFFERED:
             break
     if not held:
-        return resolution
+        # Of a general word the kinds its letters matched say nothing: "pet supplies" had asked between office and power
+        # supplies. The page says that no product was found, and what PicWise covers.
+        return replace(resolution, provider_feed_ambiguous_product_families=()) if meant else resolution
     text, first = held[0]
     return replace(
         first,

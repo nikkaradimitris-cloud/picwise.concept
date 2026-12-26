@@ -466,6 +466,7 @@ def resolve_live_search(
         raw_query,
         resolve,
         searches=meant or searches_of_kinds(raw_query, resolution.provider_feed_ambiguous_product_families),
+        meant=bool(meant),
         ask=general.ask if general is not None else "",
         low=min_price,
         high=max_price,
