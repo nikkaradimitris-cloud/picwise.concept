@@ -43,9 +43,8 @@ class NamesTests(unittest.TestCase):
             self.assertEqual(P.option_name(written), said, written)
 
     def test_the_names_of_the_kinds_are_the_card_s(self) -> None:
-        self.assertEqual((P.COLOURS, P.SIZES, P.CAPACITIES, P.POWER, P.PRICE_FROM),
-                         (variant_names.COLOURS, variant_names.SIZES, variant_names.CAPACITIES, variant_names.POWER,
-                          variant_names.PRICE_FROM))
+        self.assertEqual((P.COLOURS, P.SIZES, P.CAPACITIES, P.POWER),
+                         (variant_names.COLOURS, variant_names.SIZES, variant_names.CAPACITIES, variant_names.POWER))
 
 
 class ChoicesTests(unittest.TestCase):

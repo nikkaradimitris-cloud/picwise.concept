@@ -61,7 +61,6 @@ from .product_variants import (
 )
 from .variant_families import families_of
 from .variant_names import (
-    PRICE_FROM,
     TITLES_READ,
     merged_variants,
     names_a_colour,

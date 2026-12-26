@@ -138,6 +138,13 @@ _CUT_INCHES_RE = re.compile(r"(?<=\d)&q(?:uo?)?$")
 _CUT_CODE_RE = re.compile(r"(?:&#x?[0-9a-fA-F]{0,5}|\s&(?:am?|nbs?))$")
 
 
+# How a shop packs it, written at a title's end as one of its choices: "... Bracelet M - 21cm (Most Popular)/No Gift
+# Wrapping", "... Bracelet Gift Wrapped (Paper & Bow) +£1.50" (ANCHOR & CREW, each of its 731 products, 2026-12-26). It is no
+# part of the product's name.
+_WRAPPING_END_RE = re.compile(r"(?:\s*/\s*|\s+)(?:no\s+gift\s+wrap(?:ping|ped)?|gift\s+wrapped\b.*)$", re.IGNORECASE)
+_MOST_POPULAR_RE = re.compile(r"\s*\(most popular\)(?=\s*(?:/|$))", re.IGNORECASE)
+
+
 def readable_title(value: Any) -> str:
     """A title as a buyer reads it: the HTML codes a feed left in it read once ("22&quot;"
     is 22", "&amp;" is &), twice for a text encoded twice, then its spaces made single.
@@ -145,15 +152,16 @@ def readable_title(value: Any) -> str:
     διόρθωση»: PCHUB.UK 1,564 and GamingKit 1,577 titles of the catalogue read "22&quot;" on
     the card, since the page escapes the title again). A code cut in the middle at the title's end
     is read too: GamingKit's titles end at 70 letters, some with "(15.6&q" (2026-12-26, seen on
-    the page of laptops)."""
+    the page of laptops). Without how the shop packs it (`_WRAPPING_END_RE`)."""
     text = _CUT_CODE_RE.sub("", str(value or "").rstrip())
     for _ in range(2):
         read = html.unescape(text)
         if read == text:
             break
         text = read
-    text = _CUT_CODE_RE.sub("", _CUT_INCHES_RE.sub('"', text.rstrip()))
-    return _normalize_text(text)
+    text = _normalize_text(_CUT_CODE_RE.sub("", _CUT_INCHES_RE.sub('"', text.rstrip())))
+    named = _MOST_POPULAR_RE.sub("", _WRAPPING_END_RE.sub("", text)).rstrip()
+    return named if len(named.split()) >= 2 else text
 
 
 def _split_currency(price_text: str) -> tuple[str, str]:
