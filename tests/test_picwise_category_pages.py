@@ -413,6 +413,22 @@ class PageTests(_TreeMixin, unittest.TestCase):
         for name in ("Mattresses", "Double memory foam mattresses", "Curtains (7ft) mattresses", "Wardrobes (6ft)", "European mattresses (200 x 200 cm)"):
             self.assertEqual(said_of(name), "", name)
 
+    def test_shops_of_one_company_among_others(self) -> None:
+        shops = ("Starlight Beds", "The Sleep People", "Extreme Comfort", "Fixture Home Store")
+        rows = [_lamp(f"b{index}", f"Fixturon Mattress {index}", 50.0 + index, shops[index % 4], "Mattresses") for index in range(1, 21)]
+        for row in rows:
+            row[4] = "Home & Garden > Beds & Mattresses > Mattresses"
+        self._write_feed(rows)
+        category_pages.set_tree_for_tests(tree_from({
+            "open": 1, "pages": [{"slug": "mattresses", "name": "Mattresses", "query": "mattress", "department": "furniture"}],
+        }))
+        page = _call("/uk/mattresses/")[2]
+        text = _text(page)
+        # Four shops, two companies: said in the line at the top and under the shops' table, and the title counts no shops.
+        self.assertIn("20 mattresses listed in stock by 4 UK shops of 2 companies, from \u00a351.00 to \u00a370.00.", text)
+        self.assertIn("Extreme Comfort, Starlight Beds and The Sleep People belong to one company, The Sleep People.", text)
+        self.assertIn("<title>Mattresses: 20 in stock from \u00a351.00 \u2014 PicWise</title>", page)
+
     def test_the_trades_table_of_loads(self) -> None:
         self.assertEqual([load_of(index) for index in (61, 62, 75, 91, 94, 100, 113, 126, 127)],
                          [None, 265, 387, 615, 670, 800, 1150, 1700, None])

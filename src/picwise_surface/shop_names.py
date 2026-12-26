@@ -32,10 +32,18 @@ _STRAPLINE = re.compile(r"\s+-(?=\S).*$")
 _COUNTRY_IN_BRACKETS = re.compile(r"\s*\((?:uk|gb)\)\s*$", re.IGNORECASE)
 
 
-# Two shops of one company, which a buyer who compares them should know. Awin's "Tyres UK" (programme 12715) is
-# Tyres.net, and Delticom's own site names Tyres.net and Tirendo as its own (delti.com/en/company/e-commerce; read
-# on 2026-12-26). By the name as `shop_display_name` writes it, in small letters.
-_COMPANIES = {"tyres uk": "Delticom", "tyres.net": "Delticom", "tirendo uk": "Delticom", "tirendo": "Delticom"}
+# Shops of one company, which a buyer who compares them should know. By the name as `shop_display_name` writes it, in
+# small letters; both read on 2026-12-26.
+# - Awin's "Tyres UK" (programme 12715) is Tyres.net, and Delticom's own site names Tyres.net and Tirendo as its own
+#   (delti.com/en/company/e-commerce).
+# - The National Bed Federation's list of its members names Extreme Comfort, Starlight Beds and The Foam People as
+#   brands of The Sleep People (bedadvice.co.uk/nbf-members/the-sleep-people; The Sleep People says the same of itself
+#   on OnBuy): one maker of mattresses in Ossett, in four shops of ours.
+_COMPANIES = {
+    "tyres uk": "Delticom", "tyres.net": "Delticom", "tirendo uk": "Delticom", "tirendo": "Delticom",
+    "the sleep people": "The Sleep People", "starlight beds": "The Sleep People",
+    "the foam people": "The Sleep People", "extreme comfort": "The Sleep People",
+}
 
 
 def company_of(shown_name: str) -> str:
