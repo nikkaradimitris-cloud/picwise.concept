@@ -1592,6 +1592,9 @@ _FILTER_WORD_ALIASES = {
     "ultrawide": ("ultra-wide", "ultra wide"),
     "gray": ("grey",),
     "grey": ("gray",),
+    # An "animal print" dress is an "Animal Printed" one in a title.
+    "print": ("printed",),
+    "printed": ("print",),
     # The 160 x 200 cm bed is an "EU king" in a search and a "European King" in the titles.
     "eu": ("european",),
     "euro": ("european",),
@@ -1728,14 +1731,14 @@ _NOT_AFTER = {
 _BED_SIZES = frozenset({"single", "double", "king", "queen", "twin"})
 # What a title says right after a word and so says another thing with it: the "emerald cut" of a
 # diamond is no emerald, a dress of "long sleeves" no long dress, a mattress with a "soft quilted
-# cover" no soft one. Asked together, they are read together ("long sleeve dress").
-_NOT_THEN = {
-    "emerald": "cuts?",
-    "long": "sleeves?|sleeved|handles?|nose|reach|lasting|leg|cased",
-    "short": "sleeves?|sleeved|leg|cased|throw|reach",
-    "soft": "quilted|cool|touch|finish|covers?|close|closing|grip|knit",
-    "medium": "firm|soft|duty",
-    "light": "grey|gray|blue|green|pink|brown|beige|oak|wood|walnut|purple|bone|silver|ube|weight",
+# cover" no soft one. Asked together, they are read together ("long sleeve dress"). By word: what
+# follows it, and the kinds it is read so for (all, when none are named).
+_NOT_THEN: dict[str, tuple[str, frozenset[str]]] = {
+    "emerald": ("cuts?", frozenset()),
+    "long": ("sleeves?|sleeved", frozenset({"dress", "skirt", "jumpsuit", "coat"})),
+    "short": ("sleeves?|sleeved", frozenset({"dress", "skirt", "jumpsuit", "coat"})),
+    "soft": ("quilted|cool|touch|finish|covers?|knit|sprung", frozenset({"mattress"})),
+    "medium": ("firm|soft", frozenset({"mattress"})),
 }
 # Where a search's words are looked for: the fields that name this one product. The
 # keywords and description are marketing text each merchant writes its own way, and a
@@ -1808,11 +1811,12 @@ _PROPERTY_WORDS = frozenset(
 
 
 # Words whose place decides what they say: "extra", "super" or "light" anywhere in a title is a size, a
-# colour or a lamp, so before a kind's name they are read only beside it.
+# colour or a lamp, "coffee" a colour of wood, a "table" what a lamp hangs over, "beds" a shop's name; so
+# before a kind's name they are read only beside it.
 _READ_BESIDE_ONLY = frozenset(
     """
-    big clear dark duty extra fast giant hard heavy high huge latest light little long low new set short
-    strong super thick thin tiny warm wide xl xs xxl
+    bed beds big clear coffee dark duty extra fast giant hard heavy high huge latest light little long low
+    new set short strong super table thick thin tiny warm wide xl xs xxl
     """.split()
 )
 
@@ -2077,10 +2081,10 @@ def _filter_units(
             continue
         forms = "|".join(re.escape(form) for form in _word_forms(word))
         # A "non-modular" power supply is no modular one, unless the search says "non" itself.
-        not_non = "" if "non" in filters else r"(?<!non[\s-])"
+        not_non = "" if "non" in filters else r"(?<!\bnon[\s-])"
         # "Emerald cut", "long sleeve": another thing, unless the search says them together.
-        then = _NOT_THEN.get(word, "")
-        if then and re.fullmatch(then, following):
+        then, of_kinds = _NOT_THEN.get(word, ("", frozenset()))
+        if then and (re.fullmatch(then, following) or (of_kinds and kind not in of_kinds)):
             then = ""
         not_then = rf"(?![\s-]+(?:{then})(?!\w))" if then else ""
         # "Set of 2" is how many come in the pack, not a set of furniture: "patio set"
