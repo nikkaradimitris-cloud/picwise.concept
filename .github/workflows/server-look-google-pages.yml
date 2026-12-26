@@ -13,7 +13,7 @@
 # The repository is public and so is this log: secrets and links never printed; counts, kinds, words of
 # titles and shops' names only.
 #
-# Run: 70, 2026-12-27 01:00 Athens: whose the falls and the rises are after the night's release.
+# Run: 71, 2026-12-27 01:05 Athens: the pages of the next release on the catalogue of now.
 name: The pages for Google, counted (read-only)
 on:
   push:
@@ -142,12 +142,12 @@ jobs:
           persist-credentials: false
           ref: claude/price-check
           path: new
-      - name: Whose the falls and the rises are
+      - name: Every page on the catalogue of now
         env:
           PICWISE_PREPARED_CATALOGUE_FILE: ${{ runner.temp }}/look/catalogue.json.gz
           PICWISE_PRICE_NOTES_FILE: ${{ runner.temp }}/look/price_notes.json.gz
           PYTHONDONTWRITEBYTECODE: "1"
-        run: cd new && python3 ../deployment/server/look_notes_by_shop.py "MyBeauty.Boutique" "Santoro Milan" "Webbs" "Finediam" "ANCHOR & CREW" "The Foam People" "Geepas Partner Program"
+        run: cd old && python3 ../deployment/server/look_pages_now.py 2
       - name: Remove the copies
         if: always()
         run: rm -rf "$RUNNER_TEMP/look"
