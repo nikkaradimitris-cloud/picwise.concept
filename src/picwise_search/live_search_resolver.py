@@ -42,6 +42,7 @@ from picwise_providers.state import (
     search_kind_choices,
 )
 
+from .general_words import general_search
 from .index_resolver_adapter import get_cached_offline_search_index, resolve_query_with_search_index
 from .several_kinds import gift_searches, largest_kind_first, searches_of_kinds
 
@@ -446,20 +447,30 @@ def resolve_live_search(
     max_price: float | None = None,
     fitting_for: Callable[[str], Iterable[str] | None] | None = None,
 ) -> LiveSearchResolution:
-    """Resolve one search (`_resolve_one_search`). One whose words fit several kinds, and a search for a gift, are
-    answered with the first kind's products and the others to choose from (`several_kinds`)."""
+    """Resolve one search (`_resolve_one_search`). One whose words fit several kinds, a search for a gift and one of a
+    general word ("furniture") are answered with the first kind's products and the others to choose from
+    (`several_kinds`, `general_words`)."""
 
     raw_query = str(query or "")
     resolution = _resolve_one_search(raw_query, shown=shown, min_price=min_price, max_price=max_price, fitting_for=fitting_for)
-    gifts = gift_searches(raw_query)
-    if not gifts and (resolution.provider_feed_selected_products or not resolution.provider_feed_ambiguous_product_families):
+    general = general_search(raw_query)
+    meant = general.searches if general is not None else gift_searches(raw_query)
+    if not meant and (resolution.provider_feed_selected_products or not resolution.provider_feed_ambiguous_product_families):
         return resolution
-    searches = gifts or searches_of_kinds(raw_query, resolution.provider_feed_ambiguous_product_families)
 
     def resolve(text: str) -> LiveSearchResolution:
         return _resolve_one_search(text, shown=shown, min_price=min_price, max_price=max_price)
 
-    return largest_kind_first(resolution, raw_query, resolve, searches=searches, low=min_price, high=max_price)
+    return largest_kind_first(
+        resolution,
+        raw_query,
+        resolve,
+        searches=meant or searches_of_kinds(raw_query, resolution.provider_feed_ambiguous_product_families),
+        meant=bool(meant),
+        ask=general.ask if general is not None else "",
+        low=min_price,
+        high=max_price,
+    )
 
 
 def _resolve_one_search(

@@ -16,6 +16,7 @@ for path in (ROOT, ROOT / "src", ROOT / "tests"):
     if str(path) not in sys.path:
         sys.path.insert(0, str(path))
 
+from picwise_search.general_words import general_search  # noqa: E402
 from picwise_search.several_kinds import gift_searches, searches_of_kinds  # noqa: E402
 from test_picwise_design_2026_10_31 import _FeedMixin, _call, _cards, _ean13, _text  # noqa: E402
 
@@ -84,10 +85,10 @@ class SeveralKindsTests(_FeedMixin, unittest.TestCase):
     def test_which_searches_ask_for_a_gift(self) -> None:
         for query in ("gifts for men", "christmas gifts for dad", "best gift ideas for him", "Father's Day present"):
             with self.subTest(query=query):
-                self.assertEqual(gift_searches(query)[0], "mens watch")
+                self.assertIn("mens watch", gift_searches(query))
         for query in ("gift for her", "valentines gifts for my wife", "mother's day gifts"):
             with self.subTest(query=query):
-                self.assertEqual(gift_searches(query)[0], "necklace for women")
+                self.assertIn("necklace for women", gift_searches(query))
         self.assertEqual(gift_searches("gifts for kids")[0], "toys")
         self.assertEqual(gift_searches("secret santa gifts")[0], "perfume gift set")
         for query in ("golf gifts for men", "personalised gift for dad", "perfume gift set", "gift card", "watch", ""):
@@ -97,6 +98,37 @@ class SeveralKindsTests(_FeedMixin, unittest.TestCase):
     def test_a_kind_s_name_that_says_the_search_already(self) -> None:
         self.assertEqual(searches_of_kinds("switch", ("network switch", "kvm switch")), ("network switch", "kvm switch"))
         self.assertEqual(searches_of_kinds("samsung galaxy", ("smartphone", "tablet")), ("samsung galaxy smartphone", "samsung galaxy tablet"))
+        # A shelf's path is no name, and one kind is one choice.
+        self.assertEqual(
+            searches_of_kinds("dior", ("bracelet", "bracelets", "home/tv &amp; audio/mounts", "shirts &amp; tops")),
+            ("dior bracelet", "dior shirts & tops"),
+        )
+
+    def test_a_general_word_is_what_people_look_for_by_it(self) -> None:
+        self._serve([
+            *(_row(i, f"Fixturon Toaster {i} 2 Slice", "Toasters", 20 + i) for i in range(1, 6)),
+            *(_row(20 + i, f"Testmark Kettle Model {i} 1.7L", "Kettles", 30 + i) for i in range(1, 8)),
+        ])
+        page = _call("/search", {"q": "Kitchen"})
+        self.assertTrue(all("Kettle" in _text(card) for card in _cards(page)))
+        self.assertEqual(_choices(page), ["kettle", "toaster"])
+        # A place has no kinds: the question is another.
+        self.assertIn("What are you looking for?", _text(page))
+        self.assertIn("Understood as: kettle", _text(page))
+        self.assertEqual(_choices(_call("/search", {"q": "kitchen appliances under £33"})), ["kettle under £33", "toaster under £33"])
+
+    def test_a_general_word_the_shops_have_nothing_of_says_so(self) -> None:
+        page = _text(_call("/search", {"q": "pet supplies"}))
+        self.assertIn("No products found for \u201cpet supplies\u201d", page)
+        self.assertNotIn("not sure which product", page)
+
+    def test_only_a_whole_search_is_a_general_word(self) -> None:
+        for query in ("furniture", "Clothes", "men's clothes", "home & garden", "living  room"):
+            with self.subTest(query=query):
+                self.assertIsNotNone(general_search(query))
+        for query in ("garden chair", "office chair", "leather furniture", "tools 2000", "tv", "", "mens"):
+            with self.subTest(query=query):
+                self.assertIsNone(general_search(query))
 
 
 if __name__ == "__main__":

@@ -212,16 +212,17 @@ class PrintConfusionsTests(unittest.TestCase):
         self.assertRegex(out, r"      deployed #1 S +3\.00 GBP \| Fictional Pharmacy \| Fixturon Milk Thistle .*"
                               r"\| on an aisle that may not hold tablet: health & beauty \(by the shelf's name\)")
         self.assertRegex(out, r"      this checkout #6 U +199\.00 GBP \| Fictional Store Two \| Testline Pad 11 Tablet 256GB")
-        # "banks" asks which is meant, from its products' families; "pad" finds by its words.
-        self.assertIn("  banks: deployed: 0 products, no card (which do you mean: power banks, money banks, piggy banks;", out)
+        # "banks" is answered with the kind most of its products are (until 26 December 2026 with a question and no
+        # card; `picwise_search.several_kinds`); "pad" finds by its words.
+        self.assertIn("  banks: deployed: 3 (power_bank) S 0/3 (0 in the first 4) U 0", out)
         self.assertIn("  pad: deployed: 1 products, by their words, of the kinds tablet 1", out)
         # In short.
         # The searches by a product's own name: as deployed, the pills are tablets; "vitamin
         # tablets" finds the vitamin by its title, with either rules, and "kids tablet", whose
         # word no product carries, lists the tablets.
-        self.assertIn("  deployed: 7 of 8 searches of a kind: electrolyte tablets 11, kids tablet 11, tablet 11,"
+        self.assertIn("  deployed: 7 of 9 searches of a kind: electrolyte tablets 11, kids tablet 11, tablet 11,"
                       " tablets 11, mouse 1, sugar mice 1, vitamin tablets 1", out)
-        self.assertIn("  this checkout: 0 of 7 searches of a kind: \n", out)
+        self.assertIn("  this checkout: 0 of 8 searches of a kind: \n", out)
         self.assertIn("  vitamin tablets: deployed: 1 (tablet) S 1/1 (1 in the first 4) U 0 | this checkout: 1"
                       " products, by their words, of the kinds (doubtful) 1", out)
         self.assertNotIn("shop.invalid", out)

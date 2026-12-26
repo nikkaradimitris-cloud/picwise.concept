@@ -1,0 +1,75 @@
+"""What a search of one general word means: "furniture", "clothes", "living room" (26 December 2026).
+
+They are what a visitor types first, and the shops' titles do not say them: on the live site "clothes" showed lamps (a
+shop's shelf named "clothes & lamps"), "sports" a Seiko 5 Sports watch, "bedding" and "mens clothes" nothing, and
+"furniture" the sentence "PicWise is not sure which product you mean", with a whole page of furniture beside it.
+
+Each is answered as a search that fits several kinds (`several_kinds`): the products of the first of what people look for
+by that word, and a link to each of the rest. Only a whole search is read so: "garden chair", "office chair" and
+"kitchen light" are searches of their own.
+"""
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class GeneralSearch:
+    searches: tuple[str, ...]
+    # What the page asks above the cards; "" asks "What kind of furniture?".
+    ask: str = ""
+
+
+# Asked of a place, which has no kinds.
+_LOOKING_FOR = "What are you looking for?"
+_BY_NAMES: tuple[tuple[str, tuple[str, ...], str], ...] = (
+    ("furniture, home furniture, house furniture, household furniture, indoor furniture",
+     ("sofa", "bed", "wardrobe", "dining table", "chest of drawers", "bookcase"), ""),
+    ("living room, living room furniture, lounge, lounge furniture, front room",
+     ("sofa", "coffee table", "tv stand", "armchair", "sideboard", "floor lamp"), _LOOKING_FOR),
+    ("bedroom, bedroom furniture, bed room", ("bed", "mattress", "wardrobe", "bedside table", "chest of drawers"), _LOOKING_FOR),
+    ("dining room, dining room furniture", ("dining table", "dining chair", "sideboard", "bar stool", "dining room light"), _LOOKING_FOR),
+    ("office, home office, office furniture, home office furniture", ("desk", "office chair", "desk lamp", "bookcase", "printer"), _LOOKING_FOR),
+    ("kitchen, kitchenware, kitchen appliances, small kitchen appliances, kitchen accessories, kitchen equipment",
+     ("kettle", "air fryer", "toaster", "microwave", "coffee machine", "blender"), _LOOKING_FOR),
+    ("appliances, home appliances, household appliances, small appliances, domestic appliances",
+     ("microwave", "vacuum cleaner", "kettle", "air fryer", "heater", "iron"), ""),
+    ("bathroom, bathroom accessories, bathroom furniture", ("bathroom light", "bathroom mirror", "bathroom cabinet", "bath mat", "towel"), _LOOKING_FOR),
+    ("garden, gardening, outdoor, outdoors, garden and outdoor", ("garden furniture", "garden chair", "outdoor light", "plant pot", "hedge trimmer", "greenhouse"),
+     _LOOKING_FOR),
+    ("home, house, home decor, decor, home accessories, homeware, homewares, home and garden",
+     ("table lamp", "mirror", "rug", "cushion", "side table", "pendant light"), _LOOKING_FOR),
+    ("lighting, lights, light, home lighting, indoor lighting, light fittings, light fixtures",
+     ("ceiling light", "pendant light", "table lamp", "wall light", "floor lamp", "outdoor light"), ""),
+    ("clothes, clothing, fashion, apparel", ("jacket", "dress", "hoodie", "jeans", "t shirt", "jumper"), ""),
+    ("mens clothes, mens clothing, menswear, mens fashion, clothes for men, mens wear",
+     ("mens jacket", "mens hoodie", "mens t shirt", "mens trousers", "mens jumper", "mens shorts"), ""),
+    ("womens clothes, womens clothing, womenswear, womens fashion, ladies clothes, ladies clothing, clothes for women, womens wear",
+     ("dress", "womens jacket", "womens jumper", "skirt", "leggings", "womens trousers"), ""),
+    ("jewellery, jewelry, jewellry, jewelery, jewels", ("necklace", "bracelet", "ring", "earrings", "watch"), ""),
+    ("mens jewellery, mens jewelry, jewellery for men", ("mens bracelet", "mens necklace", "mens ring", "cufflinks"), ""),
+    ("womens jewellery, womens jewelry, ladies jewellery, jewellery for women",
+     ("womens bracelet", "necklace for women", "earrings for women", "ring for women"), ""),
+    ("tools, tool, power tools, power tool, hand tools, diy, diy tools",
+     ("drill", "angle grinder", "circular saw", "sander", "screwdriver set", "spanner"), ""),
+    ("electronics, electronic, electronic devices, tech, technology, gadgets, gadget, electricals, electrical goods",
+     ("laptop", "headphones", "monitor", "tablet", "speaker", "smartphone"), ""),
+    ("computer, computers, computing, computer equipment", ("laptop", "desktop pc", "monitor", "keyboard", "printer"), _LOOKING_FOR),
+    ("gaming, gaming setup, gaming gear, gaming accessories", ("gaming laptop", "gaming monitor", "gaming chair", "gaming mouse", "gaming headset"), _LOOKING_FOR),
+    ("sports, sport, sports equipment, sporting goods, fitness, fitness equipment, gym, gym equipment, home gym, exercise equipment, "
+     "workout equipment, home gym equipment", ("dumbbells", "weight bench", "exercise bike", "treadmill", "kettlebell", "boxing gloves"), _LOOKING_FOR),
+    ("beauty, beauty products, cosmetics, toiletries", ("perfume", "makeup", "shampoo", "moisturiser", "soap"), _LOOKING_FOR),
+    ("skincare, skin care, skincare products", ("moisturiser", "serum", "face cream", "face mask", "cleanser"), ""),
+    ("pet, pets, pet supplies, pet products, pet accessories", ("dog bed", "cat tree", "dog crate", "dog lead", "cat bed"), _LOOKING_FOR),
+    ("kids, children, childrens, for kids", ("toys", "kids bed", "bunk bed", "kids bean bag", "board games"), _LOOKING_FOR),
+    ("baby, babies, baby stuff, nursery", ("cot", "pram", "baby toy", "baby clothes", "high chair"), _LOOKING_FOR),
+    ("bedding, bed linen, bedding sets, bedding set", ("duvet cover", "duvet", "pillow", "fitted sheet", "mattress topper"), ""),
+)
+_BY_NAME = {name.strip(): GeneralSearch(searches, ask) for names, searches, ask in _BY_NAMES for name in names.split(",")}
+
+
+def general_search(query: str) -> GeneralSearch | None:
+    """What a search of a general word alone means, or None for every other search."""
+    words = re.findall(r"[a-z]+", str(query or "").lower().replace("&", " and ").replace("'", "").replace("\u2019", ""))
+    return _BY_NAME.get(" ".join(words)) if words and not re.search(r"\d", str(query)) else None
