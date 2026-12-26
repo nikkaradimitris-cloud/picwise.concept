@@ -13,7 +13,7 @@
 # The repository is public and so is this log: secrets and links never printed; counts, kinds, words of
 # titles and shops' names only.
 #
-# Run: 52, 2026-12-26 23:25 Athens: the same photos asked as a page of this site asks them.
+# Run: 53, 2026-12-26 23:40 Athens: the pages' speed with photos at their size.
 name: The pages for Google, counted (read-only)
 on:
   push:
@@ -135,18 +135,35 @@ jobs:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
-          ref: 512b657c9ab056d5034d9d38b4cf45c6f1c7161d
+          ref: 36182d9
           path: old
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
-          ref: claude/release-2812
+          ref: claude/pages-batch-5b
           path: new
-      - name: The photos of each shop, their hosts and their weight
+      - name: The pages' speed on a phone, before and after, on this runner
         env:
           PICWISE_PREPARED_CATALOGUE_FILE: ${{ runner.temp }}/look/catalogue.json.gz
           PYTHONDONTWRITEBYTECODE: "1"
-        run: cd old && python3 ../deployment/server/look_photo_forms.py
+        run: |
+          pages=("/search?q=laptop" "/search?q=grey+corner+sofa" "/search?q=trainers" "/search?q=cordless+drill" /uk/laptops/ /uk/sofas/ /)
+          for one in "old 8101" "new 8102"; do set -- $one
+            python3 deployment/server/look_serve.py "$PWD/$1" $2 & server=$!
+            for i in $(seq 1 90); do curl -fs -o /dev/null "http://127.0.0.1:$2/search?q=laptop" && break; sleep 2; done
+            for page in "${pages[@]}"; do curl -s -o /dev/null -w "$page %{http_code} %{size_download} bytes\n" "http://127.0.0.1:$2$page"; done
+            echo "######## $1"
+            PICWISE_LOOK_SITE="http://127.0.0.1:$2" python3 deployment/server/look_speed.py "${pages[@]}" | grep -E "=====|performance |largest-contentful|total-byte|cumulative|uses-responsive|image-delivery|did not run"
+            mkdir -p shots; for size in "phone 412,1700 2.625" "pc 1366,900 1"; do set -- $size $2 $1
+              google-chrome --headless=new --no-sandbox --hide-scrollbars --force-device-scale-factor=$3 --window-size=$2 --virtual-time-budget=15000 --screenshot="$PWD/shots/x.png" "http://127.0.0.1:$4/search?q=cordless+drill" >/dev/null 2>&1; mv shots/x.png "shots/$4-$1.png"; set -- $one; done
+            kill $server; wait $server 2>/dev/null || true
+          done
+          ls -la shots
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shots
+          path: shots
+          retention-days: 1
       - name: Remove the copies
         if: always()
         run: rm -rf "$RUNNER_TEMP/look"

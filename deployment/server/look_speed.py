@@ -3,13 +3,14 @@
 Prints no address of a shop, no product's id: titles of the audits, figures, and the places in the page by their class.
 """
 import json
+import os
 import statistics
 import subprocess
 import sys
 from collections import Counter
 from urllib.parse import urlsplit
 
-SITE = "https://picwise.subby.cloud"
+SITE = os.environ.get("PICWISE_LOOK_SITE", "https://picwise.subby.cloud")
 METRICS = ("first-contentful-paint", "largest-contentful-paint", "total-blocking-time", "cumulative-layout-shift", "speed-index",
            "server-response-time", "total-byte-weight", "dom-size", "dom-size-insight")
 
@@ -18,7 +19,7 @@ def run(path: str, number: int) -> dict:
     out = f"/tmp/lh{number}.json"
     subprocess.run(
         ["npx", "--yes", "lighthouse@12", SITE + path, "--quiet", "--chrome-flags=--headless=new --no-sandbox", "--output=json",
-         f"--output-path={out}", "--only-categories=performance,accessibility,best-practices,seo"],
+         f"--output-path={out}", "--only-categories=performance,accessibility,best-practices,seo", *os.environ.get("PICWISE_LOOK_LIGHTHOUSE", "").split()],
         check=False, capture_output=True, timeout=240)
     with open(out, encoding="utf-8") as file:
         return json.load(file)
