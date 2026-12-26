@@ -56,6 +56,8 @@ TOP_PARTS = 10
 SHOPS_NAMED = 8
 PARTS_SHOWN = 9
 BESIDE = 12
+# The drawings of a department's kinds, a row of the computer's width at a time.
+TILES_IN_A_ROW = 4
 
 # What a page's parts may be told apart by ("Wall lights by material"); any other word heads them "More
 # wall lights".
@@ -571,14 +573,16 @@ def render_department_hub(page: CategoryPage) -> str:
     crumbs, data = _crumbs(page)
     kinds = _shown_parts(open_children(page))
     by_query = {kind.query: kind for items in hs.load_departments().kinds.values() for kind in items}
+    pictured = [kind for kind in kinds if kind.query in by_query and by_query[kind.query].drawing]
+    if len(pictured) > TILES_IN_A_ROW:
+        pictured = pictured[: len(pictured) - len(pictured) % TILES_IN_A_ROW]
     tiles = "".join(
         f'<a class="pw-hs-tile" href="{page_path(kind)}">'
         f'<span class="pw-hs-tile-pic pw-hs-sand">{hs._background("soft")}{hs._drawing(by_query[kind.query].drawing, 144)}</span>'
         f'<span class="pw-hs-tile-name">{escape(kind.name)}</span>'
         + (f'<span class="pw-hs-tile-meta">{escape(_part_meta(kind))}</span>' if _part_meta(kind) else "")
         + "</a>"
-        for kind in kinds
-        if kind.query in by_query and by_query[kind.query].drawing
+        for kind in pictured
     )
     facts = current_kind_facts()
     picks = tuple(
@@ -588,8 +592,12 @@ def render_department_hub(page: CategoryPage) -> str:
     )[:8]
     band = hs._band_html(hs.HomeFacts(prepared_at=facts.prepared_at, picks=picks), hs.PARTS_BUILT) if picks and facts else ""
     blocks = ""
+    alone = []
     for kind in kinds:
         parts = _by_count(_shown_parts(open_children(kind)))[:TOP_PARTS]
+        if not parts:
+            alone.append(kind)
+            continue
         meta = _part_meta(kind)
         blocks += (
             '<section class="pw-gp-kind">'
@@ -598,6 +606,12 @@ def render_department_hub(page: CategoryPage) -> str:
             + _chips_html(parts, label=f"Parts of {kind.said}")
             + hs._link(page_path(kind), f"See all {kind.said}")
             + "</section>"
+        )
+    if alone:
+        # A kind with no parts of its own is one line of a list, not a box with one link in it.
+        blocks += (
+            f'<section class="pw-gp-sec"><h2 class="pw-hs-h2">{"More in" if blocks else "All in"} {escape(page.name)}</h2>'
+            f'<ul class="pw-gp-links">{_links_html(_by_count(alone))}</ul></section>'
         )
     title = f"{page.name} from UK shops — {SITE_NAME}"
     named = ", ".join(kind.said for kind in _by_count(kinds)[:6])

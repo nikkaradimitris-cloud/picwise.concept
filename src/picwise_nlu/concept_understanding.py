@@ -899,8 +899,12 @@ def _choose_spans(spans: list[_Span], *, later: bool = False) -> list[_Span]:
 
 
 # Kinds a product of another kind comes with, named after it: a "Rocking Chair & Footstool Set" is the
-# chair, an "Armchair + Footstool" too.
-_COMES_WITH = {"footstool": frozenset({"chair", "office_chair", "sofa", "sofa_bed", "garden_furniture"})}
+# chair, an "Armchair + Footstool" too, a "Dressing Table & Mirror" the table.
+_COMES_WITH = {
+    "footstool": frozenset({"chair", "office_chair", "sofa", "sofa_bed", "garden_furniture"}),
+    "stool": frozenset({"table", "desk", "chair", "office_chair"}),
+    "mirror": frozenset({"table", "desk", "wardrobe", "chest_of_drawers"}),
+}
 # The parts a computer is told by, each with its capacity before it: a "laptop 16gb ram 512gb ssd" and a
 # "mini pc 32gb ram" are the laptop and the PC, though English names the product last; a "laptop ssd" is
 # the drive, and so is a "1tb ssd" (2026-12-26).
@@ -1516,6 +1520,11 @@ def _category_heads(category: str, title: str) -> tuple[list[str], bool]:
     return [], False
 
 
+# Google's shelves whose own name, not their aisle's, says what stands on them: "Chairs > Table & Bar
+# Stools" holds stools, a dressing table's among them, and "bar stool" answered with a fifth of them (2026-12-26).
+_SHELVES_OF_THEIR_OWN = {"table & bar stools": "Bar Stools"}
+
+
 def _breadcrumb_heads(category: str, title: str) -> tuple[list[str], bool]:
     """The concepts one breadcrumb names, and whether it says "accessory of" instead.
 
@@ -1534,6 +1543,10 @@ def _breadcrumb_heads(category: str, title: str) -> tuple[list[str], bool]:
     """
     heads: list[str] = []
     segments = [segment for segment in _BREADCRUMB_SPLIT_RE.split(str(category or "")) if segment.strip()]
+    segments = next(
+        ([_SHELVES_OF_THEIR_OWN[name]] for name in (" ".join(segment.lower().split()) for segment in segments) if name in _SHELVES_OF_THEIR_OWN),
+        segments,
+    )
     for position, segment in enumerate(segments):
         # "Garden Planters & Stands" is a shelf of two things, planters and stands, not
         # planter stands: after a plural, "&" is a list, as "and" is. After a singular
@@ -1737,8 +1750,16 @@ _MAKERS_NAMES = (
 # What a title names with a kind's own word and is another thing: a serial server gives a machine's old port
 # a network, and the three cheapest "servers" of a page were such (2026-12-26).
 _NAMED_ALIKE = {
-    "server": re.compile(r"(?<!\w)(?:serial|device|print|terminal|port)[\s-]+servers?(?!\w)", flags=re.IGNORECASE),
+    "server": re.compile(r"(?<!\w)(?:serial|device|print|terminal|port|console)[\s-]+servers?(?!\w)", flags=re.IGNORECASE),
+    # A warranty's code names the tablet it covers; a box for a garden set's cushions names the set.
+    "tablet": re.compile(r"(?<!\w)ext(?:ended)?[\s-]*war(?:ranty)?(?!\w)", flags=re.IGNORECASE),
+    "garden_furniture": re.compile(r"(?<!\w)cushions?\s+(?:storage\s+)?(?:box|bag)(?:es|s)?(?!\w)", flags=re.IGNORECASE),
+    # A laptop's or a till's screen filed under televisions, the cheapest "TV" of all.
+    "television": re.compile(r"\A(?!.*(?<!\w)(?:tvs?|televisions?|smart)(?!\w)).*(?<!\w)(?:led|lcd)\s+disp\w*", flags=re.IGNORECASE),
 }
+# A motorcycle's tyre a shop files with the cars': "M/C", "Scooter" and a cross-ply size ("100/90 D19") say so,
+# and two of the three cheapest "19 inch tyres" were such (2026-12-26).
+_A_MOTORCYCLE_S_TYRE_RE = re.compile(r"(?<!\w)(?:m/c|scooter|\d{2,3}/\d{2,3}\s?d\s?\d{2})(?!\w)", flags=re.IGNORECASE)
 
 
 def _title_to_read(title: str) -> str:
@@ -1791,6 +1812,8 @@ def annotate_product_concepts(product_type: str, category: str, title: str) -> f
     kinds = _annotate_kinds(product_type, category, title)
     if any(kind in kinds and named.search(title) for kind, named in _NAMED_ALIKE.items()):
         return frozenset({ACCESSORY_MARKER})
+    if "tyres" in kinds and "motorcycle_tyres" not in kinds and _A_MOTORCYCLE_S_TYRE_RE.search(title):
+        kinds = kinds - {"tyres"} | {"motorcycle_tyres"}
     return _with_context_markers(kinds, category, title)
 
 
