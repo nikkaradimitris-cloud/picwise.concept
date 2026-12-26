@@ -904,7 +904,6 @@
   {"slug": "vertical-mice", "name": "Vertical mice", "query": "vertical mouse", "under": "computer-mice", "by": "type", "batch": 2},
   {"slug": "wired-mice", "name": "Wired mice", "query": "wired mouse", "under": "computer-mice", "by": "type", "batch": 2},
   {"slug": "black-mice", "name": "Black mice", "query": "black mouse", "under": "computer-mice", "by": "colour", "batch": 2},
-  {"slug": "usb-c-mice", "name": "USB-C mice", "query": "usb c mouse", "under": "computer-mice", "by": "type", "batch": 2},
   {"slug": "wireless-gaming-mice", "name": "Wireless gaming mice", "query": "wireless gaming mouse", "under": "computer-mice", "by": "type", "batch": 2},
   {"slug": "logitech-mice", "name": "Logitech mice", "query": "logitech mouse", "under": "computer-mice", "by": "brand", "batch": 2, "proper": true},
   {"slug": "razer-mice", "name": "Razer mice", "query": "razer mouse", "under": "computer-mice", "by": "brand", "batch": 2, "proper": true},
