@@ -23,6 +23,7 @@ def main(argv: list[str]) -> int:
     asked.add_argument("--leave-out", action="append", default=[])
     asked.add_argument("--first", type=int, default=12)
     asked.add_argument("--titles", action="append", default=[], help="count the catalogue's titles that carry these words")
+    asked.add_argument("--again-not-new", action="store_true", help="read again which products are not new, by this code's rule")
     asked.add_argument("searches", nargs="*")
     given = asked.parse_args(argv)
     from picwise_providers import prepared_catalogue
@@ -50,6 +51,22 @@ def main(argv: list[str]) -> int:
             print(f"   {str(product.title or '')[:90]} | {str(product.raw.get('category_name') or product.raw.get('merchant_category') or '')[:60]} | {shop_of(product)[:26]}")
     del held
     set_gone_photos(gone)
+    if given.again_not_new:
+        import dataclasses
+
+        from picwise_providers import state
+        from picwise_providers.search_selection import product_non_new_condition
+
+        resolve_live_search("monitor", shown=1)
+        kept = state._PREPARED_STATE["prepared"]
+        flags = tuple(product_non_new_condition(product) for product in kept.products)
+        print(f"not new: {sum(map(bool, kept.non_new))} before, {sum(map(bool, flags))} now")
+        for product, before, now in zip(kept.products, kept.non_new, flags):
+            if bool(before) != bool(now):
+                print(f"   {now or 'new'} | {product.price_text} | {str(product.title or '')[:110]} | {shop_of(product)[:26]}")
+        state._PREPARED_STATE["prepared"] = dataclasses.replace(kept, non_new=flags)
+        gone.discard("")
+        set_gone_photos(gone | {"look-again"})
     for query in given.searches:
         began = time.perf_counter()
         answer = resolve_live_search(query, shown=given.first)

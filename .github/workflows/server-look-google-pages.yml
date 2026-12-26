@@ -13,7 +13,7 @@
 # The repository is public and so is this log: secrets and links never printed; counts, kinds, words of
 # titles and shops' names only.
 #
-# Run: 67, 2026-12-27 00:05 Athens: goods whose title says they are not new.
+# Run: 68, 2026-12-27 00:10 Athens: searches for goods that are not new.
 name: The pages for Google, counted (read-only)
 on:
   push:
@@ -142,11 +142,12 @@ jobs:
           persist-credentials: false
           ref: claude/price-check
           path: new
-      - name: Products shown as new whose title says otherwise
+      - name: Searches for goods that are not new
         env:
           PICWISE_PREPARED_CATALOGUE_FILE: ${{ runner.temp }}/look/catalogue.json.gz
           PYTHONDONTWRITEBYTECODE: "1"
-        run: cd new && python3 ../deployment/server/look_condition.py
+        run: |
+          cd new && python3 ../deployment/server/look_words.py --leave-out GamingKit --first 6 --again-not-new "refurbished laptop" "refurbished monitor" "32 inch monitor" "iphone 16e" "refurbished iphone" "open box" "refurbished phone" "used laptop" "refurbished" "bluetooth speaker" "airpods" "laser printer" "b650 motherboard"
       - name: Remove the copies
         if: always()
         run: rm -rf "$RUNNER_TEMP/look"
