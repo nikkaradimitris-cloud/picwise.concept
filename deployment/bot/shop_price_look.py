@@ -176,6 +176,8 @@ def options_of(of_shop: dict[str, list]) -> None:
             said = options_in_stock(read)
             seen += 1
             letters += len(said)
+            if said:
+                print(f"J|{shop}|{said}")
             for name, found in json.loads(said) if said else []:
                 names[name] += 1
                 values.setdefault(name, Counter()).update(found)

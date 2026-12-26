@@ -5,7 +5,7 @@
 # an Awin link. It changes nothing on the server. The repository is public and so is this log: the server's names and
 # addresses are masked; shops' names, prices and the few words around them only.
 #
-# Run: 2026-12-26 21:05 Athens, the sixth: what the cards would say of the sizes and colours in stock, one catalogue page of each Shopify shop.
+# Run: 2026-12-26 21:20 Athens, the seventh: the same, with each product's options in full (names and values only).
 name: The price a UK buyer reads (read-only)
 on:
   push:
