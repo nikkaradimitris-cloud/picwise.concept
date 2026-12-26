@@ -34,13 +34,27 @@ def main(slugs: list[str]) -> int:
     from picwise_surface.category_facts import facts_of
 
     home_store.set_home_store_on_for_tests(True)
+    # The catalogue was prepared before a picture that says there is none stopped being one: its products are left
+    # out here as the next preparation will leave them out.
+    from picwise_providers.normalization import is_no_picture
+    from picwise_providers.product_photos import set_gone_photos
+
+    held = prepared_catalogue.read_prepared_catalogue_to_measure(Path(os.environ["PICWISE_PREPARED_CATALOGUE_FILE"]))
+    none = {str(product.image_url) for product in held.products if is_no_picture(str(product.image_url or ""))}
+    left_out = Counter(str(product.raw.get("merchant_name") or "?") for product in held.products if str(product.image_url) in none)
+    print(f"{len(none)} pictures that say there is none, on {sum(left_out.values())} products: {dict(left_out)}")
+    del held
+    set_gone_photos(none)
     resolve_live_search("kettle")
     told = lambda groups: " ¦ ".join(f"{group.name} {group.count} £{group.low:,.0f} £{group.middle:,.0f}" for group in groups)  # noqa: E731
     for page in category_pages.open_pages():
         if not page.query:
             continue
         facts = facts_of(page)
-        print(f"P|{page.batch}|{page.slug}|{facts.count}|{len(facts.shops)}|{facts.company}")
+        top = facts.shops[0] if facts.shops else None
+        share = 100 * top.count // max(1, facts.count) if top else 0
+        fails = facts.count < 8 or len(facts.shops) < 2 or share > (80 if facts.count < 20 else 95)
+        print(f"P|{page.batch}|{page.slug}|{facts.count}|{len(facts.shops)}|{share}% {top.name if top else ''}|{facts.company}" + ("|FAILS" if fails else ""))
         if facts.groups:
             print(f"K|{page.slug}|{facts.grouped_by}|{told(facts.groups)}")
         if facts.makers:

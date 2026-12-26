@@ -13,8 +13,8 @@
 # The repository is public and so is this log: secrets and links never printed; counts, kinds, words of
 # titles and shops' names only.
 #
-# Run: 2026-12-26 18:10 Athens, the twenty-ninth: the products whose picture is Awin's "no image" or a shop's "coming
-# soon", and which other picture their rows give.
+# Run: 2026-12-26 18:20 Athens, the thirtieth: the pages of batches 1 and 2 as both releases will leave them, the
+# products with no picture of theirs left out; ten of them drawn.
 name: The pages for Google, counted (read-only)
 on:
   push:
@@ -131,11 +131,11 @@ jobs:
       - name: Remove the key from the runner
         if: always()
         run: rm -f ~/.ssh/deploy_key ~/.ssh/config
-      - name: The products with no picture of theirs
+      - name: The pages as both releases will leave them
         env:
           PICWISE_PREPARED_CATALOGUE_FILE: ${{ runner.temp }}/look/catalogue.json.gz
           PYTHONDONTWRITEBYTECODE: "1"
-        run: python3 deployment/server/look_no_picture.py
+        run: python3 deployment/server/look_page_tables.py laptops monitors 16-inch-tyres king-size-mattresses rings perfume headphones wall-lights watches motherboards
       - name: Remove the copies
         if: always()
         run: rm -rf "$RUNNER_TEMP/look"
