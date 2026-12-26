@@ -8,6 +8,7 @@ For each: how many, the kind read, the words left out, the kinds the page would 
 from __future__ import annotations
 
 import argparse
+import time
 import gzip
 import os
 import re
@@ -50,12 +51,14 @@ def main(argv: list[str]) -> int:
     del held
     set_gone_photos(gone)
     for query in given.searches:
+        began = time.perf_counter()
         answer = resolve_live_search(query, shown=given.first)
+        took = 1000 * (time.perf_counter() - began)
         first = [*(answer.provider_feed_selected_products or ()), *(getattr(answer, "provider_feed_more_products", ()) or ())]
         recommended = str(answer.provider_feed_recommended_product_id or "")
         lost = [str(term) for term in (answer.provider_feed_unmatched_query_terms or ())] + [f"{term}:{many}" for term, many in (answer.provider_feed_partially_matched_terms or ())]
         families = [str(name) for name in getattr(answer, "provider_feed_ambiguous_product_families", ()) or ()]
-        print(f"\nQ {query!r}: {int(getattr(answer, 'provider_feed_total_count', 0) or 0)} | kind {getattr(answer, 'understood_concept_id', '') or '-'} | not {lost} | asks {families} | {getattr(answer, 'resolver_state', '')}")
+        print(f"\nQ {query!r}: {int(getattr(answer, 'provider_feed_total_count', 0) or 0)} | kind {getattr(answer, 'understood_concept_id', '') or '-'} | not {lost} | asks {families} | {getattr(answer, 'resolver_state', '')} | {took:.0f} ms")
         if getattr(answer, "kind_choices", ()) or getattr(answer, "understood_by_correction", False):
             print(f"  as {getattr(answer, 'understood_concept_name', '')!r} | asks above the cards: {list(getattr(answer, 'kind_choices', ()) or ())}")
         for product in first[: given.first]:
