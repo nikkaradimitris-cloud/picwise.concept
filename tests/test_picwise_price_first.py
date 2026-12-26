@@ -753,12 +753,12 @@ class WordSearchPageTests(_PageMixin, unittest.TestCase):
             {"pid": f"n{index}", "title": f"Fixturon {index * 8}-Port Network Switch",
              "price": f"{20 + index}.00", "type": "Network Switches", "category": "Computers",
              "ean": _ean(500000005000 + index)}
-            for index in range(1, 5)
+            for index in range(1, 13)
         ] + [
             {"pid": f"k{index}", "title": f"Testline {index + 1}-Port KVM Switch",
              "price": f"{10 + index}.00", "type": "KVM Switches", "category": "Computers",
              "ean": _ean(500000005100 + index)}
-            for index in range(1, 3)
+            for index in range(1, 10)
         ]
         self._serve(rows)
         page = self._page("switch")

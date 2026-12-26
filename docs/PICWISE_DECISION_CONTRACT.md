@@ -1071,6 +1071,13 @@ kinds. Until then the page said so in a sentence, with nothing to press and no p
   same way with what people give; one that says what it is ("golf gifts", "personalised gift for dad") by its own words. A
   price in it stays in the choices ("mens watch under £50").
 
+- a general word alone ("furniture", "clothes", "tools", "living room", "gym equipment"; `picwise_search/general_words.py`)
+  is answered the same way with what people look for by it: no shop's title says it, and the live site had answered
+  "clothes" with lamps, "sports" with a Seiko 5 Sports watch and "furniture" with the sentence. Of a place the page asks
+  "What are you looking for?";
+- a name made of the word before the search's own is offered only when it is a kind ("coffee machine") or eight products
+  have it ("kvm switch"): "hd computer" and "silent bathroom" are not offered.
+
 Pinned by `tests/test_picwise_several_kinds.py`.
 
 ## The price's history on the cards, decided by the owner, 2026-11-13

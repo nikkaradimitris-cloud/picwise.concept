@@ -1277,7 +1277,8 @@ def _kind_choices_html(resolution: LiveSearchResolution) -> str:
     name = str(getattr(resolution, "kind_choices_name", "") or "").strip()
     if not choices or not name:
         return ""
-    question = f"What kind of {name}?"
+    # Of a place the question is whole: "What are you looking for?" (`picwise_search.general_words`).
+    question = name if name.endswith("?") else f"What kind of {name}?"
     links = "".join(
         f'<a class="pw-kind-choice" href="/search?q={quote(text, safe="")}">{escape(text)}</a>'
         for text in choices

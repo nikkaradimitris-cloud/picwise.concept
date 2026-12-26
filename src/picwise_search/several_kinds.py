@@ -16,7 +16,10 @@ from __future__ import annotations
 import re
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import replace
+from html import unescape
 from typing import Any
+
+from picwise_nlu.concept_understanding import understand_product_query
 
 # At most so many searches are tried for one page, about a tenth of a second each, and so many offered.
 _TRIED = 7
@@ -36,8 +39,8 @@ _OF_AN_OCCASION = frozenset(
     "new year mothers fathers easter thank you leaving housewarming present presents".split()
 )
 _GIVEN = {
-    "her": ("necklace for women", "perfume gift set for women", "earrings for women", "womens watch", "womens bracelet", "handbag"),
-    "him": ("mens watch", "aftershave gift set", "wallet", "mens bracelet", "mens necklace", "mens hoodie"),
+    "her": ("perfume gift set for women", "necklace for women", "womens watch", "earrings for women", "womens bracelet", "handbag"),
+    "him": ("aftershave gift set", "mens watch", "wallet", "mens bracelet", "mens necklace", "mens hoodie"),
     "child": ("toys", "board games", "jigsaw puzzles", "lego"),
     "anyone": ("perfume gift set", "necklace", "watch", "board games", "jigsaw puzzles", "wallet"),
 }
@@ -56,20 +59,40 @@ def gift_searches(query: str) -> tuple[str, ...]:
     return _GIVEN[whom[0] if len(whom) == 1 else "anyone"]
 
 
-def _words(text: str) -> set[str]:
-    return {word[:-1] if len(word) > 3 and word.endswith("s") else word for word in re.findall(r"[^\W_]+", text.lower())}
+def _words(text: str) -> tuple[str, ...]:
+    return tuple(word[:-1] if len(word) > 3 and word.endswith("s") else word for word in re.findall(r"[^\W_]+", text.lower()))
 
 
 def searches_of_kinds(query: str, families: Iterable[str]) -> tuple[str, ...]:
     """The search for each kind a search's words fit: "samsung galaxy" and "tablet" make "samsung galaxy tablet";
-    "network switch" already says "switch"."""
+    "network switch" already says "switch". A shop's path of shelves ("home/storage/phones") is no kind's name, and one
+    kind is not offered twice ("bracelet", "bracelets")."""
     asked = " ".join(str(query or "").split())
-    found: list[str] = []
+    found: dict[tuple[str, ...], str] = {}
     for family in families:
-        name = " ".join(str(family or "").split())
-        if name:
-            found.append(name if _words(asked) <= _words(name) else f"{asked} {name}")
-    return tuple(dict.fromkeys(found))
+        name = " ".join(unescape(str(family or "")).split())
+        if not name or re.search(r"[/>|]", name):
+            continue
+        text = name if set(_words(asked)) <= set(_words(name)) else f"{asked} {name}"
+        found.setdefault(_words(text), text)
+    return tuple(found.values())
+
+
+# A name made of the word before the search's own that the search reads as no kind needs so many products to be offered:
+# "kvm switch", 76 of them, is one; "silent bathroom", three extractor fans, is not.
+_ENOUGH = 8
+
+
+def _is_offered(text: str, query: str, answer: Any) -> bool:
+    """Whether a choice names something to look for: a kind ("coffee machine"), a part of the kind asked ("pendant light"
+    of "light"), the search's own words with a kind's ("rtx 5070 laptop"), or a name enough products have."""
+    asked = " ".join(str(query or "").lower().split())
+    if not set(_words(asked)) <= set(_words(text)) or text.lower().startswith(f"{asked} "):
+        return True
+    read = understand_product_query(text)
+    if read.concept_id and (not read.filters or read.concept_id == understand_product_query(asked).concept_id):
+        return True
+    return not read.concept_id and int(getattr(answer, "provider_feed_total_count", 0) or 0) >= _ENOUGH
 
 
 def _priced(text: str, low: float | None, high: float | None) -> str:
@@ -88,15 +111,21 @@ def largest_kind_first(
     resolve: Callable[[str], Any],
     *,
     searches: Sequence[str],
+    ask: str = "",
     low: float | None = None,
     high: float | None = None,
 ) -> Any:
     """`resolution`, a search answered with no products, or the answer of the first of `searches` that has some, told as
-    the search typed, with the rest that have some to choose from."""
+    the search typed, with the rest that have some to choose from, under `ask` or "What kind of ...?"."""
     held: list[tuple[str, Any]] = []
     for text in searches[:_TRIED]:
         answer = resolve(text)
-        if answer.provider_feed_selected_products and answer.provider_feed_price_first and not answer.provider_feed_unmatched_query_terms:
+        if (
+            answer.provider_feed_selected_products
+            and answer.provider_feed_price_first
+            and not answer.provider_feed_unmatched_query_terms
+            and _is_offered(text, query, answer)
+        ):
             held.append((text, answer))
         if len(held) == _OFFERED:
             break
@@ -111,6 +140,6 @@ def largest_kind_first(
         understood_concept_name=text,
         understood_by_correction=True,
         kind_choices=tuple(_priced(choice, low, high) for choice, _answer in held) if len(held) > 1 else (),
-        kind_choices_name=str(resolution.display_query or query).strip() if len(held) > 1 else "",
+        kind_choices_name=(ask or str(resolution.display_query or query).strip()) if len(held) > 1 else "",
         reason_codes=tuple(sorted(set(first.reason_codes) | {"largest_of_several_kinds"})),
     )
