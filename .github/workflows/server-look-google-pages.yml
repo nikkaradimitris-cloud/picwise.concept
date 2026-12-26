@@ -13,7 +13,7 @@
 # The repository is public and so is this log: secrets and links never printed; counts, kinds, words of
 # titles and shops' names only.
 #
-# Run: 2026-12-26 21:45 Athens, the forty-fourth: what people in the UK really type, some 380 searches.
+# Run: 2026-12-26 22:15 Athens, the forty-fifth: the searches that look wrong, in full.
 name: The pages for Google, counted (read-only)
 on:
   push:
@@ -138,7 +138,12 @@ jobs:
           PICWISE_PRICE_NOTES_FILE: ${{ runner.temp }}/look/price_notes.json.gz
           PICWISE_LEDGER_FILE: ${{ runner.temp }}/look/ledger.json.gz
           PYTHONDONTWRITEBYTECODE: "1"
-        run: python3 deployment/server/look_natural.py "GamingKit"
+        run: >-
+          python3 deployment/server/look_words.py --leave-out "GamingKit" --first 14
+          --titles "lampshade" --titles "samsung phone" --titles "dressing table" --titles "vanity desk" --titles "touch laptop" --titles "wedding band" --titles "phone holder" --titles "laptop bag"
+          "samsung galaxy" "rtx 5070" "ryzen 7" "computer" "gifts for men" "gift for her" "samsung smartphone" "motorola smartphone" "greenhouse" "gazebo" "shed" "lampshade" "desk" "computer desk" "home phone"
+          "dining table and chairs" "dining set" "drawers" "vacuum cleaner" "fan" "wedding ring" "wedding band" "budget laptop" "lightweight laptop" "touch screen laptop" "tie" "bench" "necklace for women"
+          "cheap laptop" "second hand laptop" "refurbished laptop" "laptop with windows 11 pro" "tv stand 65 inch" "sofa in a box" "kitchen table" "kitchen table and chairs" "wall art" "clock" "rug" "candle" "perfume gift set" "watch gift set"
       - name: Remove the copies
         if: always()
         run: rm -rf "$RUNNER_TEMP/look"

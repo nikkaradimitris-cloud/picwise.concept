@@ -1,0 +1,67 @@
+"""What the site answers a few searches with, in full: a read-only look (26/12/2026).
+
+    PICWISE_PREPARED_CATALOGUE_FILE=... look_words.py --leave-out "GamingKit" [--first 14] "greenhouse" "gazebo" ...
+
+For each: how many, the kind read, the words left out, the kinds the page would ask between, the Recommended and the first cards
+(title, price, shop). No AI, nothing kept. Always exits 0.
+"""
+from __future__ import annotations
+
+import argparse
+import gzip
+import os
+import re
+import sys
+from pathlib import Path
+
+sys.path[:0] = [str(Path.cwd()), str(Path.cwd() / "src"), str(Path(__file__).resolve().parent)]
+
+
+def main(argv: list[str]) -> int:
+    asked = argparse.ArgumentParser()
+    asked.add_argument("--leave-out", action="append", default=[])
+    asked.add_argument("--first", type=int, default=12)
+    asked.add_argument("--titles", action="append", default=[], help="count the catalogue's titles that carry these words")
+    asked.add_argument("searches", nargs="*")
+    given = asked.parse_args(argv)
+    from picwise_providers import prepared_catalogue
+    from picwise_providers.decision_labels import parse_price_amount
+    from picwise_providers.normalization import extract_merchant_name, is_no_picture
+    from picwise_providers.product_photos import set_gone_photos
+
+    with gzip.open(os.environ["PICWISE_PREPARED_CATALOGUE_FILE"], "rt", encoding="ascii") as handle:
+        stated = re.search(r'"code": "([0-9a-f]{64})"', handle.read(4000))
+    prepared_catalogue.code_fingerprint = lambda **_kwargs: stated.group(1)
+    from picwise_search import resolve_live_search
+
+    held = prepared_catalogue.read_prepared_catalogue_to_measure(Path(os.environ["PICWISE_PREPARED_CATALOGUE_FILE"]))
+    out = {name.casefold() for name in given.leave_out}
+
+    def shop_of(product) -> str:
+        return " ".join(str(extract_merchant_name(product.raw) or "").split())
+
+    gone = {str(product.image_url) for product in held.products if shop_of(product).casefold() in out or is_no_picture(str(product.image_url or ""))}
+    for words in given.titles:
+        wanted = [re.compile(r"(?<!\w)" + re.escape(word), re.I) for word in words.split()]
+        found = [product for product in held.products if all(word.search(str(product.title or "")) for word in wanted)]
+        print(f"TITLES {words!r}: {len(found)}")
+        for product in found[: given.first]:
+            print(f"   {str(product.title or '')[:90]} | {str(product.raw.get('category_name') or product.raw.get('merchant_category') or '')[:60]} | {shop_of(product)[:26]}")
+    del held
+    set_gone_photos(gone)
+    for query in given.searches:
+        answer = resolve_live_search(query, shown=given.first)
+        first = [*(answer.provider_feed_selected_products or ()), *(getattr(answer, "provider_feed_more_products", ()) or ())]
+        recommended = str(answer.provider_feed_recommended_product_id or "")
+        lost = [str(term) for term in (answer.provider_feed_unmatched_query_terms or ())] + [f"{term}:{many}" for term, many in (answer.provider_feed_partially_matched_terms or ())]
+        families = [str(name) for name in getattr(answer, "provider_feed_ambiguous_product_families", ()) or ()]
+        print(f"\nQ {query!r}: {int(getattr(answer, 'provider_feed_total_count', 0) or 0)} | kind {getattr(answer, 'understood_concept_id', '') or '-'} | not {lost} | asks {families} | {getattr(answer, 'resolver_state', '')}")
+        for product in first[: given.first]:
+            star = "★" if str(product.get("provider_product_id") or "") == recommended else " "
+            price = parse_price_amount(str(product.get("price_text") or "")) or 0
+            print(f"  {star} £{price:,.0f} | {str(product.get('title') or '')[:92]} | {str(product.get('merchant_name') or product.get('merchant') or '')[:26]}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv[1:]))
