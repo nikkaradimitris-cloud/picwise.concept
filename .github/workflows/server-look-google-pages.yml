@@ -13,7 +13,7 @@
 # The repository is public and so is this log: secrets and links never printed; counts, kinds, words of
 # titles and shops' names only.
 #
-# Run: 2026-12-26 19:55 Athens, the thirty-fourth: how the whole catalogue's prices moved in 30 nights.
+# Run: 2026-12-26 20:00 Athens, the thirty-fifth: whether a shop's prices lost the VAT.
 name: The pages for Google, counted (read-only)
 on:
   push:
@@ -136,7 +136,7 @@ jobs:
           PICWISE_PREPARED_CATALOGUE_FILE: ${{ runner.temp }}/look/catalogue.json.gz
           PICWISE_PRICE_NOTES_FILE: ${{ runner.temp }}/look/price_notes.json.gz
           PYTHONDONTWRITEBYTECODE: "1"
-        run: python3 deployment/server/look_price_check.py
+        run: python3 deployment/server/look_vat.py
       - name: Remove the copies
         if: always()
         run: rm -rf "$RUNNER_TEMP/look"
