@@ -27,7 +27,7 @@ for path in (HERE, ROOT, ROOT / "src"):
     if str(path) not in sys.path:
         sys.path.insert(0, str(path))
 
-from picwise_nlu.concept_understanding import annotate_product_concepts, understand_product_query  # noqa: E402
+from picwise_nlu.concept_understanding import ACCESSORY_MARKER, annotate_product_concepts, understand_product_query  # noqa: E402
 from picwise_providers.contracts import ProviderProduct  # noqa: E402
 from picwise_providers.search_selection import select_provider_products_for_query  # noqa: E402
 from test_picwise_price_first import _ean  # noqa: E402
@@ -85,6 +85,18 @@ class MemoryTests(unittest.TestCase):
         self.assertEqual(_found("16gb ddr5 ram"), ["Fixturon Beast 16GB"])
         self.assertEqual(_found("laptop ram"), ["Testmark memory module"])
         self.assertEqual(_found("so-dimm"), ["Testmark memory module"])
+
+    def test_ram_beside_a_model_s_name_is_the_products_to_say(self) -> None:
+        # "elitebook 16gb ram" is the laptops that carry the words; the memory's own words name the memory.
+        self.assertIsNone(understand_product_query("fixbook 16gb ram").concept_id)
+        for query in ("16gb ddr4 3200mhz ram", "ecc ram 32gb", "2 x 8gb ram kit", "best ram", "ram for fixbook"):
+            with self.subTest(query=query):
+                self.assertEqual(understand_product_query(query).concept_id, "ram_memory")
+
+    def test_a_serial_server_is_no_server(self) -> None:
+        shelf = "Electronics > Networking"
+        self.assertEqual(annotate_product_concepts("Servers", shelf, "Fixturon ES-511 serial server RS-232"), frozenset({ACCESSORY_MARKER}))
+        self.assertEqual(annotate_product_concepts("Servers", shelf, "Fixturon ML30 Gen11 server"), frozenset({"server"}))
 
     def test_ram_in_a_title_names_no_memory(self) -> None:
         self.assertEqual(annotate_product_concepts("", "", "Fixturon Book 14\" Laptop, 16GB RAM"), frozenset({"laptop"}))

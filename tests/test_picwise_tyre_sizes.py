@@ -9,7 +9,8 @@ at a price, all the sizes of a model one product, and no size found them. Pinned
   or that stand beside another product's name, are left as they are;
 - a size alone asks for tyres, a motorcycle's for motorcycle tyres; its rim is read in inches too; a van
   tyre's by its "C" or by its load said twice;
-- winter, all season and run flat are known by the makers' own names of their lines;
+- winter, all season, run flat, all terrain and mud are known by the makers' own names of their lines, and
+  a word before "tyres" is a word of the title ("SUV tyres"), never of a part of the kind;
 - a tyre of another size is another product, never a choice made at the shop;
 - a row whose description is a tyre's size alone is named by its maker, its model and its size, the shop's
   own words, and the answers given for it stay under the name the shop wrote.
@@ -155,6 +156,18 @@ class SeasonTests(unittest.TestCase):
         for query in ("run flat tyres", "runflat tyres", "run flat tyres 225/45 r17"):
             with self.subTest(query=query):
                 self.assertEqual(_found(query, self.STOCK), ["Continental SportContact 6 SSR 225/45 R17 91Y"])
+
+    def test_the_ground_a_tyre_is_for(self) -> None:
+        stock = _tyres(
+            ("General Grabber AT3 235/65 R17 108H", "General"), ("Falken Wildpeak A/T AT3WA 235/65 R17 108H", "Falken"),
+            ("BF Goodrich Mud-Terrain T/A KM 3 235/75 R15 104Q", "BF Goodrich"), ("Toyo Open Country M/T 235/85 R16 120P", "Toyo"),
+            ("Goodyear Eagle F1 Asymmetric AT 3 255/50 R20 109Y", "Goodyear"), ("Hankook ION ST AS 235/60 R18 107T", "Hankook"),
+            ("Maxxis Victra Sport 6 SUV 235/50 R19 103W", "Maxxis"),
+        )
+        self.assertEqual(_found("all terrain tyres", stock), ["General Grabber AT3 235/65 R17 108H", "Falken Wildpeak A/T AT3WA 235/65 R17 108H"])
+        self.assertEqual(_found("mud terrain tyres", stock), ["BF Goodrich Mud-Terrain T/A KM 3 235/75 R15 104Q", "Toyo Open Country M/T 235/85 R16 120P"])
+        self.assertEqual(len(_found("off road tyres", stock)), 4)
+        self.assertEqual(_found("suv tyres", stock), ["Maxxis Victra Sport 6 SUV 235/50 R19 103W"])
 
     def test_every_tyre_is_still_a_tyre(self) -> None:
         self.assertEqual(len(_found("car tyres", self.STOCK)), len(self.STOCK))

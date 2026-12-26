@@ -909,6 +909,12 @@ _COMPUTERS = frozenset(
 )
 _PARTS_WITH_A_CAPACITY = {"ram_memory": _COMPUTERS, "storage_drive": _COMPUTERS, "graphics_card": _COMPUTERS}
 _CAPACITY_RE = re.compile(r"^\d+(?:[.,]\d+)?(?:gb|tb)$")
+# What "ram" may stand beside in a search and still name the memory itself, with the name of a brand
+# ("corsair 16gb ram"). With any other word, a model's, the products that carry the words say what is
+# meant: "elitebook 16gb ram" is the laptops.
+_WORDS_OF_A_MEMORY_RE = re.compile(
+    r"^(?:ddr\d?l?|ecc|[rul]r?dimm|registered|unbuffered|buffered|rgb|kit|mhz|\d+(?:mhz|mts?|pin)|cl\d+|pc\d\w*|\d+)$"
+)
 
 
 def _names_what_follows(span: _Span, tokens: tuple[str, ...], spec_positions: set[int]) -> bool:
@@ -1323,6 +1329,14 @@ def _understand_product_query(query: str, greek: bool) -> ConceptReading:
             query=str(query or ""), tokens=tokens, condition_request=condition.words
         )
 
+    if head.weak and tokens[head.start:head.end] == ("ram",) and any(
+        not _WORDS_OF_A_MEMORY_RE.match(word)
+        and word not in need_words
+        and word not in {tokens[place] for place in brand_positions}
+        for word in unknown_words
+    ):
+        return ConceptReading(query=str(query or ""), tokens=tokens, condition_request=condition.words)
+
     fallback = concept.broader[0] if concept.broader else None
     fallback_unmatched: tuple[str, ...] = ()
     if fallback:
@@ -1715,7 +1729,16 @@ def _names_of_lights() -> frozenset[str]:
 # Words of a title that name a product of their own where they stand and another inside a maker's name:
 # Yokohama's winter tyre is the "Ice Guard", so its 180 tyres were read as guards, accessories, and shown
 # for no search (2026-12-26).
-_MAKERS_NAMES = ((re.compile(r"(?<!\w)ice[\s-]guard(?!\w)", flags=re.IGNORECASE), "Iceguard"),)
+_MAKERS_NAMES = (
+    (re.compile(r"(?<!\w)ice[\s-]guard(?!\w)", flags=re.IGNORECASE), "Iceguard"),
+    # York Barbell makes weight plates and dumbbells too.
+    (re.compile(r"(?<!\w)york\s+barbell(?!\w)(?=.*\w)", flags=re.IGNORECASE), "York"),
+)
+# What a title names with a kind's own word and is another thing: a serial server gives a machine's old port
+# a network, and the three cheapest "servers" of a page were such (2026-12-26).
+_NAMED_ALIKE = {
+    "server": re.compile(r"(?<!\w)(?:serial|device|print|terminal|port)[\s-]+servers?(?!\w)", flags=re.IGNORECASE),
+}
 
 
 def _title_to_read(title: str) -> str:
@@ -1765,7 +1788,10 @@ def annotate_product_concepts(product_type: str, category: str, title: str) -> f
     reads against the buyer's words: a dog bed answers "dog bed", not "bed".
     """
     title = _title_to_read(title)
-    return _with_context_markers(_annotate_kinds(product_type, category, title), category, title)
+    kinds = _annotate_kinds(product_type, category, title)
+    if any(kind in kinds and named.search(title) for kind, named in _NAMED_ALIKE.items()):
+        return frozenset({ACCESSORY_MARKER})
+    return _with_context_markers(kinds, category, title)
 
 
 def kinds_before_the_aisle_rule(product_type: str, category: str, title: str) -> frozenset[str]:

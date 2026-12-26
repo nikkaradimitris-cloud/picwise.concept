@@ -138,6 +138,7 @@ sideboard|FU||sideboard,sideboards|μπουφές,μπουφέδες
 chest_of_drawers|FU||chest of drawers,chests of drawers,drawer chest,drawer chests,tallboy,tallboys,dressers,~dresser|συρταριέρα,συρταριέρες
 tv_stand|FU||tv stand,tv stands,tv unit,tv units,tv cabinet,tv cabinets,television stand,television stands,media unit,media units,entertainment unit,entertainment units,entertainment center,entertainment centers|έπιπλο τηλεόρασης,έπιπλα τηλεόρασης
 bench|FU||dining bench,dining benches,storage bench,storage benches,hallway bench,hallway benches,entryway bench,entryway benches,shoe bench,shoe benches,shoe storage bench,upholstered bench,upholstered benches,~bench,~benches|παγκάκι,παγκάκια
+stool|FU||bar stool,bar stools,barstool,barstools,counter stool,counter stools,kitchen stool,kitchen stools,breakfast stool,breakfast stools,breakfast bar stool,breakfast bar stools,breakfast bar chair,breakfast bar chairs,kitchen bar stool,kitchen bar stools,dressing table stool,dressing table stools,dressing stool,dressing stools,vanity stool,vanity stools,storage stool,storage stools,~stool,~stools|σκαμπό,σκαμπό μπαρ
 footstool|FU||footstool,footstools,foot stool,foot stools,pouffe,pouffes,foot rest,foot rests,footrest,footrests,storage ottoman,storage ottomans,~ottoman,~ottomans|υποπόδιο,υποπόδια
 headboard|FU||headboard,headboards|κεφαλάρι κρεβατιού,κεφαλάρια κρεβατιού
 bean_bag|FU||bean bag,bean bags,beanbag,beanbags,bean bag chair,bean bag chairs,beanbag chair,beanbag chairs,bean bag armchair,bean bag armchairs,beanbag armchair,beanbag armchairs|πουφ,πουφ πολυθρόνα
@@ -399,7 +400,7 @@ water_filter_jug|KI||water filter jug,filter jug|κανάτα φίλτρου ν�
 food_storage|KI||food containers,lunch box,food storage containers|δοχεία φαγητού,φαγητοδοχείο,τάπερ
 electric_grill|KI||electric griddle,electric griddles,teppanyaki grill,teppanyaki grills,table top grill,table top grills,tabletop grill,tabletop grills,health grill,health grills,contact grill,contact grills,indoor grill,indoor grills|γκριλιέρα,γκριλιέρες
 grill|GA||bbq,bbqs,barbecue,barbecues,barbeque,barbeques,grill,grills,gas grill,gas grills,gas bbq,gas bbqs,charcoal grill,charcoal grills,charcoal bbq,charcoal bbqs|ψησταριά,ψησταριές,μπάρμπεκιου,ψησταριά υγραερίου
-garden_furniture|GA||garden furniture,patio furniture,outdoor furniture,garden chairs,~patio|έπιπλα κήπου,καρέκλες κήπου,τραπέζι κήπου
+garden_furniture|GA||garden furniture,patio furniture,outdoor furniture,garden chairs,garden dining set,garden dining sets,garden lounge set,garden lounge sets,garden sofa set,garden sofa sets,garden bistro set,garden bistro sets,garden furniture set,garden furniture sets,garden table set,garden table sets,rattan garden set,rattan garden sets,rattan furniture set,rattan furniture sets,patio set,patio sets,patio dining set,patio dining sets,outdoor dining set,outdoor dining sets,outdoor sofa set,outdoor sofa sets,outdoor lounge set,outdoor lounge sets,bistro set,bistro sets,garden table,garden tables,garden sofa,garden sofas,garden corner sofa,garden corner sofas,sun lounger,sun loungers,sunlounger,sunloungers,garden lounger,garden loungers,~patio|έπιπλα κήπου,καρέκλες κήπου,τραπέζι κήπου
 parasol|GA||parasol,patio umbrella,sun umbrella|ομπρέλα βεράντας,ομπρέλα κήπου,ομπρέλα παραλίας
 pool|GA||swimming pool,above ground pool,paddling pool|πισίνα,φουσκωτή πισίνα
 flower_pot|GA||flower pot,flower pots,plant pot,plant pots,planter,planters,planter box,planter boxes,planter bed,planter beds,raised garden bed,raised garden beds,raised bed,raised beds,garden bed,garden beds,flower bed,flower beds,raised flower bed,raised flower beds|γλάστρα,γλάστρες,ζαρντινιέρα,ζαρντινιέρες
@@ -608,6 +609,7 @@ chair | armchair; recliner; accent chair: accent
 bed | divan; divan bed: divan; divan base: divan
 lamp | desk lamp: desk; ceiling light: ceiling; pendant light: pendant; wall light: wall; chandelier; downlight; spotlight; floodlight; flood light: floodlight; uplighter; wall lantern: lantern; picture light: picture; step light: step; cabinet light: cabinet; cupboard light: cupboard; security light: security; night light: night; track light: track; outdoor light: outdoor; garden light: outdoor; exterior light: outdoor; bathroom light: bathroom; kitchen light: kitchen; bedroom light: bedroom; living room light: living room; dining room light: dining room; hallway light: hallway; solar light: solar; led light: led; hanging light: hanging; light pendant: pendant; ceiling pendant: pendant; ceiling lighting: ceiling; wall lighting: wall; pendant lighting: pendant; outdoor lighting: outdoor; garden lighting: outdoor; bathroom lighting: bathroom; kitchen lighting: kitchen; bedroom lighting: bedroom; living room lighting: living room; dining room lighting: dining room; hallway lighting: hallway; led lighting: led; desk light: desk; bedside light: bedside; reading light: reading; flush light: flush; island light: island; spot light: spotlight; strip light: strip; hall light: hall; landing light: landing; porch light: porch; cupboard lighting: cupboard; cabinet lighting: cabinet; track lighting: track
 bench | dining bench: dining; storage bench: storage; shoe bench: shoe; shoe storage bench: shoe; hallway bench: hallway; entryway bench: entryway
+stool | bar stool: bar; barstool: bar; breakfast bar stool: bar; kitchen bar stool: bar; breakfast bar chair: bar; counter stool: counter; kitchen stool: kitchen; breakfast stool: breakfast; dressing table stool: dressing; dressing stool: dressing; vanity stool: vanity; storage stool: storage
 footstool | pouffe; storage ottoman: storage; ottoman
 chest_of_drawers | tallboy
 light_bulb | led bulb: led; smart bulb: smart
@@ -678,7 +680,7 @@ car_audio | car speaker: speaker
 knife_set | chef knife: chef
 dinnerware | dinner plate: plate
 grill | gas grill: gas; gas bbq: gas; charcoal grill: charcoal; charcoal bbq: charcoal
-garden_furniture | garden chair: chair
+garden_furniture | garden chair: chair; garden table: table; garden dining set: dining; patio dining set: dining; outdoor dining set: dining; garden lounge set: lounge; outdoor lounge set: lounge; garden sofa set: sofa; outdoor sofa set: sofa; garden sofa: sofa; garden corner sofa: corner sofa; garden bistro set: bistro; bistro set: bistro; rattan garden set: rattan; rattan furniture set: rattan; sun lounger: lounger; sunlounger: lounger; garden lounger: lounger
 pool | paddling pool: paddling
 flower_pot | planter; planter box: planter; planter bed: planter; raised garden bed: raised; raised bed: raised; raised flower bed: raised
 greenhouse | grow tent: tent; polytunnel; cold frame: cold

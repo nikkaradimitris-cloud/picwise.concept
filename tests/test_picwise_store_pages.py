@@ -20,6 +20,7 @@ for path in (ROOT, ROOT / "src", HERE):
         sys.path.insert(0, str(path))
 
 from api.index import app as wsgi_app  # noqa: E402
+from picwise_surface import category_pages  # noqa: E402
 from picwise_surface import home_store, home_store_facts, store_pages  # noqa: E402
 from picwise_surface.home_store import Pick  # noqa: E402
 from picwise_surface.home_store_facts import DepartmentsFacts, KindFacts  # noqa: E402
@@ -65,6 +66,9 @@ class _On:
         self.addCleanup(home_store.set_home_store_on_for_tests, None)
         home_store_facts.set_kind_facts_for_tests(None)
         self.addCleanup(home_store_facts.set_kind_facts_for_tests, None)
+        # With no category's page open; a department with one leads to it (`test_picwise_category_pages`).
+        category_pages.set_tree_for_tests(category_pages.NO_PAGES)
+        self.addCleanup(category_pages.set_tree_for_tests, None)
 
 
 class TheDepartmentsFileTests(unittest.TestCase):

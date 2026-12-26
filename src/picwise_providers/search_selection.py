@@ -1567,6 +1567,9 @@ _FILTER_WORD_ALIASES = {
     # A micro SD card is a "microSDHC" or "Micro SDXC" one in most titles.
     "microsd": ("micro", "microsdhc", "microsdxc"),
     "pouffe": ("pouf", "poufs", "pouffes"),
+    # A bar stool is a "barstool" in a title, a sun lounger a "sunlounger".
+    "bar": ("barstool", "barstools"),
+    "lounger": ("sunlounger", "sunloungers"),
     # A laptop's memory is a "SO-DIMM" in most titles.
     "sodimm": ("so-dimm", "so dimm", "sodimms"),
     # What the shops of computers write for a buyer's word: a "Wi-Fi" router, an "M.2" disk, a "LaserJet",
@@ -1577,15 +1580,13 @@ _FILTER_WORD_ALIASES = {
     "laser": ("laserjet",),
     "inkjet": ("ink-jet", "officejet", "deskjet"),
     "barcode": ("bar code", "bar-code"),
-    "colour": ("color",),
-    "color": ("colour",),
     "4k": ("uhd", "ultra hd"),
     "uhd": ("4k", "ultra hd"),
     "touchscreen": ("touch screen", "touch-screen", "touch"),
     "ultrawide": ("ultra-wide", "ultra wide"),
     "gray": ("grey",),
     "grey": ("gray",),
-}
+} | {typed: (said,) for typed, said in (pair.split() for pair in ("colour color", "color colour"))}
 # Whom a thing is made for, as a buyer types it and as the titles say it: "mens watch" missed "Men's
 # Watch" and "Gents Watch" and answered with every watch, a ladies' one second (found on 2026-12-26 with
 # the categories' pages). What a buyer may type : what a title says ("Men's" is read by "men"; "man" and
@@ -1604,9 +1605,10 @@ _KINDS_FOR = {
     "women": frozenset({"dress", "skirt", "handbag", "leggings", "jumpsuit", "makeup", "nail_polish", "epilator"}),
     "men": frozenset({"suit", "waistcoat", "cufflinks", "electric_shaver"}),
 }
+_A_CHILD = r"boys?|girls?|kids?|children|childrens|baby(?!\s+(?:blue|pink|blades?))|toddlers?|infants?|dolls?|dogs?|pets?"
 _SAYS_ANOTHER = {
-    "women": "men|mens|gents|male|boys?|girls?|kids?|children|childrens|baby|toddlers?|infants?|dolls?|dogs?|pets?",
-    "men": "women|womens|ladies|female|boys?|girls?|kids?|children|childrens|baby|toddlers?|infants?|dolls?|dogs?|pets?",
+    "women": rf"men|mens|gents|gentlemen|male|{_A_CHILD}",
+    "men": rf"women|womens|ladies|female|{_A_CHILD}",
 }
 
 
@@ -1645,6 +1647,10 @@ _ALL_SEASON_LINES = (
     r"quartaris|(?<!\w)celsius|(?:kinergy|solus|portran|transpro|activan|bluearth|geolandar cv)[\s-]*4s|flexclimate|(?<!\w)vector 4|"
     r"econodrive as|(?:vantra|ion) st as\d?|(?<!\w)a/s(?!\w)|fourtech|multicontrol|navigator|(?<!\w)mh22(?!\w)"
 )
+_ALL_TERRAIN_LINES = (
+    r"(?:all|trail)[\s-]?terrain|(?<!\w)a/t|(?<!metric )(?<!\w)(?:x-|ma-)?at(?:[\s-]?\d{1,3}\w{0,2})?(?!\w)|(?<!\w)atr(?!\w)"
+)
+_MUD_LINES = r"mud[\s-]?(?:terrain|star)|(?<!\w)m/t|(?<!\w)(?:ma-)?mt(?:[\s-]?\d{1,3}\w{0,2})?(?!\w)|bighorn"
 _LINES_OF_A_KIND = {
     ("tyres", "winter"): _WINTER_LINES,
     ("tyres", "all-season"): _ALL_SEASON_LINES,
@@ -1652,6 +1658,10 @@ _LINES_OF_A_KIND = {
     ("tyres", "4-season"): _ALL_SEASON_LINES,
     ("tyres", "four-season"): _ALL_SEASON_LINES,
     ("tyres", "summer"): rf"\A(?=.*summer)|\A(?!.*(?:{_WINTER_LINES}|{_ALL_SEASON_LINES}))",
+    ("tyres", "all-terrain"): _ALL_TERRAIN_LINES,
+    ("tyres", "mud-terrain"): _MUD_LINES,
+    ("tyres", "mud"): _MUD_LINES,
+    ("tyres", "off-road"): rf"{_ALL_TERRAIN_LINES}|{_MUD_LINES}",
     ("tyres", "run-flat"): r"run[\s-]?flat|(?<!\w)(?:rft|zps?|ssr|rof|emt|hrs|xrp|driveguard)(?!\w)",
     # A "document scanner" is any that reads no bar codes, few titles saying the word.
     ("scanner", "document"): r"document|\A(?!.*(?:bar[\s-]?code|(?<!\w)[12]d(?!\w)))",
@@ -1695,6 +1705,9 @@ _KIND_PHRASE_FIELDS = ("title", "product_type")
 # Where what a product is not is read (`_FilterUnit.unless`): its own title.
 _TITLE_ALONE = ("title",)
 _SCOPES = (_FILTER_FIELDS, _KIND_PHRASE_FIELDS, _TITLE_ALONE)
+# The kinds whose titles say a model and a size, hardly ever their own name: a word typed before the name
+# is one of the title's ("suv tyres", "studded tyres"), never the name of a part of the kind.
+_NAMED_BY_A_MODEL = frozenset({"tyres", "motorcycle_tyres"})
 
 
 @dataclass(frozen=True)
@@ -1813,7 +1826,7 @@ def _kind_modifier(reading: ConceptReading, brand_words: frozenset[str]) -> str:
     "dining table", "standing desk"), or "" when there is none."""
     tokens = list(reading.tokens)
     head = list(reading.concept_words)
-    if not head:
+    if not head or reading.concept_id in _NAMED_BY_A_MODEL:
         return ""
     start = next(
         (index for index in range(len(tokens)) if tokens[index : index + len(head)] == head),
@@ -1838,6 +1851,10 @@ def _kind_modifier(reading: ConceptReading, brand_words: frozenset[str]) -> str:
 
 
 def _unless(word: str) -> re.Pattern[str] | None:
+    for audience, said in _SAYS_ANOTHER.items():
+        if audience in _AUDIENCE_FORMS.get(word, ()):
+            # A shop's "Womens Shorts" shelf holds "Mens Black Training Shorts" too: the title decides.
+            return re.compile(rf"(?<!\w)(?:{said})(?!\w)", flags=re.IGNORECASE)
     if word not in _NOT_AFTER:
         return None
     return re.compile(rf"(?<!\w){_NOT_AFTER[word]}[\s-]+{word}(?!\w)", flags=re.IGNORECASE)
