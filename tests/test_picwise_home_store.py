@@ -637,10 +637,10 @@ class TheFactsTests(price_first._PageMixin, unittest.TestCase):
         facts = home_store_facts.work_out_home_facts(lists=lists, products=(), prepared_at=None)
         self.assertEqual([pick.query for pick in facts.picks], ["vacuum cleaner"])
         self.assertEqual(facts.tiles_with_products, frozenset({"vacuum cleaner"}))
-        # Its search is as it was: the broader kind, and the word it could not match.
+        # Its search says there is none, since the owner's word of 2026-12-26 (`narrower_none`).
         page = self._page("robot vacuum")
-        self.assertIn("Drum Vacuum Cleaner", page)
-        self.assertIn("PicWise could not match: robot", _visible_text(page))
+        self.assertNotIn("Drum Vacuum Cleaner", page)
+        self.assertIn("No products found for \u201crobot vacuum\u201d.", _visible_text(page))
         # With robot vacuums in the catalogue both are shown, each its own.
         self._serve(drums + vacuums("Robot Vacuum Cleaner", [100, 200, 300], 11))
         facts = home_store_facts.work_out_home_facts(lists=lists, products=(), prepared_at=None)

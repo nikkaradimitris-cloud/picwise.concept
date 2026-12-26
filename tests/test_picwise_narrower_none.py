@@ -101,10 +101,10 @@ class _Switched:
 
 
 class TheSwitchFileTests(_Switched, unittest.TestCase):
-    def test_off_as_built(self) -> None:
-        self.assertFalse(narrower_none.read_switch().on)
-        self.assertFalse(narrower_none.current_switch().on)
-        self.assertFalse(narrower_none.shows_none("robot_vacuum"))
+    def test_on_by_the_owners_word(self) -> None:
+        self.assertTrue(narrower_none.read_switch().on)
+        self.assertTrue(narrower_none.current_switch().on)
+        self.assertTrue(narrower_none.shows_none("robot_vacuum"))
 
     def test_a_kind_kept_is_a_narrower_kind_with_its_why(self) -> None:
         data = json.loads(narrower_none.SWITCH_FILE.read_text(encoding="utf-8"))
@@ -143,8 +143,9 @@ class TheSwitchFileTests(_Switched, unittest.TestCase):
         self.assertTrue(narrower_none.shows_none("robot_vacuum"))
         os.environ[SWITCH_ENV] = "off"
         self.assertFalse(narrower_none.current_switch().on)
+        # Any other word leaves the file's own.
         os.environ[SWITCH_ENV] = "maybe"
-        self.assertFalse(narrower_none.current_switch().on)
+        self.assertTrue(narrower_none.current_switch().on)
 
 
 class TheSearchTests(_Switched, price_first._PageMixin, unittest.TestCase):
@@ -152,6 +153,7 @@ class TheSearchTests(_Switched, price_first._PageMixin, unittest.TestCase):
 
     def test_off_a_narrower_kind_with_none_is_answered_by_its_broader_kind_as_before(self) -> None:
         self._serve(self.DRUMS)
+        os.environ[SWITCH_ENV] = "off"
         page = self._page("robot vacuum")
         self.assertIn("Drum Vacuum Cleaner", page)
         self.assertIn("PicWise could not match: robot", _visible_text(page))

@@ -66,7 +66,7 @@ class ChipTests(unittest.TestCase):
         summary = re.search(r"<summary.*?</summary>", html, re.S).group(0)
         self.assertEqual(_text(summary), "▼ Price down £40 since 6 Dec")
         self.assertIn('<span class="pw-ph-a" aria-hidden="true">&#9660;</span>', summary)
-        self.assertIn(".pw-ph-down .pw-ph-chip{color:#15803d;", PRICE_NOTE_STYLES)
+        self.assertIn(".pw-ph-down .pw-ph-chip{color:#137a39;", PRICE_NOTE_STYLES)
 
     def test_it_opens_the_nights_now_lowest_and_highest(self) -> None:
         html = price_note_html(_down(), shop="Fixture Store One", price="£1,198.00")
