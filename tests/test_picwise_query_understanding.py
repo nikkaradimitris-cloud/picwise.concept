@@ -324,15 +324,14 @@ class SurfaceStatesWhatItCouldNotMatchTests(_FeedTestCase):
         self.assertEqual(cards, 4)
         self.assertNotIn("could not match", query_line)
 
-    def test_an_ambiguous_query_asks_for_the_product_name(self) -> None:
-        # "machine" names no product: the page shows no cards and asks for more,
-        # either as the ambiguity notice or as suggestions for a narrower search.
-        cards, _query_line, notice = self._page("machine")
-        self.assertEqual(cards, 0)
-        self.assertTrue(
-            "not sure which product you mean" in notice or "too broad" in notice,
-            notice,
-        )
+    def test_an_ambiguous_query_is_said_as_what_it_was_read(self) -> None:
+        # "machine" names several products: the page shows those of the kind most of them
+        # are, and its heading says so. Until 26 December 2026 it showed none
+        # (`picwise_search.several_kinds`).
+        cards, query_line, notice = self._page("machine")
+        self.assertGreater(cards, 0)
+        self.assertRegex(query_line, r"Understood as: \w+ machine")
+        self.assertNotIn("not sure which product you mean", notice)
 
     def test_the_flagship_concept_example_returns_a_decision(self) -> None:
         # The concept's own example and the README's documented demo query.

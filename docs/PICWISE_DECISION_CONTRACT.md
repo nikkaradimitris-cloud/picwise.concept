@@ -1040,6 +1040,24 @@ price", from 2026-11-19; from 2026-11-15 to 2026-11-19 they were read after offe
   says so: "Nothing up to £100 today. The cheapest here is £218." (`price_bar.price_not_met_note`).
 - Pinned by `tests/test_picwise_price_words.py`.
 
+## A search that fits several kinds, 2026-12-26
+
+Within the owner's «φτιάξε ό,τι θεωρείς μετά από δική σου έρευνα ότι στέκει», and by his rule for a general kind (2026-10-28:
+the search asks which is meant, above its results). "Samsung galaxy", "rtx 5070", "ryzen 7" or "switch" fit several
+kinds. Until then the page said so in a sentence, with nothing to press and no product. Now
+(`picwise_search/several_kinds.py`):
+
+- it shows the products of the largest of the kinds, never of several together, and its heading says as what the search
+  was read: "Results for: samsung galaxy, cheapest first · Understood as: samsung galaxy smartphone";
+- above them it asks which is meant, with a link to each kind's search: "What kind of samsung galaxy?";
+- a kind is offered only when its search finds products and leaves none of the search's words out, five at most; when none
+  does, the sentence stays;
+- a search for a gift and for whom, and nothing else ("gifts for men", "christmas gift ideas for mum"), is answered the
+  same way with what people give; one that says what it is ("golf gifts", "personalised gift for dad") by its own words. A
+  price in it stays in the choices ("mens watch under £50").
+
+Pinned by `tests/test_picwise_several_kinds.py`.
+
 ## The price's history on the cards, decided by the owner, 2026-11-13
 
 **From the first night, decided by the owner, 2026-11-15:** «Ο μηχανισμός διακύμανσης
