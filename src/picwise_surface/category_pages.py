@@ -44,7 +44,8 @@ class CategoryPage:
     """One page of the tree. `query` is the search it answers; "" for a department's page,
     which holds its kinds and no products of its own. `under` is the page above it, `by` the
     heading that page lists it under ("material"). `say` is how a sentence names its
-    products after a number ("64 brass wall lights")."""
+    products after a number ("64 brass wall lights"), `mass` that its name takes "does", not
+    "do" ("How much does garden furniture cost?")."""
 
     slug: str
     name: str
@@ -55,6 +56,13 @@ class CategoryPage:
     say: str
     mass: bool = False
     department: str = ""
+    # Whether its first word is a maker's name, "Michelin tyres", and keeps its capital in a sentence.
+    proper: bool = False
+
+    @property
+    def said(self) -> str:
+        """The page's name inside a sentence."""
+        return in_a_sentence(self.name, proper=self.proper)
 
 
 @dataclass(frozen=True)
@@ -74,10 +82,10 @@ _FOR_TESTS: dict[str, Any] = {}
 _PROPER = frozenset("Chesterfield Edison European Japanese Murano Scandinavian Tiffany".split())
 
 
-def in_a_sentence(name: str) -> str:
-    """"brass wall lights", "LED ceiling lights", "Tiffany table lamps"."""
+def in_a_sentence(name: str, *, proper: bool = False) -> str:
+    """"brass wall lights", "LED ceiling lights", "Tiffany table lamps", "T-shirts"."""
     first = name.split(" ", 1)[0]
-    if first in _PROPER or (len(first) > 1 and any(letter.isupper() for letter in first[1:])):
+    if proper or first in _PROPER or first[1:2] == "-" or (len(first) > 1 and any(letter.isupper() for letter in first[1:])):
         return name
     return name[:1].lower() + name[1:]
 
@@ -121,9 +129,10 @@ def tree_from(payload: Any) -> CategoryTree:
             by=_text(item.get("by")),
             # A page is never open before the page it is reached from.
             batch=max(batch or 1, pages[under].batch if under else 1),
-            say=_text(item.get("say")) or in_a_sentence(name),
+            say=_text(item.get("say")) or in_a_sentence(name, proper=item.get("proper") is True),
             mass=item.get("mass") is True,
             department=_text(item.get("department")),
+            proper=item.get("proper") is True,
         )
         pages[slug] = page
         if under:

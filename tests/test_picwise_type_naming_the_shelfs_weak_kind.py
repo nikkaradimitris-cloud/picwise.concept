@@ -39,10 +39,15 @@ class TypeNamingTheShelfsWeakKindTests(unittest.TestCase):
             with self.subTest(title=title):
                 self.assertEqual(_kinds(TYPE, RINGS, title), {"ring"})
 
+    def test_a_type_that_says_only_jewellery_leaves_it_to_googles_shelf(self) -> None:
+        # Stattics types all it sells so: "mens rings" found one of its 78 (2026-12-26).
+        self.assertEqual(_kinds("Men's Jewellery", RINGS, "Crest Ring Larvikite"), {"ring"})
+        self.assertEqual(_kinds("Men's Jewellery", RINGS, "Ring Sizer Tool"), {UNCERTAIN_MARKER})
+        self.assertNotIn("ring", _kinds("Men's Jewellery", "Apparel & Accessories > Jewelry", "Square Ear Cuff"))
+
     def test_the_title_still_decides_and_the_shelf_is_needed(self) -> None:
         self.assertEqual(_kinds(TYPE, RINGS, "Ring Sizer Tool"), {UNCERTAIN_MARKER})
         self.assertEqual(_kinds(TYPE, "", "Good Eye Azure Sentinel Ring"), {UNCERTAIN_MARKER})
-        self.assertEqual(_kinds("Men's Jewellery", RINGS, "Crest Ring Larvikite"), {UNCERTAIN_MARKER})
         self.assertEqual(
             _kinds("Hardware > Rings", "Hardware > Plumbing > Plumbing Fittings & Supports > Gaskets & O-Rings",
                    "Rubber O-Ring Set"),

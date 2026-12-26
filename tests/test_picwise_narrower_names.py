@@ -17,7 +17,9 @@ lamps, "armchair" with every chair, "torque wrench" with every spanner, "mens wa
   when they say what the next word is for ("bathroom light switch");
 - the last of two names as long and as sure is the thing: a "mountain bike helmet" is a bike's helmet;
 - the furniture kinds the lexicon lacked: sideboards, chests of drawers, TV stands, benches, footstools,
-  headboards, bean bags; "Light Grey" after a name is its colour, a chair with its footstool a chair.
+  stools, headboards, bean bags, the garden's sets by their names; "Light Grey" after a name is its
+  colour, a chair with its footstool a chair;
+- a title's own "mens" beats its shelf's "Womens".
 
 Every product is a fixture: fictional brands and shops, `.invalid` addresses.
 """
@@ -208,6 +210,15 @@ class AudienceTests(_AskMixin, unittest.TestCase):
         self.assertEqual(self.ask("kids lamp", lamps), (["Kids Rocket Lamp"], ()))
 
 
+    def test_a_title_s_own_audience_beats_its_shelf_s(self) -> None:
+        shorts = _products(
+            ("Fixturon Heat | Mens Black Training Shorts", "Womens Shorts"), ("Fixturon Bike Shorts Pink", "Womens Shorts"),
+            ("Men's and Women's Running Shorts", "Mens Shorts"),
+        )
+        self.assertEqual(self.ask("womens shorts", shorts)[0], ["Fixturon Bike Shorts Pink", "Men's and Women's Running Shorts"])
+        self.assertEqual(self.ask("mens shorts", shorts)[0], ["Fixturon Heat | Mens Black Training Shorts", "Men's and Women's Running Shorts"])
+
+
 class TheLastNameTests(unittest.TestCase):
     def test_english_names_the_thing_last(self) -> None:
         for query, kind in (
@@ -226,6 +237,9 @@ class NewFurnitureKindsTests(_AskMixin, unittest.TestCase):
             ("oak tv unit", "tv_stand"), ("tv stand", "tv_stand"), ("dining bench", "bench"), ("weight bench", "weight_bench"),
             ("velvet footstool", "footstool"), ("pouffe", "footstool"), ("ottoman bed", "bed"), ("double headboard", "headboard"),
             ("kids bean bag", "bean_bag"), ("bean bag chair", "bean_bag"), ("armchair with footstool", "chair"), ("tv", "television"),
+            ("bar stool", "stool"), ("velvet bar stools", "stool"), ("dressing table stool", "stool"), ("dressing table", "table"),
+            ("garden dining set", "garden_furniture"), ("bistro set", "garden_furniture"), ("sun lounger", "garden_furniture"),
+            ("garden table", "garden_furniture"),
         ):
             self.assertEqual(understand_product_query(query).concept_id, kind, query)
 
@@ -243,6 +257,9 @@ class NewFurnitureKindsTests(_AskMixin, unittest.TestCase):
             ("Chairs", "Linen Buttoned Rocking Chair & Footstool Set - Grey", "chair"),
             ("Beds & Accessories > Beds & Bed Frames", "Marston End Lift Storage Ottoman Bed Double Grey", "bed"),
             ("Tables > Bedside Tables", "Camberley 3 Drawer Graduated Bedside Chest Grey", "bedside_table"),
+            ("Chairs > Table & Bar Stools", "Chicago Solid Wood Bar Stool Grey Breakfast Bar Chair", "stool"),
+            ("Outdoor Furniture > Outdoor Tables", "Luana Rectangular Garden Table Light Wood Parasol Hole", "garden_furniture"),
+            ("Outdoor Furniture > Outdoor Furniture Sets", "Kuta 2-Seater Rattan Bistro Set Grey", "garden_furniture"),
         ):
             self.assertEqual(annotate_product_concepts("", shelf + category, title), frozenset({kind}), title)
 

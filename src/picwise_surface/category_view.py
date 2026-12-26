@@ -34,7 +34,6 @@ from .category_pages import (
     KEEP_PRODUCTS,
     CategoryPage,
     category_tree,
-    in_a_sentence,
     is_open,
     known_count,
     open_children,
@@ -274,7 +273,7 @@ def _parts_html(page: CategoryPage, parts: list[CategoryPage]) -> str:
     blocks = ""
     for by, members in groups.items():
         members = _by_count(members)
-        title = f"{page.name} by {by}" if by in _GROUPS else f"More {in_a_sentence(page.name)}"
+        title = f"{page.name} by {by}" if by in _GROUPS else f"More {page.said}"
         first, rest = members[:PARTS_SHOWN], members[PARTS_SHOWN:]
         if len(rest) == 1:
             first, rest = members, []
@@ -296,7 +295,7 @@ def _parts_html(page: CategoryPage, parts: list[CategoryPage]) -> str:
 def _cost_html(page: CategoryPage, facts: CategoryFacts) -> str:
     if not facts.ranges:
         return ""
-    name = in_a_sentence(page.name)
+    name = page.said
     question = f"How much does {name} cost?" if page.mass else f"How much do {name} cost?"
     most = max(item.count for item in facts.ranges)
     rows = "".join(
@@ -325,7 +324,7 @@ def _shops_html(page: CategoryPage, facts: CategoryFacts) -> str:
     more = f'<p class="pw-gp-small">And {rest} more {"shop" if rest == 1 else "shops"}.</p>' if rest > 0 else ""
     return (
         '<section class="pw-gp-sec" aria-labelledby="pw-gp-shops">'
-        f'<h2 class="pw-hs-h2" id="pw-gp-shops">{escape(f"Shops with {in_a_sentence(page.name)}")}</h2>'
+        f'<h2 class="pw-hs-h2" id="pw-gp-shops">{escape(f"Shops with {page.said}")}</h2>'
         '<table class="pw-gp-table"><thead><tr><th scope="col">Shop</th><th scope="col">Products</th>'
         f'<th scope="col">From</th></tr></thead><tbody>{rows}</tbody></table>{more}</section>'
     )
@@ -452,7 +451,7 @@ def _beside_html(page: CategoryPage) -> str:
         return ""
     return (
         '<section class="pw-gp-sec">'
-        f'<h2 class="pw-hs-h2">{escape(f"More {in_a_sentence(above.name)}")}</h2>'
+        f'<h2 class="pw-hs-h2">{escape(f"More {above.said}")}</h2>'
         f'<ul class="pw-gp-links">{_links_html([above, *shown])}</ul></section>'
     )
 
@@ -538,7 +537,7 @@ def render_list_page(page: CategoryPage, *, number: int = 1, facts: CategoryFact
         pair = "".join(two)
         main = (
             f"{crumbs}{head}"
-            f"{_chips_html(_by_count(parts)[:TOP_PARTS], label=f'Parts of {in_a_sentence(page.name)}')}"
+            f"{_chips_html(_by_count(parts)[:TOP_PARTS], label=f'Parts of {page.said}')}"
             f"{_cards_html(page, facts)}"
             + (f'<div class="pw-gp-two">{pair}</div>' if all(two) else pair)
             + _parts_html(page, parts)
@@ -596,12 +595,12 @@ def render_department_hub(page: CategoryPage) -> str:
             '<section class="pw-gp-kind">'
             f'<h2 class="pw-hs-h2"><a href="{page_path(kind)}">{escape(kind.name)}</a></h2>'
             + (f'<p class="pw-hs-page-line">{escape(meta)}</p>' if meta else "")
-            + _chips_html(parts, label=f"Parts of {in_a_sentence(kind.name)}")
-            + hs._link(page_path(kind), f"See all {in_a_sentence(kind.name)}")
+            + _chips_html(parts, label=f"Parts of {kind.said}")
+            + hs._link(page_path(kind), f"See all {kind.said}")
             + "</section>"
         )
     title = f"{page.name} from UK shops — {SITE_NAME}"
-    named = ", ".join(in_a_sentence(kind.name) for kind in _by_count(kinds)[:6])
+    named = ", ".join(kind.said for kind in _by_count(kinds)[:6])
     description = (
         f"{page.name} from UK shops: {named} and more, listed as in stock, each kind cheapest first with one mid-priced "
         "choice Recommended. Read again every night."
