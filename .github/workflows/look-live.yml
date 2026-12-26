@@ -1,0 +1,24 @@
+# What a visitor reads on the live site, asked from GitHub's runner: before and after a release. Read-only; no key, no
+# server, no shop's link. Run again: change the "Run" line and push claude/look-live.
+#
+# Run: 2026-12-26 21:00 Athens, before the release of the night.
+name: The live site, as a visitor reads it (read-only)
+on:
+  push:
+    branches: [claude/look-live]
+    paths: ['.github/workflows/look-live.yml', 'deployment/server/look_live.py']
+permissions:
+  contents: read
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - run: >-
+          python3 deployment/server/look_live.py "gucci perfume" "amd motherboard" "king size firm mattress" "firm king size mattress"
+          "black onyx ring" "laptop" "monitor" "iphone 17" "graphics card" "webcam" "cordless phone" "headphones" "trainers" "silver bracelet"
+          "ladies perfume" "engagement ring" "anchor bracelet" "motorcycle jacket" "tweed suit" "205/55 r16 tyres" "office chair" "keyboard" "router"
+          /uk/laptops/ /uk/king-size-mattresses/ /uk/monitors/ /uk/perfume/ /our-shops /

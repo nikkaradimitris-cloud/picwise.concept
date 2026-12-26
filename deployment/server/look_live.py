@@ -1,0 +1,54 @@
+"""What a visitor reads on the live site, asked from outside: a read-only look before and after a release (26/12/2026).
+
+    look_live.py "gucci perfume" /uk/laptops/ ...
+
+For each search or page: its status, its size and time, the line that counts what was found, any line that says a word
+could not be matched, and its first cards' titles, prices and shops. One request at a time, a second apart; never a
+shop's link. Always exits 0.
+"""
+from __future__ import annotations
+
+import html
+import re
+import sys
+import time
+import urllib.parse
+import urllib.request
+
+SITE = "https://picwise.subby.cloud"
+
+
+def _text(piece: str) -> str:
+    piece = re.sub(r"<(script|style|svg|template)\b.*?</\1>", " ", piece, flags=re.S)
+    return " ".join(html.unescape(re.sub(r"<[^>]+>", " ", piece)).split())
+
+
+def main(asked: list[str]) -> int:
+    for item in asked:
+        path = item if item.startswith("/") else "/search?q=" + urllib.parse.quote_plus(item)
+        began = time.monotonic()
+        try:
+            request = urllib.request.Request(SITE + path, headers={"User-Agent": "Mozilla/5.0 (PicWise look; robot)"})
+            with urllib.request.urlopen(request, timeout=40) as answer:
+                status, page = answer.status, answer.read().decode("utf-8", "replace")
+        except Exception as error:  # noqa: BLE001 - a look prints what happened
+            print(f"L|{item}|{type(error).__name__} {getattr(error, 'code', '')}")
+            continue
+        took = time.monotonic() - began
+        words = _text(page)
+        title = re.search(r"<title>(.*?)</title>", page, re.S)
+        count = re.search(r"[^.]{0,60}\b(?:products?|listed in stock|results?|choices)\b[^.]{0,80}\.?", words)
+        unmatched = re.findall(r"[^.]{0,40}could not match[^.]{0,80}", words)
+        print(f"L|{item}|{status}|{len(page) // 1024} KB|{took:.2f} s|{html.unescape(title.group(1)) if title else ''}|{count.group(0).strip() if count else ''}" + (f"|UNMATCHED {unmatched[0].strip()}" if unmatched else ""))
+        cards = re.findall(r"<article\b.*?</article>", page, re.S) or re.findall(r'<li class="pw-card.*?</li>', page, re.S)
+        for card in cards[:6]:
+            said = _text(card)
+            price = re.search(r"(?:From )?£[\d,]+(?:\.\d\d)?", said)
+            shop = re.search(r'class="pw-card-shop">(.*?)</p>', card, re.S)
+            print(f"   {price.group(0) if price else '-'} | {_text(shop.group(1)) if shop else ''} | {said[:110]}")
+        time.sleep(1.0)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv[1:]))
