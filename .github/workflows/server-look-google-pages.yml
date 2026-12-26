@@ -13,7 +13,7 @@
 # The repository is public and so is this log: secrets and links never printed; counts, kinds, words of
 # titles and shops' names only.
 #
-# Run: 2026-12-26 19:15 Athens, the thirty-second: the three batches as they will stand, the beds' sizes, ten pages drawn.
+# Run: 2026-12-26 19:35 Athens, the thirty-third: how many companies each page's shops are; the mattresses' page drawn again.
 name: The pages for Google, counted (read-only)
 on:
   push:
@@ -134,7 +134,7 @@ jobs:
         env:
           PICWISE_PREPARED_CATALOGUE_FILE: ${{ runner.temp }}/look/catalogue.json.gz
           PYTHONDONTWRITEBYTECODE: "1"
-        run: python3 deployment/server/look_page_tables.py mattresses beds king-size-mattresses super-king-size-beds watches earrings nas-servers iphones perfume firm-mattresses
+        run: python3 deployment/server/look_page_tables.py mattresses shorty-mattresses
       - name: Remove the copies
         if: always()
         run: rm -rf "$RUNNER_TEMP/look"

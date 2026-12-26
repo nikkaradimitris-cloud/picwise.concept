@@ -32,6 +32,7 @@ def main(slugs: list[str]) -> int:
     from picwise_search import resolve_live_search
     from picwise_surface import category_pages, category_view, home_store
     from picwise_surface.category_facts import facts_of
+    from picwise_surface.shop_names import company_of
 
     home_store.set_home_store_on_for_tests(True)
     # The catalogue was prepared before a picture that says there is none stopped being one: its products are left
@@ -54,7 +55,14 @@ def main(slugs: list[str]) -> int:
         top = facts.shops[0] if facts.shops else None
         share = 100 * top.count // max(1, facts.count) if top else 0
         fails = facts.count < 8 or len(facts.shops) < 2 or share > (80 if facts.count < 20 else 95)
-        print(f"P|{page.batch}|{page.slug}|{facts.count}|{len(facts.shops)}|{share}% {top.name if top else ''}|{facts.company}" + ("|FAILS" if fails else ""))
+        sold = Counter()
+        for shop in facts.shops:
+            sold[company_of(shop.name) or shop.name] += shop.count
+        seller, many = sold.most_common(1)[0] if sold else ("", 0)
+        most = 100 * many // max(1, facts.count)
+        alone = facts.shops and (facts.sellers < 2 or most > (80 if facts.count < 20 else 95))
+        print(f"P|{page.batch}|{page.slug}|{facts.count}|{len(facts.shops)}|{share}% {top.name if top else ''}|{facts.sellers} sellers, {most}% {seller}"
+              + ("|FAILS" if fails else "") + ("|ONE SELLER" if alone and not fails else ""))
         if facts.groups:
             print(f"K|{page.slug}|{facts.grouped_by}|{told(facts.groups)}")
         if facts.makers:
