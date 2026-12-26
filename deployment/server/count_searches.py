@@ -362,6 +362,29 @@ def visits_summary(today: date, *, read: ReadLog = read_access_log, days: int = 
     Google, today so far too."""
     span = _days(today, days)
     lines = read(span[0], today + timedelta(days=1))
+    # A look (26/12/2026): what the log holds of today, by kinds of askers; numbers only.
+    if lines is not None:
+        stamp = f"{today:%d/%b/%Y}"
+        todays = [line for line in lines if stamp in line]
+        kinds: Counter = Counter()
+        hours: Counter = Counter()
+        for line in todays:
+            found = ACCESS_LINE.search(line)
+            if not found:
+                kinds["not an access line"] += 1
+                continue
+            path = urllib.parse.urlsplit(found.group("target")).path or "/"
+            place = "uk" if path.startswith("/uk/") else "home" if path == "/" else "search" if path == "/search" else "sitemap" if path.startswith("/sitemap") else "robots.txt" if path == "/robots.txt" else "assets" if path.startswith("/assets") else "other"
+            agent = found.group("agent")
+            mark = NOT_A_PERSON.search(agent)
+            who = "google" if READERS[0][1].search(agent) else "bing" if READERS[1][1].search(agent) else f"says {mark.group(0).lower()}" if mark else "a browser"
+            kinds[f"{place} / {who} / {found.group('status')}"] += 1
+            if place == "uk":
+                hours[re.search(r":(\d{2}):\d{2}:\d{2} ", line).group(1)] += 1
+        print(f"LOOK today {stamp}: {len(todays)} lines of {len(lines)}; the last line's day {(ACCESS_LINE.search(lines[-1]) or [''])[0][:14] if lines else 'none'}")
+        for name, count in kinds.most_common(40):
+            print(f"LOOK {count} {name}")
+        print("LOOK /uk/ by hour (UTC): " + ", ".join(f"{hour}h {count}" for hour, count in sorted(hours.items())))
     if lines is None:
         return ["visits: not read (the site's access log could not be read)"]
     counted = _visit_days(lines, set(span))
