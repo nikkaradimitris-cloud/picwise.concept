@@ -18,6 +18,7 @@ Every row is local test data: fictional shops and brands, `.invalid` hosts.
 from __future__ import annotations
 
 import json
+import os
 import sys
 import tempfile
 import unittest
@@ -362,6 +363,83 @@ class ShopOrderTests(unittest.TestCase):
         self.assertEqual(order["Big"][-1], 2)
         self.assertEqual(sorted(order["Big"]), [0, 1, 2, 3, 4])
         self.assertEqual(order["Small"], [5])
+
+
+class SharedFirstTests(unittest.TestCase):
+    """Decision 4 of the strategy for Google (27/11; question (6) of 25/12), behind its word."""
+
+    def setUp(self) -> None:
+        previous = os.environ.pop(shop_cap.SHARED_FIRST_ENV, None)
+
+        def restore() -> None:
+            os.environ.pop(shop_cap.SHARED_FIRST_ENV, None)
+            if previous is not None:
+                os.environ[shop_cap.SHARED_FIRST_ENV] = previous
+
+        self.addCleanup(restore)
+
+    def _big_and_small(self):
+        big = [_product(number, kinds_hint="kettle") for number in range(10)]
+        big[0] = _product(0, gtin=_gtin(1), price=50.0)
+        toaster = _product(20, kinds_hint="toaster")
+        loose = [_product(30), _product(31)]
+        small = [_product(1, shop="Small", gtin=_gtin(1), price=40.0)]
+        return big + [toaster] + loose + small, [KETTLE] * 10 + [TOASTER] + [frozenset()] * 2 + [KETTLE]
+
+    def test_off_as_built_a_cheaper_shops_product_is_last(self) -> None:
+        self.assertFalse(shop_cap.shared_first_on())
+        products, kinds = self._big_and_small()
+        result = shop_cap.cap_shops(products, kinds, limit=9, thin=2)
+        self.assertNotIn("big-0", _numbers(products, result.keep))
+        self.assertNotIn(shop_cap.SHARED_STEP_NAME, result.shops["Big"]["kept_by_step"])
+
+    def test_on_a_product_another_shop_sells_too_is_kept_first_with_every_offer(self) -> None:
+        os.environ[shop_cap.SHARED_FIRST_ENV] = "on"
+        products, kinds = self._big_and_small()
+        result = shop_cap.cap_shops(products, kinds, limit=9, thin=2)
+        kept = _numbers(products, result.keep)
+        self.assertIn("big-0", kept)           # dearer than Small's, kept first all the same
+        self.assertIn("small-1", kept)         # and the cheaper offer too
+        self.assertIn("big-20", kept)          # the thin kind next
+        note = result.shops["Big"]["kept_by_step"]
+        self.assertEqual(list(note)[0], shop_cap.SHARED_STEP_NAME)
+        self.assertEqual((note[shop_cap.SHARED_STEP_NAME], note["a cheaper shop's"]), (1, 0))
+
+    def test_on_two_shops_of_one_catalogue_both_keep_what_both_sell(self) -> None:
+        os.environ[shop_cap.SHARED_FIRST_ENV] = "on"
+        alpha = [_product(number, shop="Alpha", gtin=_gtin(number), price=10.0 + number) for number in range(8)]
+        beta = [_product(number, shop="Beta", gtin=_gtin(number), price=11.0 + number) for number in range(8)]
+        products = alpha + beta
+        result = shop_cap.cap_shops(products, [KETTLE] * 16, limit=4, thin=1)
+        alpha_codes = {product.raw["ean"] for product, kept in zip(alpha, result.keep[:8]) if kept}
+        beta_codes = {product.raw["ean"] for product, kept in zip(beta, result.keep[8:]) if kept}
+        self.assertEqual((len(alpha_codes), len(beta_codes)), (4, 4))
+        # Each keeps the same spread of the shared catalogue: every product kept has both offers.
+        self.assertEqual(alpha_codes, beta_codes)
+
+    def test_on_the_bot_asks_them_first_and_none_is_a_copy(self) -> None:
+        os.environ[shop_cap.SHARED_FIRST_ENV] = "on"
+        big = [_product(number, kinds_hint="kettle") for number in range(5)]
+        big[2] = _product(2, gtin=_gtin(2), price=60.0)
+        small = [_product(2, shop="Small", gtin=_gtin(2), price=30.0)]
+        copies: set[int] = set()
+        order = shop_cap.shop_order(big + small, [KETTLE] * 6, copies=copies)
+        self.assertEqual(order["Big"][0], 2)
+        self.assertEqual(copies, set())
+
+    def test_its_word_in_the_switch_and_the_trials_word(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "switch.json"
+            self.assertFalse(shop_cap.shared_first_on(path))
+            for words, on in (({"cap": True, "shared_first": True}, True), ({"cap": True, "shared_first": "true"}, False),
+                              ({"cap": True}, False), ([], False)):
+                path.write_text(json.dumps(words), encoding="utf-8")
+                self.assertEqual(shop_cap.shared_first_on(path), on, words)
+            os.environ[shop_cap.SHARED_FIRST_ENV] = "off"
+            path.write_text(json.dumps({"shared_first": True}), encoding="utf-8")
+            self.assertFalse(shop_cap.shared_first_on(path))
+            os.environ[shop_cap.SHARED_FIRST_ENV] = "ON"
+            self.assertTrue(shop_cap.shared_first_on(path))
 
 
 class SwitchTests(unittest.TestCase):
