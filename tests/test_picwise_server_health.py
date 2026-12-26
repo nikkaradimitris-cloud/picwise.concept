@@ -596,6 +596,52 @@ class QualityMeterHealthTests(_AServer, unittest.TestCase):
         self.assertIn("over the limit: the quality meter could not read 2 of the 40 searches' pages", self.over(self.printed()))
 
 
+class MainDepartmentHealthTests(_AServer, unittest.TestCase):
+    """Each shop over the most: its main category and its second, the closest first (question (5) of 25/12)."""
+
+    def _note(self, department: dict) -> None:
+        note = json.loads(self.note.read_text(encoding="utf-8"))
+        note["checks"] = {"main_department": department}
+        self.write(self.note, note)
+
+    @staticmethod
+    def _shop(shop: str, main: str, main_rows: int, second: str, second_rows: int, rows: int, **more) -> dict:
+        return {"shop": shop, "products": 9000, "main": main, "closed": False, "main_rows": main_rows, "rows": rows,
+                "kept": 4000, "second": second, "second_rows": second_rows, **more}
+
+    def test_a_release_without_it_says_nothing(self) -> None:
+        self.assertNotIn("main category", "\n".join(self.printed()))
+        self._note({"applied": False, "why": "its switch is off"})
+        self.assertNotIn("main category", "\n".join(self.printed()))
+
+    def test_the_closest_are_said_first_with_how_far_apart_and_no_limit(self) -> None:
+        self._note({"applied": True, "most": 5000, "shops_over": 3, "shops_out": 1, "cut": 120000, "margin": 0.0,
+                    "shops": [self._shop("Far Shop", "electronics", 9000, "home & garden", 1000, 10000),
+                              self._shop("Near Shop", "health & beauty", 88498, "home & garden", 75604, 1121297),
+                              self._shop("Out Shop", "media", 3054, "toys & games", 2344, 10199, closed=True),
+                              {"shop": "Alone Shop", "main": "hardware", "main_rows": 7000, "rows": 7000, "second": "",
+                               "second_rows": 0, "closed": False}],
+                    "held_by_the_margin": []})
+        lines = self.printed()
+        self.assertIn("checks, a shop's main category (margin 0%): 3 shops over the most, 1 out; the closest: "
+                      "Near Shop health & beauty 88,498 / home & garden 75,604 of 1,121,297 rows (1.1% apart); "
+                      "Out Shop media 3,054 / toys & games 2,344 of 10,199 rows (7.0% apart), out; "
+                      "Far Shop electronics 9,000 / home & garden 1,000 of 10,000 rows (80.0% apart); "
+                      "Alone Shop hardware 7,000 of 7,000 rows, no second", lines)
+        self.assertEqual(lines[-1], "within every limit")
+
+    def test_the_shops_the_margin_held_are_named(self) -> None:
+        self._note({"applied": True, "most": 5000, "shops_over": 1, "shops_out": 0, "cut": 1, "margin": 0.05,
+                    "shops": [self._shop("Near Shop", "health & beauty", 80000, "home & garden", 81000, 1121297)],
+                    "held_by_the_margin": [{"shop": "Near Shop", "main": "health & beauty",
+                                            "most_rows_tonight": "home & garden"}]})
+        lines = self.printed()
+        self.assertIn("checks, a shop's main category (margin 5%): 1 shops over the most, 0 out; the closest: "
+                      "Near Shop health & beauty 80,000 / home & garden 81,000 of 1,121,297 rows (-0.1% apart); "
+                      "held by the margin: Near Shop kept health & beauty (home & garden most tonight)", lines)
+        self.assertEqual(lines[-1], "within every limit")
+
+
 class CountSearchesTests(unittest.TestCase):
     WORDS = ["Velvet Sofa", "velvet  sofa", "iphone 15 case", "my private words 07700 900123", "kettle"]
 

@@ -760,6 +760,47 @@ def look_at_categories(check: Health) -> None:
                       + (f" ({named})" if named else ""))
 
 
+def look_at_main_departments(check: Health, shown: int = 8) -> None:
+    """Of the shops over the most a shop shows, each one's main category tonight and its second, with
+    the rows each holds of the shop's rows, the closest `shown` first (the public note's
+    `checks.main_department`, `shop_department`): a shop whose two are near can turn from one to the
+    other between two nights, and with it every product it shows (InStock UK, 15/12: 4,728 -> 0). So
+    that the margin by which a main category changes (`main_margin`; question (5) of 25/12, the general
+    manager's order, step 4) is chosen and watched on real nights, with the shops it held. Counts and
+    shops' names only, as the note gives them; no limit; nothing is said while a release without it runs."""
+    prepared = read_json(PREPARED_NOTE) or {}
+    checks = prepared.get("checks") if isinstance(prepared.get("checks"), dict) else {}
+    note = checks.get("main_department") if isinstance(checks.get("main_department"), dict) else None
+    if note is None or not note.get("applied") or not isinstance(note.get("shops"), list):
+        return
+    gaps = []
+    for entry in note["shops"]:
+        if not isinstance(entry, dict) or not entry.get("shop"):
+            continue
+        rows = int(entry.get("rows") or 0)
+        main_rows, second_rows = int(entry.get("main_rows") or 0), int(entry.get("second_rows") or 0)
+        gap = (main_rows - second_rows) / rows if rows and entry.get("second") else None
+        gaps.append((gap, entry, rows, main_rows, second_rows))
+    gaps.sort(key=lambda item: (item[0] is None, item[0] if item[0] is not None else 0.0, str(item[1].get("shop"))))
+    named = []
+    for gap, entry, rows, main_rows, second_rows in gaps[:shown]:
+        out = ", out" if entry.get("closed") else ""
+        if gap is None:
+            named.append(f"{entry['shop']} {entry.get('main')} {main_rows:,} of {rows:,} rows, no second{out}")
+        else:
+            named.append(f"{entry['shop']} {entry.get('main')} {main_rows:,} / {entry.get('second')} {second_rows:,} "
+                         f"of {rows:,} rows ({100 * gap:.1f}% apart){out}")
+    held = [f"{item.get('shop')} kept {item.get('main')} ({item.get('most_rows_tonight')} most tonight)"
+            for item in note.get("held_by_the_margin") or [] if isinstance(item, dict)]
+    try:
+        margin = float(note.get("margin") or 0)
+    except (TypeError, ValueError):
+        margin = 0.0
+    check.say(f"checks, a shop's main category (margin {100 * margin:.0f}%): {int(note.get('shops_over') or 0)} shops over "
+              f"the most, {int(note.get('shops_out') or 0)} out; the closest: " + ("; ".join(named) if named else "none")
+              + ("; held by the margin: " + "; ".join(held) if held else ""))
+
+
 def _percent(share: object) -> str:
     return f"{100 * float(share):.1f}%" if isinstance(share, (int, float)) else "none judged"
 
@@ -875,6 +916,7 @@ def main(*, now: datetime | None = None, runner: Run = run) -> int:
     look_at_checks(check, runner)
     look_at_itself(check)
     look_at_categories(check)
+    look_at_main_departments(check)
     look_at_meter(check)
     look_at_resources(check, peak_gb)
     look_at_ai(check)
