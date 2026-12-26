@@ -203,6 +203,8 @@ def facts_line(page: CategoryPage, facts: CategoryFacts) -> str:
     prices = f"from {facts.low} to {facts.high}" if facts.low != facts.high else f"at {facts.low}"
     # Two shops of one company are not two shops to compare: the table of the shops says whose they are.
     shops = f" by {_shops_words(len(facts.shops))}" if facts.shops and not facts.company else ""
+    if shops and facts.owned:
+        shops += f" of {facts.sellers} companies"
     counted = f"{facts.count:,}" if _begins_with_a_number(page) else f"{facts.count:,} {page.say}"
     return f"{counted} listed in stock{shops}, {prices}."
 
@@ -212,7 +214,7 @@ def page_title(page: CategoryPage, facts: CategoryFacts | None, number: int = 1)
     PicWise's; the count left out where the title would be cut."""
     name = page.name if number <= 1 else f"{page.name}, page {number}"
     if facts is not None and facts.count >= KEEP_PRODUCTS and len(facts.shops) > 1:
-        where = f"from {facts.low}" if facts.company else f"at {len(facts.shops):,} UK shops"
+        where = f"from {facts.low}" if facts.owned else f"at {len(facts.shops):,} UK shops"
         longer = f"{name}: {facts.count:,} in stock {where} — {SITE_NAME}"
         if len(longer) <= 70:
             return longer
@@ -462,7 +464,12 @@ def _shops_html(page: CategoryPage, facts: CategoryFacts) -> str:
         f"<tr><td>{escape(shop.name)}</td><td>{shop.count:,}</td><td>{escape(shop.low)}</td></tr>" for shop in named
     )
     more = f'<p class="pw-gp-small">And {rest} more {"shop" if rest == 1 else "shops"}.</p>' if rest > 0 else ""
-    one = f'<p class="pw-gp-small">These shops belong to one company, {escape(facts.company)}.</p>' if facts.company else ""
+    one = "".join(
+        '<p class="pw-gp-small">'
+        + escape("These shops" if facts.company else f"{', '.join(names[:-1])} and {names[-1]}")
+        + f" belong to one company, {escape(company)}.</p>"
+        for company, names in facts.owned
+    )
     return (
         '<section class="pw-gp-sec" aria-labelledby="pw-gp-shops">'
         f'<h2 class="pw-hs-h2" id="pw-gp-shops">{escape(f"Shops with {page.said}")}</h2>'

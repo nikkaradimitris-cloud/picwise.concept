@@ -151,8 +151,15 @@ class CategoryFacts:
     mark: str = ""
     # The one company all the page's shops belong to, when it is one ("Delticom").
     company: str = ""
+    # The companies with two or more of the page's shops, each with those shops' names.
+    owned: tuple[tuple[str, tuple[str, ...]], ...] = ()
     # Whether the night's price notes were there when this was worked out.
     with_notes: bool = False
+
+    @property
+    def sellers(self) -> int:
+        """How many companies the page's shops are: two shops of one company are one to compare with."""
+        return len(self.shops) - sum(len(names) - 1 for _company, names in self.owned)
 
 
 def price_ranges(prices: list[float]) -> tuple[PriceRange, ...]:
@@ -252,6 +259,16 @@ def _answers_the_page(answer: Any) -> bool:
     )
 
 
+def _owned(shops: Iterable[ShopLine]) -> tuple[tuple[str, tuple[str, ...]], ...]:
+    """The companies with two or more of these shops, each with their names, the most shops first."""
+    held: dict[str, list[str]] = {}
+    for shop in shops:
+        company = company_of(shop.name)
+        if company:
+            held.setdefault(company, []).append(shop.name)
+    return tuple(sorted(((name, tuple(names)) for name, names in held.items() if len(names) > 1), key=lambda pair: -len(pair[1])))
+
+
 def work_out_page(
     page: CategoryPage,
     *,
@@ -328,7 +345,7 @@ def work_out_page(
     )
     grouped_by, groups = groups_by_fact(said, kind)
     loads, speeds, mark = marks_of(title for title, _price in said) if kind in {"tyres", "motorcycle_tyres"} else ((), (), "")
-    companies = {company_of(shop.name) for shop in shops}
+    owned = _owned(shops)
     return CategoryFacts(
         slug=page.slug,
         prepared_at=prepared_at,
@@ -338,7 +355,8 @@ def work_out_page(
         loads=loads,
         speeds=speeds,
         mark=mark,
-        company=companies.pop() if len(shops) > 1 and len(companies) == 1 else "",
+        company=owned[0][0] if owned and len(owned[0][1]) == len(shops) else "",
+        owned=owned,
         count=max(int(getattr(answer, "provider_feed_total_count", 0) or 0), len(rows)),
         first=_first_page(answer),
         shops=shops,
