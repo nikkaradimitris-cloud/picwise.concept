@@ -652,8 +652,15 @@ def prices_by_page(rows: Iterable[Row]) -> dict[tuple[str, str], set]:
 
 
 def answer_record(answer: PageAnswer) -> dict[str, Any]:
-    """One answer as tonight's file keeps it (on the server, never in a public place)."""
+    """One answer as tonight's file keeps it (on the server, never in a public place). Beside the
+    offers, and in names of their own so that a release before them reads the file too: "o", the
+    options in stock, as the card is told them, and "g", each offer's regular price, when one has
+    any. Until 27/12 neither was kept, and with every bot a process of its own (since 28/11) the
+    night is recorded from these files alone: not one card had its page's sizes in stock (0 of
+    77,943 products on 26/12; owner, 2026-11-24: «τα νούμερα και τα χρώματα να εμφανίζονται»)."""
     read = answer.read
+    options = answer.options or options_in_stock(read)
+    regular = [offer.regular for offer in read.offers]
     return {
         "s": answer.status, "e": answer.error, "f": answer.final_url, "r": answer.redirected,
         "x": answer.elsewhere, "c": answer.challenge, "k": answer.in_catalogue,
@@ -662,6 +669,8 @@ def answer_record(answer: PageAnswer) -> dict[str, Any]:
             [[o.price, o.currency, o.availability, o.sku, o.gtin, o.mpn, o.variant] for o in read.offers],
             sorted(read.gtins), sorted(read.skus), sorted(read.mpns), read.canonical,
         ],
+        **({"o": options} if options else {}),
+        **({"g": regular} if any(price is not None for price in regular) else {}),
     }
 
 
@@ -670,11 +679,14 @@ def answer_from_record(record: Mapping[str, Any]) -> PageAnswer:
     read = NOTHING
     if page:
         how, name, offers, gtins, skus, mpns, canonical = page
-        read = PageRead(how=how, name=name, offers=tuple(Offer(*offer) for offer in offers), gtins=frozenset(gtins),
-                        skus=frozenset(skus), mpns=frozenset(mpns), canonical=canonical)
+        regular = record.get("g") or [None] * len(offers)
+        read = PageRead(how=how, name=name,
+                        offers=tuple(Offer(*offer, regular=price) for offer, price in zip(offers, regular)),
+                        gtins=frozenset(gtins), skus=frozenset(skus), mpns=frozenset(mpns), canonical=canonical)
     return PageAnswer(status=record.get("s", 0), error=record.get("e", ""), final_url=record.get("f", ""),
                       redirected=bool(record.get("r")), elsewhere=bool(record.get("x")),
-                      challenge=bool(record.get("c")), in_catalogue=bool(record.get("k")), read=read)
+                      challenge=bool(record.get("c")), in_catalogue=bool(record.get("k")), read=read,
+                      options=str(record.get("o") or ""))
 
 
 class Tonight:
@@ -823,19 +835,20 @@ def judge(rows: Mapping[str, Row], result: ShopResult, *, shared_ids: Iterable[s
     for key, answer in result.answers.items():
         row = rows[key]
         verdict = page_verdict(row, answer, shop_reads_pages=reads_pages, shared_id=row.product_id in shared)
-        site_price, how, stock, options = None, "", "", ""
+        site_price, regular, how, stock, options = None, None, "", "", ""
         if verdict.state == "passed" and answer.read.found:
-            options = options_in_stock(answer.read)
+            options = answer.options or options_in_stock(answer.read)
             tied, how = tie(row, answer.read,
                             feed_rows_one_price=len(by_page.get(address_parts(row.address), ())) <= 1)
             site_price = tied.price if tied is not None else None
+            regular = tied.regular if tied is not None else None
             stock = stock_reading(row, answer.read, tied)
             if stock_words is not None and stock:
                 said = {tied.availability} if tied is not None and tied.availability else \
                     {offer.availability for offer in answer.read.offers if offer.availability}
                 for word in said:
                     stock_words[f"{stock}: {word}"] += 1
-        readings[key] = L.Reading(page=verdict, site_price=site_price, tie=how, stock=stock, options=options)
+        readings[key] = L.Reading(page=verdict, site_price=site_price, regular=regular, tie=how, stock=stock, options=options)
     return readings
 
 

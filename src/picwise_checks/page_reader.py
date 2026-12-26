@@ -56,6 +56,9 @@ class Offer:
     variant: str = ""
     # Its option values, in the order of the page's `option_names` ("M", "Navy").
     options: tuple[str, ...] = ()
+    # The regular price the page says beside it, when it sells for less ("Sale price £27.99,
+    # Regular price £40.99"); None when it says none.
+    regular: float | None = None
 
 
 @dataclass(frozen=True)
@@ -170,6 +173,24 @@ def _as_list(value: Any) -> list[Any]:
     return [] if value is None else [value]
 
 
+# schema.org's price types that are not the price the product sells at but the one it is told beside.
+_REGULAR_PRICES = frozenset({"listprice", "strikethroughprice", "regularprice", "srp", "msrp"})
+
+
+def _above(regular: float | None, price: float | None) -> float | None:
+    """A regular price, only when it is over the price the product sells at."""
+    return regular if regular is not None and price is not None and regular > price else None
+
+
+def _regular_of(node: Mapping[str, Any]) -> float | None:
+    """An offer's regular price, as schema.org writes it: the price of a specification whose
+    `priceType` is the list's or the one struck through."""
+    for spec in _as_list(node.get("priceSpecification")):
+        if isinstance(spec, dict) and str(spec.get("priceType") or "").rsplit("/", 1)[-1].lower() in _REGULAR_PRICES:
+            return amount(spec.get("price"))
+    return None
+
+
 def _offers_of(product: Mapping[str, Any]) -> list[Offer]:
     sku = _code(product.get("sku"))
     gtin = next((gtin14(product.get(key)) for key in _GTIN_KEYS if gtin14(product.get(key))), "")
@@ -194,6 +215,7 @@ def _offers_of(product: Mapping[str, Any]) -> list[Offer]:
         offers.append(
             Offer(
                 price=amount(price),
+                regular=_above(_regular_of(node), amount(price)),
                 currency=_code(node.get("priceCurrency")).upper(),
                 availability=availability_word(node.get("availability")),
                 sku=_code(node.get("sku")) or sku,
@@ -377,9 +399,10 @@ def read_shopify_product(data: Mapping[str, Any], *, pence: bool) -> PageRead:
     for variant in data.get("variants") or ():
         if not isinstance(variant, Mapping):
             continue
-        price = amount(variant.get("price"))
-        if pence and price is not None:
-            price = round(price / 100, 2)
+        price, regular = amount(variant.get("price")), amount(variant.get("compare_at_price"))
+        if pence:
+            price = round(price / 100, 2) if price is not None else None
+            regular = round(regular / 100, 2) if regular is not None else None
         available = variant.get("available")
         values = variant.get("options")
         if not isinstance(values, (list, tuple)):
@@ -387,6 +410,7 @@ def read_shopify_product(data: Mapping[str, Any], *, pence: bool) -> PageRead:
         offers.append(
             Offer(
                 price=price,
+                regular=_above(regular, price),
                 availability="" if available is None else ("instock" if available else "outofstock"),
                 sku=_code(variant.get("sku")),
                 gtin=gtin14(variant.get("barcode")),
