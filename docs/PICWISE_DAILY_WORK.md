@@ -136,10 +136,11 @@ limit, 91 pages answered).
    Sports. **Batch 2, already in the file, closed:** 666 pages, the sizes of tyres and what is under the
    kinds of computers: the two shops that pay with the most products, Tyres UK and Back to the Office. It opens
    by `open` 2 in `data/category_pages.json`, with no preparation, a day or two after the first is seen
-   healthy; its first products were read on 26/12 (look 51870697198). **Batch 3:** fashion, jewellery, watches
-   and perfume under their kinds (about 235; first the coarse words on T-shirts and hoodies are put to him).
-   **Batch 4:** garden, kitchen, appliances, tools, toys, golf and lighting again, as My Tool Shed,
-   Lights.co.uk and Discount Golf Store come in: the candidates asked anew. Each morning: the look from
+   healthy; its first products were read on 26/12 (look 51870697198). **Batch 3:** tools, garden, lighting
+   again and golf, as My Tool Shed, Lights.co.uk and Discount Golf Store come in: the shops that pay first
+   (his word of 14:24), the candidates asked anew. **Batch 4:** kitchen, appliances, toys, and fashion,
+   jewellery, watches and perfume under their kinds (about 235 of these stand today; first the coarse words
+   on T-shirts and hoodies are put to him). Each morning: the look from
    outside (`check_site_pages.py`) reads 60 of the pages in the sitemap; one that says `noindex` or does not
    answer is a limit. After each batch, Search Console (his; its figures cannot be read from a session since
    Supermetrics' trial ended on 30/11).

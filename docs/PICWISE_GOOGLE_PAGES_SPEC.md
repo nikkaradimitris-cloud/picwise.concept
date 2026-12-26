@@ -362,8 +362,9 @@ Pages reach Google in batches (`PROJECT_RULES.md`, section 13; his word of 25/12
 1. Furniture and Lighting whole; the main kinds of Tyres (season, type, rim, maker), Computers & tech,
    Jewellery & watches, Perfume, Sports;
 2. the sizes of tyres and what is under the kinds of computers;
-3. fashion, jewellery, watches and perfume under their kinds;
-4. garden, kitchen, appliances, tools, toys, golf and lighting again, as the shops that pay come in.
+3. tools, garden, lighting again and golf, as the shops that pay come in (My Tool Shed, Lights.co.uk and
+   Discount Golf Store first): the candidates asked anew on the day's catalogue;
+4. kitchen, appliances, toys, and fashion, jewellery, watches and perfume under their kinds.
 
 The next batch opens a day or two after the one before is seen healthy on the site. Then Search Console is
 read: pages indexed or refused, impressions, clicks. Google weighs the site as a whole: a high share of
