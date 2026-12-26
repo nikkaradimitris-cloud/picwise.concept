@@ -57,7 +57,7 @@ def shopify(url):
 
 def weigh(url):
     try:
-        data, kind, _status = read(url, "image/avif,image/webp,image/apng,image/*,*/*;q=0.8")
+        data, kind, _status = read(url, "image/webp,image/apng,image/*,*/*;q=0.8")
         return len(data), kind, size_of(data)
     except Exception as error:  # noqa: BLE001
         return 0, type(error).__name__, None
