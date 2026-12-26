@@ -49,6 +49,7 @@ from .reference import _PRICE_FIRST_DISCLOSURES, _build_price_first_cards, _rend
 from .seo import NOINDEX_META, SITE_NAME, canonical_url, icon_links_html, indexable_head_html
 from .store_pages import STORE_PAGES_STYLES
 from .title_facts import Group
+from .page_guides import READ_ON, guide_of, joined
 from .tyre_marks import Mark
 
 # How many products a page of the list holds.
@@ -102,6 +103,10 @@ CATEGORY_STYLES = (
     ".pw-gp-table td{height:48px;border-top:1px solid var(--hs-line);}"
     ".pw-gp-table td a{display:inline-flex;align-items:center;min-height:48px;color:var(--hs-acc);font-weight:600;text-decoration:none;}"
     ".pw-gp-table th+th,.pw-gp-table td+td{text-align:right;padding-left:12px;font-variant-numeric:tabular-nums;white-space:nowrap;}"
+    # A guide's table (`page_guides`), with nothing to press in it; one of words reads from the left, as tall as its words.
+    ".pw-gp-guide td{height:40px;}"
+    ".pw-gp-words td{height:auto;padding:10px 0;vertical-align:top;line-height:1.4;}"
+    ".pw-gp-words th+th,.pw-gp-words td+td{text-align:left;white-space:normal;padding-left:16px;}"
     ".pw-gp-parts+.pw-gp-parts{margin-top:22px;}"
     ".pw-gp-links{list-style:none;margin:8px 0 0;padding:0;}"
     ".pw-gp-links a{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;border-top:1px solid var(--hs-line);color:var(--hs-ink);text-decoration:none;font-size:15px;line-height:1.3;font-weight:600;}"
@@ -135,6 +140,7 @@ CATEGORY_STYLES = (
     ".pw-gp-cards{padding:18px 0 0;}"
     ".pw-gp-sec,.pw-gp-kind{margin-top:20px;border-radius:20px;padding:24px 28px 22px;}"
     ".pw-gp-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 20px;align-items:start;}"
+    ".pw-gp-guide{max-width:560px;}.pw-gp-words{max-width:760px;}"
     ".pw-gp-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 32px;}"
     ".pw-gp-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 32px;}"
     "}"
@@ -332,6 +338,22 @@ def _sizes_html(page: CategoryPage, parts: Iterable[CategoryPage], facts: Catego
         f'<h2 class="pw-hs-h2" id="pw-gp-sizes">{heading}</h2>'
         f'<table class="pw-gp-table"><thead><tr><th scope="col">Size</th><th scope="col">{"Mattress" if of_beds else "Width \u00d7 length"}</th>'
         f'<th scope="col">In stock</th></tr></thead><tbody>{rows}</tbody></table><p class="pw-gp-small">{note}</p></section>'
+    )
+
+
+def _guide_html(page: CategoryPage) -> str:
+    """What a shopper of this kind has to know first, when the page has a guide (`page_guides`), with who says so."""
+    guide = guide_of(page.slug)
+    if guide is None:
+        return ""
+    head = "".join(f'<th scope="col">{escape(name)}</th>' for name in guide.head)
+    rows = "".join(f"<tr>{''.join(f'<td>{escape(joined(cell))}</td>' for cell in row)}</tr>" for row in guide.rows)
+    said_by = f" From {guide.read_at}, read on {READ_ON}." if guide.read_at else ""
+    return (
+        '<section class="pw-gp-sec" aria-labelledby="pw-gp-guide">'
+        f'<h2 class="pw-hs-h2" id="pw-gp-guide">{escape(guide.heading)}</h2><p>{escape(joined(guide.says))}</p>'
+        f'<table class="pw-gp-table pw-gp-guide{"" if guide.figures else " pw-gp-words"}"><thead><tr>{head}</tr></thead><tbody>{rows}</tbody></table>'
+        f'<p class="pw-gp-small">{escape(joined(guide.then))}{escape(said_by)}</p></section>'
     )
 
 
@@ -696,6 +718,7 @@ def render_list_page(page: CategoryPage, *, number: int = 1, facts: CategoryFact
             + _groups_html(page, facts)
             + _marks_html(page, facts)
             + _sizes_html(page, parts, facts)
+            + _guide_html(page)
             + _parts_html(page, parts, facts)
             + _changes_html(page, facts)
             + _list_html(page, facts, 1)

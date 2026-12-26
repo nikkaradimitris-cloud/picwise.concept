@@ -3552,16 +3552,15 @@ def _price_first_result(
     # With them, what the shop's own pages name in stock (owner, 2026-11-24: «τα νούμερα και
     # τα χρώματα να εμφανίζονται συγκεντρωτικά και στη δική μας κάρτα», «Μόνο τα
     # διαθέσιμα»), and whether its listings differ in price ("From £32.50 (Vintage Indigo)").
+    from picwise_checks.page_options import price_words
+
     variant_lists = tuple(
         (str(entry.product.provider_product_id or "").strip(), kinds)
         for entry in first_page + opened
-        for from_words in (_price_from(entry),)
+        for from_pages in (shop_option_values(_shop_options(entry)),)
         for kinds in (
-            merged_variants(
-                variant_values(_variant_titles(entry)) if entry.offers else (),
-                shop_option_values(_shop_options(entry)),
-            )
-            + (((PRICE_FROM, (from_words,)),) if from_words is not None else ()),
+            merged_variants(variant_values(_variant_titles(entry)) if entry.offers else (), from_pages)
+            + price_words(_price_from(entry), from_pages),
         )
         if kinds
     )

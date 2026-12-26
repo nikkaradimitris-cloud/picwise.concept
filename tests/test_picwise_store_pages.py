@@ -298,14 +298,15 @@ class TheShopsTests(unittest.TestCase):
         def __init__(self, name: str) -> None:
             self.raw = {"merchant_name": name}
 
-    def test_a_name_that_names_no_shop_is_neither_listed_nor_counted(self) -> None:
+    def test_a_shop_awin_names_after_its_advertising_is_listed_by_its_own_name(self) -> None:
+        # Left off the list and its count until 27/12/2026, when its own site was asked what it is called.
         products = [self._Product(n) for n in ("Geepas Partner Program", "Shopping Ads: Google & Bing", "Tooled Up",
                                                "Tooled Up")]
         names = home_store_facts.all_shop_names(products)
-        self.assertEqual(names, ("Geepas", "Tooled Up"))
+        self.assertEqual(names, ("Bennimarceau", "Geepas", "Tooled Up"))
         shops, count = home_store_facts.top_shops(products)
-        self.assertNotIn("Shopping Ads: Google & Bing", shops)
-        self.assertEqual(count, 2)
+        self.assertIn("Bennimarceau", shops)
+        self.assertEqual(count, 3)
 
 
 import csv  # noqa: E402

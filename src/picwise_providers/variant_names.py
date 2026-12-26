@@ -338,7 +338,9 @@ def names_a_colour(text: str) -> bool:
 
 @answer_only
 def option_kind(name: str) -> str:
-    """The card's kind of a shop's option ("Size", "Shoe Size", "Colour", "Wattage")."""
+    """The card's kind of a shop's option ("Size", "Shoe Size", "Colour", "Wattage"). Not used since
+    2026-12-27 (`picwise_checks.page_options` tells the kinds apart): it goes, with `_OPTION_KINDS`, at
+    the next release that prepares the catalogue anew, which taking it out by itself would need."""
     for pattern, kind in _OPTION_KINDS:
         if pattern.search(str(name or "")):
             return kind
@@ -348,39 +350,11 @@ def option_kind(name: str) -> str:
 @answer_only
 def shop_option_values(written: Sequence[str]) -> tuple[tuple[str, tuple[str, ...]], ...]:
     """The kinds and values the shop's own pages name in stock, from each listing's
-    `shop_options` (JSON, the card's own first), each value once, in the shop's order, sizes
-    as `variant_values` orders them; one value is kept too (the only size left is a fact)."""
-    import json
+    `shop_options` (JSON, the card's own first), as a card may say them, and what they say of
+    their prices (`picwise_checks.page_options.choices`)."""
+    from picwise_checks.page_options import choices
 
-    found: dict[str, dict[str, str]] = {}
-    for text in written:
-        try:
-            options = json.loads(text) if text else []
-        except ValueError:
-            continue
-        for item in options if isinstance(options, list) else ():
-            if not (isinstance(item, list) and len(item) == 2 and isinstance(item[1], list)):
-                continue
-            kind = option_kind(str(item[0]))
-            values = found.setdefault(kind, {})
-            for value in item[1]:
-                shown = " ".join(str(value).split())
-                if shown:
-                    values.setdefault(_key(shown), shown)
-    kinds: list[tuple[str, tuple[str, ...]]] = []
-    for kind in KINDS:
-        values = list((found.get(kind) or {}).values())
-        if not values:
-            continue
-        place = {value: index for index, value in enumerate(values)}
-        if kind == SIZES:
-            values.sort(key=lambda value: _size_order(value, place[value]))
-        elif kind == CAPACITIES:
-            values.sort(key=lambda value: _scaled_order(value, _CAPACITY_UNITS, place[value]))
-        elif kind == POWER:
-            values.sort(key=lambda value: _scaled_order(value, _POWER_UNITS, place[value]))
-        kinds.append((kind, tuple(values)))
-    return tuple(kinds)
+    return choices(written)
 
 
 @answer_only
@@ -388,20 +362,24 @@ def merged_variants(
     from_titles: Sequence[tuple[str, tuple[str, ...]]], from_pages: Sequence[tuple[str, tuple[str, ...]]]
 ) -> tuple[tuple[str, tuple[str, ...]], ...]:
     """A card's variants: its sizes, capacities and power as the shop's own pages name them
-    in stock, where they name them, else as its titles do; its colours and other options
-    from both, the titles' first (a product joined from a shop's colour pages has one colour
-    on each page). In the order of `KINDS`, `KINDS_SHOWN` kinds at most."""
+    in stock, where they name them, else as its titles do; its colours from both, the titles'
+    first (a product joined from a shop's colour pages has one colour on each page); the
+    pages' other options under the shop's own names, and the titles' only where the pages name
+    neither these nor colours. Two lines at most (`picwise_checks.page_options.kept`)."""
+    from picwise_checks.page_options import NAMED, kept
+
     pages = dict(from_pages)
     titles = dict(from_titles)
-    kinds = []
+    named = [(kind, values) for kind, values in from_pages if kind.startswith(NAMED)]
+    kinds: list[tuple[str, tuple[str, ...]]] = []
     for kind in KINDS:
-        if kind in (COLOURS, OPTIONS):
+        if kind == COLOURS:
             seen: dict[str, str] = {}
             for value in list(titles.get(kind) or ()) + list(pages.get(kind) or ()):
                 seen.setdefault(_key(value), value)
-            values = list(seen.values())
+            kinds.append((kind, tuple(seen.values())))
+        elif kind == OPTIONS:
+            kinds.extend(named or ([] if pages.get(COLOURS) else [(kind, tuple(titles.get(kind) or ()))]))
         else:
-            values = list(pages.get(kind) or titles.get(kind) or ())
-        if values:
-            kinds.append((kind, tuple(values)))
-    return tuple(kinds[:KINDS_SHOWN])
+            kinds.append((kind, tuple(pages.get(kind) or titles.get(kind) or ())))
+    return kept(kinds)

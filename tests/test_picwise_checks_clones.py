@@ -43,16 +43,29 @@ AFTER = datetime(2026, 12, 2, 3, 7, tzinfo=timezone.utc)
 
 def _product(shop: str, number: int) -> ProviderProduct:
     host = shop.split()[0].lower()
+    # Zeta Kettles is a Shopify shop: its catalogue names its products by their handles.
+    page = f"products/zentra-kettle-{number}" if host == "zeta" else f"p/{number}"
     return ProviderProduct(
         provider_key="awin", provider_product_id=f"{host}-{number}", title=f"Zentra Kettle {number}", brand="Zentra",
-        category_text="Home & Garden > Kitchen", product_url=f"https://{host}.invalid/p/{number}",
+        category_text="Home & Garden > Kitchen", product_url=f"https://{host}.invalid/{page}",
         image_url=f"https://{host}.invalid/i/{number}.jpg", price_text=f"{20 + number}.00", availability_text="in stock",
         currency="GBP", raw={"merchant_name": shop, "availability": "in stock", "sku": f"ZK-{number}"})
 
 
+# Zeta's catalogue: each kettle in three colours, one of them sold out, at 5 pounds under the price its feed gives,
+# which is the regular price beside it.
+CATALOGUE = {"products": [
+    {"handle": f"zentra-kettle-{number}", "title": f"Zentra Kettle {number}", "options": [{"name": "Colour"}],
+     "variants": [{"id": 10 * number + place, "price": f"{15 + number}.00", "compare_at_price": f"{20 + number}.00",
+                   "available": colour != "Black", "option1": colour, "sku": f"ZK-{number}"}
+                  for place, colour in enumerate(("Red", "Black", "Cream"))]}
+    for number in range(1, 4)]}
+
+
 class Site:
     """Every shop's pages: robots.txt not there, each product's page read; Gamma Kettles says
-    to come back later at its second product (a 429 ends its night)."""
+    to come back later at its second product (a 429 ends its night); Zeta Kettles' catalogue read
+    whole."""
 
     def __init__(self) -> None:
         self.now = 0.0
@@ -62,6 +75,9 @@ class Site:
         self.now += 1.0
         host, path = url.split("://", 1)[1].split("/", 1)
         self.asked[host] += 1
+        if path.startswith("products.json") and host.startswith("zeta"):
+            first = path.partition("page=")[2].split("&")[0] in ("", "1")
+            return bot.Answer(200, "application/json", json.dumps(CATALOGUE if first else {"products": []}).encode())
         if path == "robots.txt" or path.startswith("products.json"):
             return bot.Answer(404)
         number = int(path.rsplit("/", 1)[1])
@@ -144,6 +160,39 @@ class ClonesTests(unittest.TestCase):
         self.assertEqual(sorted(path.name for path in cloned.glob("tonight-*")), [])
         self.assertEqual(sorted(path.name for path in cloned.glob("clone-*")), [])
         self.assertEqual(self._main(cloned, Site(), "--record", "2", "--wait-minutes", "0", now=AFTER), 0)
+
+    def test_the_sizes_and_colours_in_stock_reach_the_recording(self) -> None:
+        """Until 27/12/2026 the file a bot keeps its answers in left them out, and with every bot a process of
+        its own the night is recorded from the files alone: 0 of 77,943 products had their page's sizes."""
+        cloned = self.folder / "cloned"
+        for number in (1, 2):
+            self._main(cloned, Site(), "--clone", f"{number}/2")
+        self._main(cloned, Site(), "--record", "2", "--wait-minutes", "0", now=AFTER)
+        ledger = L.load(cloned / L.LEDGER_NAME)
+        zeta = {key: product for key, product in ledger.products.items() if product.shop == "Zeta Kettles"}
+        self.assertEqual(len(zeta), 3)
+        self.assertEqual({product.options for product in zeta.values()}, {'[["Colour",["Red","Cream"]]]'})
+        self.assertEqual(len(self._decisions(cloned)["options"]), 3)
+        # The feed gives the regular price the page says beside the lower one: the reader agrees with it.
+        self.assertEqual([[tied, same] for _night, tied, same in ledger.shops["Zeta Kettles"].proof], [[3, 3]])
+        self.assertEqual({(product.site_price, product.feed_price) for product in zeta.values()},
+                         {("16.00", "21.00"), ("17.00", "22.00"), ("18.00", "23.00")})
+
+    def test_an_answer_kept_and_read_back(self) -> None:
+        read = bot.read_catalogue_page(json.dumps(CATALOGUE).encode())[1][0][1]
+        answer = bot.PageAnswer(status=200, in_catalogue=True, read=read)
+        back = bot.answer_from_record(json.loads(json.dumps(bot.answer_record(answer))))
+        self.assertEqual(back.options, '[["Colour",["Red","Cream"]]]')
+        self.assertEqual([(offer.price, offer.regular) for offer in back.read.offers], [(16.0, 21.0)] * 3)
+        # Kept once more, as a round started again keeps it, nothing is lost.
+        self.assertEqual(bot.answer_record(back), bot.answer_record(answer))
+        # An answer kept by the release before reads as it did.
+        before = {name: value for name, value in bot.answer_record(answer).items() if name not in ("o", "g")}
+        old = bot.answer_from_record(before)
+        self.assertEqual((old.options, [offer.regular for offer in old.read.offers]), ("", [None] * 3))
+        # And a page with neither keeps neither.
+        page = bot.PageAnswer(status=200, read=bot.read_page_bytes((PAGE % (1, 1, "21.00")).encode(), "text/html"))
+        self.assertEqual({"o", "g"} & set(bot.answer_record(page)), set())
 
     def test_a_clone_that_kept_no_day_counts_as_stopped(self) -> None:
         cloned = self.folder / "cloned"

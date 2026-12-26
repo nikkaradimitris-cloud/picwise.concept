@@ -110,6 +110,9 @@ class PageAnswer:
     challenge: bool = False
     read: PageRead = NOTHING
     in_catalogue: bool = False
+    # Its options in stock (`page_reader.options_in_stock`), of an answer read back from the
+    # night's file, which keeps them so and not each offer's own values.
+    options: str = ""
 
 
 @dataclass(frozen=True)
@@ -253,7 +256,9 @@ def tie(row: Row, read: PageRead, *, feed_rows_one_price: bool) -> tuple[Offer |
     if read.how == "shopify" or feed_rows_one_price:
         stock = {offer.availability for offer in offers}
         availability = next(iter(stock)) if len(stock) == 1 else ""
-        return Offer(price=price, currency=offers[0].currency, availability=availability), TIE_ONE_PRICE
+        regulars = {offer.regular for offer in offers}
+        return Offer(price=price, currency=offers[0].currency, availability=availability,
+                     regular=next(iter(regulars)) if len(regulars) == 1 else None), TIE_ONE_PRICE
     return None, ""
 
 

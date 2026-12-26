@@ -49,6 +49,7 @@ from picwise_nlu.concept_understanding import understand_product_query  # noqa: 
 from picwise_surface import category_facts, category_pages, category_view, home_store, seo  # noqa: E402
 from picwise_surface.bed_sizes import said_of  # noqa: E402
 from picwise_surface.category_pages import CategoryPage, tree_from  # noqa: E402
+from picwise_surface.page_guides import GUIDES, guide_of  # noqa: E402
 from picwise_surface.page_styles import _PAGE_STYLES  # noqa: E402
 from picwise_surface.price_notes import PRICE_NOTE_STYLES  # noqa: E402
 from picwise_surface.title_facts import facts_of_title, groups_by_fact  # noqa: E402
@@ -559,6 +560,20 @@ class PageTests(_TreeMixin, unittest.TestCase):
                       "No shop can pay for a place here.", "PicWise earns a commission from some shops"):
             self.assertIn(words, _text(page))
 
+    def test_what_a_shopper_has_to_know_first(self) -> None:
+        """A guide stands on its own page alone, once, on the first page of its list, with who says so."""
+        page = _call("/uk/table-lamps/")[2]
+        guide = guide_of("table-lamps")
+        self.assertEqual(_markup(page).count('id="pw-gp-guide"'), 1)
+        for words in (guide.heading, "60 W 800 lumens", f"{guide.then} From the Energy Saving Trust, read on 26 December 2026."):
+            self.assertIn(words, _text(page))
+        self.assertNotIn("pw-gp-guide", _markup(_call("/uk/wall-lights/")[2]))
+        # A table of words reads from the left, one of figures from the right.
+        self.assertNotIn("pw-gp-words", _markup(page))
+        with mock.patch.dict(GUIDES, {"wall-lights": GUIDES["pendant-lights"]}):
+            self.assertIn('class="pw-gp-table pw-gp-guide pw-gp-words"', _markup(_call("/uk/wall-lights/")[2]))
+            self.assertNotIn("pw-gp-guide", _markup(_call("/uk/wall-lights/", "page=2")[2]))
+
     def test_an_answer_that_left_out_a_word_of_the_search_is_not_the_pages(self) -> None:
         facts = category_facts.work_out_page(category_pages.open_page("rattan-wall-lights"))
         self.assertEqual(facts.count, 0)
@@ -760,6 +775,35 @@ class TheSitesOwnTreeTests(unittest.TestCase):
             if first in makers or first in ("Arabian", "Bluetooth", "Core", "Nvidia", "Ryzen") or any(letter.isdigit() for letter in first):
                 self.assertIn(first, page.say.split(), page.slug)
                 self.assertEqual(page.said.split()[0], first, page.slug)
+
+    def test_every_guide_is_on_an_open_page_and_says_who_says_so(self) -> None:
+        for slug, guide in GUIDES.items():
+            page = self.tree.pages[slug]
+            self.assertTrue(page.query and page.batch <= self.tree.open, slug)
+            for row in guide.rows:
+                self.assertEqual(len(row), len(guide.head), (slug, row))
+                self.assertTrue(all(row), (slug, row))
+            words = " ".join([guide.heading, guide.says, guide.then, *guide.head, *(cell for row in guide.rows for cell in row)])
+            self.assertNotRegex(words, r"(?i)\bbest\b|\bcompar|£|\u2014", slug)
+            # Read somewhere, or worked out and said so.
+            self.assertTrue(guide.read_at or guide.then.startswith("Worked out"), slug)
+        self.assertEqual(len({guide.heading for guide in GUIDES.values()}), len(GUIDES))
+
+    def test_the_guides_figures_that_are_worked_out(self) -> None:
+        import math
+
+        for screen, width in GUIDES["tv-stands"].rows:
+            inches = float(screen.split()[0])
+            self.assertEqual(width, f"{inches * 2.54 * 16 / math.hypot(16, 9):.0f} cm")
+        for screen, size in GUIDES["monitors"].rows:
+            wide, high = {"24": (16, 9), "27": (16, 9), "32": (16, 9), "34": (3440, 1440), "49": (32, 9)}[screen.split()[0]]
+            scale = float(screen.split()[0]) * 2.54 / math.hypot(wide, high)
+            self.assertEqual(size, f"{wide * scale:.0f} \u00d7 {high * scale:.0f} cm")
+        for table, chandelier in GUIDES["chandeliers"].rows:
+            width = int(table.split()[0])
+            self.assertEqual(chandelier, f"{width / 2:.0f}\u2013{width * 2 / 3:.0f} cm")
+        for letter, around, across in GUIDES["rings"].rows:
+            self.assertEqual(across, f"{float(around.split()[0]) / math.pi:.1f} mm", letter)
 
     def test_what_is_not_counted_by_itself_says_what_is(self) -> None:
         # "How much does 16GB RAM cost?", "38 modules of 16GB RAM"; never "How much do 16GB RAM cost?".
