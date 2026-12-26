@@ -133,7 +133,7 @@ class MarginTests(unittest.TestCase):
         self.assertEqual(count.seconds({"Volt": "electronics"}), {"Volt": ("home & garden", 5)})
 
     def test_its_word_in_the_switch(self) -> None:
-        self.assertEqual(shop_department.margin_of(), 0.0)  # as built
+        self.assertEqual(shop_department.margin_of(), 0.05)  # 5% from 2026-12-27 (0 as built)
         path = self.folder / "shop_cap_switch.json"
         for value, share in ((0.1, 0.1), (0, 0.0), (1.5, 0.0), ("x", 0.0), (None, 0.0)):
             path.write_text(json.dumps({"cap": True, "main_department": True, "main_margin": value}), encoding="utf-8")
