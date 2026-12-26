@@ -332,7 +332,7 @@ class OffersFirstPageTests(unittest.TestCase):
     def test_without_offers_the_order_is_the_price(self) -> None:
         cards = self._cards(self._page())
         self.assertEqual([card["id"] for card in cards], ["k5", "k1", "k2", "k3"])
-        self.assertEqual([card["role"] for card in cards[1:]], ["Lowest price"] * 3)
+        self.assertEqual([card["role"] for card in cards[1:]], ["Lowest price", "", ""])
         self.assertNotIn("after offers", self._page())
 
     def test_the_middle_is_recommended_and_every_product_follows_at_the_shop_s_own_price(self) -> None:
@@ -357,7 +357,7 @@ class OffersFirstPageTests(unittest.TestCase):
         self.assertNotIn("£17.10", page)
         self.assertEqual(cards[3]["role"], "Offer")
         self.assertTrue(cards[3]["marked"])
-        self.assertEqual([card["role"] for card in cards[1:3]], ["Lowest price"] * 2)
+        self.assertEqual([card["role"] for card in cards[1:3]], ["Lowest price", ""])
         self.assertEqual([card["offer"] for card in cards[1:3]], ["", ""])
         prices = re.findall(r'<p class="pw-price">(.*?)</p>', page)
         self.assertEqual([html.unescape(price) for price in prices], ["£25.00", "£13.00", "£16.00", "£19.00"])
@@ -391,7 +391,7 @@ class OffersFirstPageTests(unittest.TestCase):
         cards = self._cards(page)
         self.assertEqual([card["id"] for card in cards], ["k5", "k1", "k2", "k3"])
         self.assertEqual(cards[0]["role"], "Mid-priced for this category")
-        self.assertEqual([card["role"] for card in cards[1:]], ["Lowest price"] * 3)
+        self.assertEqual([card["role"] for card in cards[1:]], ["Lowest price", "", ""])
         self.assertNotIn("On offer", page)
 
     def test_fewer_than_three_products_have_no_recommended_even_on_offer(self) -> None:

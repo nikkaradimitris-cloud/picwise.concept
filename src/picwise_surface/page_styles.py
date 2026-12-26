@@ -11,8 +11,10 @@ from .fonts import FONT_FACE_CSS
 _PAGE_STYLES = (
     FONT_FACE_CSS +
     # Colours of 2026-11-12 (owner: «κράτα το απλό σοβαρό και αξιόπιστο»): one blue for
-    # what is tapped, neutral greys for words and lines instead of bluish ones.
-    ":root{--blue:#1a4fb7;--blue-2:#1f5fd6;--ink:#0f2442;--ink-2:#3d4f66;--muted:#66768c;--line:#e1e7ef;--bg:#f6f8fb;--card:#fff;--green:#1d8a4e;}"
+    # what is tapped, neutral greys for words and lines instead of bluish ones. The grey and the
+    # green of small words a shade darker from 2026-12-26: on the cream page they stood at 4.3 and
+    # 4.0 to 1, under the 4.5 Google asks of small words; now 5.7 and 5.0.
+    ":root{--blue:#1a4fb7;--blue-2:#1f5fd6;--ink:#0f2442;--ink-2:#3d4f66;--muted:#566278;--line:#e1e7ef;--bg:#f6f8fb;--card:#fff;--green:#137a39;}"
     "*{box-sizing:border-box;}html,body{min-height:100%;}"
     "body{margin:0;font-family:Inter,Segoe UI,Arial,sans-serif;color:var(--ink);background:var(--bg);-webkit-text-size-adjust:100%;}"
     ".pw-reference-viewport{min-height:100vh;display:flex;flex-direction:column;}"
@@ -128,7 +130,7 @@ _PAGE_STYLES = (
     ".pw-warning{margin:6px 0 0;font-size:11px;color:#5a7498;line-height:1.35;display:flex;gap:6px;}"
     ".pw-warning-icon{font-size:10px;color:#6f86ad;line-height:1.2;margin-top:1px;}"
     ".pw-rec-note{margin:6px 0 0;font-size:11px;line-height:1.35;color:#2e4c7d;background:#eef4ff;border-radius:8px;padding:6px 8px;}"
-    ".pw-card-note{margin:8px 0 0;font-size:11.5px;line-height:1.4;color:#7b8ba3;}"
+    ".pw-card-note{margin:8px 0 0;font-size:11.5px;line-height:1.4;color:var(--muted);}"
     ".pw-role-label[data-offer]{background:#fff1e6;color:#b4471f;}"
     ".pw-card-offer{margin:6px 0 0;padding:7px 9px;border-radius:10px;background:#fff7f0;border:1px solid #f6d9c2;}"
     ".pw-offer-title{margin:0;font-size:12.5px;font-weight:700;line-height:1.35;color:#9a3b12;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}"
@@ -255,7 +257,7 @@ _PAGE_STYLES = (
     ".pw-card-description,.pw-card-extra,.pw-card-variants,.pw-card-cheaper,.pw-meta,.pw-feature-item{font-size:13px;}"
     ".pw-warning,.pw-rec-note,.pw-offer-meta,.pw-offer-terms{font-size:12px;}"
     ".pw-card-note{font-size:12px;}"
-    ".pw-cta-at{display:none;}"
+    ".pw-cta-shop{display:none;}.pw-cta-at::after{content:'shop';}"
     ".pw-card-cta{display:flex;align-items:center;justify-content:center;min-height:48px;padding:0 12px;font-size:15px;}"
     # "Offer terms" keeps its arrow and its place, and takes a 48 px finger.
     ".pw-offer-terms summary{padding:14px 0;margin:-12px 0;line-height:20px;}"

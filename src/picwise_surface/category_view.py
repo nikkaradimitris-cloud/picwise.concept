@@ -81,9 +81,7 @@ CATEGORY_STYLES = (
     ".pw-gp-chip span{font-size:13px;font-weight:500;color:var(--hs-muted);}"
     ".pw-gp-cards{padding:14px 12px 0;}"
     ".pw-gp .pw-counter{color:var(--hs-muted);}"
-    ".pw-gp .pw-stock-listed,.pw-gp .pw-stock-verified{color:#187a44;}"
-    ".pw-gp .pw-card-note,.pw-gp .pw-ph-same .pw-ph-pop,.pw-gp .pw-ph-watch .pw-ph-pop{color:var(--hs-muted);}"
-    ".pw-gp .pw-ph-down .pw-ph-chip,.pw-gp .pw-ph-down .pw-ph-pop,.pw-gp-fall{color:#137a39;}"
+    ".pw-gp-fall{color:#137a39;}"
     ".pw-gp-sec{margin-top:14px;padding:20px 16px 18px;background:#fff;}"
     ".pw-gp-sec .pw-hs-h2{margin:0;}"
     ".pw-gp-sec p{margin:10px 0 0;font-size:15px;line-height:1.55;color:#33425c;}"
@@ -97,6 +95,7 @@ CATEGORY_STYLES = (
     ".pw-gp-table{width:100%;margin-top:12px;border-collapse:collapse;font-size:14px;color:var(--hs-ink);}"
     ".pw-gp-table th{padding:0 0 8px;text-align:left;font-size:12px;font-weight:700;color:var(--hs-muted);}"
     ".pw-gp-table td{height:48px;border-top:1px solid var(--hs-line);}"
+    ".pw-gp-table td a{display:inline-flex;align-items:center;min-height:48px;color:var(--hs-acc);font-weight:600;text-decoration:none;}"
     ".pw-gp-table th+th,.pw-gp-table td+td{text-align:right;padding-left:12px;font-variant-numeric:tabular-nums;white-space:nowrap;}"
     ".pw-gp-parts+.pw-gp-parts{margin-top:22px;}"
     ".pw-gp-links{list-style:none;margin:8px 0 0;padding:0;}"
@@ -108,10 +107,11 @@ CATEGORY_STYLES = (
     ".pw-gp-fold .pw-gp-links{margin-top:0;}"
     ".pw-gp-list{list-style:none;margin:12px 0 0;padding:0;}"
     ".pw-gp-item a{display:grid;grid-template-columns:80px minmax(0,1fr);gap:4px 12px;align-items:center;padding:12px 0;border-top:1px solid var(--hs-line);color:var(--hs-ink);text-decoration:none;}"
-    ".pw-gp-pic{grid-row:1 / span 2;width:80px;height:80px;border-radius:10px;border:1px solid #edf2fa;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;}"
+    ".pw-gp-pic{grid-row:1 / span 3;width:80px;height:80px;border-radius:10px;border:1px solid #edf2fa;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;}"
     ".pw-gp-pic img{display:block;width:100%;height:100%;object-fit:contain;}"
     ".pw-gp-item h3{margin:0;align-self:end;font-size:14px;line-height:1.35;font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}"
     ".pw-gp-line{align-self:start;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;font-size:13px;color:var(--hs-muted);}"
+    ".pw-gp-spec{font-size:13px;line-height:1.35;color:var(--hs-ink2);}"
     ".pw-gp-line b{font-size:17px;font-weight:800;color:var(--hs-ink);}"
     ".pw-gp-fall{font-weight:700;}"
     ".pw-gp-pager{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:18px;}"
@@ -327,6 +327,37 @@ def _cost_html(page: CategoryPage, facts: CategoryFacts) -> str:
     )
 
 
+def _group_href(page: CategoryPage, name: str) -> str:
+    """The page of a group's products, when one of this page's parts is it ("16GB" of "16GB RAM", "27-inch" of
+    "27 inch monitors"), or ""."""
+    first = name.partition(",")[0].replace("-", " ").lower()
+    for part in _shown_parts(open_children(page)):
+        rest = part.name.lower().removeprefix(first)
+        if rest != part.name.lower() and rest[:1] in {" ", ""} and part.by in {"memory", "storage", "size"}:
+            return page_path(part)
+    return ""
+
+
+def _groups_html(page: CategoryPage, facts: CategoryFacts) -> str:
+    """What the page's products cost by the fact a shopper chooses them by: how much 8GB, 16GB and 32GB laptops
+    are, from the shops' own titles and prices of tonight (`title_facts`)."""
+    if len(facts.groups) < 2:
+        return ""
+    heading = f"What {page.said} {'costs' if page.mass else 'cost'} by {facts.grouped_by}"
+    rows = ""
+    for group in facts.groups:
+        href = _group_href(page, group.name)
+        name = f'<a href="{href}">{escape(group.name)}</a>' if href else escape(group.name)
+        rows += f"<tr><td>{name}</td><td>{group.count:,}</td><td>{_whole(group.low)}</td><td>{_whole(group.middle)}</td></tr>"
+    return (
+        '<section class="pw-gp-sec" aria-labelledby="pw-gp-groups">'
+        f'<h2 class="pw-hs-h2" id="pw-gp-groups">{escape(heading)}</h2>'
+        f'<table class="pw-gp-table"><thead><tr><th scope="col">{escape(facts.grouped_by.capitalize())}</th><th scope="col">In stock</th>'
+        f'<th scope="col">From</th><th scope="col">Middle price</th></tr></thead><tbody>{rows}</tbody></table>'
+        '<p class="pw-gp-small">Read from the shops\u2019 own titles tonight. Half of each row cost less than its middle price, half more.</p></section>'
+    )
+
+
 def _shops_html(page: CategoryPage, facts: CategoryFacts) -> str:
     if len(facts.shops) < 2:
         return ""
@@ -364,7 +395,8 @@ def _item_html(row: Listed, query: str) -> str:
         f'<li class="pw-gp-item"><a href="{escape(href, quote=True)}" rel="nofollow sponsored noopener">'
         f'<span class="pw-gp-pic"><img src="{escape(row.image, quote=True)}" alt="" width="80" height="80" loading="lazy" decoding="async"></span>'
         f"<h3>{escape(row.title)}</h3>"
-        f'<span class="pw-gp-line"><b>{escape(row.price)}</b><span>at {escape(row.shop)}</span>'
+        + (f'<span class="pw-gp-spec">{escape(" · ".join(row.facts))}</span>' if row.facts else "")
+        + f'<span class="pw-gp-line"><b>{escape(row.price)}</b><span>at {escape(row.shop)}</span>'
         + (f'<span class="pw-gp-fall">{escape(fall)}</span>' if fall else "")
         + "</span></a></li>"
     )
@@ -384,8 +416,7 @@ def _changes_html(page: CategoryPage, facts: CategoryFacts) -> str:
         '<h2 class="pw-hs-h2" id="pw-gp-changes">Price changes in the last 30 nights</h2>'
         f"<p>{escape(words)}.</p>"
         + (f'<ul class="pw-gp-list" aria-label="The largest falls">{falls}</ul>' if falls else "")
-        + '<p class="pw-gp-small">Tonight\u2019s price beside the last one its shop kept for at least 7 nights, so a price raised '
-        "for a night and brought back is not counted as a fall.</p></section>"
+        + '<p class="pw-gp-small">Only against a price the shop had kept for 7 nights or more.</p></section>'
     )
 
 
@@ -554,6 +585,7 @@ def render_list_page(page: CategoryPage, *, number: int = 1, facts: CategoryFact
             f"{_chips_html(_by_count(parts)[:TOP_PARTS], label=f'Parts of {page.said}')}"
             f"{_cards_html(page, facts)}"
             + (f'<div class="pw-gp-two">{pair}</div>' if all(two) else pair)
+            + _groups_html(page, facts)
             + _parts_html(page, parts)
             + _changes_html(page, facts)
             + _list_html(page, facts, 1)

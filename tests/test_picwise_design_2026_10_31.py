@@ -242,9 +242,16 @@ class SymmetricCardsTests(_FeedMixin, unittest.TestCase):
         self.assertEqual(len(recommended), 1)
         self.assertIn('<div class="pw-rec-badge">&#9733; Recommended</div>', recommended[0])
         self.assertIn('<p class="pw-role-label">Mid-priced for this category</p>', recommended[0])
-        for card in self.cards:
-            if card is not recommended[0]:
-                self.assertIn('<p class="pw-role-label">Lowest price</p>', card)
+        # On the cheapest alone (2026-12-26): the next two say "2nd cheapest of 9" in their own line.
+        self.assertEqual(sum('<p class="pw-role-label">Lowest price</p>' in card for card in self.cards), 1)
+        self.assertIn('<p class="pw-role-label">Lowest price</p>', self.cards[1])
+
+    def test_the_button_says_where_it_goes_on_a_phone_too(self) -> None:
+        # On a phone the shop's name leaves the button, which stands beside the price: "View at shop".
+        self.assertIn('<span class="pw-cta-at"> at <span class="pw-cta-shop">', self.cards[0])
+        phone = _PAGE_STYLES[_PAGE_STYLES.index("@media (max-width:699px){"):]
+        self.assertIn(".pw-cta-shop{display:none;}.pw-cta-at::after{content:'shop';}", phone)
+        self.assertNotIn("pw-cta-shop", _PAGE_STYLES[: _PAGE_STYLES.index("@media (max-width:699px){")])
 
     def test_the_count_is_shown_above_the_cards_and_with_more(self) -> None:
         self.assertIn('<p class="pw-results-count">4 of 9</p>', self.page)

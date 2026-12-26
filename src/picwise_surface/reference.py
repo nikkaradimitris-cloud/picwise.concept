@@ -158,9 +158,12 @@ _FEED_SAFE_NOTE = "Recommended from these 4. Prices and availability come direct
 
 # Price first (owner, 2026-10-15 and 2026-10-16; docs/picwise_price_first_plan_2026-10-15.md).
 # The card wording is the owner's: "Recommended" with "Mid-priced for this category"
-# under it, and "Lowest price" on the cheap cards, "Sold by N shops" when one product is
-# sold by several shops ("Lowest price of N shops" until 2026-12-06, when the owner chose
-# the new words so that no card reads as price comparison: «Φτιάξε το μήνυμα πρώτα sold by»).
+# under it, "Sold by N shops" when one product is sold by several shops ("Lowest price of N
+# shops" until 2026-12-06, when the owner chose the new words so that no card reads as price
+# comparison: «Φτιάξε το μήνυμα πρώτα sold by»), and "Lowest price" on the cheapest card alone:
+# until 2026-12-26 it stood on up to three, each "2nd cheapest of 45" in its own line, and an
+# outside reader took them for one another (owner, the same day: «φτιάξε ό,τι θεωρείς μετά από
+# δική σου έρευνα ότι στέκει και είναι σωστό»).
 _PRICE_FIRST_RECOMMENDED_BADGE = "&#9733; Recommended"
 _PRICE_FIRST_RECOMMENDED_LABEL = "Mid-priced for this category"
 _PRICE_FIRST_LOWEST_LABEL = "Lowest price"
@@ -791,11 +794,11 @@ def _build_price_first_cards(
             )
         elif offer:
             role_label = _OFFER_LABEL
-        elif product_id in cheapest:
-            role_label = shops_label or _PRICE_FIRST_LOWEST_LABEL
+        elif product_id in cheapest and places.get(product_id) == 1:
+            role_label = _PRICE_FIRST_LOWEST_LABEL
         else:
-            # A dearer product on a short first page, or one "More" opened: it is not
-            # the lowest price of the answer, only of the shops selling it.
+            # A dearer product, or one "More" opened: it is not the lowest price of the
+            # answer, only of the shops selling it.
             role_label = shops_label
         # The design of 2026-10-31: the card names the shop, the price, what the shop
         # says of its stock and where the price stands in the answer, each on its own
@@ -827,7 +830,7 @@ def _build_price_first_cards(
                 "brand": str(product.get("brand") or "").strip(),
                 "stock_line": stock_line,
                 "stock_state": stock_state,
-                "extra_line": shops_label if is_recommended or (offer and shops_label) else "",
+                "extra_line": shops_label if role_label != shops_label else "",
                 # Its variants at the shop, where the visitor chooses them.
                 "variant_lines": _variant_lines(kinds),
                 # A variant another shop sells cheaper is a card of its own higher up (owner's
@@ -1176,7 +1179,9 @@ def _render_choice_card(
     shop = str(card.get("shop") or "")
     if card.get("href"):
         label = (
-            f'View<span class="pw-cta-at"> at {escape(shop)}</span>'
+            # On a phone, where the shop's name stands on the card and would be cut on the
+            # button, "View at shop": "View" alone did not say that it leaves for the shop.
+            f'View<span class="pw-cta-at"> at <span class="pw-cta-shop">{escape(shop)}</span></span>'
             if shop and str(card["cta"]) == f"View at {shop}"
             else escape(str(card["cta"]))
         )

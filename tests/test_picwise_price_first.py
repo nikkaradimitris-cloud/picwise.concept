@@ -12,9 +12,9 @@ pinned here:
   extreme top prices, and carries an EAN/GTIN; with no product carrying one there is
   none;
 - fewer than four are shown as they are, "2 of 2";
-- the cards say "Recommended" with "Mid-priced for this category", and "Lowest price",
-  or "Sold by N shops" when one product is sold by several ("Lowest price of N shops"
-  until 2026-12-06).
+- the cards say "Recommended" with "Mid-priced for this category", "Sold by N shops" when one
+  product is sold by several ("Lowest price of N shops" until 2026-12-06), and "Lowest price" on the
+  cheapest alone (from 2026-12-26; until then on up to three).
 
 Every row is written with fictional brands, and the page tests are served through
 api/index.py, the deployed entry point, with `.invalid` URLs.
@@ -452,8 +452,8 @@ class PriceFirstPageTests(_PageMixin, unittest.TestCase):
         self.assertTrue(cards[0]["recommended"] and cards[0]["badge"] and cards[0]["rec"])
         self.assertEqual(cards[0]["role"], "Mid-priced for this category")
         self.assertEqual(cards[0]["place"], "5th cheapest of 9")
-        self.assertEqual([card["role"] for card in cards[1:]], ["Lowest price"] * 3)
-        self.assertEqual(cards[1]["place"], "Cheapest of 9")
+        self.assertEqual([card["role"] for card in cards[1:]], ["Lowest price", "", ""])
+        self.assertEqual([card["place"] for card in cards[1:]], ["Cheapest of 9", "2nd cheapest of 9", "3rd cheapest of 9"])
         self.assertFalse(any(card["recommended"] or card["rec"] for card in cards[1:]))
         self.assertEqual(self._counter(page), "4 of 9")
         self.assertIn("shown=8", self._more_link(page))
@@ -529,11 +529,8 @@ class PriceFirstPageTests(_PageMixin, unittest.TestCase):
         cards = self._cards(page)
         self.assertEqual([card["id"] for card in cards], ["k2", "k4", "k5", "k3"])
         self.assertFalse(any(card["recommended"] or card["badge"] for card in cards))
-        # "Lowest price" up to the middle price (owner, 2026-10-17): of six, the third
-        # cheapest, £40. The £50 kettle on the page claims no price label.
-        self.assertEqual(
-            [card["role"] for card in cards], ["Lowest price"] * 3 + [""]
-        )
+        # "Lowest price" on the £20 kettle alone; the others say their place.
+        self.assertEqual([card["role"] for card in cards], ["Lowest price", "", "", ""])
         self.assertIn("No Recommended here", page)
         self.assertEqual(self._counter(page), "4 of 6")
 
@@ -554,11 +551,18 @@ class PriceFirstPageTests(_PageMixin, unittest.TestCase):
         ids = [card["id"] for card in cards]
         self.assertIn("k1b", ids)
         self.assertNotIn("k1", ids)
-        self.assertEqual(
-            next(card["role"] for card in cards if card["id"] == "k1b"),
-            "Sold by 2 shops",
-        )
+        # The cheapest of the answer, and sold by two shops: both are said.
+        self.assertEqual(next(card["role"] for card in cards if card["id"] == "k1b"), "Lowest price")
+        self.assertIn('<p class="pw-card-extra">Sold by 2 shops</p>', page)
         self.assertEqual(self._counter(page), "4 of 5")
+
+    def test_two_at_the_lowest_price_both_say_so_and_a_dearer_one_says_its_shops(self) -> None:
+        rows = self._kettles([20, 20, 40, 50, 60])
+        rows.append({**rows[2], "pid": "k3b", "price": "38.00", "ean": rows[2]["ean"], "shop": "Fixture Store Two"})
+        self._serve(rows)
+        cards = {card["id"]: card for card in self._cards(self._page("kettle", shown=8))}
+        self.assertEqual([cards["k1"]["role"], cards["k2"]["role"]], ["Lowest price"] * 2)
+        self.assertEqual(cards["k3b"]["role"], "Mid-priced for this category" if cards["k3b"]["recommended"] else "Sold by 2 shops")
 
     def test_the_search_words_decide_what_is_in_the_answer(self) -> None:
         rows = [

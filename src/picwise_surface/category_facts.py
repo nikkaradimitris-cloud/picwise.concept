@@ -45,6 +45,7 @@ from .reference import (
     provider_feed_cards_will_render,
 )
 from .shop_names import shop_display_name
+from .title_facts import Group, facts_of_title, groups_by_fact
 
 logger = logging.getLogger(__name__)
 
@@ -76,6 +77,8 @@ class Listed:
     fall_pence: int = 0
     since: date | None = None
     currency: str = "GBP"
+    # What tells it from the next one, from its shop's title ("150 x 200 cm", "Firm"; `title_facts`).
+    facts: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -113,6 +116,9 @@ class CategoryFacts:
     noted: int = 0
     falls: tuple[Listed, ...] = ()
     listed: tuple[Listed, ...] = ()
+    # What the page's products cost by the fact its kind is chosen by ("memory": 8GB, 16GB, 32GB).
+    grouped_by: str = ""
+    groups: tuple[Group, ...] = ()
     # Whether the night's price notes were there when this was worked out.
     with_notes: bool = False
 
@@ -182,6 +188,8 @@ def work_out_page(
     if not _answers_the_page(answer):
         return none
     variants = dict(getattr(answer, "provider_feed_variant_lists", ()) or ())
+    kind = str(getattr(answer, "understood_concept_id", "") or "")
+    said: list[tuple[str, float]] = []
     rows: list[Listed] = []
     down = up = noted = 0
     for product in tuple(answer.provider_feed_selected_products) + tuple(answer.provider_feed_more_products or ()):
@@ -200,10 +208,13 @@ def work_out_page(
             up += note.kind == UP
             if note.kind == DOWN:
                 fall, since = int(note.change_pence), note.since
+        title = str(product.get("title") or "").strip()
+        said.append((title, float(amount)))
         rows.append(
             Listed(
                 product_id=product_id,
-                title=_title_without_size(str(product.get("title") or "").strip(), variants.get(product_id)),
+                title=_title_without_size(title, variants.get(product_id)),
+                facts=facts_of_title(title, kind),
                 price=_display_price(product),
                 amount=float(amount),
                 shop=shop_display_name(str(product.get("merchant_name") or "")),
@@ -233,9 +244,12 @@ def work_out_page(
         (row for row in rows if row.fall_pence > 0),
         key=lambda row: (-row.fall_pence / (row.fall_pence + 100 * row.amount), row.amount),
     )
+    grouped_by, groups = groups_by_fact(said, kind)
     return CategoryFacts(
         slug=page.slug,
         prepared_at=prepared_at,
+        grouped_by=grouped_by,
+        groups=groups,
         count=max(int(getattr(answer, "provider_feed_total_count", 0) or 0), len(rows)),
         first=_first_page(answer),
         shops=shops,

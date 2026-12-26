@@ -16,6 +16,8 @@ Pinned here, through the deployed entry point:
   sitemap and the site's links;
 - every link to a shop is `sponsored nofollow`, through `/out/`; nothing reads as a price comparison,
   nothing says "best";
+- under each title of the list the two or three facts its shop's title says, and nothing it does not say;
+  what the products cost by the fact they are chosen by, where most titles say it;
 - the site's own tree (`data/category_pages.json`): every page's search is read as a kind, no two pages ask
   the same, no page's name says what only a visitor can judge.
 
@@ -42,7 +44,9 @@ from api.index import app as wsgi_app  # noqa: E402
 from picwise_nlu.concept_understanding import understand_product_query  # noqa: E402
 from picwise_surface import category_facts, category_pages, category_view, home_store, seo  # noqa: E402
 from picwise_surface.category_pages import CategoryPage, tree_from  # noqa: E402
+from picwise_surface.page_styles import _PAGE_STYLES  # noqa: E402
 from picwise_surface.price_notes import PRICE_NOTE_STYLES  # noqa: E402
+from picwise_surface.title_facts import facts_of_title, groups_by_fact  # noqa: E402
 from test_picwise_prepared_catalogue import _PreparedMixin  # noqa: E402
 from test_picwise_price_first import _ean  # noqa: E402
 
@@ -411,33 +415,87 @@ def _contrast(words: str, behind: str) -> float:
 class ReadableTests(unittest.TestCase):
     """Google's own test of `/uk/winter-tyres/` (26/12/2026) gave 97 of 100 for reading: the grey of "The shop
     gives no description of this product." was 3.5 to 1 on its white card and the green of "Price down" 4.49 on
-    its pale green, where small words need 4.5. The pages have their own two shades; the search keeps its own."""
+    its pale green, where small words need 4.5. A shade darker, on the search's page and on these."""
 
-    def test_the_small_words_of_a_card_stand_out_from_what_is_behind_them(self) -> None:
+    def test_the_small_words_stand_out_from_what_is_behind_them(self) -> None:
         behind = re.search(r"\.pw-ph-down \.pw-ph-chip\{color:#[0-9a-f]{6};background:(#[0-9a-f]{6});\}", PRICE_NOTE_STYLES)
         cream = re.search(r"--hs-cream:(#[0-9a-f]{6})", home_store.HOME_STORE_STYLES)
         self.assertIsNotNone(behind)
         self.assertIsNotNone(cream)
-        for part, background in (
-            (".pw-gp .pw-card-note", "#ffffff"),
-            (".pw-gp .pw-ph-same .pw-ph-pop", "#ffffff"),
-            (".pw-gp .pw-ph-down .pw-ph-chip", behind.group(1)),
-            (".pw-gp .pw-ph-down .pw-ph-pop", "#ffffff"),
-            (".pw-gp-fall", "#ffffff"),
-            (".pw-gp .pw-counter", cream.group(1)),
-            (".pw-gp .pw-stock-listed", "#ffffff"),
-            (".pw-gp-note", cream.group(1)),
+        names = dict(re.findall(r"(--[\w-]+):(#[0-9a-f]{3,6})", home_store.HOME_STORE_STYLES + _PAGE_STYLES))
+        for part, background, sheet in (
+            (".pw-card-note", "#ffffff", _PAGE_STYLES),
+            (".pw-card-shop", "#ffffff", _PAGE_STYLES),
+            (".pw-card-description", "#ffffff", _PAGE_STYLES),
+            (".pw-stock-listed", "#ffffff", _PAGE_STYLES),
+            (".pw-reference-disclaimer", cream.group(1), _PAGE_STYLES),
+            (".pw-demo-note", cream.group(1), _PAGE_STYLES),
+            (".pw-ph-same .pw-ph-pop", "#ffffff", PRICE_NOTE_STYLES),
+            (".pw-ph-down .pw-ph-chip", behind.group(1), PRICE_NOTE_STYLES),
+            (".pw-ph-down .pw-ph-pop", "#ffffff", PRICE_NOTE_STYLES),
+            (".pw-gp-fall", "#ffffff", category_view.CATEGORY_STYLES),
+            (".pw-gp-spec", "#ffffff", category_view.CATEGORY_STYLES),
+            (".pw-gp .pw-counter", cream.group(1), category_view.CATEGORY_STYLES),
+            (".pw-gp-note", cream.group(1), category_view.CATEGORY_STYLES),
         ):
             with self.subTest(part):
                 colours = [
                     colour
-                    for parts, colour in re.findall(r"([^{}]+)\{[^{}]*?(?<![\w-])color:([^;}]+)", category_view.CATEGORY_STYLES)
+                    for parts, colour in re.findall(r"([^{}]+)\{[^{}]*?(?<![\w-])color:([^;}]+)", sheet)
                     if part in (each.strip() for each in parts.split(","))
                 ]
-                self.assertEqual(len(colours), 1)
-                named = re.fullmatch(r"var\((--[\w-]+)\)", colours[0])
-                colour = re.search(re.escape(named.group(1)) + r":(#[0-9a-f]{6})", home_store.HOME_STORE_STYLES).group(1) if named else colours[0]
-                self.assertGreaterEqual(_contrast(colour, background), 4.5)
+                self.assertTrue(colours)
+                for colour in colours:
+                    named = re.fullmatch(r"var\((--[\w-]+)(?:,[^)]*)?\)", colour)
+                    self.assertGreaterEqual(_contrast(names[named.group(1)] if named else colour, background), 4.5)
+
+
+class FactsUnderATitleTests(unittest.TestCase):
+    """What tells one product of a page's list from the next, from its shop's own title (`title_facts`)."""
+
+    def test_the_facts_of_real_titles(self) -> None:
+        for kind, title, facts in (
+            ("laptop", 'Fixturon 255 G10 15.6" Full HD Laptop - AMD Ryzen 5 7530U, 16GB RAM, 512GB SSD, Windows 11 Home',
+             ("15.6-inch screen", "16GB memory", "512GB SSD")),
+            ("laptop", 'Fixturon Book 16 G7 Intel Core Ultra 5 125U Laptop 40.6 cm (16") WUXGA 16 GB DDR5-SDRAM 1 TB SSD Wi-Fi 6E',
+             ("16-inch screen", "16GB memory", "1TB SSD")),
+            ("laptop", "Testmark Aspire Go 15 Intel Core 3 N355 8GB 512GB SSD 15.6 Inch Windows 11 Home Laptop",
+             ("15.6-inch screen", "8GB memory", "512GB SSD")),
+            ("tablet", "Testmark Tab A9+ 11 inch 128GB 8GB RAM WiFi Graphite", ("11-inch screen", "128GB storage", "8GB memory")),
+            ("monitor", 'Testmark 23.8" Full HD 144Hz Gaming Monitor (24B36X)', ("23.8-inch screen", "Full HD", "144Hz")),
+            ("television", 'Testmark 55" QE55S90F 4K OLED Smart TV', ("55-inch screen", "4K", "OLED")),
+            ("ram_memory", "Testmark memory module 16 GB 1 x 16 GB DDR4 260-pin SO-DIMM", ("16GB", "DDR4", "for laptops")),
+            ("storage_drive", 'Testmark Blue 3.5-Inch PC HDD internal hard drive 4 TB 5400 RPM 128 MB 3.5" Serial ATA', ("4TB", "SATA")),
+            ("tyres", "Testmark Pilot Sport 4S ( 255/30 ZR19 (91Y) XL EV Suitable, with rim protection (MFS) )",
+             ("255/30 R19", "load and speed 91Y")),
+            ("mattress", 'Fixturon 7" Deep Hybrid Memory Foam & Spring Mattress. White - 5ft King Size Mattress (150cm by 200cm)',
+             ("150 x 200 cm", "7 inches deep", "Hybrid")),
+            ("mattress", '8" Deep Cool Touch Medium Firm All-foam Mattress - King (150cm by 200cm)', ("150 x 200 cm", "8 inches deep", "Medium firm")),
+            ("mattress", "Fixturon Bamboo Mattress - King (200 x 150cm) / Firm", ("150 x 200 cm", "Firm")),
+            ("mattress", "Fixturon | Memory Foam Mattress with a luxurious Soft Cool cover - 3ft Single (90cm x 190cm)", ("90 x 190 cm", "Memory foam")),
+            ("eau_de_parfum", "Testmark Bloom Eau de Parfum 30ml Spray", ("30 ml",)),
+            # Nothing is said that the title does not say, and nothing of a kind with no facts here.
+            ("laptop", "Testmark Notebook with charger", ()),
+            ("storage_drive", "Testmark hard drive 256 GB, 8 GB cache", ()),
+            ("sofa", "Fixturon 3 Seater Sofa - Grey", ()),
+        ):
+            with self.subTest(title):
+                self.assertEqual(facts_of_title(title, kind), facts)
+
+    def test_what_each_group_costs(self) -> None:
+        rows = [(f"Fixturon Laptop {memory}GB RAM 256GB SSD", price) for memory, prices in
+                ((8, (300, 200, 250, 500)), (16, (700, 600, 650, 800, 900)), (32, (1500, 1400, 1300, 1200)), (64, (3000,))) for price in prices]
+        name, groups = groups_by_fact(rows, "laptop")
+        self.assertEqual(name, "memory")
+        # In the fact's own order; one product says nothing of what 64GB costs.
+        self.assertEqual([(group.name, group.count, group.low, group.middle) for group in groups],
+                         [("8GB", 4, 200, 275), ("16GB", 5, 600, 700), ("32GB", 4, 1200, 1350)])
+        # Too few say it, or all say the same, or the kind has none.
+        self.assertEqual(groups_by_fact(rows[:4], "laptop"), ("", ()))
+        self.assertEqual(groups_by_fact(rows + [("Fixturon Laptop", 100.0)] * 20, "laptop"), ("", ()))
+        self.assertEqual(groups_by_fact(rows, "sofa"), ("", ()))
+        beds = [(f"Mattress ({size})", price) for size in ("90cm x 190cm", "150 x 200cm", "123 x 200cm") for price in (50, 60, 70, 80)]
+        self.assertEqual([group.name for group in groups_by_fact(beds, "mattress")[1]], ["Single, 90 x 190 cm", "King, 150 x 200 cm"])
 
 
 class SitemapTests(_TreeMixin, unittest.TestCase):
