@@ -120,11 +120,34 @@ def every_shop(of_shop: dict[str, list], sample: int) -> None:
     print(f"nothing of it said on the pages of {len(quiet)}: " + ", ".join(quiet))
 
 
+def names_of(of_shop: dict[str, list]) -> None:
+    """Each shop's name in its feed beside the name its own site gives itself: its host, og:site_name."""
+    for shop, rows in sorted(of_shop.items()):
+        rows = sorted((row for row in rows if row.address), key=lambda row: row.key)
+        host = urlsplit(rows[len(rows) // 2].address) if rows else None
+        if host is None or "awin" in host.netloc or not host.netloc:
+            print(f"N|{shop}|{len(rows)}|no address of its own")
+            continue
+        robots = look.fetch(f"{host.scheme}://{host.netloc}/robots.txt", look.ROBOTS_BYTES)
+        rules = look.robots_rules(robots.body.decode("utf-8", "replace"))[0] if robots.status == 200 else []
+        said = ""
+        if robots.status in (200, 404, 410) and look.robots_allows(rules, host.path or "/"):
+            time.sleep(1.5)
+            answer = look.fetch(rows[len(rows) // 2].address, 4 * 1024 * 1024)
+            page = answer.body.decode("utf-8", "replace") if answer.status == 200 else ""
+            named = re.search(r"<meta[^>]+og:site_name[\"'][^>]*content=[\"']([^\"']*)[\"']", page, re.I) or re.search(r"<meta[^>]+content=[\"']([^\"']*)[\"'][^>]*og:site_name", page, re.I)
+            title = re.search(r"<title[^>]*>(.*?)</title>", page, re.I | re.S)
+            ends = re.split(r"\s[|–—-]\s", " ".join(html.unescape(title.group(1)).split()))[-1][:50] if title else ""
+            said = f"{html.unescape(named.group(1)) if named else ''}|its title ends: {ends}"
+        print(f"N|{shop}|{len(rows)}|{host.netloc}|{said}")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--shop", action="append", default=[])
     parser.add_argument("--sample", type=int, default=SAMPLE)
     parser.add_argument("--every", action="store_true")
+    parser.add_argument("--names", action="store_true", help="each shop's name beside the one its own site gives itself")
     parser.add_argument("--html", default="", help="print the page's own code around this text")
     parser.add_argument("--all", action="store_true", help="products whose page says the feed's price too")
     args = parser.parse_args()
@@ -140,9 +163,12 @@ def main() -> int:
             payload = json.load(handle)
         shown = set(payload["shown"])
         for values in payload["rows"]:
-            if values[0] in shown and (args.every or L.shop_name_key(values[1]) in wanted):
+            if values[0] in shown and (args.every or args.names or L.shop_name_key(values[1]) in wanted):
                 of_shop.setdefault(values[1], []).append(B.row_from_record(values))
         del payload, shown
+    if args.names:
+        names_of(of_shop)
+        return 0
     if args.every:
         every_shop(of_shop, args.sample)
         return 0
