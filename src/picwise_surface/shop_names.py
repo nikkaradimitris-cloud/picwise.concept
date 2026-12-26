@@ -32,6 +32,17 @@ _STRAPLINE = re.compile(r"\s+-(?=\S).*$")
 _COUNTRY_IN_BRACKETS = re.compile(r"\s*\((?:uk|gb)\)\s*$", re.IGNORECASE)
 
 
+# Two shops of one company, which a buyer who compares them should know. Awin's "Tyres UK" (programme 12715) is
+# Tyres.net, and Delticom's own site names Tyres.net and Tirendo as its own (delti.com/en/company/e-commerce; read
+# on 2026-12-26). By the name as `shop_display_name` writes it, in small letters.
+_COMPANIES = {"tyres uk": "Delticom", "tyres.net": "Delticom", "tirendo uk": "Delticom", "tirendo": "Delticom"}
+
+
+def company_of(shown_name: str) -> str:
+    """The company a shop belongs to together with another shop of ours, or ""."""
+    return _COMPANIES.get(" ".join(str(shown_name or "").split()).casefold(), "")
+
+
 def shop_display_name(name: str) -> str:
     """The shop's name without the words of its affiliate programme (see above)."""
     original = " ".join(str(name or "").split()).strip()

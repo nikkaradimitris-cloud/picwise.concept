@@ -30,6 +30,7 @@ from dataclasses import dataclass, replace
 from datetime import date, datetime
 from typing import Any, Callable, Iterable
 
+from picwise_providers.brand_list import brand_key, is_placeholder, mend_letters, shown_name
 from picwise_providers.decision_labels import parse_price_amount
 from picwise_providers.price_history import DOWN, UP, notes_for_catalogue
 from picwise_providers.state import loaded_prepared_at
@@ -44,8 +45,9 @@ from .reference import (
     _title_without_size,
     provider_feed_cards_will_render,
 )
-from .shop_names import shop_display_name
+from .shop_names import company_of, shop_display_name
 from .title_facts import Group, facts_of_title, groups_by_fact
+from .tyre_marks import Mark, marks_of
 
 logger = logging.getLogger(__name__)
 
@@ -61,6 +63,12 @@ _EDGES = (
 )
 # Fewer products than this say nothing of what the kind costs.
 MIN_FOR_PRICES = 8
+# What a kind costs by its makers: when most of a page's products say theirs, for the makers with products enough to
+# have a middle price, and only when there are three such to tell apart.
+_SAY_THEIR_MAKER = 0.6
+_OF_A_MAKER = 4
+_MAKERS_LEAST = 3
+MAKERS_SHOWN = 8
 
 
 @dataclass(frozen=True)
@@ -119,6 +127,13 @@ class CategoryFacts:
     # What the page's products cost by the fact its kind is chosen by ("memory": 8GB, 16GB, 32GB).
     grouped_by: str = ""
     groups: tuple[Group, ...] = ()
+    # What they cost by their maker, the most products first.
+    makers: tuple[Group, ...] = ()
+    # Of a page of tyres, what the loads and the speeds its own tyres carry mean (`tyre_marks`).
+    loads: tuple[Mark, ...] = ()
+    speeds: tuple[Mark, ...] = ()
+    # The one company all the page's shops belong to, when it is one ("Delticom").
+    company: str = ""
     # Whether the night's price notes were there when this was worked out.
     with_notes: bool = False
 
@@ -143,6 +158,35 @@ def price_ranges(prices: list[float]) -> tuple[PriceRange, ...]:
         if count:
             found.append(PriceRange(low, high, count))
     return tuple(found) if len(found) > 1 else ()
+
+
+def makers_of(rows: Iterable[tuple[str, str, float]]) -> tuple[Group, ...]:
+    """(brand, shop, price) rows of a page by their maker, each written as most of its products write it, the most
+    products first; () when too few say their maker or there is nothing to tell apart. A shop that gives its own
+    name for a maker says none."""
+    rows = list(rows)
+    held: dict[str, list[float]] = {}
+    forms: dict[str, Counter] = {}
+    said = 0
+    for brand, shop, price in rows:
+        name = mend_letters(" ".join(str(brand or "").split()))
+        key = brand_key(name)
+        if is_placeholder(key) or key == brand_key(shop):
+            continue
+        said += 1
+        held.setdefault(key, []).append(price)
+        forms.setdefault(key, Counter())[shown_name(name)] += 1
+    if said < _SAY_THEIR_MAKER * len(rows):
+        return ()
+    found = [
+        Group(min(forms[key].items(), key=lambda item: (-item[1], item[0]))[0], len(prices), min(prices), statistics.median(prices))
+        for key, prices in held.items()
+        if len(prices) >= _OF_A_MAKER
+    ]
+    if len(found) < _MAKERS_LEAST:
+        return ()
+    found.sort(key=lambda group: (-group.count, group.name.casefold()))
+    return tuple(found[:MAKERS_SHOWN])
 
 
 def _first_page(answer: Any) -> Any:
@@ -190,6 +234,7 @@ def work_out_page(
     variants = dict(getattr(answer, "provider_feed_variant_lists", ()) or ())
     kind = str(getattr(answer, "understood_concept_id", "") or "")
     said: list[tuple[str, float]] = []
+    made: list[tuple[str, str, float]] = []
     rows: list[Listed] = []
     down = up = noted = 0
     for product in tuple(answer.provider_feed_selected_products) + tuple(answer.provider_feed_more_products or ()):
@@ -210,6 +255,7 @@ def work_out_page(
                 fall, since = int(note.change_pence), note.since
         title = str(product.get("title") or "").strip()
         said.append((title, float(amount)))
+        made.append((str(product.get("brand") or ""), str(product.get("merchant_name") or ""), float(amount)))
         rows.append(
             Listed(
                 product_id=product_id,
@@ -245,11 +291,17 @@ def work_out_page(
         key=lambda row: (-row.fall_pence / (row.fall_pence + 100 * row.amount), row.amount),
     )
     grouped_by, groups = groups_by_fact(said, kind)
+    loads, speeds = marks_of(title for title, _price in said) if kind in {"tyres", "motorcycle_tyres"} else ((), ())
+    companies = {company_of(shop.name) for shop in shops}
     return CategoryFacts(
         slug=page.slug,
         prepared_at=prepared_at,
         grouped_by=grouped_by,
         groups=groups,
+        makers=makers_of(made),
+        loads=loads,
+        speeds=speeds,
+        company=companies.pop() if len(shops) > 1 and len(companies) == 1 else "",
         count=max(int(getattr(answer, "provider_feed_total_count", 0) or 0), len(rows)),
         first=_first_page(answer),
         shops=shops,

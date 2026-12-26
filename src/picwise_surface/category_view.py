@@ -47,6 +47,8 @@ from .price_notes import PRICE_NOTE_STYLES
 from .reference import _PRICE_FIRST_DISCLOSURES, _build_price_first_cards, _render_choice_card
 from .seo import NOINDEX_META, SITE_NAME, canonical_url, icon_links_html, indexable_head_html
 from .store_pages import STORE_PAGES_STYLES
+from .title_facts import Group
+from .tyre_marks import Mark
 
 # How many products a page of the list holds.
 PER_PAGE = 24
@@ -191,7 +193,8 @@ def facts_line(page: CategoryPage, facts: CategoryFacts) -> str:
     if facts.count == 1:
         return f"One product listed in stock tonight, at {facts.low}."
     prices = f"from {facts.low} to {facts.high}" if facts.low != facts.high else f"at {facts.low}"
-    shops = f" by {_shops_words(len(facts.shops))}" if facts.shops else ""
+    # Two shops of one company are not two shops to compare: the table of the shops says whose they are.
+    shops = f" by {_shops_words(len(facts.shops))}" if facts.shops and not facts.company else ""
     counted = f"{facts.count:,}" if _begins_with_a_number(page) else f"{facts.count:,} {page.say}"
     return f"{counted} listed in stock{shops}, {prices}."
 
@@ -201,7 +204,8 @@ def page_title(page: CategoryPage, facts: CategoryFacts | None, number: int = 1)
     PicWise's; the count left out where the title would be cut."""
     name = page.name if number <= 1 else f"{page.name}, page {number}"
     if facts is not None and facts.count >= KEEP_PRODUCTS and len(facts.shops) > 1:
-        longer = f"{name}: {facts.count:,} in stock at {len(facts.shops):,} UK shops — {SITE_NAME}"
+        where = f"from {facts.low}" if facts.company else f"at {len(facts.shops):,} UK shops"
+        longer = f"{name}: {facts.count:,} in stock {where} — {SITE_NAME}"
         if len(longer) <= 70:
             return longer
     longer = f"{name} from UK shops — {SITE_NAME}"
@@ -333,28 +337,58 @@ def _group_href(page: CategoryPage, name: str) -> str:
     first = name.partition(",")[0].replace("-", " ").lower()
     for part in _shown_parts(open_children(page)):
         rest = part.name.lower().removeprefix(first)
-        if rest != part.name.lower() and rest[:1] in {" ", ""} and part.by in {"memory", "storage", "size"}:
+        if rest != part.name.lower() and rest[:1] in {" ", ""} and part.by in {"memory", "storage", "size", "brand"}:
             return page_path(part)
     return ""
 
 
-def _groups_html(page: CategoryPage, facts: CategoryFacts) -> str:
-    """What the page's products cost by the fact a shopper chooses them by: how much 8GB, 16GB and 32GB laptops
-    are, from the shops' own titles and prices of tonight (`title_facts`)."""
-    if len(facts.groups) < 2:
-        return ""
-    heading = f"What {page.said} {'costs' if page.mass else 'cost'} by {facts.grouped_by}"
+def _groups_table(page: CategoryPage, groups: Iterable[Group], by: str, place: str) -> str:
     rows = ""
-    for group in facts.groups:
+    for group in groups:
         href = _group_href(page, group.name)
         name = f'<a href="{href}">{escape(group.name)}</a>' if href else escape(group.name)
         rows += f"<tr><td>{name}</td><td>{group.count:,}</td><td>{_whole(group.low)}</td><td>{_whole(group.middle)}</td></tr>"
+    heading = f"What {page.said} {'costs' if page.mass else 'cost'} by {by}"
     return (
-        '<section class="pw-gp-sec" aria-labelledby="pw-gp-groups">'
-        f'<h2 class="pw-hs-h2" id="pw-gp-groups">{escape(heading)}</h2>'
-        f'<table class="pw-gp-table"><thead><tr><th scope="col">{escape(facts.grouped_by.capitalize())}</th><th scope="col">In stock</th>'
+        f'<section class="pw-gp-sec" aria-labelledby="{place}">'
+        f'<h2 class="pw-hs-h2" id="{place}">{escape(heading)}</h2>'
+        f'<table class="pw-gp-table"><thead><tr><th scope="col">{escape(by.capitalize())}</th><th scope="col">In stock</th>'
         f'<th scope="col">From</th><th scope="col">Middle price</th></tr></thead><tbody>{rows}</tbody></table>'
-        '<p class="pw-gp-small">Read from the shops\u2019 own titles tonight. Half of each row cost less than its middle price, half more.</p></section>'
+        '<p class="pw-gp-small">Counted tonight from the shops\u2019 own lists. Half of each row cost less than its middle price, half more.</p></section>'
+    )
+
+
+def _groups_html(page: CategoryPage, facts: CategoryFacts) -> str:
+    """What the page's products cost by the fact a shopper chooses them by and by their maker: how much 8GB, 16GB and
+    32GB laptops are, and Lenovo's, HP's and Dell's, from tonight's own titles, makers and prices."""
+    parts = [
+        _groups_table(page, facts.groups, facts.grouped_by, "pw-gp-groups") if len(facts.groups) > 1 else "",
+        _groups_table(page, facts.makers, "maker", "pw-gp-makers") if facts.makers else "",
+    ]
+    return f'<div class="pw-gp-two">{"".join(parts)}</div>' if all(parts) else "".join(parts)
+
+
+def _marks_html(page: CategoryPage, facts: CategoryFacts) -> str:
+    """What the load and speed marks of the page's own tyres mean (`tyre_marks`)."""
+    if not facts.loads or not facts.speeds:
+        return ""
+
+    def table(name: str, what: str, marks: Iterable[Mark]) -> str:
+        rows = "".join(f"<tr><td>{mark.mark}</td><td>{mark.most}</td><td>{mark.count:,}</td></tr>" for mark in marks)
+        return (
+            f'<table class="pw-gp-table"><thead><tr><th scope="col">{name}</th><th scope="col">{what}</th>'
+            f'<th scope="col">Tyres here</th></tr></thead><tbody>{rows}</tbody></table>'
+        )
+
+    example = f"{facts.loads[0].mark}{facts.speeds[0].mark}"
+    return (
+        '<section class="pw-gp-sec" aria-labelledby="pw-gp-marks">'
+        '<h2 class="pw-hs-h2" id="pw-gp-marks">What the marks on these tyres mean</h2>'
+        f"<p>After its size a tyre has a number and a letter, such as {example}: the most weight each tyre may carry, and the "
+        "highest speed it is made for.</p>"
+        f'<div class="pw-gp-two">{table("Load", "Up to, each tyre", facts.loads)}{table("Speed", "Up to", facts.speeds)}</div>'
+        '<p class="pw-gp-small">Your vehicle\u2019s handbook says the size, load and speed it needs. XL is a tyre built to carry more '
+        "than another of its size.</p></section>"
     )
 
 
@@ -366,11 +400,12 @@ def _shops_html(page: CategoryPage, facts: CategoryFacts) -> str:
         f"<tr><td>{escape(shop.name)}</td><td>{shop.count:,}</td><td>{escape(shop.low)}</td></tr>" for shop in named
     )
     more = f'<p class="pw-gp-small">And {rest} more {"shop" if rest == 1 else "shops"}.</p>' if rest > 0 else ""
+    one = f'<p class="pw-gp-small">These shops belong to one company, {escape(facts.company)}.</p>' if facts.company else ""
     return (
         '<section class="pw-gp-sec" aria-labelledby="pw-gp-shops">'
         f'<h2 class="pw-hs-h2" id="pw-gp-shops">{escape(f"Shops with {page.said}")}</h2>'
         '<table class="pw-gp-table"><thead><tr><th scope="col">Shop</th><th scope="col">Products</th>'
-        f'<th scope="col">From</th></tr></thead><tbody>{rows}</tbody></table>{more}</section>'
+        f'<th scope="col">From</th></tr></thead><tbody>{rows}</tbody></table>{more}{one}</section>'
     )
 
 
@@ -586,6 +621,7 @@ def render_list_page(page: CategoryPage, *, number: int = 1, facts: CategoryFact
             f"{_cards_html(page, facts)}"
             + (f'<div class="pw-gp-two">{pair}</div>' if all(two) else pair)
             + _groups_html(page, facts)
+            + _marks_html(page, facts)
             + _parts_html(page, parts)
             + _changes_html(page, facts)
             + _list_html(page, facts, 1)

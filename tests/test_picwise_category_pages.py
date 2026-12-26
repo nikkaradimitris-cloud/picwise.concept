@@ -17,7 +17,9 @@ Pinned here, through the deployed entry point:
 - every link to a shop is `sponsored nofollow`, through `/out/`; nothing reads as a price comparison,
   nothing says "best";
 - under each title of the list the two or three facts its shop's title says, and nothing it does not say;
-  what the products cost by the fact they are chosen by, where most titles say it;
+  what the products cost by the fact they are chosen by, where most titles say it, and by their maker;
+- a page of tyres says what the loads and speeds its own tyres carry mean, by the trade's own table; two shops of
+  one company are said to be one company's, and not counted as two;
 - the site's own tree (`data/category_pages.json`): every page's search is read as a kind, no two pages ask
   the same, no page's name says what only a visitor can judge.
 
@@ -47,6 +49,7 @@ from picwise_surface.category_pages import CategoryPage, tree_from  # noqa: E402
 from picwise_surface.page_styles import _PAGE_STYLES  # noqa: E402
 from picwise_surface.price_notes import PRICE_NOTE_STYLES  # noqa: E402
 from picwise_surface.title_facts import facts_of_title, groups_by_fact  # noqa: E402
+from picwise_surface.tyre_marks import load_of, marks_of  # noqa: E402
 from test_picwise_prepared_catalogue import _PreparedMixin  # noqa: E402
 from test_picwise_price_first import _ean  # noqa: E402
 
@@ -262,6 +265,71 @@ class PageTests(_TreeMixin, unittest.TestCase):
         self.assertIn("<td>8GB</td>", page)
         # All of one memory: nothing to tell apart.
         self.assertNotIn("cost by memory", _text(_call("/uk/16gb-laptops/")[2]))
+
+    def test_what_the_products_cost_by_their_maker(self) -> None:
+        rows = []
+        for index, maker in enumerate(["Fixturon"] * 6 + ["TESTMARK"] * 5 + ["Samplex"] * 4 + ["Rarely"] * 2, start=1):
+            rows.append(_lamp(f"m{index}", f"{maker} Opal Wall Light {index}", 20.0 + index, _SHOPS[index % 3]))
+        self._write_feed(rows)
+        category_pages.set_tree_for_tests(tree_from({
+            "open": 1,
+            "pages": [
+                {"slug": "lighting", "name": "Lighting", "query": "lamp", "say": "lights and lamps", "mass": True, "department": "lighting"},
+                {"slug": "wall-lights", "name": "Wall lights", "query": "wall light", "under": "lighting", "by": "type"},
+                {"slug": "samplex-wall-lights", "name": "Samplex wall lights", "query": "samplex wall light", "under": "wall-lights", "by": "brand"},
+            ],
+        }))
+        page = _call("/uk/wall-lights/")[2]
+        text = _text(page)
+        self.assertIn("What wall lights cost by maker Maker In stock From Middle price", text)
+        self.assertIn("Fixturon 6 £21 £23", text)
+        self.assertIn("Samplex 4 £32 £33", text)
+        self.assertIn('<td><a href="/uk/samplex-wall-lights/">Samplex</a></td>', page)
+        # Two products say nothing of what a maker costs.
+        self.assertNotIn("Rarely 2", text)
+        # One maker's own page tells no makers apart.
+        self.assertNotIn("cost by maker", _text(_call("/uk/samplex-wall-lights/")[2]))
+
+    def test_a_shops_own_name_is_no_maker(self) -> None:
+        rows = [("Fixture Lamp House", "Fixture Lamp House", 10.0 + number) for number in range(20)]
+        rows += [(maker, "Fixture Lights Direct", 10.0 + number) for maker in ("Aa", "Bb", "Cc") for number in range(5)]
+        self.assertEqual(category_facts.makers_of(rows), ())
+        found = category_facts.makers_of(rows[12:])
+        self.assertEqual([(group.name, group.count, group.low, group.middle) for group in found],
+                         [("Aa", 5, 10.0, 12.0), ("Bb", 5, 10.0, 12.0), ("Cc", 5, 10.0, 12.0)])
+
+    def test_a_page_of_tyres_says_what_their_marks_mean_and_whose_the_shops_are(self) -> None:
+        marks = ["91V", "91H", "94W XL", "94V XL", "91V"] * 3
+        rows = [
+            _lamp(f"y{index}", f"Fixturon Road {index} ( 205/55 R16 {mark} )", 50.0 + index, ("Tyres UK", "Tirendo UK")[index % 2], "Car Tyres")
+            for index, mark in enumerate(marks, start=1)
+        ]
+        for row in rows:
+            row[4] = "Vehicles & Parts > Vehicle Parts & Accessories > Motor Vehicle Parts > Motor Vehicle Wheel Systems > Motor Vehicle Tyres"
+        self._write_feed(rows)
+        category_pages.set_tree_for_tests(tree_from({
+            "open": 1,
+            "pages": [{"slug": "tyres", "name": "Tyres", "query": "tyres", "say": "car tyres", "department": "car-tyres"}],
+        }))
+        page = _call("/uk/tyres/")[2]
+        text = _text(page)
+        self.assertIn("What the marks on these tyres mean", text)
+        self.assertIn("such as 91H: the most weight each tyre may carry, and the highest speed it is made for", text)
+        self.assertIn("Load Up to, each tyre Tyres here 91 615 kg 9 94 670 kg 6", text)
+        self.assertIn("Speed Up to Tyres here H 130 mph 3 V 149 mph 9 W 168 mph 3", text)
+        # Two names, one company: said under the table, and not counted as two shops to compare.
+        self.assertIn("These shops belong to one company, Delticom.", text)
+        self.assertNotIn("2 UK shops", page)
+        self.assertIn("<title>Tyres: 15 in stock from £51.00 — PicWise</title>", page)
+        self.assertIn("15 car tyres listed in stock, from £51.00 to £65.00.", text)
+
+    def test_the_trades_table_of_loads(self) -> None:
+        self.assertEqual([load_of(index) for index in (61, 62, 75, 91, 94, 100, 113, 126, 127)],
+                         [None, 265, 387, 615, 670, 800, 1150, 1700, None])
+        # A van's pair: the first is the tyre alone. A mark in no table, or on one tyre only, is not told.
+        loads, speeds = marks_of(["A ( 215/65 R16C 109/107T )", "B ( 215/65 R16C 109/107T )", "C ( 215/65 R16 98H )", "D 120/70 ZR17 (58W)"])
+        self.assertEqual([(mark.mark, mark.most, mark.count) for mark in loads], [("109", "1,030 kg", 2)])
+        self.assertEqual([(mark.mark, mark.most, mark.count) for mark in speeds], [("T", "118 mph", 2)])
 
     def test_what_it_says_of_itself_to_google(self) -> None:
         _status, headers, page = _call("/uk/wall-lights/")
