@@ -62,6 +62,14 @@ search the page answers (`query`), the page above it (`under`), the heading that
 - **A bed's size** (`bed_sizes`): the page of mattresses and the page of beds say each British size in feet
   and in centimetres, linked to its own page, and the European ones apart; a size's own page begins with
   what the size is ("A king size mattress is 150 × 200 cm (5ft × 6ft 6in).").
+- **What a shopper has to know first** (`page_guides`, 15 pages since 27/12): a few lines and one table, on the page
+  of the thing alone: ring sizes in millimetres, necklace lengths, what size of watch suits a wrist, what parfum and
+  eau de toilette mean, how high a pendant light hangs, what chandelier suits a table, which lights may go where in a
+  bathroom, lumens for watts, the height of a bar stool, the size of a dining table, will the sofa go through the
+  door, how wide a TV is, a desk in four checks, monitor sizes in centimetres, what Windows 11 asks of a laptop.
+  Written by hand in our own words from two sources or more, named under the table with the day they were read, or
+  worked out and said so (the tests work them out again). No product, no price, no shop pays for a line. Where the
+  sources differ it gives the range they cover. The same drawings go out as posts in January, each leading to its page.
 - **What Google reads:** a title and a description of the page's own figures; its one address; the path's
   `BreadcrumbList` and no data of a product (section 3); page 2 and on `noindex, follow`; links to the shops
   `sponsored nofollow`, through `/out/`, which `robots.txt` keeps crawlers off; a robot that comes all the
