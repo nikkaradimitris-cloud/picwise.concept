@@ -1181,7 +1181,8 @@ def _render_choice_card(
         label = (
             # On a phone, where the shop's name stands on the card and would be cut on the
             # button, "View at shop": "View" alone did not say that it leaves for the shop.
-            f'View<span class="pw-cta-at"> at <span class="pw-cta-shop">{escape(shop)}</span></span>'
+            # One piece of text: in a button laid out as a row, a space between two pieces is dropped ("Viewat shop").
+            f'<span class="pw-cta-at">View at <span class="pw-cta-shop">{escape(shop)}</span></span>'
             if shop and str(card["cta"]) == f"View at {shop}"
             else escape(str(card["cta"]))
         )

@@ -248,7 +248,8 @@ class SymmetricCardsTests(_FeedMixin, unittest.TestCase):
 
     def test_the_button_says_where_it_goes_on_a_phone_too(self) -> None:
         # On a phone the shop's name leaves the button, which stands beside the price: "View at shop".
-        self.assertIn('<span class="pw-cta-at"> at <span class="pw-cta-shop">', self.cards[0])
+        # One piece of text: the button is laid out as a row, which drops a space between two pieces ("Viewat shop").
+        self.assertIn('<span class="pw-cta-at">View at <span class="pw-cta-shop">', self.cards[0])
         phone = _PAGE_STYLES[_PAGE_STYLES.index("@media (max-width:699px){"):]
         self.assertIn(".pw-cta-shop{display:none;}.pw-cta-at::after{content:'shop';}", phone)
         self.assertNotIn("pw-cta-shop", _PAGE_STYLES[: _PAGE_STYLES.index("@media (max-width:699px){")])

@@ -25,7 +25,7 @@ _KILOGRAMS = (
 _MILES = {"Q": 99, "R": 106, "S": 112, "T": 118, "U": 124, "H": 130, "V": 149, "W": 168, "Y": 186}
 # After the size: "91V", "104/102R" (alone and in pairs, as on a van: the first is the tyre alone), "94W XL".
 _MARK = re.compile(r"R\s?\d{2}C?\s*\(?\s*(\d{2,3})(?:/\d{2,3})?\s?([A-Z])(?![A-Za-z\d])")
-SHOWN = 4
+SHOWN = 6
 _LEAST = 2
 
 
@@ -41,19 +41,25 @@ def load_of(index: int) -> int | None:
     return _KILOGRAMS[index - _FROM] if _FROM <= index < _FROM + len(_KILOGRAMS) else None
 
 
-def marks_of(titles: Iterable[str]) -> tuple[tuple[Mark, ...], tuple[Mark, ...]]:
-    """The loads and the speeds the titles' tyres carry, the commonest `SHOWN` of each, lightest and slowest first."""
+def marks_of(titles: Iterable[str]) -> tuple[tuple[Mark, ...], tuple[Mark, ...], str]:
+    """The loads and the speeds the titles' tyres carry, the commonest `SHOWN` of each, lightest and slowest first; and
+    the commonest whole mark of those shown ("91V"), for the page's example."""
     loads: Counter[int] = Counter()
     speeds: Counter[str] = Counter()
+    whole: Counter[tuple[int, str]] = Counter()
     for title in titles:
         found = _MARK.search(title)
         if found is None:
             continue
-        loads[int(found.group(1))] += 1
-        speeds[found.group(2)] += 1
+        load, speed = int(found.group(1)), found.group(2)
+        loads[load] += 1
+        speeds[speed] += 1
+        whole[(load, speed)] += 1
     kept_loads = [index for index, many in loads.most_common() if many >= _LEAST and load_of(index)][:SHOWN]
     kept_speeds = [letter for letter, many in speeds.most_common() if many >= _LEAST and letter in _MILES][:SHOWN]
+    example = next((f"{load}{speed}" for (load, speed), _many in whole.most_common() if load in kept_loads and speed in kept_speeds), "")
     return (
         tuple(Mark(str(index), f"{load_of(index):,} kg", loads[index]) for index in sorted(kept_loads)),
         tuple(Mark(letter, f"{_MILES[letter]} mph", speeds[letter]) for letter in sorted(kept_speeds, key=_MILES.get)),
+        example,
     )
