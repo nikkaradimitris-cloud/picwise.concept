@@ -205,9 +205,10 @@ SITES = (
     ("yahoo", ("yahoo.",)),
     ("chatgpt", ("chatgpt.com", "openai.com")),
 )
-# What robots, tools and PicWise's own looks say they are; a person's browser says none of these.
+# What robots, tools and PicWise's own looks say they are; a person's browser says none of these ("Cubot"
+# is a maker of phones).
 NOT_A_PERSON = re.compile(
-    r"picwise|bot\b|bot/|bot;|crawl|spider|slurp|curl|wget|python|httpx|go-http|java/|okhttp|headless|"
+    r"picwise|(?<!cu)bot\b|crawl|spider|slurp|curl|wget|python|httpx|go-http|java/|okhttp|headless|"
     r"lighthouse|monitor|uptime|preview|facebookexternalhit|scanner|libwww|axios|node-fetch|ahrefs|"
     r"semrush|bytespider|gptbot|claude|anthropic|perplexity|^-?$",
     re.IGNORECASE,
