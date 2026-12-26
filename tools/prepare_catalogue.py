@@ -668,6 +668,15 @@ def _checks(capping: _Cap) -> dict[str, object]:
             + (f"; for the AI next: {written['for_the_ai']}" if written and written.get("for_the_ai") else "")
             + ("" if category.get("answers") else "; no answers file: nothing decided")
         )
+        returning = note.get("returning") or {}
+        if returning.get("back"):
+            # Question (7) of 25/12 (`checks_applied.returning_needs_category`).
+            print(
+                f"prepare_catalogue: back within 7 nights of their cut (8.2): {returning['back']:,} products, "
+                f"{returning.get('without_a_category', 0):,} with no category yet"
+                + (f", held at the gate for it {returning.get('held_for_it', 0):,}" if returning.get("switch")
+                   else ", kept as the night before (the word that holds them is off)")
+            )
     else:
         print(f"prepare_catalogue: the checks not applied ({note.get('why')})")
     if capping.gate_off:
