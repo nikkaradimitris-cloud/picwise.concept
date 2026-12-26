@@ -5,6 +5,7 @@ import html
 import re
 from datetime import datetime, timedelta, timezone
 from typing import Any, Mapping
+from urllib.parse import parse_qs, unquote, urlsplit
 
 from .contracts import ProviderProduct
 from .decision_labels import parse_price_amount
@@ -72,6 +73,56 @@ def _first_non_empty(payload: Mapping[str, Any], keys: tuple[str, ...]) -> str:
             continue
         text = str(value).strip()
         if text:
+            return text
+    return ""
+
+
+# A picture whose own name says that there is none: Awin's "noimage.gif", which it gives for a product its shop sent
+# no picture of, and a shop's "Image-Coming-Soon-Placeholder.png". The live site drew "No image available" on
+# them; the owner's rule is that a product with no photo is not shown (2026-11-01: «Όταν το προϊόν δεν φέρνει
+# φωτογραφία δεν πρέπει να εμφανίζεται»). On the catalogue of 2026-12-26: 2,434 products of Awin's picture,
+# all 1,597 of Natkina and all 814 of MOH among them, and 395 of GamingKit. Read by the name alone: a picture many
+# products share is often their range's own.
+_NO_PICTURE_RE = re.compile(
+    r"^no[\s_-]*(?:image|img|photo|picture|pic)s?(?![a-z])"
+    r"|(?:image|img|photo|picture)s?[\s_-]*(?:coming[\s_-]*soon|not[\s_-]*(?:available|found)|unavailable|pending)"
+    r"|^(?:(?:image|img|photo|product|default)[\s_-]*)?placeholder(?![a-z])"
+    r"|^(?:awaiting|missing|default)[\s_-]*(?:image|img|photo|picture)(?![a-z])"
+    r"|^coming[\s_-]*soon",
+    flags=re.IGNORECASE,
+)
+
+
+# Every row of the feed is asked, and almost none says so: what an address must hold to be read further.
+_MAY_SAY_NONE = (
+    "noimage", "no-image", "no_image", "no%20image", "noimg", "no-img", "no_img", "nophoto", "no-photo", "no_photo",
+    "nopic", "no-pic", "no_pic", "placeholder", "soon", "available", "found", "pending", "awaiting", "missing", "default",
+)
+
+
+def is_no_picture(address: str) -> bool:
+    """Whether a picture's own name says it is of no product ("noimage.gif"). Awin serves a shop's picture through
+    its own address, with the shop's in `url`: the name read is the shop's."""
+    text = str(address or "").strip()
+    if not text:
+        return True
+    small = text.lower()
+    if not any(words in small for words in _MAY_SAY_NONE):
+        return False
+    try:
+        parts = urlsplit(text)
+    except ValueError:
+        return False
+    inner = parse_qs(parts.query).get("url", [""])[0] if "url=" in parts.query else ""
+    path = unquote(urlsplit(inner.partition(":")[2] or inner).path if inner else parts.path)
+    return bool(_NO_PICTURE_RE.search(path.rstrip("/").rsplit("/", 1)[-1]))
+
+
+def _picture_of(payload: Mapping[str, Any]) -> str:
+    """The product's picture: the first of the feed's columns that is one."""
+    for key in _IMAGE_KEYS:
+        text = str(payload.get(key) or "").strip()
+        if text and not is_no_picture(text):
             return text
     return ""
 
@@ -274,7 +325,7 @@ def extra_image_urls(raw: Mapping[str, Any] | None, main_url: str = "") -> tuple
             candidates = re.split(r",\s*(?=https?://)", str(value or ""))
         for candidate in candidates:
             url = candidate.strip()
-            if not url or url in seen or any(char.isspace() for char in url) or not is_valid_http_url(url):
+            if not url or url in seen or any(char.isspace() for char in url) or not is_valid_http_url(url) or is_no_picture(url):
                 continue
             seen.add(url)
             found.append(url)
@@ -310,7 +361,7 @@ def normalize_feed_row_to_provider_product(
         brand=_first_non_empty(payload, _BRAND_KEYS),
         category_text=_first_non_empty(payload, _CATEGORY_KEYS),
         product_url=product_url,
-        image_url=_first_non_empty(payload, _IMAGE_KEYS),
+        image_url=_picture_of(payload),
         price_text=price_text,
         availability_text=_first_non_empty(payload, _AVAILABILITY_KEYS),
         currency=currency,
