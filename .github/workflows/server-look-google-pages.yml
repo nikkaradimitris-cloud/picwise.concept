@@ -13,8 +13,8 @@
 # The repository is public and so is this log: secrets and links never printed; counts, kinds, words of
 # titles and shops' names only.
 #
-# Run: 2026-12-26 16:20 Athens, the twenty-eighth: what the pages say beside their lists (what a kind costs by its
-# fact and by maker, the tyres' marks), ten of them drawn; the pictures that show no product; the Recommended of a few.
+# Run: 2026-12-26 18:10 Athens, the twenty-ninth: the products whose picture is Awin's "no image" or a shop's "coming
+# soon", and which other picture their rows give.
 name: The pages for Google, counted (read-only)
 on:
   push:
@@ -41,6 +41,7 @@ on:
       - 'deployment/server/look_search_lists.py'
       - 'deployment/server/look_page_tables.py'
       - 'deployment/server/look_placeholder_pictures.py'
+      - 'deployment/server/look_no_picture.py'
       - 'deployment/server/searches_before_after.json'
 permissions:
   contents: read
@@ -130,15 +131,11 @@ jobs:
       - name: Remove the key from the runner
         if: always()
         run: rm -f ~/.ssh/deploy_key ~/.ssh/config
-      - name: What the pages say beside their lists, and the pictures that show no product
+      - name: The products with no picture of theirs
         env:
           PICWISE_PREPARED_CATALOGUE_FILE: ${{ runner.temp }}/look/catalogue.json.gz
           PYTHONDONTWRITEBYTECODE: "1"
-        run: |
-          python3 deployment/server/look_page_tables.py laptops monitors tablets king-size-mattresses tyres 16-inch-tyres michelin-tyres mens-perfumes wall-lights sofas am5-motherboards desktop-pcs &
-          python3 deployment/server/look_placeholder_pictures.py laptop "gaming laptop" tablet monitor "gaming monitor" television desktop "office chair" sofa mattress printer smartphone headphones "running shoes" > "$RUNNER_TEMP/look/pictures.txt" &
-          wait
-          cat "$RUNNER_TEMP/look/pictures.txt"
+        run: python3 deployment/server/look_no_picture.py
       - name: Remove the copies
         if: always()
         run: rm -rf "$RUNNER_TEMP/look"
