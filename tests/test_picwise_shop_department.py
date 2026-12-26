@@ -240,8 +240,8 @@ class SettleTests(unittest.TestCase):
         self.assertEqual(self._settle(products, also={"Other": ["Sporting Goods"]}), alone)
         self.assertEqual(self._settle(products, also={"Fairway": "Sporting Goods"}), alone)
 
-    def test_none_is_named_with_its_main_category_as_built(self) -> None:
-        self.assertEqual(shop_department.also_of(), {})
+    def test_the_shops_named_with_another_category(self) -> None:
+        self.assertEqual(shop_department.also_of(), {"Discount Golf Store": frozenset({"sporting goods"})})
 
     def test_a_closed_main_category_takes_the_shop_whole_whatever_is_named(self) -> None:
         products = ([_product(n, shop="Paws", category=_PETS) for n in range(4)] + [_product(10, shop="Paws", category=_ELECTRONICS)])
