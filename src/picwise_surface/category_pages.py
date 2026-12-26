@@ -84,7 +84,9 @@ _PROPER = frozenset("Arabian Bluetooth Chesterfield Core Edison European Japanes
 
 
 def in_a_sentence(name: str, *, proper: bool = False) -> str:
-    """"brass wall lights", "LED ceiling lights", "Tiffany table lamps", "T-shirts", "B650 motherboards"."""
+    """"brass wall lights", "LED ceiling lights", "Tiffany table lamps", "T-shirts", "B650 motherboards", "TV stands and
+    units"."""
+    name = name.replace(" & ", " and ")
     first = name.split(" ", 1)[0]
     if proper or first in _PROPER or first[1:2] == "-" or any(letter.isupper() or letter.isdigit() for letter in first[1:]):
         return name
