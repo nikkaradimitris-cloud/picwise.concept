@@ -13,7 +13,7 @@
 # The repository is public and so is this log: secrets and links never printed; counts, kinds, words of
 # titles and shops' names only.
 #
-# Run: 2026-12-26 21:05 Athens, the forty-first: do the sizes in stock on shops' pages reach the cards.
+# Run: 2026-12-26 21:35 Athens, the forty-second: clothes, shoes and the home's kinds with no page yet, measured and read before any is written.
 name: The pages for Google, counted (read-only)
 on:
   push:
@@ -138,7 +138,7 @@ jobs:
           PICWISE_PRICE_NOTES_FILE: ${{ runner.temp }}/look/price_notes.json.gz
           PICWISE_LEDGER_FILE: ${{ runner.temp }}/look/ledger.json.gz
           PYTHONDONTWRITEBYTECODE: "1"
-        run: python3 deployment/server/look_options.py
+        run: python3 deployment/server/look_batch.py deployment/server/batch5_candidates.json
       - name: Remove the copies
         if: always()
         run: rm -rf "$RUNNER_TEMP/look"

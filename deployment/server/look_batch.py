@@ -22,6 +22,10 @@ from pathlib import Path
 sys.path[:0] = [str(Path.cwd()), str(Path.cwd() / "src"), str(Path(__file__).resolve().parent)]
 
 
+# Words a page given to Google does not repeat.
+COARSE = re.compile(r"(?i)\b(?:f+u+c+k\w*|f[*#u.@]+c?k\w*|s+h+i+t+\w*|sh[*!1]t\w*|c+u+n+t\w*|c[*u]nt\w*|cock\w*|dick\w*|d[*!1]ck\w*|penis\w*|vagin\w*|pussy|puss[*]\w*|tits?|titt\w*|boobs?|boobies|arse\w*|ass|asshole\w*|a[*$]{2}\w*|bitch\w*|b[*!]tch\w*|bastard\w*|wank\w*|slut\w*|whore\w*|milf\w*|dilf\w*|sex\w*|orgasm\w*|cum|blow ?jobs?|bollock\w*|twat\w*|prick\w*|porn\w*|anal|horny|erection\w*|stripper\w*|piss\w*|crap\w*|bugger\w*|fart\w*|naked|nude)\b")
+
+
 def main(path: str) -> int:
     from picwise_providers import prepared_catalogue
 
@@ -49,6 +53,7 @@ def main(path: str) -> int:
             "ids": frozenset(str(product.get("provider_product_id") or "") for _price, product in products),
             "shops": Counter(str(product.get("merchant_name") or "") for _price, product in products),
             "prices": [price for price, _product in products],
+            "brands": [str(product.get("brand") or "") for _price, product in products],
             "titles": [f"{str(product.get('title') or '')[:70]} £{price:,.0f}" for price, product in products],
             "lost": [str(term) for term in (answer.provider_feed_unmatched_query_terms or ())]
             + [f"{term}:{count}" for term, count in (answer.provider_feed_partially_matched_terms or ())],
@@ -63,10 +68,14 @@ def main(path: str) -> int:
         share = 100 * shops[0][1] / many if many else 100
         why = ("not " + ",".join(found["lost"]) if found["lost"] else f"{many} products" if many < 8 else "one shop" if len(shops) < 2
                else f"{share:.0f}% one shop's" if share > (80 if many < 20 else 95) else "")
+        rude = sum(1 for title in found["titles"] if COARSE.search(title))
+        makers = Counter(found["brands"]).most_common(6)
         twin = next((name for name, other in sets if many and len(found["ids"] & other) >= 0.85 * len(found["ids"] | other)), "")
         prices = found["prices"]
         print(f"B|{row['name']}|{row['query']}|{row['parent']}|{many}|{len(shops)}|{share:.0f}% {shops[0][0] if shops else ''}|"
               + (f"£{prices[0]:,.0f} £{statistics.median(prices):,.0f} £{prices[-1]:,.0f}" if prices else "") + "|" + (why or "MEETS") + (f"|twin of {twin}" if twin else ""))
+        if many and (rude or row["parent"] in ("Fashion", "Home")):
+            print(f"C|{row['name']}|coarse {rude}|Bad Shirt Club {found['shops'].get('Bad Shirt Club', 0)}|" + ", ".join(f"{name} {count}" for name, count in makers))
         if not why and not twin:
             sets.append((row["query"], found["ids"]))
             titles = found["titles"]
