@@ -70,8 +70,8 @@ class AnotherProductOnTheShelfTests(unittest.TestCase):
 
     def test_a_kind_named_only_to_describe_the_noun_after_it(self) -> None:
         title = "Modern Velvet Dressing Table Stool with Solid Wood Legs - White / 1 Unit"
-        # On a shelf of stools the stool is the shelf's own product.
-        self.assertEqual(_kinds("Furniture > Chairs > Table & Bar Stools", title), {"chair"})
+        # On a shelf of stools the stool is the shelf's own product, a kind of its own since 2026-12-26.
+        self.assertEqual(_kinds("Furniture > Chairs > Table & Bar Stools", title), {"stool"})
         # On a shelf that does not hold stools it is doubtful, and never a table.
         self.assertEqual(_kinds("Furniture > Chairs", title), {UNCERTAIN_MARKER})
         self.assertEqual(
