@@ -117,6 +117,11 @@ class SeveralKindsTests(_FeedMixin, unittest.TestCase):
         self.assertIn("Understood as: kettle", _text(page))
         self.assertEqual(_choices(_call("/search", {"q": "kitchen appliances under £33"})), ["kettle under £33", "toaster under £33"])
 
+    def test_a_general_word_the_shops_have_nothing_of_says_so(self) -> None:
+        page = _text(_call("/search", {"q": "pet supplies"}))
+        self.assertIn("No products found for \u201cpet supplies\u201d", page)
+        self.assertNotIn("not sure which product", page)
+
     def test_only_a_whole_search_is_a_general_word(self) -> None:
         for query in ("furniture", "Clothes", "men's clothes", "home & garden", "living  room"):
             with self.subTest(query=query):

@@ -63,19 +63,22 @@ def _words(text: str) -> tuple[str, ...]:
     return tuple(word[:-1] if len(word) > 3 and word.endswith("s") else word for word in re.findall(r"[^\W_]+", text.lower()))
 
 
-def searches_of_kinds(query: str, families: Iterable[str]) -> tuple[str, ...]:
-    """The search for each kind a search's words fit: "samsung galaxy" and "tablet" make "samsung galaxy tablet";
-    "network switch" already says "switch". A shop's path of shelves ("home/storage/phones") is no kind's name, and one
-    kind is not offered twice ("bracelet", "bracelets")."""
-    asked = " ".join(str(query or "").split())
+def names_of(families: Iterable[str]) -> tuple[str, ...]:
+    """The kinds' names as a page may say them: a shop's path of shelves ("home/storage/phones") is none, and one kind is
+    named once ("bracelet", "bracelets")."""
     found: dict[tuple[str, ...], str] = {}
     for family in families:
         name = " ".join(unescape(str(family or "")).split())
-        if not name or re.search(r"[/>|]", name):
-            continue
-        text = name if set(_words(asked)) <= set(_words(name)) else f"{asked} {name}"
-        found.setdefault(_words(text), text)
+        if name and not re.search(r"[/>|]", name):
+            found.setdefault(_words(name), name)
     return tuple(found.values())
+
+
+def searches_of_kinds(query: str, families: Iterable[str]) -> tuple[str, ...]:
+    """The search for each kind a search's words fit: "samsung galaxy" and "tablet" make "samsung galaxy tablet";
+    "network switch" already says "switch"."""
+    asked = " ".join(str(query or "").split())
+    return tuple(name if set(_words(asked)) <= set(_words(name)) else f"{asked} {name}" for name in names_of(families))
 
 
 # A name made of the word before the search's own that the search reads as no kind needs so many products to be offered:
@@ -134,7 +137,8 @@ def largest_kind_first(
     if not held:
         # Of a general word the kinds its letters matched say nothing: "pet supplies" had asked between office and power
         # supplies. The page says that no product was found, and what PicWise covers.
-        return replace(resolution, provider_feed_ambiguous_product_families=()) if meant else resolution
+        families = () if meant else names_of(resolution.provider_feed_ambiguous_product_families)
+        return replace(resolution, provider_feed_ambiguous_product_families=families)
     text, first = held[0]
     return replace(
         first,
