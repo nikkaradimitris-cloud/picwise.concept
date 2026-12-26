@@ -13,7 +13,7 @@
 # The repository is public and so is this log: secrets and links never printed; counts, kinds, words of
 # titles and shops' names only.
 #
-# Run: 66, 2026-12-27 00:00 Athens: the price check with the pages' own falls.
+# Run: 67, 2026-12-27 00:05 Athens: goods whose title says they are not new.
 name: The pages for Google, counted (read-only)
 on:
   push:
@@ -142,12 +142,11 @@ jobs:
           persist-credentials: false
           ref: claude/price-check
           path: new
-      - name: The price check's figures on the server's data
+      - name: Products shown as new whose title says otherwise
         env:
           PICWISE_PREPARED_CATALOGUE_FILE: ${{ runner.temp }}/look/catalogue.json.gz
-          PICWISE_PRICE_NOTES_FILE: ${{ runner.temp }}/look/price_notes.json.gz
           PYTHONDONTWRITEBYTECODE: "1"
-        run: cd new && python3 ../deployment/server/look_price_check.py
+        run: cd new && python3 ../deployment/server/look_condition.py
       - name: Remove the copies
         if: always()
         run: rm -rf "$RUNNER_TEMP/look"
