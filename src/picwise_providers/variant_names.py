@@ -337,6 +337,17 @@ def names_a_colour(text: str) -> bool:
 
 
 @answer_only
+def option_kind(name: str) -> str:
+    """The card's kind of a shop's option ("Size", "Shoe Size", "Colour", "Wattage"). Not used since
+    2026-12-27 (`picwise_checks.page_options` tells the kinds apart): it goes, with `_OPTION_KINDS`, at
+    the next release that prepares the catalogue anew, which taking it out by itself would need."""
+    for pattern, kind in _OPTION_KINDS:
+        if pattern.search(str(name or "")):
+            return kind
+    return OPTIONS
+
+
+@answer_only
 def shop_option_values(written: Sequence[str]) -> tuple[tuple[str, tuple[str, ...]], ...]:
     """The kinds and values the shop's own pages name in stock, from each listing's
     `shop_options` (JSON, the card's own first), as a card may say them, and what they say of

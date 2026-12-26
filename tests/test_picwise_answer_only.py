@@ -102,7 +102,7 @@ class FingerprintTests(unittest.TestCase):
         # A narrower kind with no product, behind its switch (question (8) of 2026-12-25).
         self.assertEqual(marked(narrower_none), ["current_switch", "shows_none"])
         self.assertEqual(marked(variant_names), sorted([
-            "merged_variants", "names_a_colour", "shop_option_values", "variant_values",
+            "merged_variants", "names_a_colour", "option_kind", "shop_option_values", "variant_values",
         ]))
         self.assertEqual(marked(variant_families), ["doubtful_sets", "families_of"])
 
