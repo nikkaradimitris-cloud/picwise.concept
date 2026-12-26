@@ -18,6 +18,8 @@ Pinned here, through the deployed entry point:
   nothing says "best";
 - under each title of the list the two or three facts its shop's title says, and nothing it does not say;
   what the products cost by the fact they are chosen by, where most titles say it, and by their maker;
+- a page of mattresses or of beds says each British size in feet and centimetres, linked to its own page, and a size's own
+  page what the size is;
 - a page of tyres says what the loads and speeds its own tyres carry mean, by the trade's own table; two shops of
   one company are said to be one company's, and not counted as two;
 - the site's own tree (`data/category_pages.json`): every page's search is read as a kind, no two pages ask
@@ -45,6 +47,7 @@ for path in (HERE, ROOT, ROOT / "src"):
 from api.index import app as wsgi_app  # noqa: E402
 from picwise_nlu.concept_understanding import understand_product_query  # noqa: E402
 from picwise_surface import category_facts, category_pages, category_view, home_store, seo  # noqa: E402
+from picwise_surface.bed_sizes import said_of  # noqa: E402
 from picwise_surface.category_pages import CategoryPage, tree_from  # noqa: E402
 from picwise_surface.page_styles import _PAGE_STYLES  # noqa: E402
 from picwise_surface.price_notes import PRICE_NOTE_STYLES  # noqa: E402
@@ -365,6 +368,50 @@ class PageTests(_TreeMixin, unittest.TestCase):
         self.assertNotIn("2 UK shops", page)
         self.assertIn("<title>Tyres: 15 in stock from £51.00 — PicWise</title>", page)
         self.assertIn("15 car tyres listed in stock, from £51.00 to £65.00.", text)
+
+    def test_the_sizes_of_mattresses_in_feet_and_centimetres(self) -> None:
+        sizes = [("3ft Single", "90 x 190", 6), ("4ft6 Double", "135 x 190", 5), ("5ft King Size", "150 x 200", 4), ("European Double", "140 x 200", 4)]
+        rows, number = [], 0
+        for name, centimetres, many in sizes:
+            for _ in range(many):
+                number += 1
+                # Two titles in three say the size by its name alone, as the shops' own do: no table of what each size costs.
+                said = f"{name} ({centimetres} cm)" if number % 3 == 0 else name
+                rows.append(_lamp(f"m{number}", f"Fixturon Mattress {number} - {said}", 60.0 + number, _SHOPS[number % 2], "Mattresses"))
+                rows[-1][4] = "Home & Garden > Beds & Mattresses > Mattresses"
+        self._write_feed(rows)
+        category_pages.set_tree_for_tests(tree_from({
+            "open": 1,
+            "pages": [
+                {"slug": "mattresses", "name": "Mattresses", "query": "mattress", "department": "furniture"},
+                {"slug": "single-mattresses", "name": "Single (3ft) mattresses", "query": "single mattress", "under": "mattresses", "by": "size"},
+                {"slug": "double-mattresses", "name": "Double (4ft6) mattresses", "query": "double mattress", "under": "mattresses", "by": "size"},
+                {"slug": "king-size-mattresses", "name": "King size (5ft) mattresses", "query": "king size mattress", "under": "mattresses", "by": "size"},
+                {"slug": "european-double-mattresses", "name": "European double mattresses (140 x 200 cm)", "query": "european double mattress", "under": "mattresses", "by": "size"},
+                {"slug": "king-size-beds", "name": "King size (5ft) beds", "query": "king size bed", "under": "mattresses", "by": "type"},
+            ],
+        }))
+        # A size's own page says what the size is; the European one that it is no British size.
+        king = _text(_call("/uk/king-size-mattresses/")[2])
+        self.assertIn("A king size mattress is 150 \u00d7 200 cm (5ft \u00d7 6ft 6in).", king)
+        self.assertNotIn("UK mattress sizes", king)
+        self.assertIn("A European double mattress is 140 \u00d7 200 cm, not a British size.", _text(_call("/uk/european-double-mattresses/")[2]))
+        category_facts.set_facts_for_tests([category_facts.facts_of(category_pages.open_page(f"{size}-mattresses")) for size in ("king-size", "european-double")])
+        page = _call("/uk/mattresses/")[2]
+        text = _text(page)
+        self.assertIn("UK mattress sizes in feet and centimetres Size Width \u00d7 length In stock Small single, 2ft 6in 75 \u00d7 190 cm Single, 3ft mattresses 90 \u00d7 190 cm", text)
+        self.assertIn("King size, 5ft mattresses 150 \u00d7 200 cm 4 from \u00a372.00 Super king, 6ft 180 \u00d7 200 cm European double mattresses 140 \u00d7 200 cm 4 from \u00a376.00", text)
+        self.assertIn("A European mattress does not fit a British frame of the same name.", text)
+        # Every size is linked from the table once more than from the row of links at the top, and not in a list by size as well.
+        self.assertNotIn("Mattresses by size", text)
+        self.assertEqual(_links(page).count("/uk/king-size-mattresses/"), 2)
+
+    def test_the_mattress_each_bed_takes(self) -> None:
+        self.assertEqual(said_of("Super king size (6ft) beds"), "A super king bed takes a mattress of 180 \u00d7 200 cm (6ft \u00d7 6ft 6in).")
+        self.assertEqual(said_of("Small double (4ft) mattresses"), "A small double mattress is 120 \u00d7 190 cm (4ft \u00d7 6ft 3in).")
+        # A page that names no size, a size no bed has, and a size of something else: nothing.
+        for name in ("Mattresses", "Double memory foam mattresses", "Curtains (7ft) mattresses", "Wardrobes (6ft)", "European mattresses (200 x 200 cm)"):
+            self.assertEqual(said_of(name), "", name)
 
     def test_the_trades_table_of_loads(self) -> None:
         self.assertEqual([load_of(index) for index in (61, 62, 75, 91, 94, 100, 113, 126, 127)],
