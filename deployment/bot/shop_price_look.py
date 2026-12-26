@@ -73,10 +73,58 @@ def read(text: str) -> dict:
             "money": money[:14], "vat": vat[:3]}
 
 
+def _amounts(text: str) -> list[float]:
+    return [float(found.replace(",", "")) for found in re.findall(r"\d[\d,]*(?:\.\d{1,2})?", text)]
+
+
+def every_shop(of_shop: dict[str, list], sample: int) -> None:
+    """Each shop's price held against the VAT: whether its page also says the price with a fifth on it, or a word
+    that the VAT is left out, on `sample` of its products."""
+    quiet = []
+    for shop, rows in sorted(of_shop.items()):
+        rows = sorted((row for row in rows if row.price and row.address), key=lambda row: row.key)
+        if not rows:
+            continue
+        chosen = [rows[round((place + 0.5) * len(rows) / sample) % len(rows)] for place in range(min(sample, len(rows)))]
+        host = urlsplit(chosen[0].address)
+        if "awin" in host.netloc or not host.netloc:
+            quiet.append(f"{shop} (no address)")
+            continue
+        robots = look.fetch(f"{host.scheme}://{host.netloc}/robots.txt", look.ROBOTS_BYTES)
+        if robots.status not in (200, 404, 410):
+            quiet.append(f"{shop} (robots {robots.status or robots.error})")
+            continue
+        rules = look.robots_rules(robots.body.decode("utf-8", "replace"))[0] if robots.status == 200 else []
+        flagged, answered = [], 0
+        for row in chosen:
+            if not look.robots_allows(rules, urlsplit(row.address).path or "/"):
+                continue
+            time.sleep(PAUSE)
+            answer = look.fetch(row.address, 4 * 1024 * 1024)
+            if answer.status != 200:
+                continue
+            answered += 1
+            body = re.sub(r"<(script|style|noscript|template)\b.*?</\1>", " ", answer.body.decode("utf-8", "replace"), flags=re.I | re.S)
+            words = " ".join(html.unescape(re.sub(r"<[^>]+>", " ", body)).split())
+            more = [match for match in _MONEY.finditer(words) if any(abs(amount - row.price * 1.2) <= 0.011 for amount in _amounts(match.group(1)))]
+            left_out = [match for match in re.finditer(r"\b(?:ex|exc|excl|excluding|excludes|plus|before|without|not including|net of)\.?\s*(?:of\s*)?(?:UK\s*)?VAT\b|\+\s*VAT\b|\bVAT\s*(?:excluded|exempt|not included|will be added|is added)", words, re.I)]
+            if more or left_out:
+                said = [words[max(0, match.start() - 60):match.end() + 30] for match in (more + left_out)[:4]]
+                flagged.append(f"   £{row.price:,.2f}; the page also says {'the price with a fifth on it' if more else ''}{' and ' if more and left_out else ''}{'the VAT left out' if left_out else ''}: {said}")
+        if flagged:
+            print(f"V| {shop} ({len(rows)} products)")
+            for line in flagged:
+                print(line)
+        else:
+            quiet.append(f"{shop} {answered}/{len(chosen)}")
+    print(f"nothing of it said on the pages of {len(quiet)}: " + ", ".join(quiet))
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--shop", action="append", default=[])
     parser.add_argument("--sample", type=int, default=SAMPLE)
+    parser.add_argument("--every", action="store_true")
     args = parser.parse_args()
     from picwise_checks import bot_rows as B
     from picwise_checks import ledger as L
@@ -90,9 +138,12 @@ def main() -> int:
             payload = json.load(handle)
         shown = set(payload["shown"])
         for values in payload["rows"]:
-            if values[0] in shown and L.shop_name_key(values[1]) in wanted:
+            if values[0] in shown and (args.every or L.shop_name_key(values[1]) in wanted):
                 of_shop.setdefault(values[1], []).append(B.row_from_record(values))
         del payload, shown
+    if args.every:
+        every_shop(of_shop, args.sample)
+        return 0
     book = L.load(CHECKS / L.LEDGER_NAME, shops=frozenset(of_shop))
     for shop, rows in sorted(of_shop.items()):
         apart = []
