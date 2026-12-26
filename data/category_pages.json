@@ -3,10 +3,10 @@
    "The categories' pages at /uk/<slug>/ (src/picwise_surface/category_pages.py; docs/PICWISE_GOOGLE_PAGES_SPEC.md): the owner, 2026-12-25 15:50 Athens.",
    "open: the last batch served, linked and given to Google; a page of a later batch is nowhere. Raising it needs no preparation of the catalogue.",
    "Batch 3, written on 2026-12-26 from a look of 321 searches, their products read by eye: mattresses by firmness, watches and jewellery by kind, metal, stone and maker, perfumes by size and maker, motherboards by processor. It opens some days after batch 2, looked at again on that night's catalogue.",
-   "Batch 4, the sizes and seasons of tyres, waits: both its shops are one company's (Delticom), so it opens after Google has read the first ones, or when a second company's tyres come in; with it nine pages of computers' parts that on 2026-12-26 had nearly all their products of one shop.",
+   "Batch 4, the sizes and seasons of tyres, waits: both its shops are one company's (Delticom), so it opens after Google has read the first ones, or when a second company's tyres come in; with it nine pages of computers' parts that on 2026-12-26 had nearly all their products of one shop, and eight kinds of mattress that were all The Sleep People's, in its four shops.",
    "slug: the address, for ever: never changed, never given to another page. query: the search the page answers; none for a department that holds only its kinds.",
    "under: the page above it. by: the heading that page lists it under. say: its products after a number. mass: its name takes 'does'. proper: a maker's name first.",
-   "A page is written here only after the look of its own search on the server's catalogue: 8 products or more, of 2 shops or more, none of its words unmatched, no twin of another page, no shop with more than 95% (80% under 20 products), and its first products read by eye. It stays with Google while it has 4."
+   "A page is written here only after the look of its own search on the server's catalogue: 8 products or more, of 2 companies or more (picwise_surface.shop_names.company_of; before 2026-12-26, of 2 shops), none of its words unmatched, no twin of another page, no shop with more than 95% (80% under 20 products), and its first products read by eye. It stays with Google while it has 4."
  ],
  "open": 2,
  "pages": [
@@ -1148,12 +1148,12 @@
   {"slug": "dome-pendant-lights", "name": "Dome pendant lights", "query": "dome pendant light", "under": "pendant-lights", "by": "shape", "batch": 3},
   {"slug": "linear-pendant-lights", "name": "Linear pendant lights", "query": "linear pendant light", "under": "pendant-lights", "by": "shape", "batch": 3},
   {"slug": "flush-chandeliers", "name": "Flush chandeliers", "query": "flush chandelier", "under": "chandeliers", "by": "type", "batch": 3},
-  {"slug": "hybrid-mattresses", "name": "Hybrid mattresses", "query": "hybrid mattress", "under": "mattresses", "by": "type", "batch": 3},
-  {"slug": "shorty-mattresses", "name": "Shorty mattresses", "query": "shorty mattress", "under": "mattresses", "by": "type", "batch": 3},
-  {"slug": "quilted-mattresses", "name": "Quilted mattresses", "query": "quilted mattress", "under": "mattresses", "by": "type", "batch": 3},
-  {"slug": "tufted-mattresses", "name": "Tufted mattresses", "query": "tufted mattress", "under": "mattresses", "by": "type", "batch": 3},
+  {"slug": "hybrid-mattresses", "name": "Hybrid mattresses", "query": "hybrid mattress", "under": "mattresses", "by": "type", "batch": 4},
+  {"slug": "shorty-mattresses", "name": "Shorty mattresses", "query": "shorty mattress", "under": "mattresses", "by": "type", "batch": 4},
+  {"slug": "quilted-mattresses", "name": "Quilted mattresses", "query": "quilted mattress", "under": "mattresses", "by": "type", "batch": 4},
+  {"slug": "tufted-mattresses", "name": "Tufted mattresses", "query": "tufted mattress", "under": "mattresses", "by": "type", "batch": 4},
   {"slug": "firm-mattresses", "name": "Firm mattresses", "query": "firm mattress", "under": "mattresses", "by": "firmness", "batch": 3},
-  {"slug": "soft-mattresses", "name": "Soft mattresses", "query": "soft mattress", "under": "mattresses", "by": "firmness", "batch": 3},
+  {"slug": "soft-mattresses", "name": "Soft mattresses", "query": "soft mattress", "under": "mattresses", "by": "firmness", "batch": 4},
   {"slug": "corner-garden-furniture-sets", "name": "Corner garden furniture sets", "query": "corner garden furniture set", "under": "garden-furniture", "by": "type", "batch": 3},
   {"slug": "aluminium-garden-furniture", "name": "Aluminium garden furniture", "query": "aluminium garden furniture", "under": "garden-furniture", "by": "material", "batch": 3, "say": "pieces of aluminium garden furniture", "mass": true},
   {"slug": "thinkpad-laptops", "name": "ThinkPad laptops", "query": "thinkpad laptop", "under": "lenovo-laptops", "by": "type", "batch": 3},
@@ -1249,9 +1249,9 @@
   {"slug": "double-storage-beds", "name": "Double storage beds", "query": "double storage bed", "under": "storage-beds", "by": "size", "batch": 3},
   {"slug": "king-size-storage-beds", "name": "King size storage beds", "query": "king size storage bed", "under": "storage-beds", "by": "size", "batch": 3},
   {"slug": "single-firm-mattresses", "name": "Single firm mattresses", "query": "single firm mattress", "under": "single-mattresses", "by": "firmness", "batch": 3},
-  {"slug": "small-double-hybrid-mattresses", "name": "Small double hybrid mattresses", "query": "small double hybrid mattress", "under": "small-double-mattresses", "by": "type", "batch": 3},
-  {"slug": "double-hybrid-mattresses", "name": "Double hybrid mattresses", "query": "double hybrid mattress", "under": "double-mattresses", "by": "type", "batch": 3},
-  {"slug": "king-size-hybrid-mattresses", "name": "King size hybrid mattresses", "query": "king size hybrid mattress", "under": "king-size-mattresses", "by": "type", "batch": 3},
+  {"slug": "small-double-hybrid-mattresses", "name": "Small double hybrid mattresses", "query": "small double hybrid mattress", "under": "small-double-mattresses", "by": "type", "batch": 4},
+  {"slug": "double-hybrid-mattresses", "name": "Double hybrid mattresses", "query": "double hybrid mattress", "under": "double-mattresses", "by": "type", "batch": 4},
+  {"slug": "king-size-hybrid-mattresses", "name": "King size hybrid mattresses", "query": "king size hybrid mattress", "under": "king-size-mattresses", "by": "type", "batch": 4},
   {"slug": "amd-laptops", "name": "AMD laptops", "query": "amd laptop", "under": "laptops", "by": "processor", "batch": 3},
   {"slug": "intel-laptops", "name": "Intel laptops", "query": "intel laptop", "under": "laptops", "by": "processor", "batch": 3, "proper": true}
  ]
