@@ -42,6 +42,7 @@ from api.index import app as wsgi_app  # noqa: E402
 from picwise_nlu.concept_understanding import understand_product_query  # noqa: E402
 from picwise_surface import category_facts, category_pages, category_view, home_store, seo  # noqa: E402
 from picwise_surface.category_pages import CategoryPage, tree_from  # noqa: E402
+from picwise_surface.price_notes import PRICE_NOTE_STYLES  # noqa: E402
 from test_picwise_prepared_catalogue import _PreparedMixin  # noqa: E402
 from test_picwise_price_first import _ean  # noqa: E402
 
@@ -377,6 +378,49 @@ class PageTests(_TreeMixin, unittest.TestCase):
         links = _links(_call("/")[2])
         self.assertIn("/uk/lighting/", links)
         self.assertNotIn("/department/lighting", links)
+
+
+def _light(colour: str) -> float:
+    parts = [int(colour[place:place + 2], 16) / 255 for place in (1, 3, 5)]
+    red, green, blue = (part / 12.92 if part <= 0.04045 else ((part + 0.055) / 1.055) ** 2.4 for part in parts)
+    return 0.2126 * red + 0.7152 * green + 0.0722 * blue
+
+
+def _contrast(words: str, behind: str) -> float:
+    low, high = sorted((_light(words), _light(behind)))
+    return (high + 0.05) / (low + 0.05)
+
+
+class ReadableTests(unittest.TestCase):
+    """Google's own test of `/uk/winter-tyres/` (26/12/2026) gave 97 of 100 for reading: the grey of "The shop
+    gives no description of this product." was 3.5 to 1 on its white card and the green of "Price down" 4.49 on
+    its pale green, where small words need 4.5. The pages have their own two shades; the search keeps its own."""
+
+    def test_the_small_words_of_a_card_stand_out_from_what_is_behind_them(self) -> None:
+        behind = re.search(r"\.pw-ph-down \.pw-ph-chip\{color:#[0-9a-f]{6};background:(#[0-9a-f]{6});\}", PRICE_NOTE_STYLES)
+        cream = re.search(r"--hs-cream:(#[0-9a-f]{6})", home_store.HOME_STORE_STYLES)
+        self.assertIsNotNone(behind)
+        self.assertIsNotNone(cream)
+        for part, background in (
+            (".pw-gp .pw-card-note", "#ffffff"),
+            (".pw-gp .pw-ph-same .pw-ph-pop", "#ffffff"),
+            (".pw-gp .pw-ph-down .pw-ph-chip", behind.group(1)),
+            (".pw-gp .pw-ph-down .pw-ph-pop", "#ffffff"),
+            (".pw-gp-fall", "#ffffff"),
+            (".pw-gp .pw-counter", cream.group(1)),
+            (".pw-gp .pw-stock-listed", "#ffffff"),
+            (".pw-gp-note", cream.group(1)),
+        ):
+            with self.subTest(part):
+                colours = [
+                    colour
+                    for parts, colour in re.findall(r"([^{}]+)\{[^{}]*?(?<![\w-])color:([^;}]+)", category_view.CATEGORY_STYLES)
+                    if part in (each.strip() for each in parts.split(","))
+                ]
+                self.assertEqual(len(colours), 1)
+                named = re.fullmatch(r"var\((--[\w-]+)\)", colours[0])
+                colour = re.search(re.escape(named.group(1)) + r":(#[0-9a-f]{6})", home_store.HOME_STORE_STYLES).group(1) if named else colours[0]
+                self.assertGreaterEqual(_contrast(colour, background), 4.5)
 
 
 class SitemapTests(_TreeMixin, unittest.TestCase):
