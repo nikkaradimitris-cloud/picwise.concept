@@ -1590,6 +1590,9 @@ _FILTER_WORD_ALIASES = {
     "4k": ("uhd", "ultra hd"),
     "uhd": ("4k", "ultra hd"),
     "touchscreen": ("touch screen", "touch-screen", "touch"),
+    "motorbike": ("motorcycle",),
+    "motorcycle": ("motorbike",),
+    "hdd": ("hard drive", "hard disk"),
     "ultrawide": ("ultra-wide", "ultra wide"),
     "gray": ("grey",),
     "grey": ("gray",),
@@ -1615,18 +1618,30 @@ _AUDIENCE_FORMS = {typed: tuple(said.split()) for typing, said in _AUDIENCES for
 # The kinds made for women or for men unless a title says otherwise: "womens dress" is every dress that
 # is no girl's, though one title in twenty says so.
 _KINDS_FOR = {
-    "women": frozenset({"dress", "skirt", "handbag", "leggings", "jumpsuit", "makeup", "nail_polish", "epilator"}),
+    "women": frozenset({"dress", "skirt", "handbag", "leggings", "jumpsuit", "makeup", "nail_polish", "epilator",
+                        "necklace", "earrings", "ring", "bracelet"}),
     "men": frozenset({"suit", "waistcoat", "cufflinks", "electric_shaver"}),
 }
 _A_CHILD = r"boys?|girls?|kids?|children|childrens|baby(?!\s+(?:blue|pink|blades?))|toddlers?|infants?|dolls?|dogs?|pets?"
 _SAYS_ANOTHER = {
-    "women": rf"men|mens|gents|gentlemen|male|{_A_CHILD}",
-    "men": rf"women|womens|ladies|female|{_A_CHILD}",
+    "women": rf"men|mens|gents|gentlemen|male|homme|uomo|{_A_CHILD}",
+    "men": rf"women|womens|ladies|female|femme|donna|{_A_CHILD}",
+}
+# A perfume says it in words of its own, "Pour Femme", "Hugo Man", "Potion For Him": of 3,120 perfumes 56 said women or
+# ladies, some 190 more a word that says the same (the catalogue of 26 December 2026).
+_PERFUMES = frozenset({"perfume", "eau_de_parfum", "eau_de_toilette"})
+_PERFUME_IS_FOR = {
+    "women": r"femme|woman|donna|lady|miss|girl|for\s+her",
+    "men": r"homme|man|uomo|for\s+him|mr\.?\s+burberry|aftershaves?|after[\s-]shaves?",
 }
 
 
 def _made_for(word: str, kind: str) -> str:
-    """The rest of an audience word's pattern for a kind made for it: a text that says no other."""
+    """The rest of an audience word's pattern for a kind made for it: a text that says no other; and
+    for a perfume, the words a perfume says it by."""
+    for audience, said in _PERFUME_IS_FOR.items():
+        if kind in _PERFUMES and audience in _AUDIENCE_FORMS.get(word, ()):
+            return rf"|(?<!\w)(?:{said})(?!\w)"
     for audience, kinds in _KINDS_FOR.items():
         if kind in kinds and audience in _AUDIENCE_FORMS.get(word, ()):
             return rf"|\A(?!.*(?<!\w)(?:{_SAYS_ANOTHER[audience]})(?!\w))"
@@ -1674,7 +1689,15 @@ _GARDEN_SET_NAMES = (
     r"(?:dining|bistro|patio|furniture|table|seater|piece)\s+(?:[\w-]+\s+){0,2}sets?(?!\w)|"
     r"tables?\s*(?:and|&|\+)\s*(?:\d+\s+)?(?:[\w-]+\s+)?chairs?|chairs?\s*(?:and|&|\+)\s*tables?"
 )
+# A dining set is a dining, kitchen or bar table sold with what one sits on: "Dining Table & 4 Black Chairs", "Compact
+# Folding Dining Set"; a "Coffee Table Set" is none.
+_DINING_SET_NAMES = (
+    r"\A(?!.*(?<!\w)(?:coffee|dressing|side|lamp|nest|console)(?!\w))(?=.*(?<!\w)(?:dining|kitchen|breakfast|bar)(?!\w))"
+    r".*(?:(?<!\w)(?:dining|kitchen|breakfast)\s+(?:[\w-]+\s+){0,2}sets?(?!\w)"
+    r"|tables?\s*(?:and|&|\+|with)\s*(?:\d+\s+)?(?:[\w-]+\s+){0,3}(?:chairs?|stools?|bench(?:es)?)(?!\w))"
+)
 _LINES_OF_A_KIND = {
+    ("table", "dining-set"): _DINING_SET_NAMES,
     ("garden_furniture", "table-and-chairs"): _GARDEN_SET_NAMES,
     ("garden_furniture", "table"): (
         r"\A(?!.*(?<!\w)(?:sets?|bistro)(?!\w))(?:(?!(?<!\w)(?:with|for)(?!\w)).)*(?<!\w)tables?(?!\w)"
@@ -1704,6 +1727,7 @@ _WORD_PAIRS = frozenset(
     small double|small single|super king|semi flush|rose gold|white gold|yellow gold|antique brass|stainless steel
     |faux leather|memory foam|reflex foam|open coil|solid wood|solid oak|stained glass|smoked glass|high back
     |dark grey|light grey|high sleeper|mid sleeper|medium firm|extra firm|living room|dining room
+    |new balance|new era|new look|new rock
     |european king|european double|european single|euro king|euro double|euro single|eu king|eu double|eu single
     """.replace("\n", "").split("|")
     if len(pair.split()) == 2
@@ -1869,6 +1893,28 @@ def _word_forms(word: str) -> tuple[str, ...]:
     return tuple(sorted(forms, key=lambda form: (-len(form), form)))
 
 
+# A screen is asked for in whole inches and sold in tenths: "15 inch laptop" found 2 laptops of the 37 with 15.6", "24 inch
+# monitor" none of the 57 with 23.8" (26 December 2026). A laptop's, a tablet's and a phone's go by the whole number they
+# start with ("17 inch" is 17.3"), a monitor's and a television's by the nearest (26.5" is sold as 27"). A size typed with
+# its tenths is that size.
+_WHOLE_INCHES_RE = re.compile(r"^(\d{1,3})inch$")
+_SCREENS_BY_WHOLE_INCHES = frozenset({"laptop", "tablet", "smartphone", "mobile_phone", "e_reader"})
+_SCREENS_BY_NEAREST_INCH = frozenset({"monitor", "television"})
+
+
+def _screen_of(word: str, kind: str) -> str:
+    """The sizes a title may give for a screen of so many inches, as a pattern, or ""."""
+    size = _WHOLE_INCHES_RE.match(word)
+    if size is None:
+        return ""
+    inches = int(size.group(1))
+    if kind in _SCREENS_BY_WHOLE_INCHES:
+        return rf"{inches}(?:\.\d+)?-?inch"
+    if kind in _SCREENS_BY_NEAREST_INCH:
+        return rf"(?:{inches}(?:\.[0-4]\d*)?|{inches - 1}\.[5-9]\d*)-?inch"
+    return ""
+
+
 def _kind_name_pattern(concept_id: str) -> str:
     """The names of a kind as one alternation, each with its plural."""
     concept = get_product_concepts_by_id().get(concept_id)
@@ -1935,6 +1981,7 @@ def _line_of_a_kind(kind: str, word: str, following: str) -> tuple[str, int]:
 
 
 _PACK_WORDS = frozenset({"set", "sets", "pack", "packs"})
+_COUNTED_WITH_ITS_COLOUR = frozenset({"chair", "chairs", "stool", "stools", "bench", "benches"})
 
 
 def _pack_pattern(number: str, kind_names: str) -> re.Pattern[str]:
@@ -2070,19 +2117,26 @@ def _filter_units(
             continue
         if _BARE_NUMBER_RE.match(word) and following.isalpha():
             noun = "|".join(re.escape(form) for form in _word_forms(following))
+            # What comes with a table is counted with its colour and cloth: "& 4 Velvet Grey Chairs".
+            between = r"[\s-]+(?:[a-z]+[\s-]+){0,3}" if following in _COUNTED_WITH_ITS_COLOUR else r"[\s-]*"
             units.append(
                 _FilterUnit(
                     display=f"{sources.get(word, word)} {sources.get(following, following)}",
                     terms=(word, following),
-                    pattern=re.compile(rf"(?<!\w){_NO_DECIMALS_TAIL}{word}(?:\s*\+\s*\d+)?[\s-]*(?:{noun})(?!\w)"),
+                    pattern=re.compile(
+                        rf"(?<!\w){_NO_DECIMALS_TAIL}{word}(?:\s*\+\s*\d+)?{between}(?:{noun})(?!\w)", flags=re.IGNORECASE
+                    ),
                     known=True,
                 )
             )
             index += 2
             continue
-        forms = "|".join(re.escape(form) for form in _word_forms(word))
-        # A "non-modular" power supply is no modular one, unless the search says "non" itself.
+        forms = _screen_of(word, kind) or "|".join(re.escape(form) for form in _word_forms(word))
+        # A "non-modular" power supply is no modular one, unless the search says "non" itself; nor does a
+        # "Double Bed | No Mattress" come with one ("double bed and mattress").
         not_non = "" if "non" in filters else r"(?<!\bnon[\s-])"
+        if not {"no", "without"} & set(filters):
+            not_non += r"(?<!\bno\s)(?<!\bwithout\s)(?<!\bexcluding\s)"
         # "Emerald cut", "long sleeve": another thing, unless the search says them together.
         then, of_kinds = _NOT_THEN.get(word, ("", frozenset()))
         if then and (re.fullmatch(then, following) or (of_kinds and kind not in of_kinds)):
@@ -3105,6 +3159,8 @@ _DESCRIBING_WORDS = frozenset(
     professional heavy duty lightweight light strong powerful fast silent quiet soft hard
     warm round square rectangular oval folding foldable adjustable portable outdoor indoor
     new latest set
+    wedding guest party prom evening cocktail everyday occasion casual formal smart summer winter spring autumn
+    cosy cozy comfy comfortable stylish elegant trendy cute pretty beautiful fancy fashionable designer
     """.split()
 )
 # Words of a size or a count: "shoes size 9", "batteries pack of 4".

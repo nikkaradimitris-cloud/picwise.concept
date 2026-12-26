@@ -653,6 +653,42 @@ supplement tablets among their first twelve, of 131; the server's kind report co
    προτείνει την επόμενη συμπλήρωση λέξεις ...εκεί λοιπόν γίνεται η διόρθωση κατά τη χρήση
    του χρήστη.. δεν χρειάζεται να το παιδεύουμε άλλο».
 
+## The words shoppers type, 2026-12-26
+
+Within the owner's «φτιάξε ό,τι θεωρείς μετά από δική σου έρευνα ότι στέκει και είναι σωστό» (26/12). A look of 366
+searches as shoppers in the UK write them, on the server's catalogue, then 1,515 before and after (the pages' own among
+them): 248 answers change, the other 1,267 are the same product for product. Everything here is read in a search; a
+shop's title or type gains only the names that can say nothing else.
+
+1. **A screen is asked for in whole inches and sold in tenths.** A laptop, a tablet and a phone go by the whole number
+   they start with ("15 inch laptop" is 15.6", "17 inch" 17.3"), a monitor and a television by the nearest ("24 inch
+   monitor" is 23.8", "27 inch" 26.5" too). A size typed with its tenths is that size. "15 inch laptop" found 2, now 44;
+   "32 inch monitor" 30, now 63; "24 inch monitor" the 57 of 23.8" beside those of 24".
+2. **A name typed in two words is the name**: "book case" was a phone's case, "head phones" and "ear phones" basic mobile
+   phones, "dish washer" a washing machine for dishes. Two words that are together a kind's name are joined, unless they
+   stand side by side in a longer name ("breakfast bar stool").
+3. **One set, sold as the table or the bed**: "dining table and chairs" is a table that comes with chairs, "dining table
+   and 4 chairs" with four, whatever their colour; "bed and mattress" a bed with its mattress, and one titled "No
+   Mattress" is none. "Dining set" is such a table. A garden's sets keep their own names.
+4. **A maker says which of two kinds is meant**: "samsung phone", "google pixel phone" and "sim free phone" ask for a
+   smartphone, "samsung watch" for a smartwatch. "Phone" and "mobile phone" by themselves show the basic phones, as the
+   owner ruled on 2026-10-16.
+5. **Other names of the same thing**: "home phone" is a cordless phone, "drawers" a chest of drawers, "computer table" a
+   desk, "tv bench" a TV stand, "running machine" a treadmill, "hand weights" dumbbells, "aftershave" a perfume for men,
+   "chaise longue" a chair; "coat rack", "shoe cabinet", "projector screen", "gazebo", "grow tent", "display cabinet",
+   "filing cabinet" and "jigsaw puzzle" are kinds of their own, no more coats, shoes, monitors, greenhouses or saws.
+   "Lights" alone is lamps.
+6. **Whom it is for**: a necklace, a ring, a bracelet or earrings are for women unless the title says otherwise ("necklace
+   for women" found one of 827, at £8,955); a perfume says it by "Pour Femme", "Woman", "For Her" and "Pour Homme", "Man",
+   "For Him" too ("womens perfume" 88, now 217; "mens perfume" 119, now 294).
+7. **Words that say nothing a shop would** are set aside: "new laptop" is every laptop, "new balance trainers" stays the
+   maker's. Words of an occasion or a season ("wedding guest dress", "winter coat") describe and are dropped, said so,
+   where no product carries them; they no longer empty the answer.
+8. **A shop's word for another trade**: a florist's bouquets, typed "Flowers" and shelved by the shop under vacuum
+   cleaners and dinnerware, are neither.
+
+Pinned by `tests/test_picwise_shoppers_words.py`. A price written in a search: "The price bar" below.
+
 ## Offers first, decided by the owner, 2026-11-01
 
 **Rules 1 and 2 changed on 2026-11-15** ("The price after offers" below): the products on
