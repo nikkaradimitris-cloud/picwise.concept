@@ -13,7 +13,7 @@
 # The repository is public and so is this log: secrets and links never printed; counts, kinds, words of
 # titles and shops' names only.
 #
-# Run: 2026-12-26 20:50 Athens, the thirty-ninth: the site without a shop whose prices leave the VAT out.
+# Run: 2026-12-26 20:45 Athens, the fortieth: what the next recording will decide of prices.
 name: The pages for Google, counted (read-only)
 on:
   push:
@@ -138,7 +138,7 @@ jobs:
           PICWISE_PRICE_NOTES_FILE: ${{ runner.temp }}/look/price_notes.json.gz
           PICWISE_LEDGER_FILE: ${{ runner.temp }}/look/ledger.json.gz
           PYTHONDONTWRITEBYTECODE: "1"
-        run: python3 deployment/server/look_without_shop.py GamingKit
+        run: python3 deployment/server/look_prices_decided.py
       - name: Remove the copies
         if: always()
         run: rm -rf "$RUNNER_TEMP/look"
