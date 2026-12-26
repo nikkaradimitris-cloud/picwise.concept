@@ -13,7 +13,7 @@
 # The repository is public and so is this log: secrets and links never printed; counts, kinds, words of
 # titles and shops' names only.
 #
-# Run: 68, 2026-12-27 00:10 Athens: searches for goods that are not new.
+# Run: 69, 2026-12-27 00:15 Athens: the searches before and after, the release of 27/12 against the one of 28/12.
 name: The pages for Google, counted (read-only)
 on:
   push:
@@ -135,19 +135,27 @@ jobs:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
-          ref: claude/pages-batch-5
+          ref: claude/pages-batch-5b
           path: old
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
           ref: claude/price-check
           path: new
-      - name: Searches for goods that are not new
+      - name: The products read as another kind, and the searches before and after
         env:
           PICWISE_PREPARED_CATALOGUE_FILE: ${{ runner.temp }}/look/catalogue.json.gz
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
-          cd new && python3 ../deployment/server/look_words.py --leave-out GamingKit --first 6 --again-not-new "refurbished laptop" "refurbished monitor" "32 inch monitor" "iphone 16e" "refurbished iphone" "open box" "refurbished phone" "used laptop" "refurbished" "bluetooth speaker" "airpods" "laser printer" "b650 motherboard"
+          kinds=deployment/server/look_kinds_changed.py; look=deployment/server/look_page_candidates.py; list=deployment/server/searches_before_after.json; at="$RUNNER_TEMP/look"
+          python3 $kinds read "$PWD/old" "$at/kinds-old.json" &
+          python3 $kinds read "$PWD/new" "$at/kinds-new.json" &
+          wait
+          (cd new && python3 ../$kinds changes "$at/kinds-old.json" "$at/kinds-new.json" "$at/kinds-changed.json")
+          python3 $look ask "$PWD/old" $list "$at/old.json" &
+          PICWISE_LOOK_KINDS="$at/kinds-changed.json" python3 $look ask "$PWD/new" $list "$at/new.json" &
+          wait
+          python3 $look changes "$at/old.json" "$at/new.json"
       - name: Remove the copies
         if: always()
         run: rm -rf "$RUNNER_TEMP/look"
