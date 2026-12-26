@@ -13,7 +13,7 @@
 # The repository is public and so is this log: secrets and links never printed; counts, kinds, words of
 # titles and shops' names only.
 #
-# Run: 59, 2026-12-26 24:00 Athens: how long the general words take.
+# Run: 60, 2026-12-26 24:10 Athens: general words and others with the release of 28/12.
 name: The pages for Google, counted (read-only)
 on:
   push:
@@ -140,14 +140,14 @@ jobs:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
-          ref: claude/pages-batch-5b
+          ref: claude/release-2812
           path: new
       - name: Searches that fit several kinds, and gifts, in full
         env:
           PICWISE_PREPARED_CATALOGUE_FILE: ${{ runner.temp }}/look/catalogue.json.gz
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
-          cd new && python3 ../deployment/server/look_words.py --leave-out GamingKit --first 1 "sofa" "laptop" "mens watch" "furniture" "living room" "kitchen" "jewellery" "clothes" "tools" "electronics" "gifts for men" "gifts for her" "samsung galaxy" "switch" "light" "grey corner sofa" "dining table" "ring" "furniture" "clothes"
+          cd new && python3 ../deployment/server/look_words.py --leave-out GamingKit --first 3 "home decor" "mens clothes" "womens clothes" "gifts for men" "gifts for her" "kids" "garden" "office" "kitchen" "samsung" "apple" "sony" "hp" "makita" "nike" "fila" "chanel" "michelin" "cushion" "rack" "tray" "frame" "pump" "machine" "stand" "cover" "case" "bag" "storage" "set" "black dress" "party dress" "white trainers" "winter coat" "dressing gown" "double mattress" "single bed with drawers" "l shaped sofa" "chesterfield sofa" "extending dining table" "corner desk" "wardrobe with mirror" "kids bed" "led strip lights" "solar lights" "fairy lights" "light bulbs" "gold necklace" "engagement ring" "hoop earrings" "refurbished laptop" "mechanical keyboard" "55 inch tv" "wireless earbuds" "usb c hub" "printer ink" "slow cooker" "fan heater" "tool box" "ladder" "garden shed" "bbq" "patio heater" "dior sauvage" "perfume for women" "yoga mat" "board games"
       - name: Remove the copies
         if: always()
         run: rm -rf "$RUNNER_TEMP/look"
