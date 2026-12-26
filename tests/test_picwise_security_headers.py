@@ -107,8 +107,9 @@ class EveryAnswerTests(_NoFeedMixin, unittest.TestCase):
             ("/health", "", "GET", "200 OK"),
             ("/suggest.json", "", "GET", "200 OK"),
             ("/robots.txt", "", "GET", "200 OK"),
-            # No sitemap while nothing is declared to Google (owner, 2026-11-12).
-            ("/sitemap.xml", "", "GET", "404 Not Found"),
+            # The site declares itself to Google since 2026-12-26 (owner, 2026-12-25, 15:50).
+            ("/sitemap.xml", "", "GET", "200 OK"),
+            ("/uk/no-such-page/", "", "GET", "404 Not Found"),
             ("/assets/picwise/favicon.svg", "", "GET", "200 OK"),
             ("/no-such-page", "", "GET", "404 Not Found"),
             # A refused click with its search goes to that search's current choices (owner,

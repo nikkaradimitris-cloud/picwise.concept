@@ -44,6 +44,7 @@ import test_picwise_price_first as price_first  # noqa: E402
 from api.index import app as wsgi_app  # noqa: E402
 from picwise_providers.state import peek_search_catalogue_counts  # noqa: E402
 from picwise_search.live_search_resolver import empty_landing_search_resolution  # noqa: E402
+from picwise_surface import category_pages  # noqa: E402
 from picwise_surface import home_store, home_store_facts  # noqa: E402
 from picwise_surface.home_store import (  # noqa: E402
     HOME_STORE_STYLES,
@@ -68,6 +69,15 @@ _PART_PATHS = {
 }
 # The addresses of the parts not built yet: never a link (the specification, section 6).
 _NOT_BUILT = tuple(path for part, paths in _PART_PATHS.items() if part not in home_store.PARTS_BUILT for path in paths)
+
+
+def setUpModule() -> None:
+    # With no category's page open: a link to a kind that has one leads there (`test_picwise_category_pages`).
+    category_pages.set_tree_for_tests(category_pages.NO_PAGES)
+
+
+def tearDownModule() -> None:
+    category_pages.set_tree_for_tests(None)
 
 
 def _get(path: str, query: str = "") -> str:
@@ -212,7 +222,9 @@ class ThePageTests(_Switch, unittest.TestCase):
         self.assertEqual(head, old_head)
         self.assertIn('<link rel="canonical" href="https://picwise.subby.cloud/">', head)
         self.assertNotIn('name="robots"', head)
-        self.assertNotIn("application/ld+json", self.page)
+        # Who publishes the site, for Google, since the site declares itself to it (owner, 2026-12-25).
+        self.assertEqual(head.count('<script type="application/ld+json">'), 1)
+        self.assertEqual(self.page.count("application/ld+json"), 1)
         # The site's own search without words is the same page, kept out of Google.
         self.assertIn('<meta name="robots" content="noindex">', _get("/search", "q="))
         self.assertIn("pw-hs-h1", _get("/search", "q="))

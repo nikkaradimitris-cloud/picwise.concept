@@ -1,0 +1,643 @@
+"""How a category's page is drawn (`category_pages`, `category_facts`): the search's own four cards
+first, then what PicWise knows of the whole kind, then every product of it by plain links.
+
+The order is the specification's (docs/PICWISE_GOOGLE_PAGES_SPEC.md, sections 2, 3 and 8), read again
+at Google's own pages on 2026-12-26 before it was built:
+
+- the path from the home page down, as links and as `BreadcrumbList` data; no other data of a
+  product on a list page (Google shows a product's data only for a page about one product);
+- the heading, how many products of how many shops and at what prices, the day they were read;
+- the parts of the kind, each a link to its own page;
+- the four: the Recommended and the cheapest, the same cards as the search's;
+- what the kind costs, which shops have it, whose price came down or went up: counted from
+  tonight's products, written by this file's own sentences, no AI's words, never "best";
+- the products, cheapest first, on numbered pages linked one after another; a page after the first
+  has its own address and stays out of Google (`noindex`): it says nothing the first does not;
+- how the four are chosen and that PicWise earns from some shops; the kinds beside this one.
+
+A page with fewer products than `category_pages.KEEP_PRODUCTS` tonight says `noindex` until they are
+back; its address never goes. Every link to a shop is `sponsored nofollow`, through `/out/`, which
+crawlers stay off.
+"""
+from __future__ import annotations
+
+import json
+import math
+from datetime import datetime, timezone
+from html import escape
+from typing import Any, Iterable
+from urllib.parse import quote
+
+from . import home_store as hs
+from .category_facts import CategoryFacts, Listed, PriceRange, facts_of, known_facts
+from .category_pages import (
+    KEEP_PRODUCTS,
+    CategoryPage,
+    category_tree,
+    is_open,
+    known_count,
+    open_children,
+    page_path,
+    path_to,
+    stands,
+)
+from .home_store_facts import current_kind_facts
+from .photo_viewer import PHOTO_VIEWER_SCRIPT, PHOTO_VIEWER_STYLES
+from .price_notes import PRICE_NOTE_STYLES
+from .reference import _PRICE_FIRST_DISCLOSURES, _build_price_first_cards, _render_choice_card
+from .seo import NOINDEX_META, SITE_NAME, canonical_url, icon_links_html, indexable_head_html
+from .store_pages import STORE_PAGES_STYLES
+
+# How many products a page of the list holds.
+PER_PAGE = 24
+# The parts named above the cards, the most products first; the shops named in the table; the parts
+# of one heading shown before the rest are folded.
+TOP_PARTS = 10
+SHOPS_NAMED = 8
+PARTS_SHOWN = 9
+BESIDE = 12
+# The drawings of a department's kinds, a row of the computer's width at a time.
+TILES_IN_A_ROW = 4
+
+# What a page's parts may be told apart by ("Wall lights by material"); any other word heads them "More
+# wall lights".
+_GROUPS = frozenset("type colour material size shape firmness room season brand stone metal power".split())
+
+CATEGORY_STYLES = (
+    ".pw-gp-crumbs{padding:8px 16px 4px;}"
+    ".pw-gp-crumbs ol{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;font-size:13px;line-height:1.3;color:var(--hs-muted);}"
+    ".pw-gp-crumbs li{display:inline-flex;align-items:center;min-height:32px;}"
+    ".pw-gp-crumbs li+li::before{content:'\\203a';margin:0 8px;color:var(--hs-muted);}"
+    ".pw-gp-crumbs a{display:inline-flex;align-items:center;min-height:32px;color:var(--hs-acc);font-weight:600;text-decoration:none;}"
+    ".pw-gp-head{padding:0 16px;}"
+    ".pw-gp-head .pw-hs-h1{margin:0;}"
+    ".pw-gp-facts{margin:8px 0 0;font-size:16px;line-height:1.45;color:var(--hs-ink);}"
+    ".pw-gp-note{margin:6px 0 0;font-size:13px;line-height:1.5;color:var(--hs-muted);}"
+    ".pw-gp-chips{display:flex;gap:8px;overflow-x:auto;padding:12px 16px 2px;scrollbar-width:none;}"
+    ".pw-gp-chips::-webkit-scrollbar{display:none;}"
+    ".pw-gp-chip{flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;height:48px;padding:0 16px;border-radius:999px;background:#fff;border:1px solid var(--hs-line);color:var(--hs-ink);font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap;}"
+    ".pw-gp-chip span{font-size:13px;font-weight:500;color:var(--hs-muted);}"
+    ".pw-gp-cards{padding:14px 12px 0;}"
+    ".pw-gp .pw-counter{color:var(--hs-muted);}"
+    ".pw-gp .pw-stock-listed,.pw-gp .pw-stock-verified{color:#187a44;}"
+    ".pw-gp-sec{margin-top:14px;padding:20px 16px 18px;background:#fff;}"
+    ".pw-gp-sec .pw-hs-h2{margin:0;}"
+    ".pw-gp-sec p{margin:10px 0 0;font-size:15px;line-height:1.55;color:#33425c;}"
+    ".pw-gp-sec p.pw-gp-small{font-size:13px;color:var(--hs-muted);}"
+    ".pw-gp-ranges{list-style:none;margin:12px 0 0;padding:0;}"
+    ".pw-gp-ranges a{display:grid;grid-template-columns:132px minmax(0,1fr) 44px;align-items:center;gap:12px;min-height:48px;border-top:1px solid var(--hs-line);color:var(--hs-ink);text-decoration:none;font-size:14px;}"
+    ".pw-gp-range-name{font-weight:600;}"
+    ".pw-gp-range-bar{height:10px;border-radius:5px;background:var(--hs-cream);overflow:hidden;}"
+    ".pw-gp-range-bar i{display:block;height:100%;border-radius:5px;background:var(--hs-blue);}"
+    ".pw-gp-range-count{text-align:right;color:var(--hs-muted);font-variant-numeric:tabular-nums;}"
+    ".pw-gp-table{width:100%;margin-top:12px;border-collapse:collapse;font-size:14px;color:var(--hs-ink);}"
+    ".pw-gp-table th{padding:0 0 8px;text-align:left;font-size:12px;font-weight:700;color:var(--hs-muted);}"
+    ".pw-gp-table td{height:48px;border-top:1px solid var(--hs-line);}"
+    ".pw-gp-table th+th,.pw-gp-table td+td{text-align:right;padding-left:12px;font-variant-numeric:tabular-nums;white-space:nowrap;}"
+    ".pw-gp-parts+.pw-gp-parts{margin-top:22px;}"
+    ".pw-gp-links{list-style:none;margin:8px 0 0;padding:0;}"
+    ".pw-gp-links a{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;border-top:1px solid var(--hs-line);color:var(--hs-ink);text-decoration:none;font-size:15px;line-height:1.3;font-weight:600;}"
+    ".pw-gp-links a span{flex:0 0 auto;font-size:13px;font-weight:500;color:var(--hs-muted);font-variant-numeric:tabular-nums;}"
+    ".pw-gp-fold summary{display:flex;align-items:center;min-height:48px;border-top:1px solid var(--hs-line);cursor:pointer;color:var(--hs-acc);font-size:14px;font-weight:700;list-style:none;}"
+    ".pw-gp-fold summary::-webkit-details-marker{display:none;}"
+    ".pw-gp-fold[open] summary{display:none;}"
+    ".pw-gp-fold .pw-gp-links{margin-top:0;}"
+    ".pw-gp-list{list-style:none;margin:12px 0 0;padding:0;}"
+    ".pw-gp-item a{display:grid;grid-template-columns:80px minmax(0,1fr);gap:4px 12px;align-items:center;padding:12px 0;border-top:1px solid var(--hs-line);color:var(--hs-ink);text-decoration:none;}"
+    ".pw-gp-pic{grid-row:1 / span 2;width:80px;height:80px;border-radius:10px;border:1px solid #edf2fa;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;}"
+    ".pw-gp-pic img{display:block;width:100%;height:100%;object-fit:contain;}"
+    ".pw-gp-item h3{margin:0;align-self:end;font-size:14px;line-height:1.35;font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}"
+    ".pw-gp-line{align-self:start;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;font-size:13px;color:var(--hs-muted);}"
+    ".pw-gp-line b{font-size:17px;font-weight:800;color:var(--hs-ink);}"
+    ".pw-gp-fall{color:#15803d;font-weight:700;}"
+    ".pw-gp-pager{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:18px;}"
+    ".pw-gp-pager a,.pw-gp-pager span{display:inline-flex;align-items:center;justify-content:center;min-width:48px;height:48px;padding:0 14px;border-radius:999px;border:1px solid var(--hs-line);background:#fff;color:var(--hs-ink);font-size:15px;font-weight:700;text-decoration:none;}"
+    ".pw-gp-pager .is-on{background:var(--hs-ink);border-color:var(--hs-ink);color:#fff;}"
+    ".pw-gp-go{display:flex;flex-wrap:wrap;gap:0 24px;}"
+    ".pw-gp-kind{margin-top:14px;padding:16px 16px 10px;background:#fff;}"
+    ".pw-gp-kind .pw-hs-h2 a{color:var(--hs-ink);text-decoration:none;}"
+    ".pw-gp-kind .pw-gp-chips{flex-wrap:wrap;overflow:visible;padding:12px 0 6px;}"
+    ".pw-gp-kind .pw-gp-chip{background:var(--hs-cream);}"
+    "@media (min-width:700px){"
+    ".pw-gp-crumbs,.pw-gp-head{padding-left:0;padding-right:0;}"
+    ".pw-gp-crumbs{padding-top:12px;}"
+    ".pw-gp-chips{flex-wrap:wrap;overflow:visible;padding:16px 0 0;}"
+    ".pw-gp-chip{height:40px;}"
+    ".pw-gp-cards{padding:18px 0 0;}"
+    ".pw-gp-sec,.pw-gp-kind{margin-top:20px;border-radius:20px;padding:24px 28px 22px;}"
+    ".pw-gp-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 20px;align-items:start;}"
+    ".pw-gp-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 32px;}"
+    ".pw-gp-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 32px;}"
+    "}"
+    "@media (min-width:1000px){.pw-gp-links{grid-template-columns:repeat(3,minmax(0,1fr));}}"
+)
+
+# A product of the list whose photo does not load leaves the page, as a card does (PROJECT_RULES.md 2).
+_LIST_SCRIPT = (
+    '(function(){var gone=function(i){var r=i.closest?i.closest(".pw-gp-item"):null;if(r&&r.parentNode){r.parentNode.removeChild(r);}};'
+    'var all=document.querySelectorAll(".pw-gp-pic img");for(var k=0;k<all.length;k++){'
+    'if(all[k].complete&&all[k].naturalWidth===0&&all[k].loading!=="lazy"){gone(all[k]);continue;}'
+    'all[k].addEventListener("error",function(e){gone(e.target);});}})();'
+)
+
+
+# ---- small words ----
+def _whole(amount: float, *, up: bool = False) -> str:
+    """A price in whole pounds, "£48", or to the penny under £10."""
+    if amount < 10:
+        return f"£{amount:,.2f}"
+    return f"£{(math.ceil(amount) if up else math.floor(amount)):,}"
+
+
+def _day(when: datetime | None) -> str:
+    moment = when.astimezone(timezone.utc) if when is not None else datetime.now(timezone.utc)
+    return f"{moment.day} {moment:%B %Y}"
+
+
+def _shops_words(count: int) -> str:
+    return "one UK shop" if count == 1 else f"{count:,} UK shops"
+
+
+def _range_name(item: PriceRange) -> str:
+    if item.low is None:
+        return f"Under £{item.high:,}"
+    if item.high is None:
+        return f"£{item.low:,} and over"
+    return f"£{item.low:,} to £{item.high:,}"
+
+
+def _range_href(query: str, item: PriceRange) -> str:
+    """The page's search between the range's prices: its own `min` and `max`."""
+    href = f"/search?q={quote(query, safe='')}"
+    if item.low is not None:
+        href += f"&min={item.low}"
+    if item.high is not None:
+        href += f"&max={item.high - 1}.99"
+    return href
+
+
+def facts_line(page: CategoryPage, facts: CategoryFacts) -> str:
+    """"64 brass wall lights listed in stock by 6 UK shops, from £25.99 to £1,150.\""""
+    if facts.count == 1:
+        return f"One product listed in stock tonight, at {facts.low}."
+    prices = f"from {facts.low} to {facts.high}" if facts.low != facts.high else f"at {facts.low}"
+    shops = f" by {_shops_words(len(facts.shops))}" if facts.shops else ""
+    return f"{facts.count:,} {page.say} listed in stock{shops}, {prices}."
+
+
+def page_title(page: CategoryPage, facts: CategoryFacts | None, number: int = 1) -> str:
+    """The page's title for a browser and a search result: its own name first, then what makes it
+    PicWise's; the count left out where the title would be cut."""
+    name = page.name if number <= 1 else f"{page.name}, page {number}"
+    if facts is not None and facts.count >= KEEP_PRODUCTS and len(facts.shops) > 1:
+        longer = f"{name}: {facts.count:,} in stock at {len(facts.shops):,} UK shops — {SITE_NAME}"
+        if len(longer) <= 70:
+            return longer
+    longer = f"{name} from UK shops — {SITE_NAME}"
+    return longer if len(longer) <= 70 else f"{name} — {SITE_NAME}"
+
+
+def page_description(page: CategoryPage, facts: CategoryFacts | None) -> str:
+    """What the page holds, in its own figures, for Google to show under its title."""
+    if facts is None or facts.count < 2:
+        return f"{page.name} from UK shops, listed as in stock and updated every night."
+    words = facts_line(page, facts)
+    if facts.ranges:
+        words += f" Half cost between {_whole(facts.lower)} and {_whole(facts.upper, up=True)}."
+    return f"{words} One mid-priced choice is Recommended, never by commission. Updated every night."
+
+
+# ---- parts of the page ----
+def _crumbs(page: CategoryPage) -> tuple[str, str]:
+    """The path from the home page to this one: its links, and the same as schema.org data."""
+    steps = [("Home", "/")] + [(step.name, page_path(step)) for step in path_to(page)]
+    items = "".join(
+        f'<li><a href="{escape(href, quote=True)}">{escape(name)}</a></li>'
+        if index < len(steps) - 1
+        else f'<li aria-current="page">{escape(name)}</li>'
+        for index, (name, href) in enumerate(steps)
+    )
+    data = {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+            {"@type": "ListItem", "position": index, "name": name, "item": canonical_url(href)}
+            for index, (name, href) in enumerate(steps, start=1)
+        ],
+    }
+    text = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
+    return (
+        f'<nav class="pw-gp-crumbs" aria-label="Breadcrumb"><ol>{items}</ol></nav>',
+        f'<script type="application/ld+json">{text}</script>',
+    )
+
+
+def _shown_parts(pages: Iterable[CategoryPage]) -> list[CategoryPage]:
+    """Pages to link to: with products enough tonight, as far as is known (`stands`)."""
+    return [page for page in pages if stands(page)]
+
+
+def _by_count(pages: Iterable[CategoryPage]) -> list[CategoryPage]:
+    """The most products first, as far as they are counted; else in the tree's order."""
+    return sorted(pages, key=lambda page: -(known_count(page.slug) or 0))
+
+
+def _part_meta(page: CategoryPage) -> str:
+    facts = known_facts(page.slug)
+    return f"{facts.count:,} from {facts.low}" if facts is not None and facts.count and facts.low else ""
+
+
+def _chips_html(pages: Iterable[CategoryPage], *, label: str) -> str:
+    chips = "".join(
+        f'<a class="pw-gp-chip" href="{page_path(page)}">{escape(page.name)}'
+        + (f"<span>{known_count(page.slug):,}</span>" if known_count(page.slug) else "")
+        + "</a>"
+        for page in pages
+    )
+    return f'<nav class="pw-gp-chips" aria-label="{escape(label, quote=True)}">{chips}</nav>' if chips else ""
+
+
+def _links_html(pages: Iterable[CategoryPage]) -> str:
+    return "".join(
+        f'<li><a href="{page_path(page)}">{escape(page.name)}'
+        + (f"<span>{escape(_part_meta(page))}</span>" if _part_meta(page) else "")
+        + "</a></li>"
+        for page in pages
+    )
+
+
+def _parts_html(page: CategoryPage, parts: list[CategoryPage]) -> str:
+    """Every part of the page's kind, under its heading ("Wall lights by material"): how many
+    products and from what price, the rest of a long heading folded, its links in the page."""
+    groups: dict[str, list[CategoryPage]] = {}
+    for part in parts:
+        groups.setdefault(part.by, []).append(part)
+    blocks = ""
+    for by, members in groups.items():
+        members = _by_count(members)
+        title = f"{page.name} by {by}" if by in _GROUPS else f"More {page.said}"
+        first, rest = members[:PARTS_SHOWN], members[PARTS_SHOWN:]
+        if len(rest) == 1:
+            first, rest = members, []
+        blocks += (
+            '<div class="pw-gp-parts">'
+            f'<h2 class="pw-hs-h2">{escape(title)}</h2>'
+            f'<ul class="pw-gp-links">{_links_html(first)}</ul>'
+            + (
+                f'<details class="pw-gp-fold"><summary>Show {len(rest)} more</summary>'
+                f'<ul class="pw-gp-links">{_links_html(rest)}</ul></details>'
+                if rest
+                else ""
+            )
+            + "</div>"
+        )
+    return f'<section class="pw-gp-sec">{blocks}</section>' if blocks else ""
+
+
+def _cost_html(page: CategoryPage, facts: CategoryFacts) -> str:
+    if not facts.ranges:
+        return ""
+    name = page.said
+    question = f"How much does {name} cost?" if page.mass else f"How much do {name} cost?"
+    most = max(item.count for item in facts.ranges)
+    rows = "".join(
+        f'<li><a href="{escape(_range_href(page.query, item), quote=True)}" rel="nofollow">'
+        f'<span class="pw-gp-range-name">{escape(_range_name(item))}</span>'
+        f'<span class="pw-gp-range-bar" aria-hidden="true"><i style="width:{max(3, round(100 * item.count / most))}%"></i></span>'
+        f'<span class="pw-gp-range-count">{item.count:,}</span></a></li>'
+        for item in facts.ranges
+    )
+    return (
+        '<section class="pw-gp-sec" aria-labelledby="pw-gp-cost">'
+        f'<h2 class="pw-hs-h2" id="pw-gp-cost">{escape(question)}</h2>'
+        f"<p>Half of the {facts.count:,} cost between {_whole(facts.lower)} and {_whole(facts.upper, up=True)}. "
+        f"The middle price is {_whole(facts.middle)}, the lowest {escape(facts.low)} and the highest {escape(facts.high)}.</p>"
+        f'<ul class="pw-gp-ranges" aria-label="How many in each range of prices">{rows}</ul></section>'
+    )
+
+
+def _shops_html(page: CategoryPage, facts: CategoryFacts) -> str:
+    if len(facts.shops) < 2:
+        return ""
+    named, rest = facts.shops[:SHOPS_NAMED], len(facts.shops) - SHOPS_NAMED
+    rows = "".join(
+        f"<tr><td>{escape(shop.name)}</td><td>{shop.count:,}</td><td>{escape(shop.low)}</td></tr>" for shop in named
+    )
+    more = f'<p class="pw-gp-small">And {rest} more {"shop" if rest == 1 else "shops"}.</p>' if rest > 0 else ""
+    return (
+        '<section class="pw-gp-sec" aria-labelledby="pw-gp-shops">'
+        f'<h2 class="pw-hs-h2" id="pw-gp-shops">{escape(f"Shops with {page.said}")}</h2>'
+        '<table class="pw-gp-table"><thead><tr><th scope="col">Shop</th><th scope="col">Products</th>'
+        f'<th scope="col">From</th></tr></thead><tbody>{rows}</tbody></table>{more}</section>'
+    )
+
+
+def _money(pence: int, currency: str) -> str:
+    from .price_notes import _money as money
+
+    return money(pence, currency, whole=True)
+
+
+def _fall_words(row: Listed) -> str:
+    if row.fall_pence <= 0 or row.since is None:
+        return ""
+    return f"{_money(row.fall_pence, row.currency)} less since {row.since.day} {row.since:%b}"
+
+
+def _item_html(row: Listed, query: str) -> str:
+    fall = _fall_words(row)
+    href = (
+        f"/out/feed?pid={quote(row.product_id, safe='')}&q={quote(query, safe='')}&src=landing&rec=0"
+    )
+    return (
+        f'<li class="pw-gp-item"><a href="{escape(href, quote=True)}" rel="nofollow sponsored noopener">'
+        f'<span class="pw-gp-pic"><img src="{escape(row.image, quote=True)}" alt="" width="80" height="80" loading="lazy" decoding="async"></span>'
+        f"<h3>{escape(row.title)}</h3>"
+        f'<span class="pw-gp-line"><b>{escape(row.price)}</b><span>at {escape(row.shop)}</span>'
+        + (f'<span class="pw-gp-fall">{escape(fall)}</span>' if fall else "")
+        + "</span></a></li>"
+    )
+
+
+def _changes_html(page: CategoryPage, facts: CategoryFacts) -> str:
+    """Whose price moved in the last 30 nights, by the cards' own rule (`price_history`), told only
+    when some did."""
+    if facts.down + facts.up == 0 or not facts.noted:
+        return ""
+    down = f"{facts.down:,} of the {facts.count:,} came down in price" if facts.down else ""
+    up = f"{facts.up:,} went up" if facts.up and facts.down else (f"{facts.up:,} of the {facts.count:,} went up in price" if facts.up else "")
+    words = " and ".join(part for part in (down, up) if part)
+    falls = "".join(_item_html(row, page.query) for row in facts.falls)
+    return (
+        '<section class="pw-gp-sec" aria-labelledby="pw-gp-changes">'
+        '<h2 class="pw-hs-h2" id="pw-gp-changes">Price changes in the last 30 nights</h2>'
+        f"<p>{escape(words)}.</p>"
+        + (f'<ul class="pw-gp-list" aria-label="The largest falls">{falls}</ul>' if falls else "")
+        + '<p class="pw-gp-small">Tonight\u2019s price beside the last one its shop kept for at least 7 nights, so a price raised '
+        "for a night and brought back is not counted as a fall.</p></section>"
+    )
+
+
+def pages_of_list(facts: CategoryFacts) -> int:
+    return max(1, -(-len(facts.listed) // PER_PAGE))
+
+
+def _list_html(page: CategoryPage, facts: CategoryFacts, number: int) -> str:
+    start = (number - 1) * PER_PAGE
+    rows = facts.listed[start:start + PER_PAGE]
+    if not rows:
+        return ""
+    last = pages_of_list(facts)
+    pager = ""
+    if last > 1:
+        address = page_path(page)
+        links = []
+        if number > 1:
+            links.append(f'<a href="{address}{"" if number == 2 else f"?page={number - 1}"}#all" rel="prev">Previous</a>')
+        for place in range(1, last + 1):
+            if place == number:
+                links.append(f'<span class="is-on" aria-current="page">{place}</span>')
+            elif place in {1, last} or abs(place - number) <= 2:
+                links.append(f'<a href="{address}{"" if place == 1 else f"?page={place}"}#all" aria-label="Page {place}">{place}</a>')
+        if number < last:
+            links.append(f'<a href="{address}?page={number + 1}#all" rel="next">Next</a>')
+        pager = f'<nav class="pw-gp-pager" aria-label="Pages of the list">{"".join(links)}</nav>'
+    left_out = ""
+    if number == last and facts.count > len(facts.listed):
+        left_out = (
+            f'<p class="pw-gp-small">The {len(facts.listed):,} cheapest of the {facts.count:,} are listed here. '
+            "For the rest, choose a range of prices above or a narrower kind.</p>"
+        )
+    return (
+        '<section class="pw-gp-sec" aria-labelledby="all">'
+        f'<h2 class="pw-hs-h2" id="all">{escape(f"All {facts.count:,} {page.say}, cheapest first")}</h2>'
+        f'<ul class="pw-gp-list">{"".join(_item_html(row, page.query) for row in rows)}</ul>'
+        f"{left_out}{pager}</section>"
+    )
+
+
+def _how_html(page: CategoryPage, facts: CategoryFacts) -> str:
+    chosen = (
+        "The Recommended is the one in the middle of the prices, so neither the cheapest nor the dearest decides it. "
+        if facts.first is not None and str(facts.first.provider_feed_decision_status or "") == "recommended"
+        else ""
+    )
+    links = (
+        hs._link(hs.PART_ADDRESSES["how_we_choose"], "How we choose the Recommended")
+        + hs._link(hs.PART_ADDRESSES["our_checks"], "Our checks")
+        + hs._link("/affiliate-disclosure", "Affiliate disclosure")
+    )
+    return (
+        '<section class="pw-gp-sec" aria-labelledby="pw-gp-how">'
+        '<h2 class="pw-hs-h2" id="pw-gp-how">How PicWise puts this page together</h2>'
+        f"<p>Every night PicWise reads its shops\u2019 own lists again and keeps the {escape(page.say)} they list as in stock, each at "
+        f"the shop\u2019s own price, cheapest first. {chosen}"
+        "No shop can pay for a place here. PicWise earns a commission from some shops when you buy after following a "
+        "link, and it never changes the order.</p>"
+        f'<div class="pw-gp-go">{links}</div></section>'
+    )
+
+
+def _beside_html(page: CategoryPage) -> str:
+    """The pages beside this one: the same page's other parts, the same heading's first."""
+    tree = category_tree()
+    above = tree.pages.get(page.under)
+    if above is None or not is_open(above, tree):
+        return ""
+    others = [other for other in open_children(above) if other.slug != page.slug]
+    others = _shown_parts(others)
+    same = _by_count(other for other in others if other.by == page.by)
+    rest = _by_count(other for other in others if other.by != page.by)
+    shown = (same + rest)[:BESIDE]
+    if not shown:
+        return ""
+    return (
+        '<section class="pw-gp-sec">'
+        f'<h2 class="pw-hs-h2">{escape(f"More {above.said}")}</h2>'
+        f'<ul class="pw-gp-links">{_links_html([above, *shown])}</ul></section>'
+    )
+
+
+def _cards_html(page: CategoryPage, facts: CategoryFacts) -> str:
+    answer = facts.first
+    # An offer that has ended since the night is no longer shown.
+    now = datetime.now(timezone.utc)
+    answer = _without_ended_offers(answer, now)
+    cards = _build_price_first_cards(resolution=answer, source_page="landing")
+    if not cards:
+        return ""
+    drawn = "".join(_render_choice_card(card, index) for index, card in enumerate(cards, start=1))
+    more = (
+        f'<nav class="pw-more" aria-label="More products"><p class="pw-counter">{len(cards)} of {facts.count:,}</p>'
+        f'<a class="pw-more-button" href="#all">See all {facts.count:,}</a></nav>'
+        if facts.count > len(cards)
+        else ""
+    )
+    return f'<div class="pw-gp-cards"><section class="pw-grid" data-card-count="{len(cards)}">{drawn}</section>{more}</div>'
+
+
+def _without_ended_offers(answer: Any, now: datetime) -> Any:
+    from dataclasses import replace
+
+    offers = tuple(getattr(answer, "provider_feed_offers", ()) or ())
+    kept = []
+    for product_id, offer in offers:
+        try:
+            end = datetime.fromisoformat(str((offer or {}).get("end") or "").replace("Z", "+00:00"))
+        except ValueError:
+            continue
+        if (end if end.tzinfo else end.replace(tzinfo=timezone.utc)) > now:
+            kept.append((product_id, offer))
+    return answer if len(kept) == len(offers) else replace(answer, provider_feed_offers=tuple(kept))
+
+
+def _head(page: CategoryPage, facts: CategoryFacts | None, *, number: int, indexed: bool, data: str) -> str:
+    title, description = page_title(page, facts, number), page_description(page, facts)
+    address = page_path(page) + (f"?page={number}" if number > 1 else "")
+    return (
+        ("" if indexed else NOINDEX_META)
+        + f"<title>{escape(title)}</title>"
+        f'<meta name="description" content="{escape(description, quote=True)}">'
+        f"{icon_links_html()}"
+        f"{indexable_head_html(address, title=title, description=description)}"
+        f"{data}"
+    )
+
+
+def _department_of(page: CategoryPage) -> str:
+    return path_to(page)[0].department
+
+
+def render_list_page(page: CategoryPage, *, number: int = 1, facts: CategoryFacts | None = None) -> str | None:
+    """A page of products, or None when its list has no such page number."""
+    facts = facts_of(page) if facts is None else facts
+    if number < 1 or number > (pages_of_list(facts) if facts.count else 1):
+        return None
+    crumbs, data = _crumbs(page)
+    parts = _shown_parts(open_children(page))
+    name = page.name if number == 1 else f"{page.name}, page {number}"
+    if not facts.count or facts.first is None:
+        main = (
+            f'{crumbs}<header class="pw-gp-head"><h1 class="pw-hs-h1">{escape(name)}</h1>'
+            f'<p class="pw-gp-facts">No shop on PicWise lists {escape(page.say)} as in stock tonight. '
+            "The lists are read again every night.</p></header>"
+            f"{_parts_html(page, parts)}{_beside_html(page)}"
+        )
+        return _page_html(page, main, _head(page, None, number=number, indexed=False, data=data))
+    status = str(facts.first.provider_feed_decision_status or "")
+    note = _PRICE_FIRST_DISCLOSURES.get(status, "") if number == 1 else ""
+    head = (
+        '<header class="pw-gp-head">'
+        f'<h1 class="pw-hs-h1">{escape(name)}</h1>'
+        f'<p class="pw-gp-facts">{escape(facts_line(page, facts))}</p>'
+        f'<p class="pw-gp-note">Updated {escape(_day(facts.prepared_at))}. {escape(note)}</p></header>'
+    )
+    if number > 1:
+        main = f"{crumbs}{head}{_list_html(page, facts, number)}{_beside_html(page)}"
+    else:
+        two = _cost_html(page, facts), _shops_html(page, facts)
+        pair = "".join(two)
+        main = (
+            f"{crumbs}{head}"
+            f"{_chips_html(_by_count(parts)[:TOP_PARTS], label=f'Parts of {page.said}')}"
+            f"{_cards_html(page, facts)}"
+            + (f'<div class="pw-gp-two">{pair}</div>' if all(two) else pair)
+            + _parts_html(page, parts)
+            + _changes_html(page, facts)
+            + _list_html(page, facts, 1)
+            + _how_html(page, facts)
+            + _beside_html(page)
+        )
+    indexed = number == 1 and facts.count >= KEEP_PRODUCTS
+    return _page_html(page, main, _head(page, facts, number=number, indexed=indexed, data=data))
+
+
+def _page_html(page: CategoryPage, main: str, head: str) -> str:
+    return hs.render_store_page(
+        title=page.name,
+        main_html=f'<div class="pw-gp">{main}</div><script>{PHOTO_VIEWER_SCRIPT}</script><script>{_LIST_SCRIPT}</script>',
+        styles=STORE_PAGES_STYLES + PRICE_NOTE_STYLES + PHOTO_VIEWER_STYLES + CATEGORY_STYLES,
+        nav_row=True,
+        current=_department_of(page),
+        head=head,
+    )
+
+
+def department_line(count: int) -> str:
+    kinds = "One kind" if count == 1 else f"{count} kinds"
+    return f"{kinds} from UK shops, listed as in stock and updated every night."
+
+
+def render_department_hub(page: CategoryPage) -> str:
+    """A department's page: its kinds, each with its parts, and their Recommended."""
+    crumbs, data = _crumbs(page)
+    kinds = _shown_parts(open_children(page))
+    by_query = {kind.query: kind for items in hs.load_departments().kinds.values() for kind in items}
+    pictured = [kind for kind in kinds if kind.query in by_query and by_query[kind.query].drawing]
+    # Whole rows only: one drawing alone beside an empty half says less than the list under it.
+    pictured = pictured[: len(pictured) - len(pictured) % TILES_IN_A_ROW]
+    tiles = "".join(
+        f'<a class="pw-hs-tile" href="{page_path(kind)}">'
+        f'<span class="pw-hs-tile-pic pw-hs-sand">{hs._background("soft")}{hs._drawing(by_query[kind.query].drawing, 144)}</span>'
+        f'<span class="pw-hs-tile-name">{escape(kind.name)}</span>'
+        + (f'<span class="pw-hs-tile-meta">{escape(_part_meta(kind))}</span>' if _part_meta(kind) else "")
+        + "</a>"
+        for kind in pictured
+    )
+    facts = current_kind_facts()
+    picks = tuple(
+        facts.kinds[kind.query].pick
+        for kind in _by_count(kinds)
+        if facts is not None and kind.query in facts.kinds and facts.kinds[kind.query].pick is not None
+    )[:8]
+    band = hs._band_html(hs.HomeFacts(prepared_at=facts.prepared_at, picks=picks), hs.PARTS_BUILT) if picks and facts else ""
+    blocks, alone = [], []
+    for kind in kinds:
+        parts = _by_count(_shown_parts(open_children(kind)))[:TOP_PARTS]
+        if not parts:
+            alone.append(kind)
+            continue
+        meta = _part_meta(kind)
+        blocks.append(
+            '<section class="pw-gp-kind">'
+            f'<h2 class="pw-hs-h2"><a href="{page_path(kind)}">{escape(kind.name)}</a></h2>'
+            + (f'<p class="pw-hs-page-line">{escape(meta)}</p>' if meta else "")
+            + _chips_html(parts, label=f"Parts of {kind.said}")
+            + hs._link(page_path(kind), f"See all {kind.said}")
+            + "</section>"
+        )
+    if alone:
+        # A kind with no parts of its own is one line of a list, not a box with one link in it. Where most are
+        # such, the list comes first and holds them all.
+        most = len(alone) > len(blocks)
+        rows = (
+            f'<section class="pw-gp-sec"><h2 class="pw-hs-h2">{"All kinds in" if most else "More in"} {escape(page.name)}</h2>'
+            f'<ul class="pw-gp-links">{_links_html(_by_count(kinds if most else alone))}</ul></section>'
+        )
+        blocks.insert(0 if most else len(blocks), rows)
+    title = f"{page.name} from UK shops — {SITE_NAME}"
+    named = ", ".join(kind.said for kind in _by_count(kinds)[:6])
+    description = (
+        f"{page.name} from UK shops: {named} and more, listed as in stock, each kind cheapest first with one mid-priced "
+        "choice Recommended. Updated every night."
+    )
+    head = (
+        f"<title>{escape(title)}</title>"
+        f'<meta name="description" content="{escape(description, quote=True)}">'
+        f"{icon_links_html()}{indexable_head_html(page_path(page), title=title, description=description)}{data}"
+    )
+    main = (
+        f'{crumbs}<header class="pw-gp-head"><h1 class="pw-hs-h1">{escape(page.name)}</h1>'
+        f'<p class="pw-gp-facts">{escape(department_line(len(kinds)))}</p></header>'
+        + (f'<section class="pw-hs-kinds" aria-label="{escape(page.name, quote=True)}"><div class="pw-hs-grid">{tiles}</div></section>' if tiles else "")
+        + band
+        + "".join(blocks)
+    )
+    return _page_html(page, main, head)
+
+
+def render_category_page(page: CategoryPage, *, number: int = 1) -> str | None:
+    """An open page as a visitor asks for it, or None when it has no such page number."""
+    if not page.query:
+        return render_department_hub(page) if number == 1 else None
+    return render_list_page(page, number=number)

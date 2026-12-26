@@ -63,10 +63,21 @@ row that waits at the gate is no cheaper offer yet (the look of 23/11).
 
 Behind one switch (`data/shop_cap_switch.json`, frozen with the code, 19.7.2): false, no
 shop is capped and the bot asks as before.
+
+Decision 4 of the strategy for Google of 27/11 (question (6) of 25/12, answered by the role:
+the general manager's order, step 4), behind its own word (`shared_first` in the same switch,
+false as built): «να μένουν πρώτα τα προϊόντα που τα πουλάνε κι άλλα καταστήματα, με όλες τις
+προσφορές τους». With it, a capped shop keeps first every product another shop sells too (by
+its code), whatever its price, before the thin kinds (`SHARED_STEP`), so that a product page
+for Google can show every shop's price: a product a cheaper shop keeps is no longer last for
+it, and the bot asks such products first too. A dearer copy still shows no card of its own on
+a search (one product is shown once, from the cheapest); it holds a place of the shop's most.
+For a trial on GitHub's runner only, `SHARED_FIRST_ENV` ("on" or "off") stands in for the word.
 """
 from __future__ import annotations
 
 import json
+import os
 from collections import Counter, defaultdict
 from dataclasses import dataclass, field, replace
 from pathlib import Path
@@ -90,6 +101,10 @@ SETTLE_ROUNDS = 5
 # The steps of 19.4, in order; a product's step is the first that fits it.
 THIN_STEP, CHEAPEST_STEP, KIND_STEP, REST_STEP, DEARER_STEP = range(5)
 STEPS = ("thin kinds", "cheapest kept", "with a kind", "the rest", "a cheaper shop's")
+# Decision 4 (module docstring), with its word on: before every step above.
+SHARED_STEP = -1
+SHARED_STEP_NAME = "sold by several shops"
+SHARED_FIRST_ENV = "PICWISE_SHARED_FIRST"
 _INFINITY = float("inf")
 
 
@@ -99,6 +114,19 @@ def shop_cap_on(path: Path = SWITCH_FILE) -> bool:
         return json.loads(path.read_text(encoding="utf-8")).get("cap") is True
     except (OSError, ValueError, AttributeError):
         return False
+
+
+def shared_first_on(path: Path | None = None) -> bool:
+    """Decision 4 (module docstring): `shared_first` true in the switch; for a trial on GitHub's
+    runner, `SHARED_FIRST_ENV` in its place."""
+    word = str(os.environ.get(SHARED_FIRST_ENV) or "").strip().lower()
+    if word in {"on", "off"}:
+        return word == "on"
+    try:
+        words = json.loads((path or SWITCH_FILE).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return False
+    return isinstance(words, dict) and words.get("shared_first") is True
 
 
 def _positive(value: Any) -> int:
@@ -377,7 +405,11 @@ def cap_shops(
         value = facts.prices[place]
         return (value == _INFINITY, value if value != _INFINITY else 0.0, facts.keys[place])
 
+    shared_first = shared_first_on()
+
     def step_of(place: int, dearer: bool) -> int:
+        if shared_first and shared[place]:
+            return SHARED_STEP
         if dearer:
             return DEARER_STEP
         if facts.thin[place]:
@@ -487,7 +519,8 @@ def cap_shops(
             "products": sizes[shop],
             "kept": len(chosen),
             "cut": sizes[shop] - len(chosen),
-            "kept_by_step": {STEPS[number]: by_step.get(number, 0) for number in range(len(STEPS))},
+            "kept_by_step": {**({SHARED_STEP_NAME: by_step.get(SHARED_STEP, 0)} if shared_first else {}),
+                             **{STEPS[number]: by_step.get(number, 0) for number in range(len(STEPS))}},
             "kept_from_before": sum(1 for place in chosen if in_before[place]),
             "kept_passed": sum(1 for place in chosen if has_passed[place]),
             "waiting_at_the_gate": len(waiting),
@@ -545,9 +578,13 @@ def shop_order(
     for place in members:
         by_shop[shops[place]].append(place)
 
+    shared_first = shared_first_on()
+
     def step(place: int) -> int:
         code = facts.codes[place]
         shared = bool(code) and len(sellers[code]) > 1
+        if shared_first and shared:
+            return SHARED_STEP
         if shared and low[code] < facts.prices[place]:
             if copies is not None:
                 copies.add(place)

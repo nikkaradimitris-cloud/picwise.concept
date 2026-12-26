@@ -103,7 +103,11 @@ limit, 91 pages answered).
    of another kind gone; the tyres' seasons kept (5,945); the meter's other 47 searches the same.
    Its «ανέβασε» is his: it changes what those searches show. Until a page is right a post does not
    lead to it (read before the post goes out).
-3. **How many came, and from where, never who** (his word of 24/11, «πόσοι ... όχι ποιος»): the
+3. **How many came, and from where, never who** (his word of 24/11, «πόσοι ... όχι ποιος»). **Its
+   first half read-only since 26/12** (`count_searches.py --visits`, the health run: the visits by
+   where they came from, from the site's own access log, numbers only; the 7 days to 24/12: none from
+   Instagram, Pinterest or our links, no shop's button pressed). Its second half, below, when the
+   posts bring visits: the
    visits and the presses of a shop's button counted by the word our own links carry (a post's
    `?s=ig`, `?s=pin`), numbers only, no cookie, nothing kept of a person; the same word passed on
    in Awin's own click reference, so that a commission says which channel brought it. First read
@@ -111,7 +115,14 @@ limit, 91 pages answered).
    words is his.
 4. Questions (5), (6) and (7) of 25/12 (a shop's main category changes only by a clear margin; the
    strategy's decision 4; a product back within 7 nights of its cut waits for its category), each
-   behind its switch with its numbers.
+   behind its switch with its numbers. **(7) built 26/12** (`e15ddc4`, `returning_needs_category` in
+   `data/checks_switch.json`, off). **(5) built 26/12** (`e3681af`, `main_margin` in
+   `data/shop_cap_switch.json`, 0; the night's note names each capped shop's second category). **(6)
+   built 26/12** (`cc0490c`, `shared_first` in `data/shop_cap_switch.json`, off; trial 51874468780: the
+   products two shops or more sell 2,774 -> 7,092, about 4,600 more places holding a second offer): put
+   to him when the product pages for Google are built. (6), decision 4 of the strategy of 27/11: a shop over its most keeps
+   first the products other shops sell too, with all their offers (today a product a cheaper shop
+   keeps is last), for the product pages of step 5.
 5. **Google's first part, built and hidden:** the strategy of 27/11 (the Project's PDF) and
    `docs/PICWISE_GOOGLE_PAGES_SPEC.md`, one kind first; then his «ναι», asked with a picture.
 6. **The price-drop notice** he asked for on 9/12 («θέλω να φτιαχτεί ο μηχανισμός για την ενημέρωση

@@ -1,5 +1,6 @@
 """The store's pages other than the home page (`docs/PICWISE_HOME_STORE_SPEC.md`, section 7;
-task H4): behind the home page's switch, each only once its part is built, never indexed.
+task H4): behind the home page's switch, each only once its part is built. The four that say how PicWise
+works are open to Google since the categories' pages (owner, 2026-12-25), the departments' never.
 """
 from __future__ import annotations
 
@@ -19,9 +20,19 @@ for path in (ROOT, ROOT / "src", HERE):
         sys.path.insert(0, str(path))
 
 from api.index import app as wsgi_app  # noqa: E402
+from picwise_surface import category_pages  # noqa: E402
 from picwise_surface import home_store, home_store_facts, store_pages  # noqa: E402
 from picwise_surface.home_store import Pick  # noqa: E402
 from picwise_surface.home_store_facts import DepartmentsFacts, KindFacts  # noqa: E402
+
+
+def setUpModule() -> None:
+    # With no category's page open: a link to a kind that has one leads there (`test_picwise_category_pages`).
+    category_pages.set_tree_for_tests(category_pages.NO_PAGES)
+
+
+def tearDownModule() -> None:
+    category_pages.set_tree_for_tests(None)
 
 
 def _call(path: str, query: str = "") -> tuple[str, dict[str, str], str]:
@@ -239,11 +250,16 @@ class TheFourPagesTests(_On, unittest.TestCase):
         home_store_facts.set_home_facts_for_tests(None)
         self.addCleanup(home_store_facts.set_home_facts_for_tests, None)
 
-    def test_each_answers_with_its_words_kept_from_google(self) -> None:
+    def test_each_answers_with_its_words_and_its_own_address(self) -> None:
         for path, (title, words) in self.PAGES.items():
             status, headers, page = _call(path)
             self.assertTrue(status.startswith("200"), path)
-            self.assertIn('<meta name="robots" content="noindex">', page)
+            # Open to Google, each as the one page it is: what a reader of a category's page is
+            # sent to for how the choices are made.
+            self.assertNotIn('name="robots"', page)
+            self.assertIn(f'<link rel="canonical" href="https://picwise.subby.cloud{path}">', page)
+            self.assertEqual(page.count("<title>"), 1)
+            self.assertRegex(page, r'<meta name="description" content="[^"]{60,200}">')
             text = _text(page)
             self.assertIn(f"ABOUT PICWISE {title}", text)
             for line in words:
