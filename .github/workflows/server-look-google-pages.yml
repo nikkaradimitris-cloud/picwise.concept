@@ -13,7 +13,7 @@
 # The repository is public and so is this log: secrets and links never printed; counts, kinds, words of
 # titles and shops' names only.
 #
-# Run: 55, 2026-12-26 23:55 Athens: the pages speed with photos at their size, every page.
+# Run: 56, 2026-12-26 24:00 Athens: searches that fit several kinds, and gifts.
 name: The pages for Google, counted (read-only)
 on:
   push:
@@ -142,28 +142,12 @@ jobs:
           persist-credentials: false
           ref: claude/pages-batch-5b
           path: new
-      - name: The pages' speed on a phone, before and after, on this runner
+      - name: Searches that fit several kinds, and gifts, in full
         env:
           PICWISE_PREPARED_CATALOGUE_FILE: ${{ runner.temp }}/look/catalogue.json.gz
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
-          pages=("/search?q=laptop" "/search?q=grey+corner+sofa" "/search?q=trainers" "/search?q=cordless+drill" /uk/laptops/ /uk/sofas/ /)
-          for one in "old 8101" "new 8102"; do set -- $one
-            python3 deployment/server/look_serve.py "$PWD/$1" $2 & server=$!
-            for i in $(seq 1 90); do curl -fs -o /dev/null "http://127.0.0.1:$2/search?q=laptop" && break; sleep 2; done
-            for page in "${pages[@]}"; do curl -s -o /dev/null -w "$page %{http_code} %{size_download} bytes\n" "http://127.0.0.1:$2$page"; done
-            echo "######## $1"
-            PICWISE_LOOK_SITE="http://127.0.0.1:$2" python3 deployment/server/look_speed.py "${pages[@]}" | grep -E "=====|performance |largest-contentful|total-byte|cumulative|uses-responsive|image-delivery|did not run"
-            mkdir -p shots; for size in "phone 412,1700 2.625" "pc 1366,900 1"; do set -- $size $2 $1
-              google-chrome --headless=new --no-sandbox --hide-scrollbars --force-device-scale-factor=$3 --window-size=$2 --virtual-time-budget=15000 --screenshot="$PWD/shots/x.png" "http://127.0.0.1:$4/search?q=cordless+drill" >/dev/null 2>&1; mv shots/x.png "shots/$4-$1.png"; set -- $one; done
-            kill $server; wait $server 2>/dev/null || true
-          done
-          ls -la shots
-      - uses: actions/upload-artifact@v4
-        with:
-          name: shots
-          path: shots
-          retention-days: 1
+          cd new && python3 ../deployment/server/look_words.py --leave-out GamingKit --first 6 "samsung galaxy" "samsung" "rtx 5070" "rtx 4060" "ryzen 7" "intel core i7" "switch" "computer" "apple" "dyson" "sony" "hp" "lenovo" "dell" "logitech" "makita" "dewalt" "bosch" "milwaukee" "lego" "nike" "fila" "adidas" "casio" "seiko" "chanel" "dior" "hugo boss" "tommy hilfiger" "michelin" "light" "tree" "machine" "pump" "charger" "cable" "adapter" "stand" "case" "bag" "cover" "set" "frame" "rack" "tray" "storage" "kids" "christmas" "valentines" "gifts for men" "gifts for her" "gifts for him under £50" "gifts for kids" "birthday gifts" "secret santa gifts" "gifts" "garden" "kitchen" "bathroom" "bedroom" "office"
       - name: Remove the copies
         if: always()
         run: rm -rf "$RUNNER_TEMP/look"

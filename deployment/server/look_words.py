@@ -56,6 +56,8 @@ def main(argv: list[str]) -> int:
         lost = [str(term) for term in (answer.provider_feed_unmatched_query_terms or ())] + [f"{term}:{many}" for term, many in (answer.provider_feed_partially_matched_terms or ())]
         families = [str(name) for name in getattr(answer, "provider_feed_ambiguous_product_families", ()) or ()]
         print(f"\nQ {query!r}: {int(getattr(answer, 'provider_feed_total_count', 0) or 0)} | kind {getattr(answer, 'understood_concept_id', '') or '-'} | not {lost} | asks {families} | {getattr(answer, 'resolver_state', '')}")
+        if getattr(answer, "kind_choices", ()) or getattr(answer, "understood_by_correction", False):
+            print(f"  as {getattr(answer, 'understood_concept_name', '')!r} | asks above the cards: {list(getattr(answer, 'kind_choices', ()) or ())}")
         for product in first[: given.first]:
             star = "★" if str(product.get("provider_product_id") or "") == recommended else " "
             price = parse_price_amount(str(product.get("price_text") or "")) or 0
