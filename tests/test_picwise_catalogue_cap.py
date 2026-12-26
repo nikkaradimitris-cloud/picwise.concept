@@ -17,7 +17,8 @@ kept beside the prepared file and read back as written, the next night's startin
 point; no file, or a broken one, starts afresh. And the products offered for the cap to
 name its candidates among (the checks' rules 19.6.2; the look of 23/11): they count for no
 category's size and no kind's share, none is kept, and they are named only where a place
-is open for them.
+is open for them. And a product that waits for its first check (9.4): it takes no place, and
+none shown leaves for it before it passed.
 
 Every row is local test data: fictional brands and shops, `.invalid` addresses.
 """
@@ -406,6 +407,77 @@ class OfferedTests(unittest.TestCase):
         prices = sorted(float(product.price_text) for product in named if product.category_text == SMALL[0])
         self.assertLess(prices[0], 10)
         self.assertGreater(prices[-1], 90)
+
+
+class WaitingTests(unittest.TestCase):
+    """A product that waits at the checks' gate takes no place (the checks' rules 9.4). On 2026-12-26 a
+    new shop came in with 4,214 pieces of clothing, none asked yet: counted in the kinds' shares, they
+    pushed 1,491 products of other shops' off the site and left the places empty."""
+
+    RINGS = JEWELLERY
+    NECKLACES = "Apparel & Accessories > Jewelry > Necklaces"
+
+    def setUp(self) -> None:
+        self.others = [
+            _product(10_000 + 100 * place + number, name, gtin=_gtin(10_000 + 100 * place + number))
+            for place, name in enumerate(SMALL) for number in range(20)
+        ]
+        self.rings = [_product(index, self.RINGS, price=1.0 + index, gtin=_gtin(index)) for index in range(20)]
+        self.necklaces = [_product(500 + index, self.NECKLACES, price=1.0 + index, gtin=_gtin(500 + index)) for index in range(8)]
+        self.new = [_product(20_000 + index, self.NECKLACES, price=1.0 + index, shop="New Shop", gtin=_gtin(20_000 + index))
+                    for index in range(40)]
+        self.shown = self.rings + self.necklaces + self.others
+        self.today = self.shown + self.new
+
+    def _night(self, before, passed=(), *, most: int = 30):
+        passed_keys = {row_key(product) for product in passed}
+        return cap_catalogue(self.today, [frozenset()] * len(self.today), feed_ctx=_context(self.today),
+                             kept_before=before, category_max=most, may_enter=lambda product: row_key(product) in passed_keys)
+
+    def _kept(self, result, products) -> int:
+        keys = {row_key(product) for product in products}
+        return sum(1 for product, kept in zip(self.today, result.keep) if kept and row_key(product) in keys)
+
+    def test_a_new_shop_s_products_push_out_none_before_they_pass(self) -> None:
+        before = frozenset(row_key(product) for product in self.shown)
+        result = self._night(before)
+        # 28 shown of 30 places; the 40 new necklaces bring the category to 68.
+        self.assertEqual(result.size, 30)
+        self.assertEqual((self._kept(result, self.rings), self._kept(result, self.necklaces), self._kept(result, self.new)), (20, 8, 0))
+        self.assertTrue(all(result.keep[: len(self.shown)]))
+        # The necklaces would hold 15 of the 30 places once theirs pass: seven more, so nine are asked.
+        named = [self.today[index] for index in result.candidates]
+        self.assertEqual(len(named), 9)
+        self.assertTrue(all(product.raw["merchant_name"] == "New Shop" for product in named))
+        # The note says what the category would hold with them, as before.
+        self.assertEqual(result.by_category["apparel & accessories > jewelry"], (68, 28))
+
+    def test_the_shown_ones_give_their_places_up_as_the_new_ones_pass(self) -> None:
+        before = frozenset(row_key(product) for product in self.shown)
+        first = self._night(before)
+        asked = [self.today[index] for index in first.candidates]
+        # Two pass: the two places left free are theirs, and no one leaves.
+        second = self._night(first.kept_keys, asked[:2])
+        self.assertEqual((self._kept(second, self.rings), self._kept(second, self.necklaces), self._kept(second, self.new)), (20, 8, 2))
+        # All nine pass: the necklaces come to their half of the places, and only then the rings give up theirs.
+        third = self._night(first.kept_keys, asked)
+        self.assertEqual((self._kept(third, self.rings), self._kept(third, self.necklaces + self.new)), (15, 15))
+        self.assertEqual(self._kept(third, self.necklaces), 8)
+        # At their share, no more of them are asked.
+        self.assertEqual(third.candidates, ())
+
+    def test_in_a_category_at_its_size_too(self) -> None:
+        # The share of 15% alone: 35 places, 20 rings and 15 necklaces shown.
+        more = [_product(700 + index, self.NECKLACES, price=30.0 + index, gtin=_gtin(700 + index)) for index in range(7)]
+        self.shown = self.rings + self.necklaces + more + self.others
+        self.today = self.shown + self.new
+        before = frozenset(row_key(product) for product in self.shown)
+        result = self._night(before, most=0)
+        self.assertEqual(result.size, 35)
+        self.assertTrue(all(result.keep[: len(self.shown)]))
+        self.assertFalse(any(result.keep[len(self.shown):]))
+        # The necklaces' share of 35 is 18 (the larger kind takes the odd place): three more, so four are asked.
+        self.assertEqual(len(result.candidates), 4)
 
 
 class GooglePoolFileTests(unittest.TestCase):
