@@ -57,6 +57,7 @@ from picwise_surface.seo import robots_txt
 from picwise_surface.home_store import home_store_on, render_home_store_page
 from picwise_surface.store_pages import dress_search_page
 from picwise_surface.home_store_facts import current_home_facts
+from picwise_surface.price_bar import price_not_met_note
 from picwise_surface.trends import load_trends_panel
 from picwise_ai.store import assist_directory
 
@@ -190,6 +191,7 @@ class PicwiseLocalApp:
         assist_refresh: bool = False,
         min_price: float | None = None,
         max_price: float | None = None,
+        price_written: bool = False,
     ) -> str:
         """Render the landing surface, honouring an inbound purchase-intent query.
 
@@ -207,6 +209,7 @@ class PicwiseLocalApp:
             assist_refresh=assist_refresh,
             min_price=min_price,
             max_price=max_price,
+            price_written=price_written,
         )
 
     def picwise_reference_html(
@@ -219,11 +222,15 @@ class PicwiseLocalApp:
         assist_refresh: bool = False,
         min_price: float | None = None,
         max_price: float | None = None,
+        price_written: bool = False,
         product_gone: bool = False,
     ) -> str:
         """The search page. `shown` is how many products "More" has opened the page to;
         `min_price` the price the buyer chose on the price bar (owner, 2026-11-12), and
         `max_price` the price the bar ends at (owner, 2026-11-15: «από έως»).
+        `price_written`: these prices were written in the search ("laptop under £300",
+        `picwise_search.price_words`), so a price no product stands at is said above the
+        results (`price_not_met_note`); the bar offers none such.
         `product_gone`: the buyer comes from a product's button whose product is no longer
         there (`routes`, `/out/feed`): one line above the results says so
         (`PRODUCT_GONE_NOTE`).
@@ -287,6 +294,8 @@ class PicwiseLocalApp:
             html = _inject_did_you_mean(html, resolution)
         elif SEARCH_IN_ENGLISH_REASON in tuple(getattr(resolution, "reason_codes", ()) or ()):
             html = _inject_search_in_english(html)
+        if price_written:
+            html = _above_results(html, price_not_met_note(resolution, min_price, max_price))
         if product_gone and not is_empty_search_query(query):
             html = _inject_product_gone(html, str(getattr(resolution, "display_query", "") or query))
         if is_empty_search_query(query):
@@ -869,14 +878,17 @@ PRODUCT_GONE_CHOICES = "Here are the current choices for \u201c{query}\u201d."
 def _inject_product_gone(html: str, query: str) -> str:
     """The line that says why the buyer sees this search's results, above them; a page
     with no results to show is left as it is."""
-    head = '<div class="pw-results-head">'
-    if head not in html:
-        return html
-    note = (
+    return _above_results(
+        html,
         f'<p class="pw-gone-note" role="status"><strong>{escape(PRODUCT_GONE_NOTE)}</strong> '
-        f"{escape(PRODUCT_GONE_CHOICES.format(query=' '.join(query.split())))}</p>"
+        f"{escape(PRODUCT_GONE_CHOICES.format(query=' '.join(query.split())))}</p>",
     )
-    return html.replace(head, note + head, 1)
+
+
+def _above_results(html: str, note: str) -> str:
+    """The page with a line above its results; without results, as it is."""
+    head = '<div class="pw-results-head">'
+    return html.replace(head, note + head, 1) if note else html
 
 
 def _inject_did_you_mean(html: str, resolution: Any) -> str:

@@ -34,6 +34,7 @@ from picwise_integrations import (  # noqa: E402
     send_subby_live_proof_event,
 )
 from picwise_search.live_search_resolver import parse_min_price, parse_shown_count  # noqa: E402
+from picwise_search.price_words import asked  # noqa: E402
 from picwise_surface.category_pages import PREFIX, department_href_of, indexed_paths, open_page  # noqa: E402
 from picwise_surface.category_view import render_category_page  # noqa: E402
 from picwise_surface.seo import (  # noqa: E402
@@ -100,6 +101,17 @@ def _response(
     return [body]
 
 
+def _search_asked(params: dict[str, list[str]]) -> dict[str, object]:
+    """The search a page answers: its words, and its price, chosen on the price bar (`min`, `max`) or else written
+    among the words ("laptop under £300", `picwise_search.price_words`), where it leaves them."""
+    typed = asked(params.get("q", [""])[0])
+    low, high = (parse_min_price(params.get(name, [""])[0]) for name in ("min", "max"))
+    if low is None and high is None:
+        written = typed.low is not None or typed.high is not None
+        return {"query": typed.words, "min_price": typed.low, "max_price": typed.high, "price_written": written}
+    return {"query": typed.words, "min_price": low, "max_price": high}
+
+
 def answer(environ: dict[str, object], start_response: StartResponse, local_app: "PicwiseLocalApp") -> list[bytes]:
     """Every request to the site, answered with `local_app`: the one table of routes, for
     the server (`api/index.py`, `deployment/server/wsgi_server.py`) and the local server
@@ -155,13 +167,10 @@ def answer(environ: dict[str, object], start_response: StartResponse, local_app:
         # on /?q=<intent> must see the decision result, not an empty landing.
         query_string = str(environ.get("QUERY_STRING", ""))
         params = parse_qs(query_string)
-        query = params.get("q", [""])[0]
         html = local_app.root_landing_html(
-            query,
             shown=parse_shown_count(params.get("shown", [""])[0]),
             assist_refresh=params.get("assist", [""])[0] == "1",
-            min_price=parse_min_price(params.get("min", [""])[0]),
-            max_price=parse_min_price(params.get("max", [""])[0]),
+            **_search_asked(params),
         )
         body = html.encode("utf-8")
         return _response("200 OK", "text/html; charset=utf-8", body, start_response)
@@ -271,13 +280,11 @@ def answer(environ: dict[str, object], start_response: StartResponse, local_app:
                 body = html.encode("utf-8")
                 return _response("200 OK", "text/html; charset=utf-8", body, start_response)
         html = local_app.picwise_reference_html(
-            query,
             source_page=source_page,
             shown=parse_shown_count(params.get("shown", [""])[0]),
             assist_refresh=params.get("assist", [""])[0] == "1",
-            min_price=parse_min_price(params.get("min", [""])[0]),
-            max_price=parse_min_price(params.get("max", [""])[0]),
             product_gone=params.get("gone", [""])[0] == "1",
+            **_search_asked(params),
         )
         body = html.encode("utf-8")
         return _response("200 OK", "text/html; charset=utf-8", body, start_response)

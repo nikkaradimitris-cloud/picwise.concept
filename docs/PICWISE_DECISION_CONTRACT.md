@@ -1027,6 +1027,18 @@ price", from 2026-11-19; from 2026-11-15 to 2026-11-19 they were read after offe
   departments: twenty times took out that monitor and a motherboard at the same price, nothing else, and forty
   still takes out both; ten times would take out real products (a handmade £880 knife, a £3,504 dinner service).
 - Pinned by `tests/test_picwise_price_bar.py`.
+- **A price written in the search, 2026-12-26** (within the owner's «φτιάξε ό,τι θεωρείς μετά από δική σου έρευνα ότι
+  στέκει»): "laptop under £300", "£100 to £200 watch", "£500 laptop", "watch £300 or less", "sofa under 500" answer as the
+  bar does at that price: the price leaves the words, the products outside it leave the answer, and there is no
+  Recommended, as with any price chosen. "Around £400" is a fifth either way. The heading and the bar say the prices read,
+  so a wrong reading is seen and changed with a finger; the bar moved wins over the words. Until then its words were words
+  to find: of 366 searches as shoppers write them, each of the 17 with a budget answered nothing or a wrong thing
+  ("trainers under £50" the shoe "Under Armour"). A number is a price only when it surely is one
+  (`picwise_search/price_words.py`): with a pound sign, or the word pounds where no weight is meant; else only after words
+  a limit follows, twenty or more, never before a unit, never below a hundred for a thing with a screen.
+- Where no product stands at the price written, the page shows the nearest, as the bar does, and one line above the results
+  says so: "Nothing up to £100 today. The cheapest here is £218." (`price_bar.price_not_met_note`).
+- Pinned by `tests/test_picwise_price_words.py`.
 
 ## The price's history on the cards, decided by the owner, 2026-11-13
 
