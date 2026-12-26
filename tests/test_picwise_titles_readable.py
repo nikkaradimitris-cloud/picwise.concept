@@ -31,6 +31,18 @@ class ReadableTitleTests(unittest.TestCase):
         self.assertEqual(readable_title("Fixturon&nbsp; Kettle &#8211; 1.7L"), "Fixturon Kettle – 1.7L")
         self.assertEqual(readable_title('Fixturon Monitor 22" Black & Silver'), 'Fixturon Monitor 22" Black & Silver')
 
+    def test_a_code_its_shop_cut_in_the_middle_is_read(self) -> None:
+        # GamingKit's titles end at 70 letters (the page of laptops, 2026-12-26).
+        for cut in ("&q", "&qu", "&quo", "&quot", "&quot;", "&amp;q", "&amp;quot"):
+            self.assertEqual(readable_title(f"Fixturon Laptop 39.6 cm (15.6{cut}"), 'Fixturon Laptop 39.6 cm (15.6"', cut)
+        for cut in (" &a", " &am", " &nb", " &nbs", "&#", "&#8", "&#821", "&#x20", " &amp;a"):
+            self.assertEqual(readable_title(f"Fixturon Kettle Black{cut}"), "Fixturon Kettle Black", cut)
+        # Whole codes, names with an "and" in them and a title that simply ends so stay as they are.
+        self.assertEqual(readable_title("Fixturon Kettle &#8211;"), "Fixturon Kettle –")
+        self.assertEqual(readable_title("Fixturon Kettle Black &amp;"), "Fixturon Kettle Black &")
+        for name in ("Tools from B&Q", "Fixturon T-shirt by h&m", "Fixturon Mug R&D", "Fixturon Set 5&10", "Fixturon b&q"):
+            self.assertEqual(readable_title(name), name)
+
     def test_a_row_s_title_is_readable_and_an_id_from_the_title_does_not_move(self) -> None:
         row = {"product_name": "Fixturon Monitor 22&quot;",
                "aw_deep_link": "https://fixture.example.invalid/out/m1"}
