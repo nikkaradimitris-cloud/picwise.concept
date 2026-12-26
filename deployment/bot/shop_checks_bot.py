@@ -91,7 +91,7 @@ import shop_catalogue_test as look  # noqa: E402
 from picwise_checks import bot_rows as B  # noqa: E402
 from picwise_checks import ledger as L  # noqa: E402
 from picwise_checks.rows import row_from_record, row_of, row_record  # noqa: E402,F401
-from picwise_checks.page_reader import NOTHING, Offer, PageRead, options_in_stock  # noqa: E402
+from picwise_checks.page_reader import NOTHING, Offer, PageRead, options_in_stock, with_prices_of_choices  # noqa: E402
 from picwise_checks.page_reader import read_catalogue_page, read_page_bytes, read_product_json  # noqa: E402
 from picwise_checks.verdicts import (  # noqa: E402
     NOTHING_ASKED, PageAnswer, Row, ShopNight, address_parts, page_verdict, shop_reads_pages, stock_reading, tie,
@@ -837,9 +837,9 @@ def judge(rows: Mapping[str, Row], result: ShopResult, *, shared_ids: Iterable[s
         verdict = page_verdict(row, answer, shop_reads_pages=reads_pages, shared_id=row.product_id in shared)
         site_price, regular, how, stock, options = None, None, "", "", ""
         if verdict.state == "passed" and answer.read.found:
-            options = answer.options or options_in_stock(answer.read)
             tied, how = tie(row, answer.read,
                             feed_rows_one_price=len(by_page.get(address_parts(row.address), ())) <= 1)
+            options = with_prices_of_choices(answer.options or options_in_stock(answer.read), answer.read, tied)
             site_price = tied.price if tied is not None else None
             regular = tied.regular if tied is not None else None
             stock = stock_reading(row, answer.read, tied)

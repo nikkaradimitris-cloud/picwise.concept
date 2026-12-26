@@ -24,6 +24,8 @@ import re
 from dataclasses import dataclass, field, replace
 from typing import Any, Iterable, Iterator, Mapping
 
+from .page_options import DIFFER, FROM, pre_ordered
+
 # The schema.org words of availability (the last part of their address, lower case).
 # Owner, 2026-11-12 and the rules' section 5.2: in stock is a state that lets the buyer
 # order now for delivery; pre-order, back-order and "in store only" are not (Proposed).
@@ -407,11 +409,13 @@ def read_shopify_product(data: Mapping[str, Any], *, pence: bool) -> PageRead:
         values = variant.get("options")
         if not isinstance(values, (list, tuple)):
             values = [variant.get(f"option{place}") for place in range(1, len(names) + 1)]
+        # A variant that can be ordered now for later is "available" too; its words say so (5.2: not in stock).
+        later = bool(available) and pre_ordered(" ".join([*map(_code, values), _code(variant.get("title"))]))
         offers.append(
             Offer(
                 price=price,
                 regular=_above(regular, price),
-                availability="" if available is None else ("instock" if available else "outofstock"),
+                availability="" if available is None else "preorder" if later else "instock" if available else "outofstock",
                 sku=_code(variant.get("sku")),
                 gtin=gtin14(variant.get("barcode")),
                 variant=_code(variant.get("id")),
@@ -457,6 +461,16 @@ def options_in_stock(read: PageRead) -> str:
         if values:
             found.append((name, list(values.values())[:OPTION_VALUES_KEPT]))
     return json.dumps(found, ensure_ascii=False, separators=(",", ":")) if found else ""
+
+
+def with_prices_of_choices(options: str, read: PageRead, tied: Offer | None) -> str:
+    """The options in stock with the page's word on their prices, when they differ: `FROM` where the card's own offer
+    (`tied`) is the cheapest of them, else `DIFFER` (a size named beside one price would be read as sold at it)."""
+    prices = {offer.price for offer in read.offers if offer.availability == "instock" and offer.price is not None}
+    if not options or len(prices) < 2:
+        return options
+    cheapest = tied is not None and tied.price is not None and tied.price <= min(prices) + 0.005
+    return f'{options[:-1]},["{FROM if cheapest else DIFFER}"]]'
 
 
 def words(text: str) -> set[str]:

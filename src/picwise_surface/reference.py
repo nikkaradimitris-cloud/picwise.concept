@@ -7,6 +7,7 @@ from decimal import Decimal, InvalidOperation
 from html import escape
 from urllib.parse import quote
 
+from picwise_checks.page_options import NAMED, PRICES_DIFFER
 from picwise_providers import category_scope
 from picwise_providers.decision_labels import (
     UNVERIFIED_RISK,
@@ -180,24 +181,41 @@ _VARIANT_HEADINGS = {
     "capacities": "Capacities",
     "power": "Power",
 }
-_VARIANTS_NAMED = 6
+# How many of a kind a line names: eight at most ("XS, S, M, L, XL, 2XL, 3XL, 4XL"), and no more than the two lines a
+# phone's card has room for hold, two values at least; "+3 more" says the rest.
+_VARIANTS_NAMED = 8
+_VARIANTS_LETTERS = 68
 
 
 def _variant_lines(kinds: object) -> list[str]:
-    """ "Colours at the shop: Black, Pink, White", one line a kind, six values at most and
-    then how many more."""
-    lines: list[str] = []
+    """ "Colours at the shop: Black, Pink, White", one line a kind, the first values and then how
+    many more. An option of the shop's own keeps its name ("Lock type at the shop: Key Lock,
+    Electronic Lock"). Where its choices differ in price and the card's is not the lowest of
+    them, the last line says so before it names them: a size beside one price would be read as
+    sold at it."""
+    named: list[tuple[str, list[str]]] = []
+    differ = False
     for kind, values in tuple(kinds or ()):  # type: ignore[arg-type]
-        heading = _VARIANT_HEADINGS.get(str(kind))
+        differ = differ or kind == PRICES_DIFFER
+        heading = str(kind)[len(NAMED):] if str(kind).startswith(NAMED) else _VARIANT_HEADINGS.get(str(kind))
         values = [str(value) for value in values if str(value).strip()]
         # One size in stock is a fact the shop's page gave (owner, 2026-11-24: «Μόνο τα
         # διαθέσιμα»); one value of another kind is the product's own.
-        if not heading or len(values) < (1 if kind == "sizes" else 2):
-            continue
-        named = ", ".join(values[:_VARIANTS_NAMED])
-        more = len(values) - _VARIANTS_NAMED
-        lines.append(f"{heading} at the shop: {named}" + (f" +{more} more" if more > 0 else ""))
+        if heading and len(values) >= (1 if kind == "sizes" else 2):
+            named.append((f"{'Size' if len(values) == 1 else heading} at the shop", values))
+    if differ and named:
+        named[-1] = (f"{named[-1][0]}, prices differ", named[-1][1])
+    lines = []
+    for heading, values in named:
+        for count in range(min(_VARIANTS_NAMED, len(values)), 0, -1):
+            more = len(values) - count
+            line = f"{heading}: {', '.join(values[:count])}" + (f" +{more} more" if more else "")
+            if len(line) <= _VARIANTS_LETTERS or count <= 2:
+                break
+        lines.append(line)
     return lines
+
+
 _PRICE_FROM_KIND = "price_from"
 # A size at a title's end, after " - ", " | ", " / " or ", " ("Tenconi Zip Up Hoodie - L",
 # "Bomber Jacket – Small", "Trainers - Size 10").
