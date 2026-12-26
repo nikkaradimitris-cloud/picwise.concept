@@ -13,7 +13,7 @@
 # The repository is public and so is this log: secrets and links never printed; counts, kinds, words of
 # titles and shops' names only.
 #
-# Run: 2026-12-26 20:00 Athens, the thirty-fifth: whether a shop's prices lost the VAT.
+# Run: 2026-12-26 20:10 Athens, the thirty-sixth: a shop's own page beside its feed, with and without VAT.
 name: The pages for Google, counted (read-only)
 on:
   push:
@@ -127,6 +127,7 @@ jobs:
           ssh -n picwise 'sudo cat /srv/picwise/shared/prepared/catalogue.json.gz' > "$RUNNER_TEMP/look/catalogue.json.gz"
           ssh -n picwise 'sudo cat /srv/picwise/shared/public/prepared.json' > "$RUNNER_TEMP/look/prepared.json"
           ssh -n picwise 'sudo cat /srv/picwise/shared/prepared/price_notes.json.gz' > "$RUNNER_TEMP/look/price_notes.json.gz"
+          ssh -n picwise 'sudo cat /srv/picwise/shared/checks/ledger.json.gz' > "$RUNNER_TEMP/look/ledger.json.gz"
           echo "the catalogue: $(( $(stat -c %s "$RUNNER_TEMP/look/catalogue.json.gz") / 1048576 )) MB"
       - name: Remove the key from the runner
         if: always()
@@ -135,6 +136,7 @@ jobs:
         env:
           PICWISE_PREPARED_CATALOGUE_FILE: ${{ runner.temp }}/look/catalogue.json.gz
           PICWISE_PRICE_NOTES_FILE: ${{ runner.temp }}/look/price_notes.json.gz
+          PICWISE_LEDGER_FILE: ${{ runner.temp }}/look/ledger.json.gz
           PYTHONDONTWRITEBYTECODE: "1"
         run: python3 deployment/server/look_vat.py
       - name: Remove the copies

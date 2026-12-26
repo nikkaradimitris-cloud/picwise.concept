@@ -17,6 +17,47 @@ from pathlib import Path
 sys.path[:0] = [str(Path.cwd()), str(Path.cwd() / "src"), str(Path(__file__).resolve().parent)]
 
 
+def ledger_look(products) -> None:
+    """Of the products whose own page the bots read, the page's price beside the feed's, by shop: the same, 1.2 times it
+    (the page with VAT, the feed without), five sixths of it (the other way), another."""
+    path = Path(os.environ.get("PICWISE_LEDGER_FILE") or "")
+    if not path.is_file():
+        print("no ledger")
+        return
+    from picwise_checks import ledger as checks_ledger
+    from picwise_providers.catalogue_memory import product_key
+    from picwise_providers.decision_labels import parse_price_amount
+    from picwise_providers.normalization import extract_merchant_name
+    from picwise_surface.shop_names import shop_display_name
+
+    book = checks_ledger.load(path)
+    found: dict[str, Counter[str]] = defaultdict(Counter)
+    examples: dict[str, list[str]] = defaultdict(list)
+    for product in products:
+        shop = shop_display_name(str(extract_merchant_name(product.raw) or ""))
+        entry = book.products.get(product_key(product))
+        site = parse_price_amount(str(getattr(entry, "site_price", "") or "")) if entry is not None else None
+        shown = parse_price_amount(product.price_text)
+        feed = parse_price_amount(str(product.raw.get("search_price") or product.raw.get("price") or ""))
+        if not site or not shown:
+            found[shop]["not read"] += 1
+            continue
+        site, feed = float(site), float(feed or shown)
+        same = abs(site - feed) < 0.006
+        kind = "same" if same else "page 1.2" if abs(site - 1.2 * feed) < 0.02 else "feed 1.2" if abs(feed - 1.2 * site) < 0.02 else "other"
+        found[shop][kind] += 1
+        found[shop]["shown is " + ("feed" if abs(float(shown) - feed) < 0.006 else "page" if abs(float(shown) - site) < 0.006 else "neither")] += 1
+        if kind != "same" and shop == "GamingKit" and len(examples[kind]) < 12:
+            examples[kind].append(f"feed {feed:,.2f}, page {site:,.2f} on {entry.price_on}, shown {float(shown):,.2f}: {product.title[:60]}")
+    for shop, counts in sorted(found.items(), key=lambda pair: -(pair[1]["page 1.2"] + pair[1]["feed 1.2"])):
+        if counts["page 1.2"] + counts["feed 1.2"] or shop in {"GamingKit", "Back to the Office", "Tooled Up", "Tyres UK"}:
+            print(f"L|{shop}|{dict(counts)}")
+    for kind, lines in examples.items():
+        print(f"GamingKit, {kind}:")
+        for line in lines:
+            print("   " + line)
+
+
 def main() -> int:
     from picwise_providers import prepared_catalogue
     from picwise_providers.normalization import extract_merchant_name
@@ -63,6 +104,7 @@ def main() -> int:
         print("   since: " + ", ".join(f"{day} {many}" for day, many in sorted(since[shop].items())))
         for line in examples[shop]:
             print("   " + line)
+    ledger_look(held.products)
     print("falls and rises: " + " ¦ ".join(f"{shop} {all_down[shop]}/{all_up[shop]}" for shop in sorted(set(all_down) | set(all_up), key=lambda s: -(all_down[s] + all_up[s]))[:45]))
     return 0
 
