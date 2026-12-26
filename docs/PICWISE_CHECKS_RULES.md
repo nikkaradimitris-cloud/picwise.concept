@@ -274,7 +274,10 @@ last 3 days the feed decides. Added here:
   discontinued, pre-order, back-order and "in store only" are not in stock, where a page
   says so (Proposed, as the bot's design of 23/10 had it,
   `docs/PICWISE_SERVER_ARCHITECTURE.md` 3.5; Shopify's catalogue says only whether a
-  variant can be bought).
+  variant can be bought). **From 27/12 a Shopify variant whose own words say pre-order or back-order
+  ("Pre-Order - Standard", "Blue (Pre-Order)") is read as not in stock** though it can be bought
+  (`page_options.pre_ordered`): on 26/12, 27 of the 269 products of Lightsin UK and Living and Home that name
+  their delivery could only be pre-ordered, and stood on the site as in stock.
 - A product hidden on the site's "sold out" comes back the night the site says in stock.
   It is no failure and trips no brake of section 7.2.
 - A product the site called sold out while its feed calls it in stock is asked again
@@ -303,7 +306,13 @@ price is the shop's own, as the feed's is.
    Recommended, the one shop shown for a product several sell.
 4. **It stands until the product's next reading.** When the feed's price for the row
    changes, the reading is old: the row is asked again before any product never asked
-   (section 10) and shows its feed's new price until then.
+   (section 10) and shows its feed's new price until then. **Mended on 26/12** (up on 27/12): the bot
+   held the page's price against the price shown, which from the second night on was the page's own;
+   the two were then the same, the page's price was let go and the card took the feed's again, every
+   second night, its price's history starting anew each time (EXG Pro's six products; GamingKit's
+   readings that differed: 330, 93, 398 on three nights). A row that shows its page's price now carries
+   its feed's beside it (`checks_applied.FEED_PRICE_COLUMN`), and the page is held against that
+   (`rows.row_of`).
 5. **The price's history starts again the night a row's price changes its source** (feed
    to site, or back), as it did the night sale prices were first read (`catalogue_memory`,
    `sale_prices_read_from`): no ▲ or ▼ is told for a change of source (`PROJECT_RULES.md`
@@ -355,7 +364,7 @@ is out, never forced in.
 
 ### 5.6 The shop
 
-1. **Left out by the owner** (`eligibility.LEFT_OUT_SHOPS`): as today; only his word. So Divine (26/10); PCHUB.UK from 10/12 («Αφαίρεσε το κατάστημα είναι προβληματικό», to the day's report: its feed priced 233 of its 238 products shown at £3, its brake held two nights running).
+1. **Left out by the owner** (`eligibility.LEFT_OUT_SHOPS`): as today; only his word. So Divine (26/10); PCHUB.UK from 10/12 («Αφαίρεσε το κατάστημα είναι προβληματικό», to the day's report: its feed priced 233 of its 238 products shown at £3, its brake held two nights running). **GamingKit from 27/12**, on the general manager's work (owner, 26/12, 14:45: «φτιάξε ό,τι θεωρείς μετά από δική σου έρευνα ότι στέκει και είναι σωστό»): its feed and its own pages say the price without VAT and only its basket adds it (two products of two kinds put in a basket on 26/12: £28.14 -> £33.77, £183.13 -> £219.75; the 27 products it and Back to the Office both sold stood at 0.81 of the other's price in the middle). No reader can see that, since the page and the feed agree. 4,970 products, none of a shop that pays. Back once its pages say what its basket charges.
 2. **A shop that cannot be checked** (owner, 22/11: 3 days; 14 on 21/11). It is so on a night when: its
    rows give no address of its own (an Awin link alone, which is never pressed); or its
    robots.txt disallows its product pages or answers 401 or 403; or it asks for a
@@ -485,6 +494,27 @@ is in the report days before, and Awin's readings have their own stop (5.6.3).
   1.09 is InStock UK's on 21/11, 5 of 10). A look names the cause and the shop is then set
   by hand, in a list kept in the repo with its date and reason (as
   `shop_words.LEARNED_TYPES` is): the site's prices stand there, or the reader is mended.
+- **A feed that leaves the VAT out** (26/12, up on 27/12; `brakes.feed_leaves_vat_out`): of the last 60
+  tied readings at least 20, at least 7 in 10 where the feed's price is the page's without the VAT, to the
+  penny. The reader is proven by that as by agreement, and the page's price stands: ANCHOR & CREW, 708 of
+  its 731 products shown at £45.83 for £55.00 since they came in.
+- **A feed that gives the regular price** (26/12, up on 27/12; `ledger.agrees`): a page that says the feed's price
+  as its regular one beside the lower price it sells at (Shopify's `compare_at_price`; schema.org's `ListPrice`,
+  `StrikethroughPrice`) agrees with the feed: its reader read this product's price, in pounds. Such readings count
+  for the reader's proof, the sale price is then the card's, and however far under the regular one it is no "price
+  far apart". The shops below that do so (MyBeauty.Boutique, Santoro Milan, Webbs Motorcycles) prove themselves by
+  it in three nights or so; their lines in the list by hand can then go.
+- **By hand, after the look of 26/12** (`page_prices.PAGE_PRICE_STANDS`, `ledger.page_price_stands`; run
+  51987654401, three products of each shop asked from the server, in London, as a buyer in the UK is
+  answered): MyBeauty.Boutique (365 of 365), Santoro Milan (713 of 1,796), Webbs Motorcycles (308 of 574)
+  give the regular price in their feed and sell at the sale price beside it ("Sale price £27.99 Regular
+  price £40.99"); Chargrilled £14.00 for £17.95 (26 of 27); Finediam's pages say 8% more than its feed on
+  all 4,727, in pounds (£309.96 for £287.00); Happy Days Factory Flowers dearer on 5 of 6. However far
+  apart the two are, the page's stands there (the next rule fails no product of theirs). Left at the
+  feed's: Optimum Nutrition UK, whose pages answered in euros, for Ireland, and WAU, in euros, for France.
+  The look runs again on a push of `claude/look-shop-prices` with the workflow's "Run" line and its shops.
+- **A new shop whose reader agrees with its feed on few of its products** after three nights is looked at
+  this way the same week: until then its card may say a price its page does not.
 - **Far apart**: a tied reading under half of the feed's price or over twice it is no
   price to show. The product is failed, `price far apart`, cut that night and asked again
   the next: one of the shop's two words is badly wrong.
@@ -1950,6 +1980,12 @@ passed the rules; one clone stopping leaves the other three.
   reads, the note), as the bot alone does (`record_round`, the code the bot alone now runs too).
   **A clone that kept no day** counts as stopped: its shops' answers so far count, none of its
   shops was asked whole, so their products stay as they were (21).
+- **What an answer keeps** (`answer_record`): its status, its address, its offers and codes; from 27/12 also its
+  options in stock ("o") and each offer's regular price ("g"), under names of their own, so that an earlier release
+  reads the file too. Until then neither was kept, and since every bot became a process of its own (28/11) the night
+  is recorded from these files alone: **no card had its page's sizes or colours from 28/11 to 27/12** (0 of 77,943
+  products on 26/12; asked for by the owner on 24/11). Found by asking the ledger how many products carry them; the
+  test that would have found it is now in `test_picwise_checks_clones` (a shop's sizes reach the recording).
 - The note's `shop_rule` says the clones and each one's hours; the health run reads the
   recording's result and each clone's, a clone that did not end well passing a limit.
 - **Behind `data/checks_clones.json`** (`"on": false`): off, `deploy.sh` keeps the bot alone

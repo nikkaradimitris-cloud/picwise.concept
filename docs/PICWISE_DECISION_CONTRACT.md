@@ -247,6 +247,14 @@ refused): 18 of InStock UK's 100, 1 of Lets Buy Books'; every other shop's loade
   again after a week, the others after two weeks. Only HTTP 404 and 410 call a photo
   gone; no answer, a refusal, a server error or too many asks is asked again the next
   night, never called gone.
+- **A picture that says there is none is no photo** (since the release of 2026-12-27, under his
+  «φτιάξε ό,τι θεωρείς μετά από δική σου έρευνα ότι στέκει και είναι σωστό», 26/12, 14:45). Awin
+  gives its own `noimage.gif` for a product its shop sent no picture of, and a shop its
+  "Image-Coming-Soon-Placeholder": both load, so the night's look never found them, and the
+  cards read "No image available". `normalization.is_no_picture` tells them by the picture's
+  own name; another of the feed's picture columns is taken when it holds one, and with none
+  the product is not shown. On the catalogue of 26/12: 2,830 products, every one of Natkina's
+  (1,597) and MOH's (814), 396 of GamingKit's.
 - The site reads the list (`PICWISE_GONE_PHOTOS_FILE`, `picwise_providers.product_photos`)
   and leaves those products out of every search: not shown, counted or recommended. A
   photo that answers again is back on the next list. The preparation keeps every product,
@@ -548,6 +556,26 @@ type and brand. The owner accepted these readings on 2026-10-17 («Οκ σε ό�
 decided that without a Recommended "Lowest price" goes, the same way, only on cards
 priced at or below the middle price («Ως τη μεσαία τιμή»): of three standing desks, a
 £630.99 one is not the lowest price.
+
+**Changed on 2026-12-27, under the owner's word of 2026-12-26, 14:45, to the list whose
+question (8) this was («φτιάξε ό,τι θεωρείς μετά από δική σου έρευνα ότι στέκει και είναι
+σωστό»): "Lowest price" is said of the cheapest product alone** (of two at the same lowest
+price, on both). It had stood on the second and the third too, while the cheapest, when two
+shops sell it, said "Sold by 2 shops". The others keep the line of their place ("2nd cheapest
+of 45"), and "Sold by N shops" is said beside the label, not in its place.
+
+**A search's word right before the kind's name, read in the whole title (2026-12-27, the same
+word of his).** Since 2026-10-17 it was read only beside the name, as in "floor lamp", so that
+"gucci perfume" and "amd motherboard" were answered with every scent and every board, and "king
+size firm mattress" with 3 products where "firm king size mattress" had 16. Now it is looked
+for anywhere in the product's own title; in its shop's type still only beside the name, so that
+no table lamp of a "Floor & Table Lamps" shelf is a floor lamp. Words that say another thing
+elsewhere in a title are read beside the name alone (`search_selection._READ_BESIDE_ONLY`:
+"coffee", "light", "extra"); what follows a word may make it another (`_NOT_THEN`: "emerald
+cut", "medium firm", a dress of "long sleeves"); "non-modular" is not modular. Of 5,960
+searches asked of the server's catalogue 1,282 changed, read one by one. **A British bed size
+is not the European one of the same name** (king 150 x 200 cm, European king 160 x 200): neither
+found by the other's name nor shown on its card.
 
 ## One shop in several networks, decided by the owner, 2026-10-22
 
@@ -877,8 +905,8 @@ The owner: «ένα μαγαζί πουλάει ένα ζευγάρι παπού
    first" 5). **Its variants named (owner's rules 1 and 2, 19/11; the drawing shown, and
    the card as it renders):** under the price's place, a line a kind, two kinds at most
    ("Colours at the shop: Black, White", "Sizes at the shop: 7, 8, 9, 10"; "Capacities",
-   "Power", and "Options" for prints and finishes, colours beside them), six values and
-   "+N more", from the titles of its shop's listings of it (`variant_names.
+   "Power", and "Options" for prints and finishes, colours beside them), as many values as two
+   lines of a phone's card hold (eight at most; six until 27/12) and "+N more", from the titles of its shop's listings of it (`variant_names.
    variant_values`): what tells them apart, the card's own colour or option first, sizes
    from small to large. A part several titles share and no variant ("- Sleep Mask
    Only") is left out; a title that differs in two things of a kind or in words that
@@ -965,8 +993,22 @@ look on the server first).
    (`page_reader.options_in_stock`, `ledger.Product.options`), its decisions carry them for
    3 days, and the preparation writes them on the row (`checks_applied.OPTIONS_COLUMN`,
    `shop_options`). The card names them ("Sizes at the shop: XS, S, M"; one size left is
-   named too), before the sizes its titles name (`variant_names.merged_variants`); its
-   colours and other options from both.
+   named too: "Size at the shop: 42"), before the sizes its titles name
+   (`variant_names.merged_variants`); its colours from both.
+
+   **What of a page's options a card says** (`picwise_checks.page_options`, 26/12, up on 27/12; from one catalogue page
+   of each Shopify shop, 2,060 products with options of their own): only a choice of the product. Not how it is
+   delivered or an offer ("In Stock, First 5 Orders, Special Deal", Lightsin UK's on 225 products), a quantity, a
+   wrapping, a yes and a no, a code, nor what can only be pre-ordered. One option a line: two of a kind ("Metal
+   Color", "Stone Color") are never read as one list. What is neither a colour nor a size keeps the shop's own name
+   ("Lock type at the shop: Key Lock, Electronic Lock") and is named only with two values or more. Sizes stand in
+   order, "Small" before "Large", "300 g" before "2.25 kg"; a mattress's lose the word every one repeats and the
+   centimetres in brackets. Two lines at most, a size and a colour before anything else, each as long as two lines of
+   a phone's card hold, then "+3 more".
+
+   **A size beside one price would be read as sold at it**, so where a page's choices in stock differ in price the
+   card says "From £80.00" when its own is the cheapest of them, else "Sizes at the shop, prices differ: …"
+   (`page_reader.with_prices_of_choices`): the shop's own prices held beside each other, nothing worked out.
 2. **The title without the size.** When the card names the sizes, a size at its title's
    end goes ("Tenconi Zip Up Hoodie - L" reads "Tenconi Zip Up Hoodie";
    `reference._title_without_size`).

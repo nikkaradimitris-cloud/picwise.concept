@@ -184,6 +184,12 @@ the shop, £19.20 with this offer".
 The card's shop line and its button name the shop as a buyer knows it, not as its
 affiliate programme is called: "View at Geepas", not "View at Geepas Partner Program"
 (`picwise_surface.shop_names`: only a programme's words come off, nothing is added).
+Where Awin's name is not the shop's at all, the card says what the shop's own site calls
+itself (`_OWN_NAMES`, since 2026-12-27; every shop's site asked on 26/12, run 51991570507):
+4,997 products read "View at Shopping Ads: Google & Bing" and the button opened
+Bennimarceau; Harfi is Sophelia & Co, Tyres UK is Tyres.net, Spacelift Creators Dalby UK.
+A new shop's name is held against its site's when it comes in (`claude/look-shop-prices`,
+`shop_price_look.py --names`).
 
 ## The Price Bar (2026-11-12)
 

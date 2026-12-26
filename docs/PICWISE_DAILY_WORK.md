@@ -98,7 +98,13 @@ limit, 91 pages answered).
    category words (run 51792522224; the AI could name them from their titles); Direnza, McIntosh UK and
    Tech Trade, feeds not imported for a week and more; Geekbuying and GL Technologies, joined of old,
    whose feeds are for the United States and date from May. To read each morning: the health's line "checks, the joined shops in
-   neither link", the shops new in the night, the AI's cost, what the checks say of each new shop.
+   neither link", the shops new in the night, the AI's cost, what the checks say of each new shop, and
+   of it whether its pages' prices are its feed's: the night's record gives "proof same/asked" and the
+   commonest ratio. Few the same after three nights: the look of the checks' rules 7.5 the same week (a
+   push of `claude/look-shop-prices`), or its cards say a price its pages do not (found so on 26/12: 6,852
+   products of seven shops, some for weeks). A shop whose page and feed agree and whose basket adds the VAT
+   (GamingKit) no reader sees: of a new shop one product's basket is read by hand, once. And its name:
+   Awin's is held against the one its own site gives itself (`--names`; `shop_names._OWN_NAMES`).
 2. **The shop window tells the truth.** The home page and the departments show a kind only when its
    search answers with it: on the site since 25/12 13:15 UTC (`c4a4d08`): the drum vacuum shown as the
    honest pick of robot vacuums left, and with the lexicon of 23/12 the signage display shown as the
@@ -142,14 +148,20 @@ limit, 91 pages answered).
 5. **The pages for Google, open in batches** (his word of 25/12, 15:50, above; the specification's section 0
    says how they are chosen, how a batch opens and how a page is taken back). **Batch 1, 26/12:** 462 pages:
    Furniture and Lighting whole, the main kinds of Tyres, Computers & tech, Jewellery & watches, Perfume,
-   Sports. **Batch 2, already in the file, closed:** 666 pages, the sizes of tyres and what is under the
-   kinds of computers: the two shops that pay with the most products, Tyres UK and Back to the Office. It opens
-   by `open` 2 in `data/category_pages.json`, with no preparation, a day or two after the first is seen
-   healthy; its first products were read on 26/12 (look 51870697198). **Batch 3:** tools, garden, lighting
-   again and golf, as My Tool Shed, Lights.co.uk and Discount Golf Store come in: the shops that pay first
-   (his word of 14:24), the candidates asked anew. **Batch 4:** kitchen, appliances, toys, and fashion,
-   jewellery, watches and perfume under their kinds (about 235 of these stand today; first the coarse words
-   on T-shirts and hoodies are put to him). Each morning: the look from
+   Sports. **Batch 2, 90 pages:** watches and jewellery by kind, metal, stone and maker, perfumes by size and
+   maker, storage beds by size: opened on 27/12 after 09:30 by the session of his Project (`open` 2 in
+   `data/category_pages.json`, nothing prepared; branch `claude/pages-batch-2-golf`), with every page saying
+   more of its products. **Batch 3, 253, closed until a second shop of computers comes in whose prices are
+   the ones a buyer pays** (GamingKit, left out on 27/12, was the second of nearly all of them). **Batch 4,
+   439, closed until a second company's products come in or Google has read the first ones well:** the 422
+   sizes and seasons of tyres, whose two shops are one company's (Delticom), nine computer pages nearly all
+   of one shop, eight kinds of mattress all of one maker's (its four shops here: `shop_names.company_of`).
+   Once a week the pages that wait are asked again on the night's catalogue
+   (`look_page_tables.py` on `claude/look-google-pages`): those that now have 8 products of 2 companies, none
+   over 95% of them, go to an open batch. ShopTo.Net, a shop that pays and sells computers' parts, is due
+   the night of 27/12. **Then:** tools, garden, lighting again and golf, as My Tool Shed, Lights.co.uk and Discount Golf
+   Store come in: the shops that pay first (his word of 14:24), the candidates asked anew; kitchen,
+   appliances, toys and fashion (first the coarse words on T-shirts and hoodies are put to him). Each morning: the look from
    outside (`check_site_pages.py`) reads 60 of the pages in the sitemap; one that says `noindex` or does not
    answer is a limit. After each batch, Search Console (his; its figures cannot be read from a session since
    Supermetrics' trial ended on 30/11).
@@ -181,8 +193,13 @@ one that changed does not go out as approved, it is drawn again and shown to him
   price, and the count is still 24. Look at 10:00 on each of the three days (updateScheduledPost,
   `draft`; everything else sent back as getScheduledPosts gives it). The session of his Project that
   made them wakes for the same look at 10:20: whoever finds it done leaves it.
+  The laptops' pin leads to `/uk/laptops/?s=pin` since 26/12 (the same four choices; Metricool's id changed
+  with it: read it afresh); the chair's goes to `/uk/office-chairs/?s=pin` at its morning's look.
 - **Batch 2:** six posts for 4/1 to 15/1, Monday, Wednesday, Friday, drawn by 2/1, of the shops that pay
-  then. Asked on 25/12 (14:35) whether the next batches may go out without waiting for his «ναι», a day
+  then. Two are drawn (26/12), with no price and no day's count in them: how to read a tyre (4/1, to
+  `/uk/tyres/`), the UK's bed sizes to scale (8/1, to `/uk/mattresses/`); January's price check for 6/1. Their
+  words: the campaign's doc; what draws them: `templates/` of the images' branch. Every link of a post ends
+  with `?s=pin` or `?s=ig`. Asked on 25/12 (14:35) whether the next batches may go out without waiting for his «ναι», a day
   after he is sent them; until he answers, they wait for it.
 
 ## Since 2026-11-07

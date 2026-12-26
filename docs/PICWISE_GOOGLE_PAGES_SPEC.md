@@ -46,6 +46,22 @@ search the page answers (`query`), the page above it (`under`), the heading that
   how many fall in each range of prices; each shop's number and lowest price; what came down in price in
   30 nights; every product, cheapest first, 24 a page, reached by plain links; its parts and the pages
   beside it; how the page is put together. A department without products of its own holds its kinds.
+- **What tells one product from the next, since 2026-12-27** (`title_facts`, `category_facts.makers_of`,
+  `tyre_marks`): under each title two or three facts its shop's own title says ("14-inch screen · 16GB
+  memory · 512GB SSD"), nothing worked out or looked up; what the kind costs by the fact it is chosen by
+  (memory, screen, capacity, bed size) and by maker, how many, the lowest to the penny, the middle price,
+  each linked to its page when it has one; on tyres, what the loads and speeds its own tyres carry mean, by
+  the trade's table. A table comes only when most titles say the fact (60%) and its groups are large enough
+  for a middle price (4). No makers for furniture, whose shops write a range's name there, nor a shop's own
+  label. A list of parts the tables already link to is left out.
+- **Shops of one company** (`shop_names.company_of`, each with where it was read: Tyres UK, which is
+  Tyres.net, and Tirendo, both Delticom's; Starlight Beds, The Sleep People, The Foam People and Extreme
+  Comfort, one maker of mattresses) are named as one's under the table of shops; the first line says how
+  many companies the shops are ("6 UK shops of 3 companies"), or counts none when they are all one's; the
+  title counts no shops then. A new shop that shares its owner with one of ours is written there.
+- **A bed's size** (`bed_sizes`): the page of mattresses and the page of beds say each British size in feet
+  and in centimetres, linked to its own page, and the European ones apart; a size's own page begins with
+  what the size is ("A king size mattress is 150 × 200 cm (5ft × 6ft 6in).").
 - **What Google reads:** a title and a description of the page's own figures; its one address; the path's
   `BreadcrumbList` and no data of a product (section 3); page 2 and on `noindex, follow`; links to the shops
   `sponsored nofollow`, through `/out/`, which `robots.txt` keeps crawlers off; a robot that comes all the
@@ -59,10 +75,26 @@ search the page answers (`query`), the page above it (`under`), the heading that
   first products read by eye. It stays with Google while it has 4 (`KEEP_PRODUCTS`); under that it answers,
   says `noindex` and leaves the sitemap and the site's links until they are back.
 - **The batches:** `open` in the file is the last batch open. A page of a later batch is nowhere: neither
-  served, linked nor in the sitemap.
+  served, linked nor in the sitemap. Batch 1, 462 pages, since 26/12. Batch 2, 90, since 27/12: what the
+  search's mend of 27/12 made possible (watches and jewellery by kind, metal, stone and maker, perfumes by
+  size and maker, storage beds by size). Batch 3, 253 of computers and their parts, waits: nearly all their
+  products are Back to the Office's, and the few of a second shop were GamingKit's, left out on 27/12
+  because its prices leave the VAT out; they open when a second shop of computers comes in whose prices are
+  the ones a buyer pays. Batch 4, 439, waits: the 422 sizes and seasons of tyres, whose two shops are one
+  company's, nine computer pages and eight kinds of mattress that are all The Sleep People's; they open
+  when a second company's products come in, or once Google has read the first ones well. Of the first batch
+  102 pages are one company's alone or nearly (46 of tyres, 19 of mattresses, 37 of computers and lights):
+  they stay, an address is for ever, and say whose the products are.
+- **A page of one shop** says its name in the first line ("269 laptops listed in stock by one UK shop, Back
+  to the Office, from ..."); its title counts no shops.
 - **What the site declares** (`seo.DECLARE_TO_GOOGLE`, on since his word of 25/12): `/sitemap.xml` with the
-  open pages, its line in `robots.txt`, the home page's `Organization` and `WebSite` data. Nothing is
-  submitted in Google's own tools by Claude: Search Console is his.
+  open pages, its line in `robots.txt`, the home page's `Organization` and `WebSite` data. On his word of
+  26/12, 14:12 («Άνοιξε το εσύ με το chrome») the site was verified in his Search Console with a file at its
+  root (`seo.GOOGLE_PROOF_PATH`, which stays) and the sitemap given there: 473 pages found, no error. What
+  else goes into Google's own tools still waits for his word.
+- **Bing**, and by it DuckDuckGo and Yahoo, is told of the open pages by IndexNow when a batch opens, never
+  every night: the key's file at the site's root (`seo.INDEXNOW_PATH`, open by design), `.github/scripts/
+  indexnow.py`, a push of `claude/indexnow` with the workflow's "Run" line. Free, no account (27/12).
 - **The rest of the site** leads to the pages: a tile, a chip or a menu's line that led to a kind's search
   leads to its page once it is open (`category_pages.page_href_of`).
 

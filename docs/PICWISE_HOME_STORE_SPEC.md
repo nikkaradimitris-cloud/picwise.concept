@@ -680,7 +680,8 @@ machine"): a matter of the search, not of this page; and the two colours and the
    price" and no place among the prices on its cards; the offer's words once, above.
 10. **The four pages' texts (7.3)**, his word for each.
 11. **"Our shops" (7.3)**: "Shopping Ads: Google & Bing" left out, the home page's number
-    of shops the same count; Awin's names as they are.
+    of shops the same count; Awin's names as they are. (Since 27/12 it is listed as what it is,
+    Bennimarceau: `shop_names._OWN_NAMES`, each shop's own site asked its name on 26/12.)
 12. **The other pages (7.4)**: the store's header without the departments' row, its footer
     and its ground on the search's page and the info pages.
 13. **Two colours a little darker (7.4)**, for the 4.5:1 of 5.12.
