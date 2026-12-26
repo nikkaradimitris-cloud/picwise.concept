@@ -51,10 +51,28 @@ METHOD_PATHS = ("/how-picwise-works", "/how-we-choose", "/our-checks", "/our-sho
 # φτιάξε με τα κριτήρια της google το καλύτερο δυνατό αποτέλεσμα ... και τμηματικά ανεβαζέτα». Off,
 # `/sitemap.xml` answers as a page not found and the four of `METHOD_PATHS` say `noindex`.
 DECLARE_TO_GOOGLE = True
+# Google's proof that the site is its owner's: the file Search Console asks for at the site's root, for his
+# account, and reads again from time to time (his word of 2026-12-26, 14:12, of the sitemap to be given there:
+# «Άνοιξε το εσύ με το chrome»). Its name is no secret. Without it his account loses the site there.
+GOOGLE_PROOF_PATH = "/google3a978441923837e0.html"
 # Crawlers stay off the redirect to the shops, which records a click, and off the two
 # routes that act when called. The search is not blocked: its pages carry `noindex`,
 # which Google reads only on a page it may fetch (the spec, section 2).
 _ROBOTS_RULES = ("User-agent: *", "Disallow: /out/", "Disallow: /subby-proof", "Disallow: /cron/")
+# What a robot, a link's preview or a tool says it is, in the line where a browser names itself. Not every
+# robot listens to `robots.txt`: on 2026-12-26, hours after the categories' pages opened, one asked 1,750 of the
+# shops' buttons, and a shop's network counts whoever follows them as a visitor's click. "Cubot" is a phone.
+_ROBOT = re.compile(
+    r"(?<!cu)bot\b|crawl|spider|slurp|external(?:hit|agent|fetcher)|headless|lighthouse|^whatsapp/|scrapy|"
+    r"\bcurl/|\bwget/|python-|python/|aiohttp|httpx|libwww|go-http-client|okhttp|java/|axios|node-fetch|"
+    r"claude|anthropic|perplexity",
+    re.IGNORECASE,
+)
+
+
+def says_it_is_a_robot(agent: str | None) -> bool:
+    """Whether the asker names itself a robot or a tool; one that calls itself a browser is not known."""
+    return bool(_ROBOT.search(str(agent or "")))
 
 
 def declares_to_google() -> bool:
@@ -141,6 +159,11 @@ def robots_txt() -> str:
     if declares_to_google():
         text += f"Sitemap: {canonical_url(SITEMAP_PATH)}\n"
     return text
+
+
+def google_proof() -> str:
+    """The proof's one line, as Google writes it: its own file's name."""
+    return f"google-site-verification: {GOOGLE_PROOF_PATH.lstrip('/')}"
 
 
 def sitemap_xml(more: Iterable[str] = ()) -> str:

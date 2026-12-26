@@ -326,7 +326,8 @@ class TheDownloadTests(unittest.TestCase):
 
         def urlopen(url: str, timeout: float):
             asked.append(url)
-            return CutShort() if "31" in url else real(url, timeout=timeout)
+            # The longer list's link alone: a temporary folder's name may hold a "31" of its own.
+            return real(url, timeout=timeout) if url == self.link else CutShort()
 
         with mock.patch.object(awin_adapter, "urlopen", urlopen):
             path, errors = self.ask()

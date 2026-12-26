@@ -37,11 +37,14 @@ from picwise_search.live_search_resolver import parse_min_price, parse_shown_cou
 from picwise_surface.category_pages import PREFIX, department_href_of, indexed_paths, open_page  # noqa: E402
 from picwise_surface.category_view import render_category_page  # noqa: E402
 from picwise_surface.seo import (  # noqa: E402
+    GOOGLE_PROOF_PATH,
     INDEXABLE_PATHS,
     METHOD_PATHS,
     SITEMAP_PATH,
     declares_to_google,
+    google_proof,
     robots_txt,
+    says_it_is_a_robot,
     sitemap_xml,
 )
 from picwise_surface.home_store import PART_ADDRESSES, PARTS_BUILT, home_store_on  # noqa: E402
@@ -70,7 +73,7 @@ _SUGGESTIONS_CACHE_CONTROL = "public, max-age=3600"
 # minutes, so that going back to it is immediate.
 CATEGORY_CACHE_CONTROL = "public, max-age=600"
 # Beside the categories' pages, what answers a request for its headers alone.
-_HEAD_PATHS = frozenset({"/", "/robots.txt", SITEMAP_PATH, *INDEXABLE_PATHS, *METHOD_PATHS})
+_HEAD_PATHS = frozenset({"/", "/robots.txt", GOOGLE_PROOF_PATH, SITEMAP_PATH, *INDEXABLE_PATHS, *METHOD_PATHS})
 
 
 def _response(
@@ -132,6 +135,9 @@ def answer(environ: dict[str, object], start_response: StartResponse, local_app:
     if path == "/robots.txt":
         body = robots_txt().encode("utf-8")
         return _response("200 OK", "text/plain; charset=utf-8", body, start_response)
+
+    if path == GOOGLE_PROOF_PATH:
+        return _response("200 OK", "text/html; charset=utf-8", google_proof().encode("utf-8"), start_response)
 
     if path == SITEMAP_PATH and declares_to_google():
         # The pages Google may index, each at its one address (`picwise_surface.seo`): the
@@ -284,6 +290,21 @@ def answer(environ: dict[str, object], start_response: StartResponse, local_app:
         return _response("200 OK", "text/html; charset=utf-8", body, start_response)
 
     if path == "/out/feed":
+        if says_it_is_a_robot(environ.get("HTTP_USER_AGENT")):
+            # `robots.txt` asks every robot to stay off the shops' buttons; one that comes all the same is given
+            # no shop's address, and nothing is recorded: it is no visitor's click.
+            body = b"This address takes a visitor to a shop. Robots are asked to stay off it: /robots.txt\n"
+            start_response(
+                "403 Forbidden",
+                [
+                    ("Content-Type", "text/plain; charset=utf-8"),
+                    ("Content-Length", str(len(body))),
+                    ("Cache-Control", "no-store"),
+                    ("X-Robots-Tag", "noindex, nofollow"),
+                    *SECURITY_HEADERS,
+                ],
+            )
+            return [body]
         query_string = str(environ.get("QUERY_STRING", ""))
         query_params = parse_qs(query_string)
         product_id = (query_params.get("pid") or [""])[0]

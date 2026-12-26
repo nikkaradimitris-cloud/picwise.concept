@@ -37,7 +37,7 @@ from picwise_nlu.concept_understanding import (  # noqa: E402
     with_tyre_size,
 )
 from picwise_providers.ai_shelves import AI_KEY_COLUMN, key_of  # noqa: E402
-from picwise_providers.awin_adapter import _with_aisle  # noqa: E402
+from picwise_providers.awin_adapter import _named_by_its_size, _with_aisle  # noqa: E402
 from picwise_providers.contracts import ProviderProduct  # noqa: E402
 from picwise_providers.search_selection import select_provider_products_for_query  # noqa: E402
 from test_picwise_price_first import _ean  # noqa: E402
@@ -225,6 +225,15 @@ class NamedByTheSizeTests(unittest.TestCase):
         ):
             with self.subTest(row=row):
                 self.assertEqual(_with_aisle(self._row(*row)).title, row[0])
+
+    def test_on_a_broader_shelf_of_a_vehicle_s_parts_too(self) -> None:
+        # The AI put 29 of Tyres UK's tyres on a shelf above the tyres' own (2026-12-26).
+        row = self._row("Winguard SnowG 3", "Nexen", "185/55 R14 80T")
+        wheels = "Vehicles & Parts > Vehicle Parts & Accessories > Motor Vehicle Parts > Motor Vehicle Wheel Systems"
+        for shelf in (f"{wheels} > Motor Vehicle Tires > Automotive Tires", wheels, "Vehicles & Parts > Vehicle Parts & Accessories"):
+            self.assertEqual(_named_by_its_size(row, row.raw, shelf), "Nexen Winguard SnowG 3 185/55 R14 80T", shelf)
+        for shelf in (f"{wheels} > Motor Vehicle Rims & Wheels > Automotive Rims & Wheels", "Hardware > Tool Accessories", ""):
+            self.assertEqual(_named_by_its_size(row, row.raw, shelf), "", shelf)
 
     def test_its_answers_stay_under_the_name_the_shop_wrote(self) -> None:
         before = self._row("Wintrac", "Vredestein", "205/55 R16 94H")

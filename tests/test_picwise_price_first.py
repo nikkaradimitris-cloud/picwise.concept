@@ -354,7 +354,7 @@ class _PageMixin:
                     [pid, title, title.split()[0], row.get("type", "Kettles"),
                      row.get("category", "Kitchen Appliances"),
                      f"https://fixture.example.invalid/out/{pid}",
-                     f"https://fixture.example.invalid/img/{pid}.jpg", row["price"], "GBP",
+                     row.get("image", f"https://fixture.example.invalid/img/{pid}.jpg"), row["price"], "GBP",
                      "1", row.get("shop", "Fixture Store One"), fixture_description(),
                      "local_test_fixture", row.get("ean", ""), row.get("mpn", "")]
                 )

@@ -287,6 +287,32 @@ class Rules6WhatIsCutTests(unittest.TestCase):
         self.assertEqual(result[0].raw[applied.PRICE_SOURCE_COLUMN], applied.SHOP_SITE)
         self.assertNotIn("sale_price", result[0].raw)
 
+    def test_5_3_4_the_pages_price_stands_night_after_night(self) -> None:
+        """Found 2026-12-26: the bot held a page's price against the price shown, which was the page's own
+        from the night before, so the two were the same, the page's price was let go and the card took the
+        feed's again, every second night (EXG Pro 6 products, 1, 6; GamingKit 330, 93, 398)."""
+        from picwise_checks import ledger as L
+        from picwise_checks.rows import row_of
+        from picwise_checks.verdicts import PASSED, ShopNight, Verdict
+
+        feed = tuple(_product(number, price="24.99") for number in range(1, 26))
+        # Twenty of the twenty-five say on their page what the feed says; five say less.
+        said = {product_key(product): 24.99 if number < 20 else 21.79 for number, product in enumerate(feed)}
+        ledger, shown = L.Ledger(), feed
+        for day in range(1, 6):
+            night = date(2026, 12, day)
+            rows = {row_of(product).key: row_of(product) for product in shown}
+            readings = {key: L.Reading(page=Verdict(PASSED, by="by code"), site_price=price, tie="code")
+                        for key, price in said.items()}
+            L.record_night(ledger, night, rows, readings, {"Kettles": ShopNight(catalogue_read=True)}, shown=rows.keys())
+            made = L.decisions(ledger, night, rows, shown=rows.keys())
+            shown = applied.apply_checks(feed, decisions=made, switch=True)
+            with self.subTest(night=night):
+                self.assertEqual([product.price_text for product in shown], ["24.99"] * 20 + ["21.79"] * 5)
+                self.assertEqual({row_of(product).price for product in shown}, {24.99})
+        # A column of that name of the feed's own says nothing of a row at its feed's price.
+        self.assertEqual(row_of(_product(1, price="24.99", raw={applied.FEED_PRICE_COLUMN: "3.00"})).price, 24.99)
+
 
 class Rules9TheCapsGateTests(unittest.TestCase):
     def setUp(self) -> None:

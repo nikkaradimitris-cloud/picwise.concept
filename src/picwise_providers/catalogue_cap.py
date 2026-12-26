@@ -26,7 +26,14 @@ are one group. Then:
   image; a stock state that varies across the feed), among them those sold by more than
   one shop first, and each such tier spread over its price range from the cheapest to
   the dearest, so every search keeps cheap, middle and dear choices; ties go by the
-  row's id, so the same ones come each night.
+  row's id, so the same ones come each night;
+- a product that waits at the checks' gate (`may_enter`) takes no place, only names itself a
+  candidate (the checks' rules 9.4: «Τη θέση τους μέσα στο όριο των 12.000 την παίρνουν
+  προϊόντα που πέρασαν τον έλεγχο»): tonight's shares count the products that may hold a
+  place, so the ones shown give theirs up as the new ones enter, not before. On 2026-12-26
+  Discount Golf Store came in with 4,214 pieces of clothing, none asked yet; counted in the
+  shares, they pushed 1,491 of other shops' off the site and left the places empty (clothing
+  11,805 -> 10,314, of 12,000).
 
 The search holds what the cap keeps. Owner, 2026-11-08: «Το 15% που είχα πει αφορούσε
 ένα πλαφόν ... έτσι ώστε να μην μπει κάποιο κατάστημα με έναν τεράστιο όγκο και αλλάξει
@@ -244,7 +251,8 @@ def cap_catalogue(
     τον έλεγχο»): a product not kept the night before takes a place only when it says so;
     the ones it holds back that the cap would choose next, one and a quarter times the
     places left open and at least 4 a kind (every one, in a category under its size), are
-    the candidates the checks' bot asks next.
+    the candidates the checks' bot asks next. The places open to a kind are those it would have
+    with its waiting ones in; until they pass, no product shown leaves for them.
 
     `offered` (positions in `products`): the products of a shop over the most a shop passes
     that wait at the gate, given only for the cap to name among them the candidates a place
@@ -328,22 +336,28 @@ def cap_catalogue(
             by_part: dict[str, list[int]] = defaultdict(list)
             for index in indices:
                 by_part[parts[index]].append(index)
-            quotas = fair_quotas({part: len(found) for part, found in by_part.items()}, size or 0)
+            # Tonight's places are shared among the products that may hold one: one that waits at
+            # the gate takes none. The share each kind would have with its waiting ones in says
+            # only how many of them are asked next (module docstring, 2026-12-26).
+            tonight = fair_quotas(
+                {part: sum(1 for index in found if not waiting[index]) for part, found in by_part.items()}, size or 0
+            )
+            ahead = fair_quotas({part: len(found) for part, found in by_part.items()}, size or 0)
             chosen: set[int] = set()
             for part, found in by_part.items():
-                quota = quotas.get(part, 0)
+                quota = tonight.get(part, 0)
                 earlier = [index for index in found if keys[index] in before]
                 if len(earlier) >= quota:
                     picked = _pick(earlier, quota, rank, order)
                 else:
                     later = [index for index in found if keys[index] not in before and not waiting[index]]
                     picked = earlier + _pick(later, quota - len(earlier), rank, order)
-                    open_places = quota - len(picked)
-                    held = [index for index in found if waiting[index]]
-                    if category in offered_over:
-                        held = held + offered_over[category].get(part, [])
-                    if open_places > 0 and held:
-                        candidates.update(_pick(held, max(4, -(-5 * open_places // 4)), rank, order))
+                open_places = ahead.get(part, 0) - len(picked)
+                held = [index for index in found if waiting[index]]
+                if category in offered_over:
+                    held = held + offered_over[category].get(part, [])
+                if open_places > 0 and held:
+                    candidates.update(_pick(held, max(4, -(-5 * open_places // 4)), rank, order))
                 chosen.update(picked)
             for index in indices:
                 keep[index] = index in chosen

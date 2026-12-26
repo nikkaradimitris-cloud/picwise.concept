@@ -533,7 +533,10 @@ def _named_by_its_size(product: ProviderProduct, raw: Mapping[str, Any], shelf: 
     """The name of a tyre whose row says its size in its description alone, its maker and its size with
     its model ("Vredestein Wintrac 205/55 R16 94H"), all the shop's own words; "" for any other row."""
     size = " ".join(str(raw.get("description") or "").split())
-    if not size or len(size) > _SIZE_AT_MOST or "tires" not in shelf.lower():
+    # A shelf of tyres, or a broader one of a vehicle's parts, which the AI gave 29 of them ("Motor Vehicle
+    # Wheel Systems", 2026-12-26): a size with its rim there is a tyre's. A shelf of rims is not.
+    on = shelf.lower()
+    if not size or len(size) > _SIZE_AT_MOST or not ("tires" in on or on.startswith("vehicles & parts") and "rims" not in on):
         return ""
     parts = size.split()
     if not any(_RIM_RE.match(part) for part in parts) or not all(_OF_A_SIZE_RE.match(part) for part in parts):

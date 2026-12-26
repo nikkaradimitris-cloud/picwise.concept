@@ -216,13 +216,13 @@ class PrintConfusionsTests(unittest.TestCase):
         self.assertIn("  banks: deployed: 0 products, no card (which do you mean: power banks, money banks, piggy banks;", out)
         self.assertIn("  pad: deployed: 1 products, by their words, of the kinds tablet 1", out)
         # In short.
-        # The searches by a product's own name: as deployed, the pills are tablets; with this
-        # checkout's rules, "vitamin tablets" finds the vitamin by its words, and "kids
-        # tablet", whose word no product carries, lists the tablets.
+        # The searches by a product's own name: as deployed, the pills are tablets; "vitamin
+        # tablets" finds the vitamin by its title, with either rules, and "kids tablet", whose
+        # word no product carries, lists the tablets.
         self.assertIn("  deployed: 7 of 8 searches of a kind: electrolyte tablets 11, kids tablet 11, tablet 11,"
-                      " tablets 11, vitamin tablets 11, mouse 1, sugar mice 1", out)
+                      " tablets 11, mouse 1, sugar mice 1, vitamin tablets 1", out)
         self.assertIn("  this checkout: 0 of 7 searches of a kind: \n", out)
-        self.assertIn("  vitamin tablets: deployed: 17 (tablet) S 11/12 (4 in the first 4) U 0 | this checkout: 1"
+        self.assertIn("  vitamin tablets: deployed: 1 (tablet) S 1/1 (1 in the first 4) U 0 | this checkout: 1"
                       " products, by their words, of the kinds (doubtful) 1", out)
         self.assertNotIn("shop.invalid", out)
         self.assertNotIn("== 7.", out)
@@ -278,7 +278,7 @@ class PrintConfusionsTests(unittest.TestCase):
         # site answers from the stored kinds, where the pills are still tablets.
         self.assertRegex(out, r"  45 pages read; 45 show the copy's cards, card for card")
         self.assertIn("  7 of 45 pages read (45 the copy's cards, card for card): electrolyte tablets 11, kids tablet 11,"
-                      " tablet 11, tablets 11, vitamin tablets 11, mouse 1, sugar mice 1", out)
+                      " tablet 11, tablets 11, mouse 1, sugar mice 1, vitamin tablets 1", out)
         self.assertNotIn("== 6.", out)
 
     def test_an_unreadable_file_says_so(self) -> None:

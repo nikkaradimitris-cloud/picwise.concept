@@ -29,6 +29,9 @@ NIGHTS_STOPPED = 2
 PROOF_NIGHTS = 7
 PROOF_MIN_READINGS = 20
 PROOF_SAME_SHARE = 0.7
+# 7.5 (2026-12-26): a feed that leaves the VAT out: its price is the page's divided by this, to the
+# penny (rounded, or cut at the penny).
+VAT = 1.2
 # 5.6.3: a reading of Awin that would put out many shops at once waits for the owner.
 AWIN_MAX_SHOPS = 3
 AWIN_MAX_PRODUCTS_SHARE = 0.05
@@ -100,6 +103,20 @@ def reader_proven(nights: Iterable[tuple[int, int]]) -> bool:
     the same as the feed's: only then may the reader overrule the feed in that shop."""
     proof = reader_proof(nights)
     return proof.tied >= PROOF_MIN_READINGS and proof.same >= PROOF_SAME_SHARE * proof.tied
+
+
+def vat_left_out(site: float, feed: float) -> bool:
+    """Whether the feed's price is the page's without the VAT, to the penny."""
+    return feed > 0 and -0.0051 < site / VAT - feed < 0.0101
+
+
+def feed_leaves_vat_out(pairs: Iterable[tuple[float, float]]) -> bool:
+    """7.5: of a shop's last tied readings (the page's price, the feed's), at least 20, at least 7
+    in 10 say the feed's price is the page's without the VAT: the reader reads the right place, as
+    one that agrees with the feed does, and the feed's price is not one a buyer pays (ANCHOR &
+    CREW, 708 of 708 on 2026-12-26: a bracelet of £55.00 at £45.83 in its feed)."""
+    read = [vat_left_out(site, feed) for site, feed in pairs]
+    return len(read) >= PROOF_MIN_READINGS and sum(read) >= PROOF_SAME_SHARE * len(read)
 
 
 def awin_waits(shops_out: int, products_out: int, shown: int) -> bool:

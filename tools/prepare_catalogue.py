@@ -641,7 +641,7 @@ def _main_department() -> dict[str, object]:
             f"prepare_catalogue: a shop's main category (over {note['most']:,} products): {note['shops_over']} shops, "
             f"{note.get('shops_out', 0)} of them out (their main category closed), {note.get('cut', 0):,} products"
             " outside their main category left out"
-            + "".join(f"; {entry['shop']} {entry['kept']:,} of {entry['products']:,} ({entry['main']}"
+            + "".join(f"; {entry['shop']} {entry['kept']:,} of {entry['products']:,} ({' and '.join([entry['main'], *(entry.get('also') or ())])}"
                       + (", CLOSED" if entry["closed"] else "")
                       + (f", {entry.get('main_rows', 0):,} of its {entry.get('rows', 0):,} rows; second "
                          f"{entry['second']} {entry.get('second_rows', 0):,}" if entry.get("second") else "")

@@ -11,6 +11,8 @@ search, and of the shop's further photos: «όποιος στέλνει επιπ
   when opened;
 - the page carries the viewer: it opens over the page and closes with a second tap, the
   ✕, a tap beside it, Esc, a swipe down or the back button; the heart stays the heart's;
+- a photo that is Awin's small copy opens as the shop's own, larger one: asked for only then, shown when it has
+  come, the copy meanwhile (2026-12-27);
 - the home page carries none of it.
 
 Every product is local test data: fictional brands and shops, `.invalid` addresses.
@@ -32,7 +34,7 @@ for path in (ROOT, ROOT / "src", ROOT / "tests"):
 
 from fixture_support import fixture_description  # noqa: E402
 from picwise_providers.awin_adapter import clear_awin_feed_parse_cache  # noqa: E402
-from picwise_providers.normalization import MAX_EXTRA_IMAGES, extra_image_urls  # noqa: E402
+from picwise_providers.normalization import MAX_EXTRA_IMAGES, extra_image_urls, large_image_url  # noqa: E402
 from picwise_providers.state import clear_provider_feed_pipeline_cache  # noqa: E402
 from picwise_surface.photo_viewer import PHOTO_VIEWER_SCRIPT, PHOTO_VIEWER_STYLES  # noqa: E402
 from test_picwise_design_2026_10_31 import _call, _cards, _ean13  # noqa: E402
@@ -40,7 +42,7 @@ from test_picwise_design_2026_10_31 import _call, _cards, _ean13  # noqa: E402
 _COLUMNS = (
     "aw_product_id", "product_name", "brand_name", "product_type", "merchant_category",
     "aw_deep_link", "aw_image_url", "additional_image_link", "search_price", "currency", "in_stock",
-    "merchant_name", "description", "data_provenance", "ean",
+    "merchant_name", "description", "data_provenance", "ean", "merchant_image_url",
 )
 
 
@@ -68,6 +70,25 @@ class ExtraImageTests(unittest.TestCase):
         self.assertEqual(extra_image_urls({"additional_image_link": ""}, ""), ())
 
 
+class LargeImageTests(unittest.TestCase):
+    COPY = "https://images2.example.invalid/?w=200&h=200&url=ssl%3Ashop.example.invalid%2Fa.jpg"
+
+    def test_the_shops_own_when_the_cards_is_a_copy(self) -> None:
+        own = "https://shop.example.invalid/a.jpg"
+        self.assertEqual(large_image_url({"merchant_image_url": own}, self.COPY), own)
+        # The site is served over https: a picture over http is asked for over https.
+        self.assertEqual(large_image_url({"merchant_image_url": "http://shop.example.invalid/a.jpg"}, self.COPY), own)
+
+    def test_none_when_there_is_no_other(self) -> None:
+        own = "https://shop.example.invalid/a.jpg"
+        for raw, main in (
+            ({"merchant_image_url": own}, own), ({"merchant_image_url": ""}, self.COPY), ({}, self.COPY), (None, ""),
+            ({"merchant_image_url": "a.jpg"}, self.COPY), ({"merchant_image_url": "https://shop.example.invalid/a b.jpg"}, self.COPY),
+            ({"merchant_image_url": "https://shop.example.invalid/Image-Coming-Soon-Placeholder.png"}, self.COPY),
+        ):
+            self.assertEqual(large_image_url(raw, main), "", raw)
+
+
 class CardPhotoTests(unittest.TestCase):
     def setUp(self) -> None:
         path = Path(tempfile.mkdtemp()) / "feed.csv"
@@ -82,6 +103,7 @@ class CardPhotoTests(unittest.TestCase):
                     f"https://fixture.example.invalid/out/{pid}", f"https://fixture.example.invalid/img/{pid}.jpg",
                     extras, f"{10 + 3 * index}.00", "GBP", "1", "Fixture Store One", fixture_description(),
                     "local_test_fixture", _ean13(f"50{index:010d}"),
+                    f"http://shop.example.invalid/large/{pid}.jpg?a=1&b=2" if index == 3 else "",
                 ])
         previous = os.environ.get("AWIN_FEED_FILE")
         os.environ["AWIN_FEED_FILE"] = str(path)
@@ -127,6 +149,17 @@ class CardPhotoTests(unittest.TestCase):
         self.assertNotIn("pw-zoom-count", card)
         self.assertNotIn("pw-photo-extras", card)
         self.assertIn('class="pw-zoom-hint"', card)
+
+    def test_the_shops_larger_photo_waits_for_the_tap(self) -> None:
+        card = self.cards["k3"]
+        self.assertIn('data-photos="1" data-large="https://shop.example.invalid/large/k3.jpg?a=1&amp;b=2"', card)
+        # The card itself still asks for the small copy alone.
+        self.assertIn('src="https://fixture.example.invalid/img/k3.jpg"', card)
+        self.assertNotIn('src="https://shop.example.invalid', self.page)
+        self.assertNotIn("data-large", self.cards["k2"])
+        # The copy is shown at once; the shop's takes its place only when it has come and is larger.
+        self.assertIn("if(copy.naturalWidth>than.naturalWidth){then(copy.src);}", PHOTO_VIEWER_SCRIPT)
+        self.assertIn('getAttribute("data-large")', PHOTO_VIEWER_SCRIPT)
 
     def test_the_page_carries_the_viewer(self) -> None:
         self.assertIn(PHOTO_VIEWER_SCRIPT.strip()[:40], self.page)
