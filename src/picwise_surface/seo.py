@@ -111,9 +111,37 @@ def icon_links_html() -> str:
     )
 
 
-def indexable_head_html(path: str, *, title: str, description: str) -> str:
+# What a link to the site shows where it is shared (WhatsApp, Facebook, X, Pinterest): one picture for the site and one
+# for each department with pages of its own, 1200 x 630, drawn with the site's own drawings. Until 27 December 2026 it was
+# the site's small icon.
+_SHARE_PATH = "/assets/picwise/share/"
+_SHARE_WORDS = {
+    "furniture": "Furniture",
+    "lighting": "Lighting",
+    "car-tyres": "Car tyres",
+    "computers": "Computers & tech",
+    "jewellery-watches": "Jewellery & watches",
+    "perfume": "Perfume",
+    "sports": "Sports",
+}
+
+
+def _share_picture_html(department: str) -> str:
+    named = _SHARE_WORDS.get(department, "")
+    address = canonical_url(f"{_SHARE_PATH}{department if named else 'site'}.png")
+    words = f"PicWise: {named}, in stock at UK shops, cheapest first" if named else "PicWise: four choices from UK shops, one of them Recommended"
+    return (
+        f'<meta property="og:image" content="{escape(address, quote=True)}">'
+        '<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">'
+        f'<meta property="og:image:alt" content="{escape(words, quote=True)}">'
+        '<meta name="twitter:card" content="summary_large_image">'
+    )
+
+
+def indexable_head_html(path: str, *, title: str, description: str, department: str = "") -> str:
     """What a page Google may index adds to its head: its one address, and how a link to
-    it is shown where it is shared. `title` and `description` are the page's own."""
+    it is shown where it is shared. `title` and `description` are the page's own;
+    `department` the one it belongs to, for its picture."""
     address = escape(canonical_url(path), quote=True)
     return (
         f'<link rel="canonical" href="{address}">'
@@ -123,8 +151,7 @@ def indexable_head_html(path: str, *, title: str, description: str) -> str:
         f'<meta property="og:title" content="{escape(title, quote=True)}">'
         f'<meta property="og:description" content="{escape(description, quote=True)}">'
         f'<meta property="og:url" content="{address}">'
-        f'<meta property="og:image" content="{escape(canonical_url(LARGE_ICON_PATH), quote=True)}">'
-        '<meta name="twitter:card" content="summary">'
+        f"{_share_picture_html(department)}"
     )
 
 

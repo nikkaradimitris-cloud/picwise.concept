@@ -672,7 +672,7 @@ def _head(page: CategoryPage, facts: CategoryFacts | None, *, number: int, index
         + f"<title>{escape(title)}</title>"
         f'<meta name="description" content="{escape(description, quote=True)}">'
         f"{icon_links_html()}"
-        f"{indexable_head_html(address, title=title, description=description)}"
+        f"{indexable_head_html(address, title=title, description=description, department=_department_of(page))}"
         f"{data}"
     )
 
@@ -802,7 +802,7 @@ def render_department_hub(page: CategoryPage) -> str:
     head = (
         f"<title>{escape(title)}</title>"
         f'<meta name="description" content="{escape(description, quote=True)}">'
-        f"{icon_links_html()}{indexable_head_html(page_path(page), title=title, description=description)}{data}"
+        f"{icon_links_html()}{indexable_head_html(page_path(page), title=title, description=description, department=page.department)}{data}"
     )
     main = (
         f'{crumbs}<header class="pw-gp-head"><h1 class="pw-hs-h1">{escape(page.name)}</h1>'
