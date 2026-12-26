@@ -34,9 +34,17 @@ shops on the site are not asked again.
   read from outside; anything worse, the release before goes back the same hour and he is told;
 - it is written in PROGRESS.md and the handoff the same day.
 
-**What still waits for his word:** the site's words and its look, the rules and the mission, money,
-Google, a legal text, a secret or an account, `main` (the list "What it always asks first" below).
-Building one of these behind its switch, with its numbers, does not wait: the switch does.
+**His word for Google, 25/12, 15:50 Athens:** «Δεν με ενδιαφέρει να μάθω τώρα βγάλε live σελίδες των
+κατηγοριών τα καταστήματα αλλάζουν κατά καιρούς η σελίδες είναι η υποδομή στο google φτιάξε με τα
+κριτήρια της google το καλύτερο δυνατό αποτέλεσμα που πρέπει να έχουμε για να κερδίσουμε το σεο στα
+χαμηλά λέξεις κλειδιά δες πόσες υποκατηγορίες έχει φτιάξε τα παίζεις και τμηματικά ανεβαζέτα»: the
+pages of the categories and their sub-categories, their words and look among them, go live open to
+Google, batch by batch, without asking again (`docs/PICWISE_GOOGLE_PAGES_SPEC.md`, section 0; step 5).
+
+**What still waits for his word:** the site's other words and look, the rules and the mission, money,
+anything of Google beyond those pages (Search Console, Merchant Center, a product's own page), a legal
+text, a secret or an account, `main` (the list "What it always asks first" below). Building one of these
+behind its switch, with its numbers, does not wait: the switch does.
 
 **The plan** (he asked for it on 25/12, 14:25: «ένα έγγραφο το οποίο να ξέρεις από πού ξεκινάς και
 πού θέλεις να φτάσεις ... να βάλεις τις διαδικασίες κάτω και γύρω από αυτές τις διαδικασίες να
@@ -94,7 +102,9 @@ limit, 91 pages answered).
    change, all printers, "printer" 223 -> 177, its Recommended a Canon i-SENSYS; run 51791729512).
    Then question (8), a narrower kind with no product shows none in its search too, its broader kind
    the first of the two searches to try; **not for the winter and summer tyres**: the shops' rows
-   carry no season (run 50452565930), so "none" would be false, and Tyres UK pays. **Built 26/12
+   carry no season (run 50452565930), so "none" would be false, and Tyres UK pays (since the pages'
+   release of 26/12 "winter tyres" is answered by the makers' names of their lines, and the two are no
+   kinds any more). **Built 26/12
    behind its switch, off** (`6672066`, `975227a`; `picwise_providers.narrower_none`,
    `data/narrower_none_switch.json`, read only when a search answers, so turning it prepares
    nothing again): on the catalogue of 25/12 22:52 UTC (look 51863702912) 7 of the 45 narrower
@@ -117,11 +127,26 @@ limit, 91 pages answered).
    strategy's decision 4; a product back within 7 nights of its cut waits for its category), each
    behind its switch with its numbers. **(7) built 26/12** (`e15ddc4`, `returning_needs_category` in
    `data/checks_switch.json`, off). **(5) built 26/12** (`e3681af`, `main_margin` in
-   `data/shop_cap_switch.json`, 0; the night's note names each capped shop's second category). (6), decision 4 of the strategy of 27/11: a shop over its most keeps
+   `data/shop_cap_switch.json`, 0; the night's note names each capped shop's second category). **(6)
+   built 26/12** (`cc0490c`, `shared_first` in `data/shop_cap_switch.json`, off; trial 51874468780: the
+   products two shops or more sell 2,774 -> 7,092, about 4,600 more places holding a second offer): put
+   to him when the product pages for Google are built. (6), decision 4 of the strategy of 27/11: a shop over its most keeps
    first the products other shops sell too, with all their offers (today a product a cheaper shop
    keeps is last), for the product pages of step 5.
-5. **Google's first part, built and hidden:** the strategy of 27/11 (the Project's PDF) and
-   `docs/PICWISE_GOOGLE_PAGES_SPEC.md`, one kind first; then his «ναι», asked with a picture.
+5. **The pages for Google, open in batches** (his word of 25/12, 15:50, above; the specification's section 0
+   says how they are chosen, how a batch opens and how a page is taken back). **Batch 1, 26/12:** 462 pages:
+   Furniture and Lighting whole, the main kinds of Tyres, Computers & tech, Jewellery & watches, Perfume,
+   Sports. **Batch 2, already in the file, closed:** 666 pages, the sizes of tyres and what is under the
+   kinds of computers: the two shops that pay with the most products, Tyres UK and Back to the Office. It opens
+   by `open` 2 in `data/category_pages.json`, with no preparation, a day or two after the first is seen
+   healthy; its first products were read on 26/12 (look 51870697198). **Batch 3:** tools, garden, lighting
+   again and golf, as My Tool Shed, Lights.co.uk and Discount Golf Store come in: the shops that pay first
+   (his word of 14:24), the candidates asked anew. **Batch 4:** kitchen, appliances, toys, and fashion,
+   jewellery, watches and perfume under their kinds (about 235 of these stand today; first the coarse words
+   on T-shirts and hoodies are put to him). Each morning: the look from
+   outside (`check_site_pages.py`) reads 60 of the pages in the sitemap; one that says `noindex` or does not
+   answer is a limit. After each batch, Search Console (his; its figures cannot be read from a session since
+   Supermetrics' trial ended on 30/11).
 6. **The price-drop notice** he asked for on 9/12 («θέλω να φτιαχτεί ο μηχανισμός για την ενημέρωση
    της πτώσης τιμής»): not built; what it keeps of a visitor is read against the privacy page first.
 7. **The next round of applications at Awin,** when step 1 is on the site and step 3 counts 200
