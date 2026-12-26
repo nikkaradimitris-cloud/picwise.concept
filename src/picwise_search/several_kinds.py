@@ -159,7 +159,8 @@ def largest_kind_first(
     """The answer of the first of `searches` that has products, told as the search typed, with the rest that have some to
     choose from, under `ask` or "What kind of ...?"; None when none has. `meant`: the searches are what people look for
     by a word of their own, not the names the products gave (`_is_offered`). `catalogue`: which one is asked, when known."""
-    key = (catalogue, query, tuple(searches), low, high)
+    # Searches that are meant are the same whatever name asked for them: "home furniture" finds what "furniture" kept.
+    key = (catalogue, "" if meant else query, tuple(searches), low, high)
     offered = _KEPT.get(key) if catalogue is not None else None
     first = resolve(offered[0]) if offered else None
     if offered is None or (first is not None and not _found(first)):

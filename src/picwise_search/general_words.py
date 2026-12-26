@@ -77,3 +77,8 @@ def general_search(query: str) -> GeneralSearch | None:
     """What a search of a general word alone means, or None for every other search."""
     words = re.findall(r"[a-z]+", str(query or "").lower().replace("&", " and ").replace("'", "").replace("\u2019", ""))
     return _BY_NAME.get(" ".join(words)) if words and not re.search(r"\d", str(query)) else None
+
+
+def one_name_of_each() -> tuple[str, ...]:
+    """The first name of each general word, for what is kept ready of them (`live_search_resolver.keep_general_words_ready`)."""
+    return tuple(names.split(",")[0].strip() for names, _searches, _ask in _BY_NAMES)

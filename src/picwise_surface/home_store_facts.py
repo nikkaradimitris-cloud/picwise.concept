@@ -490,6 +490,9 @@ def keep_home_facts_current(*, every_seconds: float = 20.0) -> threading.Event |
                 if home_store_on():
                     refresh_home_facts()
                     refresh_kind_facts()
+                    from picwise_search.live_search_resolver import keep_general_words_ready
+
+                    keep_general_words_ready()
                     # The categories' pages last: a page asked for before its turn is worked out
                     # then (`category_facts.facts_of`).
                     from .category_facts import refresh_category_facts

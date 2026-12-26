@@ -18,6 +18,7 @@ for path in (ROOT, ROOT / "src", ROOT / "tests"):
     if str(path) not in sys.path:
         sys.path.insert(0, str(path))
 
+from picwise_search import general_words, live_search_resolver  # noqa: E402
 from picwise_search.general_words import general_search  # noqa: E402
 from picwise_search.live_search_resolver import LiveSearchResolution, resolve_live_search  # noqa: E402
 from picwise_search.several_kinds import _is_offered, asks_between, gift_searches, largest_kind_first, searches_of_kinds  # noqa: E402
@@ -182,6 +183,37 @@ class SeveralKindsTests(_FeedMixin, unittest.TestCase):
         self.assertEqual(asked, ["bed", "sofa", "lamp"])
         answer(None)
         self.assertEqual(asked, ["bed", "sofa", "lamp"])
+
+    def test_another_name_of_a_general_word_finds_what_is_kept(self) -> None:
+        asked: list[str] = []
+
+        def resolve(text: str) -> LiveSearchResolution:
+            asked.append(text)
+            return resolve_live_search("zetta 5070 laptop")
+
+        for name in ("indoor things", "household things"):
+            asked.clear()
+            answer = largest_kind_first(name, resolve, searches=("sofa", "lamp"), meant=True, catalogue="28 December")
+            self.assertEqual((answer.raw_query, answer.kind_choices), (name, ("sofa", "lamp")))
+        self.assertEqual(asked, ["sofa"])
+
+    def test_the_general_words_are_kept_ready_once_for_each_catalogue(self) -> None:
+        asked: list[str] = []
+        when = ["27 December"]
+        with patch.dict(live_search_resolver._READY, {"when": None}), patch.object(
+            live_search_resolver, "loaded_prepared_at", side_effect=lambda: when[0]
+        ), patch.object(live_search_resolver, "resolve_live_search", side_effect=lambda words, **_more: asked.append(words)):
+            count = live_search_resolver.keep_general_words_ready(pause=0)
+            self.assertEqual(count, len(asked))
+            for words in ("furniture", "clothes", "gift for her"):
+                self.assertIn(words, asked)
+            self.assertEqual(live_search_resolver.keep_general_words_ready(pause=0), 0)
+            when[0] = "28 December"
+            self.assertEqual(live_search_resolver.keep_general_words_ready(pause=0), count)
+            when[0] = None
+            self.assertEqual(live_search_resolver.keep_general_words_ready(pause=0), 0)
+        for words in general_words.one_name_of_each():
+            self.assertIsNotNone(general_search(words), words)
 
     def test_only_a_whole_search_is_a_general_word(self) -> None:
         for query in ("furniture", "Clothes", "men's clothes", "home & garden", "living  room"):

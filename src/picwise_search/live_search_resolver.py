@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import logging
+import time
 from dataclasses import dataclass, field, replace
 from collections.abc import Callable, Iterable
 from typing import Any
@@ -43,10 +45,12 @@ from picwise_providers.state import (
     search_kind_choices,
 )
 
-from .general_words import general_search
+from .general_words import general_search, one_name_of_each
 from .index_resolver_adapter import get_cached_offline_search_index, resolve_query_with_search_index
 from .several_kinds import asks_between, gift_searches, largest_kind_first, searches_of_kinds
 
+
+logger = logging.getLogger(__name__)
 
 # Categories served by a manually connected provider instead of the provider feed.
 # Amazon is no longer part of the product, so this is empty: every purchase-intent
@@ -1061,3 +1065,29 @@ def _resolve_one_search(
         provider_feed_fitting_product_ids=provider_feed_fitting_product_ids,
         provider_feed_recommended_among_fitting=provider_feed_recommended_among_fitting,
     )
+
+
+# ---- the general words, kept ready ----
+_GIFTS = ("gift for her", "gift for him", "gift for kids", "gifts")
+_READY: dict[str, Any] = {"when": None}
+
+
+def keep_general_words_ready(*, pause: float = 0.05) -> int:
+    """Ask once of each catalogue, in the background, what the general words and the gifts are answered with, so that the
+    first visitor of the day who types "furniture" does not wait for six searches; how many were asked. It stops when the
+    catalogue changes meanwhile: the next look starts again with the new one."""
+    when = loaded_prepared_at()
+    if when is None or _READY["when"] == when:
+        return 0
+    asked = 0
+    for words in (*one_name_of_each(), *_GIFTS):
+        if loaded_prepared_at() != when:
+            return asked
+        try:
+            resolve_live_search(words, shown=4)
+            asked += 1
+        except Exception:  # one that fails is worked out when a visitor asks for it
+            logger.exception("the general word %r could not be kept ready", words)
+        time.sleep(pause)
+    _READY["when"] = when
+    return asked
