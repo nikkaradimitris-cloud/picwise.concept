@@ -13,8 +13,8 @@
 # The repository is public and so is this log: secrets and links never printed; counts, kinds, words of
 # titles and shops' names only.
 #
-# Run: 2026-12-26 02:30 Athens, the fifteenth: the last readings before and after, every candidate page, and
-# both batches of the tree's pages worked out by the site's own code (the fourteenth, run 51868460864).
+# Run: 2026-12-26 02:50 Athens, the sixteenth: the code that goes up, the first batch as written and the
+# second beside it (the fifteenth, run 51870697198).
 name: The pages for Google, counted (read-only)
 on:
   push:
@@ -163,7 +163,7 @@ jobs:
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
           python3 deployment/server/look_titles.py
-          python3 deployment/server/look_pages_drawn.py furniture computers-and-tech stools garden-furniture mattresses 16-inch-tyres 205-55-r16-tyres lenovo-laptops 27-inch-monitors perfume sports jewellery-and-watches
+          python3 deployment/server/look_pages_drawn.py furniture computers-and-tech chairs garden-furniture garden-table-and-chair-sets perfume sports jewellery-and-watches
       - name: Remove the copies
         if: always()
         run: rm -rf "$RUNNER_TEMP/look"
