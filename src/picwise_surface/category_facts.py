@@ -10,7 +10,7 @@ cards' own price notes (`price_history`), and the largest falls; and the product
 cheapest first, for the page's list.
 
 The first four, with the Recommended, are the search's own first page, so that a page and a search
-never disagree. An answer that left out a word of the page's search ("brass" of "brass wall
+never disagree; only jokes in coarse words, which the search finds, no page names (`plain_words`). An answer that left out a word of the page's search ("brass" of "brass wall
 light") is not the page's: it counts none.
 
 Worked out once for each catalogue in each worker: by the thread that works the home page's facts
@@ -36,6 +36,7 @@ from picwise_providers.decision_labels import parse_price_amount
 from picwise_providers.price_history import DOWN, UP, notes_for_catalogue
 from picwise_providers.state import loaded_prepared_at
 from picwise_search import resolve_live_search
+from picwise_search.plain_words import for_a_page
 
 from .category_pages import CategoryPage, note_count, open_pages, path_to
 from .home_store_facts import answers_its_kind
@@ -281,7 +282,8 @@ def work_out_page(
     none = CategoryFacts(slug=page.slug, prepared_at=prepared_at, with_notes=notes is not None)
     if not page.query:
         return none
-    answer = search(page.query, shown=_WHOLE_ANSWER)
+    with for_a_page():
+        answer = search(page.query, shown=_WHOLE_ANSWER)
     if not _answers_the_page(answer):
         return none
     variants = dict(getattr(answer, "provider_feed_variant_lists", ()) or ())

@@ -3346,12 +3346,20 @@ def _price_first_answer(
     page_size: int,
 ) -> tuple[tuple[_FilterUnit, ...], tuple[_FilterUnit, ...], list[_PricedProduct]]:
     """The words the answer requires and drops, and its products cheapest first."""
+    from picwise_search.plain_words import answering_a_page, not_for_a_page
+
     kept, dropped = _honoured_filter_units(units, haystacks, page_size=page_size)
     carrying = [
         product
         for (product, _fields), haystack in zip(members, haystacks)
         if all(_carries(unit, haystack) for unit in kept)
     ]
+    if answering_a_page():
+        # A page given to Google is of its search's answer without jokes in coarse words.
+        carrying = [
+            product for product in carrying
+            if not not_for_a_page(product.title, extract_merchant_name(product.raw if isinstance(product.raw, dict) else {}))
+        ]
     return kept, dropped, _without_far_dearer(_price_first_products(carrying))
 
 

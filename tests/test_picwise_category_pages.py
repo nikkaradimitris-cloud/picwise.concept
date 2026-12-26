@@ -560,6 +560,21 @@ class PageTests(_TreeMixin, unittest.TestCase):
                       "No shop can pay for a place here.", "PicWise earns a commission from some shops"):
             self.assertIn(words, _text(page))
 
+    def test_a_joke_in_coarse_words_is_in_the_search_and_on_no_page(self) -> None:
+        rows = _rows() + [
+            _lamp("j901", "Fixturon Brass Wall Light Sh*t Happens", 9.0, _SHOPS[0]),
+            _lamp("j902", "Fixturon Brass Wall Light Santa Sack", 9.5, "Bad Shirt Club"),
+        ]
+        self._write_feed(rows)
+        page = _call("/uk/brass-wall-lights/")[2]
+        self.assertIn("12 brass wall lights", _text(page))
+        for joke in ("Sh*t", "Santa Sack", "Bad Shirt Club"):
+            self.assertNotIn(joke, _text(page))
+        # Its places and its Recommended are those of what it shows; the search finds all fourteen.
+        self.assertIn("Cheapest of 12", _text(page))
+        found = _text(_call("/search", "q=brass+wall+light&shown=16")[2])
+        self.assertIn("of 14", found)
+
     def test_what_a_shopper_has_to_know_first(self) -> None:
         """A guide stands on its own page alone, once, on the first page of its list, with who says so."""
         page = _call("/uk/table-lamps/")[2]
