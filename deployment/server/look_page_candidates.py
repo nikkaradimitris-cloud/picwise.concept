@@ -4,12 +4,15 @@
     PICWISE_PREPARED_CATALOGUE_FILE=... look_page_candidates.py ask ROOT SEARCHES.json OUT.json
     look_page_candidates.py pages SEARCHES.json NEW.json
     look_page_candidates.py changes OLD.json NEW.json
+    look_page_candidates.py standing OLD.json NEW.json
 
 `ask`: each search as the site makes it with the code at ROOT, with no AI and kept nowhere: how many
 products, their shops and prices, the words it could not match, its first four and the time it took. A
 catalogue another version of the code prepared is read all the same: only how a search is read differs.
 `pages`: the candidates for pages, each with the share of its parent's products it holds and an earlier
-candidate with nearly the same products. `changes`: the searches two versions answer differently.
+candidate with nearly the same products. `changes`: the searches two versions answer differently. `standing`: the pages of
+`data/category_pages.json` two versions answer differently, those that no longer meet a page's rule, and the
+candidates with no page that meet it now.
 Titles, prices and shops' names as the site shows them; never a link or an id. Always exits 0.
 """
 from __future__ import annotations
@@ -145,9 +148,61 @@ def changes(old_path: Path, new_path: Path) -> None:
     print(f"{len(new)} searches, {same} the same")
 
 
+def _meets(row: dict) -> str:
+    """Why a search may have no page, by the rule of `data/category_pages.json`; empty when it may."""
+    if not row.get("total"):
+        return "nothing found"
+    many, shops = row["total"], row["shops"]
+    share = shops[0][1] / max(1, len(row["ids"])) if shops else 1
+    if row["unmatched"]:
+        return "not " + ",".join(row["unmatched"])
+    if many < 8:
+        return f"{many} products"
+    if len(shops) < 2:
+        return "one shop"
+    return f"{100 * share:.0f}% {shops[0][0]}" if share > (0.80 if many < 20 else 0.95) else ""
+
+
+def standing(old_path: Path, new_path: Path) -> None:
+    old, new = json.loads(old_path.read_text(encoding="utf-8")), json.loads(new_path.read_text(encoding="utf-8"))
+    listed = json.loads((Path.cwd() / "data" / "category_pages.json").read_text(encoding="utf-8"))["pages"]
+    pages_now: list[tuple[str, frozenset]] = []
+    changed = 0
+    for page in listed:
+        query = page.get("query")
+        if not query or query not in new:
+            continue
+        before, after = old.get(query) or {}, new[query]
+        now, was = frozenset(after.get("ids", [])), frozenset(before.get("ids", []))
+        twin = next((slug for slug, other in pages_now if now and len(now & other) >= 0.85 * len(now | other)), "")
+        pages_now.append((page["slug"], now))
+        why = _meets(after)
+        if now != was or why or twin:
+            changed += now != was
+            print(f"S|{page['batch']}|{page['slug']}|{before.get('total', 0)}->{after.get('total', 0)}|+{len(now - was)} -{len(was - now)}"
+                  + (f"|FAILS: {why}" if why else "") + (f"|twin of {twin}" if twin else ""))
+    print(f"{len(pages_now)} pages asked, {changed} with other products now")
+    have = {page.get("query") for page in listed}
+    candidates = json.loads((Path(__file__).resolve().parent / "page_candidates.json").read_text(encoding="utf-8"))
+    passing = 0
+    for row in candidates:
+        query = row["query"]
+        after = new.get(query) or {}
+        if query in have or _meets(after):
+            continue
+        now = frozenset(after["ids"])
+        twin = next((slug for slug, other in pages_now if len(now & other) >= 0.85 * len(now | other)), "")
+        if twin:
+            continue
+        pages_now.append((row.get("slug") or query, now))
+        passing += 1
+        print(f"N|{row['name']}|{query}|{_line(after)}|under {row.get('parent') or '-'}|" + " ¦ ".join(after["first"][:3]))
+    print(f"{passing} candidates with no page meet the rule now")
+
+
 def main(argv: list[str]) -> int:
     kind, *paths = argv
-    {"ask": ask, "pages": pages, "changes": changes}[kind](*(Path(path) for path in paths))
+    {"ask": ask, "pages": pages, "changes": changes, "standing": standing}[kind](*(Path(path) for path in paths))
     return 0
 
 

@@ -13,8 +13,8 @@
 # The repository is public and so is this log: secrets and links never printed; counts, kinds, words of
 # titles and shops' names only.
 #
-# Run: 2026-12-26 15:30 Athens, the twenty-sixth: some 7,000 searches before and after the word before a kind's name is
-# read in the whole title, and the same search in two orders of its words; Awin's figures are not read.
+# Run: 2026-12-26 15:50 Athens, the twenty-seventh: the same 5,960 searches after what the twenty-sixth showed wrong
+# was mended, the pages whose products change and the candidates that may have a page now.
 name: The pages for Google, counted (read-only)
 on:
   push:
@@ -145,6 +145,7 @@ jobs:
           wait
           python3 -c "import json,sys;n=json.load(open(sys.argv[1]));k=json.load(open(sys.argv[2]));json.dump({q:n[q] for q in k if q in n},open(sys.argv[3],'w'))" "$at/new-all.json" "$at/searches.json" "$at/new.json"
           python3 $look changes "$at/old.json" "$at/new.json"
+          python3 $look standing "$at/old.json" "$at/new.json"
           python3 deployment/server/look_search_lists.py orders "$at/new-all.json" "$at/pairs.json"
       - name: Remove the copies
         if: always()
