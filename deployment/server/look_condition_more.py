@@ -31,41 +31,26 @@ def main() -> int:
     for product in held.products[:3000]:
         keys.update(product.raw.keys())
     print("a row's columns:", ", ".join(f"{key} {count}" for key, count in keys.most_common(60)))
-    columns = Counter()
-    declared, prose, makers = [], Counter(), Counter()
-    words = re.compile(r"refurb\w*|recondition\w*|renewed|pre[- ]?owned|second[- ]hand|ex[- ]lease|remanufactured|open box|used condition|previously used", re.I)
-    around = []
+    sheet = re.compile(r"\brefurbished\s*[.:]?\s*yes\b", re.I)
+    item = re.compile(r"\bcondition\s*:\s*(?:refurb\w*|recondition\w*|used|pre[- ]?owned|second[- ]?hand|open[- ]?box|renewed|ex[- ]?display|graded?)\b[^.;:]{0,30}", re.I)
+    this = re.compile(r"\b(?:this|these|it)\s+(?:is|are)\s+(?:an?\s+)?(?:pre[- ]?owned|refurbished|reconditioned|second[- ]?hand|used)\s+(?:item|product|unit|laptop|phone|console|game|machine|device|piece)s?\b", re.I)
+    found = {"sheet": [], "item": [], "this": []}
     for product in held.products:
         raw = product.raw
         shop = str(extract_merchant_name(raw) or "").strip()
-        value = next((" ".join(str(raw.get(key) or "").split()) for key in CONDITION_KEYS if raw.get(key)), "")
-        columns[(value.lower() or "(silent)")] += 1
-        if product_non_new_condition(product):
-            continue
-        description = str(raw.get("description") or raw.get("product_short_description") or "")
+        description = str(raw.get("description") or "")
         title = str(product.title or "")
-        if _DECLARED_REFURBISHED_RE.search(description):
-            declared.append((shop, value, product.price_text, title))
-        else:
-            match = words.search(description)
+        for name, pattern in (("sheet", sheet), ("item", item), ("this", this)):
+            match = pattern.search(description)
             if match:
-                prose[(match.group(0).lower(), shop)] += 1
-                if sum(1 for row in around if row[0] == shop and row[1] == match.group(0).lower()) < 3:
-                    around.append((shop, match.group(0).lower(), title[:60], " ".join(description[max(0, match.start() - 70): match.end() + 70].split())))
-        if re.match(r"(?:A2C|T1A|Circular Computing|CIRCULAR|Refurb)\b", title) or re.search(r"\b(?:A2C|T1A|Circular Computing)\b", str(product.brand or "")):
-            makers[(shop, title[:80], product.price_text, value)] += 1
-    print("the condition columns:", columns.most_common(12))
-    print(f"\ndeclared refurbished in the description, shown as new: {len(declared)}")
-    for shop, value, price, title in declared[:60]:
-        print(f"   {price} | {title[:110]} | {shop} | {value}")
-    print(f"\nmade by a refurbisher, by its name: {sum(makers.values())}")
-    for (shop, title, price, value), _count in list(makers.items())[:40]:
-        print(f"   {price} | {title} | {shop} | {value}")
-    print(f"\nthe words in other descriptions: {sum(prose.values())}")
-    for (word, shop), count in prose.most_common(30):
-        print(f"   {count:5} | {word} | {shop}")
-    for shop, word, title, text in around[:40]:
-        print(f"   {shop} | {title} | ...{text}...")
+                text = " ".join(description[max(0, match.start() - 40): match.end() + 40].split())
+                found[name].append((shop, bool(product_non_new_condition(product)), product.price_text, title, text))
+        if re.match(r"(?:A2C|T1A|Circular Computing)\b", title):
+            print("REFURBISHER", product.price_text, title[:90], "| brand", product.brand, "|", " ".join(description.split())[:700])
+    for name, rows in found.items():
+        print(f"{name}: {len(rows)}, of them known as not new {sum(1 for row in rows if row[1])}")
+        for shop, known, price, title, text in rows[:60]:
+            print(f"   {'known' if known else 'NEW'} | {price} | {title[:80]} | {shop} | ...{text}...")
     return 0
 
 
