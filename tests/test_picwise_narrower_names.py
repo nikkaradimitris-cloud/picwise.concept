@@ -239,7 +239,7 @@ class NewFurnitureKindsTests(_AskMixin, unittest.TestCase):
             ("kids bean bag", "bean_bag"), ("bean bag chair", "bean_bag"), ("armchair with footstool", "chair"), ("tv", "television"),
             ("bar stool", "stool"), ("velvet bar stools", "stool"), ("dressing table stool", "stool"), ("dressing table", "table"),
             ("garden dining set", "garden_furniture"), ("bistro set", "garden_furniture"), ("sun lounger", "garden_furniture"),
-            ("garden table", "garden_furniture"),
+            ("garden table", "garden_furniture"), ("garden table and chairs", "garden_furniture"), ("dressing table with mirror", "table"),
         ):
             self.assertEqual(understand_product_query(query).concept_id, kind, query)
 
@@ -258,6 +258,10 @@ class NewFurnitureKindsTests(_AskMixin, unittest.TestCase):
             ("Beds & Accessories > Beds & Bed Frames", "Marston End Lift Storage Ottoman Bed Double Grey", "bed"),
             ("Tables > Bedside Tables", "Camberley 3 Drawer Graduated Bedside Chest Grey", "bedside_table"),
             ("Chairs > Table & Bar Stools", "Chicago Solid Wood Bar Stool Grey Breakfast Bar Chair", "stool"),
+            ("Chairs > Table & Bar Stools", "Round Corduroy Stool with Rubber Wood Legs", "stool"),
+            ("Chairs > Table & Bar Stools", "Modern Velvet Dressing Table Stool with Solid Wood Legs", "stool"),
+            ("Cabinets & Storage > Vanity Units > Bedroom Dressing Tables", "Curve 2 Drawer Dressing Table & Stool", "table"),
+            ("Cabinets & Storage > Vanity Units > Bedroom Dressing Tables", "Malibu 1 Drawer Dressing Table & Mirror White", "table"),
             ("Outdoor Furniture > Outdoor Tables", "Luana Rectangular Garden Table Light Wood Parasol Hole", "garden_furniture"),
             ("Outdoor Furniture > Outdoor Furniture Sets", "Kuta 2-Seater Rattan Bistro Set Grey", "garden_furniture"),
         ):

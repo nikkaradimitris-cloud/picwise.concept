@@ -71,6 +71,15 @@ _PART_PATHS = {
 _NOT_BUILT = tuple(path for part, paths in _PART_PATHS.items() if part not in home_store.PARTS_BUILT for path in paths)
 
 
+def setUpModule() -> None:
+    # With no category's page open: a link to a kind that has one leads there (`test_picwise_category_pages`).
+    category_pages.set_tree_for_tests(category_pages.NO_PAGES)
+
+
+def tearDownModule() -> None:
+    category_pages.set_tree_for_tests(None)
+
+
 def _get(path: str, query: str = "") -> str:
     def start_response(_status: str, _headers: list[tuple[str, str]]) -> None:
         return None
@@ -356,9 +365,6 @@ class TheSectionsTests(unittest.TestCase):
         self.assertNotIn("How PicWise works ›", page)
 
     def test_built_every_entry_is_drawn_and_leads_to_its_part(self) -> None:
-        # With no category's page open; a department with one leads to it (`test_picwise_category_pages`).
-        category_pages.set_tree_for_tests(category_pages.NO_PAGES)
-        self.addCleanup(category_pages.set_tree_for_tests, None)
         page = self._page(parts=ALL_PARTS, facts=HomeFacts(prepared_at=None, offers=_offers(2)))
         links = _links(page)
         self.assertIn("/offers", links)

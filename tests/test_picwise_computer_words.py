@@ -93,6 +93,11 @@ class MemoryTests(unittest.TestCase):
             with self.subTest(query=query):
                 self.assertEqual(understand_product_query(query).concept_id, "ram_memory")
 
+    def test_a_screen_s_part_is_no_television(self) -> None:
+        shelf = "Electronics > Video > Televisions"
+        self.assertEqual(annotate_product_concepts("", shelf, "Fixturon 11.6-inch WXGA HD LED display"), frozenset({ACCESSORY_MARKER}))
+        self.assertEqual(annotate_product_concepts("", shelf, "Fixturon 32LQ TV 81.3 cm (32\") LED display"), frozenset({"television"}))
+
     def test_a_serial_server_is_no_server(self) -> None:
         shelf = "Electronics > Networking"
         self.assertEqual(annotate_product_concepts("Servers", shelf, "Fixturon ES-511 serial server RS-232"), frozenset({ACCESSORY_MARKER}))
