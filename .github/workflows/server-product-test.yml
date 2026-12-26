@@ -5,7 +5,7 @@
 # an Awin link. It changes nothing on the server. The repository is public and so is this log: the server's names and
 # addresses are masked; shops' names, prices and the few words around them only.
 #
-# Run: 2026-12-26 21:00 Athens, the fifth: each shop's name beside the one its own site gives itself, one page of each.
+# Run: 2026-12-26 21:05 Athens, the sixth: what the cards would say of the sizes and colours in stock, one catalogue page of each Shopify shop.
 name: The price a UK buyer reads (read-only)
 on:
   push:
@@ -86,7 +86,7 @@ jobs:
             -p Environment=PYTHONPATH=/srv/picwise/current/src -p Environment=PYTHONDONTWRITEBYTECODE=1 \
             -p Nice=10 -p MemoryHigh=1500M -p MemoryMax=2G -p RuntimeMaxSec=20min \
             -p NoNewPrivileges=yes -p ProtectSystem=strict -p ProtectHome=yes -p PrivateTmp=yes \
-            /usr/bin/python3 - --names" < deployment/bot/shop_price_look.py
+            /usr/bin/python3 - --options" < deployment/bot/shop_price_look.py
       - name: Remove the key from the runner
         if: always()
         run: rm -f ~/.ssh/deploy_key ~/.ssh/config

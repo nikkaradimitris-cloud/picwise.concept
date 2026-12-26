@@ -142,8 +142,58 @@ def names_of(of_shop: dict[str, list]) -> None:
         print(f"N|{shop}|{len(rows)}|{host.netloc}|{said}")
 
 
+def options_of(of_shop: dict[str, list]) -> None:
+    """What the cards of each Shopify shop would say of its sizes and colours in stock, from the first page of its own
+    catalogue (one request a shop): its options' names, how long they are, and the lines three of its cards would have."""
+    from collections import Counter
+
+    from picwise_checks.page_reader import options_in_stock, read_catalogue_page
+    from picwise_providers.variant_names import option_kind, shop_option_values
+    from picwise_surface.reference import _variant_lines
+
+    seen, letters, lined = 0, 0, 0
+    for shop, rows in sorted(of_shop.items()):
+        ours = {row.handle.lower(): row for row in rows if row.handle}
+        if not ours:
+            continue
+        host = urlsplit(next(iter(ours.values())).address)
+        robots = look.fetch(f"{host.scheme}://{host.netloc}/robots.txt", look.ROBOTS_BYTES)
+        rules = look.robots_rules(robots.body.decode("utf-8", "replace"))[0] if robots.status == 200 else []
+        if robots.status not in (200, 404, 410) or not look.robots_allows(rules, "/products.json"):
+            continue
+        time.sleep(1.5)
+        answer = look.fetch(f"{host.scheme}://{host.netloc}/products.json?limit=250&page=1", 20 * 1024 * 1024)
+        page = read_catalogue_page(answer.body) if answer.status == 200 else None
+        if page is None:
+            print(f"O|{shop}|{len(rows)}|its catalogue answered {answer.status}")
+            continue
+        names, lines, of_ours = Counter(), [], 0
+        values: dict[str, Counter] = {}
+        for handle, read in page[1]:
+            if handle not in ours:
+                continue
+            of_ours += 1
+            said = options_in_stock(read)
+            seen += 1
+            letters += len(said)
+            for name, found in json.loads(said) if said else []:
+                names[name] += 1
+                values.setdefault(name, Counter()).update(found)
+            card = _variant_lines(shop_option_values((said,))[:2]) if said else []
+            lined += bool(card)
+            if card:
+                lines.append(card)
+        print(f"O|{shop}|{len(rows)}|on the page {page[0]}, ours {of_ours}, with a line {len(lines)}")
+        for name, count in names.most_common(6):
+            print(f"     {name} -> {option_kind(name)} ({count}): " + "; ".join(value[:40] for value, _n in values[name].most_common(7)))
+        for card in sorted(lines, key=lambda card: -sum(map(len, card)))[:1] + lines[:1]:
+            print("     card: " + " | ".join(card))
+    print(f"read {seen} of ours; with a line {lined}; letters of options a product {letters / max(1, seen):.0f}")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
+    parser.add_argument("--options", action="store_true", help="what the cards would say of sizes and colours in stock")
     parser.add_argument("--shop", action="append", default=[])
     parser.add_argument("--sample", type=int, default=SAMPLE)
     parser.add_argument("--every", action="store_true")
@@ -163,9 +213,12 @@ def main() -> int:
             payload = json.load(handle)
         shown = set(payload["shown"])
         for values in payload["rows"]:
-            if values[0] in shown and (args.every or args.names or L.shop_name_key(values[1]) in wanted):
+            if values[0] in shown and (args.every or args.names or args.options or L.shop_name_key(values[1]) in wanted):
                 of_shop.setdefault(values[1], []).append(B.row_from_record(values))
         del payload, shown
+    if args.options:
+        options_of(of_shop)
+        return 0
     if args.names:
         names_of(of_shop)
         return 0
