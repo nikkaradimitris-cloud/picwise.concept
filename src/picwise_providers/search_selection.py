@@ -621,9 +621,9 @@ def product_non_new_condition(product: ProviderProduct) -> str:
     raw = product.raw if isinstance(product.raw, dict) else {}
     stated = _feed_condition(raw)
     if stated:
-        # The column spoke; the product's own text is not read, and not even built:
-        # this runs once per product of the feed on every search.
-        return non_new_condition(condition=stated)
+        # The column spoke; of the product's own text only the title is read, for the one its
+        # shop grades there; the rest is not even built: this runs once per product.
+        return non_new_condition(condition=stated, title=str(product.title or ""))
     return non_new_condition(
         text=product_text_for_condition(
             (product.title, raw.get("product_type"), product.category_text)

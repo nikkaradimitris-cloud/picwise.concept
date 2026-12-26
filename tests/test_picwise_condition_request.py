@@ -205,9 +205,31 @@ class FeedConditionReadingTests(unittest.TestCase):
                 with self.subTest(word=word):
                     self.assertEqual(non_new_condition(text=f"Βραστήρας {word}"), word)
 
-    def test_the_column_wins_over_the_product_text(self) -> None:
+    def test_a_column_that_says_new_outweighs_the_type_and_the_category(self) -> None:
         self.assertEqual(
-            non_new_condition(condition="new", text="Fixturon Refurbished Kettle"), ""
+            non_new_condition(condition="new", text="Fixturon Kettle Refurbished Kettles"), ""
+        )
+
+    def test_a_title_that_says_not_new_is_believed_over_a_column_that_says_new(self) -> None:
+        # A shop's tool writes "new" on every row; the grade is written by hand, for that product.
+        for title, expected in (
+            ("Fixturon 32\" Monitor 60Hz HDMI (Grade B - Average)", "Grade B - Average"),
+            ("Fixturon Phone 128GB White \u2013 Grade A1 (Open box)", "Open box"),
+            ("Fixturon Processor (Grade A1 - Customer Return)", "Grade A1 - Customer Return"),
+            ("Fixturon Phone 128GB Pink (Renewed)", "(Renewed)"),
+            ("Fixturon Book 14 Refurbished Laptop", "Refurbished"),
+        ):
+            for column in ("new", "New", "A-stock"):
+                with self.subTest(title=title, column=column):
+                    self.assertEqual(non_new_condition(condition=column, title=title), expected)
+        for title in ("Fixturon Safe Grade 1 Certified", "Fixturon Hoodie Preloved Purple", "Fixturon Cream, renewed formula",
+                      "Fixturon Figure [Damaged Box]", "Fixturon Military Grade Rugged Case"):
+            with self.subTest(title=title):
+                self.assertEqual(non_new_condition(condition="new", title=title), "")
+
+    def test_a_column_that_says_not_new_is_told_in_its_own_words(self) -> None:
+        self.assertEqual(
+            non_new_condition(condition="Refurbished Grade A", title="Fixturon Kettle (Open box)"), "Refurbished Grade A"
         )
 
 

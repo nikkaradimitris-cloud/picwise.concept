@@ -171,6 +171,13 @@ selection gate and for the card disclosure, `picwise_providers.product_condition
   nothing else count there; "used" and "renewed" are read from a condition column but
   not from marketing copy.
 
+When the two disagree, a title that says the product is not new is believed over a column
+that says "new" (2026-12-27): the column is often the same on every row of a shop, the
+title is written for the product. Measured on the site's catalogue that night: 23 products
+Back to the Office grades in their titles ("(Grade B - Average)", "Grade A1 (Open box)")
+stood among the new ones with a column saying "new". The type and the category are still
+read only when the column is silent.
+
 The buyer asks for it in their own words, in Greek, greeklish or English
 ("μεταχειρισμένο", "ανακατασκευασμένο", "ανακαινισμένο", "metaxirismeno",
 "refurbished", "refurb", "reconditioned", "used", "second hand", "pre-owned",

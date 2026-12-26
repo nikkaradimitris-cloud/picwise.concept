@@ -171,6 +171,7 @@ def non_new_condition(product: Mapping[str, Any]) -> str:
         text=product_text_for_condition(
             (product.get("title"), product.get("product_type"))
         ),
+        title=str(product.get("title") or ""),
     )
 
 

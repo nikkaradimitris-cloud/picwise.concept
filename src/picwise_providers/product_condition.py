@@ -21,7 +21,14 @@ A product counts as non-new when the feed itself says so, in one of two places:
   it instead ("Refurbished Dell Latitude", "Open Box"). Only words that can mean
   nothing else count here. "used" and "renewed" are deliberately not among them:
   marketing text uses them for other things ("used by professionals", "renewed
-  formula"), while a condition column does not.
+  formula"), while a condition column does not; "(Renewed)" alone in brackets does count.
+
+The two can disagree: a shop whose tool writes "new" on every row, and "(Grade B -
+Average)" or "(Open box)" in the title of the one it grades. The title is then the one
+written for that product, so it is believed (2026-12-27; measured on the site's
+catalogue: 23 graded products of Back to the Office, a laptop, an iPhone and monitors
+among them, stood among the new ones). The type and the category are still read only
+when the column is silent.
 
 Nothing here judges a product. It reports what the feed stated, in the feed's words.
 """
@@ -99,8 +106,10 @@ _NON_NEW_TEXT_PHRASES = (
 # "Commercial Grade TV Wall Mount" and "military grade rugged case" are new.
 _GRADED_CONDITION_PATTERN = (
     r"\bgrade\s+[a-d][0-9+]?\s*[-\u2013:]\s*"
-    r"(?:like new|excellent|very good|good|average|fair|acceptable|pristine|poor)\b"
+    r"(?:like new|excellent|very good|good|average|fair|acceptable|pristine|poor|customer returns?)\b"
 )
+# "Samsung A25 5G 128GB (Renewed)": what a refurbisher calls it, alone in its brackets.
+_RENEWED_PATTERN = r"[(\[]\s*renewed\s*[)\]]"
 # Greek says it with an ending on a stem, and every ending says the same thing
 # ("μεταχειρισμένο", "μεταχειρισμένα", "μεταχειρισμένος"), so the stem is matched and
 # the whole word the feed wrote is reported back.
@@ -124,6 +133,7 @@ _NON_NEW_TEXT_RE = re.compile(
         [
             r"\b(?:" + "|".join(re.escape(phrase) for phrase in _NON_NEW_TEXT_PHRASES) + r")\b",
             _GRADED_CONDITION_PATTERN,
+            _RENEWED_PATTERN,
             *[rf"\b{_accent_insensitive(stem)}\w*" for stem in _GREEK_NON_NEW_STEMS],
         ]
     ),
@@ -144,6 +154,7 @@ _NON_NEW_TEXT_HINTS = (
     "ex di",
     "ex de",
     "grade",
+    "renewed",
     "σμεν",
     "σμέν",
 )
@@ -225,15 +236,17 @@ def non_new_words_in_text(text: str) -> str:
     return " ".join(match.group(0).split()) if match else ""
 
 
-def non_new_condition(*, condition: str = "", text: str = "") -> str:
+def non_new_condition(*, condition: str = "", text: str = "", title: str = "") -> str:
     """What the feed said to call this item not new, or "" when it did not say so.
 
-    The condition column wins when it states anything readable; the product's own text
-    is read only when the column is silent.
+    A condition column that says it is not new is told in its own words. One that says new,
+    or what PicWise cannot read, does not outweigh the product's own `title` saying
+    otherwise. `text`, the title with the type and the category, is read only when the
+    column is silent.
     """
     stated = " ".join(str(condition or "").split())
     if stated:
-        return stated if condition_value_is_non_new(stated) else ""
+        return stated if condition_value_is_non_new(stated) else non_new_words_in_text(title)
     return non_new_words_in_text(text)
 
 
