@@ -13,8 +13,8 @@
 # The repository is public and so is this log: secrets and links never printed; counts, kinds, words of
 # titles and shops' names only.
 #
-# Run: 2026-12-26 13:25 Athens, the twenty-third: whether Awin counted Meta's crawler as clicks (ranges only); the
-# pages are not looked at.
+# Run: 2026-12-26 15:00 Athens, the twenty-fourth: whether a search's answer changes with the order of its words, and
+# which words are read only beside a kind's name; Awin's figures are not read.
 name: The pages for Google, counted (read-only)
 on:
   push:
@@ -36,6 +36,7 @@ on:
       - 'deployment/server/look_titles.py'
       - 'deployment/server/look_cap_note.py'
       - 'deployment/server/look_tyres_sizes.py'
+      - 'deployment/server/look_word_order.py'
       - 'deployment/server/searches_before_after.json'
 permissions:
   contents: read
@@ -45,6 +46,7 @@ concurrency:
 jobs:
   worth:
     name: What a click is worth, by Awin's figures
+    if: false
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -58,7 +60,6 @@ jobs:
         run: python3 .github/scripts/awin_clicks.py
   pages:
     name: The pages the catalogue can carry
-    if: false
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -125,11 +126,11 @@ jobs:
       - name: Remove the key from the runner
         if: always()
         run: rm -f ~/.ssh/deploy_key ~/.ssh/config
-      - name: The tree's pages as the site works them out and draws them
+      - name: The order of a search's words
         env:
           PICWISE_PREPARED_CATALOGUE_FILE: ${{ runner.temp }}/look/catalogue.json.gz
           PYTHONDONTWRITEBYTECODE: "1"
-        run: python3 deployment/server/look_pages_drawn.py computers-and-tech laptops tablets ram 16gb-ram desktop-pcs tyres 205-55-r16-tyres samsung-tablets
+        run: python3 deployment/server/look_word_order.py words sizes searches
       - name: Remove the copies
         if: always()
         run: rm -rf "$RUNNER_TEMP/look"
