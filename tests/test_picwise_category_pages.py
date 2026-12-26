@@ -232,6 +232,37 @@ class PageTests(_TreeMixin, unittest.TestCase):
         description = html.unescape(re.search(r'<meta name="description" content="([^"]*)">', page).group(1))
         self.assertTrue(description.startswith("2 light wall lights: 40 listed in stock by 3 UK shops, from £23.00 to £140.00."))
 
+    def test_the_facts_under_the_titles_and_what_each_memory_costs(self) -> None:
+        rows = [
+            _lamp(f"p{index}", f'Fixturon Book {index} 14" Laptop - Core i5, {memory}GB RAM, 512GB SSD', 200 + 10 * index + 20 * memory,
+                  _SHOPS[index % 3], "Laptops")
+            for index, memory in enumerate([8] * 5 + [16] * 6, start=1)
+        ]
+        for row in rows:
+            row[4] = "Electronics > Computers > Laptops"
+        self._write_feed(rows)
+        category_pages.set_tree_for_tests(tree_from({
+            "open": 1,
+            "pages": [
+                {"slug": "computers", "name": "Computers", "department": "computers"},
+                {"slug": "laptops", "name": "Laptops", "query": "laptop", "under": "computers", "by": "type"},
+                {"slug": "16gb-laptops", "name": "16GB laptops", "query": "16gb ram laptop", "under": "laptops", "by": "memory"},
+            ],
+        }))
+        page = _call("/uk/laptops/")[2]
+        self.assertIn('<span class="pw-gp-spec">14-inch screen · 8GB memory · 512GB SSD</span>', page)
+        self.assertEqual(page.count('<span class="pw-gp-spec">'), 11)
+        text = _text(page)
+        self.assertIn("What laptops cost by memory", text)
+        self.assertIn("Memory In stock From Middle price", text)
+        # Five of 8GB from £370 to £410, six of 16GB from £580 to £630.
+        self.assertIn("8GB 5 £370 £390", text)
+        self.assertIn("16GB 6 £580 £605", text)
+        self.assertIn('<td><a href="/uk/16gb-laptops/">16GB</a></td>', page)
+        self.assertIn("<td>8GB</td>", page)
+        # All of one memory: nothing to tell apart.
+        self.assertNotIn("cost by memory", _text(_call("/uk/16gb-laptops/")[2]))
+
     def test_what_it_says_of_itself_to_google(self) -> None:
         _status, headers, page = _call("/uk/wall-lights/")
         self.assertIn("<title>Wall lights: 40 in stock at 3 UK shops — PicWise</title>", page)
