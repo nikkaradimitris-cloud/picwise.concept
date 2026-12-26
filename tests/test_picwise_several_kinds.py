@@ -17,7 +17,8 @@ for path in (ROOT, ROOT / "src", ROOT / "tests"):
         sys.path.insert(0, str(path))
 
 from picwise_search.general_words import general_search  # noqa: E402
-from picwise_search.several_kinds import gift_searches, searches_of_kinds  # noqa: E402
+from picwise_search.live_search_resolver import LiveSearchResolution, resolve_live_search  # noqa: E402
+from picwise_search.several_kinds import gift_searches, largest_kind_first, searches_of_kinds  # noqa: E402
 from test_picwise_design_2026_10_31 import _FeedMixin, _call, _cards, _ean13, _text  # noqa: E402
 
 
@@ -121,6 +122,27 @@ class SeveralKindsTests(_FeedMixin, unittest.TestCase):
         page = _text(_call("/search", {"q": "pet supplies"}))
         self.assertIn("No products found for \u201cpet supplies\u201d", page)
         self.assertNotIn("not sure which product", page)
+
+    def test_what_a_word_offers_is_worked_out_once_for_each_catalogue(self) -> None:
+        asked: list[str] = []
+
+        def resolve(text: str) -> LiveSearchResolution:
+            asked.append(text)
+            return resolve_live_search("zetta 5070 laptop" if text != "bed" else "nothing of this name")
+
+        def answer(catalogue: str | None) -> LiveSearchResolution:
+            asked.clear()
+            return largest_kind_first("home things", resolve, searches=("bed", "sofa", "lamp"), meant=True, catalogue=catalogue)
+
+        first = answer("26 December")
+        self.assertEqual((asked, first.kind_choices), (["bed", "sofa", "lamp"], ("sofa", "lamp")))
+        again = answer("26 December")
+        self.assertEqual((asked, again.kind_choices, again.understood_concept_name), (["sofa"], ("sofa", "lamp"), "sofa"))
+        self.assertEqual(again.provider_feed_selected_products, first.provider_feed_selected_products)
+        answer("27 December")
+        self.assertEqual(asked, ["bed", "sofa", "lamp"])
+        answer(None)
+        self.assertEqual(asked, ["bed", "sofa", "lamp"])
 
     def test_only_a_whole_search_is_a_general_word(self) -> None:
         for query in ("furniture", "Clothes", "men's clothes", "home & garden", "living  room"):
