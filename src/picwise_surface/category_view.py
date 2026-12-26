@@ -64,11 +64,11 @@ TILES_IN_A_ROW = 4
 _GROUPS = frozenset("type colour material size shape firmness room season brand stone metal power".split())
 
 CATEGORY_STYLES = (
-    ".pw-gp-crumbs{padding:4px 16px 0;}"
+    ".pw-gp-crumbs{padding:8px 16px 4px;}"
     ".pw-gp-crumbs ol{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;font-size:13px;line-height:1.3;color:var(--hs-muted);}"
-    ".pw-gp-crumbs li{display:inline-flex;align-items:center;min-height:48px;}"
+    ".pw-gp-crumbs li{display:inline-flex;align-items:center;min-height:32px;}"
     ".pw-gp-crumbs li+li::before{content:'\\203a';margin:0 8px;color:var(--hs-muted);}"
-    ".pw-gp-crumbs a{display:inline-flex;align-items:center;min-height:48px;color:var(--hs-acc);font-weight:600;text-decoration:none;}"
+    ".pw-gp-crumbs a{display:inline-flex;align-items:center;min-height:32px;color:var(--hs-acc);font-weight:600;text-decoration:none;}"
     ".pw-gp-head{padding:0 16px;}"
     ".pw-gp-head .pw-hs-h1{margin:0;}"
     ".pw-gp-facts{margin:8px 0 0;font-size:16px;line-height:1.45;color:var(--hs-ink);}"
@@ -574,8 +574,8 @@ def render_department_hub(page: CategoryPage) -> str:
     kinds = _shown_parts(open_children(page))
     by_query = {kind.query: kind for items in hs.load_departments().kinds.values() for kind in items}
     pictured = [kind for kind in kinds if kind.query in by_query and by_query[kind.query].drawing]
-    if len(pictured) > TILES_IN_A_ROW:
-        pictured = pictured[: len(pictured) - len(pictured) % TILES_IN_A_ROW]
+    # Whole rows only: one drawing alone beside an empty half says less than the list under it.
+    pictured = pictured[: len(pictured) - len(pictured) % TILES_IN_A_ROW]
     tiles = "".join(
         f'<a class="pw-hs-tile" href="{page_path(kind)}">'
         f'<span class="pw-hs-tile-pic pw-hs-sand">{hs._background("soft")}{hs._drawing(by_query[kind.query].drawing, 144)}</span>'
