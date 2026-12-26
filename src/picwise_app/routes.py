@@ -42,6 +42,7 @@ from picwise_surface.seo import (  # noqa: E402
     SITEMAP_PATH,
     declares_to_google,
     robots_txt,
+    says_it_is_a_robot,
     sitemap_xml,
 )
 from picwise_surface.home_store import PART_ADDRESSES, PARTS_BUILT, home_store_on  # noqa: E402
@@ -284,6 +285,21 @@ def answer(environ: dict[str, object], start_response: StartResponse, local_app:
         return _response("200 OK", "text/html; charset=utf-8", body, start_response)
 
     if path == "/out/feed":
+        if says_it_is_a_robot(environ.get("HTTP_USER_AGENT")):
+            # `robots.txt` asks every robot to stay off the shops' buttons; one that comes all the same is given
+            # no shop's address, and nothing is recorded: it is no visitor's click.
+            body = b"This address takes a visitor to a shop. Robots are asked to stay off it: /robots.txt\n"
+            start_response(
+                "403 Forbidden",
+                [
+                    ("Content-Type", "text/plain; charset=utf-8"),
+                    ("Content-Length", str(len(body))),
+                    ("Cache-Control", "no-store"),
+                    ("X-Robots-Tag", "noindex, nofollow"),
+                    *SECURITY_HEADERS,
+                ],
+            )
+            return [body]
         query_string = str(environ.get("QUERY_STRING", ""))
         query_params = parse_qs(query_string)
         product_id = (query_params.get("pid") or [""])[0]
