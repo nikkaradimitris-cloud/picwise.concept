@@ -1391,7 +1391,8 @@ def print_night(note: Mapping[str, Any], made: Mapping[str, Any], ledger: L.Ledg
         ratio = L.brakes.commonest_ratio(shop.ratios)
         say(f"{asked:>7,} {answered:>8,}  {shop.reader or '-':<8} {f'{proof.same}/{proof.tied}':<9} {name}"
             + (f" (the commonest ratio {ratio:g})" if proof.tied and not L.proven(shop) and ratio else "")
-            + (" (its feed leaves the VAT out: the page's price stands)" if L.brakes.feed_leaves_vat_out(shop.ratios) else "")
+            + (" (its feed leaves the VAT out: the page's price stands)" if L.brakes.feed_leaves_vat_out(shop.ratios)
+               else " (by hand: the page's price stands)" if not L.proven(shop) and L.page_price_stands(name, shop) else "")
             + (f"; {stopped}" if stopped else ""))
 
 
