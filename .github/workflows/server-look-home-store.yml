@@ -18,7 +18,7 @@
 # public and so is this log: the server's names and addresses are masked; the scripts
 # print shops, titles and prices as the site shows them, never an address or a link.
 #
-# Run: 2026-12-26 07:15 Athens, the live code (4c2049e) on the night of 26/12: the home page the post of 12:00 leads to (the daily task; before: 2026-12-25, before the mend `c4a4d08`; to run again, change this line and push).
+# Run: 2026-12-26 10:30 Athens, the live code (6110596, the categories' pages) after its release: the home page the post of 12:00 leads to (before: 07:15 Athens on 4c2049e, run 51901331508; to run again, change this line and push).
 # (A branch pushed with no commit of its own starts nothing: the first push did not run.)
 name: Server look at the home page as a store (read-only)
 on:
