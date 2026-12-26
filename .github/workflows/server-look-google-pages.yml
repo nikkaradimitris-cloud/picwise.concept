@@ -13,7 +13,7 @@
 # The repository is public and so is this log: secrets and links never printed; counts, kinds, words of
 # titles and shops' names only.
 #
-# Run: 50, 2026-12-26 23:00 Athens: the photos' hosts and weight.
+# Run: 51, 2026-12-26 23:15 Athens: the forms of the other photos.
 name: The pages for Google, counted (read-only)
 on:
   push:
@@ -146,7 +146,7 @@ jobs:
         env:
           PICWISE_PREPARED_CATALOGUE_FILE: ${{ runner.temp }}/look/catalogue.json.gz
           PYTHONDONTWRITEBYTECODE: "1"
-        run: cd old && python3 ../deployment/server/look_photo_hosts.py
+        run: cd old && python3 ../deployment/server/look_photo_forms.py
       - name: Remove the copies
         if: always()
         run: rm -rf "$RUNNER_TEMP/look"
