@@ -9,6 +9,7 @@ from urllib.parse import parse_qs, unquote, urlsplit
 
 from .contracts import ProviderProduct
 from .decision_labels import parse_price_amount
+from .product_condition import settled_condition
 
 _HTTP_URL_RE = re.compile(r"^https?://[a-z0-9.-]+\.[a-z]{2,}(?:[/?#].*)?$", flags=re.IGNORECASE)
 
@@ -381,6 +382,10 @@ def normalize_feed_row_to_provider_product(
     )
     title = readable_title(title_as_written)
     price_text, currency = _price_and_currency(payload)
+    # A description that says "Refurbished Yes" beside a column that says "new" on every row of its shop.
+    condition = settled_condition(payload)
+    if condition:
+        payload["condition"] = condition
 
     return ProviderProduct(
         provider_key=str(provider_key or "").strip(),

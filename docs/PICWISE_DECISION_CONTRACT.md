@@ -178,6 +178,12 @@ Back to the Office grades in their titles ("(Grade B - Average)", "Grade A1 (Ope
 stood among the new ones with a column saying "new". The type and the category are still
 read only when the column is silent.
 
+So does what the description declares as a field, a line or a sentence of its own
+(2026-12-27): "Refurbished Yes" of a data sheet, "Item Condition: Refurbished (Open Box)",
+"this is a pre-owned item" (`product_condition.declared_condition`). It is written in the
+row's condition column as the row is read in. The prose around it is not read. Measured the
+same night: four refurbished laptops, two pieces of furniture and a game more.
+
 The buyer asks for it in their own words, in Greek, greeklish or English
 ("μεταχειρισμένο", "ανακατασκευασμένο", "ανακαινισμένο", "metaxirismeno",
 "refurbished", "refurb", "reconditioned", "used", "second hand", "pre-owned",
