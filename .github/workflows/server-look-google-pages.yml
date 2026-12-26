@@ -13,8 +13,8 @@
 # The repository is public and so is this log: secrets and links never printed; counts, kinds, words of
 # titles and shops' names only.
 #
-# Run: 2026-12-26 11:40 Athens, the eighteenth a third time: what the ceiling of a category kept after the release (clothing
-# 11,805 -> 10,314 products), from the server's own note.
+# Run: 2026-12-26 11:05 Athens, the nineteenth: Tyres UK's tyres with no size in their name, and titles cut in the
+# middle of a sign, on the catalogue of the release.
 name: The pages for Google, counted (read-only)
 on:
   push:
@@ -35,6 +35,7 @@ on:
       - 'deployment/server/look_pages_drawn.py'
       - 'deployment/server/look_titles.py'
       - 'deployment/server/look_cap_note.py'
+      - 'deployment/server/look_tyres_sizes.py'
       - 'deployment/server/searches_before_after.json'
 permissions:
   contents: read
@@ -124,8 +125,11 @@ jobs:
       - name: Remove the key from the runner
         if: always()
         run: rm -f ~/.ssh/deploy_key ~/.ssh/config
-      - name: What the ceiling of a category kept
-        run: python3 deployment/server/look_cap_note.py "$RUNNER_TEMP/look/prepared.json"
+      - name: Tyres with no size in their name, titles cut in the middle of a sign
+        env:
+          PICWISE_PREPARED_CATALOGUE_FILE: ${{ runner.temp }}/look/catalogue.json.gz
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python3 deployment/server/look_tyres_sizes.py
       - name: Remove the copies
         if: always()
         run: rm -rf "$RUNNER_TEMP/look"
