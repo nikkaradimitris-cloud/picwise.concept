@@ -1,7 +1,7 @@
 # What a visitor reads on the live site, asked from GitHub's runner: before and after a release. Read-only; no key, no
 # server, no shop's link. Run again: change the "Run" line and push claude/look-live.
 #
-# Run: 2026-12-27 01:00 Athens, after the night's release (512b657).
+# Run: 2026-12-27 01:10 Athens, after the pages' release (6c03e42).
 name: The live site, as a visitor reads it (read-only)
 on:
   push:
@@ -18,6 +18,5 @@ jobs:
         with:
           persist-credentials: false
       - run: >-
-          python3 deployment/server/look_live.py "gucci perfume" "amd motherboard" "king size firm mattress" "firm king size mattress" "black onyx ring" laptop monitor "iphone 17" "graphics card" webcam
-          "cordless phone" headphones trainers "silver bracelet" "ladies perfume" "engagement ring" "anchor bracelet" "motorcycle jacket" "tweed suit" "205/55 r16 tyres" "office chair" keyboard router
-          "wall light" "gold ring" "putter" "golf shoes" /uk/laptops/ /uk/king-size-mattresses/ /uk/monitors/ /uk/perfume/ /uk/rings/ /our-shops / /search?q=notaword
+          python3 deployment/server/look_live.py furniture jewellery clothes "mens clothes" tools electronics garden bedroom sports shoes bedding "i7 laptop" cable "sofa under £300" "hoover" "greenhouse" "kingsize bed"
+          "red leather sofa" "gift for him" "usb hub" laptop "gucci perfume" "wall light" /uk/laptops/ /uk/gold-watches/ /uk/rings/ /uk/pendant-lights/ /uk/tyres/ /uk/webcams/ /our-shops / /search?q=notaword /sitemap.xml
