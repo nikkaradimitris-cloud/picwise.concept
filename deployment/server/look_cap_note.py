@@ -8,17 +8,16 @@ note = json.load(open(sys.argv[1], encoding="utf-8"))
 print("prepared:", note.get("prepared_at"), "products:", note.get("products"))
 
 
-def find(value, name, path=""):
+def caps(value, path=""):
     if isinstance(value, dict):
+        if "category_max" in value and "categories" in value:
+            yield path, value
         for key, inside in value.items():
-            if key == name:
-                yield f"{path}/{key}", inside
-            yield from find(inside, name, f"{path}/{key}")
+            yield from caps(inside, f"{path}/{key}")
 
 
-for path, cap in find(note, "cap"):
-    if not isinstance(cap, dict):
-        continue
+print("the note's keys:", sorted(note))
+for path, cap in caps(note):
     print("==", path, {key: cap.get(key) for key in ("share", "category_max", "size", "products", "kept", "over", "kept_from_before", "held_by_checks", "candidates")})
     for row in cap.get("categories") or []:
         print(f"  category {row['name']}: {row['products']:,} before, {row['kept']:,} kept")
