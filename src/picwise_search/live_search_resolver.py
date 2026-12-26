@@ -45,7 +45,7 @@ from picwise_providers.state import (
 
 from .general_words import general_search
 from .index_resolver_adapter import get_cached_offline_search_index, resolve_query_with_search_index
-from .several_kinds import gift_searches, largest_kind_first, names_of, searches_of_kinds
+from .several_kinds import asks_between, gift_searches, largest_kind_first, searches_of_kinds
 
 
 # Categories served by a manually connected provider instead of the provider feed.
@@ -480,13 +480,12 @@ def resolve_live_search(
     if largest is not None:
         return largest
     # Of a general word the kinds its letters matched say nothing: "pet supplies" had asked between office and power
-    # supplies; nor where a word of the search is in none of them ("roof box": "ec box", a fan). The page says that no
-    # product was found, and what PicWise covers.
+    # supplies. The page says that no product was found, and what PicWise covers.
     if resolution is None:
-        resolution = resolve(raw_query, fitting_for)
+        return replace(resolve(raw_query, fitting_for), provider_feed_ambiguous_product_families=())
     return replace(
         resolution,
-        provider_feed_ambiguous_product_families=() if resolution.provider_feed_unmatched_query_terms else names_of(families),
+        provider_feed_ambiguous_product_families=asks_between(raw_query, families, resolution.provider_feed_unmatched_query_terms),
     )
 
 

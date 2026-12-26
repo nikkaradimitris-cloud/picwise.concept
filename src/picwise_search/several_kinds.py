@@ -115,6 +115,16 @@ def _is_offered(text: str, query: str, answer: Any) -> bool:
     return not read.concept_id and enough
 
 
+def asks_between(query: str, families: Iterable[str], unmatched: Sequence[str]) -> tuple[str, ...]:
+    """The kinds the page names when it can offer none of them ("grill rack", "storage rack"); none where a word of the
+    search is in no product ("roof box": "ec box", a fan), nor for a thing of its own ("umbrella": garden furniture)."""
+    names, asked = names_of(families), _words(query)
+    of_its_name = any(set(asked) <= set(_words(name)) for name in names)
+    if unmatched or not asked or (asked[-1] in _product_nouns() and not of_its_name):
+        return ()
+    return names
+
+
 def _priced(text: str, low: float | None, high: float | None) -> str:
     """A choice with the price the search has, in words the search reads (`price_words`)."""
     pounds = lambda amount: f"£{float(amount):,.0f}" if float(amount).is_integer() else f"£{float(amount):,.2f}"  # noqa: E731

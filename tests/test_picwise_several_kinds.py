@@ -20,7 +20,7 @@ for path in (ROOT, ROOT / "src", ROOT / "tests"):
 
 from picwise_search.general_words import general_search  # noqa: E402
 from picwise_search.live_search_resolver import LiveSearchResolution, resolve_live_search  # noqa: E402
-from picwise_search.several_kinds import _is_offered, gift_searches, largest_kind_first, searches_of_kinds  # noqa: E402
+from picwise_search.several_kinds import _is_offered, asks_between, gift_searches, largest_kind_first, searches_of_kinds  # noqa: E402
 from test_picwise_design_2026_10_31 import _FeedMixin, _call, _cards, _ean13, _text  # noqa: E402
 
 
@@ -88,11 +88,16 @@ class SeveralKindsTests(_FeedMixin, unittest.TestCase):
             with self.subTest(query=query):
                 self.assertTrue(_is_offered(text, query, table))
 
-    def test_a_word_no_product_has_leaves_nothing_to_ask_between(self) -> None:
-        between = replace(resolve_live_search("nothing of this name"), provider_feed_ambiguous_product_families=("ec box", "f box"),
-                          reason_codes=(), provider_feed_unmatched_query_terms=("roof",))
+    def test_what_the_page_asks_between_when_it_offers_none(self) -> None:
+        self.assertEqual(asks_between("rack", ("grill rack", "storage rack"), ()), ("grill rack", "storage rack"))
+        # A word no product has; a thing of its own.
+        self.assertEqual(asks_between("roof box", ("ec box", "f box"), ("roof",)), ())
+        self.assertEqual(asks_between("umbrella", ("garden furniture", "lamp"), ()), ())
+        self.assertEqual(asks_between("samsung galaxy", ("tablet",), ()), ("tablet",))
+        between = replace(resolve_live_search("nothing of this name"), provider_feed_ambiguous_product_families=("garden furniture", "lamp"),
+                          reason_codes=(), provider_feed_unmatched_query_terms=())
         with patch("picwise_search.live_search_resolver._resolve_one_search", return_value=between):
-            self.assertEqual(resolve_live_search("roof box").provider_feed_ambiguous_product_families, ())
+            self.assertEqual(resolve_live_search("umbrella").provider_feed_ambiguous_product_families, ())
 
     def test_a_choice_s_search_is_answered(self) -> None:
         for choice, word in (("zetta 5070 laptop", "Laptop"), ("zetta 5070 desktop pc", "Desktop PC")):
