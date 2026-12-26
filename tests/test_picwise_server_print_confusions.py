@@ -220,9 +220,9 @@ class PrintConfusionsTests(unittest.TestCase):
         # The searches by a product's own name: as deployed, the pills are tablets; "vitamin
         # tablets" finds the vitamin by its title, with either rules, and "kids tablet", whose
         # word no product carries, lists the tablets.
-        self.assertIn("  deployed: 7 of 8 searches of a kind: electrolyte tablets 11, kids tablet 11, tablet 11,"
+        self.assertIn("  deployed: 7 of 9 searches of a kind: electrolyte tablets 11, kids tablet 11, tablet 11,"
                       " tablets 11, mouse 1, sugar mice 1, vitamin tablets 1", out)
-        self.assertIn("  this checkout: 0 of 7 searches of a kind: \n", out)
+        self.assertIn("  this checkout: 0 of 8 searches of a kind: \n", out)
         self.assertIn("  vitamin tablets: deployed: 1 (tablet) S 1/1 (1 in the first 4) U 0 | this checkout: 1"
                       " products, by their words, of the kinds (doubtful) 1", out)
         self.assertNotIn("shop.invalid", out)
