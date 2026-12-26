@@ -13,7 +13,7 @@
 # The repository is public and so is this log: secrets and links never printed; counts, kinds, words of
 # titles and shops' names only.
 #
-# Run: 63, 2026-12-27 00:00 Athens: the photos of the shops that pay, on sheets.
+# Run: 64, 2026-12-27 00:05 Athens: the photos chosen, large.
 name: The pages for Google, counted (read-only)
 on:
   push:
@@ -148,7 +148,7 @@ jobs:
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
           pip install --quiet pillow
-          cd new && python3 ../deployment/server/look_pin_photos.py "$RUNNER_TEMP/sheets" --shops "Living and Home,Ready Steady Bed,Game Over,Gardenista" "rattan pendant light" "crystal chandelier" "boucle chair" "velvet chair" "velvet sofa" "corner sofa" "console table" "dressing table" "bar stool" "floor lamp" "coffee table" "garden furniture" "storage bench" "wall light" "kids bed" "office chair" "bean bag" "fire pit" "rocking chair" "sideboard"
+          cd new && python3 ../deployment/server/look_pin_photos.py "$RUNNER_TEMP/sheets" --shops "Living and Home,Ready Steady Bed,Game Over,Gardenista" --pick "rattan pendant light#1" --pick "rattan pendant light#2" --pick "rattan pendant light#3" --pick "rattan pendant light#8" --pick "rattan pendant light#9" --pick "rattan pendant light#10" --pick "crystal chandelier#3" --pick "crystal chandelier#4" --pick "crystal chandelier#6" --pick "crystal chandelier#7" --pick "crystal chandelier#9" --pick "velvet chair#3" --pick "velvet chair#5" --pick "velvet chair#12" --pick "rocking chair#2" --pick "rocking chair#4" --pick "rocking chair#6" --pick "storage bench#2" --pick "storage bench#3" --pick "storage bench#4" --pick "office chair#9" --pick "office chair#10" --pick "floor lamp#3" --pick "floor lamp#5" --pick "floor lamp#6" --pick "boucle chair#1" --pick "bar stool#3" --pick "velvet sofa#1"
       - name: Keep the sheets on a branch of their own
         env:
           GH_TOKEN: ${{ github.token }}
