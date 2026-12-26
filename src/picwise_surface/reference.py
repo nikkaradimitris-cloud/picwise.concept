@@ -56,17 +56,30 @@ _NO_PRODUCTS_FOUND = "No products found for \u201c{query}\u201d."
 _NO_PRODUCTS_EXAMPLES = ("washing machine", "laptop")
 
 
-def _no_products_try_html() -> str:
+def _no_products_try_html(try_first: str = "") -> str:
     """The line under "No products found": two searches PicWise answers, as links; and, with
     the categories' list on (`category_scope`; the owner, 22/11: an honest line rather than
-    an empty page), what PicWise covers."""
+    an empty page), what PicWise covers. `try_first`, a narrower kind's broader kind when the
+    narrower one has no product and its switch is on (`picwise_providers.narrower_none`):
+    the first of the two ("vacuum cleaner or laptop")."""
+    words = list(_NO_PRODUCTS_EXAMPLES)
+    named = " ".join(str(try_first or "").split())
+    if named:
+        words = [named, [word for word in words if word != named][-1]]
     first, second = (
-        f'<a href="/search?q={quote(word, safe="")}">{escape(word)}</a>' for word in _NO_PRODUCTS_EXAMPLES
+        f'<a href="/search?q={quote(word, safe="")}">{escape(word)}</a>' for word in words
     )
     covers = category_scope.site_words()
     return f"Try the name or the kind of the product, for example {first} or {second}." + (
         f" {escape(covers)}" if covers else ""
     )
+
+
+def _try_first(resolution: object) -> str:
+    """The search the page offers to try first, when the answer names one (a narrower kind
+    with no product: its broader kind's name); "" otherwise."""
+    return str(getattr(resolution, "provider_feed_try_first", "") or "") if resolution is not None else ""
+
 
 _REAL_FEED_PROVIDER_KEYS = frozenset({"awin"})
 _FAKE_FEED_PROVIDER_KEYS = frozenset({"demo", "fake", "sample", "test"})
@@ -1473,7 +1486,8 @@ def render_picwise_reference_surface(
         # The page's own question ("which product do you mean?") stands alone; after
         # "No products found", two searches to try.
         note_or_empty_html = (
-            f'<section class="pw-empty-state">{_no_products_try_html() if offer_examples else ""}</section>'
+            f'<section class="pw-empty-state">'
+            f'{_no_products_try_html(_try_first(resolution)) if offer_examples else ""}</section>'
         )
     safe_note_html = f'<p class="pw-reference-disclaimer">{escape(safe_note_line)}</p>' if safe_note_line else ""
     kind_choices_html = (
