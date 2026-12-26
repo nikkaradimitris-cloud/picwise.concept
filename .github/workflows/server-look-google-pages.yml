@@ -13,7 +13,7 @@
 # The repository is public and so is this log: secrets and links never printed; counts, kinds, words of
 # titles and shops' names only.
 #
-# Run: 2026-12-26 19:35 Athens, the thirty-third: how many companies each page's shops are; the mattresses' page drawn again.
+# Run: 2026-12-26 19:55 Athens, the thirty-fourth: how the whole catalogue's prices moved in 30 nights.
 name: The pages for Google, counted (read-only)
 on:
   push:
@@ -126,6 +126,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/look/run"
           ssh -n picwise 'sudo cat /srv/picwise/shared/prepared/catalogue.json.gz' > "$RUNNER_TEMP/look/catalogue.json.gz"
           ssh -n picwise 'sudo cat /srv/picwise/shared/public/prepared.json' > "$RUNNER_TEMP/look/prepared.json"
+          ssh -n picwise 'sudo cat /srv/picwise/shared/prepared/price_notes.json.gz' > "$RUNNER_TEMP/look/price_notes.json.gz"
           echo "the catalogue: $(( $(stat -c %s "$RUNNER_TEMP/look/catalogue.json.gz") / 1048576 )) MB"
       - name: Remove the key from the runner
         if: always()
@@ -133,8 +134,9 @@ jobs:
       - name: The third batch's candidates
         env:
           PICWISE_PREPARED_CATALOGUE_FILE: ${{ runner.temp }}/look/catalogue.json.gz
+          PICWISE_PRICE_NOTES_FILE: ${{ runner.temp }}/look/price_notes.json.gz
           PYTHONDONTWRITEBYTECODE: "1"
-        run: python3 deployment/server/look_page_tables.py mattresses shorty-mattresses
+        run: python3 deployment/server/look_price_check.py
       - name: Remove the copies
         if: always()
         run: rm -rf "$RUNNER_TEMP/look"
