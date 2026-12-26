@@ -8,7 +8,7 @@
    "under: the page above it. by: the heading that page lists it under. say: its products after a number. mass: its name takes 'does'. proper: a maker's name first.",
    "A page is written here only after the look of its own search on the server's catalogue: 8 products or more, of 2 shops or more, none of its words unmatched, no twin of another page, no shop with more than 95% (80% under 20 products), and its first products read by eye. It stays with Google while it has 4."
  ],
- "open": 2,
+ "open": 3,
  "pages": [
   {"slug": "furniture", "name": "Furniture", "batch": 1, "department": "furniture"},
   {"slug": "sofas", "name": "Sofas", "query": "sofa", "under": "furniture", "by": "type", "batch": 1},
