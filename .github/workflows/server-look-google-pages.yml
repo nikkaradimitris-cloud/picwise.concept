@@ -13,7 +13,7 @@
 # The repository is public and so is this log: secrets and links never printed; counts, kinds, words of
 # titles and shops' names only.
 #
-# Run: 62, 2026-12-27 00:00 Athens: motifs, materials, models, things of their own.
+# Run: 63, 2026-12-27 00:00 Athens: the photos of the shops that pay, on sheets.
 name: The pages for Google, counted (read-only)
 on:
   push:
@@ -43,7 +43,7 @@ on:
       - 'deployment/server/look_no_picture.py'
       - 'deployment/server/searches_before_after.json'
 permissions:
-  contents: read
+  contents: write
 concurrency:
   group: look-google-pages
   cancel-in-progress: false
@@ -142,12 +142,20 @@ jobs:
           persist-credentials: false
           ref: claude/release-2812
           path: new
-      - name: Searches that fit several kinds, and gifts, in full
+      - name: The photos to choose from, on sheets
         env:
           PICWISE_PREPARED_CATALOGUE_FILE: ${{ runner.temp }}/look/catalogue.json.gz
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
-          cd new && python3 ../deployment/server/look_words.py --leave-out GamingKit --first 2 "fairy lights" "christmas tree lights" "christmas lights" "umbrella" "guitar" "scales" "money box" "golf clubs" "roof box" "tree" "pearl" "leather" "velvet" "oak" "rattan" "heart" "star" "skull" "rose" "gold" "silver" "diamond" "marble" "bamboo" "samsung galaxy" "rtx 5070" "ryzen 7" "dior" "christmas" "valentines" "clock" "cushion" "rack" "usb c hub" "thinkpad" "geforce" "jordan" "air max" "samba" "galaxy buds" "playstation" "xbox" "nintendo" "pokemon" "harry potter" "marvel" "disney" "star wars" "minecraft"
+          pip install --quiet pillow
+          cd new && python3 ../deployment/server/look_pin_photos.py "$RUNNER_TEMP/sheets" --shops "Living and Home,Ready Steady Bed,Game Over,Gardenista" "rattan pendant light" "crystal chandelier" "boucle chair" "velvet chair" "velvet sofa" "corner sofa" "console table" "dressing table" "bar stool" "floor lamp" "coffee table" "garden furniture" "storage bench" "wall light" "kids bed" "office chair" "bean bag" "fire pit" "rocking chair" "sideboard"
+      - name: Keep the sheets on a branch of their own
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd "$RUNNER_TEMP/sheets" && git init -q -b pin-photos && git config user.name "Claude" && git config user.email "noreply@anthropic.com"
+          git add -A && git commit -q -m "Photos to choose from for the posts (temporary)"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" pin-photos:claude/pin-photos && echo pushed
       - name: Remove the copies
         if: always()
         run: rm -rf "$RUNNER_TEMP/look"
