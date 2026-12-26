@@ -335,7 +335,7 @@ class PageTests(_TreeMixin, unittest.TestCase):
         self.assertIn("/uk/kettles-page/", _links(page))
         self.assertIn('aria-current="page"', page)
         self.assertEqual(_canonical(page), [f"{_ORIGIN}/uk/furniture/"])
-        self.assertIn("One kind from UK shops, listed as in stock and read again every night.", _text(page))
+        self.assertIn("One kind from UK shops, listed as in stock and updated every night.", _text(page))
 
     def test_a_departments_kinds_with_parts_first_and_the_rest_in_one_list(self) -> None:
         category_pages.set_tree_for_tests(tree_from({
@@ -353,6 +353,22 @@ class PageTests(_TreeMixin, unittest.TestCase):
         self.assertLess(body.index("See all wall lights"), body.index("More in Lights"))
         self.assertGreater(body.index('href="/uk/table-lamps/"'), body.index("More in Lights"))
         self.assertNotIn("See all table lamps", body)
+
+    def test_a_department_most_of_whose_kinds_have_no_parts_lists_them_all_first(self) -> None:
+        category_pages.set_tree_for_tests(tree_from({
+            "open": 1,
+            "pages": [
+                {"slug": "lights-and-more", "name": "Lights", "department": "lighting"},
+                {"slug": "wall-lights", "name": "Wall lights", "query": "wall light", "under": "lights-and-more"},
+                {"slug": "brass-wall-lights", "name": "Brass wall lights", "query": "brass wall light", "under": "wall-lights"},
+                {"slug": "table-lamps", "name": "Table lamps", "query": "table lamp", "under": "lights-and-more"},
+                {"slug": "ceramic-table-lamps", "name": "Ceramic lamps", "query": "ceramic table lamp", "under": "lights-and-more"},
+            ],
+        }))
+        body = _markup(_call("/uk/lights-and-more/")[2]).split("pw-gp-head", 1)[1]
+        listed = body[body.index("All kinds in Lights"):body.index("See all wall lights")]
+        for slug in ("wall-lights", "table-lamps", "ceramic-table-lamps"):
+            self.assertIn(f'href="/uk/{slug}/"', listed)
 
     def test_the_site_leads_to_the_open_pages(self) -> None:
         self.assertEqual(category_pages.page_href_of("Lamp"), "/uk/lighting/")

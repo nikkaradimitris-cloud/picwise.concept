@@ -200,11 +200,11 @@ def page_title(page: CategoryPage, facts: CategoryFacts | None, number: int = 1)
 def page_description(page: CategoryPage, facts: CategoryFacts | None) -> str:
     """What the page holds, in its own figures, for Google to show under its title."""
     if facts is None or facts.count < 2:
-        return f"{page.name} from UK shops, listed as in stock and read again every night."
+        return f"{page.name} from UK shops, listed as in stock and updated every night."
     words = facts_line(page, facts)
     if facts.ranges:
         words += f" Half cost between {_whole(facts.lower)} and {_whole(facts.upper, up=True)}."
-    return f"{words} One mid-priced choice is Recommended, never by commission. Read again every night."
+    return f"{words} One mid-priced choice is Recommended, never by commission. Updated every night."
 
 
 # ---- parts of the page ----
@@ -530,7 +530,7 @@ def render_list_page(page: CategoryPage, *, number: int = 1, facts: CategoryFact
         '<header class="pw-gp-head">'
         f'<h1 class="pw-hs-h1">{escape(name)}</h1>'
         f'<p class="pw-gp-facts">{escape(facts_line(page, facts))}</p>'
-        f'<p class="pw-gp-note">Read on {escape(_day(facts.prepared_at))}. {escape(note)}</p></header>'
+        f'<p class="pw-gp-note">Updated {escape(_day(facts.prepared_at))}. {escape(note)}</p></header>'
     )
     if number > 1:
         main = f"{crumbs}{head}{_list_html(page, facts, number)}{_beside_html(page)}"
@@ -565,7 +565,7 @@ def _page_html(page: CategoryPage, main: str, head: str) -> str:
 
 def department_line(count: int) -> str:
     kinds = "One kind" if count == 1 else f"{count} kinds"
-    return f"{kinds} from UK shops, listed as in stock and read again every night."
+    return f"{kinds} from UK shops, listed as in stock and updated every night."
 
 
 def render_department_hub(page: CategoryPage) -> str:
@@ -591,15 +591,14 @@ def render_department_hub(page: CategoryPage) -> str:
         if facts is not None and kind.query in facts.kinds and facts.kinds[kind.query].pick is not None
     )[:8]
     band = hs._band_html(hs.HomeFacts(prepared_at=facts.prepared_at, picks=picks), hs.PARTS_BUILT) if picks and facts else ""
-    blocks = ""
-    alone = []
+    blocks, alone = [], []
     for kind in kinds:
         parts = _by_count(_shown_parts(open_children(kind)))[:TOP_PARTS]
         if not parts:
             alone.append(kind)
             continue
         meta = _part_meta(kind)
-        blocks += (
+        blocks.append(
             '<section class="pw-gp-kind">'
             f'<h2 class="pw-hs-h2"><a href="{page_path(kind)}">{escape(kind.name)}</a></h2>'
             + (f'<p class="pw-hs-page-line">{escape(meta)}</p>' if meta else "")
@@ -608,16 +607,19 @@ def render_department_hub(page: CategoryPage) -> str:
             + "</section>"
         )
     if alone:
-        # A kind with no parts of its own is one line of a list, not a box with one link in it.
-        blocks += (
-            f'<section class="pw-gp-sec"><h2 class="pw-hs-h2">{"More in" if blocks else "All in"} {escape(page.name)}</h2>'
-            f'<ul class="pw-gp-links">{_links_html(_by_count(alone))}</ul></section>'
+        # A kind with no parts of its own is one line of a list, not a box with one link in it. Where most are
+        # such, the list comes first and holds them all.
+        most = len(alone) > len(blocks)
+        rows = (
+            f'<section class="pw-gp-sec"><h2 class="pw-hs-h2">{"All kinds in" if most else "More in"} {escape(page.name)}</h2>'
+            f'<ul class="pw-gp-links">{_links_html(_by_count(kinds if most else alone))}</ul></section>'
         )
+        blocks.insert(0 if most else len(blocks), rows)
     title = f"{page.name} from UK shops — {SITE_NAME}"
     named = ", ".join(kind.said for kind in _by_count(kinds)[:6])
     description = (
         f"{page.name} from UK shops: {named} and more, listed as in stock, each kind cheapest first with one mid-priced "
-        "choice Recommended. Read again every night."
+        "choice Recommended. Updated every night."
     )
     head = (
         f"<title>{escape(title)}</title>"
@@ -629,7 +631,7 @@ def render_department_hub(page: CategoryPage) -> str:
         f'<p class="pw-gp-facts">{escape(department_line(len(kinds)))}</p></header>'
         + (f'<section class="pw-hs-kinds" aria-label="{escape(page.name, quote=True)}"><div class="pw-hs-grid">{tiles}</div></section>' if tiles else "")
         + band
-        + blocks
+        + "".join(blocks)
     )
     return _page_html(page, main, head)
 
