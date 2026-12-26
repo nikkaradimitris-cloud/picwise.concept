@@ -1,0 +1,1607 @@
+[
+{
+"name": "Kitchen island lights",
+"query": "kitchen island light",
+"parent": "Lighting"
+},
+{
+"name": "Rechargeable lamps",
+"query": "rechargeable lamp",
+"parent": "Lighting"
+},
+{
+"name": "Reading lamps",
+"query": "reading lamp",
+"parent": "Lighting"
+},
+{
+"name": "LED lights",
+"query": "led light",
+"parent": "Lighting"
+},
+{
+"name": "Dimmable lights",
+"query": "dimmable lamp",
+"parent": "Lighting"
+},
+{
+"name": "Hanging lights",
+"query": "hanging light",
+"parent": "Lighting"
+},
+{
+"name": "Vintage lights",
+"query": "vintage lamp",
+"parent": "Lighting"
+},
+{
+"name": "Modern lights",
+"query": "modern lamp",
+"parent": "Lighting"
+},
+{
+"name": "Glass lights",
+"query": "glass lamp",
+"parent": "Lighting"
+},
+{
+"name": "Brass lights",
+"query": "brass lamp",
+"parent": "Lighting"
+},
+{
+"name": "Crystal lights",
+"query": "crystal lamp",
+"parent": "Lighting"
+},
+{
+"name": "Chrome lights",
+"query": "chrome lamp",
+"parent": "Lighting"
+},
+{
+"name": "Black lights",
+"query": "black lamp",
+"parent": "Lighting"
+},
+{
+"name": "White lights",
+"query": "white lamp",
+"parent": "Lighting"
+},
+{
+"name": "Gold lights",
+"query": "gold lamp",
+"parent": "Lighting"
+},
+{
+"name": "Wooden lights",
+"query": "wooden lamp",
+"parent": "Lighting"
+},
+{
+"name": "Servers",
+"query": "server",
+"parent": "Computers & tech"
+},
+{
+"name": "Modems",
+"query": "modem",
+"parent": "Computers & tech"
+},
+{
+"name": "Workstations",
+"query": "workstation",
+"parent": "Computers & tech"
+},
+{
+"name": "Unisex perfumes",
+"query": "unisex perfume",
+"parent": "Perfume"
+},
+{
+"name": "Vanilla perfumes",
+"query": "vanilla perfume",
+"parent": "Perfume"
+},
+{
+"name": "Rose perfumes",
+"query": "rose perfume",
+"parent": "Perfume"
+},
+{
+"name": "Cookware sets",
+"query": "cookware set",
+"parent": "Kitchen"
+},
+{
+"name": "Heaters",
+"query": "heater",
+"parent": "Home appliances"
+},
+{
+"name": "Vacuum cleaners",
+"query": "vacuum cleaner",
+"parent": "Home appliances"
+},
+{
+"name": "Fans",
+"query": "fan",
+"parent": "Home appliances"
+},
+{
+"name": "Ceiling fans",
+"query": "ceiling fan",
+"parent": "Home appliances"
+},
+{
+"name": "Halogen heaters",
+"query": "halogen heater",
+"parent": "Home appliances"
+},
+{
+"name": "Barbells",
+"query": "barbell",
+"parent": "Sports"
+},
+{
+"name": "Basketball hoops",
+"query": "basketball hoop",
+"parent": "Sports"
+},
+{
+"name": "Plant pots",
+"query": "plant pot",
+"parent": "Garden"
+},
+{
+"name": "Planters",
+"query": "planter",
+"parent": "Garden"
+},
+{
+"name": "Parasols",
+"query": "parasol",
+"parent": "Garden"
+},
+{
+"name": "Garden sheds",
+"query": "garden shed",
+"parent": "Garden"
+},
+{
+"name": "Gazebos",
+"query": "gazebo",
+"parent": "Garden"
+},
+{
+"name": "Garden sofas",
+"query": "garden sofa",
+"parent": "Garden"
+},
+{
+"name": "Ladders",
+"query": "ladder",
+"parent": "Tools & machines"
+},
+{
+"name": "Bathroom ceiling lights",
+"query": "bathroom ceiling light",
+"parent": "Bathroom lights"
+},
+{
+"name": "Modern ceiling lights",
+"query": "modern ceiling light",
+"parent": "Ceiling lights"
+},
+{
+"name": "Kitchen ceiling lights",
+"query": "kitchen ceiling light",
+"parent": "Ceiling lights"
+},
+{
+"name": "Bedroom ceiling lights",
+"query": "bedroom ceiling light",
+"parent": "Ceiling lights"
+},
+{
+"name": "Metal ceiling lights",
+"query": "metal ceiling light",
+"parent": "Ceiling lights"
+},
+{
+"name": "Handwoven pendant lights",
+"query": "handwoven pendant light",
+"parent": "Pendant lights"
+},
+{
+"name": "Modern pendant lights",
+"query": "modern pendant light",
+"parent": "Pendant lights"
+},
+{
+"name": "Vintage pendant lights",
+"query": "vintage pendant light",
+"parent": "Pendant lights"
+},
+{
+"name": "Industrial pendant lights",
+"query": "industrial pendant light",
+"parent": "Pendant lights"
+},
+{
+"name": "Dome pendant lights",
+"query": "dome pendant light",
+"parent": "Pendant lights"
+},
+{
+"name": "Linear pendant lights",
+"query": "linear pendant light",
+"parent": "Pendant lights"
+},
+{
+"name": "Minimalist pendant lights",
+"query": "minimalist pendant light",
+"parent": "Pendant lights"
+},
+{
+"name": "Dining room pendant lights",
+"query": "dining room pendant light",
+"parent": "Pendant lights"
+},
+{
+"name": "Ring chandeliers",
+"query": "ring chandelier",
+"parent": "Chandeliers"
+},
+{
+"name": "Flush chandeliers",
+"query": "flush chandelier",
+"parent": "Chandeliers"
+},
+{
+"name": "Linear chandeliers",
+"query": "linear chandelier",
+"parent": "Chandeliers"
+},
+{
+"name": "Modern floor lamps",
+"query": "modern floor lamp",
+"parent": "Floor lamps"
+},
+{
+"name": "Metal floor lamps",
+"query": "metal floor lamp",
+"parent": "Floor lamps"
+},
+{
+"name": "Glass floor lamps",
+"query": "glass floor lamp",
+"parent": "Floor lamps"
+},
+{
+"name": "4 seater sofas",
+"query": "4 seater sofa",
+"parent": "Sofas"
+},
+{
+"name": "Compact sofas",
+"query": "compact sofa",
+"parent": "Sofas"
+},
+{
+"name": "Curved sofas",
+"query": "curved sofa",
+"parent": "Sofas"
+},
+{
+"name": "Modern sofas",
+"query": "modern sofa",
+"parent": "Sofas"
+},
+{
+"name": "Chenille sofas",
+"query": "chenille sofa",
+"parent": "Sofas"
+},
+{
+"name": "Corner sofa beds",
+"query": "corner sofa bed",
+"parent": "Sofa beds"
+},
+{
+"name": "High back chairs",
+"query": "high back chair",
+"parent": "Chairs"
+},
+{
+"name": "Folding chairs",
+"query": "folding chair",
+"parent": "Chairs"
+},
+{
+"name": "Home office chairs",
+"query": "home office chair",
+"parent": "Office chairs"
+},
+{
+"name": "Kitchen tables",
+"query": "kitchen table",
+"parent": "Tables"
+},
+{
+"name": "3ft beds",
+"query": "3ft bed",
+"parent": "Beds"
+},
+{
+"name": "4ft6 beds",
+"query": "4ft6 bed",
+"parent": "Beds"
+},
+{
+"name": "5ft beds",
+"query": "5ft bed",
+"parent": "Beds"
+},
+{
+"name": "Cream beds",
+"query": "cream bed",
+"parent": "Beds"
+},
+{
+"name": "Green beds",
+"query": "green bed",
+"parent": "Beds"
+},
+{
+"name": "Dark grey beds",
+"query": "dark grey bed",
+"parent": "Beds"
+},
+{
+"name": "Hybrid mattresses",
+"query": "hybrid mattress",
+"parent": "Mattresses"
+},
+{
+"name": "Shorty mattresses",
+"query": "shorty mattress",
+"parent": "Mattresses"
+},
+{
+"name": "Contract mattresses",
+"query": "contract mattress",
+"parent": "Mattresses"
+},
+{
+"name": "Quilted mattresses",
+"query": "quilted mattress",
+"parent": "Mattresses"
+},
+{
+"name": "Tufted mattresses",
+"query": "tufted mattress",
+"parent": "Mattresses"
+},
+{
+"name": "Foam mattresses",
+"query": "foam mattress",
+"parent": "Mattresses"
+},
+{
+"name": "2ft6 mattresses",
+"query": "2ft6 mattress",
+"parent": "Mattresses"
+},
+{
+"name": "3ft mattresses",
+"query": "3ft mattress",
+"parent": "Mattresses"
+},
+{
+"name": "4ft mattresses",
+"query": "4ft mattress",
+"parent": "Mattresses"
+},
+{
+"name": "4ft6 mattresses",
+"query": "4ft6 mattress",
+"parent": "Mattresses"
+},
+{
+"name": "5ft mattresses",
+"query": "5ft mattress",
+"parent": "Mattresses"
+},
+{
+"name": "6ft mattresses",
+"query": "6ft mattress",
+"parent": "Mattresses"
+},
+{
+"name": "European size mattresses",
+"query": "european mattress",
+"parent": "Mattresses"
+},
+{
+"name": "Kids mattresses",
+"query": "kids mattress",
+"parent": "Mattresses"
+},
+{
+"name": "Firm mattresses",
+"query": "firm mattress",
+"parent": "Mattresses"
+},
+{
+"name": "Medium firm mattresses",
+"query": "medium firm mattress",
+"parent": "Mattresses"
+},
+{
+"name": "Soft mattresses",
+"query": "soft mattress",
+"parent": "Mattresses"
+},
+{
+"name": "Medium mattresses",
+"query": "medium mattress",
+"parent": "Mattresses"
+},
+{
+"name": "Walnut bedside tables",
+"query": "walnut bedside table",
+"parent": "Bedside tables"
+},
+{
+"name": "Brass bedside tables",
+"query": "brass bedside table",
+"parent": "Bedside tables"
+},
+{
+"name": "Home office desks",
+"query": "home office desk",
+"parent": "Desks"
+},
+{
+"name": "Storage shelves",
+"query": "storage shelf",
+"parent": "Shelving"
+},
+{
+"name": "Corner garden furniture sets",
+"query": "corner garden furniture set",
+"parent": "Garden furniture"
+},
+{
+"name": "Garden tables",
+"query": "garden table",
+"parent": "Garden furniture"
+},
+{
+"name": "Sun loungers",
+"query": "sun lounger",
+"parent": "Garden furniture"
+},
+{
+"name": "Aluminium garden furniture",
+"query": "aluminium garden furniture",
+"parent": "Garden furniture"
+},
+{
+"name": "6 seater garden furniture sets",
+"query": "6 seater garden furniture",
+"parent": "Garden furniture"
+},
+{
+"name": "Green garden furniture",
+"query": "green garden furniture",
+"parent": "Garden furniture"
+},
+{
+"name": "Grey super king beds",
+"query": "grey super king bed",
+"parent": "Beds"
+},
+{
+"name": "White sideboards",
+"query": "white sideboard",
+"parent": "Sideboards"
+},
+{
+"name": "Beige chests of drawers",
+"query": "beige chest of drawers",
+"parent": "Chests of drawers"
+},
+{
+"name": "Black benches",
+"query": "black bench",
+"parent": "Benches"
+},
+{
+"name": "Linen benches",
+"query": "linen bench",
+"parent": "Benches"
+},
+{
+"name": "ThinkPad laptops",
+"query": "thinkpad laptop",
+"parent": "Laptops"
+},
+{
+"name": "ProBook laptops",
+"query": "probook laptop",
+"parent": "Laptops"
+},
+{
+"name": "A3 printers",
+"query": "a3 printer",
+"parent": "Printers"
+},
+{
+"name": "Receipt printers",
+"query": "receipt printer",
+"parent": "Printers"
+},
+{
+"name": "Photo printers",
+"query": "photo printer",
+"parent": "Printers"
+},
+{
+"name": "Large format printers",
+"query": "large format printer",
+"parent": "Printers"
+},
+{
+"name": "RGB keyboards",
+"query": "rgb keyboard",
+"parent": "Keyboards"
+},
+{
+"name": "USB-C mice",
+"query": "usb c mouse",
+"parent": "Mice"
+},
+{
+"name": "Lenovo mice",
+"query": "lenovo mouse",
+"parent": "Mice"
+},
+{
+"name": "In-ear headphones",
+"query": "in ear headphones",
+"parent": "Headphones"
+},
+{
+"name": "Stereo headsets",
+"query": "stereo headset",
+"parent": "Headphones"
+},
+{
+"name": "Office headsets",
+"query": "office headset",
+"parent": "Headphones"
+},
+{
+"name": "Kingston SSDs",
+"query": "kingston ssd",
+"parent": "SSDs"
+},
+{
+"name": "ECC RAM",
+"query": "ecc ram",
+"parent": "RAM"
+},
+{
+"name": "Origin Storage RAM",
+"query": "origin storage ram",
+"parent": "RAM"
+},
+{
+"name": "VPN routers",
+"query": "vpn router",
+"parent": "Routers"
+},
+{
+"name": "Dual-band routers",
+"query": "dual band router",
+"parent": "Routers"
+},
+{
+"name": "Cisco routers",
+"query": "cisco router",
+"parent": "Routers"
+},
+{
+"name": "PoE access points",
+"query": "poe access point",
+"parent": "Access points"
+},
+{
+"name": "ATX motherboards",
+"query": "atx motherboard",
+"parent": "Motherboards"
+},
+{
+"name": "Micro ATX motherboards",
+"query": "micro atx motherboard",
+"parent": "Motherboards"
+},
+{
+"name": "AMD motherboards",
+"query": "amd motherboard",
+"parent": "Motherboards"
+},
+{
+"name": "Intel motherboards",
+"query": "intel motherboard",
+"parent": "Motherboards"
+},
+{
+"name": "Xeon processors",
+"query": "xeon processor",
+"parent": "Processors"
+},
+{
+"name": "RTX 5070 graphics cards",
+"query": "rtx 5070 graphics card",
+"parent": "Graphics cards"
+},
+{
+"name": "ASUS graphics cards",
+"query": "asus graphics card",
+"parent": "Graphics cards"
+},
+{
+"name": "Gigabyte power supplies",
+"query": "gigabyte pc power supply",
+"parent": "Power supplies"
+},
+{
+"name": "Team Group USB sticks",
+"query": "team group usb stick",
+"parent": "USB flash drives"
+},
+{
+"name": "512GB micro SD cards",
+"query": "512gb micro sd card",
+"parent": "Memory cards"
+},
+{
+"name": "1TB memory cards",
+"query": "1tb memory card",
+"parent": "Memory cards"
+},
+{
+"name": "iPhones",
+"query": "iphone",
+"parent": "Smartphones"
+},
+{
+"name": "43 inch TVs",
+"query": "43 inch tv",
+"parent": "TVs"
+},
+{
+"name": "75 inch TVs",
+"query": "75 inch tv",
+"parent": "TVs"
+},
+{
+"name": "A3 scanners",
+"query": "a3 scanner",
+"parent": "Scanners"
+},
+{
+"name": "Intel NUC PCs",
+"query": "intel nuc",
+"parent": "Desktop PCs"
+},
+{
+"name": "Barebone PCs",
+"query": "barebone pc",
+"parent": "Desktop PCs"
+},
+{
+"name": "Xbox controllers",
+"query": "xbox controller",
+"parent": "Game controllers"
+},
+{
+"name": "PC controllers",
+"query": "pc controller",
+"parent": "Game controllers"
+},
+{
+"name": "Wireless controllers",
+"query": "wireless game controller",
+"parent": "Game controllers"
+},
+{
+"name": "NAS servers",
+"query": "nas server",
+"parent": "Servers"
+},
+{
+"name": "Synology NAS",
+"query": "synology nas",
+"parent": "Servers"
+},
+{
+"name": "QNAP NAS",
+"query": "qnap nas",
+"parent": "Servers"
+},
+{
+"name": "Gold watches",
+"query": "gold watch",
+"parent": "Watches"
+},
+{
+"name": "Rose gold watches",
+"query": "rose gold watch",
+"parent": "Watches"
+},
+{
+"name": "Silver watches",
+"query": "silver watch",
+"parent": "Watches"
+},
+{
+"name": "Chronograph watches",
+"query": "chronograph watch",
+"parent": "Watches"
+},
+{
+"name": "Automatic watches",
+"query": "automatic watch",
+"parent": "Watches"
+},
+{
+"name": "Black watches",
+"query": "black watch",
+"parent": "Watches"
+},
+{
+"name": "Blue watches",
+"query": "blue watch",
+"parent": "Watches"
+},
+{
+"name": "Green dial watches",
+"query": "green dial watch",
+"parent": "Watches"
+},
+{
+"name": "Dive watches",
+"query": "dive watch",
+"parent": "Watches"
+},
+{
+"name": "White watches",
+"query": "white watch",
+"parent": "Watches"
+},
+{
+"name": "Skeleton watches",
+"query": "skeleton watch",
+"parent": "Watches"
+},
+{
+"name": "Mens gold watches",
+"query": "mens gold watch",
+"parent": "Mens watches"
+},
+{
+"name": "Mens silver watches",
+"query": "mens silver watch",
+"parent": "Mens watches"
+},
+{
+"name": "Mens leather watches",
+"query": "mens leather watch",
+"parent": "Mens watches"
+},
+{
+"name": "Ladies gold watches",
+"query": "ladies gold watch",
+"parent": "Ladies watches"
+},
+{
+"name": "Ladies rose gold watches",
+"query": "ladies rose gold watch",
+"parent": "Ladies watches"
+},
+{
+"name": "Ladies silver watches",
+"query": "ladies silver watch",
+"parent": "Ladies watches"
+},
+{
+"name": "Ladies leather watches",
+"query": "ladies leather watch",
+"parent": "Ladies watches"
+},
+{
+"name": "Ladies black watches",
+"query": "ladies black watch",
+"parent": "Ladies watches"
+},
+{
+"name": "Ladies pink watches",
+"query": "ladies pink watch",
+"parent": "Ladies watches"
+},
+{
+"name": "Ladies white watches",
+"query": "ladies white watch",
+"parent": "Ladies watches"
+},
+{
+"name": "Tommy Hilfiger watches",
+"query": "tommy hilfiger watch",
+"parent": "Watches"
+},
+{
+"name": "Michael Kors watches",
+"query": "michael kors watch",
+"parent": "Watches"
+},
+{
+"name": "Diesel watches",
+"query": "diesel watch",
+"parent": "Watches"
+},
+{
+"name": "Emporio Armani watches",
+"query": "emporio armani watch",
+"parent": "Watches"
+},
+{
+"name": "Gucci watches",
+"query": "gucci watch",
+"parent": "Watches"
+},
+{
+"name": "Versace watches",
+"query": "versace watch",
+"parent": "Watches"
+},
+{
+"name": "Philipp Plein watches",
+"query": "philipp plein watch",
+"parent": "Watches"
+},
+{
+"name": "Gold rings",
+"query": "gold ring",
+"parent": "Rings"
+},
+{
+"name": "Silver rings",
+"query": "silver ring",
+"parent": "Rings"
+},
+{
+"name": "Rose gold rings",
+"query": "rose gold ring",
+"parent": "Rings"
+},
+{
+"name": "White gold rings",
+"query": "white gold ring",
+"parent": "Rings"
+},
+{
+"name": "Yellow gold rings",
+"query": "yellow gold ring",
+"parent": "Rings"
+},
+{
+"name": "Engagement rings",
+"query": "engagement ring",
+"parent": "Rings"
+},
+{
+"name": "Eternity rings",
+"query": "eternity ring",
+"parent": "Rings"
+},
+{
+"name": "Diamond rings",
+"query": "diamond ring",
+"parent": "Rings"
+},
+{
+"name": "Signet rings",
+"query": "signet ring",
+"parent": "Rings"
+},
+{
+"name": "Pearl rings",
+"query": "pearl ring",
+"parent": "Rings"
+},
+{
+"name": "Emerald rings",
+"query": "emerald ring",
+"parent": "Rings"
+},
+{
+"name": "Sapphire rings",
+"query": "sapphire ring",
+"parent": "Rings"
+},
+{
+"name": "Ruby rings",
+"query": "ruby ring",
+"parent": "Rings"
+},
+{
+"name": "Gold necklaces",
+"query": "gold necklace",
+"parent": "Necklaces"
+},
+{
+"name": "Silver necklaces",
+"query": "silver necklace",
+"parent": "Necklaces"
+},
+{
+"name": "Pearl necklaces",
+"query": "pearl necklace",
+"parent": "Necklaces"
+},
+{
+"name": "Pendant necklaces",
+"query": "pendant necklace",
+"parent": "Necklaces"
+},
+{
+"name": "Heart necklaces",
+"query": "heart necklace",
+"parent": "Necklaces"
+},
+{
+"name": "Cross necklaces",
+"query": "cross necklace",
+"parent": "Necklaces"
+},
+{
+"name": "Tennis necklaces",
+"query": "tennis necklace",
+"parent": "Necklaces"
+},
+{
+"name": "Emerald necklaces",
+"query": "emerald necklace",
+"parent": "Necklaces"
+},
+{
+"name": "Sapphire necklaces",
+"query": "sapphire necklace",
+"parent": "Necklaces"
+},
+{
+"name": "Ruby necklaces",
+"query": "ruby necklace",
+"parent": "Necklaces"
+},
+{
+"name": "Initial necklaces",
+"query": "initial necklace",
+"parent": "Necklaces"
+},
+{
+"name": "Mens necklaces",
+"query": "mens necklace",
+"parent": "Necklaces"
+},
+{
+"name": "Choker necklaces",
+"query": "choker necklace",
+"parent": "Necklaces"
+},
+{
+"name": "Chain necklaces",
+"query": "chain necklace",
+"parent": "Necklaces"
+},
+{
+"name": "Gold bracelets",
+"query": "gold bracelet",
+"parent": "Bracelets"
+},
+{
+"name": "Silver bracelets",
+"query": "silver bracelet",
+"parent": "Bracelets"
+},
+{
+"name": "Rose gold bracelets",
+"query": "rose gold bracelet",
+"parent": "Bracelets"
+},
+{
+"name": "Tennis bracelets",
+"query": "tennis bracelet",
+"parent": "Bracelets"
+},
+{
+"name": "Diamond bracelets",
+"query": "diamond bracelet",
+"parent": "Bracelets"
+},
+{
+"name": "Leather bracelets",
+"query": "leather bracelet",
+"parent": "Bracelets"
+},
+{
+"name": "Mens leather bracelets",
+"query": "mens leather bracelet",
+"parent": "Bracelets"
+},
+{
+"name": "Mens silver bracelets",
+"query": "mens silver bracelet",
+"parent": "Bracelets"
+},
+{
+"name": "Bangles",
+"query": "bangle",
+"parent": "Bracelets"
+},
+{
+"name": "Charm bracelets",
+"query": "charm bracelet",
+"parent": "Bracelets"
+},
+{
+"name": "Pearl bracelets",
+"query": "pearl bracelet",
+"parent": "Bracelets"
+},
+{
+"name": "Beaded bracelets",
+"query": "beaded bracelet",
+"parent": "Bracelets"
+},
+{
+"name": "Rope bracelets",
+"query": "rope bracelet",
+"parent": "Bracelets"
+},
+{
+"name": "Chain bracelets",
+"query": "chain bracelet",
+"parent": "Bracelets"
+},
+{
+"name": "Emerald bracelets",
+"query": "emerald bracelet",
+"parent": "Bracelets"
+},
+{
+"name": "Sapphire bracelets",
+"query": "sapphire bracelet",
+"parent": "Bracelets"
+},
+{
+"name": "Gold earrings",
+"query": "gold earrings",
+"parent": "Earrings"
+},
+{
+"name": "Silver earrings",
+"query": "silver earrings",
+"parent": "Earrings"
+},
+{
+"name": "Hoop earrings",
+"query": "hoop earrings",
+"parent": "Earrings"
+},
+{
+"name": "Stud earrings",
+"query": "stud earrings",
+"parent": "Earrings"
+},
+{
+"name": "Drop earrings",
+"query": "drop earrings",
+"parent": "Earrings"
+},
+{
+"name": "Pearl earrings",
+"query": "pearl earrings",
+"parent": "Earrings"
+},
+{
+"name": "Emerald earrings",
+"query": "emerald earrings",
+"parent": "Earrings"
+},
+{
+"name": "Sapphire earrings",
+"query": "sapphire earrings",
+"parent": "Earrings"
+},
+{
+"name": "Gold hoop earrings",
+"query": "gold hoop earrings",
+"parent": "Earrings"
+},
+{
+"name": "Silver hoop earrings",
+"query": "silver hoop earrings",
+"parent": "Earrings"
+},
+{
+"name": "Huggie earrings",
+"query": "huggie earrings",
+"parent": "Earrings"
+},
+{
+"name": "Star earrings",
+"query": "star earrings",
+"parent": "Earrings"
+},
+{
+"name": "Heart earrings",
+"query": "heart earrings",
+"parent": "Earrings"
+},
+{
+"name": "30ml perfumes",
+"query": "30ml perfume",
+"parent": "Perfumes"
+},
+{
+"name": "50ml perfumes",
+"query": "50ml perfume",
+"parent": "Perfumes"
+},
+{
+"name": "60ml perfumes",
+"query": "60ml perfume",
+"parent": "Perfumes"
+},
+{
+"name": "75ml perfumes",
+"query": "75ml perfume",
+"parent": "Perfumes"
+},
+{
+"name": "80ml perfumes",
+"query": "80ml perfume",
+"parent": "Perfumes"
+},
+{
+"name": "100ml perfumes",
+"query": "100ml perfume",
+"parent": "Perfumes"
+},
+{
+"name": "150ml perfumes",
+"query": "150ml perfume",
+"parent": "Perfumes"
+},
+{
+"name": "200ml perfumes",
+"query": "200ml perfume",
+"parent": "Perfumes"
+},
+{
+"name": "50ml eau de parfum",
+"query": "eau de parfum 50ml",
+"parent": "Eau de parfum"
+},
+{
+"name": "50ml eau de toilette",
+"query": "eau de toilette 50ml",
+"parent": "Eau de toilette"
+},
+{
+"name": "100ml eau de parfum",
+"query": "eau de parfum 100ml",
+"parent": "Eau de parfum"
+},
+{
+"name": "100ml eau de toilette",
+"query": "eau de toilette 100ml",
+"parent": "Eau de toilette"
+},
+{
+"name": "Lattafa perfumes",
+"query": "lattafa perfume",
+"parent": "Perfumes"
+},
+{
+"name": "Afnan perfumes",
+"query": "afnan perfume",
+"parent": "Perfumes"
+},
+{
+"name": "Maison Alhambra perfumes",
+"query": "maison alhambra perfume",
+"parent": "Perfumes"
+},
+{
+"name": "Versace perfumes",
+"query": "versace perfume",
+"parent": "Perfumes"
+},
+{
+"name": "Tom Ford perfumes",
+"query": "tom ford perfume",
+"parent": "Perfumes"
+},
+{
+"name": "Paco Rabanne perfumes",
+"query": "paco rabanne perfume",
+"parent": "Perfumes"
+},
+{
+"name": "Marc Jacobs perfumes",
+"query": "marc jacobs perfume",
+"parent": "Perfumes"
+},
+{
+"name": "Mugler perfumes",
+"query": "mugler perfume",
+"parent": "Perfumes"
+},
+{
+"name": "Modern 3 seater sofas",
+"query": "modern 3 seater sofa",
+"parent": "3 seater sofas"
+},
+{
+"name": "Leather 2 seater sofas",
+"query": "leather 2 seater sofa",
+"parent": "2 seater sofas"
+},
+{
+"name": "Linen dining chairs",
+"query": "linen dining chair",
+"parent": "Dining chairs"
+},
+{
+"name": "Boucle dining chairs",
+"query": "boucle dining chair",
+"parent": "Dining chairs"
+},
+{
+"name": "Upholstered dining chairs",
+"query": "upholstered dining chair",
+"parent": "Dining chairs"
+},
+{
+"name": "Green armchairs",
+"query": "green armchair",
+"parent": "Armchairs"
+},
+{
+"name": "Recliner armchairs",
+"query": "recliner armchair",
+"parent": "Armchairs"
+},
+{
+"name": "Modern armchairs",
+"query": "modern armchair",
+"parent": "Armchairs"
+},
+{
+"name": "Velvet armchairs",
+"query": "velvet armchair",
+"parent": "Armchairs"
+},
+{
+"name": "Ceramic dining tables",
+"query": "ceramic dining table",
+"parent": "Dining tables"
+},
+{
+"name": "Stone dining tables",
+"query": "stone dining table",
+"parent": "Dining tables"
+},
+{
+"name": "6 seater dining tables",
+"query": "6 seater dining table",
+"parent": "Dining tables"
+},
+{
+"name": "Glass coffee tables",
+"query": "glass coffee table",
+"parent": "Coffee tables"
+},
+{
+"name": "Wooden coffee tables",
+"query": "wood coffee table",
+"parent": "Coffee tables"
+},
+{
+"name": "Square coffee tables",
+"query": "square coffee table",
+"parent": "Coffee tables"
+},
+{
+"name": "Small coffee tables",
+"query": "small coffee table",
+"parent": "Coffee tables"
+},
+{
+"name": "Coffee tables with storage",
+"query": "coffee table with storage",
+"parent": "Coffee tables"
+},
+{
+"name": "Walnut console tables",
+"query": "walnut console table",
+"parent": "Console tables"
+},
+{
+"name": "White console tables",
+"query": "white console table",
+"parent": "Console tables"
+},
+{
+"name": "Gold console tables",
+"query": "gold console table",
+"parent": "Console tables"
+},
+{
+"name": "Dressing tables with drawers",
+"query": "dressing table with drawers",
+"parent": "Dressing tables"
+},
+{
+"name": "Single ottoman beds",
+"query": "single ottoman bed",
+"parent": "Ottoman beds"
+},
+{
+"name": "Super king ottoman beds",
+"query": "super king ottoman bed",
+"parent": "Ottoman beds"
+},
+{
+"name": "Fabric ottoman beds",
+"query": "fabric ottoman bed",
+"parent": "Ottoman beds"
+},
+{
+"name": "Black ottoman beds",
+"query": "black ottoman bed",
+"parent": "Ottoman beds"
+},
+{
+"name": "Single storage beds",
+"query": "single storage bed",
+"parent": "Storage beds"
+},
+{
+"name": "Small double storage beds",
+"query": "small double storage bed",
+"parent": "Storage beds"
+},
+{
+"name": "Double storage beds",
+"query": "double storage bed",
+"parent": "Storage beds"
+},
+{
+"name": "King size storage beds",
+"query": "king size storage bed",
+"parent": "Storage beds"
+},
+{
+"name": "Wooden double beds",
+"query": "wooden double bed",
+"parent": "Double beds"
+},
+{
+"name": "Velvet king size beds",
+"query": "velvet king size bed",
+"parent": "King size beds"
+},
+{
+"name": "Oak king size beds",
+"query": "oak king size bed",
+"parent": "King size beds"
+},
+{
+"name": "Single firm mattresses",
+"query": "single firm mattress",
+"parent": "Single mattresses"
+},
+{
+"name": "Single hybrid mattresses",
+"query": "single hybrid mattress",
+"parent": "Single mattresses"
+},
+{
+"name": "Single reflex foam mattresses",
+"query": "single reflex foam mattress",
+"parent": "Single mattresses"
+},
+{
+"name": "Single foam mattresses",
+"query": "single foam mattress",
+"parent": "Single mattresses"
+},
+{
+"name": "Small double hybrid mattresses",
+"query": "small double hybrid mattress",
+"parent": "Small double mattresses"
+},
+{
+"name": "Small double foam mattresses",
+"query": "small double foam mattress",
+"parent": "Small double mattresses"
+},
+{
+"name": "Small double quilted mattresses",
+"query": "small double quilted mattress",
+"parent": "Small double mattresses"
+},
+{
+"name": "Double firm mattresses",
+"query": "double firm mattress",
+"parent": "Double mattresses"
+},
+{
+"name": "Double hybrid mattresses",
+"query": "double hybrid mattress",
+"parent": "Double mattresses"
+},
+{
+"name": "Double foam mattresses",
+"query": "double foam mattress",
+"parent": "Double mattresses"
+},
+{
+"name": "Double quilted mattresses",
+"query": "double quilted mattress",
+"parent": "Double mattresses"
+},
+{
+"name": "King size firm mattresses",
+"query": "king size firm mattress",
+"parent": "King size mattresses"
+},
+{
+"name": "King size hybrid mattresses",
+"query": "king size hybrid mattress",
+"parent": "King size mattresses"
+},
+{
+"name": "King size foam mattresses",
+"query": "king size foam mattress",
+"parent": "King size mattresses"
+},
+{
+"name": "King size quilted mattresses",
+"query": "king size quilted mattress",
+"parent": "King size mattresses"
+},
+{
+"name": "Super king memory foam mattresses",
+"query": "super king memory foam mattress",
+"parent": "Super king mattresses"
+},
+{
+"name": "Super king foam mattresses",
+"query": "super king foam mattress",
+"parent": "Super king mattresses"
+},
+{
+"name": "Small single foam mattresses",
+"query": "small single foam mattress",
+"parent": "Small single mattresses"
+},
+{
+"name": "Set of 2 bar stools",
+"query": "set of 2 bar stools",
+"parent": "Bar stools"
+},
+{
+"name": "Black bar stools",
+"query": "black bar stool",
+"parent": "Bar stools"
+},
+{
+"name": "Velvet bar stools",
+"query": "velvet bar stool",
+"parent": "Bar stools"
+},
+{
+"name": "White king size beds",
+"query": "white king size bed",
+"parent": "King size beds"
+},
+{
+"name": "AMD laptops",
+"query": "amd laptop",
+"parent": "Laptops"
+},
+{
+"name": "Intel laptops",
+"query": "intel laptop",
+"parent": "Laptops"
+},
+{
+"name": "Snapdragon laptops",
+"query": "snapdragon laptop",
+"parent": "Laptops"
+},
+{
+"name": "Copilot+ laptops",
+"query": "copilot laptop",
+"parent": "Laptops"
+},
+{
+"name": "Gucci perfumes",
+"query": "gucci perfume",
+"parent": "Perfumes"
+},
+{
+"name": "Hugo Boss perfumes",
+"query": "hugo boss perfume",
+"parent": "Perfumes"
+},
+{
+"name": "Calvin Klein perfumes",
+"query": "calvin klein perfume",
+"parent": "Perfumes"
+},
+{
+"name": "Armani perfumes",
+"query": "armani perfume",
+"parent": "Perfumes"
+},
+{
+"name": "Super king firm mattresses",
+"query": "super king firm mattress",
+"parent": "Super king mattresses"
+},
+{
+"name": "King size medium firm mattresses",
+"query": "king size medium firm mattress",
+"parent": "King size mattresses"
+},
+{
+"name": "Orthopaedic mattresses",
+"query": "orthopaedic mattress",
+"parent": "Mattresses"
+},
+{
+"name": "Mattresses for bunk beds",
+"query": "bunk bed mattress",
+"parent": "Mattresses"
+},
+{
+"name": "Deep mattresses",
+"query": "deep mattress",
+"parent": "Mattresses"
+},
+{
+"name": "NVIDIA laptops",
+"query": "rtx laptop",
+"parent": "Laptops"
+},
+{
+"name": "Refurbished laptops",
+"query": "refurbished laptop",
+"parent": "Laptops"
+},
+{
+"name": "Refurbished phones",
+"query": "refurbished smartphone",
+"parent": "Smartphones"
+}
+]
