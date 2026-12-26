@@ -384,6 +384,28 @@ def visits_summary(today: date, *, read: ReadLog = read_access_log, days: int = 
         print(f"LOOK today {stamp}: {len(todays)} lines of {len(lines)}; the last line's day {(ACCESS_LINE.search(lines[-1]) or [''])[0][:14] if lines else 'none'}")
         for name, count in kinds.most_common(40):
             print(f"LOOK {count} {name}")
+        # Which robots, by the name they give themselves, ask the shops' buttons and the pages, day by day.
+        names: Counter = Counter()
+        out_hours: Counter = Counter()
+        per_day: Counter = Counter()
+        for line in lines:
+            found = ACCESS_LINE.search(line)
+            if not found or not NOT_A_PERSON.search(found.group("agent")):
+                continue
+            path = urllib.parse.urlsplit(found.group("target")).path or "/"
+            agent = re.sub(r"[^A-Za-z0-9 .;:/()+,_-]", "", found.group("agent"))[:150]
+            if path.startswith("/out/"):
+                per_day[(found.group("day"), found.group("status"), agent[-70:])] += 1
+                if stamp in line:
+                    names[(f"{path[:10]} {found.group('status')}", agent)] += 1
+                    out_hours[re.search(r":(\d{2}):\d{2}:\d{2} ", line).group(1)] += 1
+            elif path.startswith("/uk/") and stamp in line:
+                names[("uk", agent)] += 1
+        for (what, agent), count in names.most_common(14):
+            print(f"LOOK robot {count} {what} | {agent}")
+        for (day, status, agent), count in sorted(per_day.items(), key=lambda row: -row[1])[:14]:
+            print(f"LOOK out by day {day} {status} {count} | ...{agent}")
+        print("LOOK /out/ by robots today, by hour (UTC): " + ", ".join(f"{hour}h {count}" for hour, count in sorted(out_hours.items())))
         print("LOOK /uk/ by hour (UTC): " + ", ".join(f"{hour}h {count}" for hour, count in sorted(hours.items())))
     if lines is None:
         return ["visits: not read (the site's access log could not be read)"]
