@@ -26,6 +26,15 @@ category: it is left as it is, and the night's note says so.
 Behind its switch (`main_department` in `data/shop_cap_switch.json`, with the rule of how many
 of a shop's products pass): false or missing, nothing changes. Counts and shops' names only
 go in the note.
+
+A shop's main category changes only by a clear margin (question (5) of 2026-12-25, answered by
+the role: the general manager's order, step 4), behind its own word (`main_margin` in the same
+switch, a share of the shop's rows; 0 or missing as built): another category takes the place of
+the night before's main category (the night's public note, `set_previous`) only when it holds
+more of the shop's rows by that share of them. On 15/12 InStock UK went from 4,728 products to
+none when its main category turned to one the list closes. Every night the note names, for each
+shop over the most, its second category and the rows it holds, so that the margin can be read
+against them (`second`, `second_rows`), and the shops the margin held (`held_by_the_margin`).
 """
 from __future__ import annotations
 
@@ -47,6 +56,12 @@ LISTED = 60
 # and per shop, the rows of its main category and all its rows.
 _MAINS: dict[str, str] | None = None
 _SHARES: dict[str, tuple[int, int]] = {}
+# The main categories of the night before, from its public note (`set_previous`), and the shops
+# tonight's margin held at theirs: (the main kept, the category with most rows tonight).
+_PREVIOUS: dict[str, str] = {}
+_HELD: dict[str, tuple[str, str]] = {}
+# Per shop: its second category tonight and the rows it holds (the note, `second`).
+_SECONDS: dict[str, tuple[str, int]] = {}
 # The shops tonight's rule applied to (more products than the most), each with its main category
 # and whether the list closes it (`settle`): what the bot is given again follows them (`passing`).
 _APPLIED: dict[str, tuple[str, bool]] = {}
@@ -61,6 +76,35 @@ def rule_on(path: Path | None = None) -> bool:
     except (OSError, ValueError):
         return False
     return isinstance(words, dict) and words.get("cap") is True and words.get("main_department") is True
+
+
+def margin_of(path: Path | None = None) -> float:
+    """`main_margin` in the switch: the share of a shop's rows by which another category must hold
+    more of them than its main category of the night before to take its place; 0 (as built), a
+    number out of (0, 1) or missing: none, the category with most rows decides every night."""
+    try:
+        words = json.loads((path or SWITCH_FILE).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return 0.0
+    try:
+        share = float(words.get("main_margin") or 0) if isinstance(words, dict) else 0.0
+    except (TypeError, ValueError):
+        return 0.0
+    return share if 0.0 < share < 1.0 else 0.0
+
+
+def set_previous(note: Mapping[str, Any] | None) -> None:
+    """The main categories of the night before, from its public note (`checks.main_department.shops`,
+    the shops over the most that night); none without one."""
+    global _PREVIOUS
+    found: dict[str, str] = {}
+    checks = note.get("checks") if isinstance(note, Mapping) else None
+    department = checks.get("main_department") if isinstance(checks, Mapping) else None
+    shops = department.get("shops") if isinstance(department, Mapping) else None
+    for entry in shops if isinstance(shops, list) else ():
+        if isinstance(entry, Mapping) and entry.get("shop") and entry.get("main"):
+            found[str(entry["shop"])] = str(entry["main"])
+    _PREVIOUS = found
 
 
 def _feed_department(product: ProviderProduct) -> str:
@@ -91,6 +135,8 @@ class DepartmentCount:
         self.table = ai_shelves.answers() if table is None else table
         self.counts: dict[str, Counter] = defaultdict(Counter)
         self.rows: Counter = Counter()
+        # The shops `mains` kept at the night before's main category by its margin.
+        self.held: dict[str, tuple[str, str]] = {}
 
     def add(self, product: ProviderProduct) -> None:
         shop = shop_of(product)
@@ -103,29 +149,52 @@ class DepartmentCount:
         for product in products:
             self.add(product)
 
-    def mains(self) -> dict[str, str]:
+    def mains(self, previous: Mapping[str, str] | None = None, margin: float = 0.0) -> dict[str, str]:
         """Each shop's main category: the one with the most of its rows, ties by name; shops
-        none of whose rows names one are left out."""
+        none of whose rows names one are left out. With `previous` (the night before's) and a
+        `margin`, a shop keeps its main category of the night before while it still holds some
+        of its rows, unless another holds more of them by `margin` of all its rows (`held`)."""
         found: dict[str, str] = {}
+        self.held: dict[str, tuple[str, str]] = {}
         for shop, counts in self.counts.items():
-            if counts:
-                found[shop] = min(counts.items(), key=lambda item: (-item[1], item[0]))[0]
+            if not counts:
+                continue
+            top = min(counts.items(), key=lambda item: (-item[1], item[0]))[0]
+            before = (previous or {}).get(shop, "")
+            if (margin and before and before != top and counts.get(before, 0) > 0
+                    and counts[top] - counts[before] < margin * self.rows[shop]):
+                found[shop] = before
+                self.held[shop] = (before, top)
+            else:
+                found[shop] = top
         return found
 
-    def shares(self) -> dict[str, tuple[int, int]]:
+    def seconds(self, mains: Mapping[str, str]) -> dict[str, tuple[str, int]]:
+        """Per shop, the category with the most of its rows after its main one, and those rows."""
+        found: dict[str, tuple[str, int]] = {}
+        for shop, main in mains.items():
+            rest = [(name, count) for name, count in self.counts[shop].items() if name != main]
+            if rest:
+                found[shop] = min(rest, key=lambda item: (-item[1], item[0]))
+        return found
+
+    def shares(self, mains: Mapping[str, str] | None = None) -> dict[str, tuple[int, int]]:
         """Per shop, the rows of its main category and all its rows."""
-        mains = self.mains()
+        mains = self.mains() if mains is None else mains
         return {shop: (self.counts[shop][main], self.rows[shop]) for shop, main in mains.items()}
 
 
 def remember(count: DepartmentCount | None) -> None:
-    """Tonight's main categories, counted over every row (`DepartmentCount`), for `settle`."""
-    global _MAINS, _SHARES
+    """Tonight's main categories, counted over every row (`DepartmentCount`), for `settle`; with
+    the switch's `main_margin`, against the night before's (`set_previous`)."""
+    global _MAINS, _SHARES, _HELD, _SECONDS
     if count is None:
-        _MAINS, _SHARES = None, {}
+        _MAINS, _SHARES, _HELD, _SECONDS = None, {}, {}, {}
         return
-    _MAINS = count.mains()
-    _SHARES = count.shares()
+    _MAINS = count.mains(_PREVIOUS, margin_of())
+    _HELD = dict(count.held)
+    _SHARES = count.shares(_MAINS)
+    _SECONDS = count.seconds(_MAINS)
 
 
 def _closed(department: str, switches: Any) -> bool:
@@ -180,8 +249,12 @@ def settle(products: Sequence[ProviderProduct], *, most: int, switches: Any = No
     for shop in sorted(applied, key=lambda name: (-sizes[name], name))[:LISTED]:
         main, closed = applied[shop]
         rows_main, rows_all = _SHARES.get(shop, (0, 0))
+        second, second_rows = _SECONDS.get(shop, ("", 0))
         shops.append({"shop": shop, "products": sizes[shop], "main": main, "closed": closed,
-                      "main_rows": rows_main, "rows": rows_all, "kept": sizes[shop] - cut[shop]})
+                      "main_rows": rows_main, "rows": rows_all, "kept": sizes[shop] - cut[shop],
+                      "second": second, "second_rows": second_rows})
+    held = [{"shop": shop, "main": kept, "most_rows_tonight": top} for shop, (kept, top) in sorted(_HELD.items())
+            if shop in applied][:LISTED]
     _LAST_NOTE = {
         "applied": True,
         "most": most,
@@ -190,6 +263,8 @@ def settle(products: Sequence[ProviderProduct], *, most: int, switches: Any = No
         "cut": sum(cut.values()),
         "no_main": unknown[:LISTED],
         "shops": shops,
+        "margin": margin_of(),
+        "held_by_the_margin": held,
     }
     return keep if cut else None
 
@@ -233,5 +308,6 @@ def last_note() -> dict[str, Any] | None:
 
 
 def reset_for_tests() -> None:
-    global _MAINS, _SHARES, _APPLIED, _LAST_NOTE
+    global _MAINS, _SHARES, _APPLIED, _LAST_NOTE, _PREVIOUS, _HELD, _SECONDS
     _MAINS, _SHARES, _APPLIED, _LAST_NOTE = None, {}, {}, None
+    _PREVIOUS, _HELD, _SECONDS = {}, {}, {}

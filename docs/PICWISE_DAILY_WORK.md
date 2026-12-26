@@ -116,7 +116,8 @@ limit, 91 pages answered).
 4. Questions (5), (6) and (7) of 25/12 (a shop's main category changes only by a clear margin; the
    strategy's decision 4; a product back within 7 nights of its cut waits for its category), each
    behind its switch with its numbers. **(7) built 26/12** (`e15ddc4`, `returning_needs_category` in
-   `data/checks_switch.json`, off). (6), decision 4 of the strategy of 27/11: a shop over its most keeps
+   `data/checks_switch.json`, off). **(5) built 26/12** (`e3681af`, `main_margin` in
+   `data/shop_cap_switch.json`, 0; the night's note names each capped shop's second category). (6), decision 4 of the strategy of 27/11: a shop over its most keeps
    first the products other shops sell too, with all their offers (today a product a cheaper shop
    keeps is last), for the product pages of step 5.
 5. **Google's first part, built and hidden:** the strategy of 27/11 (the Project's PDF) and
