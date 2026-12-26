@@ -16,7 +16,7 @@
 #
 # On a push of its own branch that changes the script or this file (a new branch pushed at a commit
 # already on the work branch starts nothing: change the "Run:" line).
-# Run: 2026-12-26 07:15 Athens, on the night of 26/12: the products back within 7 nights of their cut and their category (question (7) of 25/12, `--returning`), and a narrower kind with no product again (`--narrower`)
+# Run: 2026-12-26 08:35 Athens, why Bunches' "Spray Cascade Luxe" is read as a vacuum cleaner (the meter of 26/12): its fields, its AI line and its kinds read again (`--find`)
 # (before: 2026-12-26 01:23 Athens, run 51863702912, `--narrower` on the catalogue of 25/12 22:52 UTC)
 # (before: 15:20 Athens, run 51791208041, --kinds-again with the printers' kinds (`93d9f76`): 43 of 80,044 change, all printers; "printer" 223 -> 180, the other 39 the same;
 # (before: 2026-12-25 14:45 Athens, --kind printer and --find the receipt, ticket, POS, card and large-format printers: the home page's "Printer" is a thermal ticket printer (the owner's Project's session of 25/12), run 51786410035;
@@ -175,8 +175,7 @@ jobs:
         run: |
           /usr/bin/time -f "peak memory %M KB, %e s" python3 deployment/server/look_price_drops.py \
             "$RUNNER_TEMP/site/catalogue.json.gz" --shelves "$RUNNER_TEMP/site/shelves/answers.jsonl.gz" \
-            --decisions "$RUNNER_TEMP/site/decisions.json.gz" --returning \
-            --narrower --search "boots" --search "watches" --search "smartwatch" --search "kettle" --search "router" --search "car tyres" --search "monitor" --search "tv" --search "laptop" --search "tablet" --search "headphones" --search "speaker" --search "keyboard" --search "mouse" --search "printer" --search "camera" --search "phone charger" --search "smartphone" --search "toaster" --search "air fryer" --search "microwave" --search "washing machine" --search "vacuum cleaner" --search "drill" --search "sofa" --search "office chair" --search "desk" --search "mattress" --search "trainers" --search "jacket" --search "dress" --search "perfume" --search "shampoo" --search "dog bed" --search "lego" --search "backpack" --search "suitcase" --search "sunglasses" --search "earrings" --search "necklace" --search "label printer" --search "receipt printer" --search "card printer" --search "large format printer" --search "thermal printer" --search "mobile printer" --search "photo printer"
+            --find "Spray Cascade" --find "Cascade Luxe" --kind vacuum_cleaner
       - name: Remove the key and the copies from the runner
         if: always()
         run: |
