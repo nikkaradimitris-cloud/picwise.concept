@@ -22,7 +22,8 @@ route tables (`picwise_surface.seo`, `docs/PICWISE_GOOGLE_PAGES_SPEC.md` section
 - a search's page is titled and headed by the search; the home page keeps its own title;
 - the pages are English as written for the United Kingdom.
 
-Nothing here speaks to Google: Search Console is the owner's own sign-in.
+Nothing here speaks to Google: Search Console is the owner's own sign-in; its proof that the site is his is a
+file of the site's root since 2026-12-26 (`seo.GOOGLE_PROOF_PATH`).
 """
 from __future__ import annotations
 
@@ -145,6 +146,17 @@ class SitemapTests(_NoCategoriesMixin, _NoFeedMixin, unittest.TestCase):
             self.assertEqual(status, "200 OK", address)
             self.assertEqual(_canonical(page), [address])
             self.assertNotIn("noindex", page, address)
+
+    def test_googles_proof_that_the_site_is_the_owners(self) -> None:
+        # The file of his account's Search Console, whole and alone: Google reads it letter for letter, and again
+        # from time to time; it is in no sitemap and on no page.
+        self.assertEqual(seo.GOOGLE_PROOF_PATH, "/google3a978441923837e0.html")
+        status, headers, body = _call_wsgi(seo.GOOGLE_PROOF_PATH)
+        self.assertEqual(status, "200 OK")
+        self.assertEqual(headers["Content-Type"], "text/html; charset=utf-8")
+        self.assertEqual(body, "google-site-verification: google3a978441923837e0.html")
+        self.assertNotIn("google3a97", _call_wsgi("/sitemap.xml")[2] + _call_wsgi("/")[2])
+        self.assertEqual(_call_wsgi("/google0000000000000000.html")[0], "404 Not Found")
 
     def test_robots_txt_names_the_sitemap(self) -> None:
         _status, _headers, body = _call_wsgi("/robots.txt")

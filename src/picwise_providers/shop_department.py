@@ -35,6 +35,12 @@ more of the shop's rows by that share of them. On 15/12 InStock UK went from 4,7
 none when its main category turned to one the list closes. Every night the note names, for each
 shop over the most, its second category and the rows it holds, so that the margin can be read
 against them (`second`, `second_rows`), and the shops the margin held (`held_by_the_margin`).
+
+A shop's main category may be kept with another, by its name (`main_also` in the same switch, none as
+built): a store of one thing that Google's taxonomy files under two. Discount Golf Store (26/12): 4,323
+rows of golf's clothes and shoes, 3,442 of its clubs, bags and balls; of the main category alone the
+site would hold a golf store with no golf club. The owner's words (5/12) are «για το αντικείμενο που
+φημίζεται περισσότερο το κατάστημα». Named only on his yes.
 """
 from __future__ import annotations
 
@@ -62,9 +68,9 @@ _PREVIOUS: dict[str, str] = {}
 _HELD: dict[str, tuple[str, str]] = {}
 # Per shop: its second category tonight and the rows it holds (the note, `second`).
 _SECONDS: dict[str, tuple[str, int]] = {}
-# The shops tonight's rule applied to (more products than the most), each with its main category
-# and whether the list closes it (`settle`): what the bot is given again follows them (`passing`).
-_APPLIED: dict[str, tuple[str, bool]] = {}
+# The shops tonight's rule applied to (more products than the most), each with the categories it
+# keeps, none when the list closes them (`settle`): what the bot is given again follows them (`passing`).
+_APPLIED: dict[str, frozenset[str]] = {}
 _LAST_NOTE: dict[str, Any] | None = None
 
 
@@ -91,6 +97,22 @@ def margin_of(path: Path | None = None) -> float:
     except (TypeError, ValueError):
         return 0.0
     return share if 0.0 < share < 1.0 else 0.0
+
+
+def also_of(path: Path | None = None) -> dict[str, frozenset[str]]:
+    """`main_also` in the switch: per shop, by its name, the categories kept with its main one (Google's top
+    lines, in small letters); none named as built."""
+    try:
+        words = json.loads((path or SWITCH_FILE).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    named = words.get("main_also") if isinstance(words, dict) else None
+    if not isinstance(named, dict):
+        return {}
+    return {
+        " ".join(str(shop).split()): frozenset(" ".join(str(line).split()).casefold() for line in lines if str(line).strip())
+        for shop, lines in named.items() if isinstance(lines, list)
+    }
 
 
 def set_previous(note: Mapping[str, Any] | None) -> None:
@@ -225,41 +247,43 @@ def settle(products: Sequence[ProviderProduct], *, most: int, switches: Any = No
     if not over:
         _LAST_NOTE = {"applied": True, "most": most, "shops_over": 0, "cut": 0}
         return None
-    applied: dict[str, tuple[str, bool]] = {}
+    also = also_of()
+    mains: dict[str, tuple[str, ...]] = {}
+    applied: dict[str, frozenset[str]] = {}
     unknown: list[str] = []
     for shop in over:
         main = _MAINS.get(shop)
         if not main:
             unknown.append(shop)
             continue
-        applied[shop] = (main, _closed(main, switches))
+        mains[shop] = (main, *sorted(also.get(shop, frozenset()) - {main}))
+        applied[shop] = frozenset() if _closed(main, switches) else frozenset(
+            line for line in mains[shop] if not _closed(line, switches))
     keep = [True] * len(products)
     cut: Counter = Counter()
     for place, product in enumerate(products):
         shop = shop_of(product)
         found = applied.get(shop)
-        if found is None:
-            continue
-        main, closed = found
-        if closed or department_of(product, table) != main:
+        if found is not None and (not found or department_of(product, table) not in found):
             keep[place] = False
             cut[shop] += 1
     _APPLIED = applied
     shops = []
     for shop in sorted(applied, key=lambda name: (-sizes[name], name))[:LISTED]:
-        main, closed = applied[shop]
+        main, closed = mains[shop][0], not applied[shop]
         rows_main, rows_all = _SHARES.get(shop, (0, 0))
         second, second_rows = _SECONDS.get(shop, ("", 0))
         shops.append({"shop": shop, "products": sizes[shop], "main": main, "closed": closed,
                       "main_rows": rows_main, "rows": rows_all, "kept": sizes[shop] - cut[shop],
-                      "second": second, "second_rows": second_rows})
+                      "second": second, "second_rows": second_rows,
+                      **({"also": list(mains[shop][1:])} if len(mains[shop]) > 1 else {})})
     held = [{"shop": shop, "main": kept, "most_rows_tonight": top} for shop, (kept, top) in sorted(_HELD.items())
             if shop in applied][:LISTED]
     _LAST_NOTE = {
         "applied": True,
         "most": most,
         "shops_over": len(over),
-        "shops_out": sum(1 for _main, closed in applied.values() if closed),
+        "shops_out": sum(1 for kept in applied.values() if not kept),
         "cut": sum(cut.values()),
         "no_main": unknown[:LISTED],
         "shops": shops,
@@ -284,8 +308,8 @@ def settle_or_keep(products: Sequence[ProviderProduct]) -> list[bool] | None:
 
 def passing(products: Iterable[ProviderProduct]) -> list[ProviderProduct]:
     """Of the products cut that the bot would ask again (`checks_applied.take_cut_products`), the
-    ones tonight's rule lets through: not those of a shop it applied to outside its main category,
-    nor any of a shop whose main category the list closes."""
+    ones tonight's rule lets through: not those of a shop it applied to outside its main category (and
+    what is kept with it, `also_of`), nor any of a shop whose main category the list closes."""
     products = list(products)
     if not _APPLIED:
         return products
@@ -294,7 +318,7 @@ def passing(products: Iterable[ProviderProduct]) -> list[ProviderProduct]:
         kept = []
         for product in products:
             found = _APPLIED.get(shop_of(product))
-            if found is not None and (found[1] or department_of(product, table) != found[0]):
+            if found is not None and (not found or department_of(product, table) not in found):
                 continue
             kept.append(product)
         return kept
