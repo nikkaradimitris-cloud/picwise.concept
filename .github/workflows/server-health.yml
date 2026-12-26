@@ -124,7 +124,7 @@ jobs:
         # deployment/server/print_health.py, this commit's, read by the server's python3 from
         # the standard input: it only reads, and ends with each limit passed, or none.
         run: ssh picwise 'sudo python3 -' < deployment/server/print_health.py
-      - name: The visitors' searches, counted
+      - name: The visitors' searches and visits, counted
         if: always() && steps.connect.outcome == 'success'
         env:
           WEEKLY: ${{ inputs.weekly }}
@@ -132,9 +132,11 @@ jobs:
           # Numbers only: the words stay on the server (deployment/server/count_searches.py).
           # On Sundays, for the week's summary, each different search of the week is asked
           # again of the site on the server itself, to count those that found no product.
+          # The visits, from the site's own access log, by where they came from (the general
+          # manager's order of 25/12, step 3): numbers and the names of the sources only.
           check=""
           if [ "$(date -u +%u)" = 7 ] || [ "$WEEKLY" = "true" ]; then check="--check"; fi
-          ssh picwise "sudo python3 - $check" < deployment/server/count_searches.py
+          ssh picwise "sudo python3 - $check --visits" < deployment/server/count_searches.py
       - name: The checks' bot, as its own service says it
         if: always() && steps.connect.outcome == 'success'
         # The round running or ended, and its last lines (counts and shop names only, no

@@ -31,7 +31,14 @@ for path in (ROOT, ROOT / "src", ROOT / "tests", ROOT / "deployment" / "server")
         sys.path.insert(0, str(path))
 
 import prepared_state  # noqa: E402
-from picwise_providers import answer_only, prepared_catalogue, search_selection, variant_families, variant_names  # noqa: E402
+from picwise_providers import (  # noqa: E402
+    answer_only,
+    narrower_none,
+    prepared_catalogue,
+    search_selection,
+    variant_families,
+    variant_names,
+)
 from picwise_providers.prepared_catalogue import check_prepared_catalogue, code_fingerprint  # noqa: E402
 from test_picwise_prepared_catalogue import _feed_rows, _PreparedMixin  # noqa: E402
 
@@ -87,10 +94,13 @@ class FingerprintTests(unittest.TestCase):
                           if getattr(value, "__answer_only__", False) and value.__module__ == module.__name__)
 
         self.assertEqual(marked(search_selection), sorted([
-            "_cheaper_elsewhere", "_fitting_first", "_join_variants", "_median_recommendation", "_own_offers",
+            "_cheaper_elsewhere", "_fitting_first", "_join_variants", "_median_recommendation",
+            "_none_of_the_narrower_kind", "_own_offers",
             "_price_bar", "_price_first_answer", "_price_first_products", "_price_first_result", "_price_from",
             "_shop_options", "_variant_members", "_variant_titles", "_without_far_dearer",
         ]))
+        # A narrower kind with no product, behind its switch (question (8) of 2026-12-25).
+        self.assertEqual(marked(narrower_none), ["current_switch", "shows_none"])
         self.assertEqual(marked(variant_names), sorted([
             "merged_variants", "names_a_colour", "option_kind", "shop_option_values", "variant_values",
         ]))
