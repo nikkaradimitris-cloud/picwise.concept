@@ -29,7 +29,7 @@ from .browser_lists import (
 from .assist import ASSIST_SCRIPT, ASSIST_STYLES, AssistView, assist_block_html, fit_line_html
 from .fonts import FONT_PRELOAD_HTML
 from .page_styles import _PAGE_STYLES
-from .price_bar import PRICE_BAR_SCRIPT, PRICE_BAR_STYLES
+from .price_bar import PRICE_BAR_SCRIPT, PRICE_BAR_STYLES, pounds
 from .photo_viewer import PHOTO_VIEWER_SCRIPT, PHOTO_VIEWER_STYLES, photo_extras_html, photo_wrap_attributes
 from .price_notes import PRICE_NOTE_STYLES, price_note_html
 from .search_script import _SEARCH_SCRIPT
@@ -906,12 +906,6 @@ def _price_notes():
         return None
 
 
-def _pounds(amount: float) -> str:
-    """A price the bar names: "£150", or "£149.99" with pence."""
-    value = float(amount)
-    return f"£{value:,.0f}" if value.is_integer() else f"£{value:,.2f}"
-
-
 def _price_from(resolution: LiveSearchResolution) -> float | None:
     """The price the buyer chose on the price bar for this answer, or None."""
     chosen = getattr(resolution, "provider_feed_price_from", None)
@@ -927,11 +921,11 @@ def _price_to(resolution: LiveSearchResolution) -> float | None:
 def _price_words(price_from: float | None, price_to: float | None) -> str:
     """"Any price", "From £30", "Up to £80", "£30 – £80"."""
     if price_from is not None and price_to is not None:
-        return _PRICE_BAR_FROM_TO.format(low=_pounds(price_from), high=_pounds(price_to))
+        return _PRICE_BAR_FROM_TO.format(low=pounds(price_from), high=pounds(price_to))
     if price_from is not None:
-        return _PRICE_BAR_FROM.format(price=_pounds(price_from))
+        return _PRICE_BAR_FROM.format(price=pounds(price_from))
     if price_to is not None:
-        return _PRICE_BAR_UP_TO.format(price=_pounds(price_to))
+        return _PRICE_BAR_UP_TO.format(price=pounds(price_to))
     return _PRICE_BAR_ANY
 
 
@@ -940,7 +934,7 @@ def _price_params(resolution: LiveSearchResolution) -> str:
     params = ""
     for name, chosen in (("min", _price_from(resolution)), ("max", _price_to(resolution))):
         if chosen is not None:
-            params += f"&{name}=" + _pounds(chosen).lstrip("£").replace(",", "")
+            params += f"&{name}=" + pounds(chosen).lstrip("£").replace(",", "")
     return params
 
 
