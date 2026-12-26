@@ -60,6 +60,15 @@ class SeveralKindsTests(_FeedMixin, unittest.TestCase):
         # "More" asks the same search, answered the same way.
         self.assertIn("/search?q=zetta%205070&amp;shown=8", page)
 
+    def test_a_product_the_shops_have_none_of_is_not_a_kind_that_has_one_in_it(self) -> None:
+        self._serve([
+            *(_row(i, f"Fixturon {20 + i} Inch Monitor with USB Hub", "Computer Monitors", 100 + i) for i in range(1, 7)),
+            *(_row(20 + i, f"Testmark Mechanical Keyboard {i} with USB Hub", "Keyboards", 50 + i) for i in range(1, 7)),
+        ])
+        page = _call("/search", {"q": "usb hub"})
+        self.assertEqual((_cards(page), _choices(page)), ([], []))
+        self.assertIn("No products found for \u201cusb hub\u201d", _text(page))
+
     def test_a_choice_s_search_is_answered(self) -> None:
         for choice, word in (("zetta 5070 laptop", "Laptop"), ("zetta 5070 desktop pc", "Desktop PC")):
             with self.subTest(choice=choice):
