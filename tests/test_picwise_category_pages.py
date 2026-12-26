@@ -211,6 +211,23 @@ class PageTests(_TreeMixin, unittest.TestCase):
         # Of the kind alone: no table lamp in it.
         self.assertNotIn("Table Lamp", _markup(page).split("pw-gp-crumbs", 1)[1].split("More lighting")[0])
 
+    def test_a_name_that_begins_with_a_number_does_not_follow_a_count(self) -> None:
+        # "190 205/55 R16 tyres", read by eye on 26/12/2026 before the tyres' sizes were opened.
+        category_pages.set_tree_for_tests(tree_from({
+            "open": 1,
+            "pages": [
+                _TREE["pages"][0],
+                {"slug": "2-light-wall-lights", "name": "2 light wall lights", "query": "wall light", "under": "lighting", "by": "type"},
+            ],
+        }))
+        page = _call("/uk/2-light-wall-lights/")[2]
+        text = _text(page)
+        self.assertIn("40 listed in stock by 3 UK shops, from £23.00 to £140.00.", text)
+        self.assertIn("2 light wall lights: all 40, cheapest first", text)
+        self.assertNotIn("40 2 light", html.unescape(page))
+        description = html.unescape(re.search(r'<meta name="description" content="([^"]*)">', page).group(1))
+        self.assertTrue(description.startswith("2 light wall lights: 40 listed in stock by 3 UK shops, from £23.00 to £140.00."))
+
     def test_what_it_says_of_itself_to_google(self) -> None:
         _status, headers, page = _call("/uk/wall-lights/")
         self.assertIn("<title>Wall lights: 40 in stock at 3 UK shops — PicWise</title>", page)
@@ -461,6 +478,23 @@ class TheSitesOwnTreeTests(unittest.TestCase):
             if page.under:
                 self.assertIn(page.by, category_view._GROUPS, page.slug)
             self.assertLessEqual(len(f"{page.name} from UK shops — PicWise"), 70, page.name)
+
+    def test_a_makers_name_and_a_model_keep_their_capital_inside_a_sentence(self) -> None:
+        # "17 samsung tablets", "22 ryzen 7 laptops", read by eye on 26/12/2026.
+        makers = {page.name.split()[0] for page in self.tree.pages.values() if page.by == "brand"}
+        self.assertGreater(len(makers), 50)
+        for page in self.tree.pages.values():
+            first = page.name.split()[0]
+            if first in makers or first in ("Arabian", "Bluetooth", "Core", "Nvidia", "Ryzen") or any(letter.isdigit() for letter in first):
+                self.assertIn(first, page.say.split(), page.slug)
+                self.assertEqual(page.said.split()[0], first, page.slug)
+
+    def test_what_is_not_counted_by_itself_says_what_is(self) -> None:
+        # "How much does 16GB RAM cost?", "38 modules of 16GB RAM"; never "How much do 16GB RAM cost?".
+        for page in self.tree.pages.values():
+            if page.query and re.search(r"\b(?:RAM|furniture|shelving|lighting|perfume|parfum|toilette|jewellery)$", page.name, re.IGNORECASE):
+                self.assertTrue(page.mass, page.slug)
+                self.assertNotEqual(page.say, page.said, page.slug)
 
     def test_every_departments_page_is_a_department_of_the_site(self) -> None:
         known = {item["slug"] for item in json.loads((ROOT / "data" / "home_store.json").read_text(encoding="utf-8"))["departments"]}
