@@ -18,8 +18,8 @@ sys.path[:0] = [str(Path.cwd()), str(Path.cwd() / "src"), str(Path(__file__).res
 
 
 def ledger_look(products) -> None:
-    """Of the products whose own page the bots read, the page's price beside the feed's, by shop: the same, 1.2 times it
-    (the page with VAT, the feed without), five sixths of it (the other way), another."""
+    """Of the products whose own page the bots read, the page's price beside the feed's, by shop: how many the same, the
+    commonest ratios, what is shown; and, of the shops where many differ, a few of them."""
     path = Path(os.environ.get("PICWISE_LEDGER_FILE") or "")
     if not path.is_file():
         print("no ledger")
@@ -32,30 +32,38 @@ def ledger_look(products) -> None:
 
     book = checks_ledger.load(path)
     found: dict[str, Counter[str]] = defaultdict(Counter)
+    ratios: dict[str, Counter[float]] = defaultdict(Counter)
+    ties: dict[str, Counter[str]] = defaultdict(Counter)
     examples: dict[str, list[str]] = defaultdict(list)
+    raw_names: dict[str, str] = {}
     for product in products:
-        shop = shop_display_name(str(extract_merchant_name(product.raw) or ""))
+        name = str(extract_merchant_name(product.raw) or "")
+        shop = shop_display_name(name)
+        raw_names[shop] = name
         entry = book.products.get(product_key(product))
         site = parse_price_amount(str(getattr(entry, "site_price", "") or "")) if entry is not None else None
         shown = parse_price_amount(product.price_text)
-        feed = parse_price_amount(str(product.raw.get("search_price") or product.raw.get("price") or ""))
+        found[shop]["all"] += 1
         if not site or not shown:
             found[shop]["not read"] += 1
             continue
-        site, feed = float(site), float(feed or shown)
+        feed = float(parse_price_amount(str(entry.feed_price or "")) or shown)
+        site = float(site)
         same = abs(site - feed) < 0.006
-        kind = "same" if same else "page 1.2" if abs(site - 1.2 * feed) < 0.02 else "feed 1.2" if abs(feed - 1.2 * site) < 0.02 else "other"
-        found[shop][kind] += 1
+        found[shop]["same" if same else "other"] += 1
         found[shop]["shown is " + ("feed" if abs(float(shown) - feed) < 0.006 else "page" if abs(float(shown) - site) < 0.006 else "neither")] += 1
-        if kind != "same" and shop == "GamingKit" and len(examples[kind]) < 12:
-            examples[kind].append(f"feed {feed:,.2f}, page {site:,.2f} on {entry.price_on}, shown {float(shown):,.2f}: {product.title[:60]}")
-    for shop, counts in sorted(found.items(), key=lambda pair: -(pair[1]["page 1.2"] + pair[1]["feed 1.2"])):
-        if counts["page 1.2"] + counts["feed 1.2"] or shop in {"GamingKit", "Back to the Office", "Tooled Up", "Tyres UK"}:
-            print(f"L|{shop}|{dict(counts)}")
-    for kind, lines in examples.items():
-        print(f"GamingKit, {kind}:")
-        for line in lines:
-            print("   " + line)
+        if not same:
+            ratios[shop][round(site / feed, 2)] += 1
+            ties[shop][str(entry.tie)] += 1
+            if len(examples[shop]) < 9 and hash(product.title) % 7 == 0:
+                examples[shop].append(f"feed {feed:,.2f}, page {site:,.2f} ({site / feed:.4f}) on {entry.price_on}, shown {float(shown):,.2f}, tie {entry.tie}, by {entry.by}: {product.title[:70]}")
+    for shop, counts in sorted(found.items(), key=lambda pair: -pair[1]["other"]):
+        held = book.shops.get(raw_names[shop])
+        if counts["other"] >= 10 or counts["other"] > 0.05 * counts["all"]:
+            print(f"R|{shop}|{dict(counts)}|ratios {ratios[shop].most_common(6)}|ties {dict(ties[shop])}|reader {getattr(held, 'reader', '')}, proof {getattr(held, 'proof', [])[-3:]}, ratios {getattr(held, 'ratios', [])[-3:]}")
+            for line in examples[shop]:
+                print("   " + line)
+    print("read the same everywhere else: " + ", ".join(f"{shop} {counts['same']}/{counts['all']}" for shop, counts in sorted(found.items(), key=lambda pair: -pair[1]["all"]) if counts["other"] < 10)[:3500])
 
 
 def main() -> int:
