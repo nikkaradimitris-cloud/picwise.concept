@@ -13,7 +13,7 @@
 # The repository is public and so is this log: secrets and links never printed; counts, kinds, words of
 # titles and shops' names only.
 #
-# Run: 61, 2026-12-26 24:20 Athens: more of what people type.
+# Run: 62, 2026-12-27 00:00 Athens: motifs, materials, models, things of their own.
 name: The pages for Google, counted (read-only)
 on:
   push:
@@ -147,7 +147,7 @@ jobs:
           PICWISE_PREPARED_CATALOGUE_FILE: ${{ runner.temp }}/look/catalogue.json.gz
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
-          cd new && python3 ../deployment/server/look_words.py --leave-out GamingKit --first 2 "christmas tree lights" "solar light" "fairy lights" "usb c hub" "docking station" "usb hub" "coat" "mens coat" "womens coat" "sleeping bag" "tent" "bean bag" "sofa under" "garden table" "oil diffuser" "candle holder" "photo frame" "money box" "lunch box" "water bottle" "umbrella" "backpack" "suitcase" "hair dryer" "hair straighteners" "electric toothbrush" "shaver" "scales" "clock" "alarm clock" "radio" "record player" "guitar" "keyboard piano" "dash cam" "car seat" "roof box" "bike lock" "helmet" "scooter" "skateboard" "football boots" "tennis racket" "golf clubs" "golf balls" "swimming goggles" "wetsuit"
+          cd new && python3 ../deployment/server/look_words.py --leave-out GamingKit --first 2 "fairy lights" "christmas tree lights" "christmas lights" "umbrella" "guitar" "scales" "money box" "golf clubs" "roof box" "tree" "pearl" "leather" "velvet" "oak" "rattan" "heart" "star" "skull" "rose" "gold" "silver" "diamond" "marble" "bamboo" "samsung galaxy" "rtx 5070" "ryzen 7" "dior" "christmas" "valentines" "clock" "cushion" "rack" "usb c hub" "thinkpad" "geforce" "jordan" "air max" "samba" "galaxy buds" "playstation" "xbox" "nintendo" "pokemon" "harry potter" "marvel" "disney" "star wars" "minecraft"
       - name: Remove the copies
         if: always()
         run: rm -rf "$RUNNER_TEMP/look"
