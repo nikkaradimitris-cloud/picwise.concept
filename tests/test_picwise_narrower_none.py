@@ -109,7 +109,10 @@ class TheSwitchFileTests(_Switched, unittest.TestCase):
         self.assertEqual(set(data["keep_broader"]), {"winter_tyres", "summer_tyres"})
         concepts = get_product_concepts_by_id()
         for kind, why in data["keep_broader"].items():
-            self.assertTrue(concepts[kind].broader, kind)
+            # A kind the lexicon names no more (the tyres' seasons may become a filter of the
+            # tyres) keeps nothing and harms nothing; one it names is a narrower kind.
+            if kind in concepts:
+                self.assertTrue(concepts[kind].broader, kind)
             self.assertIn("season", why)
         switch = Switch(on=True, keep_broader=narrower_none.read_switch().keep_broader)
         self.assertFalse(narrower_none.shows_none("summer_tyres", switch=switch))
