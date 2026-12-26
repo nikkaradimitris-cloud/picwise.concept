@@ -127,7 +127,10 @@ limit, 91 pages answered).
    strategy's decision 4; a product back within 7 nights of its cut waits for its category), each
    behind its switch with its numbers. **(7) built 26/12** (`e15ddc4`, `returning_needs_category` in
    `data/checks_switch.json`, off). **(5) built 26/12** (`e3681af`, `main_margin` in
-   `data/shop_cap_switch.json`, 0; the night's note names each capped shop's second category). (6), decision 4 of the strategy of 27/11: a shop over its most keeps
+   `data/shop_cap_switch.json`, 0; the night's note names each capped shop's second category). **(6)
+   built 26/12** (`cc0490c`, `shared_first` in `data/shop_cap_switch.json`, off; trial 51874468780: the
+   products two shops or more sell 2,774 -> 7,092, about 4,600 more places holding a second offer): put
+   to him when the product pages for Google are built. (6), decision 4 of the strategy of 27/11: a shop over its most keeps
    first the products other shops sell too, with all their offers (today a product a cheaper shop
    keeps is last), for the product pages of step 5.
 5. **The pages for Google, open in batches** (his word of 25/12, 15:50, above; the specification's section 0
