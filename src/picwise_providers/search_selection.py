@@ -1592,6 +1592,12 @@ _FILTER_WORD_ALIASES = {
     "ultrawide": ("ultra-wide", "ultra wide"),
     "gray": ("grey",),
     "grey": ("gray",),
+    # An "animal print" dress is an "Animal Printed" one in a title.
+    "print": ("printed",),
+    "printed": ("print",),
+    # The 160 x 200 cm bed is an "EU king" in a search and a "European King" in the titles.
+    "eu": ("european",),
+    "euro": ("european",),
 } | {typed: (said,) for typed, said in (pair.split() for pair in ("colour color", "color colour"))}
 # Whom a thing is made for, as a buyer types it and as the titles say it: "mens watch" missed "Men's
 # Watch" and "Gents Watch" and answered with every watch, a ladies' one second (found on 2026-12-26 with
@@ -1697,6 +1703,7 @@ _WORD_PAIRS = frozenset(
     small double|small single|super king|semi flush|rose gold|white gold|yellow gold|antique brass|stainless steel
     |faux leather|memory foam|reflex foam|open coil|solid wood|solid oak|stained glass|smoked glass|high back
     |dark grey|light grey|high sleeper|mid sleeper|medium firm|extra firm|living room|dining room
+    |european king|european double|european single|euro king|euro double|euro single|eu king|eu double|eu single
     """.replace("\n", "").split("|")
     if len(pair.split()) == 2
 )
@@ -1712,9 +1719,27 @@ _PAIRS_READ_APART = frozenset(
     if len(pair.split()) == 2
 )
 # The bed sizes whose name another size's holds: a "double" is no "small double", a "king" no
-# "super king", unless the search says so.
-_NOT_AFTER = {"double": "small", "single": "small", "king": "super"}
+# "super king", unless the search says so. Nor is it the European one, 10 cm wider: "king size
+# mattress" opened with a 160 x 200 cm one, though its shop had the 150 x 200 cm one of a British bed
+# (found on 2026-12-26). And a "firm" mattress is no "medium firm" one.
+_NOT_AFTER = {
+    "double": ("small", "european", "euro", "eu"),
+    "single": ("small", "european", "euro", "eu"),
+    "king": ("super", "european", "euro", "eu"),
+    "firm": ("medium",),
+}
 _BED_SIZES = frozenset({"single", "double", "king", "queen", "twin"})
+# What a title says right after a word and so says another thing with it: the "emerald cut" of a
+# diamond is no emerald, a dress of "long sleeves" no long dress, a mattress with a "soft quilted
+# cover" no soft one. Asked together, they are read together ("long sleeve dress"). By word: what
+# follows it, and the kinds it is read so for (all, when none are named).
+_NOT_THEN: dict[str, tuple[str, frozenset[str]]] = {
+    "emerald": ("cuts?", frozenset()),
+    "long": ("sleeves?|sleeved", frozenset({"dress", "skirt", "jumpsuit", "coat"})),
+    "short": ("sleeves?|sleeved", frozenset({"dress", "skirt", "jumpsuit", "coat"})),
+    "soft": ("quilted|cool|touch|finish|covers?|knit|sprung", frozenset({"mattress"})),
+    "medium": ("firm|soft", frozenset({"mattress"})),
+}
 # Where a search's words are looked for: the fields that name this one product. The
 # keywords and description are marketing text each merchant writes its own way, and a
 # shop's shelf is shared by many products and joins kinds together ("Floor & Table
@@ -1758,6 +1783,9 @@ class _FilterUnit:
     # Whether a product matching it carries one of the forms of its words: not so for the lines of a
     # kind (`_LINES_OF_A_KIND`), nor for a dress whose title says no one it is for (`_made_for`).
     by_words: bool = True
+    # The word beside the kind's name, in the product's title or its shop's type ("Floor Lamps"): a
+    # product that says it so carries it too.
+    beside: re.Pattern[str] | None = None
 
 
 # Words that say what a product has or is made of, never which kind of it it is: they
@@ -1778,6 +1806,17 @@ _PROPERTY_WORDS = frozenset(
     single double king queen
     inkjet thermal mono colour color nvme sata pcie sas external internal optical vertical wired corded
     touchscreen ultrawide 4k uhd qhd oled qled ips rugged handheld flatbed barcode strap dual sim esim
+    """.split()
+)
+
+
+# Words whose place decides what they say: "extra", "super" or "light" anywhere in a title is a size, a
+# colour or a lamp, "coffee" a colour of wood, a "table" what a lamp hangs over, "beds" a shop's name; so
+# before a kind's name they are read only beside it.
+_READ_BESIDE_ONLY = frozenset(
+    """
+    bed beds big clear coffee dark duty extra fast giant hard heavy high huge latest light little long low
+    new set short strong super table thick thin tiny warm wide xl xs xxl
     """.split()
 )
 
@@ -1880,7 +1919,7 @@ def _unless(word: str) -> re.Pattern[str] | None:
             return re.compile(rf"(?<!\w)(?:{said})(?!\w)", flags=re.IGNORECASE)
     if word not in _NOT_AFTER:
         return None
-    return re.compile(rf"(?<!\w){_NOT_AFTER[word]}[\s-]+{word}(?!\w)", flags=re.IGNORECASE)
+    return re.compile(rf"(?<!\w)(?:{'|'.join(_NOT_AFTER[word])})[\s-]+{word}(?!\w)", flags=re.IGNORECASE)
 
 
 def _line_of_a_kind(kind: str, word: str, following: str) -> tuple[str, int]:
@@ -1928,9 +1967,11 @@ def _filter_units(
       found in "settee", nor "light" in "lightweight";
     - a count is read with the noun after it: "3 seater", "4 burners". The "3" alone is
       found in any dimension and narrows nothing. "4+1 Burner" counts as 4 burners;
-    - the word naming a sub-kind (`modifier`, from `_kind_modifier`) is read with the
-      kind's name after it: "floor lamp" is not a table lamp on a "Floor & Table Lamps"
-      shelf, nor "coffee table" a side table in "Coffee Wood Effect";
+    - the word typed right before the kind's name (`modifier`, from `_kind_modifier`) is read
+      anywhere in the product's own title, or with the kind's name after it in its shop's type:
+      "floor lamp" is not a table lamp on a "Floor & Table Lamps" shelf. Until 2026-12-26 it was
+      read only beside the name, and "gucci perfume", "amd motherboard" and "chronograph watch" missed
+      the shops' "Gucci Bloom Eau de Parfum", "B650 AMD Socket AM5 ATX" and "Chronograph Men's Watch";
     - "set" followed by "of" is the size of a pack: "set of 4 dining chairs" (its "of" is no
       filter) are the chairs sold four together, however the title says it;
     - two words that say one thing (`_WORD_PAIRS`) are read side by side, but for those in `apart`.
@@ -2039,22 +2080,36 @@ def _filter_units(
             index += 2
             continue
         forms = "|".join(re.escape(form) for form in _word_forms(word))
+        # A "non-modular" power supply is no modular one, unless the search says "non" itself.
+        not_non = "" if "non" in filters else r"(?<!\bnon[\s-])"
+        # "Emerald cut", "long sleeve": another thing, unless the search says them together.
+        then, of_kinds = _NOT_THEN.get(word, ("", frozenset()))
+        if then and (re.fullmatch(then, following) or (of_kinds and kind not in of_kinds)):
+            then = ""
+        not_then = rf"(?![\s-]+(?:{then})(?!\w))" if then else ""
         # "Set of 2" is how many come in the pack, not a set of furniture: "patio set"
         # once answered with a pair of folding chairs.
         not_a_count = r"(?!\s+of\b)" if word in {"set", "sets"} else ""
         # A "double" is no "small double".
-        other_size = rf"(?<!{_NOT_AFTER[word]}[\s-])" if word in _NOT_AFTER else ""
+        other_size = "".join(rf"(?<!{before}[\s-])" for before in _NOT_AFTER.get(word, ()))
         if word == modifier and kind_names:
             # "floor lamp": the word with the kind's name after it, one word between
-            # at most ("Floor Standing Lamp"), in the product's own title or type.
+            # at most ("Floor Standing Lamp"), in the product's own title or type; or anywhere in its
+            # own title ("Gucci Bloom Eau de Parfum"), where the word can say nothing else.
+            beside = re.compile(
+                rf"(?<!\w){not_non}{other_size}(?:{forms}){not_then}(?:[\s-]+\w+)?[\s-]+(?:{kind_names})(?!\w)",
+                flags=re.IGNORECASE,
+            )
+            alone = word in _READ_BESIDE_ONLY
             units.append(
                 _FilterUnit(
                     display=sources.get(word, word),
                     terms=(word,),
-                    pattern=re.compile(
-                        rf"(?<!\w)(?:{forms})(?:[\s-]+\w+)?[\s-]+(?:{kind_names})(?!\w)"
+                    pattern=beside if alone else re.compile(
+                        rf"(?<!\w){not_non}{other_size}(?:{forms})(?!\w){not_then}", flags=re.IGNORECASE
                     ),
-                    fields=_KIND_PHRASE_FIELDS,
+                    fields=_KIND_PHRASE_FIELDS if alone else _TITLE_ALONE,
+                    beside=None if alone else beside,
                     names=word not in _DESCRIBING_WORDS,
                 )
             )
@@ -2067,7 +2122,7 @@ def _filter_units(
                 display=sources.get(word, word),
                 terms=(word,),
                 pattern=re.compile(
-                    rf"(?<!\w){whole}{other_size}(?:{forms})(?!\w){not_a_count}{made_for}",
+                    rf"(?<!\w){not_non}{whole}{other_size}(?:{forms})(?!\w){not_a_count}{not_then}{made_for}",
                     flags=re.IGNORECASE | re.DOTALL,
                 ),
                 by_words=not made_for,
@@ -2082,7 +2137,7 @@ def _filter_units(
 
 def _carries(unit: _FilterUnit, texts: dict[str, str]) -> bool:
     if not unit.pattern.search(texts.get(unit.fields, "")):
-        return False
+        return unit.beside is not None and bool(unit.beside.search(texts.get(_KIND_PHRASE_FIELDS, "")))
     if unit.unless is None:
         return True
     title = texts.get(_TITLE_ALONE, "")
