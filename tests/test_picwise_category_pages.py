@@ -429,6 +429,14 @@ class PageTests(_TreeMixin, unittest.TestCase):
         self.assertIn("Extreme Comfort, Starlight Beds and The Sleep People belong to one company, The Sleep People.", text)
         self.assertIn("<title>Mattresses: 20 in stock from \u00a351.00 \u2014 PicWise</title>", page)
 
+    def test_one_shop_is_said_by_its_name(self) -> None:
+        # The computers' pages once GamingKit was left out (27/12/2026): no table of shops to say whose they are.
+        self._write_feed([_lamp(f"l{index}", f"Fixturon Wall Light {index}", 20.0 + index, "Fixture Home Store") for index in range(1, 13)])
+        page = _call("/uk/wall-lights/")[2]
+        self.assertIn("12 wall lights listed in stock by one UK shop, Fixture Home Store, from £21.00 to £32.00.", _text(page))
+        self.assertIn("<title>Wall lights: 12 in stock from £21.00 — PicWise</title>", page)
+        self.assertNotIn("Shops with wall lights", _text(page))
+
     def test_the_trades_table_of_loads(self) -> None:
         self.assertEqual([load_of(index) for index in (61, 62, 75, 91, 94, 100, 113, 126, 127)],
                          [None, 265, 387, 615, 670, 800, 1150, 1700, None])
