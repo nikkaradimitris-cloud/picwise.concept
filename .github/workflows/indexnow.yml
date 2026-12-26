@@ -1,0 +1,22 @@
+# Tells Bing, and by it DuckDuckGo and Yahoo, of the site's pages (IndexNow; `.github/scripts/indexnow.py`): free, no
+# account, no secret (owner, 2026-12-26, 14:45 Athens, to the list whose second question this was: «φτιάξε ό,τι
+# θεωρείς μετά από δική σου έρευνα ότι στέκει και είναι σωστό»). Run by a push to its own branch when a batch of pages
+# has opened on the live site, never every night.
+#
+# Run: none yet.
+name: Tell Bing of the open pages (IndexNow)
+on:
+  push:
+    branches: [claude/indexnow]
+    paths: ['.github/workflows/indexnow.yml']
+permissions:
+  contents: read
+jobs:
+  tell:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - run: python3 .github/scripts/indexnow.py

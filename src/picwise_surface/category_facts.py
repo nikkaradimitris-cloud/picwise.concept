@@ -77,9 +77,11 @@ _NO_MAKERS_IN = frozenset({"furniture"})
 # Makers as they write themselves, where the shops' lists do not.
 _SPELT = {
     "asrock": "ASRock", "asus": "ASUS", "benq": "BenQ", "bfgoodrich": "BFGoodrich", "bhs": "BHS", "dell": "Dell",
-    "draytek": "DrayTek", "eero": "eero", "groove": "groov-e", "mikrotik": "MikroTik", "nvidia": "NVIDIA",
+    "draytek": "DrayTek", "eero": "eero", "groove": "groov-e", "mikrotik": "MikroTik", "nvidia": "NVIDIA", "poly": "Poly",
     "sandisk": "SanDisk", "toa": "TOA", "tplink": "TP-Link", "viewsonic": "ViewSonic", "watchguard": "WatchGuard",
 }
+# What a shop writes in the maker's place for want of one: InStock UK, on 1,486 scents of many makers.
+_NO_MAKER = frozenset({"perfumeshops"})
 # Written in capitals by their own makers too.
 _IN_CAPITALS = frozenset({"adata", "ledvance", "logix"})
 
@@ -205,7 +207,7 @@ def makers_of(rows: Iterable[tuple[str, str, float]]) -> tuple[Group, ...]:
     forms: dict[str, Counter] = {}
     said = 0
     for key, brand, shop, price in rows:
-        if is_placeholder(key) or key == brand_key(shop) or key in own:
+        if is_placeholder(key) or key in _NO_MAKER or key == brand_key(shop) or key in own:
             continue
         said += 1
         held.setdefault(key, []).append(price)

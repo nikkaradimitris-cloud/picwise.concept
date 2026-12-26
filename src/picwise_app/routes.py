@@ -39,6 +39,8 @@ from picwise_surface.category_view import render_category_page  # noqa: E402
 from picwise_surface.seo import (  # noqa: E402
     GOOGLE_PROOF_PATH,
     INDEXABLE_PATHS,
+    INDEXNOW_KEY,
+    INDEXNOW_PATH,
     METHOD_PATHS,
     SITEMAP_PATH,
     declares_to_google,
@@ -73,7 +75,7 @@ _SUGGESTIONS_CACHE_CONTROL = "public, max-age=3600"
 # minutes, so that going back to it is immediate.
 CATEGORY_CACHE_CONTROL = "public, max-age=600"
 # Beside the categories' pages, what answers a request for its headers alone.
-_HEAD_PATHS = frozenset({"/", "/robots.txt", GOOGLE_PROOF_PATH, SITEMAP_PATH, *INDEXABLE_PATHS, *METHOD_PATHS})
+_HEAD_PATHS = frozenset({"/", "/robots.txt", GOOGLE_PROOF_PATH, INDEXNOW_PATH, SITEMAP_PATH, *INDEXABLE_PATHS, *METHOD_PATHS})
 
 
 def _response(
@@ -138,6 +140,9 @@ def answer(environ: dict[str, object], start_response: StartResponse, local_app:
 
     if path == GOOGLE_PROOF_PATH:
         return _response("200 OK", "text/html; charset=utf-8", google_proof().encode("utf-8"), start_response)
+
+    if path == INDEXNOW_PATH:
+        return _response("200 OK", "text/plain; charset=utf-8", INDEXNOW_KEY.encode("utf-8"), start_response)
 
     if path == SITEMAP_PATH and declares_to_google():
         # The pages Google may index, each at its one address (`picwise_surface.seo`): the

@@ -299,7 +299,7 @@ class PageTests(_TreeMixin, unittest.TestCase):
         for written, shown in (
             ("HANKOOK", "Hankook"), ("BF Goodrich", "BFGoodrich"), ("Benq", "BenQ"), ("DELL", "Dell"), ("TP-LINK", "TP-Link"),
             ("TELTONIKA NETWORKS", "Teltonika Networks"), ("ADATA", "ADATA"), ("MSI", "MSI"), ("iiyama", "iiyama"), ("be quiet!", "be quiet!"),
-            ("Geepas | For you. For life.", "Geepas"), ("Samsung UK", "Samsung"), ("GROOV-E", "groov-e"), ("CHERRY", "Cherry"),
+            ("Geepas | For you. For life.", "Geepas"), ("POLY", "Poly"), ("Samsung UK", "Samsung"), ("GROOV-E", "groov-e"), ("CHERRY", "Cherry"),
         ):
             self.assertEqual(category_facts.maker_name(written), shown)
 
@@ -308,6 +308,9 @@ class PageTests(_TreeMixin, unittest.TestCase):
         makers = [(maker, "Fixture Scents", 20.0 + number) for maker in ("Aa", "Bb", "Cc", "Dd") for number in range(6)]
         own = [("Scent House S", "Scent House", 5.0 + number) for number in range(9)]
         found = category_facts.makers_of(makers + own)
+        self.assertEqual([group.name for group in found], ["Aa", "Bb", "Cc", "Dd"])
+        # What a shop writes for want of a maker is none either, however many makers it has beside it.
+        found = category_facts.makers_of(makers + [("Perfume Shop S", "Fixture Scents", 11.0)] * 9)
         self.assertEqual([group.name for group in found], ["Aa", "Bb", "Cc", "Dd"])
         # The same label at a second shop is a maker's.
         found = category_facts.makers_of(makers + own + [("Scent House S", "Fixture Scents", 9.0)])

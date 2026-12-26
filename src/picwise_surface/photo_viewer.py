@@ -17,6 +17,12 @@ them.
 The further photos are in the page as images that load only when opened (`loading=lazy`
 inside a hidden list), so the page is no heavier for them. Without JavaScript the photo
 stays as it is.
+
+A card's photo may be a small copy: Awin serves its shops' 200 pixels wide, a blur over a
+phone's width. The shop's own (`normalization.large_image_url`) is asked for only when the
+photo is opened, or fills a page of one product; the copy is shown at once and the shop's
+takes its place when it has come and is larger, so that nothing waits and nothing breaks
+where a shop refuses it (2026-12-27).
 """
 from __future__ import annotations
 
@@ -46,11 +52,13 @@ def photo_extras_html(name: str, extra_urls: list[str] | tuple[str, ...]) -> str
     return f'{hint}<span class="pw-photo-extras" hidden>{images}</span>'
 
 
-def photo_wrap_attributes(name: str, extra_urls: list[str] | tuple[str, ...]) -> str:
-    """The photo's frame as something to open: a button for a keyboard and a reader."""
+def photo_wrap_attributes(name: str, extra_urls: list[str] | tuple[str, ...], large_url: str = "") -> str:
+    """The photo's frame as something to open: a button for a keyboard and a reader; with the shop's own
+    larger picture of the photo, when the card's is a copy of it."""
     total = 1 + len([url for url in extra_urls if str(url or "").strip()])
     words = f"Open the photo of {name}" if total == 1 else f"Open the {total} photos of {name}"
-    return f' tabindex="0" role="button" aria-label="{escape(words, quote=True)}" data-photos="{total}"'
+    large = f' data-large="{escape(large_url.strip(), quote=True)}"' if large_url.strip() else ""
+    return f' tabindex="0" role="button" aria-label="{escape(words, quote=True)}" data-photos="{total}"{large}'
 
 
 PHOTO_VIEWER_SCRIPT = r"""
@@ -92,9 +100,19 @@ function build(){
     if(swiped){setTimeout(function(){swiped=false;},400);}
   },{passive:true});
 }
+function larger(url,than,then){
+  var copy=new Image();
+  copy.onload=function(){if(copy.naturalWidth>than.naturalWidth){then(copy.src);}};
+  copy.src=url;
+}
 function show(index){
   at=(index+photos.length)%photos.length;
-  big.src=photos[at].src;big.alt=photos[at].alt;
+  var photo=photos[at];
+  big.src=photo.src;big.alt=photo.alt;
+  if(photo.large){
+    larger(photo.large,photo.img,function(src){photo.src=src;if(photos[at]===photo&&!viewer.hidden){big.src=src;}});
+    photo.large="";
+  }
   count.textContent=photos.length>1?(at+1)+" / "+photos.length:"";
   prev.hidden=next.hidden=photos.length<2;
 }
@@ -103,7 +121,7 @@ function open(wrap){
   photos=[];
   for(var i=0;i<images.length;i++){
     var src=images[i].getAttribute("src");
-    if(src&&!(images[i].complete&&images[i].naturalWidth===0&&i>0)){photos.push({src:src,alt:images[i].getAttribute("alt")||""});}
+    if(src&&!(images[i].complete&&images[i].naturalWidth===0&&i>0)){photos.push({src:src,alt:images[i].getAttribute("alt")||"",img:images[i],large:i===0?wrap.getAttribute("data-large"):""});}
   }
   if(!photos.length){return;}
   if(!viewer){build();}
@@ -144,6 +162,11 @@ document.addEventListener("keydown",function(e){
   if(wrap&&(e.key==="Enter"||e.key===" ")){e.preventDefault();open(wrap);}
 });
 window.addEventListener("popstate",function(){close(true);});
+/* A page of one product shows its photo across the page: the shop's own there too, once the page has loaded. */
+window.addEventListener("load",function(){
+  var wrap=document.querySelector(".pw-zoomable[data-large]"),img=wrap&&wrap.querySelector("img.pw-product-image");
+  if(img&&wrap.clientWidth>=320){larger(wrap.getAttribute("data-large"),img,function(src){img.src=src;});}
+});
 })();
 """
 

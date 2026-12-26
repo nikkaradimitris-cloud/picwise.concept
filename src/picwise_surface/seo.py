@@ -55,6 +55,12 @@ DECLARE_TO_GOOGLE = True
 # account, and reads again from time to time (his word of 2026-12-26, 14:12, of the sitemap to be given there:
 # «Άνοιξε το εσύ με το chrome»). Its name is no secret. Without it his account loses the site there.
 GOOGLE_PROOF_PATH = "/google3a978441923837e0.html"
+# The same for the engines that are told of new pages by IndexNow (Bing, and by it DuckDuckGo and Yahoo): the file they
+# read at the site's root to know that the one who tells them holds the site (indexnow.org/documentation, read on
+# 2026-12-26). No account and no secret: the protocol has it open to everyone. `.github/scripts/indexnow.py` tells
+# them, when a batch of pages opens.
+INDEXNOW_KEY = "edda8b0182de82ec33ac6e99518bd69a"
+INDEXNOW_PATH = f"/{INDEXNOW_KEY}.txt"
 # Crawlers stay off the redirect to the shops, which records a click, and off the two
 # routes that act when called. The search is not blocked: its pages carry `noindex`,
 # which Google reads only on a page it may fetch (the spec, section 2).
