@@ -125,6 +125,7 @@ def main() -> int:
     parser.add_argument("--shop", action="append", default=[])
     parser.add_argument("--sample", type=int, default=SAMPLE)
     parser.add_argument("--every", action="store_true")
+    parser.add_argument("--html", default="", help="print the page's own code around this text")
     parser.add_argument("--all", action="store_true", help="products whose page says the feed's price too")
     args = parser.parse_args()
     from picwise_checks import bot_rows as B
@@ -180,6 +181,12 @@ def main() -> int:
             for name, value in said.items():
                 if value and value != " ":
                     print(f"      {name}: {value}")
+            if args.html and answer.status == 200:
+                page = answer.body.decode("utf-8", "replace")
+                for match in list(re.finditer(re.escape(args.html), page))[:3]:
+                    around = page[max(0, match.start() - 700):match.end() + 200]
+                    around = re.sub(r"(?:https?:)?//[^\s\"'<>]+", "(address)", around)
+                    print("      html: " + " ".join(around.split()))
     return 0
 
 
