@@ -1076,6 +1076,17 @@ price", from 2026-11-19; from 2026-11-15 to 2026-11-19 they were read after offe
   says so: "Nothing up to £100 today. The cheapest here is £218." (`price_bar.price_not_met_note`).
 - Pinned by `tests/test_picwise_price_words.py`.
 
+## From a search to the page of its kind, and what a shared link shows, 2026-12-28
+
+- Under a search's results, after "More", stand links to the page of the same products ("All grey sofas"), to the page
+  above it ("All sofas") and to its five largest parts (`picwise_surface/browse_links.py`). The page is found by the
+  search's words, whatever their order and number, else by the kind the search was read as; only pages open and with
+  enough products tonight are linked. The four cards, their order and the Recommended are as they were. Pinned by
+  `tests/test_picwise_browse_links.py`.
+- A link to a page of the site shows, where it is shared, a picture of its department, 1200 x 630, in place of the
+  site's small icon (`seo._share_picture_html`; `assets/picwise/share/`, drawn with the site's own drawings by
+  `templates/share.py` of `claude/social-posts-files`). Pinned by `tests/test_picwise_share_picture.py`.
+
 ## A photo at the size it is shown, 2026-12-27
 
 Google's Lighthouse, run on seven live pages as a phone on 26 December 2026, gave them 100 for accessibility and for SEO

@@ -18,6 +18,7 @@ from picwise_providers.decision_labels import (
 )
 from picwise_search import LiveSearchResolution
 from picwise_search.live_search_resolver import MAX_SHOWN_PRODUCTS
+from .browse_links import browse_html
 from .browser_lists import (
     BROWSER_LISTS_SCRIPT,
     BROWSER_LISTS_STYLES,
@@ -1576,6 +1577,8 @@ def render_picwise_reference_surface(
             f"{''.join(card_html)}"
             "</section>"
             f"{more_nav_html}"
+            # All of them, and the kinds within, on the pages of the category (`browse_links`).
+            f"{browse_html(display_query, resolution.understood_concept_id or '') if price_first_page and card_specs and resolution is not None else ''}"
         )
     )
 
