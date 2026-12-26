@@ -9,7 +9,9 @@ from __future__ import annotations
 import re
 import sys
 import unittest
+from dataclasses import replace
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 for path in (ROOT, ROOT / "src", ROOT / "tests"):
@@ -61,13 +63,20 @@ class SeveralKindsTests(_FeedMixin, unittest.TestCase):
         self.assertIn("/search?q=zetta%205070&amp;shown=8", page)
 
     def test_a_product_the_shops_have_none_of_is_not_a_kind_that_has_one_in_it(self) -> None:
-        self._serve([
-            *(_row(i, f"Fixturon {20 + i} Inch Monitor with USB Hub", "Computer Monitors", 100 + i) for i in range(1, 7)),
-            *(_row(20 + i, f"Testmark Mechanical Keyboard {i} with USB Hub", "Keyboards", 50 + i) for i in range(1, 7)),
-        ])
-        page = _call("/search", {"q": "usb hub"})
-        self.assertEqual((_cards(page), _choices(page)), ([], []))
-        self.assertIn("No products found for \u201cusb hub\u201d", _text(page))
+        # On 26 December "usb c hub" was answered with a monitor that has a hub in it. The vocabulary knows a usb hub as
+        # a product of its own; it knows no "zetta 5070".
+        asked_between = resolve_live_search("nothing of this name")
+        answers = {"zetta 5070 laptop": resolve_live_search("zetta 5070 laptop")}
+
+        def one(text: str, **_kwargs: object) -> LiveSearchResolution:
+            known = ("index_status_matched",) if text == "usb hub" else ("index_status_no_match",)
+            between = replace(asked_between, provider_feed_ambiguous_product_families=("laptop", "network card"), reason_codes=known)
+            return answers["zetta 5070 laptop"] if "laptop" in text else between
+
+        with patch("picwise_search.live_search_resolver._resolve_one_search", side_effect=one):
+            hub, model = resolve_live_search("usb hub"), resolve_live_search("zetta 5070")
+        self.assertEqual((hub.provider_feed_selected_products, hub.provider_feed_ambiguous_product_families), ((), ()))
+        self.assertEqual(model.understood_concept_name, "zetta 5070 laptop")
 
     def test_a_choice_s_search_is_answered(self) -> None:
         for choice, word in (("zetta 5070 laptop", "Laptop"), ("zetta 5070 desktop pc", "Desktop PC")):
