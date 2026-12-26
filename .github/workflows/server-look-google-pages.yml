@@ -13,7 +13,7 @@
 # The repository is public and so is this log: secrets and links never printed; counts, kinds, words of
 # titles and shops' names only.
 #
-# Run: 2026-12-26 22:40 Athens, the forty-sixth: whom perfumes and jewellery are for, screens by their inches, kinds the lexicon lacks.
+# Run: 2026-12-26 22:10 Athens, the forty-seventh: the products and searches the shoppers' words change, all the pages' with them.
 name: The pages for Google, counted (read-only)
 on:
   push:
@@ -132,20 +132,30 @@ jobs:
       - name: Remove the key from the runner
         if: always()
         run: rm -f ~/.ssh/deploy_key ~/.ssh/config
-      - name: The third batch's candidates
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          ref: 512b657c9ab056d5034d9d38b4cf45c6f1c7161d
+          path: old
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          ref: claude/release-2812
+          path: new
+      - name: The products read as another kind, and the searches before and after
         env:
           PICWISE_PREPARED_CATALOGUE_FILE: ${{ runner.temp }}/look/catalogue.json.gz
-          PICWISE_PRICE_NOTES_FILE: ${{ runner.temp }}/look/price_notes.json.gz
-          PICWISE_LEDGER_FILE: ${{ runner.temp }}/look/ledger.json.gz
           PYTHONDONTWRITEBYTECODE: "1"
-        run: >-
-          python3 deployment/server/look_words_of_a_kind.py --leave-out "GamingKit"
-          'perfume=\b(?:women|womens|ladies|female)\b,\bfor her\b,\bfemme\b,\bwoman\b,\blady\b,\bdonna\b,\b(?:elle|girl)\b,\bmiss\b,\b(?:men|mens|gents|male)\b,\bfor him\b,\bhomme\b,\bman\b,\buomo\b,\bmister|mr\b,\bunisex\b,aftershave'
-          'eau_de_parfum=\bfor her\b,\bfemme\b,\bwoman\b,\bfor him\b,\bhomme\b,\bman\b' 'eau_de_toilette=\bfor her\b,\bfemme\b,\bwoman\b,\bfor him\b,\bhomme\b,\bman\b'
-          'necklace=\b(?:women|womens|ladies)\b,\b(?:men|mens|gents)\b' 'ring=\b(?:women|womens|ladies)\b,\b(?:men|mens|gents)\b' 'earrings=\b(?:women|womens|ladies)\b,\b(?:men|mens|gents)\b' 'bracelet=\b(?:women|womens|ladies)\b,\b(?:men|mens|gents)\b'
-          'laptop=\b11\.\d,\b13\.\d,\b14\.\d,\b15\.\d,\b16\.\d,\b17\.\d,\b1[1-8]("|”| ?inch|-inch)' 'monitor=\b21\.\d,\b23\.\d,\b24\.\d,\b26\.\d,\b27\.\d,\b31\.\d,\b34\.\d,\b22("|”| ?inch),\b24("|”| ?inch),\b32("|”| ?inch)' 'television=\d\d\.\d,\b43("|”| ?inch),\b50("|”| ?inch),\b55("|”| ?inch)'
-          'tablet=\b\d\d?\.\d,\b1[0-3]("|”| ?inch)' 'smartphone=\b\d\.\d' 'jacket=\bmotor(?:bike|cycle)\b,\bcoat\b,\bwinter\b' 'cooker=.' 'game_table=.' 'jigsaw=.' 'phone_charger=.'
-          --loose 'coat (?:rack|stand|hook|hanger)' --loose 'shoe (?:rack|cabinet|storage|cupboard)' --loose 'gazebo' --loose 'pergola' --loose 'grow tent' --loose 'propagator' --loose '\bshed\b' --loose 'log store' --loose 'air ?bed|inflatable (?:bed|mattress)' --loose 'projector screen|projection screen' --loose 'laptop charger|power adapter|ac adapter' --loose 'server rack|rack cabinet|network cabinet|wall mount(?:ed)? (?:rack|cabinet)' --loose 'chaise' --loose 'love ?seat' --loose 'day ?bed' --loose 'macbook' --loose 'airpods' --loose 'puzzle' --loose 'hot tub' --loose 'filing cabinet' --loose 'display cabinet' --loose 'kitchen (?:trolley|island|cart)' --loose 'dressing table' --loose 'Cascade' --loose 'bouquet' --loose 'aftershave' --loose 'table (?:&|and|with|\+) (?:\w+ ){0,3}(?:chairs|stools|benches|bench)' --loose 'nas\b' --loose 'chromebook' --loose 'running machine' --loose 'spin(?:ning)? bike' --loose 'room divider' --loose 'bangle' --loose 'golf'
+        run: |
+          kinds=deployment/server/look_kinds_changed.py; look=deployment/server/look_page_candidates.py; list=deployment/server/searches_before_after.json; at="$RUNNER_TEMP/look"
+          python3 $kinds read "$PWD/old" "$at/kinds-old.json" &
+          python3 $kinds read "$PWD/new" "$at/kinds-new.json" &
+          wait
+          (cd new && python3 ../$kinds changes "$at/kinds-old.json" "$at/kinds-new.json" "$at/kinds-changed.json")
+          python3 $look ask "$PWD/old" $list "$at/old.json" &
+          PICWISE_LOOK_KINDS="$at/kinds-changed.json" python3 $look ask "$PWD/new" $list "$at/new.json" &
+          wait
+          python3 $look changes "$at/old.json" "$at/new.json"
       - name: Remove the copies
         if: always()
         run: rm -rf "$RUNNER_TEMP/look"
