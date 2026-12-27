@@ -1,8 +1,10 @@
 """English words that are spelt right and are no product, one or two letters from a product's name (27 December 2026).
 
-A search corrects a word it does not know into the nearest name of the lexicon. Of the 40,000 most used English words 846 were
+A search corrects a word it does not know into the nearest name of the lexicon. Of the 40,000 most used English words some 950 were
 read so: "leopard" as a bodysuit, "tiger" as a tiller, "hamper" as a hammer, "bunny" as a pushchair, "collagen" as perfume. A word
 of this list is read as it is, and where it names nothing the search looks for it in the titles.
+
+Five makers' names stand among them (Dior, Doro, Dr Martens, Red Wing, Spode): one letter from a door, a spade or wine.
 
 Left out are the words people type for a product: "hover" (hoover), "earnings" (earrings), "beside table" (bedside table),
 "lawn mover", "slow coker", "sweeter" (sweater), "trouser". When kinds are added to the lexicon, `tools/common_words_read_as_kinds.py` finds the new ones.
@@ -31,34 +33,34 @@ SPELT_RIGHT = frozenset(
     conditioned conditions congolese connolly consults contains controlled controversy cookbooks cooked cookery
     coombs coors corrigan corset cough countess coven covert covet cries criss crouch crouched crunches cuddling
     cultivars cultivate cultivated curtail curtin cutler dapper dares darth datasets daybreak daydream deems
-    delights diarrhea diced diggs dipper disappears disperse divas dobbs dolph donne doris dorms downright draper
-    dreamers drove droves drummers dryness ducks duets duress dwellers ealing easing eating emulator escorted facet
-    facets fangs farewell fawcett feces fenced fertilized fetching filtering finns fireball flames florian flowered
-    flowery fodder folded follower followers foothills footsteps forest forests forrest fortress fortresses
-    foundational founders fragrant frans frazer fringe fringes frontier frontiers gameplay gardener gardeners gauss
-    generate generated generates generation generations giles gilles gillette gills ginny glover goodwood goulding
-    grail grainger grander grandeur greenleaf griggs grille grimm grins groove grooves grove groves guitarist
-    haddock hairdresser hairdressers hairless hairline halfback halts hamper handbook handicap handmade handsome
-    hannibal hardball hardline hardwick hatched hatcher hatchery hates header headers headless headlight headlights
-    headline headlines headshot headstone healer healers heals heather hella hello hells helms helmut helps hesse
-    hester highlight highlighted highlights highness hills hitchens hobbs hodge hodges holler holly homemade
-    homepage homie homies homme hooker hookers hooper hooters hosts hotter hottie howdy howie hoyer hulls hummer
-    hyatt impactful innes insolent interpol involves irony jacked jagger jeanne joker jokers journalism journalist
-    journeys jumped kettering keywords kindly kindness laborers laden lager lagged lagging lagos laker lakers lambs
-    laminated lander landslide landslides langer larger later latte lattes lauder leanings leonard leonardo leopard
-    leopards letting lifeless llama llamas loader loaders loathe lodgings logos loneliness lumps luncheon malek
-    males manager managers mariners marked market marketers markets marques marquess marquette marquez marquis
-    matters medicinal messaged messages microbes mille miller millers millimeter millimeters mince minced miner
-    miners minor minors mistresses modes monitored monsters moose morse moser motorola mountainside moussa mousse
-    mowed mufti nailed nanny napier naples natty navies omens owens paddock paine painter painters pairings
-    palatable palate palpable pansy panthers panting panty paolo parallel parallels parenting parke parkes parma
-    parse passover patter patti pawns payments peace peasants pease peeps peers pence penchant pending penis pennant
-    penning penny personas peter peters phoned phony piers pigments pilot pilots pinching pines pioneers pitfalls
-    pitts placer planar plastered plata plated plato platte plots plumbers plunder plunged plunkett poets pokes
-    polio polis polished polly polymers ponce ponder ponies ponte poole poorest popes porridge porter porters poses
-    posner posted postures potable potters potts potus pours powerfully pratt prays premiers pride prides prime
-    primed primes princess processed processes procession processions professor professors projected proms prone
-    propagate propagated prosecutor prosecutors prospect protests publisher publishers puddle puddles punisher
+    delights diarrhea diced diggs dior dipper disappears disperse divas dobbs dolph donne doris dorms doro downright
+    dr draper dreamers drove droves drummers dryness ducks duets duress dwellers ealing easing eating emulator
+    escorted facet facets fangs farewell fawcett feces fenced fertilized fetching filtering finns fireball flames
+    florian flowered flowery fodder folded follower followers foothills footsteps forest forests forrest fortress
+    fortresses foundational founders fragrant frans frazer fringe fringes frontier frontiers gameplay gardener
+    gardeners gauss generate generated generates generation generations giles gilles gillette gills ginny glover
+    goodwood goulding grail grainger grander grandeur greenleaf griggs grille grimm grins groove grooves grove
+    groves guitarist haddock hairdresser hairdressers hairless hairline halfback halts hamper handbook handicap
+    handmade handsome hannibal hardball hardline hardwick hatched hatcher hatchery hates header headers headless
+    headlight headlights headline headlines headshot headstone healer healers heals heather hella hello hells helms
+    helmut helps hesse hester highlight highlighted highlights highness hills hitchens hobbs hodge hodges holler
+    holly homemade homepage homie homies homme hooker hookers hooper hooters hosts hotter hottie howdy howie hoyer
+    hulls hummer hyatt impactful innes insolent interpol involves irony jacked jagger jeanne joker jokers journalism
+    journalist journeys jumped kettering keywords kindly kindness laborers laden lager lagged lagging lagos laker
+    lakers lambs laminated lander landslide landslides langer larger later latte lattes lauder leanings leonard
+    leonardo leopard leopards letting lifeless llama llamas loader loaders loathe lodgings logos loneliness lumps
+    luncheon malek males manager managers mariners marked market marketers markets marques marquess marquette
+    marquez marquis matters medicinal messaged messages microbes mille miller millers millimeter millimeters mince
+    minced miner miners minor minors mistresses modes monitored monsters moose morse moser motorola mountainside
+    moussa mousse mowed mufti nailed nanny napier naples natty navies omens owens paddock paine painter painters
+    pairings palatable palate palpable pansy panthers panting panty paolo parallel parallels parenting parke parkes
+    parma parse passover patter patti pawns payments peace peasants pease peeps peers pence penchant pending penis
+    pennant penning penny personas peter peters phoned phony piers pigments pilot pilots pinching pines pioneers
+    pitfalls pitts placer planar plastered plata plated plato platte plots plumbers plunder plunged plunkett poets
+    pokes polio polis polished polly polymers ponce ponder ponies ponte poole poorest popes porridge porter porters
+    poses posner posted postures potable potters potts potus pours powerfully pratt prays premiers pride prides
+    prime primed primes princess processed processes procession processions professor professors projected proms
+    prone propagate propagated prosecutor prosecutors prospect protests publisher publishers puddle puddles punisher
     punter punters purge purges pursue pursues puzzled quill quits radiated radiates radiation radius ranchers ratio
     ratios razer realtors reaper reassess redefine referring refrigerated research researched researcher researchers
     researches retainer retainers reuters riffs ringo riveted roars robbed robben robbie robby robles rooster
@@ -71,7 +73,7 @@ SPELT_RIGHT = frozenset(
     showered shreds shudder shuts simmering sings sinus siren skilled skimming skipper skips skittles slade slander
     slaps sleek sleepover sleet slimming slipped slippery slits sludge smelling smelting sneaked snickers snipe
     sniper snipers snort soars sodium sodom sofia soldiers spanned spare spares spate spelling spider spiders spock
-    spooner spotter sprayed squatters stapleton starlight stave steed steelers steve still stills stink stinks
+    spode spooner spotter sprayed squatters stapleton starlight stave steed steelers steve still stills stink stinks
     stirring stockport stockton stoke stood stoop store stowe straighten straightened strangling stricter striker
     strikers stringer stripped stroll strolled stronger stutter sucks summertime summit summits supplemental
     supplemented sutter swaps swarming swearing swelling swingers swinging swirling tacky talbot taller tallies
@@ -82,7 +84,7 @@ SPELT_RIGHT = frozenset(
     trimmed trinkets triplets tripped troops tully twilight tyler tyrell undersea underway underwent unitary valle
     ventures videotape villains ville wales walled waller wally walmart washed watchdog watched watcher watchers
     watchman watchmen weekly weeks welded weller welles whine whines whiskers whitening whiteside wider wilder willy
-    winchester wings winks winner winners winnie wiped wiser witch witches witness wives woolly workbook worksheet
-    wretch wretched wynne
+    winchester wing wings winks winner winners winnie wiped wiser witch witches witness wives woolly workbook
+    worksheet wretch wretched wynne
     """.split()
 )

@@ -446,6 +446,9 @@ _SEARCH_SAYS = _rules(
     # A top is worn, where nothing before it is another thing's ("table top", "work top", "roof top tent").
     (rf"\A((?:(?:{_OF_A_TOP}) )*)top\Z", r"\1tops"),
     (r"(?<!\w)swim(?:ming)? trunks(?!\w)", "swim shorts"),
+    # The plate alone is eaten from; a hot plate, a number plate and a weight's plate are other things.
+    (r"\Aplate\Z", "plates"),
+    (r"(?<!\w)hotplate(s?)(?!\w)", r"hot plate\1"),
     # "Gold studs", "diamond studs": a jewel's words before them, or nothing. A football boot's have others.
     (r"\A((?:(?:mens|womens|ladies|kids|baby|small|tiny|round|square|star|heart|flower|gold|silver|platinum|titanium|diamond|pearl|sapphire|"
      r"ruby|emerald|opal|crystal|moissanite|turquoise|amethyst|topaz|white|yellow|rose|black|blue|green|pink|red|sterling|real|solid|cz|\d+ct|"

@@ -2990,7 +2990,7 @@ def _none_of_the_narrower_kind(
 
 
 # Where a title stops naming its product: "Wicker Moses Basket with Stand", "Velvet Cushion - Red".
-_TITLE_NAMES_UNTIL_RE = re.compile(r"\s(?:with|for|in|by|from|and|&|\+)\s|\s[-\u2013\u2014|]\s|[,(|]", flags=re.IGNORECASE)
+_TITLE_NAMES_UNTIL_RE = re.compile(r"\s(?:with|for|in|by|from)\s|\s[-\u2013\u2014|]\s|[,(|]", flags=re.IGNORECASE)
 
 
 def _called_so_by_their_titles(
@@ -2999,8 +2999,8 @@ def _called_so_by_their_titles(
     """Where no product is of a kind that the search calls by a name no title is trusted with ("keyring", "door", "throw"):
     those no kind was read for, or that were read as something's accessory ("Leather Watch Box"), whose own title calls them so.
     The name must be what the title names, its last word before "with" or a dash ("Personalised Keyring", and no "Sound Machine
-    with Clock"); beside other words of the search, which say which thing is meant, it may stand anywhere in the title of a
-    product of no kind ("door wedge", "moses basket")."""
+    with Clock"); with every other word of the search in it too, they say which thing is meant, and the name may stand anywhere
+    in the title of a product of no kind ("door wedge", "moses basket")."""
     concept = get_product_concepts_by_id().get(str(reading.concept_id))
     words = list(reading.concept_words)
     if concept is None or not words or " ".join(words) not in concept.weak:
@@ -3008,13 +3008,20 @@ def _called_so_by_their_titles(
     named = r"[\s-]+".join([*map(re.escape, words[:-1]), rf"(?:{'|'.join(map(re.escape, _word_forms(words[-1])))})"])
     anywhere = re.compile(rf"(?<!\w){named}(?!\w)", flags=re.IGNORECASE)
     last = re.compile(rf"(?<!\w){named}(?:\s+(?:\S*\d\S*|single|double|king|super|size|small|medium|large|set|pack))*\Z", flags=re.IGNORECASE)
-    others = any(term not in _CONNECTIVE_TOKENS for term in reading.filters)
+    others = [
+        re.compile(rf"(?<!\w)(?:{'|'.join(map(re.escape, _word_forms(term)))})(?!\w)", flags=re.IGNORECASE)
+        for term in reading.filters
+        if term not in _CONNECTIVE_TOKENS
+    ]
     index = _kind_index(eligible, eligible_fields)
     places = []
-    for held, wherever in ((index.no_kind, others), (index.by_kind.get(ACCESSORY_MARKER) or (), False)):
+    for held, of_no_kind in ((index.no_kind, True), (index.by_kind.get(ACCESSORY_MARKER) or (), False)):
         for place in held:
             title = " ".join(str(eligible[place].title or "").split())
-            if anywhere.search(title) and (wherever or last.search(_TITLE_NAMES_UNTIL_RE.split(title, maxsplit=1)[0])):
+            if anywhere.search(title) and (
+                (of_no_kind and others and all(word.search(title) for word in others))
+                or last.search(_TITLE_NAMES_UNTIL_RE.split(title, maxsplit=1)[0])
+            ):
                 places.append(place)
     return [(eligible[place], eligible_fields[place]) for place in sorted(places)]
 
@@ -3269,7 +3276,7 @@ _DESCRIBING_WORDS = frozenset(
     cosy cozy comfy comfortable stylish elegant trendy cute pretty beautiful fancy fashionable designer
     denim fleece knitted thermal zip cropped sleeveless scented rose slate dark plain satin lace striped padded quilted lined
     stretch gym yoga running training workout sport sports ladies womens mens childrens boys girls toddler christmas xmas vertical
-    hybrid wedge bundle off
+    hybrid wedge bundle off musical magnetic bubble picnic laundry breakfast acoustic artificial
     """.split()
 )
 # Words of a size or a count: "shoes size 9", "batteries pack of 4".

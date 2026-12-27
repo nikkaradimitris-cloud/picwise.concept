@@ -625,7 +625,8 @@ class ThingsNoShopHasTests(unittest.TestCase):
             ("napkin rings", "napkin_ring"), ("curtain rings", "curtain_rail"), ("ring doorbell", "doorbell"), ("cable ties", "cable_ties"),
             ("hair ties", "hair_accessories"), ("musical keyboard", "musical_keyboard"), ("dj mixer", "audio_mixer"), ("mixing desk", "audio_mixer"),
             ("wedding dress", "wedding_dress"), ("wedding guest dress", "dress"), ("coat hangers", "hanger"), ("bin bags", "bin_bags"),
-            ("shower curtain", "shower_curtain"), ("shower screen", "shower_enclosure"), ("hard hat", "hard_hat"), ("hot plate", "hob"),
+            ("shower curtain", "shower_curtain"), ("shower screen", "shower_enclosure"), ("hard hat", "hard_hat"), ("plate", "dinnerware"),
+            ("laundry basket", "laundry_basket"), ("picnic basket", "picnic_basket"), ("garden fork", "garden_fork"), ("snow shovel", "snow_shovel"),
             ("power supply", "power_supply"), ("doorbells", "doorbell"), ("kitchen island", "kitchen_island"), ("kitchen island lights", "lamp"),
             ("sliding door wardrobe", "wardrobe"), ("flower earrings", "earrings"), ("plant pot", "flower_pot"), ("tape measure", "tape_measure"),
         ):

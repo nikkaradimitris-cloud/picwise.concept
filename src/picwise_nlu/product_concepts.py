@@ -117,7 +117,7 @@ cafetiere|KI||cafetiere,cafetieres,french press,french presses|καφετιέρ�
 microwave|KI||microwave,microwaves,microwave oven,microwave ovens|φούρνος μικροκυμάτων,φούρνοι μικροκυμάτων,μικροκύματα
 oven|KI||oven,ovens,built in oven|φούρνος,φούρνοι,εντοιχιζόμενος φούρνος
 cooker|KI||cooker,cookers,~stove,range cooker|κουζίνα,κουζίνες,ηλεκτρική κουζίνα,ηλεκτρικές κουζίνες
-hob|KI||hob,hobs,cooktop,induction hob,hot plate,hot plates,hotplate,hotplates|εστία,εστίες,επαγωγική εστία
+hob|KI||hob,hobs,cooktop,induction hob|εστία,εστίες,επαγωγική εστία
 air_fryer|KI||air fryer,air fryers,air fryer oven,air fryer ovens|φριτέζα αέρος,φριτέζες αέρος,φριτέζα αέρα,φριτέζα χωρίς λάδι
 deep_fryer|KI||deep fryer,deep fryers|φριτέζα,φριτέζες
 mixer|KI||~mixer,~mixers,stand mixer,hand mixer,food mixer|μίξερ,κουζινομηχανή,κουζινομηχανές
@@ -551,7 +551,7 @@ dishwasher_tablets|KI||dishwasher tablets,dishwasher pods|ταμπλέτες π�
 laundry_detergent|KI||laundry detergent,washing powder,washing liquid,fabric softener,fabric softeners,fabric conditioner,fabric conditioners|απορρυπαντικό ρούχων,σκόνη πλυντηρίου,απορρυπαντικό
 knife_set|KI||knife set,kitchen knives,chef knife|σετ μαχαιριών,μαχαίρια κουζίνας,μαχαίρι κουζίνας
 cutlery|KI||cutlery,cutlery set|μαχαιροπίρουνα,σετ μαχαιροπίρουνα
-dinnerware|KI||dinner set,dinner sets,dinner plates,~plate,~plates,dinnerware|σερβίτσιο,πιάτα
+dinnerware|KI||dinner set,dinner sets,dinner plates,~plates,dinnerware|σερβίτσιο,πιάτα
 glassware|KI||glasses set,drinking glasses,wine glasses,drinking glass,wine glass,pint glass,pint glasses,beer glass,beer glasses,whisky glass,whisky glasses,whiskey glass,whiskey glasses,gin glass,gin glasses,shot glass,shot glasses,champagne flute,champagne flutes,champagne glass,champagne glasses,cocktail glass,cocktail glasses,highball glass,highball glasses,tankard,tankards,hi ball glass,hi ball glasses,martini glass,martini glasses,tumbler glass,tumbler glasses,gin goblet,gin goblets|ποτήρια,σετ ποτηριών
 mug|KI||mug,mugs,coffee mug,coffee mugs,travel mug,travel mugs|κούπα,κούπες
 coaster|KI||~coaster,~coasters,drinks coaster,drinks coasters,slate coaster,slate coasters,coaster set,coaster sets|σουβέρ
@@ -773,7 +773,10 @@ door|HT||~door,~doors,~internal door,~internal doors,~interior door,~interior do
 tiles|HT||~tile,~tiles,wall tile,wall tiles,floor tile,floor tiles,bathroom tile,bathroom tiles,kitchen tile,kitchen tiles|πλακάκια
 wallpaper|HT||~wallpaper,~wallpapers|ταπετσαρία τοίχου
 tape|HT||~tape,~tapes,duct tape,gaffer tape,masking tape,parcel tape,packing tape,electrical tape,insulation tape,insulating tape,double sided tape|κολλητική ταινία,μονωτική ταινία
-basket|FU||~basket,~baskets,storage basket,storage baskets,wicker basket,wicker baskets,laundry basket,laundry baskets,washing basket,washing baskets,log basket,log baskets,hanging basket,hanging baskets,picnic basket,picnic baskets|καλάθι,καλάθια
+basket|FU||~basket,~baskets,storage basket,storage baskets,wicker basket,wicker baskets,log basket,log baskets|καλάθι,καλάθια
+laundry_basket|FU||laundry basket,laundry baskets,washing basket,washing baskets,laundry bin,laundry bins,laundry hamper,laundry hampers|καλάθι άπλυτων,καλάθια άπλυτων
+hanging_basket|GA||hanging basket,hanging baskets|κρεμαστό καλάθι,κρεμαστά καλάθια
+picnic_basket|BK||picnic basket,picnic baskets,picnic hamper,picnic hampers|καλάθι πικνίκ,καλάθια πικνίκ
 bowl|KI||~bowl,~bowls,mixing bowl,mixing bowls,salad bowl,salad bowls,cereal bowl,cereal bowls,pasta bowl,pasta bowls,fruit bowl,fruit bowls,serving bowl,serving bowls|μπολ
 serving_tray|KI||~tray,~trays,serving tray,serving trays,tea tray,tea trays,lap tray,lap trays,breakfast tray,breakfast trays|δίσκος σερβιρίσματος,δίσκοι σερβιρίσματος
 kitchen_island|FU||~kitchen island,~kitchen islands|νησίδα κουζίνας
@@ -781,8 +784,11 @@ coffee_filter|KI||~coffee filter,~coffee filters,~coffee filter paper,~coffee fi
 shutters|FU||~shutter,~shutters,~window shutter,~window shutters,plantation shutters|παντζούρια
 flowers|GA||~flowers,~bouquet,~bouquets,~artificial flower,~artificial flowers,~fake flowers,~dried flowers|λουλούδια,μπουκέτο,μπουκέτα
 houseplant|GA||~plant,~plants,~house plant,~house plants,~houseplant,~houseplants,~indoor plant,~indoor plants,~artificial plant,~artificial plants,~fake plant,~fake plants|φυτό εσωτερικού χώρου,φυτά εσωτερικού χώρου
-spade|GA||~spade,~spades,~shovel,~shovels,garden spade,garden spades,snow shovel,snow shovels,garden fork,garden forks|φτυάρι,φτυάρια
-candle_holder|FU||candle holder,candle holders,candlestick,candlesticks,tealight holder,tealight holders,tea light holder,tea light holders|κηροπήγιο,κηροπήγια
+spade|GA||~spade,~spades,garden spade,garden spades,digging spade,digging spades|τσάπα,τσάπες
+shovel|GA||~shovel,~shovels,garden shovel,garden shovels|φτυάρι,φτυάρια
+snow_shovel|GA|shovel|snow shovel,snow shovels|φτυάρι χιονιού,φτυάρια χιονιού
+garden_fork|GA||garden fork,garden forks,digging fork,digging forks|δίκρανο κήπου
+candle_holder|FU||~candle holder,~candle holders,candlestick,candlesticks,tealight holder,tealight holders,tea light holder,tea light holders|κηροπήγιο,κηροπήγια
 bottle_opener|KI||bottle opener,bottle openers,corkscrew,corkscrews,tin opener,tin openers,can opener,can openers|ανοιχτήρι,ανοιχτήρια
 safety_glasses|HT||safety glasses,safety goggles,safety spectacles,safety specs|προστατευτικά γυαλιά
 ear_defenders|HT||ear defender,ear defenders,ear plug,ear plugs,earplug,earplugs|ωτοασπίδες
@@ -1016,6 +1022,24 @@ slippers | flip flop: flip
 ring | gold ring: gold; silver ring: silver; engagement ring: engagement; eternity band: eternity; wedding band: wedding
 necklace | pendant; gold chain; silver chain; neck chain: chain; mens chain: chain; curb chain: curb; belcher chain: belcher; figaro chain: figaro; snake chain: snake; cuban chain: cuban; tennis chain: tennis
 bracelet | bangle
+blanket | fleece blanket: fleece; electric blanket: electric; heated blanket: heated; weighted blanket: weighted; heated throw: heated
+cushion | scatter cushion: scatter; cushion cover: cover; seat cushion: seat; garden cushion: garden
+guitar | acoustic guitar: acoustic; electric guitar: electric; bass guitar: bass; classical guitar: classical; ukulele
+drinks | whisky; whiskey; vodka; gin; rum; tequila; brandy; cognac; bourbon; champagne; prosecco; beer; lager; cider; wine; red wine: red; white wine: white; rose wine: rose; sparkling wine: sparkling
+hair_accessories | hair tie: tie; hair band: band; hairband; hair clip: clip; hair slide: slide; hair bow: bow; hair claw: claw; hair grip: grip; hair pin: pin; scrunchie; headband
+musical_keyboard | digital piano: piano; electric piano: piano; piano; synthesiser: synth; synthesizer: synth
+bin_bags | bin bag: bin; bin liner: bin; freezer bag: freezer; sandwich bag: sandwich; food bag: food; refuse sack: refuse
+curtain_rail | curtain ring: ring; curtain pole: pole; curtain track: track; curtain rod: rod; curtain hook: hook
+shower_enclosure | shower screen: screen; shower door: door; shower tray: tray
+tape | duct tape: duct; gaffer tape: gaffer; masking tape: masking; parcel tape: parcel; packing tape: packing; electrical tape: electrical; double sided tape: double
+tiles | wall tile: wall; floor tile: floor; bathroom tile: bathroom; kitchen tile: kitchen
+bowl | mixing bowl: mixing; salad bowl: salad; cereal bowl: cereal; pasta bowl: pasta; fruit bowl: fruit; serving bowl: serving
+basket | storage basket: storage; wicker basket: wicker; log basket: log
+door | internal door: internal; interior door: internal; front door: front; composite door: composite; barn door: barn; patio door: patio; sliding door: sliding
+bottle_opener | corkscrew; tin opener: tin; can opener: can
+toilet_roll | kitchen roll: kitchen
+toilet | toilet seat: seat
+ear_defenders | ear plug: plug; earplug: plug
 shoes | loafer
 video_game | guitar hero
 earrings | ear stud: stud; stud earring: stud; ear cuff: cuff; huggie hoop: huggie; hoop earring: hoop
