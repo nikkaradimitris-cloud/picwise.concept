@@ -817,6 +817,9 @@ class TheSitesOwnTreeTests(unittest.TestCase):
         for table, chandelier in GUIDES["chandeliers"].rows:
             width = int(table.split()[0])
             self.assertEqual(chandelier, f"{width / 2:.0f}\u2013{width * 2 / 3:.0f} cm")
+        for ceiling, apart, wall in GUIDES["downlights"].rows:
+            height = float(ceiling.split()[0])
+            self.assertEqual((apart, wall), (f"{height / 2:.1f} m", f"{height * 25:.0f} cm"))
         for letter, around, across in GUIDES["rings"].rows:
             self.assertEqual(across, f"{float(around.split()[0]) / math.pi:.1f} mm", letter)
 
