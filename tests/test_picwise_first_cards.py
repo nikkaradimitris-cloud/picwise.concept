@@ -20,6 +20,7 @@ for path in (ROOT, ROOT / "src", ROOT / "tests"):
         sys.path.insert(0, str(path))
 
 from picwise_nlu.concept_understanding import annotate_product_concepts, sold_with_another, understand_product_query  # noqa: E402
+from picwise_nlu.everyday_words import search_in_everyday_words  # noqa: E402
 from picwise_providers.ai_shelves import kind_lists, on_list  # noqa: E402
 from picwise_providers.eligibility import title_not_shown  # noqa: E402
 from picwise_search import resolve_live_search  # noqa: E402
@@ -91,6 +92,7 @@ class WhatATitleSaysTests(unittest.TestCase):
         self.assertIn("hiking_shoes", kinds(title, "Trainers", "trainers"))
         self.assertIn("hiking_shoes", kinds(title, "Clothing & Accessories > Shoes"))
         self.assertEqual(kinds("Fixturon Raceline Pedals III Black PC", "Gaming Controllers", "gaming controllers"), {"__accessory__"})
+        self.assertEqual(kinds("Fixturon T.Flight Hotas One Black USB", "Gaming Controllers", "gaming controllers"), {"flight_stick"})
         # "EDT" is a tyre's mark of its maker too.
         tyres = "Vehicles & Parts > Vehicle Parts & Accessories > Motor Vehicle Parts > Motor Vehicle Wheel Systems > Motor Vehicle Tires"
         self.assertEqual(kinds("Fixturon Eagle ( 285/45 R20 112W XL, SUV, EDT )", tyres, "tyres"), {"tyres"})
@@ -199,7 +201,11 @@ class FirstCardsTests(unittest.TestCase):
         pads = {"PlayStation 5 DualSense Wireless Controller - Cosmic Red", "PlayStation 5 DualSense Wireless Controller - White"}
         for query, wanted in (
             ("ps5 controller", pads),
+            ("ps 5 pad", pads),
+            ("xbox series x controller", {"Fixturon Xbox Wireless Controller"}),
+            ("x box controller", {"Fixturon Xbox Wireless Controller"}),
             ("controller", pads | {"Fixturon Xbox Wireless Controller", "Testmark GT-90 PC Gaming Controller"}),
+            ("joypad", pads | {"Fixturon Xbox Wireless Controller", "Testmark GT-90 PC Gaming Controller"}),
             ("joystick", {"Fixturon Sol 1 Flightstick Black USB"}),
             ("teddy bear", {"Benny The Plush Blue Teddy Bear 30cm"}),
             ("soft toys", {"Benny The Plush Blue Teddy Bear 30cm", "Lucy The Plush Cow 23cm"}),
@@ -231,6 +237,8 @@ class FirstCardsTests(unittest.TestCase):
         for query, kind in (("plush toys", "soft_toy"), ("cat toy", "pet_toy"), ("staple gun", "staple_gun"), ("nail gun", "nail_gun"),
                             ("gym belt", "weightlifting_belt"), ("steering wheel", "racing_wheel"), ("security camera", "security_camera")):
             self.assertEqual(understand_product_query(query).concept_id, kind, query)
+        self.assertEqual(search_in_everyday_words("sim racing pedals"), "racing wheel and pedals")
+        self.assertEqual(search_in_everyday_words("10 x box files"), "10 x box files")
 
 
 if __name__ == "__main__":
