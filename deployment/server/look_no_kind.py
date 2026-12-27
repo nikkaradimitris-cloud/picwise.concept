@@ -48,10 +48,13 @@ def main() -> int:
         for size in (1, 2, 3):
             if len(words) >= size:
                 ends[" ".join(words[-size:])] += 1
-    print(" ¦ ".join(f"{name} {count}" for name, count in ends.most_common(230) if count > 2))
     print("\nnames:")
-    print(" ¦ ".join(name[:70] for name in sorted(golf))[:14000])
-    for shop in ("My Tool Shed", "Tooled Up", "Shopping Ads: Google & Bing", "Living with Luxury", "Webbs Motorcycles", "MoreThisWay"):
+    odd = [name for name in sorted(golf) if not re.search(r"\b(?:putter|bag|headcovers?|driver|irons?|grip|set|balls?|wood|wedges?|hybrid|glove|trolley|rescue)s?\b", name, re.I)]
+    print(" ¦ ".join(name[:80] for name in odd)[:7000])
+    print("\nnames with a word of two kinds:")
+    print(" ¦ ".join(name[:90] for name in sorted(golf) if len(re.findall(r"\b(?:putter|bag|headcovers?|driver|irons?|grip|set|balls?|wood|wedges?|hybrid|glove|trolley|rescue|cover|holder|mat|net|retriever|umbrella|towel)\b", name, re.I)) > 1)[:9000])
+    for shop in ("SafeFort (UK)", "Cheap Furniture Warehouse", "Workout For Less", "Simply LED", "Doctor Blooms", "InStock UK", "Homespace Direct", "Harfi", "Living and Home",
+                 "Fila UK", "Angel Barocco", "The Foam People", "Cufflinks Gift Hub (UK)", "ANCHOR & CREW", "Santoro Milan", "Sport and Leisure UK", "Red Run", "Bad Shirt Club"):
         ends = Counter()
         for head, count in titles[shop].items():
             words = re.sub(r"[^A-Za-z/&' ]+", " ", head).lower().split()
@@ -59,7 +62,7 @@ def main() -> int:
                 if len(words) >= size:
                     ends[" ".join(words[-size:])] += 1
         print(f"\n== {shop}: {len(titles[shop])} names")
-        print(" ¦ ".join(f"{name} {count}" for name, count in ends.most_common(260) if count > 1)[:6500])
+        print(" ¦ ".join(f"{name} {count}" for name, count in ends.most_common(70) if count > 1)[:1500])
     return 0
 
 
