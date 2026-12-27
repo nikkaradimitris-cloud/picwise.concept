@@ -94,7 +94,7 @@ ventilation_unit|HA||ventilation unit,ventilation units,extract unit,extract uni
 heat_recovery_unit|HA|ventilation_unit|heat recovery unit,heat recovery units,heat recovery ventilation unit,heat recovery ventilation units,mvhr,mvhrs,mvhr unit,mvhr units,single room heat recovery unit,single room heat recovery units,heat recovery ventilation|μονάδα ανάκτησης θερμότητας
 piv_unit|HA|ventilation_unit|piv unit,piv units,piv fan,piv fans,positive input ventilation,positive input ventilation unit,positive input ventilation units|μονάδα αερισμού
 air_purifier|HA||air purifier,air purifiers|καθαριστής αέρα,καθαριστές αέρα,ιονιστής
-fire_pit|GA||fire pit,fire pits,firepit,firepits,fire bowl,fire bowls,chiminea,chimineas|εστία φωτιάς,εστίες φωτιάς
+fire_pit|GA||fire pit,fire pits,firepit,firepits,fire bowl,fire bowls,chiminea,chimineas,fire bowl,fire bowls|εστία φωτιάς,εστίες φωτιάς
 sauna|GA||sauna,saunas,outdoor sauna,outdoor saunas,infrared sauna,infrared saunas,sauna cabin,sauna cabins|σάουνα,σάουνες
 heater|HA||heater,heaters,electric heater,electric heaters,electric fire,electric fires,electric fireplace,electric fireplaces,fireplace,fireplaces,fireplace stove,fireplace stoves,log burner,log burners,wood burner,wood burners|θερμάστρα,θερμάστρες,καλοριφέρ λαδιού,αερόθερμο,τζάκι,ηλεκτρικό τζάκι
 radiator|HA|heater|radiator,radiators,radiator heater,radiator heaters,designer radiator,designer radiators,vertical radiator,vertical radiators,towel radiator,towel radiators,oil filled radiator,oil filled radiators|καλοριφέρ
@@ -117,7 +117,7 @@ cafetiere|KI||cafetiere,cafetieres,french press,french presses|καφετιέρ�
 microwave|KI||microwave,microwaves,microwave oven,microwave ovens|φούρνος μικροκυμάτων,φούρνοι μικροκυμάτων,μικροκύματα
 oven|KI||oven,ovens,built in oven|φούρνος,φούρνοι,εντοιχιζόμενος φούρνος
 cooker|KI||cooker,cookers,~stove,range cooker|κουζίνα,κουζίνες,ηλεκτρική κουζίνα,ηλεκτρικές κουζίνες
-hob|KI||hob,hobs,cooktop,induction hob|εστία,εστίες,επαγωγική εστία
+hob|KI||hob,hobs,cooktop,induction hob,hot plate,hot plates,hotplate,hotplates|εστία,εστίες,επαγωγική εστία
 air_fryer|KI||air fryer,air fryers,air fryer oven,air fryer ovens|φριτέζα αέρος,φριτέζες αέρος,φριτέζα αέρα,φριτέζα χωρίς λάδι
 deep_fryer|KI||deep fryer,deep fryers|φριτέζα,φριτέζες
 mixer|KI||~mixer,~mixers,stand mixer,hand mixer,food mixer|μίξερ,κουζινομηχανή,κουζινομηχανές
@@ -448,7 +448,7 @@ yoga_mat|BK||yoga mat,exercise mat,yoga mats,exercise mats,fitness mat,fitness m
 tent|BK||tent,tents|σκηνή,σκηνές
 play_tent|BK|toy|play tent,play tents,kids tent,kids tents,kids play tent,kids play tents,play teepee,play teepees,kids teepee,kids teepees|σκηνή παιχνιδιού,σκηνές παιχνιδιού,παιδική σκηνή,παιδικές σκηνές
 sleeping_bag|BK||sleeping bag,sleeping bags|υπνόσακος,υπνόσακοι
-trousers|CL||trousers,pants,pant,chinos,cargo trousers|παντελόνι,παντελόνια
+trousers|CL||trousers,pants,pant,chinos,cargo trousers,~trouser|παντελόνι,παντελόνια
 joggers|CL|trousers|joggers,jogger,jogging bottoms,track pants,track pant,tracksuit bottoms,sweatpants,trackie bottoms,trackies,track bottoms,tracky bottoms|παντελόνι φόρμας,παντελόνια φόρμας
 work_trousers|CL|trousers|work trousers,work pants|παντελόνι εργασίας,παντελόνια εργασίας
 jeans|CL||jeans|τζιν
@@ -551,7 +551,7 @@ dishwasher_tablets|KI||dishwasher tablets,dishwasher pods|ταμπλέτες π�
 laundry_detergent|KI||laundry detergent,washing powder,washing liquid,fabric softener,fabric softeners,fabric conditioner,fabric conditioners|απορρυπαντικό ρούχων,σκόνη πλυντηρίου,απορρυπαντικό
 knife_set|KI||knife set,kitchen knives,chef knife|σετ μαχαιριών,μαχαίρια κουζίνας,μαχαίρι κουζίνας
 cutlery|KI||cutlery,cutlery set|μαχαιροπίρουνα,σετ μαχαιροπίρουνα
-dinnerware|KI||dinner set,dinner sets,dinner plates,~plates,dinnerware|σερβίτσιο,πιάτα
+dinnerware|KI||dinner set,dinner sets,dinner plates,~plate,~plates,dinnerware|σερβίτσιο,πιάτα
 glassware|KI||glasses set,drinking glasses,wine glasses,drinking glass,wine glass,pint glass,pint glasses,beer glass,beer glasses,whisky glass,whisky glasses,whiskey glass,whiskey glasses,gin glass,gin glasses,shot glass,shot glasses,champagne flute,champagne flutes,champagne glass,champagne glasses,cocktail glass,cocktail glasses,highball glass,highball glasses,tankard,tankards,hi ball glass,hi ball glasses,martini glass,martini glasses,tumbler glass,tumbler glasses,gin goblet,gin goblets|ποτήρια,σετ ποτηριών
 mug|KI||mug,mugs,coffee mug,coffee mugs,travel mug,travel mugs|κούπα,κούπες
 coaster|KI||~coaster,~coasters,drinks coaster,drinks coasters,slate coaster,slate coasters,coaster set,coaster sets|σουβέρ
@@ -595,8 +595,8 @@ curtains|FU||curtains,curtain,blinds|κουρτίνες,κουρτίνα,στό�
 rug|FU||rug,rugs,carpet|χαλί,χαλιά
 bath_mat|FU||bath mat,bath mats,bathmat,bathmats,bath rug,bath rugs,shower mat,shower mats|πατάκι μπάνιου,πατάκια μπάνιου
 mirror|FU||mirror,mirrors,wall mirror|καθρέφτης,καθρέφτες
-photo_frame|FU||photo frame,photo frames,picture frame,picture frames|κορνίζα,κορνίζες
-candle|FU||~candle,~candles,scented candle,scented candles|κερί,κεριά,αρωματικό κερί
+photo_frame|FU||photo frame,photo frames,picture frame,picture frames,~frames|κορνίζα,κορνίζες
+candle|FU||~candle,~candles,scented candle,scented candles,tea light,tea lights,tealight,tealights|κερί,κεριά,αρωματικό κερί
 wall_clock|FU||wall clock,alarm clock,mantel clock,grandfather clock,~clock,~clocks|ρολόι τοίχου,ξυπνητήρι
 baby_bottle|BK||baby bottle,baby bottles,feeding bottle|μπιμπερό
 breast_pump|BK||breast pump|θήλαστρο
@@ -730,10 +730,63 @@ guitar|AV||~guitar,~guitars,acoustic guitar,acoustic guitars,electric guitar,ele
 darts|BK||~darts,~dart,~dart set,~dart sets,~darts set,~darts sets,dart flight,dart flights|βελάκια
 poker_set|BK||poker set,poker sets,poker chip,poker chips,poker chip set,poker chip sets|σετ πόκερ,μάρκες πόκερ
 sledge|BK||~sledge,~sledges,snow sledge,snow sledges,~sled,~sleds,toboggan,toboggans|έλκηθρο,έλκηθρα
-drinks|KI||~whisky,~whiskey,~vodka,~gin,~rum,~tequila,~brandy,~cognac,~bourbon,~champagne,~prosecco,~beer,~beers,~lager,~cider,~wine,~wines,~red wine,~white wine,~rose wine,~sparkling wine|κρασί,κρασιά,μπύρα,μπύρες,ουίσκι
+drinks|KI||~whisky,~whiskey,~vodka,~gin,~rum,~tequila,~brandy,~cognac,~bourbon,~champagne,~prosecco,~beer,~beers,~lager,~cider,~wine,~wines,~red wine,~white wine,~rose wine,~sparkling wine|αλκοολούχα ποτά
 thermostat|HA||~thermostat,~thermostats,room thermostat,room thermostats,smart thermostat,smart thermostats,wireless thermostat,wireless thermostats|θερμοστάτης,θερμοστάτες
 filament|CO||~filament,~filaments,pla filament,petg filament,3d printer filament|νήμα εκτυπωτή
 christmas_tree|FU||~christmas tree,~christmas trees,~xmas tree,~xmas trees,artificial christmas tree,artificial christmas trees|χριστουγεννιάτικο δέντρο,χριστουγεννιάτικα δέντρα
+key_ring|JW||~key ring,~key rings,~keyring,~keyrings,~key chain,~key chains,~keychain,~keychains,~key fob,~key fobs|μπρελόκ
+curtain_rail|FU||curtain ring,curtain rings,curtain pole,curtain poles,curtain rail,curtain rails,curtain track,curtain tracks,curtain rod,curtain rods,curtain hook,curtain hooks|κουρτινόξυλο,κουρτινόξυλα
+napkin_ring|KI||napkin ring,napkin rings|δαχτυλίδι πετσέτας
+swim_ring|BK||swim ring,swim rings,~rubber ring,~rubber rings,pool float,pool floats|κουλούρα θαλάσσης
+ring_light|AV||~ring light,~ring lights,selfie ring light,selfie light,selfie lights|φωτιστικό δαχτυλίδι
+doorbell|HE||doorbell,doorbells,door bell,door bells,video doorbell,video doorbells,ring doorbell,ring doorbells,door chime,door chimes|κουδούνι πόρτας,κουδούνια πόρτας
+cable_ties|HT||cable tie,cable ties,zip tie,zip ties|δεματικό καλωδίων,δεματικά καλωδίων
+hair_accessories|JW||hair tie,hair ties,hair band,hair bands,hairband,hairbands,hair clip,hair clips,hair slide,hair slides,hair bow,hair bows,hair claw,hair claws,hair grip,hair grips,hair pin,hair pins,scrunchie,scrunchies,hair accessory,hair accessories,~headband,~headbands|κοκαλάκι μαλλιών,κοκαλάκια μαλλιών
+musical_keyboard|AV||musical keyboard,musical keyboards,piano keyboard,piano keyboards,keyboard piano,keyboard pianos,digital piano,digital pianos,electric piano,electric pianos,midi keyboard,midi keyboards,midi controller,midi controllers,~piano,~pianos|πιάνο,αρμόνιο
+audio_mixer|AV||audio mixer,audio mixers,mixing desk,mixing desks,mixing console,mixing consoles,dj mixer,dj mixers,dj controller,dj controllers,dj deck,dj decks|κονσόλα ήχου
+wedding_dress|CL|dress|wedding dress,wedding dresses,wedding gown,wedding gowns,bridal dress,bridal dresses,bridal gown,bridal gowns|νυφικό,νυφικά
+hanger|FU||coat hanger,coat hangers,clothes hanger,clothes hangers,trouser hanger,trouser hangers|κρεμάστρα ρούχων,κρεμάστρες ρούχων
+coat_hook|FU||coat hook,coat hooks,wall hook,wall hooks,door hook,door hooks|γάντζος τοίχου,γάντζοι τοίχου
+watch_strap|JW||~watch strap,~watch straps,~watch band,~watch bands|λουράκι ρολογιού,λουράκια ρολογιού
+watch_box|JW||~watch box,~watch boxes,~watch case,~watch cases,~watch winder,~watch winders|κουτί ρολογιών,κουτιά ρολογιών
+trouser_press|HA||trouser press,trouser presses|πρέσα παντελονιών
+mattress_protector|FU|bedding|~mattress protector,~mattress protectors,~mattress cover,~mattress covers|προστατευτικό στρώματος,προστατευτικά στρώματος
+radiator_cover|FU||~radiator cover,~radiator covers|κάλυμμα καλοριφέρ,καλύμματα καλοριφέρ
+fridge_magnet|KI||fridge magnet,fridge magnets|μαγνητάκι ψυγείου,μαγνητάκια ψυγείου
+bin_bags|KI||bin bag,bin bags,bin liner,bin liners,freezer bag,freezer bags,sandwich bag,sandwich bags,food bag,food bags,refuse sack,refuse sacks|σακούλες σκουπιδιών
+gift_wrap|CO||~gift bag,~gift bags,~gift box,~gift boxes,wrapping paper,~gift wrap,~tissue paper|χαρτί περιτυλίγματος,συσκευασία δώρου
+cool_box|BK||cool bag,cool bags,cool box,cool boxes,coolbox,coolboxes,cooler bag,cooler bags,cooler box,cooler boxes,ice box,ice boxes|φορητό ψυγείο,φορητά ψυγεία
+camera_bag|AV||~camera bag,~camera bags,~camera case,~camera cases|τσάντα φωτογραφικής μηχανής
+shower_enclosure|FU||~shower screen,~shower screens,~shower door,~shower doors,shower enclosure,shower enclosures,shower cubicle,shower cubicles,shower tray,shower trays|καμπίνα ντους,καμπίνες ντους,ντουζιέρα
+shower_curtain|FU||shower curtain,shower curtains|κουρτίνα μπάνιου,κουρτίνες μπάνιου
+bathtub|FU||bath tub,bath tubs,bathtub,bathtubs,freestanding bath,freestanding baths,bath panel,bath panels|μπανιέρα,μπανιέρες
+toilet|FU||~toilet,~toilets,toilet seat,toilet seats|λεκάνη τουαλέτας,καπάκι τουαλέτας
+toilet_roll|KI||toilet roll,toilet rolls,toilet paper,toilet tissue,loo roll,loo rolls,kitchen roll,kitchen rolls|χαρτί υγείας,χαρτί κουζίνας
+hard_hat|HT||hard hat,hard hats,safety helmet,safety helmets|κράνος εργασίας,κράνη εργασίας
+number_plate|CP||number plate,number plates|πινακίδα κυκλοφορίας
+fan_belt|CP||fan belt,fan belts,drive belt,drive belts|ιμάντας κίνησης
+nail_lamp|BE||~nail lamp,~nail lamps,~uv nail lamp,~uv nail lamps,~gel nail lamp|λάμπα νυχιών
+doormat|FU||door mat,door mats,doormat,doormats,welcome mat,welcome mats|χαλάκι εισόδου,χαλάκια εισόδου
+fence|GA||~fence,~fences,fence panel,fence panels,~fencing,garden fence,garden fences,garden fencing|φράχτης κήπου,φράχτες κήπου
+trellis|GA||~trellis,~trellises,garden trellis,garden trellises|καφασωτό κήπου
+door|HT||~door,~doors,~internal door,~internal doors,~interior door,~interior doors,~front door,~front doors,~composite door,~composite doors,~barn door,~barn doors,~patio door,~patio doors,~sliding door,~sliding doors|πόρτα,πόρτες
+tiles|HT||~tile,~tiles,wall tile,wall tiles,floor tile,floor tiles,bathroom tile,bathroom tiles,kitchen tile,kitchen tiles|πλακάκια
+wallpaper|HT||~wallpaper,~wallpapers|ταπετσαρία τοίχου
+tape|HT||~tape,~tapes,duct tape,gaffer tape,masking tape,parcel tape,packing tape,electrical tape,insulation tape,insulating tape,double sided tape|κολλητική ταινία,μονωτική ταινία
+basket|FU||~basket,~baskets,storage basket,storage baskets,wicker basket,wicker baskets,laundry basket,laundry baskets,washing basket,washing baskets,log basket,log baskets,hanging basket,hanging baskets,picnic basket,picnic baskets|καλάθι,καλάθια
+bowl|KI||~bowl,~bowls,mixing bowl,mixing bowls,salad bowl,salad bowls,cereal bowl,cereal bowls,pasta bowl,pasta bowls,fruit bowl,fruit bowls,serving bowl,serving bowls|μπολ
+serving_tray|KI||~tray,~trays,serving tray,serving trays,tea tray,tea trays,lap tray,lap trays,breakfast tray,breakfast trays|δίσκος σερβιρίσματος,δίσκοι σερβιρίσματος
+kitchen_island|FU||~kitchen island,~kitchen islands|νησίδα κουζίνας
+coffee_filter|KI||~coffee filter,~coffee filters,~coffee filter paper,~coffee filter papers|φίλτρα καφέ
+shutters|FU||~shutter,~shutters,~window shutter,~window shutters,plantation shutters|παντζούρια
+flowers|GA||~flowers,~bouquet,~bouquets,~artificial flower,~artificial flowers,~fake flowers,~dried flowers|λουλούδια,μπουκέτο,μπουκέτα
+houseplant|GA||~plant,~plants,~house plant,~house plants,~houseplant,~houseplants,~indoor plant,~indoor plants,~artificial plant,~artificial plants,~fake plant,~fake plants|φυτό εσωτερικού χώρου,φυτά εσωτερικού χώρου
+spade|GA||~spade,~spades,~shovel,~shovels,garden spade,garden spades,snow shovel,snow shovels,garden fork,garden forks|φτυάρι,φτυάρια
+candle_holder|FU||candle holder,candle holders,candlestick,candlesticks,tealight holder,tealight holders,tea light holder,tea light holders|κηροπήγιο,κηροπήγια
+bottle_opener|KI||bottle opener,bottle openers,corkscrew,corkscrews,tin opener,tin openers,can opener,can openers|ανοιχτήρι,ανοιχτήρια
+safety_glasses|HT||safety glasses,safety goggles,safety spectacles,safety specs|προστατευτικά γυαλιά
+ear_defenders|HT||ear defender,ear defenders,ear plug,ear plugs,earplug,earplugs|ωτοασπίδες
+bath_bomb|BE||bath bomb,bath bombs,bath salts,bubble bath|άλατα μπάνιου
 ride_on_car|BK|toy|ride on car,ride on cars,ride on toy,ride on toys,electric ride on,kids electric ride on,kids ride on,kids electric car,kids electric cars|αυτοκίνητο για παιδιά
 """
 

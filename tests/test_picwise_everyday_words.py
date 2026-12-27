@@ -325,9 +325,9 @@ class ASearchTests(unittest.TestCase):
         for query in ("case", "cover", "iphone 16 pro max case", "samsung a15 cover", "clear magsafe case"):
             with self.subTest(query=query):
                 self.assertEqual(understand_product_query(query).concept_id, "phone_case")
-        for query in ("pencil case", "guitar case", "car cover", "cushion covers"):
+        for query, kind in (("pencil case", None), ("guitar case", None), ("car cover", None), ("cushion covers", "cushion")):
             with self.subTest(query=query):
-                self.assertFalse(understand_product_query(query).concept_id)
+                self.assertEqual(understand_product_query(query).concept_id, kind)
 
     def test_the_british_name_of_a_thing(self) -> None:
         for query, kind, words in (
@@ -600,6 +600,79 @@ class ASearchTests(unittest.TestCase):
         found = general_search("vest")
         self.assertIsNotNone(found)
         self.assertIn("vest top", found.searches)
+
+
+class ThingsNoShopHasTests(unittest.TestCase):
+    """Things that another product's words had answered: "throw" a projector, "whisky" an eau de toilette (27 December 2026)."""
+
+    def _found(self, query: str, *rows: tuple[str, str]) -> set[str]:
+        products = tuple(
+            ProviderProduct(
+                provider_key="awin", provider_product_id=f"t{place}", title=title, brand="", category_text=shelf,
+                product_url=f"https://fixture.example.invalid/out/t{place}", image_url=f"https://fixture.example.invalid/img/t{place}.jpg",
+                price_text=f"{12 + place * 5}.00", availability_text="in stock", currency="GBP",
+                raw={"merchant_name": "Fixture Store One", "product_type": "", "google_product_category": shelf, "ean": _ean(500000194000 + place)},
+            )
+            for place, (title, shelf) in enumerate(rows)
+        )
+        return {product.title for product in select_provider_products_for_query(query, products, shown=12).selected_products}
+
+    def test_a_thing_of_its_own_is_no_kind_of_another(self) -> None:
+        for query, kind in (
+            ("throws", "blanket"), ("fleece blanket", "blanket"), ("cushions", "cushion"), ("bulbs", "light_bulb"), ("tulip bulbs", "flower_bulbs"),
+            ("clock", "wall_clock"), ("darts", "darts"), ("dart board", "dartboard"), ("guitar", "guitar"), ("guitar hero xbox 360", "video_game"),
+            ("whisky", "drinks"), ("whisky glasses", "glassware"), ("sledge", "sledge"), ("sledge hammer", "hammer"), ("key rings", "key_ring"),
+            ("napkin rings", "napkin_ring"), ("curtain rings", "curtain_rail"), ("ring doorbell", "doorbell"), ("cable ties", "cable_ties"),
+            ("hair ties", "hair_accessories"), ("musical keyboard", "musical_keyboard"), ("dj mixer", "audio_mixer"), ("mixing desk", "audio_mixer"),
+            ("wedding dress", "wedding_dress"), ("wedding guest dress", "dress"), ("coat hangers", "hanger"), ("bin bags", "bin_bags"),
+            ("shower curtain", "shower_curtain"), ("shower screen", "shower_enclosure"), ("hard hat", "hard_hat"), ("hot plate", "hob"),
+            ("power supply", "power_supply"), ("doorbells", "doorbell"), ("kitchen island", "kitchen_island"), ("kitchen island lights", "lamp"),
+            ("sliding door wardrobe", "wardrobe"), ("flower earrings", "earrings"), ("plant pot", "flower_pot"), ("tape measure", "tape_measure"),
+        ):
+            with self.subTest(query=query):
+                self.assertEqual(understand_product_query(query).concept_id, kind)
+
+    def test_the_words_of_another_product_answer_it_no_more(self) -> None:
+        for query, title, shelf in (
+            ("throw", "Fixturon ZH361 Standard throw projector 4000 ANSI lumens", "Electronics > Video > Projectors > Multimedia Projectors"),
+            ("cushion", "Cushion Cut Lab Grown Diamond Engagement Ring", JEWELLERY + "Rings"),
+            ("guitar", "Guitar Hero 5 - Game Only (Xbox 360)", "Software > Video Game Software"),
+            ("whisky", "Fixturon Double Whisky Eau de Toilette 100ml Spray", SCENTS),
+            ("clock", "Fixturon White Noise Sound Machine with Clock", "Health & Beauty > Personal Care > Sleeping Aids"),
+            ("blankets", "Don't Worry, I Heard We're Getting Blankets for Christmas Funny T-Shirt - Red / XL", CLOTHES + "Shirts & Tops"),
+            ("bin bags", "Fixturon Leather Tote Bag", "Apparel & Accessories > Handbags, Wallets & Cases > Handbags"),
+        ):
+            with self.subTest(query=query):
+                self.assertEqual(self._found(query, (title, shelf)), set())
+
+    def test_what_its_own_title_calls_so_is_found(self) -> None:
+        rows = (
+            ("Personalised Keyring", "Apparel & Accessories > Handbag & Wallet Accessories > Keychains"),
+            ("Red Velvet Cushion 45cm", "Home & Garden > Decor > Throw Pillows"),
+            ("Rubber Door Wedge", "Hardware > Building Materials > Door Hardware"),
+            ("Wicker Moses Basket with Stand", "Baby & Toddler > Nursery"),
+            ("Black Leather Watch Strap 20mm", "Apparel & Accessories > Jewelry > Watch Accessories"),
+            ("Fixturon Sound Machine with Clock", "Health & Beauty > Personal Care > Sleeping Aids"),
+        )
+        for query, title in (("keyring", rows[0][0]), ("personalised keyring", rows[0][0]), ("red cushion", rows[1][0]), ("door wedge", rows[2][0]),
+                             ("moses basket", rows[3][0]), ("leather watch strap", rows[4][0])):
+            with self.subTest(query=query):
+                self.assertEqual(self._found(query, *rows), {title})
+        # A door is no wedge, and a clock no machine that has one.
+        for query in ("door", "clock"):
+            with self.subTest(query=query):
+                self.assertEqual(self._found(query, *rows), set())
+
+    def test_general_words_of_two_things_are_asked_about(self) -> None:
+        for query, first in (("hand tools", "spanner"), ("power tools", "drill"), ("saw", "circular saw"), ("glasses", "drinking glasses"),
+                             ("tool kit", "socket set"), ("chest", "chest of drawers"), ("heating", "electric heater")):
+            with self.subTest(query=query):
+                self.assertEqual(general_search(query).searches[0], first)
+
+    def test_a_common_word_is_no_slip_of_a_new_name(self) -> None:
+        for word in ("title", "brand", "wings", "flames", "larger", "peace", "frontier"):
+            with self.subTest(word=word):
+                self.assertIsNone(understand_product_query(word).concept_id)
 
 
 if __name__ == "__main__":

@@ -2989,6 +2989,36 @@ def _none_of_the_narrower_kind(
     return replace(empty, try_first=str(broader.primary_english or "") if broader is not None else "")
 
 
+# Where a title stops naming its product: "Wicker Moses Basket with Stand", "Velvet Cushion - Red".
+_TITLE_NAMES_UNTIL_RE = re.compile(r"\s(?:with|for|in|by|from|and|&|\+)\s|\s[-\u2013\u2014|]\s|[,(|]", flags=re.IGNORECASE)
+
+
+def _called_so_by_their_titles(
+    reading: ConceptReading, eligible: tuple[ProviderProduct, ...], eligible_fields: tuple[dict[str, str], ...]
+) -> list[tuple[ProviderProduct, dict[str, str]]]:
+    """Where no product is of a kind that the search calls by a name no title is trusted with ("keyring", "door", "throw"):
+    those no kind was read for, or that were read as something's accessory ("Leather Watch Box"), whose own title calls them so.
+    The name must be what the title names, its last word before "with" or a dash ("Personalised Keyring", and no "Sound Machine
+    with Clock"); beside other words of the search, which say which thing is meant, it may stand anywhere in the title of a
+    product of no kind ("door wedge", "moses basket")."""
+    concept = get_product_concepts_by_id().get(str(reading.concept_id))
+    words = list(reading.concept_words)
+    if concept is None or not words or " ".join(words) not in concept.weak:
+        return []
+    named = r"[\s-]+".join([*map(re.escape, words[:-1]), rf"(?:{'|'.join(map(re.escape, _word_forms(words[-1])))})"])
+    anywhere = re.compile(rf"(?<!\w){named}(?!\w)", flags=re.IGNORECASE)
+    last = re.compile(rf"(?<!\w){named}(?:\s+(?:\S*\d\S*|single|double|king|super|size|small|medium|large|set|pack))*\Z", flags=re.IGNORECASE)
+    others = any(term not in _CONNECTIVE_TOKENS for term in reading.filters)
+    index = _kind_index(eligible, eligible_fields)
+    places = []
+    for held, wherever in ((index.no_kind, others), (index.by_kind.get(ACCESSORY_MARKER) or (), False)):
+        for place in held:
+            title = " ".join(str(eligible[place].title or "").split())
+            if anywhere.search(title) and (wherever or last.search(_TITLE_NAMES_UNTIL_RE.split(title, maxsplit=1)[0])):
+                places.append(place)
+    return [(eligible[place], eligible_fields[place]) for place in sorted(places)]
+
+
 def _select_products_for_concept(
     reading: ConceptReading,
     eligible: tuple[ProviderProduct, ...],
@@ -3054,6 +3084,8 @@ def _select_products_for_concept(
     # of its broader kind ("backpack" is no search for bags) and none found by its words.
     closed = category_scope.kind_closed(concept_id)
     members = members_for(concept_id) or list(set_apart)
+    if not members and not closed:
+        members = _called_so_by_their_titles(reading, eligible, eligible_fields)
     if (not members and reading.fallback_concept_id and not closed
             and not category_scope.kind_closed(reading.fallback_concept_id)):
         # None of the narrower kind ("σκούπα ρομπότ"): answer with the broader kind it

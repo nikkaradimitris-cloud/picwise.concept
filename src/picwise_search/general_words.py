@@ -38,6 +38,7 @@ _BY_NAMES: tuple[tuple[str, tuple[str, ...], str], ...] = (
      ("kettle", "air fryer", "toaster", "microwave", "coffee machine", "blender"), _LOOKING_FOR),
     ("appliances, home appliances, household appliances, small appliances, domestic appliances",
      ("microwave", "vacuum cleaner", "kettle", "air fryer", "heater", "iron"), ""),
+    ("heating, home heating, heating appliances", ("electric heater", "radiator", "electric fireplace", "oil filled radiator", "towel radiator"), ""),
     ("bathroom, bathroom accessories, bathroom furniture", ("bathroom light", "bathroom mirror", "bathroom cabinet", "bath mat", "towel"), _LOOKING_FOR),
     ("garden, gardening, outdoor, outdoors, garden and outdoor", ("garden furniture", "garden chair", "outdoor light", "plant pot", "hedge trimmer", "greenhouse"),
      _LOOKING_FOR),
