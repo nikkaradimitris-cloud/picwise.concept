@@ -92,7 +92,7 @@ air_purifier|HA||air purifier,air purifiers|καθαριστής αέρα,καθ
 fire_pit|GA||fire pit,fire pits,firepit,firepits,fire bowl,fire bowls,chiminea,chimineas|εστία φωτιάς,εστίες φωτιάς
 sauna|GA||sauna,saunas,outdoor sauna,outdoor saunas,infrared sauna,infrared saunas,sauna cabin,sauna cabins|σάουνα,σάουνες
 heater|HA||heater,heaters,electric heater,electric heaters,radiator heater,electric fire,electric fires,electric fireplace,electric fireplaces,fireplace,fireplaces,fireplace stove,fireplace stoves,log burner,log burners,wood burner,wood burners|θερμάστρα,θερμάστρες,καλοριφέρ λαδιού,αερόθερμο,τζάκι,ηλεκτρικό τζάκι
-fan|HA||fan,fans,electric fan|ανεμιστήρας,ανεμιστήρες
+fan|HA||fan,fans,electric fan,ceiling fan light,ceiling fan lights,ceiling fan with light,ceiling fans with lights|ανεμιστήρας,ανεμιστήρες
 heat_pump|HA||heat pump,heat pumps|αντλία θερμότητας,αντλίες θερμότητας
 water_heater|HA||water heater,water heaters,boiler,immersion heater|θερμοσίφωνας,θερμοσίφωνες,ηλιακός θερμοσίφωνας,λέβητας
 vacuum_cleaner|HA||vacuum cleaner,vacuum cleaners,vacuum,vacuums,hoover|ηλεκτρική σκούπα,ηλεκτρικές σκούπες,σκούπα,σκούπες
@@ -129,20 +129,22 @@ sofa|FU||sofa,sofas,couch,settee|καναπές,καναπέδες
 sofa_bed|FU|sofa|sofa bed,sofa beds|καναπές κρεβάτι,καναπέδες κρεβάτι
 bed|FU||bed,beds,bed frame,bed frames,divan,divans,divan bed,divan beds,divan base,divan bases,bedstead,bedsteads,bed base,bed bases|κρεβάτι,κρεβάτια
 mattress|FU||mattress,mattresses|στρώμα,στρώματα
-wardrobe|FU||wardrobe,wardrobes,armoire,armoires,~closet,~closets|ντουλάπα,ντουλάπες
+mattress_topper|FU||mattress topper,mattress toppers,foam topper,foam toppers,memory foam topper,memory foam toppers,bed topper,bed toppers|ανώστρωμα,ανωστρώματα
+wardrobe|FU||wardrobe,wardrobes,armoire,armoires,~closet,~closets,wardrobe cabinet,wardrobe cabinets,wardrobe storage cabinet,wardrobe storage cabinets|ντουλάπα,ντουλάπες
 shelving|FU||shelving unit,shelving units,shelf,shelves,shelving|ραφιέρα,ραφιέρες,ράφι,ράφια
-bookcase|FU|shelving|bookcase,bookcases,~bookshelf,~bookshelves|βιβλιοθήκη,βιβλιοθήκες
+bookcase|FU|shelving|bookcase,bookcases,~bookshelf,~bookshelves,bookcase cabinet,bookcase cabinets,bookcase storage cabinet,bookcase storage cabinets|βιβλιοθήκη,βιβλιοθήκες
 table|FU||table,tables,vanity desk,vanity desks,vanity table,vanity tables,makeup table,makeup tables,make up table,make up tables,makeup desk,makeup desks,make up desk,make up desks,dining set,dining sets,dining table set,dining table sets,dining room set,dining room sets|τραπέζι,τραπέζια,τραπεζάκι,τραπεζαρία
-bedside_table|FU||bedside table,bedside drawer,bedside drawers,bedside tables,bed side table,bed side tables,bedside cabinet,bedside cabinets,bed side cabinet,bed side cabinets,bedside chest,bedside chests,bedside,bedsides,nightstand,nightstands,night stand,night stands|κομοδίνο,κομοδίνα
-sideboard|FU||sideboard,sideboards|μπουφές,μπουφέδες
+bedside_table|FU||bedside table,bedside drawer,bedside drawers,bedside tables,bed side table,bed side tables,bedside cabinet,bedside cabinets,bed side cabinet,bed side cabinets,bedside chest,bedside chests,bedside,bedsides,nightstand,nightstands,night stand,night stands,bedside storage cabinet,bedside storage cabinets|κομοδίνο,κομοδίνα
+sideboard|FU||sideboard,sideboards,sideboard cabinet,sideboard cabinets,sideboard storage cabinet,sideboard storage cabinets,buffet cabinet,buffet cabinets|μπουφές,μπουφέδες
 chest_of_drawers|FU||chest of drawers,chests of drawers,drawer chest,drawer chests,tallboy,tallboys,dressers,~dresser,set of drawers,set of drawerses,~chest drawer,~chest drawers,~tall boy,~tall boys,~bedroom drawer,~bedroom drawers,~drawers|συρταριέρα,συρταριέρες
 coat_stand|FU||coat stand,coat stands,coat rack,coat racks,hat stand,hat stands|καλόγερος ρούχων,καλόγεροι ρούχων
-shoe_storage|FU||shoe rack,shoe racks,shoe cabinet,shoe cabinets,shoe cupboard,shoe cupboards,~shoe storage|παπουτσοθήκη,παπουτσοθήκες
-filing_cabinet|FU||filing cabinet,filing cabinets,file cabinet,file cabinets|αρχειοθήκη,αρχειοθήκες
-display_cabinet|FU||display cabinet,display cabinets,china cabinet,china cabinets|βιτρίνα,βιτρίνες
+shoe_storage|FU||shoe rack,shoe racks,shoe cabinet,shoe cabinets,shoe cupboard,shoe cupboards,~shoe storage,shoe storage cabinet,shoe storage cabinets,shoe storage cupboard,shoe storage cupboards|παπουτσοθήκη,παπουτσοθήκες
+filing_cabinet|FU||filing cabinet,filing cabinets,file cabinet,file cabinets,filing storage cabinet,filing storage cabinets,file storage cabinet,file storage cabinets|αρχειοθήκη,αρχειοθήκες
+display_cabinet|FU||display cabinet,display cabinets,china cabinet,china cabinets,display storage cabinet,display storage cabinets|βιτρίνα,βιτρίνες
+storage_cabinet|FU||storage cabinet,storage cabinets,drinks cabinet,drinks cabinets,cocktail cabinet,cocktail cabinets,storage cupboard,storage cupboards,~cabinet,~cabinets,~cupboard,~cupboards|ντουλάπι,ντουλάπια
 kitchen_unit|FU||kitchen cabinet,kitchen cabinets,kitchen cupboard,kitchen cupboards,kitchen unit,kitchen units,kitchen base unit,kitchen base units,kitchen wall unit,kitchen wall units|ντουλάπι κουζίνας,ντουλάπια κουζίνας
-bathroom_cabinet|FU||bathroom cabinet,bathroom cabinets,bathroom storage cabinet,bathroom storage cabinets,vanity unit,vanity units,bathroom vanity unit,bathroom vanity units|ντουλάπι μπάνιου,ντουλάπια μπάνιου
-tv_stand|FU||tv stand,tv stands,tv unit,tv units,tv cabinet,tv cabinets,television stand,television stands,media unit,media units,entertainment unit,entertainment units,entertainment center,entertainment centers,tv table,tv tables,tv bench,tv benches,tv console,tv consoles,television unit,television units,television cabinet,television cabinets,entertainment stand,entertainment stands|έπιπλο τηλεόρασης,έπιπλα τηλεόρασης
+bathroom_cabinet|FU||bathroom cabinet,bathroom cabinets,bathroom storage cabinet,bathroom storage cabinets,vanity unit,vanity units,bathroom vanity unit,bathroom vanity units,bathroom mirror cabinet,bathroom mirror cabinets,mirror cabinet,mirror cabinets,mirrored bathroom cabinet,mirrored bathroom cabinets,medicine cabinet,medicine cabinets|ντουλάπι μπάνιου,ντουλάπια μπάνιου
+tv_stand|FU||tv stand,tv stands,tv unit,tv units,tv cabinet,tv cabinets,television stand,television stands,media unit,media units,entertainment unit,entertainment units,entertainment center,entertainment centers,tv table,tv tables,tv bench,tv benches,tv console,tv consoles,television unit,television units,television cabinet,television cabinets,entertainment stand,entertainment stands,tv corner stand,tv corner stands,corner tv stand,corner tv stands,corner tv unit,corner tv units,tv storage cabinet,tv storage cabinets,tv storage unit,tv storage units|έπιπλο τηλεόρασης,έπιπλα τηλεόρασης
 bench|FU||dining bench,dining benches,storage bench,storage benches,hallway bench,hallway benches,entryway bench,entryway benches,shoe bench,shoe benches,shoe storage bench,upholstered bench,upholstered benches,~bench,~benches|παγκάκι,παγκάκια
 stool|FU||bar stool,bar stools,barstool,barstools,counter stool,counter stools,kitchen stool,kitchen stools,breakfast stool,breakfast stools,breakfast bar stool,breakfast bar stools,breakfast bar chair,breakfast bar chairs,kitchen bar stool,kitchen bar stools,~dressing table stool,~dressing table stools,dressing stool,dressing stools,vanity stool,vanity stools,storage stool,storage stools,~stool,~stools|σκαμπό,σκαμπό μπαρ
 footstool|FU||footstool,footstools,foot stool,foot stools,pouffe,pouffes,foot rest,foot rests,footrest,footrests,storage ottoman,storage ottomans,~ottoman,~ottomans,pouf,poufs|υποπόδιο,υποπόδια
@@ -341,7 +343,7 @@ blood_pressure_monitor|HE||blood pressure monitor,blood pressure monitors,bp mon
 thermometer|HE||thermometer,thermometers|θερμόμετρο,θερμόμετρα
 pulse_oximeter|HE||pulse oximeter,oximeter|οξύμετρο,παλμικό οξύμετρο
 smoke_detector|HE||smoke detector,smoke alarm,carbon monoxide detector|ανιχνευτής καπνού,ανιχνευτής μονοξειδίου
-safe|HE||~safe,~safes,home safe,home safes,security safe,security safes,office safe,office safes,underfloor safe,underfloor safes,floor safe,floor safes,wall safe,wall safes,deposit safe,deposit safes,hotel safe,hotel safes,laptop safe,laptop safes,~safe box,~safe boxes|χρηματοκιβώτιο,χρηματοκιβώτια
+safe|HE||~safe,~safes,home safe,home safes,security safe,security safes,office safe,office safes,underfloor safe,underfloor safes,floor safe,floor safes,wall safe,wall safes,deposit safe,deposit safes,hotel safe,hotel safes,laptop safe,laptop safes,~safe box,~safe boxes,gun safe,gun safes,gun cabinet,gun cabinets|χρηματοκιβώτιο,χρηματοκιβώτια
 key_safe|HE||key safe,key safes,key cabinet,key cabinets|κλειδοθήκη ασφαλείας,κλειδοθήκες ασφαλείας
 bathroom_scale|HE||bathroom scale,bathroom scales,body scale|ζυγαριά μπάνιου,ζυγαριά
 massager|HE||massager,massage gun|συσκευή μασάζ
@@ -396,12 +398,14 @@ sweater|CL||sweater,sweaters,jumper,jumpers,cardigan,cardigans,polo neck,polo ne
 dress|CL||dress,dresses|φόρεμα,φορέματα
 costume|CL||fancy dress,fancy dress costume,fancy dress costumes,~costume,~costumes|αποκριάτικη στολή,αποκριάτικες στολές,στολή μεταμφίεσης
 skirt|CL||skirt,skirts|φούστα,φούστες
+skort|CL||skort,skorts|φούστα παντελόνι
 shorts|CL||shorts|σορτς,βερμούδα
 leggings|CL||leggings,legging|κολάν
 underwear|CL||underwear,boxers,briefs|εσώρουχα,μπόξερ,σλιπ
 socks|CL||socks|κάλτσες
 swimwear|CL||swimwear,swimsuit,swim shorts,bikini|μαγιό
 pyjamas|CL||pyjamas,pajamas|πιτζάμες
+dressing_gown|CL||dressing gown,dressing gowns,bathrobe,bathrobes,bath robe,bath robes,hooded robe,hooded robes,~robe,~robes|ρόμπα,ρόμπες,μπουρνούζι
 suit|CL||suit,suits|κοστούμι,κουστούμι
 jumpsuit|CL||jumpsuit,jumpsuits,playsuit,playsuits,romper,rompers,romper suit,romper suits|ολόσωμη φόρμα,ολόσωμες φόρμες
 motorcycle_suit|CL||motorcycle suit,motorcycle suits,motorbike suit,motorbike suits,over suit,over suits,oversuit,oversuits|στολή μηχανής,στολές μηχανής
@@ -425,6 +429,10 @@ bracelet|JW||bracelet,bracelets|βραχιόλι,βραχιόλια
 earrings|JW||earrings,ear studs,stud earrings|σκουλαρίκια,σκουλαρίκι
 sunglasses|JW||sunglasses|γυαλιά ηλίου
 cufflinks|JW||cufflinks,cufflink,cuff links,cuff link|μανικετόκουμπα,μανικετόκουμπο
+brooch|JW||brooch,brooches|καρφίτσα,καρφίτσες
+pin_badge|JW||pin badge,pin badges,lapel pin,lapel pins,lapel pin badge,lapel pin badges,enamel pin,enamel pins,badge pin|κονκάρδα,κονκάρδες
+jewellery_box|JW||jewellery box,jewellery boxes,jewellery case,jewellery cases,jewelry box,jewelry boxes|κοσμηματοθήκη,κοσμηματοθήκες
+scarf|JW||scarf,scarves,scarfs|κασκόλ,φουλάρι
 bag|JW||bag,bags|τσάντα,τσάντες
 backpack|JW|bag|backpack,backpacks,rucksack|σακίδιο,σακίδιο πλάτης,τσάντα πλάτης
 laptop_bag|JW|bag|laptop bag,laptop bags,laptop case,laptop cases,laptop sleeve,laptop sleeves|τσάντα laptop,τσάντα λάπτοπ,θήκη laptop,θήκη λάπτοπ
@@ -525,7 +533,7 @@ golf_net|BK||golf net,golf nets,golf practice net,golf practice nets,golf hittin
 golf_tees|BK||golf tees,golf tee|καρφάκια γκολφ
 golf_ball_retriever|BK||golf ball retriever,golf ball retrievers,ball retriever,ball retrievers|μαζευτήρι για μπάλες γκολφ
 golf_ball_marker|BK||golf ball marker,golf ball markers,ball marker,ball markers|σημάδι για μπάλα γκολφ
-resistance_band|BK||resistance bands,resistance band,exercise bands,exercise band,resistance tube,resistance tubes,power tube,power tubes,resistance loop,resistance loops,~power band,~power bands,~workout bands,resistance band light,resistance tube light,pilates band,pilates bands|λάστιχα γυμναστικής,λάστιχο γυμναστικής
+resistance_band|BK||resistance bands,resistance band,exercise bands,exercise band,resistance tube,resistance tubes,power tube,power tubes,resistance loop,resistance loops,~power band,~power bands,~workout bands,resistance band light,resistance tube light,pilates band,pilates bands,resistance band medium,resistance band heavy|λάστιχα γυμναστικής,λάστιχο γυμναστικής
 skipping_rope|BK||skipping rope,skipping ropes,jump rope,jump ropes,speed rope,speed ropes|σχοινάκι,σχοινάκια
 foam_roller|BK||foam roller,foam rollers|κύλινδρος μασάζ
 ankle_weights|BK||ankle weights,ankle weight,wrist weights,wrist weight,ankle wrist weights|βάρη αστραγάλων
@@ -541,6 +549,8 @@ kayak|BK||kayak,kayaks|καγιάκ
 dice|BK||dice,dice set,dice sets|ζάρια
 football|BK||football,soccer ball,~ball|μπάλα,μπάλες,μπάλα ποδοσφαίρου
 basketball|BK||basketball,basketballs|μπάλα μπάσκετ,μπάλες μπάσκετ
+basketball_hoop|BK||basketball hoop,basketball hoops,basketball net,basketball nets|μπασκέτα,μπασκέτες
+football_goal|BK||football goal,football goals,football net,football nets,soccer goal,soccer goals|τέρμα ποδοσφαίρου,τέρματα ποδοσφαίρου
 game_table|BK||game table,game tables,games table,games tables,football table,football tables,foosball table,foosball tables,table football,pool table,pool tables,snooker table,snooker tables,billiard table,billiard tables,air hockey table,air hockey tables,table tennis table,table tennis tables,ping pong table,ping pong tables,poker table,poker tables,card table,card tables,casino table,casino tables,blackjack table,blackjack tables|ποδοσφαιράκι,τραπέζι ποδοσφαιράκι,μπιλιάρδο,τραπέζι μπιλιάρδου,τραπέζι πινγκ πονγκ,τραπέζι πόκερ
 makeup|BE||makeup,foundation,mascara,lipstick|μακιγιάζ,μέικαπ,κραγιόν,μάσκαρα
 nail_polish|BE||nail polish|βερνίκι νυχιών,μανό
@@ -820,14 +830,19 @@ hand_plane | block plane: block; smoothing plane: smoothing; rebate plane: rebat
 paddle_mixer | cement mixer: cement; concrete mixer: concrete; plaster mixer: plaster; mortar mixer: mortar
 torch | led torch: led; pen torch: pen; rechargeable torch: rechargeable; pocket torch: pocket
 work_light | inspection light: inspection; inspection lamp: inspection
-safe | underfloor safe: underfloor; floor safe: floor; wall safe: wall; deposit safe: deposit; hotel safe: hotel; laptop safe: laptop
+safe | gun safe: gun; gun cabinet: gun; underfloor safe: underfloor; floor safe: floor; wall safe: wall; deposit safe: deposit; hotel safe: hotel; laptop safe: laptop
 glassware | wine glass: wine; beer glass: beer; pint glass: pint; whisky glass: whisky; whiskey glass: whisky; gin glass: gin; shot glass: shot; champagne flute: champagne; champagne glass: champagne; cocktail glass: cocktail; highball glass: highball; tankard
 hammer | mallet; rubber mallet: mallet; sledge hammer: sledge; sledgehammer: sledge; claw hammer: claw; club hammer: club
 garden_shed | bike shed: bike; metal shed: metal
 multimeter | clamp meter: clamp
 tile_cutter | tile saw: saw
+fan | ceiling fan light: ceiling light; ceiling fan with light: ceiling light
+tv_stand | tv corner stand: corner; corner tv stand: corner; corner tv unit: corner
+storage_cabinet | drinks cabinet: drinks; cocktail cabinet: cocktail
+mattress_topper | foam topper: foam; memory foam topper: memory foam
+pin_badge | enamel pin: enamel
 tool_bag | tool backpack: backpack; tool belt: belt
-bathroom_cabinet | vanity unit: vanity; bathroom vanity unit: vanity
+bathroom_cabinet | bathroom mirror cabinet: mirror; mirror cabinet: mirror; mirrored bathroom cabinet: mirror; vanity unit: vanity; bathroom vanity unit: vanity
 kitchen_unit | kitchen wall unit: wall; kitchen base unit: base
 sack_truck | platform trolley: platform
 steel_rule | folding rule: folding; steel rule: steel; steel ruler: steel

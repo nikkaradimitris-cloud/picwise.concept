@@ -1,4 +1,4 @@
-"""Golf and tools: words that name one thing on their own aisle and another elsewhere ("Golf and tools, 2026-12-27" in
+"""Golf and tools: words that name one thing on their own aisle and another elsewhere ("Golf and tools, 2026-12-28" in
 docs/PICWISE_DECISION_CONTRACT.md)."""
 from __future__ import annotations
 
@@ -142,6 +142,57 @@ class AToolShopsTitlesTests(unittest.TestCase):
     def test_a_kitchens_tap_and_a_networks_router_stay(self) -> None:
         self.assertEqual(kinds("Fixturon Basin Tap", "hardware > plumbing > plumbing fixtures > faucets", ""), {"tap"})
         self.assertEqual(kinds("TP-Link AX1800 Wi-Fi 6 Router", "electronics > networking > bridges & routers > wireless routers", ""), {"router"})
+
+
+class AHomesTitlesTests(unittest.TestCase):
+    """What else the shops sell and no kind named, 27 December 2026."""
+
+    def test_a_kind_of_their_own(self) -> None:
+        for title, shelf, kind in (
+            ("Arlo Carved Door Cabinet in Solid Mango Wood", "furniture > cabinets & storage > storage cabinets & lockers", "storage_cabinet"),
+            ("Memory Foam Topper with CoolMax Zip Cover - 1-inch", "furniture > beds & accessories > mattress pads", "mattress_topper"),
+            ("Harry Potter Blue and Grey Hooded Bathrobe", "apparel & accessories > clothing > sleepwear & loungewear > robes", "dressing_gown"),
+            ("1960s Vintage Trifari Gold Leaf Brooch", "apparel & accessories > jewelry > brooches & lapel pins", "brooch"),
+            ("American Skull Lapel Pin Badge", "apparel & accessories > jewelry > brooches & lapel pins", "pin_badge"),
+            ("Disney Dumbo Printed Scarf - Pink", "apparel & accessories > clothing accessories > scarves & shawls", "scarf"),
+            ("NET1 Arena Basketball Hoop", "sporting goods > athletics > basketball > basketball hoops", "basketball_hoop"),
+            ("Hillman 6ft x 4ft Aluminium Folding Football Goal", "sporting goods > athletics > soccer > soccer goals", "football_goal"),
+            ("Air League Match Indoor Table Tennis Table Black", "sporting goods > indoor games > ping pong > ping pong tables", "game_table"),
+            ("York 4 x 5kg Cast Iron 1\" Weight Plates", "sporting goods > exercise & fitness > weight lifting > free weights", "weight_plates"),
+        ):
+            with self.subTest(title=title):
+                self.assertEqual(kinds(title, shelf, ""), {kind})
+
+    def test_a_cabinet_that_says_which_is_that_one(self) -> None:
+        for title, shelf, kind in (
+            ("Oak Sideboard Storage Cabinet with 3 Drawers", "buffets & sideboards", {"sideboard"}),
+            ("Bookcase Storage Cabinet", "bookcases & standing shelves", {"bookcase", "shelving"}),
+            ("Shoe Storage Cabinet", "storage cabinets & lockers", {"shoe_storage"}),
+            ("TV Storage Cabinet Unit", "entertainment centers & tv stands", {"tv_stand"}),
+            ("Tall Bathroom Storage Cabinet", "bathroom vanity units", {"bathroom_cabinet"}),
+            ("Metal Filing Storage Cabinet", "filing cabinets", {"filing_cabinet"}),
+        ):
+            with self.subTest(title=title):
+                self.assertEqual(kinds(title, f"furniture > cabinets & storage > {shelf}", ""), kind)
+
+    def test_their_searches(self) -> None:
+        for query, kind, more in (
+            ("storage cabinet", "storage_cabinet", ()),
+            ("drinks cabinet", "storage_cabinet", ("drinks",)),
+            ("tv cabinet", "tv_stand", ()),
+            ("kitchen cabinet", "kitchen_unit", ()),
+            ("mattress topper", "mattress_topper", ()),
+            ("dressing gown", "dressing_gown", ()),
+            ("scarf print dress", "dress", ("scarf", "print")),
+            ("football goal", "football_goal", ()),
+            ("ceiling fan with light", "fan", ("ceiling", "light")),
+        ):
+            with self.subTest(query=query):
+                read = understand_product_query(query)
+                self.assertEqual((read.concept_id, tuple(read.filters)), (kind, more))
+        for query in ("cast iron radiator", "larder", "cake topper", "badge"):
+            with self.subTest(query=query):
+                self.assertIsNone(understand_product_query(query).concept_id)
 
 
 class ASearchTests(unittest.TestCase):

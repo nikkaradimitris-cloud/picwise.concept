@@ -717,12 +717,21 @@ router" the networks' routers.
 2. **In a search**, beside the word "golf", the name of a maker of golf's ("taylormade driver", "ping irons") or what only a club
    has ("stiff shaft driver"); "bosch router" and "plunge router" are a joiner's. "Irons" alone presses clothes. A car called
    Golf is no golf.
-3. **"Golf" and "golf clubs" alone** ask which, as every general word does.
+3. **"Golf" and "golf clubs" alone** ask which, as every general word does, and so does a golf maker's name alone ("callaway",
+   "titleist golf"): it asks for the kinds that maker has in the catalogue. A child's club ("Junior", "Kids", a U.S Kids Golf set)
+   answers only a search that says a child, a woman's one that says ladies or whom it is not said for. A sand, lob, gap or
+   pitching wedge is the wedge of that loft (54 to 58, 59 to 64, 49 to 53, 44 to 48 degrees), whether its title says the name or
+   the number.
 4. **Kinds of their own** for the tools, the sports goods and the things of a home that the shops sell and the vocabulary had no
    name for: ratchets, riveters, grease guns, planers, table saws, torches, work lights, impact wrenches (no more spanners), safes,
-   trampolines, sheds, resistance bands, mugs. A shop's department ("Hand Tools", "Tennis") says no kind.
+   trampolines, sheds, resistance bands, mugs, storage cabinets, mattress toppers, basketball hoops, football goals, dressing
+   gowns, scarves, brooches. A cabinet that says which it is stays that one ("Sideboard Storage Cabinet" is a sideboard, "Shoe
+   Storage Cabinet" shoes'), and a key safe or a gun cabinet is no plain safe search's first answer. A shop's department ("Hand
+   Tools", "Tennis") says no kind; nor does the AI's line when it is a department alone ("Hardware", for a torque wrench): it says
+   nothing against a kind that stands in that department.
 5. **A word spelt right is not corrected** by a doubled letter either: a "2026 planner" is no planer. A name of several words typed
-   as one ("pillowcase") is that name, and a plural asks for what its singular asks ("whisky glasses").
+   as one ("pillowcase") is that name, and a plural asks for what its singular asks ("whisky glasses"). "Cast iron" presses no
+   clothes.
 6. A ball "refinished" is not new.
 
 Pinned by `tests/test_picwise_golf_and_tools.py`.

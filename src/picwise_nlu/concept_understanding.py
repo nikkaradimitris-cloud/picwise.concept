@@ -401,7 +401,7 @@ _COMMON_WORDS = frozenset(
     horse horses cow cows sheep goat goats bird birds house houses
     close closed closer closes closest teddy sheer telephoto tiltable propagation
     planner planners potter pottery planet planets planned champ champs cramp cramps mullet hardcover homespace
-    ruled rudder safer shred vibe vibes vince
+    ruled rudder safer shred vibe vibes vince brother brothers taper tapers trooper troopers scare scared larder larders roses robber robbers rooke
     """.split()
 )
 
@@ -1248,6 +1248,8 @@ def _understand_product_query(query: str, greek: bool) -> ConceptReading:
             if not _names_what_follows(span, tokens, spec_positions)
             # "Microwave safe bowl": said of the bowl, no safe.
             and not (span.concept_id == "safe" and span.start > 0 and tokens[span.start - 1] in _SAFE_FOR_WORDS)
+            # A "cast iron radiator" presses no clothes.
+            and not (span.concept_id == "iron" and span.start > 0 and tokens[span.start - 1] in {"cast", "wrought"})
         ],
         later=True,
     )
@@ -1553,6 +1555,11 @@ _SHELVES_OF_THEIR_OWN = {
     "security safes": "Security Safes",
     "exercise equipment mats": "Exercise Mats",
     "punching & training bags": "Punching Bags",
+    "ping pong tables": "Table Tennis Tables",
+    "table tennis tables": "Table Tennis Tables",
+    "mattress pads": "Mattress Toppers",
+    "storage cabinets & lockers": "Storage Cabinets",
+    "robes": "Dressing Gowns",
 }
 
 
@@ -1777,6 +1784,8 @@ _MAKERS_NAMES = (
     (re.compile(r"(?<!\w)ice[\s-]guard(?!\w)", flags=re.IGNORECASE), "Iceguard"),
     # York Barbell makes weight plates and dumbbells too.
     (re.compile(r"(?<!\w)york\s+barbell(?!\w)(?=.*\w)", flags=re.IGNORECASE), "York"),
+    # What a weight plate, a pan or a stove is made of, no iron.
+    (re.compile(r"(?<!\w)(cast|wrought)[\s-]+iron(?!\w)", flags=re.IGNORECASE), r"\1iron"),
 )
 # What a title names with a kind's own word and is another thing. (Console and serial servers stay servers: the
 # owner took them as such, 2026-10-26.)
