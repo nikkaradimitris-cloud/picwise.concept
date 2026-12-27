@@ -24,10 +24,13 @@ def main(argv: list[str]) -> int:
     asked.add_argument("--leave-out", action="append", default=[])
     asked.add_argument("--first", type=int, default=9)
     asked.add_argument("--loose", action="append", default=[])
+    asked.add_argument("--reread", action="store_true", help="beside each loose product, the kinds that the code of this folder reads")
     asked.add_argument("kinds", nargs="*")
     given = asked.parse_args(argv)
     from picwise_providers import prepared_catalogue
     from picwise_providers.normalization import extract_merchant_name
+    from picwise_nlu.concept_understanding import annotate_product_concepts
+    from picwise_providers.search_selection import product_kind_key
 
     path = Path(os.environ["PICWISE_PREPARED_CATALOGUE_FILE"])
     with gzip.open(path, "rt", encoding="ascii") as handle:
@@ -41,7 +44,7 @@ def main(argv: list[str]) -> int:
         if shop.casefold() in out:
             continue
         row = (str(product.title or ""), shop, tuple(sorted(str(kind) for kind in kinds)),
-               f"type: {str(fields.get('product_type') or '')[:80]} | shelf: {str(product.category_text or '')[-110:]}")
+               f"type: {str(fields.get('product_type') or '')[:80]} | shelf: {str(product.category_text or '')[-110:]}", product, fields)
         everything.append(row)
         for kind in kinds:
             of_kind[str(kind)].append(row)
@@ -66,7 +69,8 @@ def main(argv: list[str]) -> int:
         step = max(1, len(hits) // given.first)
         print(f"\nLOOSE /{words}/ {len(hits)}: {dict(kinds.most_common(8))} | shops {dict(Counter(row[1] for row in hits).most_common(5))}")
         for row in hits[::step][: given.first]:
-            print(f"    {row[0][:96]} | {','.join(row[2]) or '-'} | {row[1][:24]} | {row[3]}")
+            now = ("now " + (",".join(sorted(annotate_product_concepts(*product_kind_key(row[4], row[5])))) or "-") + " | ") if given.reread else ""
+            print(f"    {row[0][:96]} | {','.join(row[2]) or '-'} | {now}{row[1][:24]} | {row[3]}")
     return 0
 
 
