@@ -34,6 +34,19 @@ def main(argv: list[str]) -> int:
     with gzip.open(os.environ["PICWISE_PREPARED_CATALOGUE_FILE"], "rt", encoding="ascii") as handle:
         stated = re.search(r'"code": "([0-9a-f]{64})"', handle.read(4000))
     prepared_catalogue.code_fingerprint = lambda **_kwargs: stated.group(1)
+    if os.environ.get("PICWISE_LOOK_KINDS"):
+        # The products another version of the code gives another kind (`look_kinds_changed.py`).
+        import dataclasses
+        import json
+
+        changed = {int(place): frozenset(kinds) for place, kinds in json.loads(Path(os.environ["PICWISE_LOOK_KINDS"]).read_text()).items()}
+        as_prepared = prepared_catalogue._catalogue_from_payload
+
+        def with_changes(*args, **kwargs):
+            prepared = as_prepared(*args, **kwargs)
+            return dataclasses.replace(prepared, kinds=type(prepared.kinds)([changed.get(place, held) for place, held in enumerate(prepared.kinds)]))
+
+        prepared_catalogue._catalogue_from_payload = with_changes
     from picwise_search import resolve_live_search
 
     held = prepared_catalogue.read_prepared_catalogue_to_measure(Path(os.environ["PICWISE_PREPARED_CATALOGUE_FILE"]))

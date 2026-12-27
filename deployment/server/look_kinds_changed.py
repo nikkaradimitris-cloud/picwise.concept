@@ -56,9 +56,24 @@ def read(root: Path, out: Path) -> None:
 def changes(old_path: Path, new_path: Path, out: Path) -> None:
     sys.path[:0] = [str(Path.cwd()), str(Path.cwd() / "src")]
     old, new = json.loads(old_path.read_text()), json.loads(new_path.read_text())
-    prepared = _prepared()
+    from picwise_providers import ai_shelves
+    from picwise_providers.search_selection import product_kind_key
+
+    prepared, lists = _prepared(), ai_shelves.kind_lists()
+
+    def checked(place: int, kinds: list[str]) -> list[str]:
+        """The kinds left by the check against the kinds' own lines, the line that the product carries read as the AI's."""
+        line = product_kind_key(prepared.products[place], prepared.search_fields[place])[1].split("||")[0].strip()
+        real = {kind for kind in kinds if not kind.startswith("__")}
+        left = {kind for kind in real if kind in lists and not ai_shelves.on_list(line, lists[kind])} if line else set()
+        return kinds if not left else ["__uncertain_kind__"] if left == real else sorted(set(kinds) - left)
+
     counts, samples, changed = Counter(), defaultdict(list), {}
     for place, (before, after) in enumerate(zip(old, new)):
+        held = sorted(prepared.kinds[place])
+        if before == after and not ("lamp" in after and held == ["__uncertain_kind__"]):
+            continue
+        before, after = held, checked(place, after)
         if before == after:
             continue
         product = prepared.products[place]
@@ -69,7 +84,7 @@ def changes(old_path: Path, new_path: Path, out: Path) -> None:
         if len(samples[key]) < 9 and sum(1 for row in samples[key] if row[0] == shop) < 5:
             samples[key].append((shop, product.title[:90], str(product.price_text)))
     print(f"{len(changed)} products of {len(old)} read differently")
-    for key, count in counts.most_common(60):
+    for key, count in counts.most_common(int(os.environ.get("PICWISE_LOOK_GROUPS", "60"))):
         print(f"K|{key}|{count}")
         for shop, title, price in samples[key]:
             print(f"   {shop[:18]} | {title} | {price}")

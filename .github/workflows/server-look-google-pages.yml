@@ -13,7 +13,7 @@
 # The repository is public and so is this log: secrets and links never printed; counts, kinds, words of
 # titles and shops' names only.
 #
-# Run: 78, 2026-12-27 10:35 Athens: what tools, golf and other searches answer today.
+# Run: 79, 2026-12-27 11:40 Athens: golf and tools: the products read as another kind, and the searches before and after.
 name: The pages for Google, counted (read-only)
 on:
   push:
@@ -137,19 +137,35 @@ jobs:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
-          ref: claude/pages-batch-5b
+          ref: claude/price-check
           path: old
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
-          ref: claude/price-check
+          ref: claude/golf-and-tools
           path: new
-      - name: Searches in full
+      - name: The products read as another kind, and the searches before and after
         env:
           PICWISE_PREPARED_CATALOGUE_FILE: ${{ runner.temp }}/look/catalogue.json.gz
           PYTHONDONTWRITEBYTECODE: "1"
+          PICWISE_LOOK_GROUPS: "400"
         run: |
-          cd new && python3 ../deployment/server/look_words.py --first 3 "golf" "golf clubs" "golf club set" "golf driver" "golf drivers" "taylormade driver" "fairway wood" "golf hybrid" "golf irons" "ping irons" "golf wedge" "sand wedge" "putter" "golf putter" "golf balls" "titleist golf balls" "golf bag" "golf stand bag" "golf trolley" "electric golf trolley" "golf gloves" "golf shoes" "golf headcover" "golf grips" "golf rangefinder" "golf launch monitor" "putting mat" "golf travel bag" "golf umbrella" "golf tees" "golf ball retriever" "ladies golf clubs" "junior golf set" "left handed golf clubs" "tap and die set" "tape measure" "grease gun" "pipe cutter" "ratchet" "breaker bar" "pry bar" "crowbar" "work light" "torch" "head torch" "reciprocating saw" "router" "plunge router" "wood router" "rivet gun" "punch set" "gear puller" "metal file" "sealant gun" "planer" "steel rule" "bolt cutters" "side cutters" "wire cutters" "wire strippers" "paint brush" "paint roller" "knife sharpener" "clamp" "g clamp" "bench vice" "trowel" "sanding block" "laser level" "laser measure" "table saw" "bandsaw" "paddle mixer" "cement mixer" "allen keys" "paint sprayer" "inspection camera" "sack truck" "post hole digger" "staple gun" "stud finder" "impact wrench" "workbench" "extension lead" "sledge hammer" "mallet" "axe" "garden spade" "garden fork" "wheelbarrow" "shears" "secateurs" "secateur" "garden shed" "trampoline" "safe" "fireproof safe" "key safe" "cash box" "resistance bands" "exercise mat" "skipping rope" "foam roller" "ankle weights" "gym ball" "pull up bar" "tennis racket" "badminton set" "rowing machine" "kitchen cabinet" "kitchen base unit" "bathroom cabinet" "awning" "climbing frame" "swing" "mug" "hip flask" "beer glass" "whisky glasses" "dice" "umbrella" "scarf" "tie" "water bottle" "door handle" "padlock" "door lock" "smart lock"
+          kinds=deployment/server/look_kinds_changed.py; look=deployment/server/look_page_candidates.py; list=deployment/server/searches_before_after.json; at="$RUNNER_TEMP/look"
+          python3 $kinds read "$PWD/old" "$at/kinds-old.json" &
+          python3 $kinds read "$PWD/new" "$at/kinds-new.json" &
+          wait
+          (cd new && python3 ../$kinds changes "$at/kinds-old.json" "$at/kinds-new.json" "$at/kinds-changed.json")
+          python3 $look ask "$PWD/old" $list "$at/old.json" &
+          PICWISE_LOOK_KINDS="$at/kinds-changed.json" python3 $look ask "$PWD/new" $list "$at/new.json" &
+          wait
+          python3 $look changes "$at/old.json" "$at/new.json"
+      - name: Searches in full
+        env:
+          PICWISE_PREPARED_CATALOGUE_FILE: ${{ runner.temp }}/look/catalogue.json.gz
+          PICWISE_LOOK_KINDS: ${{ runner.temp }}/look/kinds-changed.json
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          cd new && python3 ../deployment/server/look_words.py --first 4 "golf" "golf clubs" "golf club set" "golf driver" "golf drivers" "taylormade driver" "fairway wood" "golf hybrid" "golf irons" "ping irons" "golf wedge" "sand wedge" "putter" "golf putter" "golf balls" "titleist golf balls" "golf bag" "golf stand bag" "golf trolley" "electric golf trolley" "golf gloves" "golf shoes" "golf headcover" "golf grips" "golf rangefinder" "golf launch monitor" "putting mat" "golf travel bag" "golf umbrella" "golf tees" "golf ball retriever" "ladies golf clubs" "junior golf set" "left handed golf clubs" "tap and die set" "tape measure" "grease gun" "pipe cutter" "ratchet" "breaker bar" "pry bar" "crowbar" "work light" "torch" "head torch" "reciprocating saw" "router" "plunge router" "wood router" "rivet gun" "punch set" "gear puller" "metal file" "sealant gun" "planer" "steel rule" "bolt cutters" "side cutters" "wire cutters" "wire strippers" "paint brush" "paint roller" "knife sharpener" "clamp" "g clamp" "bench vice" "trowel" "sanding block" "laser level" "laser measure" "table saw" "bandsaw" "paddle mixer" "cement mixer" "allen keys" "paint sprayer" "inspection camera" "sack truck" "post hole digger" "staple gun" "stud finder" "impact wrench" "workbench" "extension lead" "sledge hammer" "mallet" "axe" "garden spade" "garden fork" "wheelbarrow" "shears" "secateurs" "secateur" "garden shed" "trampoline" "safe" "fireproof safe" "key safe" "cash box" "resistance bands" "exercise mat" "skipping rope" "foam roller" "ankle weights" "gym ball" "pull up bar" "tennis racket" "badminton set" "rowing machine" "kitchen cabinet" "kitchen base unit" "bathroom cabinet" "awning" "climbing frame" "swing" "mug" "hip flask" "beer glass" "whisky glasses" "dice" "umbrella" "scarf" "tie" "water bottle" "door handle" "padlock" "door lock" "smart lock" "mens golf clubs" "golf waterproof bag" "taylormade 3 wood" "titleist pro v1" "titleist pro v1 balls" "cobra hybrid" "golf ball marker" "golf club cleaner" "golf bag cover" "golf trolley battery" "golf glove holder" "golf jacket waterproof" "golf polo" "golf trousers" "golf accessories" "golf watch" "laser rangefinder" "mens golf glove large" "ladies golf glove" "golf driver left handed" "golf irons left hand" "callaway golf set" "used golf balls" "putter grip" "scotty cameron putter" "ping putter" "motocaddy" "powakaddy" "titleist" "taylormade" "callaway" "garmin golf" "ratchet strap" "led torch" "home safe" "blow torch" "punch bag" "hammer" "screwdriver" "spanner" "lamp" "outdoor light" "security light" "floodlight" "glassware" "wine glasses" "yoga mat" "tap" "bag" "gloves" "table"
       - name: Remove the copies
         if: always()
         run: rm -rf "$RUNNER_TEMP/look"
