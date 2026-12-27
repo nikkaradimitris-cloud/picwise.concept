@@ -49,14 +49,13 @@ class AudienceAndTopsTypesTests(unittest.TestCase):
         # A hoodie is a sweatshirt too (its broader kind since 23/12).
         self.assertEqual(set(annotate_product_concepts("Men's Tops", SHIRTS_AND_TOPS, "Logo Hoodie Black")), {"hoodie", "sweatshirt"})
 
-    def test_a_type_naming_a_kind_keeps_it_and_a_top_alone_names_none(self) -> None:
+    def test_a_type_naming_a_kind_keeps_it_and_a_top_is_a_top(self) -> None:
         self.assertEqual(set(annotate_product_concepts("Men's Shoes", SHOES, "Leather Chelsea Boots")), {"boots", "shoes"})
-        self.assertEqual(set(annotate_product_concepts("Women's Tops", SHIRTS_AND_TOPS, "Green Tennis Essentials Top - S")),
-                         set())
-        # "Tank Tops" named no kind PicWise knew, so the type, the authority, made the product doubtful;
-        # from 2026-12-22 tank tops are a kind of their own (`test_picwise_clothes_tops_and_bands`).
-        self.assertEqual(set(annotate_product_concepts("Tank Tops", SHIRTS_AND_TOPS, "Black Tank Top")), {"tank_top"})
-        self.assertEqual(set(annotate_product_concepts("Crop Tops", SHIRTS_AND_TOPS, "Black Crop Top")), {UNCERTAIN_MARKER})
+        # Tank tops are a kind of their own from 2026-12-22, tops and crop tops from 2026-12-28 ("Everyday words").
+        self.assertEqual(set(annotate_product_concepts("Women's Tops", SHIRTS_AND_TOPS, "Green Tennis Essentials Top - S")), {"top"})
+        self.assertEqual(set(annotate_product_concepts("Tank Tops", SHIRTS_AND_TOPS, "Black Tank Top")), {"tank_top", "top"})
+        self.assertEqual(set(annotate_product_concepts("Crop Tops", SHIRTS_AND_TOPS, "Black Crop Top")), {"crop_top", "top"})
+        self.assertEqual(set(annotate_product_concepts("Bibs", SHIRTS_AND_TOPS, "Black Training Bibs")), {UNCERTAIN_MARKER})
 
 
 if __name__ == "__main__":

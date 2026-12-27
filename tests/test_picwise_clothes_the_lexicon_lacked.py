@@ -72,7 +72,8 @@ class NewKindsTests(unittest.TestCase):
         ):
             with self.subTest(title=title):
                 self.assertEqual(_kinds("", OUTFITS, title), {"tracksuit"})
-        self.assertEqual(_kinds("", OUTFITS, "Women's Blue Monique Matching Set - XS / M"), set())
+        # Another set of clothes is a set of clothes since 2026-12-28 ("Everyday words").
+        self.assertEqual(_kinds("", OUTFITS, "Women's Blue Monique Matching Set - XS / M"), {"co_ord"})
 
     def test_a_track_top_is_a_kind_of_its_own_not_a_jacket(self) -> None:
         # Sportswear, filed by shops under jackets, sweatshirts or activewear alike: a buyer asking for a

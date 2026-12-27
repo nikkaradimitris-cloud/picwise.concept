@@ -1516,12 +1516,13 @@ def _concepts_in_text(text: str) -> list[_Span]:
 
 
 def _a_letter_short(span: _Span, tokens: tuple[str, ...]) -> bool:
-    """A word of a feed's text read as a kind's short name only because doubled letters are read as one: the "TE" of
-    "Einhell TE-AG 115 Angle Grinder" is no "tee"."""
-    if span.end - span.start != 1 or len(tokens[span.start]) > 2:
+    """A word of a feed's text read as a kind's name only because doubled letters are read as one: the "TE" of "Einhell
+    TE-AG 115 Angle Grinder" is no "tee", and a "Side Table Brass" no pair of "bras". A longer word that is no word of
+    English is still read so ("Trainners")."""
+    word = tokens[span.start]
+    if span.end - span.start != 1 or span.kind != "en" or word in _one_word_names(span.concept_id):
         return False
-    concept = get_product_concepts_by_id()[span.concept_id]
-    return tokens[span.start] not in {normalize_understanding_text(name) for name in concept.english + concept.greek}
+    return len(word) <= 2 or is_known_english_word(word)
 
 
 # Reading a feed reads the same text many times over: a product's title by several
@@ -1593,6 +1594,9 @@ _SHELVES_OF_THEIR_OWN = {
     "swing sets & playsets": "Swing Sets",
     "playhouses": "Playhouses",
     "range hoods": "Cooker Hoods",
+    # A shop files one piece there too ("Necklace x Wrap Bracelet"): the title says whether it is a set.
+    "jewelry sets": "Jewellery",
+    "jewellery sets": "Jewellery",
 }
 
 

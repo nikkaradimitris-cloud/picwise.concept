@@ -68,7 +68,9 @@ class ClothesIsADepartmentTests(unittest.TestCase):
         self.assertEqual(_kinds("Clothes Airers", "", "3-Tier Indoor Foldable Heated Clothes Airer"), {"clothes_airer"})
 
     def test_a_type_that_goes_on_past_the_department_still_names_something(self) -> None:
-        self.assertEqual(_kinds("Thermal Clothes", GOOGLE_TOPS, "Thermal Base Layer Top"), {UNCERTAIN_MARKER})
+        self.assertEqual(_kinds("Thermal Clothes", GOOGLE_TOPS, "Thermal Neck Warmer"), {UNCERTAIN_MARKER})
+        # A base layer since 2026-12-28 ("Everyday words"): the shelf and the title agree.
+        self.assertEqual(_kinds("Thermal Clothes", GOOGLE_TOPS, "Thermal Base Layer Top"), {"base_layer"})
 
 
 class ATopsShelfHoldsJumpersTests(unittest.TestCase):
@@ -193,8 +195,9 @@ class NamesTheLexiconLackedTests(unittest.TestCase):
         )
 
     def test_a_tank_top_or_vest_top_is_a_kind_of_its_own(self) -> None:
-        self.assertEqual(_kinds("", self.ACTIVEWEAR, "White Marleen Tennis Tank Top - S"), {"tank_top"})
-        self.assertEqual(_kinds("", GOOGLE_TOPS, "Ladies Vest Top White Cotton"), {"tank_top"})
+        # And a top, its broader kind since 2026-12-28.
+        self.assertEqual(_kinds("", self.ACTIVEWEAR, "White Marleen Tennis Tank Top - S"), {"tank_top", "top"})
+        self.assertEqual(_kinds("", GOOGLE_TOPS, "Ladies Vest Top White Cotton"), {"tank_top", "top"})
         self.assertEqual(understand_product_query("tank tops").concept_id, "tank_top")
 
     def test_a_tanks_top_is_no_tank_top(self) -> None:

@@ -134,7 +134,8 @@ class TheTitleAfterTheBarTests(unittest.TestCase):
             "Batteryguard L-10 HE VDMA 24994 Certified | Lithium-Ion Battery Charging Safe | "
             "230V C - UK - KEY LOCK / SWITCHED"
         )
-        self.assertEqual(_kinds("", _BATTERY_CHARGERS, title), {UNCERTAIN_MARKER})
+        # A safe since 2026-12-28 ("Everyday words"): no charger, as before.
+        self.assertEqual(_kinds("", _BATTERY_CHARGERS, title), {"safe"})
 
     def test_the_shelf_still_decides_when_the_bar_names_nothing_else(self) -> None:
         for title in (

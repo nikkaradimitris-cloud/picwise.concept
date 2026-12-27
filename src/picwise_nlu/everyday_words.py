@@ -49,6 +49,7 @@ _ZIP = r"(?:quarter|half|1/4|1/2|\u00bc)[ -]zip(?:[ -]up)?"
 _TOPS = (
     (rf"(?<![\w/]){_ZIP}(?: \w+)?(?: (?:top|pullover|jumper|sweatshirt|fleece))?\Z", "quarter_zip"),
     (r"(?<!\w)(?:full[ -]zip|zip[ -]up|zip)(?: \w+)? top\Z|(?<!\w)track top\Z", "track_top"),
+    (r"(?<!\w)(?:base ?layer|baselayer|compression)(?: \w+)?(?: top)?\Z", "base_layer"),
     (r"(?<!\w)(?:sports?|gym|long line|yoga|running)?\s*bra(?: top)?\Z", "sports_bra"),
     (r"(?<!\w)crop(?:ped)?(?: \w+)? top\Z|(?<!\w)crop\Z", "crop_top"),
     (r"(?<!\w)(?:tank|vest|cami|camisole|halter)(?: top)?\Z", "tank_top"),
@@ -117,9 +118,18 @@ _SHELVES_OF_LIGHTS = frozenset(
     }
 )
 
+# What keeps, cleans or sizes a jewel, whatever the shelf: a "Ring Box Velvet", a "Ring Sizer Tool".
+_OF_A_JEWEL_RE = re.compile(
+    r"(?<!\w)(?:rings?|earrings?|necklaces?|bracelets?|bangles?|jewell?e?ry|chains?|watch(?:es)?|cufflinks?) (?:\w+ )?"
+    r"(?:box(?:es)?|clean(?:er|ing)|siz(?:er|ing)|holder|stand|dish|tray|display|pouch|guard|adjusters?|organi[sz]er|extenders?|mandrel|"
+    r"tool|repair|making|polish(?:ing)?|cloth)(?!\w)",
+    flags=re.IGNORECASE,
+)
 _JEWELLERY = _rules(
-    (r"(?<!\w)jewell?e?ry set|(?<!\w)set jewell?e?ry|(?<!\w)(?:necklaces?|bracelets?|earrings?|rings?)\b.{0,40}(?:&|,| and | x )\s?.{0,40}"
-     r"(?:necklaces?|bracelets?|earrings?|rings?|wrap)\b.{0,20}(?:set|bundle|wrap)", "jewellery_set"),
+    # One piece worn both ways, filed by its shop with the sets: ANCHOR & CREW's "SKINNY Necklace x Wrap Bracelet".
+    (r"(?<!\w)necklace x wrap(?!\w)", "necklace"),
+    (r"(?<!\w)jewell?e?ry set|(?<!\w)set jewell?e?ry|(?<!\w)(?:necklaces?|bracelets?|earrings?|rings?)\b.{0,40}(?:&|,| and )\s?.{0,40}"
+     r"(?:necklaces?|bracelets?|earrings?|rings?)\b.{0,20}(?:set|bundle)", "jewellery_set"),
     (r"(?<!\w)(?:bracelets?|bangles?)(?!\w)", "bracelet"),
     (r"(?<!\w)(?:earrings?|ear ?studs?|ear cuffs?|hoops|huggies)(?!\w)", "earrings"),
     (r"(?<!\w)(?:necklaces?|pendants?|choker|collar|(?:\w+ )?chain)(?!\w)", "necklace"),
@@ -135,13 +145,13 @@ _BEAUTY = _rules(
     (r"(?<!\w)serums?(?!\w)", "serum"),
     (r"(?<!\w)conditioners?(?!\w)", "conditioner"),
     (r"(?<!\w)shampoos?(?!\w)", "shampoo"),
-    (r"(?<!\w)(?:body|hand|foot) ?(?:lotion|cream|butter)|(?<!\w)lotions?(?!\w)", "body_lotion"),
+    (r"(?<!\w)(?:body|hand|foot) ?(?:lotion|cream|butter)|(?<!\w)(?<!shave )(?<!aftershave )lotions?(?!\w)", "body_lotion"),
     (r"(?<!\w)(?:cream|moisturi[sz]er|creme|cr\u00e8me)(?!\w)", "face_cream"),
 )
 _A_PERFUME = _rules(
     (r"(?<!\w)(?:eau de parfum|edp)(?!\w)", "eau_de_parfum"),
     (r"(?<!\w)(?:eau de toilette|edt)(?!\w)", "eau_de_toilette"),
-    (r"(?<!\w)(?:parfums?|perfume|cologne|extrait|aftershave|eau de cologne)(?!\w)", "perfume"),
+    (r"(?<!\w)(?:parfums?|perfume|cologne|extrait|aftershave|eau de cologne)(?!\w)(?! (?:\w+ )?(?:balm|cream|gel|moisturi[sz]er))", "perfume"),
 )
 _GLASSES_RE = r"(?<!\w)(?:wine|cocktail|gin|whisk(?:e)?y|pint|hi(?:gh)? ?ball|martini|champagne|drinking|balloon|beer|shot|tall|stemmed)(?: \w+)? (?:glass(?:es)?|goblets?|tumblers?)(?!\w)"
 
@@ -169,7 +179,7 @@ _ON_THE_SHELF: dict[str, tuple[tuple[re.Pattern[str], str], ...]] = {
     "humidifiers": _rules((r"(?<!\w)humid(?:i)?fi?er(?!\w)", "humidifier")),
     "supports & braces": _rules((r"(?<!\w)(?:sleeves?|supports?|braces?|wraps?|shin guards?|straps?)(?!\w)", "joint_support")),
     "vitamins & supplements": _rules((r"", "vitamins")),
-    "perfume & cologne": _A_PERFUME,
+    "perfume & cologne": _rules((r"(?<!\w)(?:body|hair|fragrance|perfume)(?: hair)? (?:mists?|sprays?)(?!\w)", "body_mist")) + _A_PERFUME,
     "bath & body gift baskets": _A_PERFUME,
     "bath & body": _A_PERFUME[:2] + _BEAUTY + _A_PERFUME[2:],
     "skincare": _BEAUTY,
@@ -211,7 +221,7 @@ _ON_THE_SHELF: dict[str, tuple[tuple[re.Pattern[str], str], ...]] = {
     "storage chests": _rules((r"(?<!\w)(?:blanket|ottoman|storage) (?:box|chest)(?!\w)", "blanket_box")),
     "filing cabinets": _rules((r"(?<!\w)filing cabinet(?!\w)", "filing_cabinet")),
     "furniture": _rules((r"(?<!\w)day ?bed(?!\w)", "bed"), (r"(?<!\w)sideboard(?!\w)", "sideboard")),
-    "tables": _rules((r"(?<!\w)tables?(?!\w)", "table")),
+    "tables": _rules((r"\A(?!.*(?<!\w)(?:tennis|ping pong|pool|snooker|football|poker|massage)(?!\w)).*(?<!\w)tables?(?!\w)", "table")),
     "sofa tables": _rules((r"(?<!\w)(?:console|table)(?!\w)", "table")),
     "accent tables": _rules((r"(?<!\w)(?:console|table)(?!\w)", "table")),
     "kitchen & dining room tables": _rules((r"(?<!\w)(?:console|table)(?!\w)", "table")),
@@ -227,6 +237,8 @@ _ON_THE_SHELF: dict[str, tuple[tuple[re.Pattern[str], str], ...]] = {
     # Rooms and gardens.
     "office & desk chairs": _rules((r"(?<!\w)chair(?!\w)", "office_chair")),
     "armchairs, recliners & sleeper chairs": _rules((r"(?<!\w)(?:chair|armchair|recliner|rocker)(?!\w)", "chair")),
+    "chairs": _rules((r"(?<!\w)swing chairs?(?!\w)", "garden_swing"), (r"(?<!\w)bar cabinet(?!\w)", "storage_cabinet")),
+    "outdoor chairs": _rules((r"(?<!\w)swing chairs?(?!\w)", "garden_swing"), (r"(?<!\w)(?:chair|bench|seat)s?(?!\w)", "garden_furniture")),
     "rocking chairs": _rules((r"(?<!\w)(?:chair|rocker)(?!\w)", "chair")),
     "benches": _rules((r"(?<!\w)stool(?!\w)", "stool"), (r"(?<!\w)bench(?!\w)", "bench")),
     "table & bar stools": _rules((r"(?<!\w)(?:bar)?stool(?!\w)", "stool")),
@@ -327,9 +339,12 @@ _ON_THE_SHELF: dict[str, tuple[tuple[re.Pattern[str], str], ...]] = {
     "shoes": _rules((r"(?<!\w)(?:trainers?|sneakers?)(?!\w)", "athletic_shoes"),
                     (r"\A(?:unisex |mens |womens )?(?:nike|adidas|converse|new balance|jordan|vans|puma|asics|reebok|salomon|on)(?!\w)", "shoes"),
                     (r"(?<!\w)(?:pump|plimsoll|loafer|shoe|clog|slide|mule)s?(?!\w)", "shoes")),
-    "suits": _CLOTHES + _rules((r"(?<!\w)(?:suit|tuxedo)(?!\w)", "suit")),
+    "suits": _rules((r"(?<!\w)(?:suit|tuxedo)(?!\w)", "suit")) + _CLOTHES,
     "tuxedos": _rules((r"(?<!\w)tuxedo(?!\w)", "suit")),
 }
+_SHELVES_OF_JEWELS = frozenset(
+    {"charms & pendants", "necklaces", "earrings", "bracelets", "rings", "jewellery sets", "jewelry sets", "jewelry", "watches", "clothing accessories"}
+)
 _CLOTHES_SHELVES = frozenset(
     {
         "clothing", "shirts & tops", "activewear", "shorts", "pants", "trousers & jeans", "trousers", "outerwear", "vests", "gilets", "coats & jackets",
@@ -379,6 +394,8 @@ def second_kind(product_type: str, category: str, title: str, *, an_accessory: b
             return "string_lights"
         said = _A_LIGHT_RE.search(text)
         return "lamp" if said and not _OF_A_LIGHT_RE.search(text[: said.end() + 12]) else None
+    if shelf in _SHELVES_OF_JEWELS and _OF_A_JEWEL_RE.search(text):
+        return None
     return next((kind for words, kind in _ON_THE_SHELF.get(shelf, ()) if words.search(text)), None)
 
 

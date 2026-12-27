@@ -736,6 +736,49 @@ router" the networks' routers.
 
 Pinned by `tests/test_picwise_golf_and_tools.py`.
 
+## Video games, 2026-12-28
+
+ShopTo.Net, which pays, sells games, consoles and what goes with them: 2,899 products a card can show. Its types are machines ("PS5",
+"XBOX DIGITAL"), and "ps5 games", "nintendo switch games" and "xbox" were understood as nothing.
+
+1. **A game is for a machine.** On Google's shelf of video games a product is a game of the machine its title names, else its type:
+   PS5, PS4, Xbox (Series and One apart), Switch, Switch 2 or PC. Its name may hold any word ("Iron Harvest", "Watch Dogs"), so no
+   other kind is read from it, and it is shown with its machine ("Elden Ring (PS5)").
+2. **What is added to a game is no game**: season passes, points, coins, upgrades, memberships and gift cards answer no search of
+   games.
+3. **A search names the machine by either name** ("playstation 5", "ps5") and a game by its own ("mario kart", "fc 26"). A
+   machine alone ("ps5", "xbox") shows the console, or its games when no shop has one, and links to the rest. "Games" alone asks which
+   kind.
+4. A console's shelf holds consoles, and its accessories' shelf cases and controllers, each read as itself. The shop's own third
+   shelf is kept beside its type ("PS5 > controllers").
+
+`picwise_nlu/game_words.py`; pinned by `tests/test_picwise_video_games.py`.
+
+## Everyday words, 2026-12-28
+
+Of the 82,096 products on the site 7,600 were read as no kind or in doubt, and no search of a kind showed them. On the live site
+"body jewellery" and "moisturiser" found nothing, "fairy lights", "blazer", "fleece" and "knee support" ended in a question the page
+could not ask well, "vitamins" showed perfume, and "quilt cover" and "car cover" phone cases.
+
+1. **A second reading.** Only for a product left without a kind or in doubt: where Google's shelf and the noun of the title agree, that
+   is its kind, whatever the shop's own type says (`picwise_nlu/everyday_words.py`): jeans typed "Suits" are jeans, "Empire 4Lt
+   Flush" on the shelf of lights is a light, "Dual-Ply Knee Sleeves" a support. A product read already is not asked about again; an
+   accessory only among clothes, where none stands. The rules are written by shelf, from the titles that stood there.
+2. **A set is a set**, whatever single piece its title names: "Matching Top & Shorts Set" on the shelf of outfits, "Necklace & Ring Set"
+   on that of jewellery.
+3. **Kinds of their own** for what the shops sell and the vocabulary had no name for: tops, blouses, bras, quarter zips, tights,
+   sets of clothes, string lights, pieces for piercings, sets of jewellery, charms, plant food, compost, humidifiers, supports, body
+   mists, soaps, serums, sofa covers, drinks trolleys, garden swings, parasol bases, TV brackets, monitor arms, chisels, lathes and more.
+   EDT and EDP in a title or a search are eau de toilette and eau de parfum.
+4. **A word spelt right is no slip**: over 850 of the 40,000 most used English words were read as a product ("leopard" a bodysuit, "hamper" a
+   hammer, "tiger" a tiller, "collagen" perfume). They are listed in `picwise_nlu/common_words.py`; the words the British do type for
+   a product stay corrected ("hover", "chester draws", "lawn mover", "gold earnings", "beside table").
+5. **A case or a cover is a phone's** only when nothing says of what else: "iphone 16 case", not "pencil case".
+6. **What a thing is made of or is for describes it**, though the word now names a kind too: with no denim jacket on the site "denim
+   jacket" shows jackets and says that none is denim, as before, and does not ask which product is meant.
+
+Pinned by `tests/test_picwise_everyday_words.py`.
+
 ## Offers first, decided by the owner, 2026-11-01
 
 **Rules 1 and 2 changed on 2026-11-15** ("The price after offers" below): the products on

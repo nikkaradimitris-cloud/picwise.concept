@@ -71,7 +71,9 @@ class TheKindsOfTitlesNamingTabletsTests(unittest.TestCase):
     def test_tablets_a_shop_files_under_health_pets_or_sweets_are_no_tablets(self) -> None:
         for category, title in PILLS:
             with self.subTest(category=category, title=title):
-                self.assertEqual(_kinds(category, title), {UNCERTAIN_MARKER})
+                # A supplement on the supplements' shelf is one since 27 December 2026 ("vitamins" showed perfume).
+                supplement = category.endswith("Vitamins & Supplements")
+                self.assertEqual(_kinds(category, title), {"vitamins"} if supplement else {UNCERTAIN_MARKER})
 
     def test_tablets_stay_tablets(self) -> None:
         for category, title in TABLETS:
@@ -144,7 +146,6 @@ NOT_WHAT_THEIR_TITLE_NAMES = (
     ("Clothing & Accessories > Jewellery & Watches > Rings",
      "Bold Men's 5mm-8mm Carved Gold Band Dress - 9k Rose Gold / 5mm"),
     ("Rings", "Slim Men's 5mm-8mm Carved Gold Band Dress - 950 Platinum / 6mm"),
-    ("Clothing & Accessories > Jewellery & Watches > Charms & Pendants", "Ballet Shoe Silver Charm - Open Jump Ring"),
     # What goes on or with a tool, or into a wall, is not the tool.
     ("Hardware > Hardware Accessories > Hardware Fasteners", "TIMCO Plasterboard Hammer – -In Fixings - 4 x 30mm / 10"),
     ("Hardware > Hardware Accessories > Hardware Fasteners > Nuts & Bolts",
@@ -159,6 +160,8 @@ NOT_WHAT_THEIR_TITLE_NAMES = (
     ("Sporting Goods > Exercise & Fitness", "Fixturon Sauna Suit Weight Loss Sweat Suit"),
 )
 WHAT_THEIR_TITLE_NAMES = (
+    # No shoe and no ring; a charm since charms have a kind of their own (27 December 2026).
+    ("Clothing & Accessories > Jewellery & Watches > Charms & Pendants", "Ballet Shoe Silver Charm - Open Jump Ring", "charm"),
     ("Sporting Goods > Outdoor Recreation > Equestrian > Riding Clothing & Accessories", "GHE T-Shirts - Large", "t_shirt"),
     ("Clothing & Accessories > Jewellery & Watches > Rings", "Fixturon 9ct Gold Diamond Engagement Ring", "ring"),
     ("Clothing & Accessories > Jewellery & Watches > Watches", "Fixturon Smart Watch Bluetooth Black", "smartwatch"),

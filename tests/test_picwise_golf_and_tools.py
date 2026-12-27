@@ -190,7 +190,9 @@ class AHomesTitlesTests(unittest.TestCase):
             with self.subTest(query=query):
                 read = understand_product_query(query)
                 self.assertEqual((read.concept_id, tuple(read.filters)), (kind, more))
-        for query in ("cast iron radiator", "larder", "cake topper", "badge"):
+        # Radiators are a kind since 2026-12-28 ("Everyday words"); what they are made of is still no iron.
+        self.assertEqual(understand_product_query("cast iron radiator").concept_id, "radiator")
+        for query in ("larder", "cake topper", "badge"):
             with self.subTest(query=query):
                 self.assertIsNone(understand_product_query(query).concept_id)
 

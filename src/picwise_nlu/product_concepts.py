@@ -232,7 +232,7 @@ xbox_console|AV|game_console|xbox console,xbox consoles,xbox series console,xbox
 switch_console|AV|game_console|switch console,switch consoles,nintendo switch console,nintendo switch consoles|κονσόλα nintendo switch
 switch_2_console|AV|game_console|switch 2 console,switch 2 consoles,switch2 console,switch2 consoles|κονσόλα switch 2
 console_case|AV||switch case,switch cases,nintendo switch case,nintendo switch cases,switch carry case,switch carry cases,switch travel case,switch2 case,switch2 cases,steam deck case|θήκη switch
-racing_wheel|AV||racing wheel,racing wheels,gaming wheel,gaming wheels,gaming steering wheel,gaming steering wheels|τιμονιέρα
+racing_wheel|AV|game_controller|racing wheel,racing wheels,gaming wheel,gaming wheels,gaming steering wheel,gaming steering wheels|τιμονιέρα
 game_controller|AV||~controller,~controllers,gamepad,joystick,game controller,game controllers,gaming controller,gaming controllers,gamepads,joysticks,dualsense,dualsense controller,dualsense controllers,dualshock,dualshock controller,joy con,joy cons,joycon,joycons,fight stick,fighting stick,arcade stick,split pad|χειριστήριο,χειριστήρια
 video_game|AV||video game,video games,video game software,console game,console games,videogame,videogames,computer game,computer games|βιντεοπαιχνίδι,βιντεοπαιχνίδια,ηλεκτρονικό παιχνίδι,ηλεκτρονικά παιχνίδια
 ps5_game|AV|video_game|ps5 game,ps5 games|παιχνίδι ps5,παιχνίδια ps5
@@ -285,7 +285,7 @@ reciprocating_saw|PT||reciprocating saw,reciprocating saws,recip saw,recip saws,
 table_saw|PT||table saw,table saws,site saw,site saws,bench saw,bench saws|πριόνι πάγκου
 bandsaw|PT||bandsaw,bandsaws,band saw,band saws|πριονοκορδέλα,πριονοκορδέλες
 lathe|PT||lathe,lathes,wood lathe,wood lathes,metal lathe,metal lathes,mini lathe,mini lathes|τόρνος
-polisher|PT||polisher,polishers,car polisher,car polishers,cordless polisher,cordless polishers,polishing machine,polishing machines|αλοιφαδόρος
+polisher|PT||~polisher,~polishers,car polisher,car polishers,polishing machine,polishing machines,sander polisher,sander polishers|αλοιφαδόρος
 shot_blaster|PT||shot blaster,shot blasters,sand blaster,sand blasters,sandblaster,sandblasters,shot blasting kit,shot blasting kits,blast cabinet,blast cabinets|αμμοβολή
 scroll_saw|PT||scroll saw,scroll saws|ξεγυριστήρι
 cut_off_saw|PT||chop saw,chop saws,cut off saw,cut off saws,disc cutter,disc cutters|δισκοπρίονο μετάλλου
@@ -416,7 +416,7 @@ soap|BE||~soap,~soaps,soap bar,soap bars,hand soap,hand soaps,bath bar,bath bars
 body_lotion|BE||body lotion,body lotions,body cream,body creams,body butter,body butters,hand cream,hand creams|κρέμα σώματος,κρέμα χεριών
 face_wash|BE||face wash,face washes,facial cleanser,facial cleansers,face cleanser,face cleansers,~cleanser,~cleansers|καθαριστικό προσώπου
 serum|BE||~serum,~serums,face serum,face serums,hair serum,hair serums,facial serum,facial serums|ορός προσώπου
-body_mist|BE||body mist,body mists,body spray,body sprays,fragrance mist,fragrance mists,hair mist,hair mists|σπρέι σώματος
+body_mist|BE||body mist,body mists,body spray,body sprays,fragrance mist,fragrance mists,hair mist,hair mists,perfume mist,perfume mists|σπρέι σώματος
 face_cream|BE||face cream,moisturiser,moisturizer,moisturisers,moisturizers,face creams,face moisturiser,face moisturisers,facial moisturiser,day cream,day creams,night cream,night creams|κρέμα προσώπου,ενυδατική κρέμα
 perfume|BE||perfume,perfumes,fragrance,parfum,perfume spray,parfum spray,cologne,colognes,eau de cologne,cologne spray,~aftershave,~aftershaves,~after shave,~after shaves|άρωμα,αρώματα,κολόνια,κολόνιες
 eau_de_toilette|BE|perfume|eau de toilette,eau de toilette spray|eau de toilette
@@ -447,7 +447,7 @@ joggers|CL|trousers|joggers,jogger,jogging bottoms,track pants,track pant,tracks
 work_trousers|CL|trousers|work trousers,work pants|παντελόνι εργασίας,παντελόνια εργασίας
 jeans|CL||jeans|τζιν
 jacket|CL||jacket,jackets,coat,coats|μπουφάν,παλτό,μπουφάν χειμερινό
-blazer|CL|jacket|blazer,blazers,suit jacket,suit jackets,tuxedo jacket,tuxedo jackets,dinner jacket,dinner jackets|σακάκι,σακάκια
+blazer|CL|jacket|blazer,blazers,~suit jacket,~suit jackets,~tuxedo jacket,~tuxedo jackets,~dinner jacket,~dinner jackets|σακάκι,σακάκια
 fleece|CL|jacket|fleece jacket,fleece jackets,fleece top,fleece tops,~fleece,~fleeces|φλις
 track_top|CL||track top,track tops,track jacket,track jackets,tracksuit top,tracksuit tops|ζακέτα φόρμας,ζακέτες φόρμας
 gilet|CL||gilet,gilets,body warmer,body warmers,bodywarmer,bodywarmers|γιλέκο,γιλέκα
@@ -484,7 +484,7 @@ pyjamas|CL||pyjamas,pajamas|πιτζάμες
 dressing_gown|CL||dressing gown,dressing gowns,bathrobe,bathrobes,bath robe,bath robes,hooded robe,hooded robes,~robe,~robes|ρόμπα,ρόμπες,μπουρνούζι
 suit|CL||suit,suits,tuxedo,tuxedos|κοστούμι,κουστούμι
 jumpsuit|CL||jumpsuit,jumpsuits,playsuit,playsuits,romper,rompers,romper suit,romper suits|ολόσωμη φόρμα,ολόσωμες φόρμες
-dungarees|CL||dungarees,dungaree,denim dungarees|σαλοπέτα,σαλοπέτες
+dungarees|CL||dungarees,dungaree|σαλοπέτα,σαλοπέτες
 motorcycle_suit|CL||motorcycle suit,motorcycle suits,motorbike suit,motorbike suits,over suit,over suits,oversuit,oversuits|στολή μηχανής,στολές μηχανής
 tracksuit|CL||tracksuit,tracksuits,tracksuit set,tracksuit sets|αθλητική φόρμα,αθλητικές φόρμες,σετ φόρμας
 safety_vest|CL||hi vis vest,safety vest|γιλέκο ασφαλείας
@@ -579,7 +579,7 @@ hydroponic_system|GA||hydroponic system,hydroponic systems,hydroponics kit,hydro
 gazebo|GA||gazebo,gazebos,marquee,marquees,party tent,party tents|κιόσκι,κιόσκια
 towels|FU||towel,towels,bath towel,beach towel|πετσέτα,πετσέτες,πετσέτα μπάνιου,πετσέτα θαλάσσης
 bedding|FU||bedding,bedding set,bedding sets,bed in a bag,bed in a bags|κλινοσκεπάσματα,είδη κρεβατιού
-bed_linen|FU|bedding|bed sheets,bed linen,duvet cover,~sheets,~pillow case,~pillow cases,quilt cover,quilt covers,quilt cover set,quilt cover sets,duvet set,duvet sets,duvet cover set,duvet cover sets,duvet covers|σεντόνια,σετ σεντόνια,παπλωματοθήκη
+bed_linen|FU|bedding|bed sheets,bed linen,duvet cover,~sheets,~pillow case,~pillow cases,quilt cover,quilt covers,quilt cover set,quilt cover sets,~duvet set,~duvet sets,duvet cover set,duvet cover sets,duvet covers,bed sheet,fitted sheet,fitted sheets,flat sheet,flat sheets,fitted bed sheet,fitted bed sheets|σεντόνια,σετ σεντόνια,παπλωματοθήκη
 bedroom_set|FU||bedroom set,bedroom sets,bedroom furniture set,bedroom furniture sets|σετ κρεβατοκάμαρας
 pillow|FU|bedding|pillow,pillows|μαξιλάρι,μαξιλάρια
 duvet|FU|bedding|duvet,duvets,quilt,comforter|πάπλωμα,παπλώματα,κουβέρτα
@@ -600,7 +600,7 @@ building_blocks|BK||building blocks,building block set,building block sets,build
 lego|BK|building_blocks|lego|λέγκο
 board_game|BK||board game,board games|επιτραπέζιο,επιτραπέζια,επιτραπέζιο παιχνίδι
 dartboard|BK||dartboard,dartboards,dart board,dart boards|στόχος για βελάκια
-playset|BK||swing and slide set,swing and slide sets,slide and swing set,climbing frame,climbing frames,kids slide,kids slides,toddler slide,toddler slides,garden slide,garden slides,swing set,swing sets,climber playset,outdoor playset,toddler playset,kids swing,kids swings,toddler swing,toddler swings,childrens swing,childrens swings|τσουλήθρα,τσουλήθρες
+playset|BK||swing and slide set,swing and slide sets,slide and swing set,climbing frame,climbing frames,kids slide,kids slides,toddler slide,toddler slides,garden slide,garden slides,swing set,swing sets,climber playset,outdoor playset,toddler playset,kids swing,kids swings,toddler swing,toddler swings,childrens swing,childrens swings,kid slide,kid swing,kids swing and slide,swing and slide,slide and swing,childrens slide,childrens slides,children slide,children swing,slide for kids,swing for kids|τσουλήθρα,τσουλήθρες
 sandpit|BK||sandpit,sandpits,sand pit,sand pits,sandbox,sandboxes,sand and water table,sand and water tables,sand water table,sand water tables,sand and water pit,sand and water pits|αμμοδόχος
 playhouse|BK||playhouse,playhouses,wooden playhouse,kids playhouse,wendy house,wendy houses|σπιτάκι κήπου
 jigsaw_puzzle|BK||jigsaw puzzle,jigsaw puzzles,piece puzzle,piece puzzles,3d puzzle,3d puzzles,~puzzle,~puzzles,puzzle kit,puzzle kits|παζλ
@@ -612,7 +612,7 @@ weight_bench|BK||weight bench,gym bench,weights bench,weights benches|πάγκο
 power_rack|BK||squat rack,squat racks,power rack,power racks,squat stand,squat stands,half rack,half racks,weight rack,weight racks,dumbbell rack,dumbbell racks,weight plate rack,weight plate racks|ορθοστάτης βαρών
 multi_gym|BK||multi gym,multi gyms,multigym,multigyms|πολυόργανο γυμναστικής
 hand_grips|BK||hand grip,hand grips,hand gripper,hand grippers,grip strengthener,grip strengtheners|όργανο λαβής
-aerobic_step|BK||aerobic step,aerobic steps,exercise step,exercise steps,step platform,step platforms|σκαλοπάτι γυμναστικής
+aerobic_step|BK||aerobic step,aerobic steps,exercise step,exercise steps,aerobic stepper,aerobic steppers|σκαλοπάτι γυμναστικής
 compass|BK||~compass,~compasses,sundial compass,sundial compasses,navigation compass|πυξίδα,πυξίδες
 shin_guards|BK||shin guard,shin guards,shin pad,shin pads|επικαλαμίδες
 golf_club|BK||golf clubs,golf club|μπαστούνια γκολφ,μπαστούνι γκολφ
@@ -911,7 +911,7 @@ pool | paddling pool: paddling
 flower_pot | planter; planter box: planter; planter bed: planter; raised garden bed: raised; raised bed: raised; raised flower bed: raised
 greenhouse | polytunnel; cold frame: cold
 towels | bath towel: bath; beach towel: beach
-bed_linen | duvet cover: duvet; bed sheet: sheet
+bed_linen | duvet cover: duvet; bed sheet: sheet; fitted sheet: fitted; flat sheet: flat
 curtains | blind
 wall_clock | alarm clock: alarm
 game_table | football table: football; foosball table: foosball; pool table: pool; snooker table: snooker; air hockey table: hockey; table tennis table: tennis; ping pong table: pong; poker table: poker
@@ -970,7 +970,7 @@ blazer | tuxedo jacket: tuxedo; dinner jacket: dinner
 suit | tuxedo
 hat | hat and scarf: scarf; hats and scarves: scarf; hat and scarf set: scarf; hat and scarf sets: scarf; beanie and scarf: beanie scarf; beanie and scarf set: beanie scarf; beanie hat and scarf: beanie scarf; hat scarf: scarf; hat scarf set: scarf; beanie scarf: beanie scarf; beanie scarf set: beanie scarf; beanie hat scarf: beanie scarf
 overshirt | shacket: shacket
-playset | climbing frame: climbing; climbing frames: climbing; kids slide: slide; toddler slide: slide; garden slide: slide; kids swing: swing; toddler swing: swing; childrens swing: swing
+playset | climbing frame: climbing; climbing frames: climbing; kids slide: slide; childrens slide: slide; toddler slide: slide; garden slide: slide; kids swing: swing; toddler swing: swing; childrens swing: swing
 console_case | switch2 case: switch 2; steam deck case: steam deck
 game_controller | dualsense: dualsense; dualsense controller: dualsense; dualshock: dualshock; dualshock controller: dualshock; joy con: joy; joycon: joy; fight stick: stick; fighting stick: stick; arcade stick: stick; split pad: split
 smart_lock | keyless door lock: keyless
@@ -997,7 +997,9 @@ def _name_key(name: str) -> str:
     """A name in the singular, each word of it: "ceiling lights" and "ceiling light" alike."""
     words = []
     for word in name.lower().split():
-        if len(word) > 4 and word.endswith("ies"):
+        if word in {"christmas", "xmas"}:
+            pass
+        elif len(word) > 4 and word.endswith("ies"):
             word = word[:-3] + "y"
         elif word.endswith(("sses", "ches", "shes", "xes")):
             word = word[:-2]

@@ -23,7 +23,7 @@ NO_OTHER_NUMBER = frozenset(
     hardware glasses sunglasses goggles binoculars trousers jeans shorts leggings tights
     pants pyjamas pajamas scissors pliers tongs headphones earphones clothes overalls
     dungarees briefs knickers boxers lingerie hosiery bedding cutlery crockery bakeware
-    tableware glassware stationery aircon wifi gps ups hifi
+    tableware glassware stationery aircon wifi gps ups hifi christmas xmas
     """.split()
 )
 PLURAL_OF = {

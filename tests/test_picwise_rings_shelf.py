@@ -87,10 +87,13 @@ class WhatStaysAsItWasTests(unittest.TestCase):
                 self.assertNotIn("ring", _kinds("", category, title))
 
     def test_a_list_or_a_shelf_without_its_aisle_names_nothing(self) -> None:
-        self.assertNotIn(
-            "necklace", _kinds("", "Apparel & Accessories > Jewelry > Charms & Pendants", "Sterling Silver Heart Pendant")
-        )
-        self.assertNotIn("ring", _kinds("", "Jewelry > Rings", "Silver Thumb Ring"))
+        # The shelf of charms and pendants by itself names nothing; with a pendant in the title it is a necklace (27 December 2026).
+        shelf = "Apparel & Accessories > Jewelry > Charms & Pendants"
+        self.assertNotIn("necklace", _kinds("", shelf, "Sterling Silver Heart"))
+        self.assertIn("necklace", _kinds("", shelf, "Sterling Silver Heart Pendant"))
+        self.assertNotIn("ring", _kinds("", "Jewelry > Rings", "Silver Thumb Cover"))
+        # A shelf of rings and a title that ends in "ring" say the same (27 December 2026).
+        self.assertIn("ring", _kinds("", "Jewelry > Rings", "Silver Thumb Ring"))
 
     def test_a_search_for_ring_still_reads_rings(self) -> None:
         for query in ("ring", "rings", "eternity ring"):

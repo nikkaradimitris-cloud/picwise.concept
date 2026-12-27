@@ -134,7 +134,8 @@ class ASearchTests(unittest.TestCase):
                 self.assertEqual(self.reads(query)[0], kind)
 
     def test_a_machine_alone_asks_what(self) -> None:
-        self.assertEqual(general_search("PS5").searches[0], "ps5 games")
+        self.assertEqual(general_search("PS5").searches[:2], ("ps5 console", "ps5 games"))
+        self.assertEqual(general_search("nintendo switch").searches[:2], ("nintendo switch console", "nintendo switch 2 console"))
         self.assertEqual(general_search("nintendo switch 2").searches[0], "nintendo switch 2 console")
         self.assertIn("board game", general_search("games").searches)
         self.assertIsNone(general_search("ps5 games"))

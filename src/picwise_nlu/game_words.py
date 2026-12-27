@@ -269,16 +269,17 @@ def search_for_a_game(query: str) -> str:
 
 
 # What a machine's name alone may mean, by the first that has products.
+# The machine itself first, and what goes with it when no shop has one: a choice with no product is passed over.
 _LOOKED_FOR = {
-    "ps5": ("ps5 games", "ps5 controller", "ps5 console", "ps5 headset"),
+    "ps5": ("ps5 console", "ps5 games", "ps5 controller", "ps5 headset"),
     "ps4": ("ps4 games", "ps4 controller", "ps4 headset"),
-    "xbox": ("xbox games", "xbox controller", "xbox console", "xbox headset"),
-    "xbox series": ("xbox series x games", "xbox controller", "xbox series x console", "xbox headset"),
+    "xbox": ("xbox console", "xbox games", "xbox controller", "xbox headset"),
+    "xbox series": ("xbox series x console", "xbox series x games", "xbox controller", "xbox headset"),
     "xbox one": ("xbox one games", "xbox controller", "xbox headset"),
-    "switch": ("nintendo switch games", "nintendo switch console", "nintendo switch controller", "nintendo switch case"),
+    "switch": ("nintendo switch console", "nintendo switch 2 console", "nintendo switch games", "nintendo switch controller", "nintendo switch case"),
     "switch 2": ("nintendo switch 2 console", "switch 2 games", "nintendo switch 2 controller"),
     "nintendo": ("nintendo switch 2 console", "nintendo switch games", "switch 2 games", "nintendo switch controller"),
-    "playstation": ("ps5 games", "ps4 games", "ps5 controller", "ps5 console"),
+    "playstation": ("ps5 console", "ps5 games", "ps4 games", "ps5 controller"),
 }
 _ALONE = {
     "ps5": "ps5", "ps 5": "ps5", "playstation 5": "ps5", "play station 5": "ps5", "sony ps5": "ps5", "sony playstation 5": "ps5",
