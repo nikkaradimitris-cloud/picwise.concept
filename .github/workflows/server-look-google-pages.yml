@@ -13,7 +13,7 @@
 # The repository is public and so is this log: secrets and links never printed; counts, kinds, words of
 # titles and shops' names only.
 #
-# Run: 84, 2026-12-27 12:10 Athens: every title of ShopTo.Net, to write the games' reader, and why a shop's rows are held.
+# Run: 85, 2026-12-27 12:20 Athens: why a joined shop's rows are left out at the first reading.
 name: The pages for Google, counted (read-only)
 on:
   push:
@@ -31,6 +31,7 @@ on:
       - 'deployment/server/look_types.py'
       - 'deployment/server/look_coming.py'
       - 'deployment/server/look_every_title.py'
+      - 'deployment/server/look_rows_held.py'
       - 'deployment/server/page_candidates.json'
       - 'deployment/server/look_names.py'
       - 'deployment/server/look_samples.py'
@@ -147,23 +148,12 @@ jobs:
           AWIN_API_TOKEN: ${{ secrets.AWIN_API_TOKEN }}
           AWIN_PUBLISHER_ID: ${{ secrets.AWIN_PUBLISHER_ID }}
           AWIN_FEED_MAX_BYTES: "2147483648"
-          PICWISE_ONLY_SHOPS: "ShopTo.Net;Original Penguin;The Happy Puzzle Company"
+          PICWISE_ONLY_SHOPS: "The Happy Puzzle Company;ShopTo.Net;Aosom UK;Ready Steady Bed;PCHUB.UK"
         run: python3 .github/scripts/trial_joined_shops.py only "$RUNNER_TEMP/look"
-      - name: Prepare them
+      - name: Why rows are held
         env:
-          PICWISE_CAP_SHARE: "1"
-          PICWISE_CAP_CATEGORY_MAX: "12000"
           PYTHONDONTWRITEBYTECODE: "1"
-        run: |
-          cd new && AWIN_FEED_FILE_AWIN="$RUNNER_TEMP/look/joined.bin" python3 tools/prepare_catalogue.py --keep-going \
-            --feed-file "$RUNNER_TEMP/look/first.csv" --out "$RUNNER_TEMP/look/run/catalogue.json.gz" \
-            --static-dir "$RUNNER_TEMP/look/run" 2>&1 | grep -E "^prepare_catalogue: [0-9]|failed|could not" | cut -c1-300 || true
-      - name: Every title
-        env:
-          PICWISE_PREPARED_CATALOGUE_FILE: ${{ runner.temp }}/look/run/catalogue.json.gz
-          PICWISE_LOOK_NOTE: ${{ runner.temp }}/look/run/prepared.json
-          PYTHONDONTWRITEBYTECODE: "1"
-        run: cd new && python3 ../deployment/server/look_every_title.py "ShopTo.Net"
+        run: cd new && python3 ../deployment/server/look_rows_held.py "$RUNNER_TEMP/look/joined.bin"
       - name: Remove the copies
         if: always()
         run: rm -rf "$RUNNER_TEMP/look"
