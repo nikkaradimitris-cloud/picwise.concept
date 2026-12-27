@@ -423,6 +423,9 @@ _SEARCH_SAYS = _rules(
     (r"(?<!\w)(vitamin \w+|vitamins?|multivitamins?|magnesium|zinc|iron|calcium|collagen|electrolyte|turmeric|glucosamine|ginseng|garlic|"
      r"cod liver oil|herbal|effervescent|biotin|folic acid|melatonin|ashwagandha|probiotics?|creatine|slimming|sea moss) tablets?(?!\w)",
      r"\1 supplement tablets"),
+    # The computer that comes after says what sort of thing it is, not that a desktop is meant.
+    (r"(?<!\w)(?:laptop|notebook) (?:laptops?|computers?|pcs?)(?!\w)", "laptop"),
+    (r"(?<!\w)tablet (?:computers?|pcs?)(?!\w)", "tablet"),
     # A hundred pieces of anything are a puzzle's; the jigsaw alone is a tool's name too.
     (r"(?<!\w)(\d{2,5} (?:piece|pc|pcs)) jigsaws?(?! puzzles?)(?!\w)", r"\1 jigsaw puzzle"),
     (r"(?<!\w)ping pong(?= tables?(?!\w))", "table tennis"),

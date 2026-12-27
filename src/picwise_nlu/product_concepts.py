@@ -685,7 +685,7 @@ rugby_ball|BK||rugby ball,rugby balls|μπάλα ράγκμπι
 airbed|FU||air bed,air beds,airbed,airbeds,air mattress,air mattresses,inflatable bed,inflatable beds,inflatable mattress,inflatable mattresses,blow up bed,blow up beds|φουσκωτό στρώμα,φουσκωτά στρώματα
 radio|AV||~radio,~radios,dab radio,dab radios,digital radio,digital radios,clock radio,clock radios,portable radio,portable radios,fm radio,fm radios|ραδιόφωνο,ραδιόφωνα
 train_set|BK|toy|train set,train sets,model train,model trains,toy train,toy trains|τρενάκι,τρενάκια
-plug_socket|HT||~plug socket,~plug sockets,~power socket,~power sockets,~usb socket,~usb sockets,electrical socket,electrical sockets,wall socket,wall sockets|πρίζα,πρίζες
+plug_socket|HT||~plug socket,~plug sockets,~power socket,~power sockets,~usb socket,~usb sockets,electrical socket,electrical sockets,~wall socket,~wall sockets|πρίζα,πρίζες
 metal_detector|BK||metal detector,metal detectors|ανιχνευτής μετάλλων
 decanter|KI||~decanter,~decanters,whisky decanter,whisky decanters,whiskey decanter,whiskey decanters,wine decanter,wine decanters|καράφα,καράφες
 teapot|KI||~teapot,~teapots,~tea pot,~tea pots,ceramic teapot,glass teapot|τσαγιέρα,τσαγιέρες

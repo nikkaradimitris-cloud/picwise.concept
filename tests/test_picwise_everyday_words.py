@@ -290,6 +290,8 @@ class ASearchTests(unittest.TestCase):
             ("ping pong table", "game_table", ("tennis",)), ("electrolyte tablets", "vitamins", ("electrolyte",)), ("android tablets", "tablet", ()),
             ("curling tongs", "hair_curler", ()), ("plumbers torch", "blow_torch", ()), ("fitted sheet", "bed_linen", ("fitted",)),
             ("kids slide", "playset", ("slide",)), ("garden umbrella", "parasol", ()),
+            # Desktops until 27 December 2026.
+            ("laptop computer", "laptop", ()), ("notebook laptop", "laptop", ()), ("tablet pc", "tablet", ()),
         ):
             with self.subTest(query=query):
                 reading = understand_product_query(query)
