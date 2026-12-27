@@ -20,6 +20,7 @@ for path in (ROOT, ROOT / "src", ROOT / "tests"):
         sys.path.insert(0, str(path))
 
 from picwise_nlu.concept_understanding import annotate_product_concepts, sold_with_another, understand_product_query  # noqa: E402
+from picwise_providers.ai_shelves import kind_lists, on_list  # noqa: E402
 from picwise_providers.eligibility import title_not_shown  # noqa: E402
 from picwise_search import resolve_live_search  # noqa: E402
 import test_picwise_price_first as price_first  # noqa: E402
@@ -82,6 +83,19 @@ class WhatATitleSaysTests(unittest.TestCase):
         self.assertEqual(kinds("Fixturon Brown Belt", "Apparel & Accessories > Clothing Accessories > Belts"), {"belt"})
         self.assertNotIn("face_cream", kinds("Fixturon Skin Lightening Cream - 15 gms", "Health & Beauty > Personal Care > Cosmetics > Skincare"))
         self.assertNotIn("bag", kinds("Christmas character gift bag - medium", "Arts & Entertainment > Party & Celebration > Gift Giving > Gift Wrapping > Gift Bags"))
+
+    def test_hiking_trainers_and_pedals(self) -> None:
+        title = "Testmark Mid Waterproof Hiking Trainers - Green / 4"
+        self.assertIn("hiking_shoes", kinds(title, "Trainers", "trainers"))
+        self.assertIn("hiking_shoes", kinds(title, "Clothing & Accessories > Shoes"))
+        self.assertEqual(kinds("Fixturon Raceline Pedals III Black PC", "Gaming Controllers", "gaming controllers"), {"__accessory__"})
+        # "EDT" is a tyre's mark of its maker too.
+        tyres = "Vehicles & Parts > Vehicle Parts & Accessories > Motor Vehicle Parts > Motor Vehicle Wheel Systems > Motor Vehicle Tires"
+        self.assertEqual(kinds("Fixturon Eagle ( 285/45 R20 112W XL, SUV, EDT )", tyres, "tyres"), {"tyres"})
+
+    def test_a_consoles_pad_is_kept_by_its_line_of_googles(self) -> None:
+        line = "Electronics > Video Game Console Accessories > Home Game Console Accessories"
+        self.assertTrue(on_list(line, kind_lists()["game_controller"]))
 
     def test_two_things_sold_as_one(self) -> None:
         for title, two in (

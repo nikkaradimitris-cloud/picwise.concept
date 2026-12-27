@@ -1857,9 +1857,9 @@ _NAMED_ALIKE = {
     "inspection_mirror": re.compile(r"(?<!\w)creepers?(?!\w)", flags=re.IGNORECASE),
     # A laptop's own screen sold as a part ("Lenovo HD IPS disply uni for"), its shop's spelling.
     "monitor": re.compile(r"(?<!\w)disply\s+(?:uni|for)", flags=re.IGNORECASE),
-    # A top that makes a table for it of another; a gear stick or a rim that fits a racing wheel one has.
+    # A top that makes a table for it of another; a gear stick, a rim or pedals for a racing wheel one has.
     "game_table": re.compile(r"(?<!\w)conversion\s+top(?!\w)", flags=re.IGNORECASE),
-    "game_controller": re.compile(r"(?<!\w)(?:add-?\s?on|shifter|handbrake)(?!\w)", flags=re.IGNORECASE),
+    "game_controller": re.compile(r"(?<!\w)(?:add-?\s?on|shifter|handbrake)(?!\w)|\A(?!.*(?<!\w)wheel(?!\w)).*(?<!\w)pedals(?!\w)", flags=re.IGNORECASE),
     # A laptop's or a till's screen filed under televisions, the cheapest "TV" of all.
     "television": re.compile(r"\A(?!.*(?<!\w)(?:tvs?|televisions?|smart)(?!\w)).*(?<!\w)(?:led|lcd)\s+disp\w*", flags=re.IGNORECASE),
 }
@@ -1943,7 +1943,7 @@ def annotate_product_concepts(product_type: str, category: str, title: str) -> f
     games = _games_kinds(product_type, category, title)
     if games is not None:
         return games
-    title = _title_to_read(title)
+    as_written, title = title, _title_to_read(title)
     if _A_MOTORCYCLES_RE.search(title) and is_golfs(product_type, category):
         # A motorcycle's gloves filed with golf's: the shelf says nothing of them.
         category = ""
@@ -1967,7 +1967,7 @@ def annotate_product_concepts(product_type: str, category: str, title: str) -> f
         kinds = kinds - {"tyres"} | {"motorcycle_tyres"}
     if kinds == {"chair"} and _A_STOOL_RE.match(title):
         kinds = frozenset({"stool"})
-    return _with_context_markers(_as_its_title_says(kinds, title), category, title, product_type)
+    return _with_context_markers(_as_its_title_says(kinds, as_written), category, title, product_type)
 
 
 _A_SET_OF_THINGS_RE = re.compile(r"(?<!\w)(?:set|bundle|combo)(?!\w)", flags=re.IGNORECASE)
@@ -1987,6 +1987,8 @@ def _as_its_title_says(kinds: frozenset[str], title: str) -> frozenset[str]:
     """The kinds of a product whose shelf holds two things that its title tells apart."""
     if "toy" in kinds and _A_PET_S_RE.search(title):
         return frozenset({"pet_toy"})
+    if "athletic_shoes" in kinds and re.search(r"(?<!\w)(?:hiking|walking) (?:trainers?|shoes?)(?!\w)", title, flags=re.IGNORECASE):
+        return kinds | {"hiking_shoes"}
     if "soft_toy" in kinds and (_SQUEEZED_RE.search(title) or _DRAWN_WITH_BEARS_RE.search(title)):
         return kinds - {"soft_toy"}
     if "welder" in kinds and re.search(r"(?<!\w)plastic weld", title, flags=re.IGNORECASE):

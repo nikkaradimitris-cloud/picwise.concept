@@ -503,8 +503,8 @@ shoes|FO||shoes,shoe,~loafer,~loafers|παπούτσια,παπούτσι
 athletic_shoes|FO|shoes|athletic shoes,sneakers,sneaker,trainers,sports shoes|αθλητικά παπούτσια,αθλητικά
 running_shoes|FO|athletic_shoes|running shoes,running shoe,running trainers,running trainer|παπούτσια τρεξίματος,παπούτσια για τρέξιμο,αθλητικά παπούτσια για τρέξιμο
 boots|FO|shoes|boots,ankle boots,wellies,~welly,wellington boot,wellington boots,~wellingtons|μπότες,μποτάκια
-hiking_boots|FO|boots|hiking boots|ορειβατικά μποτάκια,ορειβατικά
-hiking_shoes|FO|shoes|hiking shoes|ορειβατικά παπούτσια
+hiking_boots|FO|boots|hiking boots,walking boots|ορειβατικά μποτάκια,ορειβατικά
+hiking_shoes|FO|shoes|hiking shoes,hiking trainers,walking shoes|ορειβατικά παπούτσια
 safety_shoes|FO|shoes|safety shoes,safety boots,work shoes,work boots,steel toe cap boot,steel toe cap boots,steel toe boot,steel toe boots,steel toe cap shoe,steel toe cap shoes,safety trainer,safety trainers,work trainer,work trainers|παπούτσια εργασίας,παπούτσια ασφαλείας
 sandals|FO|shoes|sandals,sliders|σανδάλια,πέδιλα
 slippers|FO|shoes|slippers,flip flops|παντόφλες,σαγιονάρες
