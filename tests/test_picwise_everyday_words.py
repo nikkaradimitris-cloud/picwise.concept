@@ -403,7 +403,9 @@ class ASearchTests(unittest.TestCase):
         for query, titles in (
             ("tower fan", set()), ("desk fan", set()), ("pedestal fan", {"Fixturon Pedestal Fan 16 inch"}),
             ("ceiling fan", {"Fixturon LED Ceiling Fan Graphite"}), ("extractor fan", {"Fixturon Silver Wall & Ceiling Extractor Fan - 100mm"}),
-            ("fan", {"Fixturon Pedestal Fan 16 inch", "Fixturon LED Ceiling Fan Graphite", "Fixturon Silver Wall & Ceiling Extractor Fan - 100mm"}),
+            # "Fan" asks for what cools a person; the extractor answers its own name and a word that no other fan carries.
+            ("fan", {"Fixturon Pedestal Fan 16 inch", "Fixturon LED Ceiling Fan Graphite"}),
+            ("100mm fan", {"Fixturon Silver Wall & Ceiling Extractor Fan - 100mm"}),
             ("heated propagator", {"Fixturon Heated Propagator"}),
             # The one Garmin in the shops is a golfer's watch: "garmin watch" had come to show three smartwatches, "not garmin".
             ("garmin watch", {"Garmin Approach S70 47mm Golf GPS Watch"}),

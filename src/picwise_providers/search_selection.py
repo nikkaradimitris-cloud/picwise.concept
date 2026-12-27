@@ -1524,6 +1524,9 @@ def _kind_member_places(index: _KindIndex, concept_id: str, feed_terms: tuple[st
 _FURNITURE_MEGA_CATEGORY = "furniture_living_storage_smart_home"
 # Markers of whom or what use a product is made for, which a search asks for by its words.
 _FOR_WHOM_MARKERS = frozenset({RIDING_MARKER, JUNIOR_MARKER})
+# Narrower kinds that the plain name of their broader one does not mean: "fan" asks for what cools a person, and 620 of its 970
+# answers moved a building's air out, for up to £8,226. They answer their own name, a maker's and a word of theirs alone.
+_NOT_MEANT_BY: dict[str, frozenset[str]] = {"fan": frozenset({"extractor_fan"})}
 
 
 def _context_allows_member(
@@ -1537,6 +1540,8 @@ def _context_allows_member(
     with a camping cot. A child's golf club answers a search that says a child, and a jacket for riding a motorcycle
     one that says so. Owner rule of 2026-10-16: the kind asked for, and only that.
     """
+    if not concepts.isdisjoint(_NOT_MEANT_BY.get(concept_id, frozenset())):
+        return False
     if PET_MARKER in concepts:
         pet_kind = bool({"pet", "dog", "cat"} & set(concept_id.split("_")))
         if not pet_kind and not query_allows_context(query_tokens, PET_MARKER):
@@ -3023,7 +3028,8 @@ def _select_products_for_concept(
     holds, a multiple of `safe_max`.
     """
 
-    # What is for riding a motorcycle or for a child, which the search does not ask for. It answers only when nothing else does:
+    # What is for riding a motorcycle or for a child, or of a narrower kind that its name does not mean (`_NOT_MEANT_BY`), which the
+    # search does not ask for. It answers only when nothing else does:
     # no other product of the kind, of the maker it names, or with all of its words ("ridewell jacket", "leather trousers").
     set_apart: list[tuple[ProviderProduct, dict[str, str]]] = []
 
@@ -3039,7 +3045,7 @@ def _select_products_for_concept(
             if concept_id in concepts:
                 if _context_allows_member(concepts, concept_id, reading.tokens):
                     rows.append((product, fields))
-                elif _context_allows_member(concepts - _FOR_WHOM_MARKERS, concept_id, reading.tokens):
+                elif _context_allows_member(concepts - _FOR_WHOM_MARKERS - _NOT_MEANT_BY.get(concept_id, frozenset()), concept_id, reading.tokens):
                     set_apart.append((product, fields))
             elif not concepts and _unannotated_product_names_concept(
                 fields, reading.feed_terms, concept_id

@@ -93,6 +93,7 @@ from .search_selection import (
     _KIND_MARKERS,
     _PURPOSE_TOKENS,
     _carries,
+    _NOT_MEANT_BY,
     _context_allows_member,
     _filter_units,
     _kind_modifier,
@@ -290,7 +291,8 @@ def _kind_groups(
             continue
         concepts = frozenset(product_kinds)
         for kind in concepts - _KIND_MARKERS:
-            if _context_allows_member(concepts, kind, tuple(kind.split("_"))):
+            # An extractor fan is no answer to "fan", and one of the kinds of fan to choose from.
+            if _context_allows_member(concepts - _NOT_MEANT_BY.get(kind, frozenset()), kind, tuple(kind.split("_"))):
                 members[kind].append(index)
     read = {kind: rows for kind, rows in members.items() if len(rows) >= MIN_PRODUCTS}
     kinds_read_of: dict[int, list[str]] = defaultdict(list)
