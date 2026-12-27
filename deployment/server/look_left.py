@@ -32,6 +32,8 @@ def main() -> int:
     changed = {int(place): kinds for place, kinds in json.loads(Path(os.environ["PICWISE_LOOK_KINDS"]).read_text()).items()}
     nouns, shops, titles, shelves, left = Counter(), defaultdict(Counter), defaultdict(dict), defaultdict(Counter), Counter()
     lofts = Counter()
+    chosen = [name for name in os.environ.get("PICWISE_LOOK_SHOPS", "").split(";") if name]
+    of_chosen = defaultdict(lambda: defaultdict(list))
     for place, (product, before, fields) in enumerate(zip(held.products, held.kinds, held.search_fields)):
         kinds = set(changed.get(place, before))
         shop = str(extract_merchant_name(product.raw) or "").strip()
@@ -41,6 +43,8 @@ def main() -> int:
         if any(not kind.startswith("__") for kind in kinds):
             continue
         left[shop] += 1
+        if shop in chosen:
+            of_chosen[shop][product_kind_key(product, fields)[1].split(" > ")[-1][-34:] + (" ?" if kinds else "")].append(title)
         tokens = _lead_noun_tokens(title) or tuple(re.sub(r"[^a-z ]+", " ", title.lower()).split())
         index = _lead_noun_index(tokens, len(tokens))
         noun = tokens[index] if index >= 0 else "-"
@@ -53,8 +57,13 @@ def main() -> int:
                 titles[name].setdefault(title[:70], None)
     print("wedges by loft:", sorted(lofts.items()))
     print(f"left: {sum(left.values()):,}: " + " ¦ ".join(f"{shop} {count}" for shop, count in left.most_common(45)))
+    for shop in chosen:
+        print(f"\n== {shop}: {sum(len(rows) for rows in of_chosen[shop].values())}")
+        for shelf, rows in sorted(of_chosen[shop].items(), key=lambda pair: -len(pair[1])):
+            step = max(1, len(rows) // 7)
+            print(f"L|{len(rows)}|{shelf}| " + " ¦ ".join(row[:80] for row in rows[::step][:9]))
     for name, count in nouns.most_common(330):
-        if count < 7:
+        if count < 9:
             break
         print(f"N|{count}|{name}| {', '.join(f'{shop} {many}' for shop, many in shops[name].most_common(3))} | {', '.join(shelf for shelf, _ in shelves[name].most_common(2))} | {' ¦ '.join(titles[name])}")
     return 0

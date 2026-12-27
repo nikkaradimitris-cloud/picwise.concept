@@ -13,7 +13,7 @@
 # The repository is public and so is this log: secrets and links never printed; counts, kinds, words of
 # titles and shops' names only.
 #
-# Run: 80, 2026-12-27 12:00 Athens: golf and tools again, and what is left without a kind.
+# Run: 81, 2026-12-27 11:10 Athens: cabinets, toppers, gowns and scarves too, and what is left without a kind, by the shops that pay.
 name: The pages for Google, counted (read-only)
 on:
   push:
@@ -163,6 +163,7 @@ jobs:
         env:
           PICWISE_PREPARED_CATALOGUE_FILE: ${{ runner.temp }}/look/catalogue.json.gz
           PICWISE_LOOK_KINDS: ${{ runner.temp }}/look/kinds-changed.json
+          PICWISE_LOOK_SHOPS: "My Tool Shed;Living and Home;Lights.co.uk;Back to the Office;Discount Golf Store;Tyres UK;Ready Steady Bed;Gardenista;Game Over"
           PYTHONDONTWRITEBYTECODE: "1"
         run: cd new && python3 ../deployment/server/look_left.py
       - name: Searches in full
@@ -171,7 +172,7 @@ jobs:
           PICWISE_LOOK_KINDS: ${{ runner.temp }}/look/kinds-changed.json
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
-          cd new && python3 ../deployment/server/look_words.py --first 5 "golf" "golf clubs" "golf club set" "golf driver" "mens golf clubs" "ladies golf clubs" "junior golf set" "kids golf clubs" "left handed golf clubs" "golf driver left handed" "golf irons" "golf wedge" "sand wedge" "lob wedge" "pitching wedge" "golf chipper" "putter" "putter grip" "putter headcover" "golf bag" "golf travel bag" "golf gloves" "titleist" "callaway" "ping golf" "motocaddy" "titleist pro v1" "chrome soft" "golf ball holder" "golf umbrella" "key safe" "safe" "knife sharpener" "sharpener" "tap and die set" "thread tap" "steel rule" "resistance bands" "punch bag" "paddle board" "kayak" "drill" "cordless drill" "work light" "wire cutters" "pliers" "water bottle" "multi tool" "hand saw" "junior tennis racket" "kids t shirt" "mens suit" "kids bike" "punch set" "allen key set" "wine glasses" "dining benches" "storage benches" "apple watches" "harddisk"
+          cd new && python3 ../deployment/server/look_words.py --first 5 "storage cabinet" "drinks cabinet" "cabinet" "tv cabinet" "sideboard" "bookcase" "shoe cabinet" "bathroom cabinet" "bathroom mirror cabinet" "kitchen cabinet" "filing cabinet" "mattress topper" "memory foam topper" "mattress" "dressing gown" "robe" "scarf" "brooch" "pin badge" "jewellery box" "skort" "basketball hoop" "football goal" "football" "basketball" "table tennis table" "ceiling fan" "ceiling fan with light" "corner tv stand" "tv stand" "weight plates" "dumbbells" "torque wrench" "socket set" "spanner" "gun safe" "key safe" "mens suit" "waistcoat" "earrings" "necklace" "iron" "steam iron" "callaway" "golf driver left handed" "chrome soft" "junior tennis racket"
       - name: Remove the copies
         if: always()
         run: rm -rf "$RUNNER_TEMP/look"
