@@ -14,6 +14,7 @@ Such a word is read as its aisle's only where the aisle is said:
 from __future__ import annotations
 
 import re
+from collections.abc import Callable
 from functools import lru_cache
 
 # --- Golf: a title -----------------------------------------------------------------------------------------------------
@@ -29,13 +30,14 @@ _GOLF_NOUNS = tuple(
     for kind, words in (
         ("golf_headcover", r"head ?covers?"),
         ("golf_grip", r"grips?"),
-        ("golf_travel_cover", r"(?:travel|flight) (?:covers?|bags?|cases?)"),
+        ("golf_travel_cover", r"(?:(?:travel|flight) (?:covers?|bags?|cases?)|club gliders?)"),
         ("putter", r"putters?"),
         ("golf_driver", r"drivers?"),
         ("fairway_wood", r"(?:fairways?(?: woods?)?|(?:hy ?)?woods?)"),
         ("golf_hybrid", r"(?:hybrids?|rescues?)(?: clubs?)?"),
         ("golf_irons", r"irons?(?:(?: combo)? sets?)?"),
-        ("golf_wedge", r"(?:wedges?|chippers?)(?: sets?)?"),
+        ("golf_wedge", r"wedges?(?: sets?)?"),
+        ("golf_chipper", r"chippers?"),
         ("golf_set", r"(?:package|clubs?|golf|piece|complete|carry|stand|bag|junior|combo) sets?"),
         ("golf_balls", r"balls?"),
         ("golf_bag", r"bags?"),
@@ -43,7 +45,7 @@ _GOLF_NOUNS = tuple(
         ("golf_glove", r"gloves?"),
         ("golf_rangefinder", r"range ?finders?"),
         ("golf_launch_monitor", r"(?:launch monitors?|simulators?)"),
-        ("golf_mat", r"(?:putting|driving|hitting|chipping|practice|golf|start)(?: golf)? mats?"),
+        ("golf_mat", r"(?:putting|driving|hitting|chipping|practice|golf|start)(?: golf| drill)? mats?"),
         ("golf_net", r"(?:(?:practice|hitting|driving|cage) nets?|(?:practice|hitting) cages?)"),
         ("golf_tees", r"golf tees"),
         ("golf_ball_retriever", r"ball retrievers?"),
@@ -61,10 +63,10 @@ _GOES_WITH_GOLF_RE = re.compile(
     r"watch(?:es)?|speakers?|tags?|supertags?|spines?|spacers?|wheels?|cadd(?:y|ies?)|books?|weights?|pointers?|arch(?:es)?|"
     r"sleeves?|tripods?|sacks?|stands?|seats?|dispensers?|nets?|zip|maghub)(?!\w)"
 )
-# A bag that carries no clubs.
+# A bag that carries no clubs: a golfer's sack is a bag, a shag bag holds balls and is none.
+_A_BAG_OF_ANOTHER_KIND_RE = re.compile(r"(?<!\w)(?:drawstring|shoe|duffel|duffle|boston|holdall|backpack|tote|sack)(?!\w)")
 _NO_CLUBS_IN_IT_RE = re.compile(
-    r"(?<!\w)(?:drawstring|sack|shoe|cool(?:er|ing)?|drinks?|valuables|duffel|duffle|boston|holdall|backpack|tote|accessory|range ?finder|"
-    r"locker|garment|tube|wash|toiletry|ball|practice|battery)(?!\w)"
+    r"(?<!\w)(?:cool(?:er|ing)?|drinks?|valuables|accessory|range ?finder|locker|garment|tube|wash|toiletry|balls?|shag|practice|battery)(?!\w)"
 )
 _A_TROLLEY_S_RE = re.compile(r"(?<!\w)(?:trolleys?|motocaddy|powakaddy|clicgear)(?!\w)")
 # The shelf's own kind, where the title names none of them and nothing that goes with them ("Mizuno Onboarder").
@@ -76,7 +78,9 @@ _GOLF_SHELVES = {
     "golf club headcovers": "golf_headcover",
     "golf clubs": "golf_club",
 }
-_CLUBS = frozenset({"putter", "golf_driver", "fairway_wood", "golf_hybrid", "golf_irons", "golf_wedge"})
+_CLUBS = frozenset({"putter", "golf_driver", "fairway_wood", "golf_hybrid", "golf_irons", "golf_wedge", "golf_chipper"})
+# What `golf_kind` calls a thing of golf's that is none of its kinds.
+GOES_WITH = "goes with"
 _CROSSES_RE = re.compile(r"(?<!\w)(?:drivers?|fairways?)(?!\w)")
 
 
@@ -96,11 +100,12 @@ def _last_of_golfs(text: str) -> tuple[int, str] | None:
     return end, kind
 
 
-def golf_kind(product_type: str, category: str, lead: str, names_another: bool = False) -> str | None:
+def golf_kind(product_type: str, category: str, lead: str, names_another: Callable[[str], bool] = lambda text: False) -> str | None:
     """The kind of golf's a product on golf's aisle is, from its title's own first part (`lead`, normalised, before
-    its options); None when it is none of them (a polo shirt, a ball marker), and the general reading goes on.
+    its options); None when it is none of them (a polo shirt, a trolley's battery), and the general reading goes on.
 
-    `names_another`: the lead names a kind that is not golf's, so its shelf alone says nothing of it."""
+    `names_another` says whether some words name a kind that is not golf's: a "Drive Pro Hybrid Golf Hoodie" is no
+    hybrid, and a shelf alone says nothing of a title that names a polo shirt."""
     if not is_golfs(product_type, category):
         return None
     text = _GOLF_MAKERS_WITH_A_NOUN_RE.sub(" ", lead)
@@ -113,13 +118,13 @@ def golf_kind(product_type: str, category: str, lead: str, names_another: bool =
         last = _last_of_golfs(text)
     shelf = " ".join(str(category or "").split(">")[-1].lower().split())
     if last is None:
-        if names_another or _GOES_WITH_GOLF_RE.search(text):
+        if names_another(text) or _GOES_WITH_GOLF_RE.search(text):
             return None
         return _GOLF_SHELVES.get(shelf)
     end, kind = last
     if kind in {"golf_headcover", "golf_ball_retriever", "golf_ball_marker"}:
         return kind
-    if _GOES_WITH_GOLF_RE.search(text[end:]):
+    if _GOES_WITH_GOLF_RE.search(text[end:]) or names_another(text[end:]):
         return None
     if kind in _CLUBS and _GOLF_SHELVES.get(shelf) in {"golf_grip", "golf_headcover"}:
         # "Golf Pride Pro Only Cord 88CC Putter", on the grips' shelf.
@@ -130,8 +135,10 @@ def golf_kind(product_type: str, category: str, lead: str, names_another: bool =
         return "golf_irons"
     if kind == "golf_travel_cover" and _A_TROLLEY_S_RE.search(text):
         return None
+    if kind == "golf_bag" and _A_BAG_OF_ANOTHER_KIND_RE.search(text):
+        return "bag"
     if kind == "golf_bag" and _NO_CLUBS_IN_IT_RE.search(text):
-        return "bag" if re.search(r"(?<!\w)(?:drawstring|shoe|duffel|duffle|boston|holdall|backpack|tote|sack)(?!\w)", text) else None
+        return GOES_WITH
     return kind
 
 
@@ -155,7 +162,8 @@ _ON_ITS_SHELF = {
     "wrenches": ((_A_RATCHET, "ratchet handle"),),
     "handheld power drills": ((_A_RATCHET, "ratchet handle"),),
     "tool clamps & vises": ((r"(?<!g )(?<!screw )(?:k?clamps?|klamps?)", "g clamp"), (r"(?<!bench )vices?", "bench vice")),
-    "sharpeners": ((r"(?<!knife )sharpeners?", "knife sharpener"),),
+    "sharpeners": ((r"(?<!blade )(?<!knife )sharpeners?", "blade sharpener"),),
+    "work lights": ((r"(?<!work )(?<!inspection )lamps?", "work lamp"),),
 }
 _TOOLS_AISLE_RE = re.compile(r"(?:^|\|)\s*hardware\s*>\s*tools\s*>", flags=re.IGNORECASE)
 
@@ -206,6 +214,8 @@ _SAID_OF_CLUBS_RE = re.compile(r"(?<!\w)(?:shafts?|graphite|loft|handicap)(?!\w)
 _THE_WORD_GOLF_RE = re.compile(r"(?<!\w)golf(?!\w)")
 # "Golf mk7 mats", "vw golf boot mat", a gift set, table tennis: none of golf's.
 _A_CAR_CALLED_GOLF_RE = re.compile(r"(?<!\w)(?:vw|volkswagen|gti|gtd|tdi|tsi|mk ?\d|car|boot|floor|alloys?|tyres?|wheels?|gifts?|ping pong)(?!\w)")
+# A ball asked for by its maker's line.
+_A_LINE_OF_BALLS_RE = re.compile(r"(?<!\w)(?:pro v1x?|chrome (?:soft|tour)|tp5x?|supersoft|ad333)(?!\w)")
 _MAKERS_OF_WOOD_ROUTERS_RE = re.compile(
     r"(?<!\w)(?:bosch|makita|dewalt|trend|milwaukee|ryobi|draper|einhell|hikoki|erbauer|evolution|stanley|black and decker|festool|"
     r"woodworking|joinery|worktop|laminate|palm|plunge|trim)(?!\w)"
@@ -219,12 +229,16 @@ def search_on_its_aisle(query: str) -> str:
         return re.sub(r"(?<!\w)(?:(?:woodworking|joinery|wood working) )?router(s?)(?!\w)", r"wood router\1", query, count=1)
     if _A_CAR_CALLED_GOLF_RE.search(query):
         return query
+    if _A_LINE_OF_BALLS_RE.search(query) and not re.search(r"(?<!\w)balls?(?!\w)", query):
+        return f"{query} golf balls"
     if _THE_WORD_GOLF_RE.search(query) or _GOLF_MAKER_RE.search(query):
         words = _GOLF_WORD_RE
     elif _CLUB_MAKER_RE.search(query) or _SAID_OF_CLUBS_RE.search(query):
         words = _CLUB_WORD_RE
     else:
         return query
+    # "Left handed golf clubs": the titles say "Hand:Left" and "Left Hand".
+    query = re.sub(r"(?<!\w)(left|right) handed(?!\w)", r"\1 hand", query)
     if _SAID_WHOLE_RE.search(query):
         return query
     named = list(words.finditer(query))
@@ -233,3 +247,34 @@ def search_on_its_aisle(query: str) -> str:
     at = named[-1].start()
     before, after = (_THE_WORD_GOLF_RE.sub(" ", part) for part in (query[:at], query[at:]))
     return " ".join(f"{before} golf {after}".split())
+
+
+# What a golfer looks for first of each maker, by its name alone ("callaway", "titleist golf"); a maker of other things
+# too is asked so only with the word "golf".
+_CLUBS_FIRST = ("golf driver", "golf irons", "putter", "golf balls", "golf bag", "golf wedge", "golf gloves")
+_LOOKED_FOR_OF = {
+    "titleist": ("golf balls", "golf driver", "golf bag", "golf irons", "golf gloves", "golf wedge"),
+    "scotty cameron": ("putter",),
+    "odyssey": ("putter", "putter headcover"),
+    "motocaddy": ("golf trolley", "golf bag"),
+    "powakaddy": ("golf trolley", "golf bag"),
+    "clicgear": ("golf trolley", "golf bag"),
+    "footjoy": ("golf gloves", "golf shoes", "golf polo", "golf jacket"),
+    "golf pride": ("golf grips",),
+    "lamkin": ("golf grips",),
+    "superstroke": ("putter grip",),
+}
+_ASKED_ALONE = frozenset(
+    {"taylormade", "callaway", "titleist", "srixon", "scotty cameron", "odyssey", "pxg", "ben sayers", "motocaddy", "powakaddy",
+     "clicgear", "footjoy", "golf pride", "lamkin", "superstroke"}
+)
+_ASKED_WITH_GOLF = frozenset({"ping", "cobra", "mizuno", "cleveland", "wilson", "macgregor", "yonex"})
+
+
+def golf_makers_searches(query: str) -> tuple[str, ...]:
+    """What a search of a golf maker's name alone may mean, as searches; none for any other search."""
+    words = " ".join(str(query or "").lower().split())
+    maker = re.sub(r"\s+golf(?:\s+(?:equipment|gear))?$", "", words)
+    if maker not in _ASKED_ALONE and not (maker in _ASKED_WITH_GOLF and maker != words):
+        return ()
+    return tuple(f"{maker} {name}" for name in _LOOKED_FOR_OF.get(maker, _CLUBS_FIRST))

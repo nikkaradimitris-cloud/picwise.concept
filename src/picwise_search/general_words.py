@@ -13,6 +13,8 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
+from picwise_nlu.aisle_words import golf_makers_searches
+
 
 @dataclass(frozen=True)
 class GeneralSearch:
@@ -81,7 +83,11 @@ _BY_NAME = {name.strip(): GeneralSearch(searches, ask) for names, searches, ask 
 def general_search(query: str) -> GeneralSearch | None:
     """What a search of a general word alone means, or None for every other search."""
     words = re.findall(r"[a-z]+", str(query or "").lower().replace("&", " and ").replace("'", "").replace("\u2019", ""))
-    return _BY_NAME.get(" ".join(words)) if words and not re.search(r"\d", str(query)) else None
+    if not words or re.search(r"\d", str(query)):
+        return None
+    said = " ".join(words)
+    makers = golf_makers_searches(said)
+    return _BY_NAME.get(said) or (GeneralSearch(makers, _LOOKING_FOR) if makers else None)
 
 
 def one_name_of_each() -> tuple[str, ...]:

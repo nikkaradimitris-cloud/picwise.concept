@@ -6,15 +6,19 @@ import sys
 import unittest
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-for folder in (ROOT, ROOT / "src"):
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
+for folder in (HERE, ROOT, ROOT / "src"):
     if str(folder) not in sys.path:
         sys.path.insert(0, str(folder))
 
 from picwise_nlu.concept_understanding import annotate_product_concepts, understand_product_query
 from picwise_nlu.product_concepts import broader_concepts, get_product_concepts
+from picwise_providers.contracts import ProviderProduct
 from picwise_providers.product_condition import non_new_words_in_text
+from picwise_providers.search_selection import select_provider_products_for_query
 from picwise_search.general_words import general_search
+from test_picwise_price_first import _ean
 
 GOLF = "sporting goods > outdoor recreation > golf"
 
@@ -36,7 +40,7 @@ class AGolfShopsTitlesTests(unittest.TestCase):
             ("Cobra Baffler Golf Hybrid Irons - Hand:Right", "golf_irons"),
             ("PING G Le4 Golf Hybrid/Irons Combo Set - Hand:Right", "golf_irons"),
             ("Callaway Opus SP+ Golf Wedge - Hand:Right-Loft:56*", "golf_wedge"),
-            ("Odyssey Golf Chipper - Hand:Right", "golf_wedge"),
+            ("Odyssey Golf Chipper - Hand:Right", "golf_chipper"),
             ("Odyssey Ai-Dual Jailbird Mini DB 1/2 Ball Golf Putter - Hand:Right-Putter Length:34\"", "putter"),
             ("Wilson 1200 TPX Men's Steel Package Set - Hand:Right-Shaft:1\" Longer + Steel Irons", "golf_set"),
             ("U.S Kids Golf UL48-S 5 Club Stand Bag Set - Grey/Teal - Left Hand", "golf_set"),
@@ -63,6 +67,7 @@ class AGolfShopsTitlesTests(unittest.TestCase):
             ("Shot Scope H50 GPS Golf Rangefinder", "golf training aids", "golf_rangefinder"),
             ("Swing Caddie SC4 Pro Golf Simulator and Launch Monitor", "golf training aids", "golf_launch_monitor"),
             ("Ben Sayers Travel Cover", "golf bag accessories > golf bag covers & cases", "golf_travel_cover"),
+            ("Sun Mountain Club Glider Meridian - Green/Black", "golf bags", "golf_travel_cover"),
             ("Brand Fusion 15ft Golf Ball Retriever", "golf accessory sets", "golf_ball_retriever"),
             ("Brand Fusion Mixed Bamboo Golf Tees Supersized Bulk Pack 69mm & 47mm", "golf tees", "golf_tees"),
         ):
@@ -71,6 +76,10 @@ class AGolfShopsTitlesTests(unittest.TestCase):
 
     def test_what_goes_with_golf_is_none_of_it(self) -> None:
         for title in (
+            "Under Armour Drive Pro Hybrid Golf Hoodie - Black/White",
+            "Brand Fusion Clikka Golf Ball Bag",
+            "Callaway Clubhouse Golf Shag Bag",
+            "Hillman Golf Deluxe Trolley Seat",
             "Clicgear Golf Trolley Steering Knob",
             "Motocaddy Universal Umbrella Holder",
             "Clicgear Golf Bag Rain Cover - Black",
@@ -112,6 +121,11 @@ class AToolShopsTitlesTests(unittest.TestCase):
         ):
             with self.subTest(title=title):
                 self.assertEqual(kinds(title, f"hardware > tools > {shelf}", "DIY"), {kind})
+        # What a "Power Tools" says of a drill it still says, and a lamp on the shelf of work lights is one.
+        self.assertEqual(kinds("DeWalt DCK2050 18v XR Cordless Brushless Combi Drill and Impact Driver", "hardware > tools", "Power Tools"), {"drill"})
+        self.assertEqual(kinds("Lighthouse Elite Mini LED Pocket Clip Lamp", "hardware > tools > work lights", "DIY"), {"work_light"})
+        self.assertEqual(kinds("Adidas Power Tube Level 1", "sporting goods > exercise & fitness > exercise bands", "Fitness Equipment"), {"resistance_band"})
+        self.assertEqual(kinds("TheraBand Resistance Band Light - 3m", "sporting goods > exercise & fitness > exercise bands", "Fitness Equipment"), {"resistance_band"})
         self.assertEqual(
             kinds("Draper Rechargeable LED Headband Torch", "hardware > tools > flashlights & headlamps > headlamps", "DIY"), {"head_torch", "torch"}
         )
@@ -147,8 +161,10 @@ class ASearchTests(unittest.TestCase):
             ("golf waterproof bag", "golf_bag", ("waterproof",)),
             ("golf stand bag", "golf_bag", ("stand",)),
             ("golf ball retriever", "golf_ball_retriever", ()),
-            ("sand wedge", "golf_wedge", ()),
-            ("left handed golf clubs", "golf_club", ("left", "handed")),
+            ("sand wedge", "golf_wedge", ("sand",)),
+            ("putter grip", "golf_grip", ("putter",)),
+            ("left handed golf clubs", "golf_club", ("left", "hand")),
+            ("titleist pro v1", "golf_balls", ("titleist", "pro", "v1")),
             ("golf travel bag", "golf_travel_cover", ()),
         ):
             with self.subTest(query=query):
@@ -188,6 +204,67 @@ class ASearchTests(unittest.TestCase):
         self.assertIn("golf balls", general_search("golf").searches)
         self.assertEqual(general_search("Golf clubs").searches[0], "golf club set")
         self.assertIsNone(general_search("ladies golf clubs"))
+
+    def test_a_golf_makers_name_alone_asks_what(self) -> None:
+        self.assertEqual(general_search("Callaway").searches[0], "callaway golf driver")
+        self.assertEqual(general_search("titleist golf").searches[0], "titleist golf balls")
+        self.assertEqual(general_search("Scotty Cameron").searches, ("scotty cameron putter",))
+        self.assertEqual(general_search("ping golf").searches[0], "ping golf driver")
+        # Makers of other things too.
+        for query in ("mizuno", "wilson", "cobra", "ping", "callaway golf bag"):
+            self.assertIsNone(general_search(query), query)
+
+
+def _golf(*rows: tuple[str, str]):
+    """(title, Google's shelf of golf) rows as Discount Golf Store's, cheapest first."""
+    return tuple(
+        ProviderProduct(
+            provider_key="awin", provider_product_id=f"g{number}", title=title, brand="Fixturon", category_text="Golf",
+            product_url=f"https://fixture.example.invalid/out/g{number}", image_url=f"https://fixture.example.invalid/img/g{number}.jpg",
+            price_text=f"{20 + number}.00", availability_text="in stock", currency="GBP",
+            raw={"merchant_name": "Fixture Golf", "product_type": "Golf", "google_product_category": f"Sporting Goods > Outdoor Recreation > Golf > {shelf}",
+                 "ean": _ean(500000090000 + number)},
+        )
+        for number, (title, shelf) in enumerate(rows, start=1)
+    )
+
+
+CLUBS = _golf(
+    ("Fixturon Kids Golf UL39 Sand Wedge - Left Hand", "Golf Clubs"),
+    ("Fixturon Kids Golf UL42 Driver", "Golf Clubs"),
+    ("Fixturon Junior Complete Golf Set (Ages 5-8)", "Golf Clubs"),
+    ("Fixturon Opus Golf Wedge - Hand:Right-Loft:56.10, S-Grind", "Golf Clubs"),
+    ("Fixturon Jaws Golf Wedge - Hand:Left-Loft:60.08", "Golf Clubs"),
+    ("Fixturon Max Golf Driver - Hand:Right-Loft:10.5*", "Golf Clubs"),
+    ("Fixturon Reva Women's Golf Driver - Hand:Right-Loft:12.0*-Flex:Ladies", "Golf Clubs"),
+    ("Fixturon Tour Package Set - Hand:Right", "Golf Clubs"),
+    ("Fixturon Tour Golf Balls - White Dozen", "Golf Balls"),
+)
+
+
+class GolfsAnswersTests(unittest.TestCase):
+    def _found(self, query: str, *marks: str) -> None:
+        with self.subTest(query=query):
+            answer = select_provider_products_for_query(query, CLUBS, shown=12)
+            titles = [product.title for product in answer.selected_products]
+            self.assertEqual(len(titles), len(marks), titles)
+            for mark in marks:
+                self.assertTrue(any(mark in title for title in titles), f"{mark}: {titles}")
+
+    def test_a_childs_club_answers_a_search_that_says_a_child(self) -> None:
+        self._found("golf driver", "Max Golf Driver", "Reva")
+        self._found("junior golf set", "Junior Complete")
+        self._found("golf club set", "Tour Package Set")
+        self._found("kids golf clubs", "Sand Wedge", "UL42 Driver", "Junior Complete")
+
+    def test_whom_a_club_is_for(self) -> None:
+        self._found("mens golf driver", "Max Golf Driver")
+        self._found("ladies golf driver", "Reva")
+
+    def test_a_wedge_by_its_loft(self) -> None:
+        self._found("sand wedge", "56.10")
+        self._found("lob wedge", "60.08")
+        self._found("left handed golf wedge", "Jaws")
 
 
 class TheVocabularyTests(unittest.TestCase):

@@ -17,6 +17,7 @@ from picwise_nlu.concept_understanding import (
     ACCESSORY_MARKER,
     CAMPING_MARKER,
     CATEGORY_FIELD_SEPARATOR,
+    JUNIOR_MARKER,
     PET_MARKER,
     UNCERTAIN_MARKER,
     ConceptReading,
@@ -1528,7 +1529,8 @@ def _context_allows_member(
     A pet product answers a search that names a pet ("dog bed") or a kind that is for
     pets ("cat litter"), never a plain "bed" or "sofa" or "toy". A camping product
     answers furniture searches only when the buyer says camping: "bed" is not answered
-    with a camping cot. Owner rule of 2026-10-16: the kind asked for, and only that.
+    with a camping cot. A child's golf club answers a search that says a child. Owner rule of 2026-10-16: the kind asked
+    for, and only that.
     """
     if PET_MARKER in concepts:
         pet_kind = bool({"pet", "dog", "cat"} & set(concept_id.split("_")))
@@ -1542,7 +1544,7 @@ def _context_allows_member(
             and not query_allows_context(query_tokens, CAMPING_MARKER)
         ):
             return False
-    return True
+    return JUNIOR_MARKER not in concepts or query_allows_context(query_tokens, JUNIOR_MARKER)
 
 
 # --------------------------------------------------------------------------------------
@@ -1610,7 +1612,8 @@ _FILTER_WORD_ALIASES = {
 _AUDIENCES = (
     ("men mens men's man mans man's gents gent's gent gentlemen gentlemens gentlemen's male", "men mens gents gentlemen gentleman male unisex"),
     ("women womens women's woman womans woman's ladies ladys lady lady's female", "women womens ladies female unisex"),
-    ("kids kid kid's children childrens children's child childs child's", "kids kid children childrens"),
+    ("kids kid kid's children childrens children's child childs child's", "kids kid children childrens junior juniors"),
+    ("junior juniors junior's youth youths", "junior juniors youth youths kids kid children childrens"),
     ("boys boy boy's", "boys boy"),
     ("girls girl girl's", "girls girl"),
 )
@@ -1620,9 +1623,11 @@ _AUDIENCE_FORMS = {typed: tuple(said.split()) for typing, said in _AUDIENCES for
 _KINDS_FOR = {
     "women": frozenset({"dress", "skirt", "handbag", "leggings", "jumpsuit", "makeup", "nail_polish", "epilator",
                         "necklace", "earrings", "ring", "bracelet"}),
-    "men": frozenset({"suit", "waistcoat", "cufflinks", "electric_shaver"}),
+    # A golf club says "Women's", "Ladies" or "Junior", and nothing when it is a man's.
+    "men": frozenset({"suit", "waistcoat", "cufflinks", "electric_shaver", "golf_club", "golf_driver", "fairway_wood", "golf_hybrid",
+                      "golf_irons", "golf_wedge", "golf_chipper", "putter", "golf_set", "golf_glove"}),
 }
-_A_CHILD = r"boys?|girls?|kids?|children|childrens|baby(?!\s+(?:blue|pink|blades?))|toddlers?|infants?|dolls?|dogs?|pets?"
+_A_CHILD = r"boys?|girls?|kids?|juniors?|children|childrens|baby(?!\s+(?:blue|pink|blades?))|toddlers?|infants?|dolls?|dogs?|pets?"
 _SAYS_ANOTHER = {
     "women": rf"men|mens|gents|gentlemen|male|homme|uomo|{_A_CHILD}",
     "men": rf"women|womens|ladies|female|femme|donna|{_A_CHILD}",
@@ -1697,6 +1702,11 @@ _DINING_SET_NAMES = (
     r"|tables?\s*(?:and|&|\+|with)\s*(?:\d+\s+)?(?:[\w-]+\s+){0,3}(?:chairs?|stools?|bench(?:es)?)(?!\w))"
 )
 _LINES_OF_A_KIND = {
+    # A wedge by its loft, which every title says and only a child's by its name ("Loft:56.10, S-Grind").
+    ("golf_wedge", "sand"): r"(?<!\w)sand(?!\w)|loft\W{0,3}5[4-8](?!\d)",
+    ("golf_wedge", "lob"): r"(?<!\w)lob(?!\w)|loft\W{0,3}(?:59|6\d)(?!\d)",
+    ("golf_wedge", "gap"): r"(?<!\w)(?:gap|approach)(?!\w)|loft\W{0,3}(?:49|5[0-3])(?!\d)",
+    ("golf_wedge", "pitching"): r"(?<!\w)pitching(?!\w)|loft\W{0,3}4[4-8](?!\d)",
     ("table", "dining-set"): _DINING_SET_NAMES,
     ("garden_furniture", "table-and-chairs"): _GARDEN_SET_NAMES,
     ("garden_furniture", "table"): (
@@ -3709,7 +3719,7 @@ _PURPOSE_TOKENS = frozenset({"for", "with", "without", "gia", "me", "xoris", "ch
 # known kind for the search to be answered as that kind: "lenovo thinkpad 16gb ram"
 # names no kind PicWise knows, and the 59 products carrying its words are laptops.
 _DOMINANT_KIND_SHARE = 2 / 3
-_KIND_MARKERS = frozenset({ACCESSORY_MARKER, UNCERTAIN_MARKER, PET_MARKER, CAMPING_MARKER})
+_KIND_MARKERS = frozenset({ACCESSORY_MARKER, UNCERTAIN_MARKER, PET_MARKER, CAMPING_MARKER, JUNIOR_MARKER})
 # A second kind holding this share of the answer to a one-word search makes it name
 # several kinds (`_head_names_several_kinds`).
 _AMBIGUOUS_FAMILY_SHARE = 0.1

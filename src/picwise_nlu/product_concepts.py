@@ -279,7 +279,7 @@ tap_and_die|HT||tap and die set,tap and die sets,tap die set,tap die sets,tap an
 grease_gun|HT||grease gun,grease guns,grease pump,grease pumps|γρασαδόρος,γρασαδόροι
 pipe_cutter|HT||pipe cutter,pipe cutters,tube cutter,tube cutters,tubing cutter,tubing cutters|σωληνοκόφτης,σωληνοκόφτες
 bolt_cutters|HT||bolt cutters,bolt cutter,bolt cropper,bolt croppers|μπετοψάλιδο,κόφτης μπουλονιών
-wire_cutters|HT||wire cutters,wire cutter,side cutters,side cutter,cable cutters,cable cutter,diagonal cutters,diagonal cutter,cable cropper,cable croppers,cable shears,cutting nippers,cutting nipper,cutting pliers|πλαγιοκόφτης,κόφτης καλωδίων
+wire_cutters|HT||wire cutters,wire cutter,side cutters,side cutter,cable cutters,cable cutter,diagonal cutters,diagonal cutter,cable cropper,cable croppers,cable shears,cutting nippers,cutting nipper|πλαγιοκόφτης,κόφτης καλωδίων
 wire_strippers|HT||wire strippers,wire stripper,cable strippers,cable stripper,wire stripping pliers|απογυμνωτής καλωδίων
 riveter|HT||riveter,riveters,rivet gun,rivet guns,pop rivet gun,pop rivet guns,riveter gun,riveter guns,riveting tool,riveting tools,rivet nut tool,rivet nut tools|πριτσιναδόρος,πριτσιναδόροι
 pin_punch|HT||pin punch,pin punches,pin punch set,pin punch sets,~punch set,~punch sets,centre punch,centre punches,center punch,hollow punch set,number punch set,letter punch set|ζουμπάς,ζουμπάδες
@@ -290,7 +290,7 @@ clamp|HT||~clamp,~clamps,g clamp,g clamps,screw clamp,screw clamps,bar clamp,bar
 bench_vice|HT||bench vice,bench vices,engineers vice,engineers vices,woodworking vice,woodworking vices,drill press vice,drill press vices,~vice|μέγγενη,μέγγενες
 trowel|HT||trowel,trowels|μυστρί,μυστριά
 sanding_block|HT||sanding block,sanding blocks,hand sanding block,hand sanding blocks,hand sander,hand sanders,hand sanding pad,hand sanding pads|τάκος τριψίματος
-knife_sharpener|HT||knife sharpener,knife sharpeners,sharpening stone,sharpening stones,sharpening steel,sharpening steels,whetstone,whetstones,blade sharpener,blade sharpeners,tool sharpener,tool sharpeners|ακονιστήρι,ακονιστήρια
+sharpener|HT||~sharpener,~sharpeners,knife sharpener,knife sharpeners,blade sharpener,blade sharpeners,tool sharpener,tool sharpeners,sharpening stone,sharpening stones,sharpening steel,sharpening steels,whetstone,whetstones|ακονιστήρι,ακονιστήρια
 caulking_gun|HT||caulking gun,caulking guns,caulk gun,caulk guns,sealant gun,sealant guns,mastic gun,mastic guns,silicone gun,silicone guns,foam gun,foam guns|πιστόλι σιλικόνης
 allen_keys|HT||allen keys,allen key,allen key set,allen key sets,hex keys,hex key,hex key set,hex key sets,hexagon key,hexagon keys,torx key,torx keys|κλειδιά άλεν,κλειδί άλεν
 paint_brush|HT||paint brush,paint brushes,paintbrush,paintbrushes,paint brush set,paint brush sets,decorating brush,decorating brushes|πινέλο,πινέλα
@@ -315,7 +315,7 @@ tool_chest|HT||tool chest,tool chests,tool cabinet,tool cabinets,roller cabinet,
 tool_bag|HT||tool bag,tool bags,tool backpack,tool backpacks,tool holdall,tool holdalls,tool belt,tool belts|τσάντα εργαλείων
 multimeter|HT||multimeter,multimeters,clamp meter,clamp meters|πολύμετρο
 soldering_iron|HT||soldering iron|κολλητήρι
-hand_saw|HT||hand saw,hand saws,pruning saw,pruning saws|πριόνι,πριόνια,πριόνι κλαδέματος
+hand_saw|HT||hand saw,hand saws,pruning saw,pruning saws,hand tile saw,hand tile saws|πριόνι,πριόνια,πριόνι κλαδέματος
 work_gloves|HT|gloves|work gloves|γάντια εργασίας
 lawn_mower|GA||lawn mower,lawn mowers,lawnmower,mower|χλοοκοπτικό,χλοοκοπτικά,μηχανή γκαζόν
 robot_mower|GA|lawn_mower|robotic lawn mower,robot mower,robot lawn mower|ρομποτικό χλοοκοπτικό
@@ -341,7 +341,8 @@ blood_pressure_monitor|HE||blood pressure monitor,blood pressure monitors,bp mon
 thermometer|HE||thermometer,thermometers|θερμόμετρο,θερμόμετρα
 pulse_oximeter|HE||pulse oximeter,oximeter|οξύμετρο,παλμικό οξύμετρο
 smoke_detector|HE||smoke detector,smoke alarm,carbon monoxide detector|ανιχνευτής καπνού,ανιχνευτής μονοξειδίου
-safe|HE||~safe,~safes,home safe,home safes,security safe,security safes,office safe,office safes,key safe,key safes,underfloor safe,underfloor safes,floor safe,floor safes,wall safe,wall safes,deposit safe,deposit safes,hotel safe,hotel safes,laptop safe,laptop safes,~safe box,~safe boxes|χρηματοκιβώτιο,χρηματοκιβώτια
+safe|HE||~safe,~safes,home safe,home safes,security safe,security safes,office safe,office safes,underfloor safe,underfloor safes,floor safe,floor safes,wall safe,wall safes,deposit safe,deposit safes,hotel safe,hotel safes,laptop safe,laptop safes,~safe box,~safe boxes|χρηματοκιβώτιο,χρηματοκιβώτια
+key_safe|HE||key safe,key safes,key cabinet,key cabinets|κλειδοθήκη ασφαλείας,κλειδοθήκες ασφαλείας
 bathroom_scale|HE||bathroom scale,bathroom scales,body scale|ζυγαριά μπάνιου,ζυγαριά
 massager|HE||massager,massage gun|συσκευή μασάζ
 glucose_meter|HE||glucose meter,blood glucose meter|μετρητής σακχάρου,σακχαρόμετρο
@@ -506,7 +507,8 @@ golf_driver|BK|golf_club|golf driver,golf drivers|ντράιβερ γκολφ
 fairway_wood|BK|golf_club|fairway wood,fairway woods,golf fairway wood,golf fairway woods,golf wood,golf woods|ξύλα γκολφ
 golf_hybrid|BK|golf_club|golf hybrid,golf hybrids,golf hybrid club,golf hybrid clubs,golf rescue,golf rescues,golf rescue club,golf rescue clubs|υβριδικά μπαστούνια γκολφ
 golf_irons|BK|golf_club|golf irons,golf iron,golf iron set,golf iron sets|σίδερα γκολφ
-golf_wedge|BK|golf_club|golf wedge,golf wedges,sand wedge,sand wedges,lob wedge,lob wedges,gap wedge,gap wedges,pitching wedge,pitching wedges,golf chipper,golf chippers|γουέτζ γκολφ
+golf_wedge|BK|golf_club|golf wedge,golf wedges,sand wedge,sand wedges,lob wedge,lob wedges,gap wedge,gap wedges,pitching wedge,pitching wedges|γουέτζ γκολφ
+golf_chipper|BK|golf_club|golf chipper,golf chippers|τσίπερ γκολφ
 putter|BK|golf_club|putter,putters,golf putter,golf putters|πάτερ γκολφ
 golf_set|BK|golf_club|golf club set,golf club sets,golf clubs set,golf package set,golf package sets,~golf set,~golf sets,~set of golf clubs|σετ γκολφ
 golf_balls|BK||golf balls,golf ball|μπάλες γκολφ,μπαλάκια γκολφ
@@ -523,7 +525,7 @@ golf_net|BK||golf net,golf nets,golf practice net,golf practice nets,golf hittin
 golf_tees|BK||golf tees,golf tee|καρφάκια γκολφ
 golf_ball_retriever|BK||golf ball retriever,golf ball retrievers,ball retriever,ball retrievers|μαζευτήρι για μπάλες γκολφ
 golf_ball_marker|BK||golf ball marker,golf ball markers,ball marker,ball markers|σημάδι για μπάλα γκολφ
-resistance_band|BK||resistance bands,resistance band,exercise bands,exercise band,resistance tube,resistance tubes,power tube,power tubes,resistance loop,resistance loops,~power band,~power bands,~workout bands|λάστιχα γυμναστικής,λάστιχο γυμναστικής
+resistance_band|BK||resistance bands,resistance band,exercise bands,exercise band,resistance tube,resistance tubes,power tube,power tubes,resistance loop,resistance loops,~power band,~power bands,~workout bands,resistance band light,resistance tube light,pilates band,pilates bands|λάστιχα γυμναστικής,λάστιχο γυμναστικής
 skipping_rope|BK||skipping rope,skipping ropes,jump rope,jump ropes,speed rope,speed ropes|σχοινάκι,σχοινάκια
 foam_roller|BK||foam roller,foam rollers|κύλινδρος μασάζ
 ankle_weights|BK||ankle weights,ankle weight,wrist weights,wrist weight,ankle wrist weights|βάρη αστραγάλων
@@ -534,6 +536,8 @@ yoga_block|BK||yoga block,yoga blocks,yoga brick,yoga bricks|τουβλάκι γ
 tennis_racket|BK||tennis racket,tennis rackets,tennis racquet,tennis racquets|ρακέτα τένις,ρακέτες τένις
 squash_racket|BK||squash racket,squash rackets,squash racquet,squash racquets|ρακέτα σκουός
 trampoline|BK||trampoline,trampolines|τραμπολίνο,τραμπολίνα
+paddle_board|BK||paddle board,paddle boards,paddleboard,paddleboards,sup board,sup boards|σανίδα sup,σανίδες sup
+kayak|BK||kayak,kayaks|καγιάκ
 dice|BK||dice,dice set,dice sets|ζάρια
 football|BK||football,soccer ball,~ball|μπάλα,μπάλες,μπάλα ποδοσφαίρου
 basketball|BK||basketball,basketballs|μπάλα μπάσκετ,μπάλες μπάσκετ
@@ -803,18 +807,20 @@ laptop | macbook; mac book: macbook; chromebook
 golf_bag | golf stand bag: stand; golf cart bag: cart; golf trolley bag: cart; golf carry bag: carry
 golf_travel_cover | golf bag rain cover: rain; golf rain cover: rain
 golf_trolley | golf push trolley: push; golf pull trolley: push; golf push cart: push; golf electric trolley: electric
-golf_wedge | golf chipper: chipper
+golf_wedge | sand wedge: sand; lob wedge: lob; gap wedge: gap; pitching wedge: pitching
+golf_grip | putter grip: putter
+golf_headcover | driver headcover: driver; putter headcover: putter; putter cover: putter
 golf_rangefinder | golf laser: laser; golf gps: gps
 golf_launch_monitor | golf simulator: simulator
 clamp | screw clamp: screw; bar clamp: bar; sash clamp: sash; spring clamp: spring; quick clamp: quick; trigger clamp: trigger; toggle clamp: toggle
 bench_vice | drill press vice: drill
-pin_punch | centre punch: centre; center punch: centre; hollow punch set: hollow; number punch set: number; letter punch set: letter
+pin_punch | punch set: set; pin punch set: set; centre punch: centre; center punch: centre; hollow punch set: hollow; number punch set: number; letter punch set: letter
 wire_cutters | side cutter: side; cable cutter: cable; diagonal cutter: diagonal; cable cropper: cable; cable shear: cable
 hand_plane | block plane: block; smoothing plane: smoothing; rebate plane: rebate; jointer plane: jointer; jack plane: jack
 paddle_mixer | cement mixer: cement; concrete mixer: concrete; plaster mixer: plaster; mortar mixer: mortar
 torch | led torch: led; pen torch: pen; rechargeable torch: rechargeable; pocket torch: pocket
 work_light | inspection light: inspection; inspection lamp: inspection
-safe | key safe: key; underfloor safe: underfloor; floor safe: floor; wall safe: wall; deposit safe: deposit; hotel safe: hotel; laptop safe: laptop
+safe | underfloor safe: underfloor; floor safe: floor; wall safe: wall; deposit safe: deposit; hotel safe: hotel; laptop safe: laptop
 glassware | wine glass: wine; beer glass: beer; pint glass: pint; whisky glass: whisky; whiskey glass: whisky; gin glass: gin; shot glass: shot; champagne flute: champagne; champagne glass: champagne; cocktail glass: cocktail; highball glass: highball; tankard
 hammer | mallet; rubber mallet: mallet; sledge hammer: sledge; sledgehammer: sledge; claw hammer: claw; club hammer: club
 garden_shed | bike shed: bike; metal shed: metal
@@ -824,7 +830,15 @@ tool_bag | tool backpack: backpack; tool belt: belt
 bathroom_cabinet | vanity unit: vanity; bathroom vanity unit: vanity
 kitchen_unit | kitchen wall unit: wall; kitchen base unit: base
 sack_truck | platform trolley: platform
-steel_rule | folding rule: folding
+steel_rule | folding rule: folding; steel rule: steel; steel ruler: steel
+sharpener | knife sharpener: knife; sharpening stone: stone; whetstone: stone; sharpening steel: steel
+tap_and_die | tap and die set: set; tap die set: set; thread tap set: set; tap and split die set: set
+pry_bar | pry bar set: set
+paint_brush | paint brush set: set
+paint_roller | paint roller set: set
+allen_keys | allen key set: set; hex key set: set
+dice | dice set: set
+gear_puller | puller set: set
 stud_finder | cable detector: cable; cable sensor: cable; pipe detector: pipe
 """
 

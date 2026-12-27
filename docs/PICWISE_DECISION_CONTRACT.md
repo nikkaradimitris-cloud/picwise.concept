@@ -702,6 +702,31 @@ shop's title or type gains only the names that can say nothing else.
 
 Pinned by `tests/test_picwise_shoppers_words.py`. A price written in a search: "The price bar" below.
 
+## Golf and tools, 2026-12-28
+
+The first shop that pays and sells golf (Discount Golf Store) and the first that pays and sells tools (My Tool Shed) came in on
+the night of 27/12, and no kind read 3,090 of the 3,388 products of the one and 1,082 of the 4,474 of the other: on the live site
+"putter", "golf balls", "golf clubs", "golf trolley", "tape measure", "trampoline" and "paint brush" found nothing, and "wood
+router" the networks' routers.
+
+1. **A word on its own aisle.** Golf's words name other things everywhere else (a driver, irons, a wedge, woods), and so do a
+   fitter's tap, a joiner's router, a file, a plane. They are read as golf's only on Google's shelves of golf or under a shop's
+   type "Golf", the last of golf's nouns in the title being the product ("Hybrid 14 Golf Stand Bag" is a bag, "Driver Headcover" a
+   headcover) and what goes with it being none of it ("Golf Trolley Steering Knob"); as a tool's only on that tool's shelf
+   (`picwise_nlu/aisle_words.py`).
+2. **In a search**, beside the word "golf", the name of a maker of golf's ("taylormade driver", "ping irons") or what only a club
+   has ("stiff shaft driver"); "bosch router" and "plunge router" are a joiner's. "Irons" alone presses clothes. A car called
+   Golf is no golf.
+3. **"Golf" and "golf clubs" alone** ask which, as every general word does.
+4. **Kinds of their own** for the tools, the sports goods and the things of a home that the shops sell and the vocabulary had no
+   name for: ratchets, riveters, grease guns, planers, table saws, torches, work lights, impact wrenches (no more spanners), safes,
+   trampolines, sheds, resistance bands, mugs. A shop's department ("Hand Tools", "Tennis") says no kind.
+5. **A word spelt right is not corrected** by a doubled letter either: a "2026 planner" is no planer. A name of several words typed
+   as one ("pillowcase") is that name, and a plural asks for what its singular asks ("whisky glasses").
+6. A ball "refinished" is not new.
+
+Pinned by `tests/test_picwise_golf_and_tools.py`.
+
 ## Offers first, decided by the owner, 2026-11-01
 
 **Rules 1 and 2 changed on 2026-11-15** ("The price after offers" below): the products on

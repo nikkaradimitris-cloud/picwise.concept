@@ -58,7 +58,7 @@ from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
 
-from .aisle_words import golf_kind, is_golfs, search_on_its_aisle, title_on_its_shelf
+from .aisle_words import GOES_WITH, golf_kind, is_golfs, search_on_its_aisle, title_on_its_shelf
 from .english_number import english_other_number, english_word_in_other_number
 from .misspelling_variants import english_layout_text_to_greek
 from .product_concepts import (
@@ -1552,6 +1552,7 @@ _SHELVES_OF_THEIR_OWN = {
     "masonry trowels": "Trowels",
     "security safes": "Security Safes",
     "exercise equipment mats": "Exercise Mats",
+    "punching & training bags": "Punching Bags",
 }
 
 
@@ -1852,7 +1853,10 @@ def annotate_product_concepts(product_type: str, category: str, title: str) -> f
     reads against the buyer's words: a dog bed answers "dog bed", not "bed".
     """
     title = _title_to_read(title)
-    kinds = _golfs_kinds(product_type, category, title) or _annotate_kinds(product_type, category, title)
+    golfs = _golfs_kinds(product_type, category, title)
+    if golfs is not None:
+        return golfs
+    kinds = _annotate_kinds(product_type, category, title)
     if any(kind in kinds and named.search(title) for kind, named in _NAMED_ALIKE.items()):
         return frozenset({ACCESSORY_MARKER})
     if "tyres" in kinds and "motorcycle_tyres" not in kinds and _A_MOTORCYCLE_S_TYRE_RE.search(title):
@@ -1867,10 +1871,11 @@ def kinds_before_the_aisle_rule(product_type: str, category: str, title: str) ->
     its aisle's departments (`_aisle_may_hold`, owner, 2026-10-25), and a type's or
     shelf's kind too (owner, 2026-11-05), so the build's note can say which products that
     rule made doubtful. Measured only: no search reads it."""
+    golfs = _golfs_kinds(product_type, category, title)
+    if golfs is not None:
+        return golfs
     return _with_context_markers(
-        _golfs_kinds(product_type, category, title) or _annotate_kinds(product_type, category, title, aisle_rule=False),
-        category,
-        title,
+        _annotate_kinds(product_type, category, title, aisle_rule=False), category, title
     )
 
 
@@ -1886,9 +1891,18 @@ def _golfs_kinds(product_type: str, category: str, title: str) -> frozenset[str]
     lead = _GOLFS_LEAD_RE.split(str(title or ""), maxsplit=1)[0].replace(" + ", " and ")
     words = normalize_understanding_text(lead).split()
     lead = " ".join(words[: next((at for at, word in enumerate(words) if word in _PURPOSE_WORDS), len(words))])
-    names_another = any(not span.concept_id.startswith(("golf_", "putter", "fairway")) for span in _concepts_in_text(lead))
-    kind = golf_kind(product_type, category, lead, names_another)
-    return frozenset(broader_concepts(kind)) if kind is not None else None
+    kind = golf_kind(
+        product_type,
+        category,
+        lead,
+        lambda text: any(not span.concept_id.startswith(("golf_", "putter", "fairway")) for span in _concepts_in_text(text)),
+    )
+    if kind is None:
+        return None
+    if kind == GOES_WITH:
+        return frozenset({ACCESSORY_MARKER})
+    juniors = {JUNIOR_MARKER} if _FOR_JUNIORS_RE.search(title) else set()
+    return frozenset({*broader_concepts(kind), *juniors})
 
 
 def _with_context_markers(kinds: frozenset[str], category: str, title: str) -> frozenset[str]:
@@ -1986,7 +2000,8 @@ def _annotate_kinds(product_type: str, category: str, title: str, *, aisle_rule:
         if apart is not None:
             bases = list(dict.fromkeys(apart if base == "printer" else base for base in bases))
     if not bases:
-        if _type_is_informative(product_type) and not _is_a_shop_of_jewellery(product_type):
+        informative = _type_is_informative(product_type) and not _is_a_shop_of_jewellery(product_type)
+        if informative or normalize_understanding_text(product_type) in _DEPARTMENTS_OF_TOOLS:
             # The type is the authority, and it names no kind PicWise knows. Reading the
             # kind off the title instead turned "Temperature & Humidity Sensors" into
             # monitors and "Computer Cooling Systems" into fans. The title is still
@@ -2000,6 +2015,7 @@ def _annotate_kinds(product_type: str, category: str, title: str, *, aisle_rule:
                 and not _type_ends_in_another_products_word(product_type, lead_head)
             ):
                 return frozenset(broader_concepts(lead_head))
+        if informative:
             # Natkina types its rings "Jewellery > Rings" on Google's "Jewelry > Rings": the type
             # names the kind Google's shelf names by the same weak form (`_type_names_the_weak_kind`).
             weak = _weak_kind_of_the_shelf(category)
@@ -2191,6 +2207,14 @@ UNCERTAIN_MARKER = "__uncertain_kind__"
 # a bed for a tent. The search answers "bed" without them and "dog bed" with them.
 PET_MARKER = "__pet__"
 CAMPING_MARKER = "__camping__"
+# A child's golf club, a third of the length: the cheapest "golf driver" was one of U.S. Kids' for a five-year-old
+# (27 December 2026). "Junior golf set" and "kids golf clubs" ask for them.
+JUNIOR_MARKER = "__junior__"
+_FOR_JUNIORS_RE = re.compile(r"(?<!\w)(?:kids?|juniors?|youths?|children'?s?)(?!\w)", flags=re.IGNORECASE)
+_JUNIOR_WORDS = frozenset(
+    "kid kids kid's junior juniors junior's child child's children childrens children's youth youths boy boys boy's girl girls girl's "
+    "toddler toddlers son daughter grandson granddaughter".split()
+)
 
 _PET_WORDS = frozenset(
     normalize_understanding_text(word)
@@ -2271,11 +2295,12 @@ def _shop_path_type(product_type: str) -> str:
     return segments[-1]
 
 
+_DEPARTMENTS_OF_TOOLS = frozenset({"hand tools", "power tools", "garden tools"})
 _UNINFORMATIVE_TYPES = frozenset(
     {
         # A tool shop's departments and a sports shop's: My Tool Shed types its tape measures "Hand Tools" and Workout For
         # Less its rackets "Tennis", so all 56 of the one and 12 of the other were doubtful (27 December 2026).
-        "hand tools", "power tools", "garden tools", "tennis", "squash", "badminton", "other sports",
+        *_DEPARTMENTS_OF_TOOLS, "tennis", "squash", "badminton", "other sports",
         "", "not categorized", "uncategorized", "other", "others", "general", "misc",
         "miscellaneous", "n/a", "na", "none", "default", "product", "products", "all",
     }
@@ -2809,6 +2834,9 @@ def _lead_tail_kind(lead: str, category: str, first: str | None) -> str | None:
     if not spans:
         return None
     tokens = normalize_understanding_text(lead).split()
+    if "free" in tokens[: spans[-1].start] and any(span.end == tokens.index("free") for span in _concepts_in_text(lead)):
+        # "... Motorised Treadmill Free Fitness Watch & Water Bottle": what comes with it.
+        return None
     before = tokens[spans[-1].start - 1] if spans[-1].start > 0 else ""
     if before and (any(ch.isdigit() for ch in before) or _MEASUREMENT_RE.match(before)):
         return None
@@ -3343,6 +3371,9 @@ def _is_product_noun_of_another_kind(
     word = tokens[index]
     if word not in _product_nouns() or _is_descriptor_word(word):
         return False
+    if word in {"level", "grade", "stage"} and tokens[index + 1 : index + 2] and tokens[index + 1].isdigit():
+        # "Power Tube Level 1": which of them it is, no spirit level.
+        return False
     if index > 0 and _MEASUREMENT_RE.match(tokens[index - 1]):
         # "7-Fin", "4-Seater", "2 Slice": a count of the noun is a spec of the product.
         return False
@@ -3636,6 +3667,8 @@ def query_allows_context(tokens: tuple[str, ...], marker: str) -> bool:
         return bool(words & _PET_WORDS)
     if marker == CAMPING_MARKER:
         return bool(words & _CAMPING_WORDS)
+    if marker == JUNIOR_MARKER:
+        return bool(words & _JUNIOR_WORDS)
     return True
 
 
