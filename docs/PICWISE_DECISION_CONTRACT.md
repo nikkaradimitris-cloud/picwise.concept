@@ -816,7 +816,10 @@ could not ask well, "vitamins" showed perfume, and "quilt cover" and "car cover"
     Arbors & Pergolas" for "trellis"), by the title for a search whose every word it has ("door wedge", "moses basket";
     `search_selection._called_so_by_their_shop`). Drinks are of a category that his list closes: "wine" puts nothing in their place.
 14. **General words of the tools are asked apart**: "hand tools" with spanners first and no drill, "power tools", "tool kit", "saw",
-    "garden tools"; "glasses" and "chest" ask which are meant, "heating" offers heaters and radiators.
+    "garden tools"; "glasses" and "chest" ask which are meant, "heating" offers heaters and radiators. A sport by its name alone
+    ("tennis", "squash", "padel", "yoga") shows what it is played with first: its cheapest is a grip.
+15. **A dining table sold with its chairs seats as many**: "6 seater dining set" is answered by "Dining Table + 6 Chairs". A golf
+    club is asked for by its number as its shop writes it ("3 wood": "Loft:3Wood 15*").
 
 Pinned by `tests/test_picwise_everyday_words.py` and `tests/test_picwise_strict_kind_reading.py`.
 

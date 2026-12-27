@@ -64,6 +64,8 @@ _TOPS = (
     (r"(?<!\w)jersey\Z", "jersey"),
     (r"(?<!\w)(?:top|tunic)\Z", "top"),
     (rf"(?<![\w/]){_ZIP}(?!\w)", "quarter_zip"),
+    # "Midlayer Fleece", "Zip Through Fleece", "Essentials Crew Fleece": what is worn as one, not what is made of it.
+    (r"(?<!\w)fleece(?: (?:pullover|crew|top))?\Z", "fleece"),
 )
 _BOTTOMS = (
     (r"(?<!\w)(?:sweatpants?|sweats|track (?:pants?|bottoms?)|joggers?|jogging bottoms)\Z", "joggers"),
@@ -78,7 +80,7 @@ _BOTTOMS = (
 )
 _OUTER = (
     (r"(?<!\w)waistcoat\Z", "waistcoat"),
-    (r"(?<!\w)(?:gilet|bodywarmer|body warmer)(?: (?:ladies|mens|women'?s|men'?s))?\Z", "gilet"),
+    (r"(?<!\w)(?:gilet|bodywarmer|body warmer|fleece vest)(?: (?:ladies|mens|women'?s|men'?s))?\Z", "gilet"),
     (r"(?<!\w)blazer\Z", "blazer"),
     (r"(?<!\w)(?:jacket|coat|parka|windbreaker)\Z", "jacket"),
 )
@@ -179,7 +181,10 @@ _ON_THE_SHELF: dict[str, tuple[tuple[re.Pattern[str], str], ...]] = {
     "watering & irrigation": _rules((r"(?<!\w)(?:easyfeed|flood (?:&|and) drain system|autopot system)(?!\w)(?!.*(?<!\w)remote(?!\w))", "hydroponic_system")),
     "water filters": _rules((r"(?<!\w)flood (?:&|and) drain system", "hydroponic_system")),
     "humidifiers": _rules((r"(?<!\w)humid(?:i)?fi?er(?!\w)", "humidifier")),
-    "supports & braces": _rules((r"(?<!\w)(?:sleeves?|supports?|braces?|wraps?|shin guards?|straps?)(?!\w)", "joint_support")),
+    "supports & braces": _rules((r"(?<!\w)shin (?:guard|pad)s?(?!\w)", "shin_guards"),
+                                (r"(?<!\w)(?:sleeves?|supports?|braces?|wraps?|straps?)(?!\w)", "joint_support")),
+    # A house's washer of carpets that its shop files with a car's cleaners: it says its watts.
+    "vehicle carpet & upholstery cleaners": _rules((r"(?<!\w)carpet (?:washer|cleaner)(?!\w).*(?<!\w)\d{3,4} ?w(?!\w)", "carpet_cleaner")),
     "vitamins & supplements": _rules((r"", "vitamins")),
     "perfume & cologne": _rules((r"(?<!\w)(?:body|hair|fragrance|perfume)(?: hair)? (?:mists?|sprays?)(?!\w)", "body_mist")) + _A_PERFUME,
     "bath & body gift baskets": _A_PERFUME,
@@ -369,6 +374,10 @@ _CLOTHES_SHELVES = frozenset(
 )
 
 
+# What stands there and is read as an accessory of another thing is asked about again.
+_SHELVES_WITH_NO_ACCESSORIES = _CLOTHES_SHELVES | {"vehicle carpet & upholstery cleaners"}
+
+
 def _shelf_of(category: str) -> str:
     return " ".join(str(category or "").split(" || ")[0].split(">")[-1].lower().split())
 
@@ -393,9 +402,10 @@ def second_kind(product_type: str, category: str, title: str, *, an_accessory: b
     accessory is asked about on the shelves of clothes alone, which hold none: a "Shirt & Tie" there is a slogan."""
     shelf = _shelf_of(category)
     text = " ".join(str(title or "").split())
+    an_accessory = an_accessory and shelf not in _SHELVES_WITH_NO_ACCESSORIES
     if _TYPED_STRING_LIGHTS_RE.search(str(product_type or "")) and _STRING_LIGHTS_RE.search(text):
         return "string_lights"
-    if not shelf or (an_accessory and shelf not in _CLOTHES_SHELVES):
+    if not shelf or an_accessory:
         return None
     if shelf in _CLOTHES_SHELVES:
         typed = next((kind for words, kind in _TYPED_BY_GARMENT if words.search(" ".join(str(product_type or "").split()))), None)
@@ -458,6 +468,9 @@ _SEARCH_SAYS = _rules(
      r"\d+k|\d+) )*)studs\Z", r"\1stud earrings"),
     (r"(?<!\w)edt(?!\w)", "eau de toilette"),
     (r"(?<!\w)edp(?!\w)", "eau de parfum"),
+    # Every golf watch is one, so that few titles say it; "GPS" alone is a smartwatch's.
+    (r"(?<!\w)(?:golf gps|gps golf) (watch(?:es)?)(?!\w)", r"golf \1"),
+    (r"(?<!\w)fleece vest(s?)(?!\w)", r"fleece gilet\1"),
 )
 
 

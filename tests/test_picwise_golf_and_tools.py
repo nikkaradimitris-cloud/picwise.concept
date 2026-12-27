@@ -209,7 +209,15 @@ class ASearchTests(unittest.TestCase):
             ("ping g430 irons", "golf_irons", ("ping", "g430")),
             ("cobra hybrid", "golf_hybrid", ("cobra",)),
             ("stiff shaft driver", "golf_driver", ("stiff", "shaft")),
-            ("taylormade 3 wood", "fairway_wood", ("taylormade", "3")),
+            # The titles say "Loft:3Wood 15*" and "Loft:4Hybrid 20*"; "3 wood" alone had answered with every loft.
+            ("taylormade 3 wood", "fairway_wood", ("taylormade", "3wood")),
+            ("3 wood", "fairway_wood", ("3wood",)),
+            ("callaway 4 hybrid", "golf_hybrid", ("callaway", "4hybrid")),
+            ("5 iron", "golf_irons", ("5",)),
+            ("7 iron golf club", "golf_irons", ("7",)),
+            ("cart bag", "golf_bag", ("cart",)),
+            ("stand bag", "golf_bag", ("stand",)),
+            ("garmin golf gps watch", "watch", ("garmin", "golf")),
             ("titleist pro v1 balls", "golf_balls", ("titleist", "pro", "v1")),
             ("golf waterproof bag", "golf_bag", ("waterproof",)),
             ("golf stand bag", "golf_bag", ("stand",)),
@@ -295,6 +303,8 @@ CLUBS = _golf(
     ("Fixturon Reva Women's Golf Driver - Hand:Right-Loft:12.0*-Flex:Ladies", "Golf Clubs"),
     ("Fixturon Tour Package Set - Hand:Right", "Golf Clubs"),
     ("Fixturon Tour Golf Balls - White Dozen", "Golf Balls"),
+    ("Fixturon Rogue Golf Fairway Wood - Hand:Right-Loft:3Wood 15*-Flex:Stiff", "Golf Clubs"),
+    ("Fixturon Rogue Golf Fairway Wood - Hand:Right-Loft:5Wood 18*-Flex:Stiff", "Golf Clubs"),
 )
 
 
@@ -321,6 +331,11 @@ class GolfsAnswersTests(unittest.TestCase):
         self._found("sand wedge", "56.10")
         self._found("lob wedge", "60.08")
         self._found("left handed golf wedge", "Jaws")
+
+    def test_a_wood_by_its_number(self) -> None:
+        self._found("3 wood", "Loft:3Wood")
+        self._found("fixturon 5 wood", "Loft:5Wood")
+        self._found("fairway wood", "Loft:3Wood", "Loft:5Wood")
 
 
 class TheVocabularyTests(unittest.TestCase):

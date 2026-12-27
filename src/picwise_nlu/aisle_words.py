@@ -220,6 +220,10 @@ _SAID_OF_CLUBS_RE = re.compile(r"(?<!\w)(?:shafts?|graphite|loft|handicap)(?!\w)
 _THE_WORD_GOLF_RE = re.compile(r"(?<!\w)golf(?!\w)")
 # "Golf mk7 mats", "vw golf boot mat", a gift set, table tennis: none of golf's.
 _A_CAR_CALLED_GOLF_RE = re.compile(r"(?<!\w)(?:vw|volkswagen|gti|gtd|tdi|tsi|mk ?\d|car|boot|floor|alloys?|tyres?|wheels?|gifts?|ping pong)(?!\w)")
+# A club asked for by its number, at the end of a search or before what only a club has.
+_A_CLUB_BY_ITS_NUMBER_RE = re.compile(
+    r"(?<!\w)([2-9]|11) ?(woods?|hybrids?|rescues?|irons?)(?= (?:golf )?clubs?\Z| (?:left|right|ladies|womens|mens)(?!\w)|\Z)"
+)
 # A ball asked for by its maker's line.
 _A_LINE_OF_BALLS_RE = re.compile(r"(?<!\w)(?:pro v1x?|chrome (?:soft|tour)|tp5x?|supersoft|ad333)(?!\w)")
 _MAKERS_OF_WOOD_ROUTERS_RE = re.compile(
@@ -237,6 +241,13 @@ def search_on_its_aisle(query: str) -> str:
         return query
     if _A_LINE_OF_BALLS_RE.search(query) and not re.search(r"(?<!\w)balls?(?!\w)", query):
         return f"{query} golf balls"
+    numbered = _A_CLUB_BY_ITS_NUMBER_RE.search(query)
+    if numbered:
+        # "3 wood", "callaway 4 hybrid": the titles say "Loft:3Wood 15*", "Loft:4Hybrid 20*"; irons are sold together.
+        number, club = numbered.group(1), numbered.group(2)[:4]
+        said = {"wood": f"{number}wood fairway wood", "iron": f"{number} golf irons"}.get(club, f"{number}hybrid golf hybrid")
+        after = re.sub(r"\A (?:golf )?clubs?(?!\w)", "", query[numbered.end():])
+        return " ".join(f"{_THE_WORD_GOLF_RE.sub(' ', query[: numbered.start()])} {said} {after}".split())
     if _THE_WORD_GOLF_RE.search(query) or _GOLF_MAKER_RE.search(query):
         words = _GOLF_WORD_RE
     elif _CLUB_MAKER_RE.search(query) or _SAID_OF_CLUBS_RE.search(query):

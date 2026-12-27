@@ -2017,6 +2017,8 @@ def _line_of_a_kind(kind: str, word: str, following: str) -> tuple[str, int]:
 
 _PACK_WORDS = frozenset({"set", "sets", "pack", "packs"})
 _COUNTED_WITH_ITS_COLOUR = frozenset({"chair", "chairs", "stool", "stools", "bench", "benches"})
+_SEATS = frozenset({"seater", "seaters", "seat", "seats", "person"})
+_SEAT_SETS = frozenset({"table", "garden_furniture"})
 
 
 def _pack_pattern(number: str, kind_names: str) -> re.Pattern[str]:
@@ -2156,14 +2158,17 @@ def _filter_units(
             noun = "|".join(re.escape(form) for form in _word_forms(following))
             # What comes with a table is counted with its colour and cloth: "& 4 Velvet Grey Chairs".
             between = r"[\s-]+(?:[a-z]+[\s-]+){0,3}" if following in _COUNTED_WITH_ITS_COLOUR else r"[\s-]*"
+            # A table for six is sold "+ 6 Chairs" too.
+            seats = rf"|(?<!\w){word}\s+(?:[a-z-]+\s+){{0,3}}(?:chairs|stools)(?!\w)" if following in _SEATS and kind in _SEAT_SETS else ""
             units.append(
                 _FilterUnit(
                     display=f"{sources.get(word, word)} {sources.get(following, following)}",
                     terms=(word, following),
                     pattern=re.compile(
-                        rf"(?<!\w){_NO_DECIMALS_TAIL}{word}(?:\s*\+\s*\d+)?{between}(?:{noun})(?!\w)", flags=re.IGNORECASE
+                        rf"(?<!\w){_NO_DECIMALS_TAIL}{word}(?:\s*\+\s*\d+)?{between}(?:{noun})(?!\w){seats}", flags=re.IGNORECASE
                     ),
                     known=True,
+                    by_words=not seats,
                 )
             )
             index += 2

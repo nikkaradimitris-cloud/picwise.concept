@@ -22,8 +22,8 @@ SPELT_RIGHT = frozenset(
     boulders bounties bouts bowel bowels bowers bowie bowler bowlers bowles brady brand brandi brando brands brandt
     brash brats breech breed breeders breeding breeds brees brock brothels brunette buddies budding buddy buffy
     bullies bulls bully bullying bunch bunches bunnies bunny buttery butts byers cabernet cafes caliber cameraman
-    cameroon campuses cannes captives cardinal cardinals carefree careless caress carol carrera carroll cartier
-    casey cassie caste castes catheter cause causes caves cease ceases certain chalmers chambers champaign
+    cameroon campuses cannes captives cardinal cardinals carefree careless caress carol carrera carroll carthage
+    cartier casey cassie caste castes catheter cause causes caves cease ceases certain chalmers chambers champaign
     changeable chara charged charitable charter charters chase chases chasm chats chico ching chinook choir choirs
     churches cinder cipher citywide clair clams classes cleanest cleanse cleansed click clicks cloak cloister
     closeness clots clover clump clumps coach coaches coals coast coasts coates cocker cocks coders coffers collagen

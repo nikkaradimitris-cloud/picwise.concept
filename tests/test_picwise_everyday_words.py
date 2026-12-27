@@ -696,6 +696,43 @@ class ThingsNoShopHasTests(unittest.TestCase):
                 self.assertEqual(self._found(query, *rows), {rows[0][0], rows[1][0]})
         self.assertEqual(self._found("induction hob", *rows), {rows[1][0], rows[2][0]})
 
+    def test_a_fleece_is_worn_as_one(self) -> None:
+        shelf = CLOTHES + "Activewear"
+        self.assertEqual(kinds("Sampleworks Midlayer Fleece - Wonder Blue - Blue / L", shelf), {"fleece", "jacket"})
+        self.assertEqual(kinds("Sampleworks Essentials Crew Fleece - Purple - Purple / M", CLOTHES + "Shirts & Tops"), {"fleece", "jacket"})
+        self.assertEqual(kinds("Sampleworks Adventure Fleece Vest - Sonic Ink - Blue / S", shelf), {"gilet"})
+        self.assertEqual(kinds("Sampleworks Vico Fleece Short - XL", shelf), {"shorts"})
+        self.assertEqual(understand_product_query("fleece vest").concept_id, "gilet")
+
+    def test_a_shelf_that_says_little_of_what_stands_on_it(self) -> None:
+        for title, shelf, kind in (
+            ("Sampleworks Legend Slate Coaster - No Work", "Arts & Entertainment > Party & Celebration > Gift Giving", "coaster"),
+            ("Deadlift Shin Guards (5mm) - 2XL", "Health & Beauty > Healthcare > Supports & Braces", "shin_guards"),
+            ("Knee Sleeves (7mm) - L", "Health & Beauty > Healthcare > Supports & Braces", "joint_support"),
+            ("1.1L Dual Tank Spot Cleaner & Carpet Washer 400W",
+             "Vehicles & Parts > Vehicle Parts & Accessories > Vehicle Maintenance, Care & Decor > Vehicle Cleaning > Vehicle Carpet & Upholstery Cleaners",
+             "carpet_cleaner"),
+        ):
+            with self.subTest(title=title):
+                self.assertEqual(kinds(title, shelf), {kind})
+        self.assertNotIn("carpet_cleaner", kinds("Sampleworks Carpet Cleaner Spray 500ml", "Vehicles & Parts > Vehicle Cleaning > Vehicle Carpet & Upholstery Cleaners"))
+
+    def test_a_table_sold_with_its_chairs_seats_as_many(self) -> None:
+        sets = "Furniture > Furniture Sets > Kitchen & Dining Furniture Sets"
+        rows = (("Fixturon Marble Effect Rectangle Dining Table + 6 Chairs - Chrome", sets), ("Fixturon Glass Dining Table & 4 Black Chairs", sets),
+                ("Fixturon Oak 6 Seater Dining Table", "Furniture > Tables > Kitchen & Dining Room Tables"),
+                ("Fixturon 6 Seater Dining Set Outdoor Furniture", "Furniture > Outdoor Furniture > Outdoor Furniture Sets"))
+        self.assertEqual(self._found("6 seater dining set", *rows), {rows[0][0]})
+        self.assertEqual(self._found("4 seater dining set", *rows), {rows[1][0]})
+        self.assertEqual(self._found("6 seater dining table", *rows), {rows[0][0], rows[2][0]})
+        self.assertEqual(self._found("6 seater garden dining set", *rows), {rows[3][0]})
+
+    def test_a_sport_by_its_name_alone_shows_what_it_is_played_with(self) -> None:
+        for query, first in (("squash", "squash racket"), ("badminton", "badminton racket"), ("tennis", "tennis racket"), ("yoga", "yoga mat")):
+            with self.subTest(query=query):
+                self.assertEqual(general_search(query).searches[0], first)
+        self.assertIsNone(general_search("tennis racket"))
+
     def test_general_words_of_two_things_are_asked_about(self) -> None:
         for query, first in (("hand tools", "spanner"), ("power tools", "drill"), ("saw", "circular saw"), ("glasses", "drinking glasses"),
                              ("tool kit", "socket set"), ("chest", "chest of drawers"), ("heating", "electric heater")):

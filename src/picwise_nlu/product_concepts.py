@@ -632,7 +632,7 @@ golf_chipper|BK|golf_club|golf chipper,golf chippers|τσίπερ γκολφ
 putter|BK|golf_club|putter,putters,golf putter,golf putters|πάτερ γκολφ
 golf_set|BK|golf_club|golf club set,golf club sets,golf clubs set,golf package set,golf package sets,~golf set,~golf sets,~set of golf clubs|σετ γκολφ
 golf_balls|BK||golf balls,golf ball|μπάλες γκολφ,μπαλάκια γκολφ
-golf_bag|BK||golf bag,golf bags,golf stand bag,golf stand bags,golf cart bag,golf cart bags,golf trolley bag,golf trolley bags,golf carry bag,golf carry bags,golf club bag,golf club bags|τσάντα γκολφ,τσάντες γκολφ
+golf_bag|BK||golf bag,golf bags,golf stand bag,golf stand bags,golf cart bag,golf cart bags,golf trolley bag,golf trolley bags,golf carry bag,golf carry bags,golf club bag,golf club bags,~stand bag,~stand bags,~cart bag,~cart bags|τσάντα γκολφ,τσάντες γκολφ
 golf_travel_cover|BK||golf travel cover,golf travel covers,golf travel bag,golf travel bags,golf flight bag,golf flight bags,golf flight cover,golf bag cover,golf bag covers,golf bag travel cover,golf bag travel covers,golf club travel bag,golf club travel bags,golf bag rain cover,golf bag rain covers,golf rain cover|κάλυμμα ταξιδιού για τσάντα γκολφ
 golf_trolley|BK||golf trolley,golf trolleys,golf push trolley,golf push trolleys,golf pull trolley,golf electric trolley,golf electric trolleys,golf push cart,golf push carts|τρόλεϊ γκολφ,καρότσι γκολφ
 golf_glove|BK||golf gloves,golf glove|γάντι γκολφ,γάντια γκολφ
@@ -1026,6 +1026,7 @@ blanket | fleece blanket: fleece; electric blanket: electric; heated blanket: he
 cushion | scatter cushion: scatter; cushion cover: cover; seat cushion: seat; garden cushion: garden
 guitar | acoustic guitar: acoustic; electric guitar: electric; bass guitar: bass; classical guitar: classical; ukulele
 hob | hot plate: hot; hotplate: hot
+mug | travel mug: travel
 flowers | dried flower: dried; artificial flower: artificial; fake flower: artificial
 drinks | whisky; whiskey; vodka; gin; rum; tequila; brandy; cognac; bourbon; champagne; prosecco; beer; lager; cider; wine; red wine: red; white wine: white; rose wine: rose; sparkling wine: sparkling
 hair_accessories | hair tie: tie; hair band: band; hairband; hair clip: clip; hair slide: slide; hair bow: bow; hair claw: claw; hair grip: grip; hair pin: pin; scrunchie; headband
@@ -1075,7 +1076,7 @@ perfume | aftershave: men; after shave: men
 exercise_bike | spin bike: spin; spinning bike: spin
 laptop | macbook; mac book: macbook; chromebook
 propagator | heated propagator: heated
-golf_bag | golf stand bag: stand; golf cart bag: cart; golf trolley bag: cart; golf carry bag: carry
+golf_bag | golf stand bag: stand; stand bag: stand; golf cart bag: cart; cart bag: cart; golf trolley bag: cart; golf carry bag: carry
 golf_travel_cover | golf bag rain cover: rain; golf rain cover: rain
 golf_trolley | golf push trolley: push; golf pull trolley: push; golf push cart: push; golf electric trolley: electric
 golf_wedge | sand wedge: sand; lob wedge: lob; gap wedge: gap; pitching wedge: pitching

@@ -3235,6 +3235,8 @@ _SUB_AISLE_HOLDS = {
     # What goes on or with a tool is not the tool.
     ("hardware", "tool accessories"): "",
     ("hardware", "hardware accessories", "hardware fasteners"): "",
+    # A gift may be anything ("Legend Slate Coaster" of a shop of gifts): its title says what.
+    ("arts & entertainment", "party & celebration", "gift giving"): " ".join(sorted(_DEPARTMENT_BY_CODE)),
 }
 # A shop's own shelf in Google's British or older names.
 _BRITISH_SHELF_NAMES = {"sweets & chocolate": "candy & chocolate", "jewellery": "jewelry"}

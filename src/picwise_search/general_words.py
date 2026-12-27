@@ -82,6 +82,15 @@ _BY_NAMES: tuple[tuple[str, tuple[str, ...], str], ...] = (
     ("games, game", ("video game", "board game", "card game", "jigsaw puzzle"), "What kind of games?"),
     ("sports, sport, sports equipment, sporting goods, fitness, fitness equipment, gym, gym equipment, home gym, exercise equipment, "
      "workout equipment, home gym equipment", ("dumbbells", "weight bench", "exercise bike", "treadmill", "kettlebell", "boxing gloves"), _LOOKING_FOR),
+    # A sport by its name alone: its cheapest is a grip or a box of balls, whatever is looked for.
+    ("tennis", ("tennis racket", "tennis balls", "tennis bag", "tennis shoes"), _LOOKING_FOR),
+    ("squash", ("squash racket", "squash balls"), _LOOKING_FOR),
+    ("badminton", ("badminton racket", "shuttlecocks", "badminton net"), _LOOKING_FOR),
+    ("padel, padel tennis", ("padel racket", "padel balls", "padel shoes", "padel bag"), _LOOKING_FOR),
+    ("table tennis, ping pong", ("table tennis table", "table tennis bat", "table tennis balls"), _LOOKING_FOR),
+    ("boxing, mma, kickboxing", ("boxing gloves", "punch bag", "boxing pads"), _LOOKING_FOR),
+    ("yoga, pilates", ("yoga mat", "resistance band", "leggings", "sports bra"), _LOOKING_FOR),
+    ("running, jogging", ("running shoes", "running shorts", "running top", "running jacket"), _LOOKING_FOR),
     # "Golf clubs" are bought one by one and in sets, and a shop's cheapest are a child's.
     ("golf, golfing, golf equipment, golf gear, golf stuff, golf kit",
      ("golf club set", "golf driver", "golf irons", "putter", "golf balls", "golf bag", "golf trolley"), _LOOKING_FOR),
