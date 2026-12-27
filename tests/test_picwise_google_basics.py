@@ -166,6 +166,13 @@ class SitemapTests(_NoCategoriesMixin, _NoFeedMixin, unittest.TestCase):
         said = json.loads(indexnow.body(told))
         self.assertEqual(said, {"host": "picwise.subby.cloud", "key": seo.INDEXNOW_KEY, "keyLocation": origin + seo.INDEXNOW_PATH, "urlList": told})
 
+    def test_pinterests_proof_is_on_the_home_page_alone(self) -> None:
+        from picwise_surface.home_store import render_home_store_page
+
+        shown = render_home_store_page(catalogue=None, indexable=True, trends=None)
+        self.assertEqual(shown.split("</head>")[0].count(seo.PINTEREST_PROOF_HTML), 1)
+        self.assertNotIn("domain_verify", render_home_store_page(catalogue=None, indexable=False, trends=None))
+
     def test_googles_proof_that_the_site_is_the_owners(self) -> None:
         # The file of his account's Search Console, whole and alone: Google reads it letter for letter, and again
         # from time to time; it is in no sitemap and on no page.
