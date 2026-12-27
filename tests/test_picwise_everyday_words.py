@@ -19,7 +19,10 @@ from picwise_nlu.concept_understanding import (
 from picwise_nlu.everyday_words import kind_of_a_set, name_of, second_kind
 from picwise_nlu.product_concepts import broader_concepts, get_product_concepts_by_id
 from picwise_providers.ai_shelves import checked_kinds, key_of
+from picwise_providers.contracts import ProviderProduct
+from picwise_providers.search_selection import select_provider_products_for_query
 from picwise_search.general_words import general_search
+from test_picwise_price_first import _ean
 
 CLOTHES = "Apparel & Accessories > Clothing > "
 JEWELLERY = "Apparel & Accessories > Jewelry > "
@@ -218,6 +221,40 @@ class WhatIsLeftAloneTests(unittest.TestCase):
         self.assertEqual(given - set(get_product_concepts_by_id()), set())
 
 
+class WhatNoShopHasTests(unittest.TestCase):
+    """Everyday things that another product's words had answered: a search for one says "No products found"."""
+
+    def test_the_search_names_the_thing_itself(self) -> None:
+        for query, kind in (
+            ("reading glasses", "reading_glasses"), ("tea bags", "tea"), ("bird table", "bird_feeder"), ("coffee beans", "coffee"),
+            ("3d printer", "printer_3d"), ("life jacket", "life_jacket"), ("curling iron", "hair_curler"), ("coffee grinder", "coffee_grinder"),
+            ("baking tray", "bakeware"), ("train set", "train_set"), ("plug socket", "plug_socket"), ("air bed", "airbed"), ("heels", "heels"),
+            ("cabinet handle", "cabinet_handle"), ("mobility scooter", "mobility_scooter"), ("bow tie", "tie"), ("vase", "vase"),
+        ):
+            with self.subTest(query=query):
+                self.assertEqual(understand_product_query(query).concept_id, kind)
+
+    def test_the_titles_that_hold_those_words_stay_what_they_are(self) -> None:
+        for title, shelf, kind in (
+            ("Glass Shade Metal Floor Lamp Brass Reading Light", LIGHTS + " > Lamps", "lamp"),
+            ("Grey Jasper Coffee Bean Silver and Stone Bracelet", JEWELLERY + "Bracelets", "bracelet"),
+            ("Firstlight Decanter 10cm Pendant Light Modern Style with Clear Glass", LIGHTS + " > Lighting Fixtures > Ceiling Light Fixtures", "lamp"),
+            ("Polka Dot Tie Neck Blouse - 10", CLOTHES + "Shirts & Tops", "blouse"),
+            ("Dual Radio 802.11ax Access Point", "Electronics > Networking > Wireless Access Points", "access_point"),
+            ("Flat Bed Air Sander", "Hardware > Tools > Sanders", "sander"),
+            ("Notebook 14 inch Core i5", "Electronics > Computers > Laptops", "laptop"),
+        ):
+            with self.subTest(title=title):
+                self.assertEqual(kinds(title, shelf), a(kind))
+
+    def test_brass_is_no_bra_and_a_ring_box_no_ring(self) -> None:
+        self.assertEqual(kinds("Fermo Side Table Brass", "Furniture > Tables > Accent Tables > End Tables"), a("table"))
+        self.assertEqual(kinds("Ring Box Velvet", JEWELLERY + "Rings"), {UNCERTAIN_MARKER})
+        # A name written as one word is still that name.
+        self.assertEqual(kinds("Marina Wide-Leg Trackpant - XS", CLOTHES + "Activewear"), a("joggers"))
+        self.assertEqual(kinds("Capri Sofabed U Shape Corner", "Furniture > Sofas"), a("sofa_bed"))
+
+
 class ASearchTests(unittest.TestCase):
     def test_a_word_spelt_right_is_no_slip_of_a_products(self) -> None:
         for word in ("leopard", "tiger", "hamper", "bunny", "collagen", "handbook", "bunting", "coast", "barber"):
@@ -245,6 +282,39 @@ class ASearchTests(unittest.TestCase):
         for query in ("pencil case", "guitar case", "car cover", "cushion covers"):
             with self.subTest(query=query):
                 self.assertFalse(understand_product_query(query).concept_id)
+
+    def test_the_british_name_of_a_thing(self) -> None:
+        for query, kind, words in (
+            ("electric fire", "heater", ("fireplace",)), ("hall table", "table", ("hallway",)), ("love seat", "sofa", ("2", "seater")),
+            ("gold chain", "necklace", ("gold", "chain")), ("1000 piece jigsaw", "jigsaw_puzzle", ("1000", "piece")),
+            ("ping pong table", "game_table", ("tennis",)), ("electrolyte tablets", "vitamins", ("electrolyte",)), ("android tablets", "tablet", ()),
+            ("curling tongs", "hair_curler", ()), ("plumbers torch", "blow_torch", ()), ("fitted sheet", "bed_linen", ("fitted",)),
+            ("kids slide", "playset", ("slide",)), ("garden umbrella", "parasol", ()),
+        ):
+            with self.subTest(query=query):
+                reading = understand_product_query(query)
+                self.assertEqual((reading.concept_id, tuple(reading.filters)), (kind, words))
+
+    def test_a_word_of_two_things_asks_which(self) -> None:
+        self.assertEqual(general_search("jigsaw").searches[0], "jigsaw puzzle")
+        self.assertIn("sliders", general_search("slides").searches)
+        self.assertIsNone(general_search("cordless jigsaw"))
+
+    def test_what_a_thing_is_made_of_asks_no_question(self) -> None:
+        # No jacket is of denim, and "denim" is a word of dungarees' name: jackets, as before, and not "which product".
+        shelf = "Apparel & Accessories > Clothing > Outerwear > Coats & Jackets"
+        products = tuple(
+            ProviderProduct(
+                provider_key="awin", provider_product_id=f"j{place}", title=title, brand="", category_text=shelf,
+                product_url=f"https://fixture.example.invalid/out/j{place}", image_url=f"https://fixture.example.invalid/img/j{place}.jpg",
+                price_text=f"{40 + place * 7}.00", availability_text="in stock", currency="GBP",
+                raw={"merchant_name": "Fixture Store One", "product_type": "", "google_product_category": shelf, "ean": _ean(500000190000 + place)},
+            )
+            for place, title in enumerate(("Fixturon Puffer Jacket Navy", "Fixturon Quilted Jacket Red", "Fixturon Parka Coat Green"))
+        )
+        answer = select_provider_products_for_query("denim jacket", products, shown=12)
+        self.assertEqual(len(answer.selected_products), 3)
+        self.assertEqual(tuple(answer.unmatched_query_terms), ("denim",))
 
     def test_a_vest_is_asked_about(self) -> None:
         found = general_search("vest")

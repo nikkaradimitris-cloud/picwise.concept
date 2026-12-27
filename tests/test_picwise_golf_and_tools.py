@@ -242,9 +242,12 @@ class ASearchTests(unittest.TestCase):
                 self.assertEqual(self.reads(query)[0], kind)
 
     def test_ordinary_words_near_a_tools_name(self) -> None:
-        for query in ("2026 planner", "harry potter", "range rover", "good vibes", "vince camuto", "ruled notebook", "hardcover notebook", "planet", "mullet"):
+        for query in ("2026 planner", "harry potter", "range rover", "good vibes", "vince camuto", "planet", "mullet"):
             with self.subTest(query=query):
                 self.assertEqual(self.reads(query)[0], "")
+        # One to write in, a kind of its own since 27 December 2026: neither a steel rule nor a laptop.
+        for query in ("ruled notebook", "hardcover notebook"):
+            self.assertEqual(self.reads(query)[0], "notebook")
         self.assertEqual(self.reads("vince camuto perfume")[0], "perfume")
         self.assertNotEqual(self.reads("microwave safe bowl")[0], "safe")
         # A name of two words typed as one is that name, and a plural asks for what the singular asks.
