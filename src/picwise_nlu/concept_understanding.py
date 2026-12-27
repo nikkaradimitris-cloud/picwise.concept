@@ -2151,6 +2151,9 @@ def _annotate_kinds(product_type: str, category: str, title: str, *, aisle_rule:
             lead_head = _head_of_text(_title_lead(title), first_phrase=True)
             if lead_head in bases:
                 bases = [lead_head]
+            elif lead_head is not None and lead_head is not ACCESSORY_MARKER:
+                # Or the title says a narrower kind of one of them: an oil filled radiator is a heater and no fan.
+                bases = [base for base in bases if base in broader_concepts(lead_head)] or bases
         if aisle_rule:
             # Owner, 2026-11-05: «Εντάξει, προχώρα με το βήμα 2». A kind the type or the
             # shelf names is read against the aisle as a title's is: "Toners & Astringents"
@@ -4196,7 +4199,8 @@ _SAID_OF_SMARTPHONES = frozenset(
 
 
 # Those whose watches are smartwatches: "samsung watch" had answered with 1,685 watches, "not samsung".
-_SAID_OF_SMARTWATCHES = frozenset("samsung galaxy apple google pixel fitbit garmin huawei xiaomi amazfit gps bluetooth".split())
+# Garmin is not among them: the one Garmin in the shops is a golfer's watch, and "garmin watch" shows it.
+_SAID_OF_SMARTWATCHES = frozenset("samsung galaxy apple google pixel fitbit huawei xiaomi amazfit gps bluetooth".split())
 
 
 def _kind_its_maker_says(concept_id: str, tokens: tuple[str, ...]) -> str:

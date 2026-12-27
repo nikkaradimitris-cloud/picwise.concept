@@ -322,7 +322,7 @@ _ON_THE_SHELF: dict[str, tuple[tuple[re.Pattern[str], str], ...]] = {
     "polishers & buffers": _rules((r"(?<!\w)polisher(?!\w)", "polisher")),
     "compressors": _rules((r"(?<!\w)compressor(?!\w)", "air_compressor"), (r"(?<!\w)wrench(?!\w)", "impact_wrench")),
     "nailers & staplers": _rules((r"(?<!\w)(?:tacker|stapler|nailer)(?!\w)", "nail_gun")),
-    "laser levels": _rules((r"(?<!\w)laser(?!\w)(?!.*(?<!\w)tripod(?!\w))", "spirit_level")),
+    "laser levels": _rules((r"(?<!\w)laser(?!\w)(?!.*(?<!\w)tripod(?!\w))", "laser_level")),
     "bubble levels": _rules((r"(?<!\w)level(?!\w)", "spirit_level")),
     "calipers": _rules((r"(?<!\w)calipers?(?!\w)", "calipers")),
     "lathes": _rules((r"(?<!\w)lathe(?!\w)", "lathe")),

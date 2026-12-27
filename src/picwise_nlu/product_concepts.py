@@ -99,7 +99,9 @@ sauna|GA||sauna,saunas,outdoor sauna,outdoor saunas,infrared sauna,infrared saun
 heater|HA||heater,heaters,electric heater,electric heaters,radiator heater,electric fire,electric fires,electric fireplace,electric fireplaces,fireplace,fireplaces,fireplace stove,fireplace stoves,log burner,log burners,wood burner,wood burners|θερμάστρα,θερμάστρες,καλοριφέρ λαδιού,αερόθερμο,τζάκι,ηλεκτρικό τζάκι
 radiator|HA|heater|radiator,radiators,designer radiator,designer radiators,vertical radiator,vertical radiators,towel radiator,towel radiators,oil filled radiator,oil filled radiators|καλοριφέρ
 cooker_hood|HA||cooker hood,cooker hoods,extractor hood,extractor hoods,range hood,range hoods,kitchen extractor,kitchen extractors|απορροφητήρας,απορροφητήρες
-fan|HA||fan,fans,electric fan,ceiling fan light,ceiling fan lights,ceiling fan with light,ceiling fans with lights,fan light,fan lights,tower fan,tower fans,desk fan,desk fans,pedestal fan,pedestal fans,floor fan,floor fans|ανεμιστήρας,ανεμιστήρες
+fan|HA||fan,fans,electric fan,ceiling fan light,ceiling fan lights,ceiling fan with light,ceiling fans with lights,fan light,fan lights,pedestal fan,pedestal fans,floor fan,floor fans|ανεμιστήρας,ανεμιστήρες
+tower_fan|HA|fan|tower fan,tower fans|ανεμιστήρας κολώνα,ανεμιστήρες κολώνα
+desk_fan|HA|fan|desk fan,desk fans,table fan,table fans|επιτραπέζιος ανεμιστήρας,επιτραπέζιοι ανεμιστήρες
 heat_pump|HA||heat pump,heat pumps|αντλία θερμότητας,αντλίες θερμότητας
 water_heater|HA||water heater,water heaters,boiler,immersion heater|θερμοσίφωνας,θερμοσίφωνες,ηλιακός θερμοσίφωνας,λέβητας
 vacuum_cleaner|HA||vacuum cleaner,vacuum cleaners,vacuum,vacuums,hoover|ηλεκτρική σκούπα,ηλεκτρικές σκούπες,σκούπα,σκούπες
@@ -107,7 +109,7 @@ robot_vacuum|HA|vacuum_cleaner|robot vacuum,robot vacuums,robot vacuum cleaner,r
 steam_mop|HA||steam mop,steam cleaner,steam cleaners|ατμοκαθαριστής,σφουγγαρίστρα ατμού
 carpet_cleaner|HA||carpet cleaner,carpet cleaners,carpet washer,carpet washers,carpet shampooer,carpet shampooers|καθαριστής χαλιών
 iron|HA||iron,steam iron,clothes iron,steam generator iron|σίδερο,σίδερα,σίδερο ατμού,σύστημα σιδερώματος
-coffee_machine|KI||coffee machine,coffee machines,coffee maker,coffee makers,espresso machine,espresso machines|καφετιέρα,καφετιέρες,μηχανή καφέ,μηχανές καφέ,μηχανή εσπρέσο,καφετιέρα φίλτρου
+coffee_machine|KI||coffee machine,coffee machines,coffee maker,coffee makers,espresso machine,espresso machines,coffee machine coffee grinder,coffee machine burr coffee grinder,coffee machine and coffee grinder,coffee machine and burr coffee grinder|καφετιέρα,καφετιέρες,μηχανή καφέ,μηχανές καφέ,μηχανή εσπρέσο,καφετιέρα φίλτρου
 cafetiere|KI||cafetiere,cafetieres,french press,french presses|καφετιέρα french press,καφετιέρες french press
 microwave|KI||microwave,microwaves,microwave oven,microwave ovens|φούρνος μικροκυμάτων,φούρνοι μικροκυμάτων,μικροκύματα
 oven|KI||oven,ovens,built in oven|φούρνος,φούρνοι,εντοιχιζόμενος φούρνος
@@ -355,7 +357,8 @@ try_square|HT||try square,try squares,combination square,combination squares,set
 stud_finder|HT||stud finder,stud finders,stud detector,stud detectors,stud sensor,stud sensors,wall scanner,wall scanners,cable detector,cable detectors,pipe detector,pipe detectors,cable sensor,cable sensors|ανιχνευτής τοίχου
 thermal_camera|HT||thermal imaging camera,thermal imaging cameras,thermal camera,thermal cameras,thermal imager,thermal imagers|θερμική κάμερα,θερμοκάμερα
 inspection_camera|HT||inspection camera,inspection cameras,borescope,borescopes,endoscope,endoscopes|κάμερα επιθεώρησης
-spirit_level|HT||spirit level,laser level,spirit levels,laser levels,cross line laser,cross line lasers|αλφάδι,αλφάδια
+spirit_level|HT||spirit level,spirit levels|αλφάδι,αλφάδια
+laser_level|HT||laser level,laser levels,cross line laser,cross line lasers,line laser level,line laser levels,rotary laser level,rotary laser levels,rotation laser level,rotation laser levels,laser spirit level,laser spirit levels|αλφάδι λέιζερ,αλφάδια λέιζερ
 utility_knife|HT||utility knife,cutter knife|κοπίδι,κοπίδια
 drill_bits|HT||drill bits,drill bit set|τρυπάνια,τρυπάνι,μύτες δραπάνου
 tool_box|HT||tool box,toolbox,tool case,tool boxes,toolboxes,tool cases|εργαλειοθήκη,εργαλειοθήκες
@@ -569,6 +572,7 @@ log_splitter|GA||log splitter,log splitters|σχιστήρας ξύλων
 pool|GA||swimming pool,above ground pool,paddling pool|πισίνα,φουσκωτή πισίνα
 flower_pot|GA||flower pot,flower pots,plant pot,plant pots,planter,planters,planter box,planter boxes,planter bed,planter beds,raised garden bed,raised garden beds,raised bed,raised beds,garden bed,garden beds,flower bed,flower beds,raised flower bed,raised flower beds|γλάστρα,γλάστρες,ζαρντινιέρα,ζαρντινιέρες
 greenhouse|GA||greenhouse,greenhouses,polytunnel,polytunnels,cold frame,cold frames|θερμοκήπιο,θερμοκήπια
+carport|GA||carport,carports,car port,car ports|στέγαστρο αυτοκινήτου,στέγαστρα αυτοκινήτου
 grow_tent|GA||grow tent,grow tents,lighthouse lite,propagator tent,propagator tents,dark propagator,dark propagators|σκηνή καλλιέργειας,σκηνές καλλιέργειας
 propagator|GA||propagator,propagators,heated propagator,heated propagators|θερμοκήπιο σποράς
 fertiliser|GA||fertiliser,fertilisers,fertilizer,fertilizers,plant food,plant foods,plant feed,plant feeds,plant nutrient,plant nutrients,lawn feed,lawn feeds,tomato feed,tomato feeds,tomato food,tomato foods|λίπασμα,λιπάσματα
@@ -921,7 +925,7 @@ rotary_hammer | sds drill: sds; demolition hammer: demolition
 sander | orbital sander: orbital; belt sander: belt
 nail_gun | staple gun: staple
 spanner | torque wrench: torque
-spirit_level | laser level: laser; cross line laser: laser
+laser_level | cross line laser: cross; line laser level: line; rotary laser level: rotary; rotation laser level: rotation
 hand_saw | pruning saw: pruning
 ladder | step ladder: step; telescopic ladder: telescopic
 tap | mixer tap: mixer
@@ -973,6 +977,7 @@ table | dining set: dining-set; dining table set: dining-set; dining room set: d
 perfume | aftershave: men; after shave: men
 exercise_bike | spin bike: spin; spinning bike: spin
 laptop | macbook; mac book: macbook; chromebook
+propagator | heated propagator: heated
 golf_bag | golf stand bag: stand; golf cart bag: cart; golf trolley bag: cart; golf carry bag: carry
 golf_travel_cover | golf bag rain cover: rain; golf rain cover: rain
 golf_trolley | golf push trolley: push; golf pull trolley: push; golf push cart: push; golf electric trolley: electric
@@ -995,7 +1000,7 @@ hammer | mallet; rubber mallet: mallet; sledge hammer: sledge; sledgehammer: sle
 garden_shed | bike shed: bike; metal shed: metal
 multimeter | clamp meter: clamp
 tile_cutter | tile saw: saw
-fan | tower fan: tower; desk fan: desk; pedestal fan: pedestal; floor fan: floor; ceiling fan light: ceiling light; ceiling fan with light: ceiling light; fan light: light
+fan | pedestal fan: pedestal; floor fan: floor; ceiling fan light: ceiling light; ceiling fan with light: ceiling light; fan light: light
 tv_stand | tv corner stand: corner; corner tv stand: corner; corner tv unit: corner
 storage_cabinet | drinks cabinet: drinks; cocktail cabinet: cocktail; bar cabinet: bar; home bar cabinet: bar; wine cabinet: wine
 mattress_topper | foam topper: foam; memory foam topper: memory foam

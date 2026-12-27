@@ -783,8 +783,12 @@ could not ask well, "vitamins" showed perfume, and "quilt cover" and "car cover"
 8. **A search is read the British way**: "electric fire" is an electric fireplace, "hall table" a hallway table, "love seat" a sofa of two
    seats, "gold chain" a necklace, "1000 piece jigsaw" a puzzle, "electrolyte tablets" pills and no tablet; "jigsaw" and "slide" alone ask
    which is meant.
+9. **Two things with one name are two kinds**: a laser level is no spirit level (one at £75 was the Recommended of "spirit level"), a
+   carport no gazebo, a coffee machine sold with a grinder no coffee grinder. A tower fan and a desk fan are narrower kinds of fan: with
+   none in the shops their searches say so, and do not show 968 ceiling and duct fans. Where a shop's type lists several kinds ("Fans &
+   Heaters") a title's narrower kind of one of them chooses it: an oil filled radiator is a heater and no fan.
 
-Pinned by `tests/test_picwise_everyday_words.py`.
+Pinned by `tests/test_picwise_everyday_words.py` and `tests/test_picwise_strict_kind_reading.py`.
 
 ## Offers first, decided by the owner, 2026-11-01
 

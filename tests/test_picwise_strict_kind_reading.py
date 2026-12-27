@@ -93,7 +93,10 @@ class ClassificationLastWordTests(unittest.TestCase):
         )
 
     def test_a_list_of_one_word_kinds_is_still_read_part_by_part(self) -> None:
-        self.assertEqual(_kinds("Fans & Heaters", "", "Testline Tower Fan 30 inch"), {"fan"})
+        self.assertEqual(_kinds("Fans & Heaters", "", "Testline Pedestal Fan 30 inch"), {"fan"})
+        # A narrower kind of one of them, and none of the others.
+        self.assertEqual(_kinds("Fans & Heaters", "", "Testline Tower Fan 30 inch"), {"fan", "tower_fan"})
+        self.assertEqual(_kinds("Fans & Heaters", "", "Testline Oil Filled Radiator 2kW"), {"heater", "radiator"})
         self.assertEqual(_kinds("Fans & Heaters", "", "Testline 2000W Fan Heater"), {"heater"})
 
     def test_a_product_title_listing_a_battery_is_still_the_product(self) -> None:

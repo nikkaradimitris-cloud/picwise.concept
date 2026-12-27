@@ -1113,7 +1113,7 @@
    {
     "kind": "jigsaw",
     "name": "Jigsaws",
-    "query": "jigsaw",
+    "query": "jig saw",
     "drawing": ""
    },
    {
@@ -1204,6 +1204,12 @@
     "kind": "spirit_level",
     "name": "Spirit levels",
     "query": "spirit level",
+    "drawing": ""
+   },
+   {
+    "kind": "laser_level",
+    "name": "Laser levels",
+    "query": "laser level",
     "drawing": ""
    },
    {

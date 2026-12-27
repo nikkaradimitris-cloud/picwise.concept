@@ -318,6 +318,67 @@ class ASearchTests(unittest.TestCase):
         self.assertEqual(len(answer.selected_products), 3)
         self.assertEqual(tuple(answer.unmatched_query_terms), ("denim",))
 
+    def test_the_kinds_that_the_departments_look_set_apart(self) -> None:
+        """Read by eye on 27 December 2026, beside the searches and the departments' lists of the release."""
+        levels = "Hardware > Tools > Measuring Tools & Sensors > Levels > "
+        kitchen = "Home & Garden > Kitchen & Dining > Kitchen Appliances"
+        outdoors = "Home & Garden > Lawn & Garden > Outdoor Living > Outdoor Structures > Canopies & Gazebos"
+        for title, shelf, kind in (
+            # A laser level at \u00a375 was the Recommended of "spirit level".
+            ("Fixturon Self Levelling Cross Line Laser Level", levels + "Laser Levels", "laser_level"),
+            ("Fixturon Laser 3D 12 Lines", levels + "Laser Levels", "laser_level"),
+            ("Fixturon Rotation Laser Level and Tripod Set", levels + "Laser Levels", "laser_level"),
+            ("Fixturon Spirit Level 60cm", levels + "Bubble Levels", "spirit_level"),
+            # What comes with a coffee machine does not name it.
+            ("1450W Silver Slim Espresso Coffee Machine & Coffee Grinder Set", kitchen, "coffee_machine"),
+            ("15 Bar Espresso Coffee Machine & Burr Coffee Grinder Set", kitchen, "coffee_machine"),
+            ("Fixturon Electric Coffee Grinder", kitchen, "coffee_grinder"),
+            ("Fixturon Heavy-Duty Wood Carport 6.03m x 3.36m", outdoors, "carport"),
+            ("Fixturon 3m x 3m Pop Up Gazebo", outdoors, "gazebo"),
+            ("Fixturon Tower Fan 32 inch", "Home & Garden > Household Appliances > Climate Control Appliances > Fans", "tower_fan"),
+        ):
+            with self.subTest(title=title):
+                self.assertEqual(kinds(title, shelf), a(kind))
+
+    def test_a_search_for_a_narrower_fan_or_a_heated_propagator_is_answered_with_it_alone(self) -> None:
+        fans = "Home & Garden > Household Appliances > Climate Control Appliances > Fans"
+        beds = "Home & Garden > Lawn & Garden > Gardening"
+        watches = "Apparel & Accessories > Jewelry > Watches"
+        rows = (
+            ("Fixturon Pedestal Fan 16 inch", fans), ("Fixturon LED Ceiling Fan Graphite", fans + " > Ceiling Fans"),
+            ("Fixturon Propagator Unheated", beds), ("Fixturon Heated Propagator", beds),
+            ("Garmin Approach S70 47mm Golf GPS Watch", watches), ("Fixturon Mens Watch Blue Dial", watches),
+        )
+        products = tuple(
+            ProviderProduct(
+                provider_key="awin", provider_product_id=f"n{place}", title=title, brand="", category_text=shelf,
+                product_url=f"https://fixture.example.invalid/out/n{place}", image_url=f"https://fixture.example.invalid/img/n{place}.jpg",
+                price_text=f"{40 + place * 7}.00", availability_text="in stock", currency="GBP",
+                raw={"merchant_name": "Fixture Store One", "product_type": "", "google_product_category": shelf, "ean": _ean(500000191000 + place)},
+            )
+            for place, (title, shelf) in enumerate(rows)
+        )
+        for query, titles in (
+            ("tower fan", set()), ("desk fan", set()), ("pedestal fan", {"Fixturon Pedestal Fan 16 inch"}),
+            ("fan", {"Fixturon Pedestal Fan 16 inch", "Fixturon LED Ceiling Fan Graphite"}),
+            ("heated propagator", {"Fixturon Heated Propagator"}),
+            # The one Garmin in the shops is a golfer's watch: "garmin watch" had come to show three smartwatches, "not garmin".
+            ("garmin watch", {"Garmin Approach S70 47mm Golf GPS Watch"}),
+        ):
+            with self.subTest(query=query):
+                answer = select_provider_products_for_query(query, products, shown=12)
+                self.assertEqual({product.title for product in answer.selected_products}, titles)
+
+    def test_no_department_leads_to_a_word_of_two_things(self) -> None:
+        """"Jigsaws" among the tools led to the puzzles, once "jigsaw" showed them first."""
+        from picwise_surface.home_store import load_departments
+
+        for department, items in load_departments().kinds.items():
+            for item in items:
+                with self.subTest(department=department, query=item.query):
+                    self.assertIsNone(general_search(item.query))
+        self.assertEqual(understand_product_query("jig saw").concept_id, "jigsaw")
+
     def test_a_vest_is_asked_about(self) -> None:
         found = general_search("vest")
         self.assertIsNotNone(found)
