@@ -742,7 +742,7 @@ ring_light|AV||~ring light,~ring lights,selfie ring light,selfie light,selfie li
 doorbell|HE||doorbell,doorbells,door bell,door bells,video doorbell,video doorbells,ring doorbell,ring doorbells,door chime,door chimes|κουδούνι πόρτας,κουδούνια πόρτας
 cable_ties|HT||cable tie,cable ties,zip tie,zip ties|δεματικό καλωδίων,δεματικά καλωδίων
 hair_accessories|JW||hair tie,hair ties,hair band,hair bands,hairband,hairbands,hair clip,hair clips,hair slide,hair slides,hair bow,hair bows,hair claw,hair claws,hair grip,hair grips,hair pin,hair pins,scrunchie,scrunchies,hair accessory,hair accessories,~headband,~headbands|κοκαλάκι μαλλιών,κοκαλάκια μαλλιών
-musical_keyboard|AV||musical keyboard,musical keyboards,piano keyboard,piano keyboards,keyboard piano,keyboard pianos,digital piano,digital pianos,electric piano,electric pianos,midi keyboard,midi keyboards,midi controller,midi controllers,~piano,~pianos|πιάνο,αρμόνιο
+musical_keyboard|AV||musical keyboard,musical keyboards,piano keyboard,piano keyboards,keyboard piano,keyboard pianos,digital piano,digital pianos,electric piano,electric pianos,midi keyboard,midi keyboards,midi controller,midi controllers,~piano,~pianos,synthesiser,synthesisers,synthesizer,synthesizers|πιάνο,αρμόνιο
 audio_mixer|AV||audio mixer,audio mixers,mixing desk,mixing desks,mixing console,mixing consoles,dj mixer,dj mixers,dj controller,dj controllers,dj deck,dj decks|κονσόλα ήχου
 wedding_dress|CL|dress|wedding dress,wedding dresses,wedding gown,wedding gowns,bridal dress,bridal dresses,bridal gown,bridal gowns|νυφικό,νυφικά
 hanger|FU||coat hanger,coat hangers,clothes hanger,clothes hangers,trouser hanger,trouser hangers|κρεμάστρα ρούχων,κρεμάστρες ρούχων
@@ -1027,7 +1027,7 @@ cushion | scatter cushion: scatter; cushion cover: cover; seat cushion: seat; ga
 guitar | acoustic guitar: acoustic; electric guitar: electric; bass guitar: bass; classical guitar: classical; ukulele
 drinks | whisky; whiskey; vodka; gin; rum; tequila; brandy; cognac; bourbon; champagne; prosecco; beer; lager; cider; wine; red wine: red; white wine: white; rose wine: rose; sparkling wine: sparkling
 hair_accessories | hair tie: tie; hair band: band; hairband; hair clip: clip; hair slide: slide; hair bow: bow; hair claw: claw; hair grip: grip; hair pin: pin; scrunchie; headband
-musical_keyboard | digital piano: piano; electric piano: piano; piano; synthesiser: synth; synthesizer: synth
+musical_keyboard | digital piano: piano; electric piano: piano; piano; synthesiser; synthesizer
 bin_bags | bin bag: bin; bin liner: bin; freezer bag: freezer; sandwich bag: sandwich; food bag: food; refuse sack: refuse
 curtain_rail | curtain ring: ring; curtain pole: pole; curtain track: track; curtain rod: rod; curtain hook: hook
 shower_enclosure | shower screen: screen; shower door: door; shower tray: tray
