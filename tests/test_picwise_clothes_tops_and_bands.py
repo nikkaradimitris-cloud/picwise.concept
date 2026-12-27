@@ -36,6 +36,7 @@ for path in (ROOT, SRC):
 
 from picwise_nlu.concept_understanding import (  # noqa: E402
     ACCESSORY_MARKER,
+    JUNIOR_MARKER,
     UNCERTAIN_MARKER,
     annotate_product_concepts,
     understand_product_query,
@@ -57,7 +58,8 @@ class ClothesIsADepartmentTests(unittest.TestCase):
             with self.subTest(product_type=product_type):
                 self.assertEqual(
                     _kinds(product_type, GOOGLE_TOPS, 'WWE William Regal "Keep Calm" Special Edition Youth T-Shirt'),
-                    {"t_shirt"},
+                    # A child's by its name, so an answer to who asks for one (27 December 2026).
+                    {"t_shirt", JUNIOR_MARKER},
                 )
 
     def test_the_shelf_and_title_then_decide_whatever_the_department(self) -> None:

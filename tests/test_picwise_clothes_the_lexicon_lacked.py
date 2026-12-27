@@ -29,7 +29,7 @@ for path in (ROOT, SRC):
     if str(path) not in sys.path:
         sys.path.insert(0, str(path))
 
-from picwise_nlu.concept_understanding import annotate_product_concepts, understand_product_query  # noqa: E402
+from picwise_nlu.concept_understanding import RIDING_MARKER, annotate_product_concepts, understand_product_query  # noqa: E402
 from picwise_taxonomy.comparison_rules import comparison_rule  # noqa: E402
 
 SHOP_TOPS = "Clothing & Accessories > Clothing > Shirts & Tops"
@@ -100,7 +100,8 @@ class NewKindsTests(unittest.TestCase):
         self.assertEqual(
             _kinds("", "Apparel & Accessories > Clothing > Activewear > Motorcycle Protective Clothing > "
                    "Motorcycle Jackets", "Venti Gilet Motorcycle Jacket Black Mens"),
-            {"jacket"},
+            # For riding, so an answer to who asks for a motorcycle's (27 December 2026).
+            {"jacket", RIDING_MARKER},
         )
         self.assertEqual(
             _kinds("", "Apparel & Accessories > Clothing > Outerwear > Coats & Jackets", "Men's Quilted Jacket"),
