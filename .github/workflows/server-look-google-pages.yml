@@ -13,7 +13,7 @@
 # The repository is public and so is this log: secrets and links never printed; counts, kinds, words of
 # titles and shops' names only.
 #
-# Run: 87, 2026-12-27 12:00 Athens: every shelf against the kinds, for the everyday words still without one.
+# Run: 88, 2026-12-27 12:25 Athens: the titles left without a kind, for the everyday words.
 name: The pages for Google, counted (read-only)
 on:
   push:
@@ -31,6 +31,7 @@ on:
       - 'deployment/server/look_types.py'
       - 'deployment/server/look_left.py'
       - 'deployment/server/look_shelves.py'
+      - 'deployment/server/look_unread.py'
       - 'deployment/server/page_candidates.json'
       - 'deployment/server/look_names.py'
       - 'deployment/server/look_samples.py'
@@ -163,7 +164,7 @@ jobs:
           PICWISE_LOOK_KINDS: ${{ runner.temp }}/look/kinds-changed.json
           PICWISE_LOOK_SHOPS: "Santoro Milan;Bad Shirt Club;Homespace Direct;Simply LED;Harfi;Angel Barocco;MonsterPiercing -Quality Piercing Jewellery;Fila UK;InStock UK;Doctor Blooms;ANCHOR & CREW;Shopping Ads: Google & Bing;Red Run;Viaduct Clothing;Affiliates - Spoiled Brat;Needs No Label;MoreThisWay;Living with Luxury;Workout For Less;Cheap Furniture Warehouse;Geepas Partner Program;Sport and Leisure UK;Dream Interiors;The Foam People;eFans Direct;Lightsin UK;Stattics;SUNJOY UK;Lets Buy Books;Webbs Motorcycles"
           PYTHONDONTWRITEBYTECODE: "1"
-        run: cd new && python3 ../deployment/server/look_shelves.py
+        run: cd new && python3 ../deployment/server/look_unread.py
       - name: Remove the copies
         if: always()
         run: rm -rf "$RUNNER_TEMP/look"
