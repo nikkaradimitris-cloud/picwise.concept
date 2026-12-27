@@ -308,7 +308,7 @@ heat_gun|PT||heat gun,heat guns|πιστόλι θερμού αέρα
 air_compressor|PT||air compressor,air compressors,compressor|αεροσυμπιεστής,αεροσυμπιεστές,κομπρεσέρ
 multi_tool|PT||oscillating multi tool,multi tool,multitool|πολυεργαλείο
 nail_gun|PT||nail gun,nailer,nail guns,nailers|καρφωτικό,καρφωτικά
-staple_gun|PT||staple gun,staple guns,hand tacker,hand tackers,multi tacker,multi tackers,~tacker,~tackers|συρραπτικό χειρός,πιστόλι συρραφής
+staple_gun|PT||staple gun,staple guns,hand tacker,hand tackers,multi tacker,multi tackers|συρραπτικό χειρός,πιστόλι συρραφής
 welder|PT||welder,welding machine|ηλεκτροκόλληση,ηλεκτροκολλήσεις
 screwdriver|HT||screwdriver,screwdrivers|κατσαβίδι
 screwdriver_set|HT|screwdriver|screwdriver set,screwdriver sets|σετ κατσαβίδια,σετ κατσαβιδιών,κατσαβίδια
