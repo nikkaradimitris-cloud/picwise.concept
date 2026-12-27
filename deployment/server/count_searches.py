@@ -362,51 +362,52 @@ def visits_summary(today: date, *, read: ReadLog = read_access_log, days: int = 
     Google, today so far too."""
     span = _days(today, days)
     lines = read(span[0], today + timedelta(days=1))
-    # A look (26/12/2026): what the log holds of today, by kinds of askers; numbers only.
+    # A look (28/12/2026): what the search engines' readers ask of the site, by kinds of address; numbers only.
     if lines is not None:
-        stamp = f"{today:%d/%b/%Y}"
-        todays = [line for line in lines if stamp in line]
-        kinds: Counter = Counter()
-        hours: Counter = Counter()
-        for line in todays:
-            found = ACCESS_LINE.search(line)
-            if not found:
-                kinds["not an access line"] += 1
-                continue
-            path = urllib.parse.urlsplit(found.group("target")).path or "/"
-            place = "uk" if path.startswith("/uk/") else "home" if path == "/" else "search" if path == "/search" else "sitemap" if path.startswith("/sitemap") else "robots.txt" if path == "/robots.txt" else "assets" if path.startswith("/assets") else "other"
-            agent = found.group("agent")
-            mark = NOT_A_PERSON.search(agent)
-            who = "google" if READERS[0][1].search(agent) else "bing" if READERS[1][1].search(agent) else f"says {mark.group(0).lower()}" if mark else "a browser"
-            kinds[f"{place} / {who} / {found.group('status')}"] += 1
-            if place == "uk":
-                hours[re.search(r":(\d{2}):\d{2}:\d{2} ", line).group(1)] += 1
-        print(f"LOOK today {stamp}: {len(todays)} lines of {len(lines)}; the last line's day {(ACCESS_LINE.search(lines[-1]) or [''])[0][:14] if lines else 'none'}")
-        for name, count in kinds.most_common(40):
-            print(f"LOOK {count} {name}")
-        # Which robots, by the name they give themselves, ask the shops' buttons and the pages, day by day.
-        names: Counter = Counter()
-        out_hours: Counter = Counter()
-        per_day: Counter = Counter()
+        places: Counter = Counter()
+        by_day: Counter = Counter()
+        shapes: Counter = Counter()
+        distinct: dict[tuple[str, str], set[str]] = {}
+        agents: Counter = Counter()
+        uk_times: dict[tuple[str, str], int] = Counter()
+        first_seen: dict[tuple[str, str], str] = {}
         for line in lines:
             found = ACCESS_LINE.search(line)
-            if not found or not NOT_A_PERSON.search(found.group("agent")):
+            if not found:
                 continue
-            path = urllib.parse.urlsplit(found.group("target")).path or "/"
-            agent = re.sub(r"[^A-Za-z0-9 .;:/()+,_-]", "", found.group("agent"))[:150]
-            if path.startswith("/out/"):
-                per_day[(found.group("day"), found.group("status"), agent[-70:])] += 1
-                if stamp in line:
-                    names[(f"{path[:10]} {found.group('status')}", agent)] += 1
-                    out_hours[re.search(r":(\d{2}):\d{2}:\d{2} ", line).group(1)] += 1
-            elif path.startswith("/uk/") and stamp in line:
-                names[("uk", agent)] += 1
-        for (what, agent), count in names.most_common(14):
-            print(f"LOOK robot {count} {what} | {agent}")
-        for (day, status, agent), count in sorted(per_day.items(), key=lambda row: -row[1])[:14]:
-            print(f"LOOK out by day {day} {status} {count} | ...{agent}")
-        print("LOOK /out/ by robots today, by hour (UTC): " + ", ".join(f"{hour}h {count}" for hour, count in sorted(out_hours.items())))
-        print("LOOK /uk/ by hour (UTC): " + ", ".join(f"{hour}h {count}" for hour, count in sorted(hours.items())))
+            agent = found.group("agent")
+            who = next((name for name, mark in READERS if mark.search(agent)), "")
+            if not who:
+                other = re.search(r"(applebot|duckduckbot|yandex|petalbot|pinterestbot|pinterest/|facebookexternalhit|gptbot|oai-searchbot|chatgpt-user|claudebot|claude-searchbot|perplexitybot|bytespider|amazonbot|meta-externalagent|semrush|ahrefs|mj12|dotbot|google-extended|adsbot|storebot|googleother|ccbot)", agent, re.IGNORECASE)
+                if not other:
+                    continue
+                who = other.group(1).lower()
+            split = urllib.parse.urlsplit(found.group("target"))
+            path = split.path or "/"
+            place = "uk" if path.startswith("/uk/") else "home" if path == "/" else "search" if path in ("/search", "/results") else "sitemap" if path.startswith("/sitemap") else "robots" if path == "/robots.txt" else "assets" if path.startswith("/assets") else "out" if path.startswith("/out/") else "price check" if path == "/uk-price-check" else "the site's own reports" if path.startswith(("/searched", "/assist", "/suggest", "/api", "/health")) else "other"
+            day = found.group("day")[:6]
+            places[(who, place, found.group("status"))] += 1
+            by_day[(who, day, place)] += 1
+            distinct.setdefault((who, place), set()).add(found.group("target"))
+            if place == "search":
+                shapes[(who, "+".join(sorted(urllib.parse.parse_qs(split.query))) or "none")] += 1
+            if who in ("google", "bing"):
+                kind = "smartphone" if "mobile" in agent.lower() else "image" if "image" in agent.lower() else "inspection" if "inspection" in agent.lower() else "desktop"
+                agents[(who, kind)] += 1
+            if place == "uk" and found.group("status") == "200":
+                uk_times[(who, path)] += 1
+        for (who, place, status), count in sorted(places.items(), key=lambda row: (row[0][0], -row[1])):
+            print(f"LOOK {who} | {place} | {status} | {count} asked, {len(distinct[(who, place)])} different")
+        for (who, day, place), count in sorted(by_day.items()):
+            if who in ("google", "bing"):
+                print(f"LOOK day {day} {who} {place} {count}")
+        for (who, shape), count in shapes.most_common(20):
+            print(f"LOOK shape {who} search?{shape} {count}")
+        for (who, kind), count in agents.most_common():
+            print(f"LOOK reader {who} {kind} {count}")
+        for who in ("google", "bing"):
+            paths = sorted(path for (name, path) in uk_times if name == who)
+            print(f"LOOK {who} read under /uk/ ({len(paths)}): " + " ".join(path[4:].strip("/") for path in paths)[:3000])
     if lines is None:
         return ["visits: not read (the site's access log could not be read)"]
     counted = _visit_days(lines, set(span))
