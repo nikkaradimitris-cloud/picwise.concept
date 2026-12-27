@@ -14,7 +14,7 @@ for folder in (HERE, ROOT, ROOT / "src"):
 
 from picwise_nlu.common_words import SPELT_RIGHT
 from picwise_nlu.concept_understanding import (
-    ACCESSORY_MARKER, RIDING_MARKER, UNCERTAIN_MARKER, annotate_product_concepts, understand_product_query,
+    ACCESSORY_MARKER, JUNIOR_MARKER, RIDING_MARKER, UNCERTAIN_MARKER, annotate_product_concepts, understand_product_query,
 )
 from picwise_nlu.everyday_words import kind_of_a_set, name_of, second_kind
 from picwise_nlu.product_concepts import broader_concepts, get_product_concepts_by_id
@@ -375,12 +375,16 @@ class ASearchTests(unittest.TestCase):
         for title, shelf, kind, marked in (
             ("Fixturon Mesh Motorcycle Jacket Black Mens", coats, "jacket", True),
             ("Fixturon Titan Waterproof Motorcycle Boots Black", "Apparel & Accessories > Shoes", "boots", True),
+            ("Fixturon Race H20 (Waterproof) Motorcycle Boots Black", shoes, "boots", True),
             ("Fixturon Black Leather Biker Jacket", coats, "jacket", False),
+            # A maker of motorcycles makes ordinary clothes too, and its shop says whose they are after a bar.
+            ("Fixturon Burnham T-Shirt Grey | Fixturon Motorcycle Clothing", CLOTHES + "Shirts & Tops", "t_shirt", False),
         ):
             with self.subTest(title=title):
-                read = kinds(title, shelf, "Boots" if kind == "boots" else "Jackets")
+                read = kinds(title, shelf, {"boots": "Boots", "jacket": "Jackets"}.get(kind, ""))
                 self.assertIn(kind, read)
                 self.assertEqual(RIDING_MARKER in read, marked)
+        self.assertIn(RIDING_MARKER, kinds("Fixturon Aviator Boots Black", shoes, "Motorsport"))
         rows = (
             ("Fixturon Puffer Jacket Navy", coats), ("Fixturon Parka Coat Green Waterproof", coats), ("Fixturon Quilted Jacket Red", coats),
             ("Ridewell Mesh Motorcycle Jacket Black", coats), ("Ridewell Leather Motorcycle Jacket Brown", coats),
@@ -401,7 +405,36 @@ class ASearchTests(unittest.TestCase):
             ("motorcycle jacket", {title for title, _shelf in rows[3:6]}), ("motorbike jacket", {title for title, _shelf in rows[3:6]}),
             # Nothing else answers these: no other jacket is of leather, and the maker makes no other.
             ("leather jacket", {"Ridewell Leather Motorcycle Jacket Brown"}), ("ridewell jacket", {title for title, _shelf in rows[3:6]}),
+            ("biker boots", {"Ridewell Road Motorcycle Boots Black"}),
         ):
+            with self.subTest(query=query):
+                answer = select_provider_products_for_query(query, products, shown=12)
+                self.assertEqual({product.title for product in answer.selected_products}, titles)
+
+    def test_a_childs_clothes_answer_a_search_that_says_a_child(self) -> None:
+        hats, suits, tees = CLOTHES[:-3].replace("Clothing", "Clothing Accessories") + " > Hats", CLOTHES + "Suits", CLOTHES + "Shirts & Tops"
+        for title, shelf, childs in (
+            ("Boys Blue Mickey Mouse Baseball Cap", hats, True), ("Fixturon Dion Blue checked children's Tweed Suit", suits, True),
+            ("Fixturon Classic Youth Tee - Black / M", tees, True), ("High Comfort Boys Jeans Brown", CLOTHES + "Pants", True),
+            # A maker's name, a cut and a joke are no child's.
+            ("Boys Lie Mami Pink Sweatpants - Pink / L", CLOTHES + "Pants", False), ("Fixturon Green Baby Tee - M", tees, False),
+            ("Birthday Boy Funny Christmas T-Shirt - Navy", tees, False),
+        ):
+            with self.subTest(title=title):
+                self.assertEqual(JUNIOR_MARKER in kinds(title, shelf), childs)
+        rows = ("Boys Blue Mickey Mouse Baseball Cap", "Fixturon Straw Hat Beige", "Fixturon Wool Beanie Grey", "Fixturon Baseball Cap Navy",
+                "Fixturon Children's Bobble Hat", "Fixturon Baseball Cap for Kids")
+        products = tuple(
+            ProviderProduct(
+                provider_key="awin", provider_product_id=f"h{place}", title=title, brand="", category_text=hats,
+                product_url=f"https://fixture.example.invalid/out/h{place}", image_url=f"https://fixture.example.invalid/img/h{place}.jpg",
+                price_text=f"{10 + place * 3}.00", availability_text="in stock", currency="GBP",
+                raw={"merchant_name": "Fixture Store One", "product_type": "", "google_product_category": hats, "ean": _ean(500000193000 + place)},
+            )
+            for place, title in enumerate(rows)
+        )
+        for query, titles in (("hat", set(rows[1:4])), ("kids hat", set(rows[4:])), ("childrens hat", set(rows[4:])), ("boys hat", {rows[0]}),
+                              ("mickey mouse hat", {rows[0]})):
             with self.subTest(query=query):
                 answer = select_provider_products_for_query(query, products, shown=12)
                 self.assertEqual({product.title for product in answer.selected_products}, titles)

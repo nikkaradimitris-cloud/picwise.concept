@@ -432,6 +432,8 @@ _SEARCH_SAYS = _rules(
     (r"(?<!\w)love ?seats?(?!\w)", "2 seater sofa"),
     (r"(?<!\w)electric fires?(?!\w)", "electric fireplace"),
     (r"(?<!\w)hall (tables?|consoles?)(?!\w)", r"hallway \1"),
+    # A "biker jacket" is a cut of jacket; boots, gloves and trousers of bikers are for the motorcycle.
+    (r"(?<!\w)bikers? (boots?|gloves?|trousers|pants|jeans|suits?|helmets?)(?!\w)", r"motorcycle \1"),
     (r"(?<!\w)edt(?!\w)", "eau de toilette"),
     (r"(?<!\w)edp(?!\w)", "eau de parfum"),
 )

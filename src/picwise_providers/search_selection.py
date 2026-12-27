@@ -1522,6 +1522,8 @@ def _kind_member_places(index: _KindIndex, concept_id: str, feed_terms: tuple[st
 
 
 _FURNITURE_MEGA_CATEGORY = "furniture_living_storage_smart_home"
+# Markers of whom or what use a product is made for, which a search asks for by its words.
+_FOR_WHOM_MARKERS = frozenset({RIDING_MARKER, JUNIOR_MARKER})
 
 
 def _context_allows_member(
@@ -1609,6 +1611,9 @@ _FILTER_WORD_ALIASES = {
     # The 160 x 200 cm bed is an "EU king" in a search and a "European King" in the titles.
     "eu": ("european",),
     "euro": ("european",),
+    # A child's things by the other names the shops give a child ("boys" and "girls" are a maker's and a song's too).
+    "kids": ("childrens", "children's", "children", "child's", "kid's", "junior", "juniors", "youth", "toddler", "toddlers"),
+    "childrens": ("children's", "children", "child's", "kids", "kid's", "junior", "juniors", "youth", "toddler", "toddlers"),
 } | {typed: (said,) for typed, said in (pair.split() for pair in ("colour color", "color colour"))}
 # Whom a thing is made for, as a buyer types it and as the titles say it: "mens watch" missed "Men's
 # Watch" and "Gents Watch" and answered with every watch, a ladies' one second (found on 2026-12-26 with
@@ -2990,13 +2995,13 @@ def _select_products_for_concept(
     holds, a multiple of `safe_max`.
     """
 
-    # Clothes for riding a motorcycle that the search does not ask for. They answer it only when nothing else does: no other
-    # product of the kind, of the maker it names, or with all of its words ("leather jacket", with no other of leather).
-    ridden_in: list[tuple[ProviderProduct, dict[str, str]]] = []
+    # What is for riding a motorcycle or for a child, which the search does not ask for. It answers only when nothing else does:
+    # no other product of the kind, of the maker it names, or with all of its words ("ridewell jacket", "leather trousers").
+    set_apart: list[tuple[ProviderProduct, dict[str, str]]] = []
 
     def members_for(concept_id: str) -> list[tuple[ProviderProduct, dict[str, str]]]:
         rows = []
-        ridden_in.clear()
+        set_apart.clear()
         # Only the products that may be members are read (`_kind_index`), each judged
         # as when every product was.
         index = _kind_index(eligible, eligible_fields)
@@ -3006,8 +3011,8 @@ def _select_products_for_concept(
             if concept_id in concepts:
                 if _context_allows_member(concepts, concept_id, reading.tokens):
                     rows.append((product, fields))
-                elif RIDING_MARKER in concepts and _context_allows_member(concepts - {RIDING_MARKER}, concept_id, reading.tokens):
-                    ridden_in.append((product, fields))
+                elif _context_allows_member(concepts - _FOR_WHOM_MARKERS, concept_id, reading.tokens):
+                    set_apart.append((product, fields))
             elif not concepts and _unannotated_product_names_concept(
                 fields, reading.feed_terms, concept_id
             ):
@@ -3023,13 +3028,13 @@ def _select_products_for_concept(
     # products (`category_scope.settle_kinds`), and no other product is put in its place, none
     # of its broader kind ("backpack" is no search for bags) and none found by its words.
     closed = category_scope.kind_closed(concept_id)
-    members = members_for(concept_id) or list(ridden_in)
+    members = members_for(concept_id) or list(set_apart)
     if (not members and reading.fallback_concept_id and not closed
             and not category_scope.kind_closed(reading.fallback_concept_id)):
         # None of the narrower kind ("σκούπα ρομπότ"): answer with the broader kind it
         # belongs to and say which word of the name could not be honoured. One product
         # of the narrower kind is answer enough: fewer and right (owner, 2026-10-16).
-        broader_members = members_for(reading.fallback_concept_id) or list(ridden_in)
+        broader_members = members_for(reading.fallback_concept_id) or list(set_apart)
         if broader_members and narrower_none.shows_none(concept_id):
             # With its switch on, none of it either, as a kind with none shows; its broader
             # kind is the first search the page offers to try (question (8) of 2026-12-25,
@@ -3064,8 +3069,8 @@ def _select_products_for_concept(
 
     if brand is not None and brand_words:
         own = _brand_members(brand, brand_words, members, eligible, eligible_fields)
-        if own is None and ridden_in:
-            own = _brand_members(brand, brand_words, ridden_in, eligible, eligible_fields)
+        if own is None and set_apart:
+            own = _brand_members(brand, brand_words, set_apart, eligible, eligible_fields)
         if own is not None:
             members = own
             named = set(brand_words)
@@ -3090,9 +3095,9 @@ def _select_products_for_concept(
 
     units = units_of()
     haystacks = [_scopes_of(fields) for _product, fields in members]
-    if ridden_in and units and not any(all(_carries(unit, haystack) for unit in units) for haystack in haystacks):
+    if set_apart and units and not any(all(_carries(unit, haystack) for unit in units) for haystack in haystacks):
         held = {id(product) for product, _fields in members}
-        for row in ridden_in:
+        for row in set_apart:
             haystack = _scopes_of(row[1])
             if id(row[0]) not in held and all(_carries(unit, haystack) for unit in units):
                 members, haystacks = [*members, row], [*haystacks, haystack]
@@ -3745,7 +3750,7 @@ _PURPOSE_TOKENS = frozenset({"for", "with", "without", "gia", "me", "xoris", "ch
 # known kind for the search to be answered as that kind: "lenovo thinkpad 16gb ram"
 # names no kind PicWise knows, and the 59 products carrying its words are laptops.
 _DOMINANT_KIND_SHARE = 2 / 3
-_KIND_MARKERS = frozenset({ACCESSORY_MARKER, UNCERTAIN_MARKER, PET_MARKER, CAMPING_MARKER, JUNIOR_MARKER})
+_KIND_MARKERS = frozenset({ACCESSORY_MARKER, UNCERTAIN_MARKER, PET_MARKER, CAMPING_MARKER, JUNIOR_MARKER, RIDING_MARKER})
 # A second kind holding this share of the answer to a one-word search makes it name
 # several kinds (`_head_names_several_kinds`).
 _AMBIGUOUS_FAMILY_SHARE = 0.1

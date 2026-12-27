@@ -2007,16 +2007,20 @@ def _golfs_kinds(product_type: str, category: str, title: str) -> frozenset[str]
 def _with_context_markers(kinds: frozenset[str], category: str, title: str, product_type: str = "") -> frozenset[str]:
     if not kinds or kinds & {ACCESSORY_MARKER, UNCERTAIN_MARKER}:
         return kinds
-    if not kinds.isdisjoint(_kinds_worn()) and _FOR_RIDING_RE.search(f"{product_type} | {category} | {_title_lead(title)}"):
-        kinds = kinds | {RIDING_MARKER}
+    if not kinds.isdisjoint(_kinds_worn()):
+        name = str(title or "").split(" | ", 1)[0]
+        if _A_RIDERS_TYPE_RE.fullmatch(str(product_type or "")) or _FOR_RIDING_RE.search(f"{product_type} | {category} | {name}"):
+            kinds = kinds | {RIDING_MARKER}
+        if _FOR_CHILDREN_RE.search(name):
+            kinds = kinds | {JUNIOR_MARKER}
     return kinds | _product_context_markers(category, title)
 
 
 @lru_cache(maxsize=1)
 def _kinds_worn() -> frozenset[str]:
-    """Clothes, shoes and gloves, but for what is a motorcyclist's by its own name."""
+    """Clothes, shoes, gloves and hats, but for what is a motorcyclist's by its own name."""
     worn = {kind for kind, concept in get_product_concepts_by_id().items() if concept.mega_category_id in _WORN_CATEGORIES}
-    return frozenset(kind for kind in worn | {"gloves"} if "motorcycle" not in kind)
+    return frozenset(kind for kind in worn | {"gloves", "hat", "scarf"} if "motorcycle" not in kind)
 
 
 def _annotate_kinds(product_type: str, category: str, title: str, *, aisle_rule: bool = True) -> frozenset[str]:
@@ -2324,7 +2328,15 @@ JUNIOR_MARKER = "__junior__"
 _FOR_JUNIORS_RE = re.compile(r"(?<!\w)(?:kids?|juniors?|youths?|children'?s?)(?!\w)", flags=re.IGNORECASE)
 _JUNIOR_WORDS = frozenset(
     "kid kids kid's junior juniors junior's child child's children childrens children's youth youths boy boys boy's girl girls girl's "
-    "toddler toddlers son daughter grandson granddaughter".split()
+    "toddler toddlers son daughter grandson granddaughter school baby babies infant infants".split()
+)
+# Clothes, shoes and hats for children: a boys' cap or a child's tweed suit was among the cheapest of "hat" and of "suit".
+# "Boys Lie" makes clothes for women, and a "baby tee" is a cut.
+_FOR_CHILDREN_RE = re.compile(
+    r"(?<!\w)(?:kid'?s|kids'|children'?s|childrens|toddlers?(?:'s)?|youth|juniors?)(?!\w)|^(?:boys|girls)'?(?! (?:lie|rule|just|will|night|who|like|of|in)(?!\w))(?!\w)|"
+    r"(?<!\w)(?:boys|girls)'? (?:jeans|trousers|shorts|leggings|shirts?|t-?shirts?|tees?|tops?|hoodies?|sweatshirts?|jumpers?|jackets?|"
+    r"coats?|dress(?:es)?|skirts?|suits?|shoes|trainers|boots|sandals|slippers|snapback|caps?|hats?|beanies?|gloves|pyjamas|swim\w*|school)(?!\w)",
+    flags=re.IGNORECASE,
 )
 
 # What is worn on a motorcycle: 253 of the 429 answers to "jacket" and 70 of the 80 to "boots" were Webbs's armoured ones
@@ -2332,6 +2344,9 @@ _JUNIOR_WORDS = frozenset(
 # (`search_selection._select_products_for_concept`).
 RIDING_MARKER = "__riding__"
 _FOR_RIDING_RE = re.compile(r"(?<!\w)(?:motorcycles?|motorbikes?|motorcyclists?|motocross|moto-?x)(?!\w)", flags=re.IGNORECASE)
+# Webbs files its riding gear under a type of its own, "Motorsport", and a maker's ordinary clothes elsewhere, with
+# "| Triumph Motorcycle Clothing" at the end of the title: what follows a bar is read for no use.
+_A_RIDERS_TYPE_RE = re.compile(r"\s*motorsports?\s*", flags=re.IGNORECASE)
 _RIDING_WORDS = frozenset(
     "motorcycle motorcycles motorcyclist motorcyclists motorbike motorbikes motocross moto motox scooter bike bikes biker bikers "
     "biking riding rider riders armoured armored".split()
