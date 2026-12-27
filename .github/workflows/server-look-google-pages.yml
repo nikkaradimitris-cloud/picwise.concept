@@ -13,7 +13,7 @@
 # The repository is public and so is this log: secrets and links never printed; counts, kinds, words of
 # titles and shops' names only.
 #
-# Run: 88, 2026-12-27 12:25 Athens: the titles left without a kind, for the everyday words.
+# Run: 89, 2026-12-27 12:05 Athens: the everyday words, before and after.
 name: The pages for Google, counted (read-only)
 on:
   push:
@@ -29,9 +29,6 @@ on:
       - 'deployment/server/look_no_kind.py'
       - 'deployment/server/look_words.py'
       - 'deployment/server/look_types.py'
-      - 'deployment/server/look_left.py'
-      - 'deployment/server/look_shelves.py'
-      - 'deployment/server/look_unread.py'
       - 'deployment/server/page_candidates.json'
       - 'deployment/server/look_names.py'
       - 'deployment/server/look_samples.py'
@@ -158,13 +155,24 @@ jobs:
           python3 $kinds read "$PWD/new" "$at/kinds-new.json" &
           wait
           (cd new && python3 ../$kinds changes "$at/kinds-old.json" "$at/kinds-new.json" "$at/kinds-changed.json")
+          python3 $look ask "$PWD/old" $list "$at/old.json" &
+          PICWISE_LOOK_KINDS="$at/kinds-changed.json" python3 $look ask "$PWD/new" $list "$at/new.json" &
+          wait
+          python3 $look changes "$at/old.json" "$at/new.json"
       - name: What is left without a kind
         env:
           PICWISE_PREPARED_CATALOGUE_FILE: ${{ runner.temp }}/look/catalogue.json.gz
           PICWISE_LOOK_KINDS: ${{ runner.temp }}/look/kinds-changed.json
-          PICWISE_LOOK_SHOPS: "Santoro Milan;Bad Shirt Club;Homespace Direct;Simply LED;Harfi;Angel Barocco;MonsterPiercing -Quality Piercing Jewellery;Fila UK;InStock UK;Doctor Blooms;ANCHOR & CREW;Shopping Ads: Google & Bing;Red Run;Viaduct Clothing;Affiliates - Spoiled Brat;Needs No Label;MoreThisWay;Living with Luxury;Workout For Less;Cheap Furniture Warehouse;Geepas Partner Program;Sport and Leisure UK;Dream Interiors;The Foam People;eFans Direct;Lightsin UK;Stattics;SUNJOY UK;Lets Buy Books;Webbs Motorcycles"
+          PICWISE_LOOK_SHOPS: "My Tool Shed;Living and Home;Lights.co.uk;Back to the Office;Discount Golf Store;Tyres UK;Ready Steady Bed;Gardenista;Game Over"
           PYTHONDONTWRITEBYTECODE: "1"
-        run: cd new && python3 ../deployment/server/look_unread.py
+        run: cd new && python3 ../deployment/server/look_left.py
+      - name: Searches in full
+        env:
+          PICWISE_PREPARED_CATALOGUE_FILE: ${{ runner.temp }}/look/catalogue.json.gz
+          PICWISE_LOOK_KINDS: ${{ runner.temp }}/look/kinds-changed.json
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          cd new && python3 ../deployment/server/look_words.py --first 4 "blouse" "crop top" "sports bra" "bra" "tops" "womens tops" "quarter zip" "cardigan" "blazer" "fleece" "vest" "tights" "bodysuit" "co ord set" "jewellery set" "pendant" "charms" "hoop earrings" "belly bar" "nose stud" "septum ring" "body jewellery" "fertiliser" "plant food" "humidifier" "electric fireplace" "sofa cover" "knee support" "body mist" "soap" "body wash" "serum" "moisturiser" "body lotion" "conditioner" "string lights" "fairy lights" "christmas tree lights" "ceiling fan with light" "room divider" "drinks trolley" "bow tie" "bikini" "dior edp" "sauvage edt" "eau de toilette" "perfume gift set" "chester draws" "hamper" "leopard print dress" "pencil case" "vitamins" "protein powder" "radiator" "pergola" "monitor arm" "tv bracket" "chisel" "lathe" "dungarees" "mens shorts" "mens t shirt" "mens hoodie" "womens leggings" "pendant light" "outdoor lights" "garden lights" "wall light" "perfume" "mens trainers" "ring" "necklace"
       - name: Remove the copies
         if: always()
         run: rm -rf "$RUNNER_TEMP/look"
