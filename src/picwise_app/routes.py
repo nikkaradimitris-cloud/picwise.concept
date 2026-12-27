@@ -37,7 +37,7 @@ from picwise_search.live_search_resolver import parse_min_price, parse_shown_cou
 from picwise_search.price_words import asked  # noqa: E402
 from picwise_surface.category_pages import PREFIX, department_href_of, indexed_paths, open_page  # noqa: E402
 from picwise_surface.category_view import render_category_page  # noqa: E402
-from picwise_surface.price_check import current_price_check, price_check_now, render_price_check  # noqa: E402
+from picwise_surface.price_check import asks_for_a_sale, current_price_check, price_check_now, render_price_check  # noqa: E402
 from picwise_surface.seo import (  # noqa: E402
     GOOGLE_PROOF_PATH,
     INDEXABLE_PATHS,
@@ -279,6 +279,10 @@ def answer(environ: dict[str, object], start_response: StartResponse, local_app:
         params = parse_qs(query_string)
         query = params.get("q", [""])[0]
         source_page = "results" if path == "/results" else "search"
+        if asks_for_a_sale(query) and home_store_on() and current_price_check() is not None:
+            # "January sales": what fell in price tonight, counted, in place of what a shop calls a sale.
+            start_response("302 Found", [("Location", PRICE_CHECK_PATH), ("Content-Length", "0"), ("Cache-Control", "no-store"), *SECURITY_HEADERS])
+            return [b""]
         offer_id = params.get("offer", [""])[0].strip()
         if offer_id and home_store_on() and "offers" in PARTS_BUILT:
             # An offer's products (docs/PICWISE_HOME_STORE_SPEC.md, 7.2): the search

@@ -82,6 +82,25 @@ _BY_NAMES: tuple[tuple[str, tuple[str, ...], str], ...] = (
     ("games, game", ("video game", "board game", "card game", "jigsaw puzzle"), "What kind of games?"),
     ("sports, sport, sports equipment, sporting goods, fitness, fitness equipment, gym, gym equipment, home gym, exercise equipment, "
      "workout equipment, home gym equipment", ("dumbbells", "weight bench", "exercise bike", "treadmill", "kettlebell", "boxing gloves"), _LOOKING_FOR),
+    # A sport by its name alone: its cheapest is a grip or a box of balls, whatever is looked for.
+    ("tennis", ("tennis racket", "tennis balls", "tennis bag", "tennis shoes"), _LOOKING_FOR),
+    ("squash", ("squash racket", "squash balls"), _LOOKING_FOR),
+    ("badminton", ("badminton racket", "shuttlecocks", "badminton net"), _LOOKING_FOR),
+    ("padel, padel tennis", ("padel racket", "padel balls", "padel shoes", "padel bag"), _LOOKING_FOR),
+    ("table tennis, ping pong", ("table tennis table", "table tennis bat", "table tennis balls"), _LOOKING_FOR),
+    ("boxing, mma, kickboxing", ("boxing gloves", "punch bag", "boxing pads"), _LOOKING_FOR),
+    ("yoga, pilates", ("yoga mat", "resistance band", "leggings", "sports bra"), _LOOKING_FOR),
+    ("running, jogging", ("running shoes", "running shorts", "running top", "running jacket"), _LOOKING_FOR),
+    # Sports whose word alone found cufflinks, a lapel's pin and a slogan on a sweatshirt.
+    ("swimming, swim, swimming gear", ("swim shorts", "swimwear", "swimming goggles", "swim cap"), _LOOKING_FOR),
+    ("fishing, angling, fishing gear, fishing equipment, fishing tackle", ("fishing rod", "fishing reel", "fishing line", "fishing chair"), _LOOKING_FOR),
+    ("cricket, cricket gear, cricket equipment", ("cricket bat", "cricket ball", "cricket pads"), _LOOKING_FOR),
+    ("rugby, rugby gear", ("rugby ball", "rugby shirt", "rugby boots"), _LOOKING_FOR),
+    ("skiing, ski, snowboarding, ski gear, ski wear, skiwear", ("ski jacket", "ski goggles", "ski gloves", "snowboard"), _LOOKING_FOR),
+    ("cycling, cycling gear, bike accessories", ("bike", "bike helmet", "cycling shorts", "cycling jersey", "bike lock"), _LOOKING_FOR),
+    ("hiking, trekking, hillwalking, hiking gear", ("hiking shoes", "hiking boots", "waterproof jacket", "backpack", "walking poles"), _LOOKING_FOR),
+    ("camping, camping gear, camping equipment", ("tent", "sleeping bag", "camping chair", "camping stove", "cool box"), _LOOKING_FOR),
+    ("snooker, billiards", ("snooker table", "pool table", "snooker cue"), _LOOKING_FOR),
     # "Golf clubs" are bought one by one and in sets, and a shop's cheapest are a child's.
     ("golf, golfing, golf equipment, golf gear, golf stuff, golf kit",
      ("golf club set", "golf driver", "golf irons", "putter", "golf balls", "golf bag", "golf trolley"), _LOOKING_FOR),

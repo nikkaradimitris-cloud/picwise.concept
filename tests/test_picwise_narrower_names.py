@@ -151,7 +151,7 @@ class LightsABuyerTypesTests(_AskMixin, unittest.TestCase):
 
     def test_not_when_they_say_what_the_next_word_is_for(self) -> None:
         for query, kind in (("bathroom light switch", None), ("led light bulb", "light_bulb"), ("outdoor lights black", "lamp"),
-                            ("kitchen light shade", None), ("led light for kitchen", "lamp")):
+                            ("kitchen light shade", "lampshade"), ("led light for kitchen", "lamp")):
             self.assertEqual(understand_product_query(query).concept_id, kind, query)
 
     def test_never_read_in_a_feed(self) -> None:

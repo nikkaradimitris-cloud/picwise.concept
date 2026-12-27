@@ -46,6 +46,7 @@ from picwise_providers.state import (
 )
 
 from .general_words import general_search, one_name_of_each
+from .plain_words import for_the_search
 from .index_resolver_adapter import get_cached_offline_search_index, resolve_query_with_search_index
 from .several_kinds import asks_between, gift_searches, largest_kind_first, searches_of_kinds
 
@@ -456,6 +457,18 @@ def resolve_live_search(
     general word ("furniture") are answered with the first kind's products and the others to choose from
     (`several_kinds`, `general_words`)."""
 
+    with for_the_search(str(query or "")):
+        return _resolve_live_search(query, shown=shown, min_price=min_price, max_price=max_price, fitting_for=fitting_for)
+
+
+def _resolve_live_search(
+    query: str,
+    *,
+    shown: int,
+    min_price: float | None,
+    max_price: float | None,
+    fitting_for: Callable[[str], Iterable[str] | None] | None,
+) -> LiveSearchResolution:
     raw_query = str(query or "")
 
     def resolve(text: str, reading: Callable[[str], Iterable[str] | None] | None = None) -> LiveSearchResolution:
@@ -486,7 +499,23 @@ def resolve_live_search(
     # Of a general word the kinds its letters matched say nothing: "pet supplies" had asked between office and power
     # supplies. The page says that no product was found, and what PicWise covers.
     if resolution is None:
-        return replace(resolve(raw_query, fitting_for), provider_feed_ambiguous_product_families=())
+        found = resolve(raw_query, fitting_for)
+        if general is not None and found.provider_feed_selected_products:
+            # The shops have nothing of what is meant, and the word's letters found what only says it: "swimming" a pair
+            # of cufflinks, "cricket" a lapel's pin.
+            found = replace(
+                found,
+                provider_feed_selected_products=(),
+                provider_feed_more_products=(),
+                provider_feed_selected_count=0,
+                provider_feed_matched_count=0,
+                provider_feed_total_count=0,
+                provider_feed_recommended_product_id=None,
+                provider_feed_cheapest_product_ids=(),
+                provider_feed_selection_status="insufficient_relevant_products",
+                provider_feed_unmatched_query_terms=(),
+            )
+        return replace(found, provider_feed_ambiguous_product_families=())
     return replace(
         resolution,
         provider_feed_ambiguous_product_families=asks_between(raw_query, families, resolution.provider_feed_unmatched_query_terms),

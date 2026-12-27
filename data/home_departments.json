@@ -367,6 +367,12 @@
     "drawing": ""
    },
    {
+    "kind": "flight_stick",
+    "name": "Flight sticks",
+    "query": "flight stick",
+    "drawing": ""
+   },
+   {
     "kind": "ip_phone",
     "name": "IP phones",
     "query": "ip phone",
@@ -1150,6 +1156,12 @@
     "kind": "nail_gun",
     "name": "Nail guns",
     "query": "nail gun",
+    "drawing": ""
+   },
+   {
+    "kind": "staple_gun",
+    "name": "Staple guns",
+    "query": "staple gun",
     "drawing": ""
    },
    {
@@ -2257,6 +2269,12 @@
     "drawing": "toy_blocks"
    },
    {
+    "kind": "soft_toy",
+    "name": "Soft toys",
+    "query": "soft toy",
+    "drawing": ""
+   },
+   {
     "kind": "play_tent",
     "name": "Play tents",
     "query": "play tent",
@@ -2646,6 +2664,12 @@
     "kind": "skipping_rope",
     "name": "Skipping ropes",
     "query": "skipping rope",
+    "drawing": ""
+   },
+   {
+    "kind": "weightlifting_belt",
+    "name": "Weightlifting belts",
+    "query": "weightlifting belt",
     "drawing": ""
    },
    {

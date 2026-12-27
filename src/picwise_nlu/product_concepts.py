@@ -237,8 +237,9 @@ xbox_console|AV|game_console|xbox console,xbox consoles,xbox series console,xbox
 switch_console|AV|game_console|switch console,switch consoles,nintendo switch console,nintendo switch consoles|κονσόλα nintendo switch
 switch_2_console|AV|game_console|switch 2 console,switch 2 consoles,switch2 console,switch2 consoles|κονσόλα switch 2
 console_case|AV||switch case,switch cases,nintendo switch case,nintendo switch cases,switch carry case,switch carry cases,switch travel case,switch2 case,switch2 cases,steam deck case|θήκη switch
-racing_wheel|AV|game_controller|racing wheel,racing wheels,gaming wheel,gaming wheels,gaming steering wheel,gaming steering wheels|τιμονιέρα
-game_controller|AV||~controller,~controllers,gamepad,joystick,game controller,game controllers,gaming controller,gaming controllers,gamepads,joysticks,dualsense,dualsense controller,dualsense controllers,dualshock,dualshock controller,joy con,joy cons,joycon,joycons,fight stick,fighting stick,arcade stick,split pad|χειριστήριο,χειριστήρια
+racing_wheel|AV|game_controller|racing wheel,racing wheels,gaming wheel,gaming wheels,gaming steering wheel,gaming steering wheels,steering wheel,steering wheels|τιμονιέρα
+game_controller|AV||~controller,~controllers,gamepad,game controller,game controllers,gaming controller,gaming controllers,gamepads,dualsense,dualsense controller,dualsense controllers,dualshock,dualshock controller,joy con,joy cons,joycon,joycons,fight stick,fighting stick,arcade stick,split pad|χειριστήριο,χειριστήρια
+flight_stick|AV|game_controller|flight stick,flight sticks,flightstick,flightsticks,joystick,joysticks|μοχλός πτήσης,χειριστήριο πτήσης
 video_game|AV||guitar hero,video game,video games,video game software,console game,console games,videogame,videogames,computer game,computer games|βιντεοπαιχνίδι,βιντεοπαιχνίδια,ηλεκτρονικό παιχνίδι,ηλεκτρονικά παιχνίδια
 ps5_game|AV|video_game|ps5 game,ps5 games|παιχνίδι ps5,παιχνίδια ps5
 ps4_game|AV|video_game|ps4 game,ps4 games|παιχνίδι ps4,παιχνίδια ps4
@@ -306,7 +307,8 @@ sander|PT||sander,sanders,orbital sander,belt sander|τριβείο,τριβεί
 heat_gun|PT||heat gun,heat guns|πιστόλι θερμού αέρα
 air_compressor|PT||air compressor,air compressors,compressor|αεροσυμπιεστής,αεροσυμπιεστές,κομπρεσέρ
 multi_tool|PT||oscillating multi tool,multi tool,multitool|πολυεργαλείο
-nail_gun|PT||nail gun,nailer,staple gun,nail guns,nailers,staple guns,hand tacker,hand tackers,multi tacker,multi tackers|καρφωτικό,καρφωτικά
+nail_gun|PT||nail gun,nailer,nail guns,nailers|καρφωτικό,καρφωτικά
+staple_gun|PT||staple gun,staple guns,hand tacker,hand tackers,multi tacker,multi tackers|συρραπτικό χειρός,πιστόλι συρραφής
 welder|PT||welder,welding machine|ηλεκτροκόλληση,ηλεκτροκολλήσεις
 screwdriver|HT||screwdriver,screwdrivers|κατσαβίδι
 screwdriver_set|HT|screwdriver|screwdriver set,screwdriver sets|σετ κατσαβίδια,σετ κατσαβιδιών,κατσαβίδια
@@ -435,6 +437,8 @@ baby_monitor|BK||baby monitor,baby monitors|ενδοεπικοινωνία μω�
 cot|BK||cot,cots,crib,travel cot|κούνια μωρού,κούνια,παρκοκρέβατο
 nappies|BK||nappies,diapers|πάνες,πάνες μωρού
 toy|BK||toy,toys|παιχνίδι,παιχνίδια
+soft_toy|BK|toy|soft toy,soft toys,plush toy,plush toys,plushie,plushies,teddy bear,teddy bears,~teddy,~teddies,cuddly toy,cuddly toys,stuffed toy,stuffed toys,stuffed animal,stuffed animals|λούτρινο,λούτρινα,λούτρινο παιχνίδι,λούτρινα παιχνίδια
+pet_toy|BK||dog toy,dog toys,cat toy,cat toys,pet toy,pet toys,puppy toy,puppy toys,kitten toy,kitten toys|παιχνίδι σκύλου,παιχνίδια σκύλου,παιχνίδι γάτας,παιχνίδια γάτας
 punching_bag|BK||punching bag,punching bags,punch bag,punch bags,punchbag,punchbags,boxing bag,boxing bags|σάκος πυγμαχίας,σάκοι πυγμαχίας
 dog_food|BK||dog food|τροφή σκύλου,τροφή για σκύλους
 cat_food|BK||cat food|τροφή γάτας,τροφή για γάτες
@@ -499,8 +503,8 @@ shoes|FO||shoes,shoe,~loafer,~loafers|παπούτσια,παπούτσι
 athletic_shoes|FO|shoes|athletic shoes,sneakers,sneaker,trainers,sports shoes|αθλητικά παπούτσια,αθλητικά
 running_shoes|FO|athletic_shoes|running shoes,running shoe,running trainers,running trainer|παπούτσια τρεξίματος,παπούτσια για τρέξιμο,αθλητικά παπούτσια για τρέξιμο
 boots|FO|shoes|boots,ankle boots,wellies,~welly,wellington boot,wellington boots,~wellingtons|μπότες,μποτάκια
-hiking_boots|FO|boots|hiking boots|ορειβατικά μποτάκια,ορειβατικά
-hiking_shoes|FO|shoes|hiking shoes|ορειβατικά παπούτσια
+hiking_boots|FO|boots|hiking boots,walking boots|ορειβατικά μποτάκια,ορειβατικά
+hiking_shoes|FO|shoes|hiking shoes,hiking trainers,walking shoes|ορειβατικά παπούτσια
 safety_shoes|FO|shoes|safety shoes,safety boots,work shoes,work boots,steel toe cap boot,steel toe cap boots,steel toe boot,steel toe boots,steel toe cap shoe,steel toe cap shoes,safety trainer,safety trainers,work trainer,work trainers|παπούτσια εργασίας,παπούτσια ασφαλείας
 sandals|FO|shoes|sandals,sliders|σανδάλια,πέδιλα
 slippers|FO|shoes|slippers,flip flops|παντόφλες,σαγιονάρες
@@ -526,6 +530,7 @@ handbag|JW|bag|handbag,handbags,shoulder bag,crossbody bag,tote bag|τσάντα
 suitcase|JW||suitcase,suitcases,luggage,suit case,suit cases|βαλίτσα,βαλίτσες
 wallet|JW||wallet,wallets,purse|πορτοφόλι,πορτοφόλια
 belt|JW||belt,belts|ζώνη,ζώνες
+weightlifting_belt|BK||weightlifting belt,weightlifting belts,weight lifting belt,weight lifting belts,lifting belt,lifting belts,gym belt,gym belts,powerlifting belt,powerlifting belts|ζώνη άρσης βαρών,ζώνες άρσης βαρών
 hat|JW||hat,hats,~cap,~caps,beanie,hat and scarf,hats and scarves,hat and scarf set,hat and scarf sets,beanie and scarf,beanie and scarf set,beanie hat and scarf,hat scarf,hat scarf set,beanie scarf,beanie scarf set,beanie hat scarf,beanies|καπέλο,καπέλα,σκούφος
 gloves|JW||gloves|γάντια
 tablet|CO||tablet,tablets,android tablet,ipad|τάμπλετ,ταμπλέτα υπολογιστή
@@ -632,7 +637,7 @@ golf_chipper|BK|golf_club|golf chipper,golf chippers|τσίπερ γκολφ
 putter|BK|golf_club|putter,putters,golf putter,golf putters|πάτερ γκολφ
 golf_set|BK|golf_club|golf club set,golf club sets,golf clubs set,golf package set,golf package sets,~golf set,~golf sets,~set of golf clubs|σετ γκολφ
 golf_balls|BK||golf balls,golf ball|μπάλες γκολφ,μπαλάκια γκολφ
-golf_bag|BK||golf bag,golf bags,golf stand bag,golf stand bags,golf cart bag,golf cart bags,golf trolley bag,golf trolley bags,golf carry bag,golf carry bags,golf club bag,golf club bags|τσάντα γκολφ,τσάντες γκολφ
+golf_bag|BK||golf bag,golf bags,golf stand bag,golf stand bags,golf cart bag,golf cart bags,golf trolley bag,golf trolley bags,golf carry bag,golf carry bags,golf club bag,golf club bags,~stand bag,~stand bags,~cart bag,~cart bags|τσάντα γκολφ,τσάντες γκολφ
 golf_travel_cover|BK||golf travel cover,golf travel covers,golf travel bag,golf travel bags,golf flight bag,golf flight bags,golf flight cover,golf bag cover,golf bag covers,golf bag travel cover,golf bag travel covers,golf club travel bag,golf club travel bags,golf bag rain cover,golf bag rain covers,golf rain cover|κάλυμμα ταξιδιού για τσάντα γκολφ
 golf_trolley|BK||golf trolley,golf trolleys,golf push trolley,golf push trolleys,golf pull trolley,golf electric trolley,golf electric trolleys,golf push cart,golf push carts|τρόλεϊ γκολφ,καρότσι γκολφ
 golf_glove|BK||golf gloves,golf glove|γάντι γκολφ,γάντια γκολφ
@@ -721,6 +726,10 @@ drum_kit|AV||drum kit,drum kits,drum set,drum sets|ντραμς
 chess_set|BK||chess set,chess sets,chess board,chess boards,chessboard,chessboards|σκάκι
 sewing_machine|HA||sewing machine,sewing machines|ραπτομηχανή,ραπτομηχανές
 record_player|AV||record player,record players,turntable,turntables,vinyl player,vinyl players|πικάπ
+vinyl_record|AV||vinyl record,vinyl records,~vinyl album,~vinyl albums,~vinyl lp,~vinyl lps|δίσκος βινυλίου,δίσκοι βινυλίου
+headphone_stand|AV||~headphone stand,~headphone stands,~headset stand,~headset stands,~headphone holder,~headphone holders,~headset holder,~headset holders|βάση ακουστικών
+security_camera|AV||security camera,security cameras,~cctv,cctv camera,cctv cameras,~cctv system,~cctv systems,~cctv kit,ip camera,ip cameras,surveillance camera,surveillance cameras,~home security camera,~home security cameras|κάμερα ασφαλείας,κάμερες ασφαλείας
+lampshade|FU||~lampshade,~lampshades,~lamp shade,~lamp shades,~light shade,~light shades,~ceiling light shade,~ceiling light shades,~pendant light shade,~pendant light shades,~table lamp shade,~table lamp shades|αμπαζούρ
 dolls_house|BK|toy|dolls house,dolls houses,doll house,doll houses,dollhouse,dollhouses|κουκλόσπιτο,κουκλόσπιτα
 rc_car|BK|toy|remote control car,remote control cars,remote controlled car,remote controlled cars,rc car,rc cars,radio controlled car,radio controlled cars|τηλεκατευθυνόμενο αυτοκίνητο
 blanket|FU|bedding|~blanket,~blankets,fleece blanket,fleece blankets,throw blanket,throw blankets,electric blanket,electric blankets,heated blanket,heated blankets,weighted blanket,weighted blankets,heated throw,heated throws,~throw,~throws,~sofa throw,~sofa throws,~bed throw,~bed throws|ριχτάρι,ριχτάρια,ηλεκτρική κουβέρτα,ηλεκτρικές κουβέρτες
@@ -965,7 +974,7 @@ bed | divan; divan bed: divan; divan base: divan; day bed: day; daybed
 lamp | desk lamp: desk; ceiling light: ceiling; pendant light: pendant; wall light: wall; chandelier; downlight; spotlight; floodlight; flood light: floodlight; uplighter; wall lantern: lantern; picture light: picture; step light: step; cabinet light: cabinet; cupboard light: cupboard; security light: security; night light: night; track light: track; outdoor light: outdoor; garden light: outdoor; exterior light: outdoor; bathroom light: bathroom; kitchen light: kitchen; bedroom light: bedroom; living room light: living room; dining room light: dining room; hallway light: hallway; solar light: solar; led light: led; hanging light: hanging; light pendant: pendant; ceiling pendant: pendant; ceiling lighting: ceiling; wall lighting: wall; pendant lighting: pendant; outdoor lighting: outdoor; garden lighting: outdoor; bathroom lighting: bathroom; kitchen lighting: kitchen; bedroom lighting: bedroom; living room lighting: living room; dining room lighting: dining room; hallway lighting: hallway; led lighting: led; desk light: desk; bedside light: bedside; reading light: reading; flush light: flush; island light: island; spot light: spotlight; strip light: strip; hall light: hall; landing light: landing; porch light: porch; cupboard lighting: cupboard; cabinet lighting: cabinet; track lighting: track; post light: post; post lantern: post lantern; deck light: deck; ground light: ground; spike light: spike; stake light: stake; bollard light: bollard; bulkhead light: bulkhead; night light: night; shaver light: shaver; recessed light: recessed; recessed lighting: recessed; pendant lighting: pendant; ceiling lighting: ceiling; wall lighting: wall
 bench | dining bench: dining; storage bench: storage; shoe bench: shoe; shoe storage bench: shoe; hallway bench: hallway; entryway bench: entryway
 stool | bar stool: bar; barstool: bar; breakfast bar stool: bar; kitchen bar stool: bar; breakfast bar chair: bar; counter stool: counter; kitchen stool: kitchen; breakfast stool: breakfast; dressing table stool: dressing; dressing stool: dressing; vanity stool: vanity; storage stool: storage
-footstool | pouffe; storage ottoman: storage; ottoman
+footstool | pouffe; pouf: pouffe; storage ottoman: storage; ottoman
 chest_of_drawers | tallboy; tall boy: tallboy
 light_bulb | led bulb: led; smart bulb: smart
 smartphone | iphone; galaxy phone: galaxy; 5g phone: 5g; 5g mobile phone: 5g
@@ -996,7 +1005,6 @@ bicycle | city bike: city; mountain bike: mountain
 drill | drill driver: driver; combi drill: combi; impact drill: impact; hammer drill: hammer
 rotary_hammer | sds drill: sds; demolition hammer: demolition
 sander | orbital sander: orbital; belt sander: belt
-nail_gun | staple gun: staple
 spanner | torque wrench: torque
 laser_level | cross line laser: cross; line laser level: line; rotary laser level: rotary; rotation laser level: rotation
 hand_saw | pruning saw: pruning
@@ -1026,6 +1034,7 @@ blanket | fleece blanket: fleece; electric blanket: electric; heated blanket: he
 cushion | scatter cushion: scatter; cushion cover: cover; seat cushion: seat; garden cushion: garden
 guitar | acoustic guitar: acoustic; electric guitar: electric; bass guitar: bass; classical guitar: classical; ukulele
 hob | hot plate: hot; hotplate: hot
+mug | travel mug: travel
 flowers | dried flower: dried; artificial flower: artificial; fake flower: artificial
 drinks | whisky; whiskey; vodka; gin; rum; tequila; brandy; cognac; bourbon; champagne; prosecco; beer; lager; cider; wine; red wine: red; white wine: white; rose wine: rose; sparkling wine: sparkling
 hair_accessories | hair tie: tie; hair band: band; hairband; hair clip: clip; hair slide: slide; hair bow: bow; hair claw: claw; hair grip: grip; hair pin: pin; scrunchie; headband
@@ -1075,7 +1084,7 @@ perfume | aftershave: men; after shave: men
 exercise_bike | spin bike: spin; spinning bike: spin
 laptop | macbook; mac book: macbook; chromebook
 propagator | heated propagator: heated
-golf_bag | golf stand bag: stand; golf cart bag: cart; golf trolley bag: cart; golf carry bag: carry
+golf_bag | golf stand bag: stand; stand bag: stand; golf cart bag: cart; cart bag: cart; golf trolley bag: cart; golf carry bag: carry
 golf_travel_cover | golf bag rain cover: rain; golf rain cover: rain
 golf_trolley | golf push trolley: push; golf pull trolley: push; golf push cart: push; golf electric trolley: electric
 golf_wedge | sand wedge: sand; lob wedge: lob; gap wedge: gap; pitching wedge: pitching
@@ -1129,6 +1138,7 @@ hat | hat and scarf: scarf; hats and scarves: scarf; hat and scarf set: scarf; h
 overshirt | shacket: shacket
 playset | climbing frame: climbing; climbing frames: climbing; kids slide: slide; childrens slide: slide; toddler slide: slide; garden slide: slide; kids swing: swing; toddler swing: swing; childrens swing: swing
 console_case | switch2 case: switch 2; steam deck case: steam deck
+soft_toy | teddy bear: teddy; teddy
 game_controller | dualsense: dualsense; dualsense controller: dualsense; dualshock: dualshock; dualshock controller: dualshock; joy con: joy; joycon: joy; fight stick: stick; fighting stick: stick; arcade stick: stick; split pad: split
 smart_lock | keyless door lock: keyless
 door_lock | mortice lock: mortice; rim lock: rim; euro cylinder: cylinder; cylinder lock: cylinder; night latch: nightlatch; nightlatch: nightlatch
