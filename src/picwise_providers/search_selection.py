@@ -3093,7 +3093,10 @@ def _select_products_for_concept(
             condition_unmatched = (condition_request[0],)
 
     if brand is not None and brand_words:
-        own = _brand_members(brand, brand_words, members, eligible, eligible_fields)
+        # "Vent axia fan" asks for the maker's fans, which move a building's air.
+        not_meant = _NOT_MEANT_BY.get(concept_id, frozenset())
+        range_of = [*members, *(row for row in set_apart if not not_meant.isdisjoint(_product_concepts(*row)))] if not_meant else members
+        own = _brand_members(brand, brand_words, range_of, eligible, eligible_fields)
         if own is None and set_apart:
             own = _brand_members(brand, brand_words, set_apart, eligible, eligible_fields)
         if own is not None:
@@ -4063,7 +4066,7 @@ def _select_products_by_words(
                 for i, (product, fields) in enumerate(members)
                 if concept_id in (concepts := _product_concepts(product, fields))
                 and not concepts & {ACCESSORY_MARKER, UNCERTAIN_MARKER}
-                and _context_allows_member(concepts, concept_id, tokens)
+                and _context_allows_member(concepts - _NOT_MEANT_BY.get(concept_id, frozenset()), concept_id, tokens)
             ]
     answer_members = [members[i] for i in chosen]
     answer_haystacks = [haystack_at(i) for i in chosen]

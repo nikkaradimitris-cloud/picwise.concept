@@ -22,6 +22,8 @@ _AFTER = "".join(
 _BROKEN_RE = re.compile(rf"[ÂÃÄÅ][{re.escape(_AFTER)}]|â[{re.escape(_AFTER)}]{{2}}")
 # Broken, read again and written in small letters between: nothing reads it back, and no word has the two together.
 _LOWERED = (("ã©", "é"), ("ã¨", "è"), ("ã¶", "ö"), ("ã¼", "ü"))
+# "4 × 2mm" broken three times, with letters lost on the way.
+_TIMES_RE = re.compile(r"(?<=\d) ?\u00c3\u00c6\u2019\u00e2\u20ac\u00e2\u20ac\u201d? ?(?=\d)")
 
 
 def _byte(character: str) -> bytes:
@@ -49,6 +51,7 @@ def with_letters_mended(text: str) -> str:
         if again == mended:
             break
         mended = again
+    mended = _TIMES_RE.sub(" \u00d7 ", mended)
     if mended != text:
         for lowered, letter in _LOWERED:
             mended = mended.replace(lowered, letter)

@@ -37,6 +37,8 @@ class BrokenLettersTests(unittest.TestCase):
             # Broken three times, written small between.
             ("Double Row PavÃƒÂ£Ã‚Â© Half Eternity Ring", "Double Row Pavé Half Eternity Ring"),
             ("Womenâ€™s Top", "Women’s Top"), ("Aquarium Heater 20Â°C", "Aquarium Heater 20°C"),
+            # Broken three times, letters lost on the way.
+            ("Bar Earrings | 4 \u00c3\u00c6\u2019\u00e2\u20ac\u00e2\u20ac 2mm | 9K White Gold", "Bar Earrings | 4 × 2mm | 9K White Gold"),
             # Beside a letter that Windows has not.
             ("Starlight Bedsâ„¢ ★ Mattress", "Starlight Beds™ ★ Mattress"),
         ):

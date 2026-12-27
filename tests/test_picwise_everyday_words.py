@@ -19,6 +19,7 @@ from picwise_nlu.concept_understanding import (
 from picwise_nlu.everyday_words import kind_of_a_set, name_of, second_kind
 from picwise_nlu.product_concepts import broader_concepts, get_product_concepts_by_id
 from picwise_providers.ai_shelves import checked_kinds, key_of
+from picwise_providers.brand_list import BrandAnswer
 from picwise_providers.contracts import ProviderProduct
 from picwise_providers.search_selection import select_provider_products_for_query
 from picwise_providers.title_colours import first_colours
@@ -157,7 +158,7 @@ class LightsTests(unittest.TestCase):
             ("extractor fan", "extractor_fan", ()), ("bathroom extractor fan", "extractor_fan", ("bathroom",)), ("bathroom fan", "extractor_fan", ("bathroom",)),
             ("inline duct fan", "ventilation_fan", ("inline", "duct")), ("roof fan", "ventilation_fan", ("roof",)),
             ("ceiling fan", "ceiling_fan", ()), ("ceiling fan with light", "ceiling_fan", ("light",)),
-            ("fan", "fan", ()), ("kitchen extractor", "cooker_hood", ()), ("case fan", "pc_cooling", ("fan",)),
+            ("fan", "fan", ()), ("kitchen extractor", "cooker_hood", ()), ("kitchen extractor fan", "cooker_hood", ()), ("case fan", "pc_cooling", ("fan",)),
         ):
             with self.subTest(query=query):
                 read = understand_product_query(query)
@@ -418,6 +419,31 @@ class ASearchTests(unittest.TestCase):
             with self.subTest(query=query):
                 answer = select_provider_products_for_query(query, products, shown=12)
                 self.assertEqual({product.title for product in answer.selected_products}, titles)
+
+    def test_a_makers_fans_are_all_of_its_range(self) -> None:
+        """"Fan" asks for what cools a person; "vent axia fan" for the maker's, which move a room's air out."""
+        fans = "Home & Garden > Household Appliances > Climate Control Appliances > Fans"
+        rows = (
+            ("Fanvent ESC25012 Short Cased Axial Fan Single Phase 250mm", "Fanvent", fans + " > Ventilation Fans"),
+            ("Fanvent T-Series Range 9 Wall Fan", "Fanvent", fans + " > Ventilation Fans"), ("Fanvent Oscillating Desk Fan", "Fanvent", fans),
+            ("Fixturon Pedestal Fan 16 inch", "Fixturon", fans), ("Fixturon Inline Duct Fan 100mm", "Fixturon", fans + " > Ventilation Fans"),
+        )
+        products = tuple(
+            ProviderProduct(
+                provider_key="awin", provider_product_id=f"v{place}", title=title, brand=brand, category_text=shelf,
+                product_url=f"https://fixture.example.invalid/out/v{place}", image_url=f"https://fixture.example.invalid/img/v{place}.jpg",
+                price_text=f"{40 + place * 7}.00", availability_text="in stock", currency="GBP",
+                raw={"merchant_name": "Fixture Store One", "product_type": "", "google_product_category": shelf, "ean": _ean(500000196000 + place)},
+            )
+            for place, (title, brand, shelf) in enumerate(rows)
+        )
+        maker = BrandAnswer(name="Fanvent", keys=("fanvent",), products=3, kinds=(("fan", 3),))
+        for query, named, places in (("fan", None, {2, 3}), ("fanvent fan", maker, {0, 1, 2}), ("fanvent", None, {0, 1, 2}), ("ventilation fan", None, {0, 1, 4})):
+            with self.subTest(query=query):
+                answer = select_provider_products_for_query(
+                    query, products, shown=12, brand=named, brand_words=("fanvent",) if named is not None else ()
+                )
+                self.assertEqual({product.title for product in answer.selected_products}, {rows[place][0] for place in places})
 
     def test_what_is_worn_on_a_motorcycle_is_shown_to_who_asks_for_it(self) -> None:
         """253 of the 429 answers to "jacket", and 70 of the 80 to "boots", were a motorcycle shop's armoured ones."""
