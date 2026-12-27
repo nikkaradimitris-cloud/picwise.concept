@@ -1,6 +1,6 @@
 {
- "about": "What the prices did on Black Friday 2026, for the page of the price check (picwise_surface.price_check). Counted by deployment/server/look_black_friday.py of claude/look-black-friday from the memory of prices the nights keep (picwise_providers.catalogue_memory): each product seen on the night of `before`, on three nights or more from `friday` to the night after `until`, and on `now`, once whatever its sizes; a change is 1 pound and 1% at least, as on the cards. The lowest price from `friday` to `until` against the one of `before`; then the one of `now` against that lowest.",
- "run": "GitHub Actions run 52126496365, 27 December 2026",
+ "about": "What the prices did on Black Friday 2026, for the page of the price check (picwise_surface.price_check). Counted by deployment/server/look_black_friday.py of claude/look-black-friday from the memory of prices the nights keep (picwise_providers.catalogue_memory): each product seen on the night of `before`, on three nights or more from `friday` to the night after `until`, and on `now`, once whatever its sizes; a change is 1 pound and 1% at least, as on the cards. The lowest price from `friday` to `until` against the one of `before`; then the one of `now` against that lowest. `dearer_first_shop`: how many of the dearer are of the one shop that has the most of them, so that a shop's new price list is not told as what the market did. `sooner`: the same by shop from an earlier night, of the shops with five products or more followed since then: how many had one cheaper at its lowest from `friday` to `until`.",
+ "run": "GitHub Actions run 52189972257, 28 December 2026",
  "before": "2026-11-20",
  "friday": "2026-11-27",
  "until": "2026-11-30",
@@ -9,11 +9,17 @@
  "shops": 78,
  "cheaper": 908,
  "dearer": 778,
+ "dearer_first_shop": 665,
  "shops_cheaper": 18,
  "shops_dearer": 13,
  "typical_fall": 6.6,
- "kept": 733,
- "now_cheaper": 1344,
- "now_same": 20402,
- "now_dearer": 725
+ "kept": 735,
+ "now_cheaper": 1341,
+ "now_same": 20406,
+ "now_dearer": 724,
+ "sooner": {
+  "from": "2026-11-13",
+  "shops": 49,
+  "shops_cheaper": 23
+ }
 }
