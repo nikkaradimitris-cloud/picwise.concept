@@ -140,6 +140,8 @@ coat_stand|FU||coat stand,coat stands,coat rack,coat racks,hat stand,hat stands|
 shoe_storage|FU||shoe rack,shoe racks,shoe cabinet,shoe cabinets,shoe cupboard,shoe cupboards,~shoe storage|παπουτσοθήκη,παπουτσοθήκες
 filing_cabinet|FU||filing cabinet,filing cabinets,file cabinet,file cabinets|αρχειοθήκη,αρχειοθήκες
 display_cabinet|FU||display cabinet,display cabinets,china cabinet,china cabinets|βιτρίνα,βιτρίνες
+kitchen_unit|FU||kitchen cabinet,kitchen cabinets,kitchen cupboard,kitchen cupboards,kitchen unit,kitchen units,kitchen base unit,kitchen base units,kitchen wall unit,kitchen wall units|ντουλάπι κουζίνας,ντουλάπια κουζίνας
+bathroom_cabinet|FU||bathroom cabinet,bathroom cabinets,bathroom storage cabinet,bathroom storage cabinets,vanity unit,vanity units,bathroom vanity unit,bathroom vanity units|ντουλάπι μπάνιου,ντουλάπια μπάνιου
 tv_stand|FU||tv stand,tv stands,tv unit,tv units,tv cabinet,tv cabinets,television stand,television stands,media unit,media units,entertainment unit,entertainment units,entertainment center,entertainment centers,tv table,tv tables,tv bench,tv benches,tv console,tv consoles,television unit,television units,television cabinet,television cabinets,entertainment stand,entertainment stands|έπιπλο τηλεόρασης,έπιπλα τηλεόρασης
 bench|FU||dining bench,dining benches,storage bench,storage benches,hallway bench,hallway benches,entryway bench,entryway benches,shoe bench,shoe benches,shoe storage bench,upholstered bench,upholstered benches,~bench,~benches|παγκάκι,παγκάκια
 stool|FU||bar stool,bar stools,barstool,barstools,counter stool,counter stools,kitchen stool,kitchen stools,breakfast stool,breakfast stools,breakfast bar stool,breakfast bar stools,breakfast bar chair,breakfast bar chairs,kitchen bar stool,kitchen bar stools,~dressing table stool,~dressing table stools,dressing stool,dressing stools,vanity stool,vanity stools,storage stool,storage stools,~stool,~stools|σκαμπό,σκαμπό μπαρ
@@ -228,6 +230,7 @@ motorcycle_tyres|TY||motorcycle tyres,motorcycle tyre,motorcycle tires,motorcycl
 alloy_wheels|TY||alloy wheels,alloy wheel,rims|ζάντες,ζάντα,ζάντες αλουμινίου
 dash_cam|TY||dash cam,dash cams,dashcam,car camera|κάμερα αυτοκινήτου,κάμερες αυτοκινήτου
 child_car_seat|TY||child car seat,child car seats,car seat,baby car seat,booster seat|παιδικό κάθισμα,παιδικά καθίσματα,κάθισμα αυτοκινήτου,παιδικό κάθισμα αυτοκινήτου
+ratchet_strap|TY||ratchet strap,ratchet straps,tie down strap,tie down straps,cargo strap,cargo straps|ιμάντας πρόσδεσης,ιμάντες πρόσδεσης
 snow_chains|TY||snow chains,tyre chains|αλυσίδες χιονιού,αλυσίδες
 bicycle|MO||bicycle,bicycles,bike,bikes,city bike,mountain bike,mountain bikes|ποδήλατο,ποδήλατα,ποδήλατο πόλης,ποδήλατο βουνού
 e_bike|MO|bicycle|electric bike,electric bikes,electric bicycle,e bike,ebike|ηλεκτρικό ποδήλατο,ηλεκτρικά ποδήλατα
@@ -243,6 +246,17 @@ impact_driver|PT||impact driver,impact drivers|παλμικό κατσαβίδι
 angle_grinder|PT||angle grinder,angle grinders,grinder|τροχός,τροχοί,γωνιακός τροχός
 bench_grinder|PT||bench grinder,bench grinders|δίδυμος τροχός,δίδυμοι τροχοί
 die_grinder|PT||die grinder,die grinders,air die grinder,air die grinders|ευθύς λειαντήρας,ευθείς λειαντήρες
+impact_wrench|PT||impact wrench,impact wrenches,air impact wrench,air impact wrenches,cordless impact wrench,cordless impact wrenches,impact gun,impact guns,nut runner,nut runners|μπουλονόκλειδο
+reciprocating_saw|PT||reciprocating saw,reciprocating saws,recip saw,recip saws,sabre saw,sabre saws,scorpion saw,scorpion saws|σπαθοσέγα,σπαθοσέγες
+table_saw|PT||table saw,table saws,site saw,site saws,bench saw,bench saws|πριόνι πάγκου
+bandsaw|PT||bandsaw,bandsaws,band saw,band saws|πριονοκορδέλα,πριονοκορδέλες
+scroll_saw|PT||scroll saw,scroll saws|ξεγυριστήρι
+cut_off_saw|PT||chop saw,chop saws,cut off saw,cut off saws,disc cutter,disc cutters|δισκοπρίονο μετάλλου
+tile_cutter|PT||tile cutter,tile cutters,tile saw,tile saws|κόφτης πλακιδίων
+wood_router|PT||wood router,wood routers,plunge router,plunge routers,woodworking router,woodworking routers,trim router,trim routers,trimming router,trimming routers,palm router,palm routers,router trimmer,router trimmers,laminate trimmer,laminate trimmers|ρούτερ ξύλου
+planer|PT||~planer,~planers,electric planer,electric planers,wood planer,wood planers,power planer,power planers,thickness planer,thickness planers,planer thicknesser,planer thicknessers,thicknesser,thicknessers|πλάνη,πλάνες
+paddle_mixer|PT||paddle mixer,paddle mixers,paddle mixer drill,paddle mixer drills,cement mixer,cement mixers,concrete mixer,concrete mixers,plaster mixer,plaster mixers,mortar mixer,mortar mixers|αναδευτήρας,μπετονιέρα
+paint_sprayer|PT||paint sprayer,paint sprayers,paint spray gun,paint spray guns,spray gun,spray guns,airless sprayer,airless sprayers,airless paint sprayer,airless paint sprayers,paint spray system,paint spray systems|πιστόλι βαφής
 circular_saw|PT||circular saw,circular saws|δισκοπρίονο,δισκοπρίονα
 jigsaw|PT||jigsaw,jigsaws|σέγα,σέγες
 mitre_saw|PT||mitre saw,miter saw,mitre saws|φαλτσοπρίονο
@@ -250,20 +264,56 @@ sander|PT||sander,sanders,orbital sander,belt sander|τριβείο,τριβεί
 heat_gun|PT||heat gun,heat guns|πιστόλι θερμού αέρα
 air_compressor|PT||air compressor,air compressors,compressor|αεροσυμπιεστής,αεροσυμπιεστές,κομπρεσέρ
 multi_tool|PT||oscillating multi tool,multi tool,multitool|πολυεργαλείο
-nail_gun|PT||nail gun,nailer,staple gun|καρφωτικό,καρφωτικά
+nail_gun|PT||nail gun,nailer,staple gun,nail guns,nailers,staple guns|καρφωτικό,καρφωτικά
 welder|PT||welder,welding machine|ηλεκτροκόλληση,ηλεκτροκολλήσεις
 screwdriver|HT||screwdriver,screwdrivers|κατσαβίδι
 screwdriver_set|HT|screwdriver|screwdriver set,screwdriver sets|σετ κατσαβίδια,σετ κατσαβιδιών,κατσαβίδια
 socket_set|HT||socket set,socket sets,ratchet set|καρυδάκια,σετ καρυδάκια,κασετίνα καρυδάκια
 spanner|HT||spanner,spanners,wrench,wrenches,torque wrench|γερμανοπολύγωνο,γερμανοπολύγωνα,γαλλικό κλειδί,δυναμόκλειδο
 pliers|HT||pliers|πένσα,πένσες,μυτοτσίμπιδο
-hammer|HT||hammer,hammers|σφυρί,σφυριά
-tape_measure|HT||tape measure,measuring tape|μετροταινία
-spirit_level|HT||spirit level,laser level|αλφάδι,αλφάδια
+hammer|HT||hammer,hammers,mallet,mallets,rubber mallet,rubber mallets,sledge hammer,sledge hammers,sledgehammer,sledgehammers,claw hammer,claw hammers,club hammer,club hammers|σφυρί,σφυριά
+ratchet|HT||~ratchet,~ratchets,ratchet handle,ratchet handles,socket ratchet,socket ratchets|καστάνια,καστάνιες
+breaker_bar|HT||breaker bar,breaker bars|μανέλα καρυδάκια
+pry_bar|HT||pry bar,pry bars,pry bar set,pry bar sets,crowbar,crowbars,crow bar,crow bars,wrecking bar,wrecking bars|λοστός,λοστοί
+tap_and_die|HT||tap and die set,tap and die sets,tap die set,tap die sets,tap and die,taps and dies,thread tap,thread taps,thread tap set,thread tap sets,threading die,threading dies,die nut,die nuts,split die,split dies,tap and split die set|κολαούζα,κολαούζο,φιλιέρες
+grease_gun|HT||grease gun,grease guns,grease pump,grease pumps|γρασαδόρος,γρασαδόροι
+pipe_cutter|HT||pipe cutter,pipe cutters,tube cutter,tube cutters,tubing cutter,tubing cutters|σωληνοκόφτης,σωληνοκόφτες
+bolt_cutters|HT||bolt cutters,bolt cutter,bolt cropper,bolt croppers|μπετοψάλιδο,κόφτης μπουλονιών
+wire_cutters|HT||wire cutters,wire cutter,side cutters,side cutter,cable cutters,cable cutter,diagonal cutters,diagonal cutter,cable cropper,cable croppers,cable shears,cutting nippers,cutting nipper,cutting pliers|πλαγιοκόφτης,κόφτης καλωδίων
+wire_strippers|HT||wire strippers,wire stripper,cable strippers,cable stripper,wire stripping pliers|απογυμνωτής καλωδίων
+riveter|HT||riveter,riveters,rivet gun,rivet guns,pop rivet gun,pop rivet guns,riveter gun,riveter guns,riveting tool,riveting tools,rivet nut tool,rivet nut tools|πριτσιναδόρος,πριτσιναδόροι
+pin_punch|HT||pin punch,pin punches,pin punch set,pin punch sets,~punch set,~punch sets,centre punch,centre punches,center punch,hollow punch set,number punch set,letter punch set|ζουμπάς,ζουμπάδες
+gear_puller|HT||gear puller,gear pullers,bearing puller,bearing pullers,hub puller,hub pullers,puller set,puller sets,hydraulic puller,hydraulic pullers|εξωλκέας,εξωλκείς
+hand_file|HT||hand file,hand files,metal file,metal files,needle file,needle files,wood rasp,wood rasps,~file set,~file sets|λίμα,λίμες
+hand_plane|HT||hand plane,hand planes,block plane,block planes,bench plane,bench planes,smoothing plane,smoothing planes,rebate plane,jointer plane,jack plane|πλάνη χειρός
+clamp|HT||~clamp,~clamps,g clamp,g clamps,screw clamp,screw clamps,bar clamp,bar clamps,sash clamp,sash clamps,spring clamp,spring clamps,quick clamp,quick clamps,trigger clamp,trigger clamps,toggle clamp,toggle clamps,f clamp,f clamps|σφιγκτήρας,σφιγκτήρες
+bench_vice|HT||bench vice,bench vices,engineers vice,engineers vices,woodworking vice,woodworking vices,drill press vice,drill press vices,~vice|μέγγενη,μέγγενες
+trowel|HT||trowel,trowels|μυστρί,μυστριά
+sanding_block|HT||sanding block,sanding blocks,hand sanding block,hand sanding blocks,hand sander,hand sanders,hand sanding pad,hand sanding pads|τάκος τριψίματος
+knife_sharpener|HT||knife sharpener,knife sharpeners,sharpening stone,sharpening stones,sharpening steel,sharpening steels,whetstone,whetstones,blade sharpener,blade sharpeners,tool sharpener,tool sharpeners|ακονιστήρι,ακονιστήρια
+caulking_gun|HT||caulking gun,caulking guns,caulk gun,caulk guns,sealant gun,sealant guns,mastic gun,mastic guns,silicone gun,silicone guns,foam gun,foam guns|πιστόλι σιλικόνης
+allen_keys|HT||allen keys,allen key,allen key set,allen key sets,hex keys,hex key,hex key set,hex key sets,hexagon key,hexagon keys,torx key,torx keys|κλειδιά άλεν,κλειδί άλεν
+paint_brush|HT||paint brush,paint brushes,paintbrush,paintbrushes,paint brush set,paint brush sets,decorating brush,decorating brushes|πινέλο,πινέλα
+paint_roller|HT||paint roller,paint rollers,paint roller set,paint roller sets|ρολό βαψίματος,ρολά βαψίματος
+torch|HT||~torch,~torches,led torch,led torches,hand torch,hand torches,flashlight,flashlights,pocket torch,pocket torches,rechargeable torch,rechargeable torches,pen torch,pen torches,inspection torch,inspection torches|φακός,φακοί
+head_torch|HT|torch|head torch,head torches,headtorch,headtorches,headband torch|φακός κεφαλής,φακοί κεφαλής
+blow_torch|HT||blow torch,blow torches,blowtorch,blowtorches,blow lamp,blow lamps|φλόγιστρο
+work_light|HT||work light,work lights,worklight,worklights,inspection light,inspection lights,inspection lamp,inspection lamps,site light,site lights,work lamp,work lamps|φως εργασίας,προβολέας εργασίας
+sack_truck|HT||sack truck,sack trucks,hand truck,hand trucks,sack barrow,sack barrows,platform trolley,platform trolleys|καρότσι μεταφοράς
+tape_measure|HT||tape measure,measuring tape,tape measures,measuring tapes|μετροταινία
+laser_measure|HT||laser measure,laser measures,laser distance measure,laser distance measures,laser distance meter,laser distance meters,laser measuring tool,laser measuring tools,laser tape measure|μετρητής λέιζερ
+steel_rule|HT||steel rule,steel rules,steel ruler,steel rulers,metal ruler,metal rulers,folding rule,folding rules,~ruler,~rulers|χάρακας,μεταλλικός χάρακας
+try_square|HT||try square,try squares,combination square,combination squares,set square,set squares,carpenters square,speed square,framing square,roofing square|γωνιά ξυλουργού
+stud_finder|HT||stud finder,stud finders,stud detector,stud detectors,stud sensor,stud sensors,wall scanner,wall scanners,cable detector,cable detectors,pipe detector,pipe detectors,cable sensor,cable sensors|ανιχνευτής τοίχου
+thermal_camera|HT||thermal imaging camera,thermal imaging cameras,thermal camera,thermal cameras,thermal imager,thermal imagers|θερμική κάμερα,θερμοκάμερα
+inspection_camera|HT||inspection camera,inspection cameras,borescope,borescopes,endoscope,endoscopes|κάμερα επιθεώρησης
+spirit_level|HT||spirit level,laser level,spirit levels,laser levels,cross line laser,cross line lasers|αλφάδι,αλφάδια
 utility_knife|HT||utility knife,cutter knife|κοπίδι,κοπίδια
 drill_bits|HT||drill bits,drill bit set|τρυπάνια,τρυπάνι,μύτες δραπάνου
-tool_box|HT||tool box,toolbox,tool case|εργαλειοθήκη,εργαλειοθήκες
-multimeter|HT||multimeter,multimeters|πολύμετρο
+tool_box|HT||tool box,toolbox,tool case,tool boxes,toolboxes,tool cases|εργαλειοθήκη,εργαλειοθήκες
+tool_chest|HT||tool chest,tool chests,tool cabinet,tool cabinets,roller cabinet,roller cabinets,roll cab,roll cabs,tool trolley,tool trolleys|εργαλειοφόρος
+tool_bag|HT||tool bag,tool bags,tool backpack,tool backpacks,tool holdall,tool holdalls,tool belt,tool belts|τσάντα εργαλείων
+multimeter|HT||multimeter,multimeters,clamp meter,clamp meters|πολύμετρο
 soldering_iron|HT||soldering iron|κολλητήρι
 hand_saw|HT||hand saw,hand saws,pruning saw,pruning saws|πριόνι,πριόνια,πριόνι κλαδέματος
 work_gloves|HT|gloves|work gloves|γάντια εργασίας
@@ -278,6 +328,12 @@ garden_hose|GA||garden hose,garden hoses,hose|λάστιχο ποτίσματο�
 water_pump|GA||water pump,garden pump,submersible pump|αντλία νερού,αντλία,αντλίες
 tiller|GA||tiller,tillers,cultivator|σκαπτικό,φρέζα,καλλιεργητής
 ladder|GA||ladder,ladders,step ladder,telescopic ladder|σκάλα,σκάλες,τηλεσκοπική σκάλα
+step_stool|GA||step stool,step stools,kick stool,kick stools,kick step stool|σκαλάκι
+work_platform|GA||work platform,work platforms,working platform,working platforms,hop up platform,step platform,step platforms|πλατφόρμα εργασίας
+scaffold_tower|GA||scaffold tower,scaffold towers,scaffolding tower,scaffolding towers|σκαλωσιά
+post_hole_digger|GA||post hole digger,post hole diggers,posthole digger,posthole diggers,earth auger,earth augers|τρυπάνι εδάφους
+garden_shed|GA||garden shed,garden sheds,shed,sheds,metal shed,metal sheds,storage shed,storage sheds,bike shed,bike sheds,tool shed,tool sheds|αποθήκη κήπου,αποθήκες κήπου
+awning|GA||awning,awnings,patio awning,patio awnings|τέντα,τέντες
 garden_sprayer|GA||garden sprayer,sprayer|ψεκαστήρας,ψεκαστήρες
 paint|GA||paint,wall paint,primer|χρώμα τοίχου,μπογιά,αστάρι
 tap|GA||tap,taps,faucet,mixer tap|βρύση,βρύσες,μπαταρία νιπτήρα,μπαταρία κουζίνας
@@ -285,6 +341,7 @@ blood_pressure_monitor|HE||blood pressure monitor,blood pressure monitors,bp mon
 thermometer|HE||thermometer,thermometers|θερμόμετρο,θερμόμετρα
 pulse_oximeter|HE||pulse oximeter,oximeter|οξύμετρο,παλμικό οξύμετρο
 smoke_detector|HE||smoke detector,smoke alarm,carbon monoxide detector|ανιχνευτής καπνού,ανιχνευτής μονοξειδίου
+safe|HE||~safe,~safes,home safe,home safes,security safe,security safes,office safe,office safes,key safe,key safes,underfloor safe,underfloor safes,floor safe,floor safes,wall safe,wall safes,deposit safe,deposit safes,hotel safe,hotel safes,laptop safe,laptop safes,~safe box,~safe boxes|χρηματοκιβώτιο,χρηματοκιβώτια
 bathroom_scale|HE||bathroom scale,bathroom scales,body scale|ζυγαριά μπάνιου,ζυγαριά
 massager|HE||massager,massage gun|συσκευή μασάζ
 glucose_meter|HE||glucose meter,blood glucose meter|μετρητής σακχάρου,σακχαρόμετρο
@@ -316,7 +373,7 @@ elliptical_trainer|BK||cross trainer,cross trainers,elliptical trainer,elliptica
 dumbbells|BK||dumbbells,dumbbell,hand weight,hand weights|αλτήρες,βαράκια
 barbell|BK||barbell,barbells,barbell set,barbell sets,barbell bar,curl bar|μπάρα,μπάρες
 weight_plates|BK||weight plate,weight plates,olympic plate,olympic plates,bumper plate,bumper plates|δίσκοι βαρών,δίσκος βαρών
-yoga_mat|BK||yoga mat,exercise mat|στρώμα γιόγκα,στρωματάκι γυμναστικής
+yoga_mat|BK||yoga mat,exercise mat,yoga mats,exercise mats,fitness mat,fitness mats,gym mat,gym mats,pilates mat,pilates mats|στρώμα γιόγκα,στρωματάκι γυμναστικής
 tent|BK||tent,tents|σκηνή,σκηνές
 play_tent|BK|toy|play tent,play tents,kids tent,kids tents,kids play tent,kids play tents,play teepee,play teepees,kids teepee,kids teepees|σκηνή παιχνιδιού,σκηνές παιχνιδιού,παιδική σκηνή,παιδικές σκηνές
 sleeping_bag|BK||sleeping bag,sleeping bags|υπνόσακος,υπνόσακοι
@@ -400,7 +457,11 @@ laundry_detergent|KI||laundry detergent,washing powder,washing liquid|απορρ
 knife_set|KI||knife set,kitchen knives,chef knife|σετ μαχαιριών,μαχαίρια κουζίνας,μαχαίρι κουζίνας
 cutlery|KI||cutlery,cutlery set|μαχαιροπίρουνα,σετ μαχαιροπίρουνα
 dinnerware|KI||dinner set,dinner sets,dinner plates,~plates,dinnerware|σερβίτσιο,πιάτα
-glassware|KI||glasses set,drinking glasses,wine glasses|ποτήρια,σετ ποτηριών
+glassware|KI||glasses set,drinking glasses,wine glasses,drinking glass,wine glass,pint glass,pint glasses,beer glass,beer glasses,whisky glass,whisky glasses,whiskey glass,whiskey glasses,gin glass,gin glasses,shot glass,shot glasses,champagne flute,champagne flutes,champagne glass,champagne glasses,cocktail glass,cocktail glasses,highball glass,highball glasses,tankard,tankards|ποτήρια,σετ ποτηριών
+mug|KI||mug,mugs,coffee mug,coffee mugs,travel mug,travel mugs|κούπα,κούπες
+hip_flask|KI||hip flask,hip flasks|φλασκί
+water_bottle|KI||water bottle,water bottles,drinks bottle,drinks bottles|παγούρι,παγούρια
+hot_water_bottle|HE||hot water bottle,hot water bottles|θερμοφόρα,θερμοφόρες
 water_filter_jug|KI||water filter jug,filter jug|κανάτα φίλτρου νερού
 food_storage|KI||food containers,lunch box,food storage containers|δοχεία φαγητού,φαγητοδοχείο,τάπερ
 electric_grill|KI||electric griddle,electric griddles,teppanyaki grill,teppanyaki grills,table top grill,table top grills,tabletop grill,tabletop grills,health grill,health grills,contact grill,contact grills,indoor grill,indoor grills|γκριλιέρα,γκριλιέρες
@@ -440,6 +501,40 @@ doll|BK||doll,dolls|κούκλα,κούκλες
 kettlebell|BK||kettlebell,kettlebells|kettlebell
 medicine_ball|BK||medicine ball,medicine balls,slam ball,slam balls|μπάλα με βάρος,μπάλες με βάρος
 weight_bench|BK||weight bench,gym bench,weights bench,weights benches|πάγκος γυμναστικής
+golf_club|BK||golf clubs,golf club|μπαστούνια γκολφ,μπαστούνι γκολφ
+golf_driver|BK|golf_club|golf driver,golf drivers|ντράιβερ γκολφ
+fairway_wood|BK|golf_club|fairway wood,fairway woods,golf fairway wood,golf fairway woods,golf wood,golf woods|ξύλα γκολφ
+golf_hybrid|BK|golf_club|golf hybrid,golf hybrids,golf hybrid club,golf hybrid clubs,golf rescue,golf rescues,golf rescue club,golf rescue clubs|υβριδικά μπαστούνια γκολφ
+golf_irons|BK|golf_club|golf irons,golf iron,golf iron set,golf iron sets|σίδερα γκολφ
+golf_wedge|BK|golf_club|golf wedge,golf wedges,sand wedge,sand wedges,lob wedge,lob wedges,gap wedge,gap wedges,pitching wedge,pitching wedges,golf chipper,golf chippers|γουέτζ γκολφ
+putter|BK|golf_club|putter,putters,golf putter,golf putters|πάτερ γκολφ
+golf_set|BK|golf_club|golf club set,golf club sets,golf clubs set,golf package set,golf package sets,~golf set,~golf sets,~set of golf clubs|σετ γκολφ
+golf_balls|BK||golf balls,golf ball|μπάλες γκολφ,μπαλάκια γκολφ
+golf_bag|BK||golf bag,golf bags,golf stand bag,golf stand bags,golf cart bag,golf cart bags,golf trolley bag,golf trolley bags,golf carry bag,golf carry bags,golf club bag,golf club bags|τσάντα γκολφ,τσάντες γκολφ
+golf_travel_cover|BK||golf travel cover,golf travel covers,golf travel bag,golf travel bags,golf flight bag,golf flight bags,golf flight cover,golf bag cover,golf bag covers,golf bag travel cover,golf bag travel covers,golf club travel bag,golf club travel bags,golf bag rain cover,golf bag rain covers,golf rain cover|κάλυμμα ταξιδιού για τσάντα γκολφ
+golf_trolley|BK||golf trolley,golf trolleys,golf push trolley,golf push trolleys,golf pull trolley,golf electric trolley,golf electric trolleys,golf push cart,golf push carts|τρόλεϊ γκολφ,καρότσι γκολφ
+golf_glove|BK||golf gloves,golf glove|γάντι γκολφ,γάντια γκολφ
+golf_headcover|BK||golf headcover,golf headcovers,golf head cover,golf head covers,golf club cover,golf club covers,headcover,headcovers,driver headcover,driver headcovers,putter headcover,putter headcovers,putter cover,putter covers|καλύμματα μπαστουνιών γκολφ
+golf_grip|BK||golf grips,golf grip,golf club grip,golf club grips,putter grip,putter grips|λαβές γκολφ
+golf_rangefinder|BK||golf rangefinder,golf rangefinders,golf range finder,golf range finders,golf laser,golf gps,~rangefinder,~rangefinders,~range finder,~range finders|αποστασιόμετρο γκολφ
+golf_launch_monitor|BK||golf launch monitor,golf launch monitors,launch monitor,launch monitors,golf simulator,golf simulators|προσομοιωτής γκολφ
+golf_mat|BK||golf putting mat,golf putting mats,putting mat,putting mats,golf mat,golf mats,golf practice mat,golf practice mats,golf hitting mat,golf hitting mats,putting green,golf putting green,golf putting greens,putting greens|χαλάκι γκολφ
+golf_net|BK||golf net,golf nets,golf practice net,golf practice nets,golf hitting net,golf hitting nets|δίχτυ γκολφ
+golf_tees|BK||golf tees,golf tee|καρφάκια γκολφ
+golf_ball_retriever|BK||golf ball retriever,golf ball retrievers,ball retriever,ball retrievers|μαζευτήρι για μπάλες γκολφ
+golf_ball_marker|BK||golf ball marker,golf ball markers,ball marker,ball markers|σημάδι για μπάλα γκολφ
+resistance_band|BK||resistance bands,resistance band,exercise bands,exercise band,resistance tube,resistance tubes,power tube,power tubes,resistance loop,resistance loops,~power band,~power bands,~workout bands|λάστιχα γυμναστικής,λάστιχο γυμναστικής
+skipping_rope|BK||skipping rope,skipping ropes,jump rope,jump ropes,speed rope,speed ropes|σχοινάκι,σχοινάκια
+foam_roller|BK||foam roller,foam rollers|κύλινδρος μασάζ
+ankle_weights|BK||ankle weights,ankle weight,wrist weights,wrist weight,ankle wrist weights|βάρη αστραγάλων
+gym_ball|BK||gym ball,gym balls,exercise ball,exercise balls,yoga ball,yoga balls,stability ball,stability balls,swiss ball,swiss balls,pilates ball,pilates balls|μπάλα γυμναστικής
+pull_up_bar|BK||pull up bar,pull up bars,chin up bar,chin up bars,push up bars,push up bar|μονόζυγο
+rowing_machine|BK||rowing machine,rowing machines|κωπηλατική
+yoga_block|BK||yoga block,yoga blocks,yoga brick,yoga bricks|τουβλάκι γιόγκα
+tennis_racket|BK||tennis racket,tennis rackets,tennis racquet,tennis racquets|ρακέτα τένις,ρακέτες τένις
+squash_racket|BK||squash racket,squash rackets,squash racquet,squash racquets|ρακέτα σκουός
+trampoline|BK||trampoline,trampolines|τραμπολίνο,τραμπολίνα
+dice|BK||dice,dice set,dice sets|ζάρια
 football|BK||football,soccer ball,~ball|μπάλα,μπάλες,μπάλα ποδοσφαίρου
 basketball|BK||basketball,basketballs|μπάλα μπάσκετ,μπάλες μπάσκετ
 game_table|BK||game table,game tables,games table,games tables,football table,football tables,foosball table,foosball tables,table football,pool table,pool tables,snooker table,snooker tables,billiard table,billiard tables,air hockey table,air hockey tables,table tennis table,table tennis tables,ping pong table,ping pong tables,poker table,poker tables,card table,card tables,casino table,casino tables,blackjack table,blackjack tables|ποδοσφαιράκι,τραπέζι ποδοσφαιράκι,μπιλιάρδο,τραπέζι μπιλιάρδου,τραπέζι πινγκ πονγκ,τραπέζι πόκερ
@@ -529,7 +624,7 @@ def get_english_judgement_words() -> tuple[str, ...]:
 # that are not the product itself, so one file holds the query vocabulary.
 _CONDITION_REQUEST_ENGLISH = (
     "refurbished,refurb,refurbs,reconditioned,renewed,used,second hand,secondhand,"
-    "pre owned,preowned,open box,openbox,ex display,ex demo"
+    "pre owned,preowned,open box,openbox,ex display,ex demo,refinished"
 )
 _CONDITION_REQUEST_GREEK = (
     "μεταχειρισμένο,μεταχειρισμένα,μεταχειρισμένος,μεταχειρισμένη,μεταχειρισμένες,"
@@ -653,7 +748,7 @@ rotary_hammer | sds drill: sds; demolition hammer: demolition
 sander | orbital sander: orbital; belt sander: belt
 nail_gun | staple gun: staple
 spanner | torque wrench: torque
-spirit_level | laser level: laser
+spirit_level | laser level: laser; cross line laser: laser
 hand_saw | pruning saw: pruning
 ladder | step ladder: step; telescopic ladder: telescopic
 tap | mixer tap: mixer
@@ -705,6 +800,32 @@ table | dining set: dining-set; dining table set: dining-set; dining room set: d
 perfume | aftershave: men; after shave: men
 exercise_bike | spin bike: spin; spinning bike: spin
 laptop | macbook; mac book: macbook; chromebook
+golf_bag | golf stand bag: stand; golf cart bag: cart; golf trolley bag: cart; golf carry bag: carry
+golf_travel_cover | golf bag rain cover: rain; golf rain cover: rain
+golf_trolley | golf push trolley: push; golf pull trolley: push; golf push cart: push; golf electric trolley: electric
+golf_wedge | golf chipper: chipper
+golf_rangefinder | golf laser: laser; golf gps: gps
+golf_launch_monitor | golf simulator: simulator
+clamp | screw clamp: screw; bar clamp: bar; sash clamp: sash; spring clamp: spring; quick clamp: quick; trigger clamp: trigger; toggle clamp: toggle
+bench_vice | drill press vice: drill
+pin_punch | centre punch: centre; center punch: centre; hollow punch set: hollow; number punch set: number; letter punch set: letter
+wire_cutters | side cutter: side; cable cutter: cable; diagonal cutter: diagonal; cable cropper: cable; cable shear: cable
+hand_plane | block plane: block; smoothing plane: smoothing; rebate plane: rebate; jointer plane: jointer; jack plane: jack
+paddle_mixer | cement mixer: cement; concrete mixer: concrete; plaster mixer: plaster; mortar mixer: mortar
+torch | led torch: led; pen torch: pen; rechargeable torch: rechargeable; pocket torch: pocket
+work_light | inspection light: inspection; inspection lamp: inspection
+safe | key safe: key; underfloor safe: underfloor; floor safe: floor; wall safe: wall; deposit safe: deposit; hotel safe: hotel; laptop safe: laptop
+glassware | wine glass: wine; beer glass: beer; pint glass: pint; whisky glass: whisky; whiskey glass: whisky; gin glass: gin; shot glass: shot; champagne flute: champagne; champagne glass: champagne; cocktail glass: cocktail; highball glass: highball; tankard
+hammer | mallet; rubber mallet: mallet; sledge hammer: sledge; sledgehammer: sledge; claw hammer: claw; club hammer: club
+garden_shed | bike shed: bike; metal shed: metal
+multimeter | clamp meter: clamp
+tile_cutter | tile saw: saw
+tool_bag | tool backpack: backpack; tool belt: belt
+bathroom_cabinet | vanity unit: vanity; bathroom vanity unit: vanity
+kitchen_unit | kitchen wall unit: wall; kitchen base unit: base
+sack_truck | platform trolley: platform
+steel_rule | folding rule: folding
+stud_finder | cable detector: cable; cable sensor: cable; pipe detector: pipe
 """
 
 
@@ -714,6 +835,8 @@ def _name_key(name: str) -> str:
     for word in name.lower().split():
         if len(word) > 4 and word.endswith("ies"):
             word = word[:-3] + "y"
+        elif word.endswith(("sses", "ches", "shes", "xes")):
+            word = word[:-2]
         elif len(word) > 3 and word.endswith("s") and not word.endswith("ss"):
             word = word[:-1]
         words.append(word)

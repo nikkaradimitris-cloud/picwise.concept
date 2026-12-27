@@ -4,7 +4,7 @@
  "model": "claude-haiku-5-5",
  "taxonomy": "data/taxonomy_sources/google/taxonomy.en-US.txt",
  "cost_usd": 0.2096,
- "about": "kinds: each kind's lines, chosen by the AI from Google's taxonomy (run 44782688770), each with the lines under it; exact: the lines the scan gave the products the site reads as the kind, judged by the AI to be the kind itself (the check of the same run: the 15 lines a kind with the most products, judged by the line and 5 titles), each alone, without the tree's first five lines (the scan's slips, read as no answer) and without a department alone. A wider check (run 44787284618: 40 lines a kind, judged by the titles alone) was not kept: it said yes to lines such as Mattresses for beds and Mobile Phone Cases for chargers. Read by picwise_providers.ai_shelves (rule 2).",
+ "about": "kinds: each kind's lines, chosen by the AI from Google's taxonomy (run 44782688770), each with the lines under it; exact: the lines the scan gave the products the site reads as the kind, judged by the AI to be the kind itself (the check of the same run: the 15 lines a kind with the most products, judged by the line and 5 titles), each alone, without the tree's first five lines (the scan's slips, read as no answer) and without a department alone. A wider check (run 44787284618: 40 lines a kind, judged by the titles alone) was not kept: it said yes to lines such as Mattresses for beds and Mobile Phone Cases for chargers. Read by picwise_providers.ai_shelves (rule 2). Added by hand on 2026-12-27, read from the products that stand there (Simply LED's): Google's shelves of floodlights, garden, picture, track, cabinet, night and security lights, for lamps.",
  "kinds": {
   "washing_machine": [
    "Home & Garden > Household Appliances > Laundry Appliances > Washing Machines"
@@ -1438,7 +1438,16 @@
    "Hardware > Tools > Work Lights",
    "Home & Garden > Lighting > Lighting Fixtures",
    "Home & Garden > Lighting",
-   "Home & Garden > Lighting > Light Bulbs"
+   "Home & Garden > Lighting > Light Bulbs",
+   "Home & Garden > Lighting > Flood & Spot Lights",
+   "Home & Garden > Lighting > In-Ground Lights",
+   "Home & Garden > Lighting > Landscape Pathway Lighting",
+   "Home & Garden > Lighting > Night Lights & Ambient Lighting",
+   "Home & Garden > Lighting > Picture Lights",
+   "Home & Garden > Lighting > Track Lighting",
+   "Home & Garden > Lighting > Track Lighting > Track Lighting Fixtures",
+   "Home & Garden > Lighting > Lighting Fixtures > Cabinet Light Fixtures",
+   "Home & Garden > Business & Home Security > Security Lights"
   ],
   "light_bulb": [
    "Electronics > Electronics Accessories > Power > Battery Accessories",

@@ -58,6 +58,7 @@ from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
 
+from .aisle_words import golf_kind, is_golfs, search_on_its_aisle, title_on_its_shelf
 from .english_number import english_other_number, english_word_in_other_number
 from .misspelling_variants import english_layout_text_to_greek
 from .product_concepts import (
@@ -399,6 +400,8 @@ _COMMON_WORDS = frozenset(
     job jobs salary rent school doctor movie movies song songs football
     horse horses cow cows sheep goat goats bird birds house houses
     close closed closer closes closest teddy sheer telephoto tiltable propagation
+    planner planners potter pottery planet planets planned champ champs cramp cramps mullet hardcover homespace
+    ruled rudder safer shred vibe vibes vince
     """.split()
 )
 
@@ -481,8 +484,8 @@ class _Lexicon:
                 self._add(_Form(concept.concept_id, identities, weak), words)
                 kinds = {kind for kind, _ in identities}
                 if len(identities) > 1 and len(kinds) == 1:
-                    # The same name typed without spaces: "πλυντηριορουχων".
-                    joined = (identities[0][0], "".join(key for _, key in identities))
+                    # The same name typed without spaces: "πλυντηριορουχων", "harddisk" (keyed as the one word it is).
+                    joined = ("en", english_key("".join(tokens))) if kinds == {"en"} else ("el", "".join(key for _, key in identities))
                     self._add(_Form(concept.concept_id, (joined,), weak), words)
         # Owner, 2026-11-07 (the debugging: «ζητάω μία μεγάλη γενική απασφαλμάτωση»):
         # every English name is read in both numbers, one rule for all, so "drill bit" is
@@ -524,6 +527,10 @@ class _Lexicon:
             for token in normalize_understanding_text(text).split()
             if not is_greek_word(token)
         } | other_number_tokens
+        # A name of several words typed as one ("pillowcase", "sofabed") is spelt right too.
+        spellings |= {
+            "".join(normalize_understanding_text(text).split()) for concept in get_product_concepts() for text in concept.english
+        }
         # Each in its other number too: "iphones" is spelt right as "iphone" is.
         spellings |= {other for token in spellings for other in [english_word_in_other_number(token)] if other}
         self.english_spellings = frozenset(spellings)
@@ -751,13 +758,15 @@ def _token_candidates(token: str, *, fuzzy: bool = True) -> dict[tuple[str, str]
         # English words written in Greek letters: "λαπτοπ", "πρίντερ".
         offer("en", greek_key(token), 0.2)
     else:
-        # Sharing a key without sharing the spelling is a correction, not a match.
-        offer(
-            "en",
-            english_key(token),
-            0.0,
-            exact_key_cost=0.0 if token in lexicon.english_spellings else 0.5,
-        )
+        # Sharing a key without sharing the spelling is a correction, not a match; so a word that is spelt right
+        # is not corrected by it either: a "2026 planner" is no planer (27 December 2026).
+        if fuzzy or token in lexicon.english_spellings:
+            offer(
+                "en",
+                english_key(token),
+                0.0,
+                exact_key_cost=0.0 if token in lexicon.english_spellings else 0.5,
+            )
         if fuzzy and len(token) >= 4 and token.startswith("p") and not token.startswith("ph"):
             # "pones" for "phones": "ph" is keyed as "f", so a dropped h changes the first
             # letter the index keeps; the h is one mistake.
@@ -1237,6 +1246,8 @@ def _understand_product_query(query: str, greek: bool) -> ConceptReading:
             span
             for span in _find_spans(tokens, candidates, query=True)
             if not _names_what_follows(span, tokens, spec_positions)
+            # "Microwave safe bowl": said of the bowl, no safe.
+            and not (span.concept_id == "safe" and span.start > 0 and tokens[span.start - 1] in _SAFE_FOR_WORDS)
         ],
         later=True,
     )
@@ -1525,7 +1536,23 @@ def _category_heads(category: str, title: str) -> tuple[list[str], bool]:
 # Google's shelves whose own name, not their aisle's, says what stands on them: "Chairs > Table & Bar
 # Stools" holds stools, a dressing table's among them, and "bar stool" answered with a fifth of them (2026-12-26).
 # "Projector Accessories > Projection Screens" holds screens, which are bought by themselves.
-_SHELVES_OF_THEIR_OWN = {"table & bar stools": "Bar Stools", "projection screens": "Projector Screens"}
+_SHELVES_OF_THEIR_OWN = {
+    "table & bar stools": "Bar Stools",
+    "projection screens": "Projector Screens",
+    # Google's names of tools and of sports where the shops and their buyers say another (27 December 2026).
+    "taps & dies": "Taps and Dies",
+    "routing tools": "Wood Routers",
+    "tool files": "Hand Files",
+    "planes": "Hand Planes",
+    "planers": "Electric Planers",
+    "rulers": "Steel Rules",
+    "flashlights": "Hand Torches",
+    "headlamps": "Head Torches",
+    "nippers": "Wire Cutters",
+    "masonry trowels": "Trowels",
+    "security safes": "Security Safes",
+    "exercise equipment mats": "Exercise Mats",
+}
 
 
 def _breadcrumb_heads(category: str, title: str) -> tuple[list[str], bool]:
@@ -1825,7 +1852,7 @@ def annotate_product_concepts(product_type: str, category: str, title: str) -> f
     reads against the buyer's words: a dog bed answers "dog bed", not "bed".
     """
     title = _title_to_read(title)
-    kinds = _annotate_kinds(product_type, category, title)
+    kinds = _golfs_kinds(product_type, category, title) or _annotate_kinds(product_type, category, title)
     if any(kind in kinds and named.search(title) for kind, named in _NAMED_ALIKE.items()):
         return frozenset({ACCESSORY_MARKER})
     if "tyres" in kinds and "motorcycle_tyres" not in kinds and _A_MOTORCYCLE_S_TYRE_RE.search(title):
@@ -1841,8 +1868,27 @@ def kinds_before_the_aisle_rule(product_type: str, category: str, title: str) ->
     shelf's kind too (owner, 2026-11-05), so the build's note can say which products that
     rule made doubtful. Measured only: no search reads it."""
     return _with_context_markers(
-        _annotate_kinds(product_type, category, title, aisle_rule=False), category, title
+        _golfs_kinds(product_type, category, title) or _annotate_kinds(product_type, category, title, aisle_rule=False),
+        category,
+        title,
     )
+
+
+_GOLFS_LEAD_RE = re.compile(r"[(\[,;:|]|\s[-\u2013\u2014]\s")
+
+
+def _golfs_kinds(product_type: str, category: str, title: str) -> frozenset[str] | None:
+    """The kinds of golf's a title names on golf's own aisle, whose words name other things elsewhere (a driver, irons, a
+    wedge); None anywhere else, and for what stands there and is none of them (`aisle_words.golf_kind`)."""
+    if not is_golfs(product_type, category):
+        return None
+    # A golf club's own name has a "+" ("Opus SP+ Golf Wedge"); one between two spaces adds what comes with it.
+    lead = _GOLFS_LEAD_RE.split(str(title or ""), maxsplit=1)[0].replace(" + ", " and ")
+    words = normalize_understanding_text(lead).split()
+    lead = " ".join(words[: next((at for at, word in enumerate(words) if word in _PURPOSE_WORDS), len(words))])
+    names_another = any(not span.concept_id.startswith(("golf_", "putter", "fairway")) for span in _concepts_in_text(lead))
+    kind = golf_kind(product_type, category, lead, names_another)
+    return frozenset(broader_concepts(kind)) if kind is not None else None
 
 
 def _with_context_markers(kinds: frozenset[str], category: str, title: str) -> frozenset[str]:
@@ -1854,6 +1900,8 @@ def _with_context_markers(kinds: frozenset[str], category: str, title: str) -> f
 def _annotate_kinds(product_type: str, category: str, title: str, *, aisle_rule: bool = True) -> frozenset[str]:
     # A shop's own path of shelves is read at its narrowest shelf (`_shop_path_type`).
     product_type = _shop_path_type(product_type)
+    # A fitter's tap and a joiner's router, on their own shelves (`aisle_words.title_on_its_shelf`).
+    title = title_on_its_shelf(title, category)
     # What follows a spaced "+" in a type comes with the product, as in a title:
     # Pro-Camera's "... > Canon EOS R5 + EF-EOS R mount adapter" is the camera (owner's
     # file, 2026-10-23: 63 cameras were read as adapters).
@@ -2225,6 +2273,9 @@ def _shop_path_type(product_type: str) -> str:
 
 _UNINFORMATIVE_TYPES = frozenset(
     {
+        # A tool shop's departments and a sports shop's: My Tool Shed types its tape measures "Hand Tools" and Workout For
+        # Less its rackets "Tennis", so all 56 of the one and 12 of the other were doubtful (27 December 2026).
+        "hand tools", "power tools", "garden tools", "tennis", "squash", "badminton", "other sports",
         "", "not categorized", "uncategorized", "other", "others", "general", "misc",
         "miscellaneous", "n/a", "na", "none", "default", "product", "products", "all",
     }
@@ -3974,7 +4025,7 @@ _MAKERS_NEW = frozenset({"balance", "era", "look", "rock"})
 
 def _search_as_the_kinds_say_it(query: str) -> str:
     """A normalised search in the words the kinds are named by, before its product is looked for."""
-    query = _parted_names_joined(query)
+    query = search_on_its_aisle(_parted_names_joined(query))
     for typed, said in _SAID_IN_OTHER_WORDS:
         query = typed.sub(said, query)
     query = _SIM_FREE_PHONE_RE.sub("smartphone", query)

@@ -98,6 +98,8 @@ _NON_NEW_TEXT_PHRASES = (
     "openbox",
     "ex display",
     "ex demo",
+    # A golf ball played with and coated again: "TaylorMade TP5 'Reload' Refinished Golf Balls".
+    "refinished",
 )
 # A grade with its wording, the way refurbishers title a graded item: "(Grade A1 - Like
 # New)", "(Grade B - Average)". Measured on the third real feed (2026-10-16): 158
@@ -147,6 +149,7 @@ _NON_NEW_TEXT_RE = re.compile(
 # show a used product to a buyer who never asked for one.
 _NON_NEW_TEXT_HINTS = (
     "refurb",
+    "refinish",
     "recondition",
     "owned",
     "hand",

@@ -61,15 +61,12 @@ ANOTHER_SENSE = (
     ("", "Home & Garden > Kitchen & Dining > Kitchen Tools & Utensils > Cake Servers", "Cake Slice | Ovenlove", "server"),
     ("", "Media > DVDs & Videos > Film & Television Digital Downloads",
      "Sahaba Stories for Kids | Islamic Digital Learning Pack", "television"),
-    ("", "Sporting Goods > Outdoor Recreation > Golf > Golf Ball Markers", "Dartboard Golf Poker Chip Marker", "marker"),
     ("", "Arts & Entertainment > Party & Celebration > Gift Giving > Gift Wrapping > Gift Bags",
      "Christmas character gift bag - medium - Santa", "bag"),
     ("", "Home & Garden > Household Supplies > Household Cleaning Supplies > Cleaning Gloves",
      "Elbow Grease Pink Household Rubber Gloves, 1 Pair - Medium", "gloves"),
     ("", "Health & Beauty > Personal Care > Cosmetics > Cosmetic Tools > Make-up Tools > Face Mirrors",
      "Silver Effect Two Sided Small Shaving Mirror | Mison", "mirror"),
-    # A tool backpack is no fashion backpack: found by its words ("tool backpack").
-    ("", "Hardware > Hardware Accessories > Tool Storage & Organisation > Tool Bags", "Hultafors Tool Backpack", "backpack"),
 )
 THEIR_AISLE_HOLDS = (
     ("", "Home & Garden > Household Appliances > Laundry Appliances > Washing Machines",
@@ -84,6 +81,9 @@ THEIR_AISLE_HOLDS = (
     ("Laptops", "Electronics > Computers > Laptops", "Fixturon 15.6 inch Laptop 16GB", "laptop"),
     ("Tablets", "", "Fixturon 10 inch Android Tablet", "tablet"),
     ("", "Mobile Phone Cases", "Fixturon Clear Case for Phone 15", "phone_case"),
+    # A tool backpack is no fashion backpack: a tool bag, a kind of its own since 2026-12-27.
+    ("", "Hardware > Hardware Accessories > Tool Storage & Organisation > Tool Bags", "Hultafors Tool Backpack", "tool_bag"),
+    ("", "Sporting Goods > Outdoor Recreation > Golf > Golf Ball Markers", "Dartboard Golf Poker Chip Marker", "golf_ball_marker"),
     # Riding clothing holds its accessories: riding gloves are gloves.
     ("", "Sporting Goods > Outdoor Recreation > Equestrian > Riding Clothing & Accessories",
      "Fixturon Riding Gloves Black - Large", "gloves"),

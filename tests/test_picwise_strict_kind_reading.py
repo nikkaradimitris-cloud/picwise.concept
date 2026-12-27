@@ -508,8 +508,8 @@ class TitleFallbackTests(unittest.TestCase):
             ("home goods > home furniture", "Testline Bamboo Sofa Arm Tray, Foldable Anti-Slip Armrest Tray"),
             ("home goods > hallway furniture > coat hooks & rails",
              "Fixturon Wall-Mounted Coat Hanger Rail: 4 Hooks & Shelf for Hallway"),
-            (_crumbs("garden & outdoor > garden buildings > garden sheds", "home & garden > lawn & garden"),
-             "Sampleworks 8 x 6.5 ft Outdoor Garden Storage Shed, Waterproof Bike Tent w/ Zipper Door"),
+            (_crumbs("garden & outdoor > garden buildings > garden arches", "home & garden > lawn & garden"),
+             "Sampleworks 8 x 6.5 ft Outdoor Garden Storage Arch, Waterproof Bike Tent w/ Zipper Door"),
         ):
             with self.subTest(title=title):
                 self.assertEqual(_kinds("", category, title), {UNCERTAIN_MARKER})

@@ -63,6 +63,11 @@ _BY_NAMES: tuple[tuple[str, tuple[str, ...], str], ...] = (
     ("gaming, gaming setup, gaming gear, gaming accessories", ("gaming laptop", "gaming monitor", "gaming chair", "gaming mouse", "gaming headset"), _LOOKING_FOR),
     ("sports, sport, sports equipment, sporting goods, fitness, fitness equipment, gym, gym equipment, home gym, exercise equipment, "
      "workout equipment, home gym equipment", ("dumbbells", "weight bench", "exercise bike", "treadmill", "kettlebell", "boxing gloves"), _LOOKING_FOR),
+    # "Golf clubs" are bought one by one and in sets, and a shop's cheapest are a child's.
+    ("golf, golfing, golf equipment, golf gear, golf stuff, golf kit",
+     ("golf club set", "golf driver", "golf irons", "putter", "golf balls", "golf bag", "golf trolley"), _LOOKING_FOR),
+    ("golf clubs, golf club, golfclubs", ("golf club set", "golf driver", "golf irons", "putter", "golf wedge", "fairway wood", "golf hybrid"), ""),
+    ("golf accessories", ("golf gloves", "golf balls", "golf headcover", "golf grips", "golf rangefinder", "golf travel cover"), _LOOKING_FOR),
     ("beauty, beauty products, cosmetics, toiletries", ("perfume", "makeup", "shampoo", "moisturiser", "soap"), _LOOKING_FOR),
     ("skincare, skin care, skincare products", ("moisturiser", "serum", "face cream", "face mask", "cleanser"), ""),
     ("pet, pets, pet supplies, pet products, pet accessories", ("dog bed", "cat tree", "dog crate", "dog lead", "cat bed"), _LOOKING_FOR),
