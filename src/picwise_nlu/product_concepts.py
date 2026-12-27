@@ -239,7 +239,7 @@ switch_2_console|AV|game_console|switch 2 console,switch 2 consoles,switch2 cons
 console_case|AV||switch case,switch cases,nintendo switch case,nintendo switch cases,switch carry case,switch carry cases,switch travel case,switch2 case,switch2 cases,steam deck case|θήκη switch
 racing_wheel|AV|game_controller|racing wheel,racing wheels,gaming wheel,gaming wheels,gaming steering wheel,gaming steering wheels,steering wheel,steering wheels|τιμονιέρα
 game_controller|AV||~controller,~controllers,gamepad,game controller,game controllers,gaming controller,gaming controllers,gamepads,dualsense,dualsense controller,dualsense controllers,dualshock,dualshock controller,joy con,joy cons,joycon,joycons,fight stick,fighting stick,arcade stick,split pad|χειριστήριο,χειριστήρια
-flight_stick|AV|game_controller|flight stick,flight sticks,flightstick,flightsticks,joystick,joysticks,hotas|μοχλός πτήσης,χειριστήριο πτήσης
+flight_stick|AV|game_controller|flight stick,flight sticks,flightstick,flightsticks,joystick,joysticks|μοχλός πτήσης,χειριστήριο πτήσης
 video_game|AV||guitar hero,video game,video games,video game software,console game,console games,videogame,videogames,computer game,computer games|βιντεοπαιχνίδι,βιντεοπαιχνίδια,ηλεκτρονικό παιχνίδι,ηλεκτρονικά παιχνίδια
 ps5_game|AV|video_game|ps5 game,ps5 games|παιχνίδι ps5,παιχνίδια ps5
 ps4_game|AV|video_game|ps4 game,ps4 games|παιχνίδι ps4,παιχνίδια ps4
