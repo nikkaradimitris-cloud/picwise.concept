@@ -279,8 +279,9 @@ def answer(environ: dict[str, object], start_response: StartResponse, local_app:
         params = parse_qs(query_string)
         query = params.get("q", [""])[0]
         source_page = "results" if path == "/results" else "search"
-        if asks_for_a_sale(query) and home_store_on() and current_price_check() is not None:
-            # "January sales": what fell in price tonight, counted, in place of what a shop calls a sale.
+        if asks_for_a_sale(query) and home_store_on() and price_check_now() is not None:
+            # "January sales": what fell in price tonight, counted, in place of what a shop calls a sale. Worked out here by a
+            # worker that has not come to it yet: after a release two of the three said "No products found" for minutes.
             start_response("302 Found", [("Location", PRICE_CHECK_PATH), ("Content-Length", "0"), ("Cache-Control", "no-store"), *SECURITY_HEADERS])
             return [b""]
         offer_id = params.get("offer", [""])[0].strip()

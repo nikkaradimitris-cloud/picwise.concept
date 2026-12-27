@@ -236,6 +236,17 @@ class AddressTests(unittest.TestCase):
                 self.assertEqual(said[0][0], "302 Found" if leads else "200 OK", query)
                 self.assertEqual(said[0][1].get("Location"), "/uk-price-check" if leads else None, query)
 
+    def test_a_worker_that_has_not_come_to_it_works_it_out_for_the_search(self) -> None:
+        said: list[tuple[str, dict[str, str]]] = []
+        kept = {"when": None, "pages": 0, "check": None}
+        with patch.dict(price_check._KEPT, kept), patch("picwise_providers.state.loaded_prepared_at", return_value=WHEN), patch(
+            "picwise_app.routes.home_store_on", return_value=True
+        ), patch.object(price_check, "refresh_price_check", side_effect=lambda: price_check._KEPT.update(when=WHEN, pages=0, check=_check())) as work:
+            b"".join(app({"REQUEST_METHOD": "GET", "PATH_INFO": "/search", "QUERY_STRING": "q=black+friday+deals", "wsgi.url_scheme": "https",
+                          "SERVER_NAME": "localhost", "SERVER_PORT": "443", "wsgi.input": io.BytesIO(b"")},
+                         lambda status, headers: said.append((status, dict(headers)))))
+        self.assertEqual((said[0][0], said[0][1].get("Location"), work.call_count), ("302 Found", "/uk-price-check", 1))
+
     def test_a_night_without_them(self) -> None:
         site = self._site(None)
         self.assertEqual(site["/uk-price-check"][0], "404 Not Found")
