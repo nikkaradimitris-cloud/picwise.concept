@@ -13,7 +13,7 @@
 # The repository is public and so is this log: secrets and links never printed; counts, kinds, words of
 # titles and shops' names only.
 #
-# Run: look 115, a shop's slogans, and what stands on the shelves of toys, pads and shades
+# Run: look 116, the live code against tonight's with the first cards mended
 name: The pages for Google, counted (read-only)
 on:
   push:
@@ -153,14 +153,25 @@ jobs:
           PYTHONDONTWRITEBYTECODE: "1"
           PICWISE_LOOK_GROUPS: "500"
         run: |
-          cd new
-          python3 ../deployment/server/look_slogans.py "Bad Shirt Club" "Chargrilled"
-          look="python3 ../deployment/server/look_words_of_a_kind.py --reread"
-          $look --first 40 --loose 'lamp ?shades?@@lamp,parasol,fan,perfume,sofa,ceiling_fan' --loose '(eau de (parfum|toilette|cologne)|\bEDP\b|\bEDT\b)@@perfume,body_mist,__accessory__,makeup' --loose 'parasol|umbrella'
-          $look --first 60 toy='plush|soft toy|stuffed|teddy,squish,figure,doll,miniature,fidget|sensory,stress ball,lego,car|vehicle,puzzle,mug,costume'
-          $look --first 70 --loose '\b(teddy|bear|bunny|rabbit|elephant|unicorn|penguin|reindeer|comforter)\b@@pyjamas,t_shirt,sweatshirt,sweater,shirt,bed,mattress,chair,necklace,earrings,bracelet,ring'
-          $look --first 30 --loose '(dual ?sense|dual ?shock|playstation|\bps[345]\b|xbox|nintendo|switch).*(controller|gamepad|pad|headset|dock|charg)' --loose 'weight ?lifting belt|lifting belt|gym belt|powerlifting' --loose 'nailer|nail gun@@nail_gun' --loose '(two|2|triple|3|double|single) ?-?doors?'
-          $look --first 25 nail_gun='staple,nail' belt='lift|gym|training|weight,leather' face_cream='.' coffee_machine='set|bundle|toaster' toaster='set|bundle|kettle' kettle='set|bundle|toaster' microwave='set|bundle|kettle|toaster' air_fryer='set|bundle|kettle'
+          kinds=deployment/server/look_kinds_changed.py; look=deployment/server/look_page_candidates.py; at="$RUNNER_TEMP/look"
+          python3 $kinds read "$PWD/old" "$at/kinds-old.json" &
+          python3 $kinds read "$PWD/new" "$at/kinds-new.json" &
+          wait
+          (cd new && python3 ../$kinds changes "$at/kinds-old.json" "$at/kinds-new.json" "$at/kinds-changed.json")
+          (cd new && python3 ../deployment/server/look_key_of.py "$at/kinds-old.json" "$at/kinds-new.json" 60)
+          for half in 0 1; do
+            python3 $look ask "$PWD/old" "deployment/server/all_searches_$half.json" "$at/old-$half.json" &
+            PICWISE_LOOK_KINDS="$at/kinds-changed.json" python3 $look ask "$PWD/new" "deployment/server/all_searches_$half.json" "$at/new-$half.json" &
+          done
+          wait
+          for side in old new; do python3 -c "import json,sys; a,b,o=sys.argv[1:]; json.dump({**json.load(open(a)),**json.load(open(b))},open(o,'w'))" "$at/$side-0.json" "$at/$side-1.json" "$at/$side.json"; done
+          python3 $look changes "$at/old.json" "$at/new.json"
+          (cd new && python3 ../$look standing "$at/old.json" "$at/new.json")
+          python3 deployment/server/look_first_cards.py "$at/new.json" deployment/server/first_cards.json --all
+          python3 deployment/server/look_first_cards.py "$at/new.json" deployment/server/everyday_searches.json
+          (cd new && python3 ../deployment/server/look_titles_not_shown.py '\bcocks?\b' '\bdicks?\b' '\btits?\b' '\bshit' '\bbitch' '\bpuss' '\bvag' '\bho.?s\b' '\bsuck' '\bsperm|\bcum\b|\borgasm|\bpeg+in' '\bpiss|\bcrap\b|\bbastard|\bbollock|\barse' 'black friday|cyber monday|boxing day|\bbf sale' 'illness|disease|\bcures?\b|\btreats?\b|\bhealing\b')
+          (cd new && python3 ../deployment/server/look_words_of_a_kind.py --reread --first 70 --loose '\b(soft toy|plush|teddy|cuddly)\b@@soft_toy' --loose 'staple|tacker@@staple_gun' --loose 'controller|gamepad|dualsense' --loose 'set|bundle@@zzz' toaster='set')
+
       - name: Remove the copies
         if: always()
         run: rm -rf "$RUNNER_TEMP/look"
