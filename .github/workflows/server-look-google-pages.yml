@@ -13,7 +13,7 @@
 # The repository is public and so is this log: secrets and links never printed; counts, kinds, words of
 # titles and shops' names only.
 #
-# Run: 85, 2026-12-27 12:20 Athens: why a joined shop's rows are left out at the first reading.
+# Run: 86, 2026-12-27 11:20 Athens: what is left without a kind, by the shops with the most of it.
 name: The pages for Google, counted (read-only)
 on:
   push:
@@ -29,9 +29,7 @@ on:
       - 'deployment/server/look_no_kind.py'
       - 'deployment/server/look_words.py'
       - 'deployment/server/look_types.py'
-      - 'deployment/server/look_coming.py'
-      - 'deployment/server/look_every_title.py'
-      - 'deployment/server/look_rows_held.py'
+      - 'deployment/server/look_left.py'
       - 'deployment/server/page_candidates.json'
       - 'deployment/server/look_names.py'
       - 'deployment/server/look_samples.py'
@@ -140,20 +138,31 @@ jobs:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
-          ref: claude/golf-and-tools
+          ref: claude/price-check
+          path: old
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          ref: claude/look-code
           path: new
-      - name: The feeds of the shops about to come in
+      - name: The products read as another kind, and the searches before and after
         env:
-          AWIN_FEED_URL_AWIN: ${{ secrets.AWIN_FEED_URL_AWIN }}
-          AWIN_API_TOKEN: ${{ secrets.AWIN_API_TOKEN }}
-          AWIN_PUBLISHER_ID: ${{ secrets.AWIN_PUBLISHER_ID }}
-          AWIN_FEED_MAX_BYTES: "2147483648"
-          PICWISE_ONLY_SHOPS: "The Happy Puzzle Company;ShopTo.Net;Aosom UK;Ready Steady Bed;PCHUB.UK"
-        run: python3 .github/scripts/trial_joined_shops.py only "$RUNNER_TEMP/look"
-      - name: Why rows are held
-        env:
+          PICWISE_PREPARED_CATALOGUE_FILE: ${{ runner.temp }}/look/catalogue.json.gz
           PYTHONDONTWRITEBYTECODE: "1"
-        run: cd new && python3 ../deployment/server/look_rows_held.py "$RUNNER_TEMP/look/joined.bin"
+          PICWISE_LOOK_GROUPS: "400"
+        run: |
+          kinds=deployment/server/look_kinds_changed.py; look=deployment/server/look_page_candidates.py; list=deployment/server/searches_before_after.json; at="$RUNNER_TEMP/look"
+          python3 $kinds read "$PWD/old" "$at/kinds-old.json" &
+          python3 $kinds read "$PWD/new" "$at/kinds-new.json" &
+          wait
+          (cd new && python3 ../$kinds changes "$at/kinds-old.json" "$at/kinds-new.json" "$at/kinds-changed.json")
+      - name: What is left without a kind
+        env:
+          PICWISE_PREPARED_CATALOGUE_FILE: ${{ runner.temp }}/look/catalogue.json.gz
+          PICWISE_LOOK_KINDS: ${{ runner.temp }}/look/kinds-changed.json
+          PICWISE_LOOK_SHOPS: "Santoro Milan;Bad Shirt Club;Homespace Direct;Simply LED;Harfi;Angel Barocco;MonsterPiercing -Quality Piercing Jewellery;Fila UK;InStock UK;Doctor Blooms;ANCHOR & CREW;Shopping Ads: Google & Bing;Red Run;Viaduct Clothing;Affiliates - Spoiled Brat;Needs No Label;MoreThisWay;Living with Luxury;Workout For Less;Cheap Furniture Warehouse;Geepas Partner Program;Sport and Leisure UK;Dream Interiors;The Foam People;eFans Direct;Lightsin UK;Stattics;SUNJOY UK;Lets Buy Books;Webbs Motorcycles"
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: cd new && python3 ../deployment/server/look_left.py
       - name: Remove the copies
         if: always()
         run: rm -rf "$RUNNER_TEMP/look"

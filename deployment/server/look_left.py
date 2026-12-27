@@ -44,7 +44,7 @@ def main() -> int:
             continue
         left[shop] += 1
         if shop in chosen:
-            of_chosen[shop][product_kind_key(product, fields)[1].split(" > ")[-1][-34:] + (" ?" if kinds else "")].append(title)
+            of_chosen[shop][" | ".join((product_kind_key(product, fields)[0][:40], product_kind_key(product, fields)[1].split(" > ")[-1][-34:])) + (" ?" if kinds else "")].append(title)
         tokens = _lead_noun_tokens(title) or tuple(re.sub(r"[^a-z ]+", " ", title.lower()).split())
         index = _lead_noun_index(tokens, len(tokens))
         noun = tokens[index] if index >= 0 else "-"
@@ -60,8 +60,8 @@ def main() -> int:
     for shop in chosen:
         print(f"\n== {shop}: {sum(len(rows) for rows in of_chosen[shop].values())}")
         for shelf, rows in sorted(of_chosen[shop].items(), key=lambda pair: -len(pair[1])):
-            step = max(1, len(rows) // 7)
-            print(f"L|{len(rows)}|{shelf}| " + " ¦ ".join(row[:80] for row in rows[::step][:9]))
+            step = max(1, len(rows) // 10)
+            print(f"L|{len(rows)}|{shelf}| " + " ¦ ".join(row[:80] for row in rows[::step][:12]))
     for name, count in nouns.most_common(330):
         if count < 9:
             break
