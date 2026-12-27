@@ -1,7 +1,7 @@
 # What a visitor reads on the live site, asked from GitHub's runner: before and after a release. Read-only; no key, no
 # server, no shop's link. Run again: change the "Run" line and push claude/look-live.
 #
-# Run: 2026-12-27 01:25 Athens, the time of the general words once the pages' facts are there.
+# Run: 2026-12-27 11:40 Athens, everyday words no kind names: what they show today.
 name: The live site, as a visitor reads it (read-only)
 on:
   push:
@@ -18,5 +18,4 @@ jobs:
         with:
           persist-credentials: false
       - run: >-
-          python3 deployment/server/look_live.py furniture jewellery clothes sports bedroom "gift for him" "gift for her" beauty kitchen toys "home decor" "living room" lighting "power tools" "usb c cable" "office chair"
-          "dining chair" "running shoes" "winter coat" "bluetooth headphones" furniture bedroom
+          python3 deployment/server/look_live.py "blouse" "crop top" "sports bra" "tops" "womens tops" "quarter zip" "cardigan" "blazer" "fleece" "vest" "tights" "bodysuit" "co ord set" "matching set" "jewellery set" "pendant" "pendants" "charms" "hoop earrings" "belly bar" "nose stud" "septum ring" "body jewellery" "fertiliser" "plant food" "humidifier" "electric fireplace" "sofa cover" "knee sleeves" "knee support" "body mist" "gift set" "soap" "body wash" "serum" "moisturiser" "conditioner" "string lights" "fairy lights" "christmas tree lights" "festoon lights" "ceiling fan with light" "coaster" "tumbler" "protein powder" "vitamins" "candle" "room divider" "jigsaw puzzle" "bow tie" "bra" "bikini" "mens trainers"
