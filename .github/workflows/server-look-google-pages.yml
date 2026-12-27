@@ -13,7 +13,7 @@
 # The repository is public and so is this log: secrets and links never printed; counts, kinds, words of
 # titles and shops' names only.
 #
-# Run: 77, 2026-12-27 10:15 Athens: the types and shelves of the products no kind reads.
+# Run: 78, 2026-12-27 10:35 Athens: what tools, golf and other searches answer today.
 name: The pages for Google, counted (read-only)
 on:
   push:
@@ -27,6 +27,7 @@ on:
       - 'deployment/server/look_kinds_changed.py'
       - 'deployment/server/look_audience.py'
       - 'deployment/server/look_no_kind.py'
+      - 'deployment/server/look_words.py'
       - 'deployment/server/look_types.py'
       - 'deployment/server/page_candidates.json'
       - 'deployment/server/look_names.py'
@@ -143,12 +144,12 @@ jobs:
           persist-credentials: false
           ref: claude/price-check
           path: new
-      - name: The types and shelves of the products no kind reads
+      - name: Searches in full
         env:
           PICWISE_PREPARED_CATALOGUE_FILE: ${{ runner.temp }}/look/catalogue.json.gz
-          PICWISE_LOOK_SHOPS: "Discount Golf Store=14;My Tool Shed=6;Tooled Up=5;SafeFort (UK)=6;Workout For Less=5;Simply LED=4;Cheap Furniture Warehouse=4;Living and Home=5;Sport and Leisure UK=6"
           PYTHONDONTWRITEBYTECODE: "1"
-        run: cd old && python3 ../deployment/server/look_types.py
+        run: |
+          cd new && python3 ../deployment/server/look_words.py --first 3 "golf" "golf clubs" "golf club set" "golf driver" "golf drivers" "taylormade driver" "fairway wood" "golf hybrid" "golf irons" "ping irons" "golf wedge" "sand wedge" "putter" "golf putter" "golf balls" "titleist golf balls" "golf bag" "golf stand bag" "golf trolley" "electric golf trolley" "golf gloves" "golf shoes" "golf headcover" "golf grips" "golf rangefinder" "golf launch monitor" "putting mat" "golf travel bag" "golf umbrella" "golf tees" "golf ball retriever" "ladies golf clubs" "junior golf set" "left handed golf clubs" "tap and die set" "tape measure" "grease gun" "pipe cutter" "ratchet" "breaker bar" "pry bar" "crowbar" "work light" "torch" "head torch" "reciprocating saw" "router" "plunge router" "wood router" "rivet gun" "punch set" "gear puller" "metal file" "sealant gun" "planer" "steel rule" "bolt cutters" "side cutters" "wire cutters" "wire strippers" "paint brush" "paint roller" "knife sharpener" "clamp" "g clamp" "bench vice" "trowel" "sanding block" "laser level" "laser measure" "table saw" "bandsaw" "paddle mixer" "cement mixer" "allen keys" "paint sprayer" "inspection camera" "sack truck" "post hole digger" "staple gun" "stud finder" "impact wrench" "workbench" "extension lead" "sledge hammer" "mallet" "axe" "garden spade" "garden fork" "wheelbarrow" "shears" "secateurs" "secateur" "garden shed" "trampoline" "safe" "fireproof safe" "key safe" "cash box" "resistance bands" "exercise mat" "skipping rope" "foam roller" "ankle weights" "gym ball" "pull up bar" "tennis racket" "badminton set" "rowing machine" "kitchen cabinet" "kitchen base unit" "bathroom cabinet" "awning" "climbing frame" "swing" "mug" "hip flask" "beer glass" "whisky glasses" "dice" "umbrella" "scarf" "tie" "water bottle" "door handle" "padlock" "door lock" "smart lock"
       - name: Remove the copies
         if: always()
         run: rm -rf "$RUNNER_TEMP/look"
