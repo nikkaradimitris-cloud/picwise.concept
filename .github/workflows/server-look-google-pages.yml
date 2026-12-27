@@ -13,7 +13,7 @@
 # The repository is public and so is this log: secrets and links never printed; counts, kinds, words of
 # titles and shops' names only.
 #
-# Run: look 113, what stands wrong among the first cards
+# Run: look 114, the titles behind the odd first cards
 name: The pages for Google, counted (read-only)
 on:
   push:
@@ -155,10 +155,13 @@ jobs:
         run: |
           cd new
           look="python3 ../deployment/server/look_words_of_a_kind.py --reread"
-          $look --first 30 --loose '(eau de (parfum|toilette|cologne)|\bEDP\b|\bEDT\b|\bperfume\b|\baftershave\b)@@perfume' --loose 'table tennis|ping pong' --loose 'lightening|whitening|bleach|fairness|glutathione'
-          $look --first 30 --loose 'staple|tacker|sharpshooter' --loose '(necklaces?|earrings?|bracelets?|rings?|cufflinks?|watch) (&|and) (\w+ )?(jewell?ery|gift|trinket) box' --loose 'dog toy|cat toy|(for|of) (cats?|dogs?|pets?)\b|(dogs?|cats?) (&|and) (cats?|dogs?)'
-          $look --first 60 --loose '\b(beaver|bean|baiter|pussy|cock|cocks|dick|dicks|tits?|boobs?|f\W?u\W?c\W?k\w*|shit\w*|bitch\w*|wank\w*|milf|sex|sexy|blow ?job|bollocks|arse|cunt|slut|whore|horny|orgasm|penis|vagina|anal|bdsm|dildo|erection|stripper|stag do|nude)\b'
-          $look --first 20 --loose 'only \d+ ?pcs' --loose 'gardena?n? table|parasol hole' --loose 'canvas' ceiling_fan='.' fan='tower,pedestal,desk,box,wall,ceiling,bladeless'
+          $look --first 60 --loose 'lamp ?shades?|\bshade\b' --loose 'strip|\btape light|led tape'
+          $look --first 60 --loose 'controller|gamepad|joystick|flight ?stick|racing wheel|steering wheel|joy-?con'
+          $look --first 40 --loose '\bbelts?\b@@tyres,watch' --loose 'squish|plush|stuffed|soft toy|teddy' --loose 'porcelain tea set|play house'
+          $look --first 60 --loose 'cctv|security camera|ip camera|network camera|surveillance|doorbell' --loose 'beanie' --loose 'weld' --loose 'vinyl'
+          $look --first 60 --loose '\b(arthrit\w*|cancer|diabet\w*|tumou?r|asthma|eczema|psoriasis|epilep\w*|cholesterol|blood pressure|hypertension|migraine|depress\w*|anxiety|insomnia|infection\w*|antibacterial|erectile|libido|testosterone|weight loss|fat burn\w*|slimming|detox|cure|cures|heals?|healing|pain relief|remedy|medicine|tablets?|capsules?|supplement\w*|tincture)\b'
+          $look --first 60 --loose '\b(stag do|hen do|rude|funny|offensive|adult humou?r|naughty|willy|knob|knobhead|bellend|twat|piss\w*|crap|bastard|gimp|cumin|cum|squirt\w*|finger blast\w*|vagine|vag|bush|balls|nuts|wood)\b.*(t-?shirt|tee|sweatshirt|hoodie|jumper|mug)'
+          $look --first 12 --loose '(headphone|headset|laptop|monitor|phone|tablet|tv|speaker) (stand|holder|mount|arm|bracket)s?\b' --loose 'wardrobe'
       - name: Remove the copies
         if: always()
         run: rm -rf "$RUNNER_TEMP/look"
