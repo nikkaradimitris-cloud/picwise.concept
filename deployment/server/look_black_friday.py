@@ -9,6 +9,7 @@ products of a shop whose titles begin alike and whose prices moved alike. Always
 """
 from __future__ import annotations
 
+import json
 import sqlite3
 import statistics
 import sys
@@ -74,6 +75,40 @@ def main(path: str) -> int:
         shops = Counter(row[1] for row in found)
         print(f"  {name}: {len(found)} ({100 * len(found) / max(1, whole):.1f}%) of {len(shops)} shops | most: "
               + ", ".join(f"{shop} {count}" for shop, count in shops.most_common(6)))
+
+    # What the page of the price check tells (`data/black_friday_2026.json`): a week before, the lowest from the Friday to Cyber
+    # Monday (the night of 1/12 reads the Monday's evening), and tonight.
+    before, weekend = nearest("2026-11-20"), [nearest(f"2026-11-{day}") for day in (27, 28, 29, 30)] + [nearest("2026-12-01")]
+    lowest = {}
+    for row in rows:
+        seen = [price for price in (on(row, night) for night in weekend) if price is not None]
+        if len(seen) >= 3 and on(row, before) is not None and on(row, today) is not None:
+            lowest[row[0]] = min(seen)
+    first: dict[tuple, tuple] = {}
+    for row in rows:
+        if row[0] in lowest:
+            first.setdefault((row[1], row[2][:30].casefold(), on(row, before), lowest[row[0]], on(row, today)), row)
+    followed = list(first.values())
+    cheaper = [row for row in followed if moved(on(row, before), lowest[row[0]]) < 0]
+    dearer = [row for row in followed if moved(on(row, before), lowest[row[0]]) > 0]
+    since = Counter(moved(lowest[row[0]], on(row, today)) for row in followed)
+    falls = [100 * (on(row, before) - lowest[row[0]]) / on(row, before) for row in cheaper]
+    figures = {
+        "before": nights[before], "friday": "2026-11-27", "until": "2026-11-30", "now": nights[today],
+        "products": len(followed), "shops": len({row[1] for row in followed}),
+        "cheaper": len(cheaper), "dearer": len(dearer), "shops_cheaper": len({row[1] for row in cheaper}), "shops_dearer": len({row[1] for row in dearer}),
+        "typical_fall": round(statistics.median(falls), 1) if falls else 0,
+        "kept": sum(1 for row in cheaper if moved(lowest[row[0]], on(row, today)) <= 0),
+        "now_cheaper": since[-1], "now_same": since[0], "now_dearer": since[1],
+    }
+    print("\nFIGURES", json.dumps(figures))
+    for name, found in (("cheaper", cheaper), ("dearer", dearer), ("now cheaper", [row for row in followed if moved(lowest[row[0]], on(row, today)) < 0]),
+                        ("now dearer", [row for row in followed if moved(lowest[row[0]], on(row, today)) > 0])):
+        print(f"  {name}:", ", ".join(f"{shop} {count}" for shop, count in Counter(row[1] for row in found).most_common(20)))
+    for low, high in ((1, 5), (5, 10), (10, 20), (20, 30), (30, 50), (50, 101)):
+        print(f"  falls of {low} to {high}%: {sum(1 for fall in falls if low <= fall < high)}")
+    if "--all" not in sys.argv:
+        return 0
 
     for before_day, friday_day in (("2026-11-20", "2026-11-27"), ("2026-11-23", "2026-11-27"), ("2026-11-20", "2026-11-28"), ("2026-11-20", "2026-11-30")):
         before, friday, eve = nearest(before_day), nearest(friday_day), nearest("2026-12-20")
