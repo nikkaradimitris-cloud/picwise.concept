@@ -13,7 +13,7 @@
 # The repository is public and so is this log: secrets and links never printed; counts, kinds, words of
 # titles and shops' names only.
 #
-# Run: 100, 2026-12-27 17:20 Athens: colours, fans, tops; the searches, the open pages, the departments, the next pages.
+# Run: 101, 2026-12-27 18:00 Athens: the last code of the night of 28/12; the searches, the open pages, the departments, the next pages, the mended titles.
 name: The pages for Google, counted (read-only)
 on:
   push:
@@ -157,6 +157,7 @@ jobs:
           python3 $kinds read "$PWD/old" "$at/kinds-old.json" &
           python3 $kinds read "$PWD/new" "$at/kinds-new.json" &
           wait
+          (cd new && python3 ../deployment/server/look_mended.py)
           (cd new && python3 ../$kinds changes "$at/kinds-old.json" "$at/kinds-new.json" "$at/kinds-changed.json")
           python3 - "$at/list.json" <<'PY'
           import json, sys
