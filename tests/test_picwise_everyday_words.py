@@ -21,6 +21,7 @@ from picwise_nlu.product_concepts import broader_concepts, get_product_concepts_
 from picwise_providers.ai_shelves import checked_kinds, key_of
 from picwise_providers.contracts import ProviderProduct
 from picwise_providers.search_selection import select_provider_products_for_query
+from picwise_providers.title_colours import first_colours
 from picwise_search.general_words import general_search
 from test_picwise_price_first import _ean
 
@@ -490,6 +491,42 @@ class ASearchTests(unittest.TestCase):
             with self.subTest(query=query):
                 answer = select_provider_products_for_query(query, products, shown=12)
                 self.assertEqual({product.title for product in answer.selected_products}, {titles[place] for place in places})
+
+    def test_what_is_worn_is_of_the_first_colour_its_title_names(self) -> None:
+        """Half of "red shoes" were white, brown or grey ones with red in them."""
+        shoes, lights = "Apparel & Accessories > Shoes", "Home & Garden > Lighting > Lighting Fixtures > Ceiling Light Fixtures"
+        rows = (
+            ("Fixturon LT Trainers - Cream White / Core Black / Gum - 4", shoes), ("Fixturon Air Trainers - 35 / Light Brown/University Red", shoes),
+            ("Fixturon Club Trainers - Red - Red / 5", shoes), ("Fixturon Runner Trainers - Black / Safety Yellow - Black / 6", shoes),
+            ("Fixturon Leather Trainers - White/Red - 7", shoes), ("Fixturon Court Trainers Black/White", shoes),
+            ("Fixturon Track Trainers - Navy-Orange", shoes), ("Fixturon Pendant Light, white/gold", lights), ("Fixturon Pendant Light, black/white", lights),
+        )
+        products = tuple(
+            ProviderProduct(
+                provider_key="awin", provider_product_id=f"f{place}", title=title, brand="Fixturon", category_text=shelf,
+                product_url=f"https://fixture.example.invalid/out/f{place}", image_url=f"https://fixture.example.invalid/img/f{place}.jpg",
+                price_text=f"{40 + place * 7}.00", availability_text="in stock", currency="GBP",
+                raw={"merchant_name": "Fixture Store One", "product_type": "", "google_product_category": shelf, "ean": _ean(500000195000 + place)},
+            )
+            for place, (title, shelf) in enumerate(rows)
+        )
+        for query, places in (
+            ("red trainers", {2}), ("white trainers", {0, 4}), ("black trainers", {3, 5}), ("navy trainers", {6}),
+            # Two colours asked for, a colour that none has first, and one that only comes second with the search's other word.
+            ("black and white trainers", {0, 5}), ("orange trainers", {6}), ("red leather trainers", {4}),
+            # A lamp is of all its colours.
+            ("white pendant light", {7, 8}),
+        ):
+            with self.subTest(query=query):
+                answer = select_provider_products_for_query(query, products, shown=12)
+                self.assertEqual({product.title for product in answer.selected_products}, {rows[place][0] for place in places})
+        for title, first in (
+            ("air max 1 - 36.5 / white-mystic-dates-wolf grey / db5074", "air max 1 - 36.5 /white/ db5074"), ("jacket grey/red", "jacket grey"),
+            ("black t-shirt", "black t-shirt"), ("off-white t-shirt", "off-white t-shirt"), ("cortez - fd0653-001 / grey", "cortez - fd0653-001 / grey"),
+            ("island hoodie / black", "island hoodie / black"), ("tracksuit bottoms/joggers - black", "tracksuit bottoms/joggers - black"),
+        ):
+            with self.subTest(title=title):
+                self.assertEqual(first_colours(title), first)
 
     def test_a_childs_clothes_answer_a_search_that_says_a_child(self) -> None:
         hats, suits, tees = CLOTHES[:-3].replace("Clothing", "Clothing Accessories") + " > Hats", CLOTHES + "Suits", CLOTHES + "Shirts & Tops"

@@ -2007,7 +2007,7 @@ def _golfs_kinds(product_type: str, category: str, title: str) -> frozenset[str]
 def _with_context_markers(kinds: frozenset[str], category: str, title: str, product_type: str = "") -> frozenset[str]:
     if not kinds or kinds & {ACCESSORY_MARKER, UNCERTAIN_MARKER}:
         return kinds
-    if not kinds.isdisjoint(_kinds_worn()):
+    if not kinds.isdisjoint(kinds_worn()):
         name = str(title or "").split(" | ", 1)[0]
         if _A_RIDERS_TYPE_RE.fullmatch(str(product_type or "")) or _FOR_RIDING_RE.search(f"{product_type} | {category} | {name}"):
             kinds = kinds | {RIDING_MARKER}
@@ -2017,7 +2017,7 @@ def _with_context_markers(kinds: frozenset[str], category: str, title: str, prod
 
 
 @lru_cache(maxsize=1)
-def _kinds_worn() -> frozenset[str]:
+def kinds_worn() -> frozenset[str]:
     """Clothes, shoes, gloves and hats, but for what is a motorcyclist's by its own name."""
     worn = {kind for kind, concept in get_product_concepts_by_id().items() if concept.mega_category_id in _WORN_CATEGORIES}
     return frozenset(kind for kind in worn | {"gloves", "hat", "scarf"} if "motorcycle" not in kind)

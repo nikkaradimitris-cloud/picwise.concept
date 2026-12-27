@@ -37,6 +37,7 @@ from picwise_nlu.concept_understanding import (
     strip_accents_if_needed,
     suggest_product_names,
     title_past_its_brand,
+    kinds_worn,
     understand_product_query,
     words_after_product_name,
 )
@@ -72,6 +73,7 @@ from .variant_names import (
     variant_values,
 )
 from .product_identity import same_product_key
+from .title_colours import COLOURS, first_colours, maker_with_a_colour
 from .product_condition import (
     non_new_condition,
     product_text_for_condition,
@@ -1805,13 +1807,6 @@ _KIND_PHRASE_FIELDS = ("title", "product_type")
 _TITLE_ALONE = ("title",)
 _BRAND_ALONE = ("brand",)
 _SCOPES = (_FILTER_FIELDS, _KIND_PHRASE_FIELDS, _TITLE_ALONE, _BRAND_ALONE)
-# The colours a maker may have in its name ("Red Run", "Galvin Green", "Black & Decker", "Off-White", "Blue Tees"): "red jacket"
-# had answered with sixteen of Red Run's in navy, green and black. Gold and silver are metals too, and a maker's name may say them
-# of what it makes.
-_COLOURS = frozenset(
-    "black white grey gray red blue green yellow orange pink purple brown beige cream navy teal ivory charcoal khaki olive burgundy "
-    "turquoise lilac mint coral mustard violet".split()
-)
 # The kinds whose titles say a model and a size, hardly ever their own name: a word typed before the name
 # is one of the title's ("suv tyres", "studded tyres"), never the name of a part of the kind. So with games, whose
 # titles are their names ("dark souls ps5", "call of duty xbox").
@@ -1846,9 +1841,11 @@ class _FilterUnit:
     # The word beside the kind's name, in the product's title or its shop's type ("Floor Lamps"): a
     # product that says it so carries it too.
     beside: re.Pattern[str] | None = None
-    # For a colour (`_COLOURS`), all the words of the search: a maker's name says no colour of what it makes, unless the search
-    # names the maker.
+    # For a colour (`title_colours.COLOURS`), all the words of the search: a maker's name says no colour of what it makes, unless
+    # the search names the maker.
     a_colour_among: frozenset[str] = frozenset()
+    # Of what is worn, the first colour a title names (`title_colours.first_colours`).
+    first_colour: bool = False
 
 
 # Words that say what a product has or is made of, never which kind of it it is: they
@@ -2043,6 +2040,7 @@ def _filter_units(
     name_words: tuple[str, ...] = (),
     apart: frozenset[tuple[str, str]] = frozenset(),
     kind: str = "",
+    colours_in_turn: bool = False,
 ) -> tuple[_FilterUnit, ...]:
     """The search's filters as whole words, each found in a product's text or not.
 
@@ -2060,7 +2058,8 @@ def _filter_units(
       the shops' "Gucci Bloom Eau de Parfum", "B650 AMD Socket AM5 ATX" and "Chronograph Men's Watch";
     - "set" followed by "of" is the size of a pack: "set of 4 dining chairs" (its "of" is no
       filter) are the chairs sold four together, however the title says it;
-    - two words that say one thing (`_WORD_PAIRS`) are read side by side, but for those in `apart`.
+    - two words that say one thing (`_WORD_PAIRS`) are read side by side, but for those in `apart`;
+    - with `colours_in_turn`, a colour is the first of those the title names.
     """
     units: list[_FilterUnit] = []
     index = 0
@@ -2222,34 +2221,26 @@ def _filter_units(
                 known=word in spec_values or word in name_words or word in _qualifier_feed_words(),
                 names=word in name_words,
                 unless=_unless(word),
-                fields=_KIND_PHRASE_FIELDS if word in _COLOURS else _FILTER_FIELDS,
-                a_colour_among=frozenset(filters) if word in _COLOURS else frozenset(),
+                fields=_KIND_PHRASE_FIELDS if word in COLOURS else _FILTER_FIELDS,
+                a_colour_among=frozenset(filters) if word in COLOURS else frozenset(),
+                first_colour=colours_in_turn and word in COLOURS,
             )
         )
         index += 1
     return tuple(units)
 
 
-@lru_cache(maxsize=8192)
-def _maker_with_a_colour(brand: str) -> tuple[frozenset[str], re.Pattern[str]] | None:
-    """The words of a maker's name that has a colour in it, and the name as a title writes it ("Black & Decker", "BLACK+DECKER"),
-    or its first two words; None for any other maker."""
-    words = [word for word in re.findall(r"[^\W_]+", brand) if word not in {"and", "the"}]
-    if _COLOURS.isdisjoint(words):
-        return None
-    if len(words) > 2 and not _COLOURS.isdisjoint(words[:2]):
-        # "Blue Tees Golf" is "Blue Tees" in its titles.
-        words = words[:2]
-    return frozenset(words), re.compile(rf"(?<!\w){r'[\W_]+(?:and[\W_]+)?'.join(map(re.escape, words))}(?!\w)", flags=re.IGNORECASE)
-
-
 def _carries(unit: _FilterUnit, texts: dict[str, str]) -> bool:
     text = texts.get(unit.fields, "")
     if unit.a_colour_among:
-        maker = _maker_with_a_colour(texts.get(_BRAND_ALONE, ""))
+        maker = maker_with_a_colour(texts.get(_BRAND_ALONE, ""))
         if maker is not None:
             words, name = maker
-            text = texts.get(_FILTER_FIELDS, "") if words <= unit.a_colour_among else name.sub(" ", text)
+            if words <= unit.a_colour_among:
+                return bool(unit.pattern.search(texts.get(_FILTER_FIELDS, "")))
+            text = name.sub(" ", text)
+        if unit.first_colour:
+            text = first_colours(text)
     if not unit.pattern.search(text):
         return unit.beside is not None and bool(unit.beside.search(texts.get(_KIND_PHRASE_FIELDS, "")))
     if unit.unless is None:
@@ -3114,7 +3105,10 @@ def _select_products_for_concept(
     )
     modifier, kind_names = _kind_modifier(reading, brand_words), _kind_name_pattern(concept_id)
 
-    def units_of(apart: frozenset[tuple[str, str]] = frozenset()) -> tuple[_FilterUnit, ...]:
+    # What is worn is of the first colour its title names, where the search says one colour.
+    in_turn = concept_id in kinds_worn() and len(COLOURS.intersection(filters)) == 1
+
+    def units_of(apart: frozenset[tuple[str, str]] = frozenset(), *, in_turn: bool = in_turn) -> tuple[_FilterUnit, ...]:
         return _filter_units(
             filters,
             reading.filter_sources,
@@ -3125,10 +3119,18 @@ def _select_products_for_concept(
             name_words=tuple(reading.name_words),
             apart=apart,
             kind=concept_id,
+            colours_in_turn=in_turn,
         )
 
     units = units_of()
     haystacks = [_haystack(fields) for _product, fields in members]
+    if in_turn and not any(all(_carries(unit, haystack) for unit in units) for haystack in haystacks):
+        # None with every word has the colour first: those that have it second, where they answer more.
+        anywhere = units_of(in_turn=False)
+        if any(all(_carries(unit, haystack) for unit in anywhere) for haystack in haystacks) or not any(
+            _carries(unit, haystack) for unit in units if unit.first_colour for haystack in haystacks
+        ):
+            in_turn, units = False, anywhere
     if set_apart and units and not any(all(_carries(unit, haystack) for unit in units) for haystack in haystacks):
         held = {id(product) for product, _fields in members}
         for row in set_apart:
@@ -3141,7 +3143,7 @@ def _select_products_for_concept(
         if unit.terms in _PAIRS_READ_APART and not any(_carries(unit, haystack) for haystack in haystacks)
     )
     if nowhere:
-        units = units_of(nowhere)
+        units = units_of(nowhere, in_turn=in_turn)
     # Owner, 2026-11-07: a word the kind cannot explain ("laptop bgs", "tv stand") means
     # the search is not for the kind: never its products (`_unexplained_words`).
     unexplained = _unexplained_words(reading, concept_id, units, haystacks, eligible_fields)

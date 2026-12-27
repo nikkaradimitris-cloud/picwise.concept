@@ -801,6 +801,9 @@ could not ask well, "vitamins" showed perfume, and "quilt cover" and "car cover"
     jacket" with Galvin Green's, "white jacket" with Off-White's black ones, "black drill" with Black & Decker's. A colour is read
     in the title and the shop's type, without the maker's name; a search that names the maker ("galvin green jacket", "black and
     decker drill") finds it by its name. Gold and silver are metals too and are read as before; "Black Friday" says no colour.
+    Of clothes, shoes, hats and gloves a colour is the first that the title names ("Cream White / Core Black" is no black trainer, and
+    half of "red shoes" were white, brown or grey ones), unless the search says two colours or none has it first; a lamp in
+    "black/gold" is of both (`title_colours`).
 12. **"Top" is worn.** Alone, or after a garment's words ("black top", "lace top", "girls top", "running top"), it asks for a top;
     "football top" for a football shirt. "Table top", "work top" and "roof top tent" are read as before.
 
