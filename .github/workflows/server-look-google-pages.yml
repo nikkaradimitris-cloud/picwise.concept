@@ -13,7 +13,7 @@
 # The repository is public and so is this log: secrets and links never printed; counts, kinds, words of
 # titles and shops' names only.
 #
-# Run: 99, 2026-12-27 16:50 Athens: the fans by what their titles call them.
+# Run: 100, 2026-12-27 17:20 Athens: colours, fans, tops; the searches, the open pages, the departments, the next pages.
 name: The pages for Google, counted (read-only)
 on:
   push:
@@ -147,15 +147,37 @@ jobs:
           persist-credentials: false
           ref: claude/look-code-2
           path: new
-      - name: The fans by what their titles call them
+      - name: The searches before and after, and the pages that stand
         env:
           PICWISE_PREPARED_CATALOGUE_FILE: ${{ runner.temp }}/look/catalogue.json.gz
           PYTHONDONTWRITEBYTECODE: "1"
+          PICWISE_LOOK_GROUPS: "120"
         run: |
-          cd new
-          python3 ../deployment/server/look_words_of_a_kind.py --first 26 \
-            'fan=ceiling,extract,bathroom|shower|toilet,kitchen,duct|inline|in-line,axial,roof,wall,window,pedestal|floor|stand,tower,desk|table,hand|neck|usb|portable,box,plate,motor|controller|switch,light,ventilat,cool,mixed flow|centrifugal,\b(?:4|5|6|8|10|12)(?:"| ?inch)|\d{3} ?mm' \
-            --loose '\bextractor\b' --loose '\bduct(?:ing|s)?\b' --loose '\bfan\b'
+          kinds=deployment/server/look_kinds_changed.py; look=deployment/server/look_page_candidates.py; at="$RUNNER_TEMP/look"
+          python3 $kinds read "$PWD/old" "$at/kinds-old.json" &
+          python3 $kinds read "$PWD/new" "$at/kinds-new.json" &
+          wait
+          (cd new && python3 ../$kinds changes "$at/kinds-old.json" "$at/kinds-new.json" "$at/kinds-changed.json")
+          python3 - "$at/list.json" <<'PY'
+          import json, sys
+          lists = [json.load(open(f"deployment/server/{name}.json")) for name in ("searches_before_after", "searches_worn", "searches_colours")]
+          json.dump(list(dict.fromkeys(query for searches in lists for query in searches)), open(sys.argv[1], "w"))
+          PY
+          python3 $look ask "$PWD/old" "$at/list.json" "$at/old.json" &
+          PICWISE_LOOK_KINDS="$at/kinds-changed.json" python3 $look ask "$PWD/new" "$at/list.json" "$at/new.json" &
+          wait
+          python3 $look changes "$at/old.json" "$at/new.json"
+          python3 - "$at/pages.json" <<'PY'
+          import json, sys
+          pages = [page["query"] for page in json.load(open("new/data/category_pages.json"))["pages"] if page.get("query") and page["batch"] <= 2]
+          json.dump(list(dict.fromkeys(pages)), open(sys.argv[1], "w"))
+          PY
+          python3 $look ask "$PWD/old" "$at/pages.json" "$at/old-pages.json" &
+          PICWISE_LOOK_KINDS="$at/kinds-changed.json" python3 $look ask "$PWD/new" "$at/pages.json" "$at/new-pages.json" &
+          wait
+          (cd new && python3 ../$look standing "$at/old-pages.json" "$at/new-pages.json")
+          (cd new && PICWISE_LOOK_KINDS="$at/kinds-changed.json" python3 ../deployment/server/look_departments.py)
+          (cd new && PICWISE_LOOK_KINDS="$at/kinds-changed.json" python3 ../deployment/server/look_next_pages.py ../deployment/server/next_pages.json)
       - name: Remove the copies
         if: always()
         run: rm -rf "$RUNNER_TEMP/look"
