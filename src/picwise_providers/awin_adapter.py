@@ -554,6 +554,28 @@ def _named_by_its_size(product: ProviderProduct, raw: Mapping[str, Any], shelf: 
     return f"{maker} {title} {size}".strip()
 
 
+# A shop of games' shelves written short, or wrong.
+_WRITTEN_SHORT = {
+    "sim": "simulation", "fps": "first person shooter", "rpg": "role playing", "action rpg": "action role playing", "sport": "sports",
+    "action advenutre": "action adventure", "farmsimulation": "farming simulation",
+}
+
+
+def _machine_and_shelf(raw: Mapping[str, Any]) -> str:
+    """The type of a row whose own type is a machine that games run on, with the shop's shelf after it: "PS5 > controllers";
+    "" for any other row."""
+    from picwise_nlu.game_words import is_a_machine
+
+    machine = " ".join(str(raw.get("product_type") or "").split())
+    if not is_a_machine(machine):
+        return ""
+    for column in ("merchant_product_third_category", "merchant_product_second_category", "merchant_category"):
+        shelf = " ".join(str(raw.get(column) or "").split()).lower()
+        if shelf and shelf != machine.lower():
+            return f"{machine} > {_WRITTEN_SHORT.get(shelf, shelf)}"
+    return machine
+
+
 def _with_aisle(product: ProviderProduct) -> ProviderProduct:
     """An Awin-format row given the Google shelf its words name (`awin_categories`), in the
     place and the form a Google-format row has it, its own category kept as its type: the
@@ -562,6 +584,8 @@ def _with_aisle(product: ProviderProduct) -> ProviderProduct:
     it gave one (`ai_shelves`, rule 1; owner, 2026-11-20), in place of the one guessed: the
     guess is read from the same words as the row's type, so it checked nothing."""
     from dataclasses import replace
+
+    from picwise_nlu.game_words import with_its_machine
 
     from .ai_shelves import AI_KEY_COLUMN, key_of, second_link_answer
     from .awin_categories import row_shelf
@@ -578,10 +602,15 @@ def _with_aisle(product: ProviderProduct) -> ProviderProduct:
     shelf = by_ai or row_shelf(raw)
     if not shelf:
         return product
-    named = _named_by_its_size(product, raw, shelf)
-    if named and not key:
+    # A shop of games types a product by its machine alone ("PS5", "XBOX DIGITAL") and says in another column what it is
+    # ("controllers", "season pass", "racing"): kept after it. The machine goes on a game's title that says none.
+    machine = _machine_and_shelf(raw)
+    named = _named_by_its_size(product, raw, shelf) or with_its_machine(product.title, machine, shelf)
+    if (named or machine) and not key:
         # The answers given for it stay under the name the shop wrote.
         raw[AI_KEY_COLUMN] = key_of(product.title, product.brand, raw)
+    if machine:
+        raw["product_type"] = sys.intern(machine)
     shelf = sys.intern(shelf)
     own = " ".join(str(product.category_text or "").split())
     # In place: the row's own dict, made by the reader, so no row is copied.

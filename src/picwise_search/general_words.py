@@ -14,6 +14,7 @@ import re
 from dataclasses import dataclass
 
 from picwise_nlu.aisle_words import golf_makers_searches
+from picwise_nlu.game_words import machines_searches
 
 
 @dataclass(frozen=True)
@@ -63,6 +64,7 @@ _BY_NAMES: tuple[tuple[str, tuple[str, ...], str], ...] = (
      ("laptop", "headphones", "monitor", "tablet", "speaker", "smartphone"), ""),
     ("computer, computers, computing, computer equipment", ("laptop", "desktop pc", "monitor", "keyboard", "printer"), _LOOKING_FOR),
     ("gaming, gaming setup, gaming gear, gaming accessories", ("gaming laptop", "gaming monitor", "gaming chair", "gaming mouse", "gaming headset"), _LOOKING_FOR),
+    ("games, game", ("video game", "board game", "card game", "jigsaw puzzle"), "What kind of games?"),
     ("sports, sport, sports equipment, sporting goods, fitness, fitness equipment, gym, gym equipment, home gym, exercise equipment, "
      "workout equipment, home gym equipment", ("dumbbells", "weight bench", "exercise bike", "treadmill", "kettlebell", "boxing gloves"), _LOOKING_FOR),
     # "Golf clubs" are bought one by one and in sets, and a shop's cheapest are a child's.
@@ -82,6 +84,9 @@ _BY_NAME = {name.strip(): GeneralSearch(searches, ask) for names, searches, ask 
 
 def general_search(query: str) -> GeneralSearch | None:
     """What a search of a general word alone means, or None for every other search."""
+    machines = machines_searches(query)
+    if machines:
+        return GeneralSearch(machines, _LOOKING_FOR)
     words = re.findall(r"[a-z]+", str(query or "").lower().replace("&", " and ").replace("'", "").replace("\u2019", ""))
     if not words or re.search(r"\d", str(query)):
         return None

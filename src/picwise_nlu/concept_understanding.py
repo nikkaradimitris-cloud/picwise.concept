@@ -59,6 +59,7 @@ from functools import lru_cache
 from pathlib import Path
 
 from .aisle_words import GOES_WITH, golf_kind, is_golfs, search_on_its_aisle, title_on_its_shelf
+from .game_words import game_kinds, search_for_a_game
 from .english_number import english_other_number, english_word_in_other_number
 from .misspelling_variants import english_layout_text_to_greek
 from .product_concepts import (
@@ -401,7 +402,7 @@ _COMMON_WORDS = frozenset(
     horse horses cow cows sheep goat goats bird birds house houses
     close closed closer closes closest teddy sheer telephoto tiltable propagation
     planner planners potter pottery planet planets planned champ champs cramp cramps mullet hardcover homespace
-    ruled rudder safer shred vibe vibes vince brother brothers taper tapers trooper troopers scare scared larder larders roses robber robbers rooke
+    tale tales scar scars ruled rudder safer shred vibe vibes vince brother brothers taper tapers trooper troopers scare scared larder larders roses robber robbers rooke
     """.split()
 )
 
@@ -1861,6 +1862,9 @@ def annotate_product_concepts(product_type: str, category: str, title: str) -> f
     products carry a context marker (`PET_MARKER`, `CAMPING_MARKER`) that the search
     reads against the buyer's words: a dog bed answers "dog bed", not "bed".
     """
+    games = _games_kinds(product_type, category, title)
+    if games is not None:
+        return games
     title = _title_to_read(title)
     golfs = _golfs_kinds(product_type, category, title)
     if golfs is not None:
@@ -1880,12 +1884,23 @@ def kinds_before_the_aisle_rule(product_type: str, category: str, title: str) ->
     its aisle's departments (`_aisle_may_hold`, owner, 2026-10-25), and a type's or
     shelf's kind too (owner, 2026-11-05), so the build's note can say which products that
     rule made doubtful. Measured only: no search reads it."""
+    games = _games_kinds(product_type, category, title)
+    if games is not None:
+        return games
     golfs = _golfs_kinds(product_type, category, title)
     if golfs is not None:
         return golfs
     return _with_context_markers(
         _annotate_kinds(product_type, category, title, aisle_rule=False), category, title
     )
+
+
+def _games_kinds(product_type: str, category: str, title: str) -> frozenset[str] | None:
+    """The kinds of a video game or a console by the machine it is for (`game_words.game_kinds`); None for anything else."""
+    kinds = game_kinds(product_type, category, title)
+    if kinds is None:
+        return None
+    return frozenset(kinds) if kinds else frozenset({ACCESSORY_MARKER})
 
 
 _GOLFS_LEAD_RE = re.compile(r"[(\[,;:|]|\s[-\u2013\u2014]\s")
@@ -2310,6 +2325,8 @@ _UNINFORMATIVE_TYPES = frozenset(
         # A tool shop's departments and a sports shop's: My Tool Shed types its tape measures "Hand Tools" and Workout For
         # Less its rackets "Tennis", so all 56 of the one and 12 of the other were doubtful (27 December 2026).
         *_DEPARTMENTS_OF_TOOLS, "tennis", "squash", "badminton", "other sports",
+        # A shop of games' own shelf of lamps, clocks and boards (ShopTo.Net).
+        "merchandise", "novelty gifts",
         "", "not categorized", "uncategorized", "other", "others", "general", "misc",
         "miscellaneous", "n/a", "na", "none", "default", "product", "products", "all",
     }
@@ -4067,7 +4084,7 @@ _MAKERS_NEW = frozenset({"balance", "era", "look", "rock"})
 
 def _search_as_the_kinds_say_it(query: str) -> str:
     """A normalised search in the words the kinds are named by, before its product is looked for."""
-    query = search_on_its_aisle(_parted_names_joined(query))
+    query = search_for_a_game(search_on_its_aisle(_parted_names_joined(query)))
     for typed, said in _SAID_IN_OTHER_WORDS:
         query = typed.sub(said, query)
     query = _SIM_FREE_PHONE_RE.sub("smartphone", query)

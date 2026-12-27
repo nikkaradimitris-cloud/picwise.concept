@@ -51,7 +51,7 @@ class ShopTypesTests(unittest.TestCase):
                 self.assertIn(kind, _kinds(product_type, ""))
 
     def test_look_alikes_stay_what_they_were(self) -> None:
-        self.assertEqual(_kinds("", "Sony PlayStation 5 Console", "Electronics > Video Game Consoles"), {"game_console"})
+        self.assertEqual(_kinds("", "Sony PlayStation 5 Console", "Electronics > Video Game Consoles"), {"game_console", "ps5_console"})
         self.assertEqual(
             _kinds("", "Wooden Sauna Bucket", "Home & Garden > Pool & Spa > Sauna Accessories"), {ACCESSORY_MARKER}
         )

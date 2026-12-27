@@ -13,6 +13,7 @@ from typing import Any
 from urllib.parse import urlparse
 
 from picwise_nlu import normalize_query
+from picwise_nlu.game_words import GAMES_KINDS, with_both_names
 from picwise_nlu.concept_understanding import (
     ACCESSORY_MARKER,
     CAMPING_MARKER,
@@ -852,6 +853,7 @@ def _product_search_fields(product: ProviderProduct) -> dict[str, str]:
     category = strip_accents_if_needed(_build_secondary_category_text(raw, product))
     if names_a_tyre(product_type, category):
         title = with_tyre_size(title)
+    title = with_both_names(title)
     return {
         "title": title,
         "product_type": strip_accents_if_needed(product_type.lower()),
@@ -1789,8 +1791,9 @@ _KIND_PHRASE_FIELDS = ("title", "product_type")
 _TITLE_ALONE = ("title",)
 _SCOPES = (_FILTER_FIELDS, _KIND_PHRASE_FIELDS, _TITLE_ALONE)
 # The kinds whose titles say a model and a size, hardly ever their own name: a word typed before the name
-# is one of the title's ("suv tyres", "studded tyres"), never the name of a part of the kind.
-_NAMED_BY_A_MODEL = frozenset({"tyres", "motorcycle_tyres"})
+# is one of the title's ("suv tyres", "studded tyres"), never the name of a part of the kind. So with games, whose
+# titles are their names ("dark souls ps5", "call of duty xbox").
+_NAMED_BY_A_MODEL = frozenset({"tyres", "motorcycle_tyres", *GAMES_KINDS})
 
 
 @dataclass(frozen=True)
@@ -3214,6 +3217,9 @@ def _unexplained_words(
       close to another kind's name ("gme table" for game table, "pant pot" for plant
       pot): a word the vocabulary does not hold is not taken for a slip on its own.
     """
+    if concept_id in GAMES_KINDS:
+        # What stands before "ps5 games" is a game's name or what it is about, and may be any word: "football games ps5".
+        return ()
     after = set(reading.words_after_name)
     needs = set(reading.need_words)
     named = set(reading.product_words)
@@ -3784,7 +3790,12 @@ def _dominant_known_kind(rows: list[tuple[ProviderProduct, dict[str, str]]]) -> 
     # A broader kind counts every product of its narrower ones; of equal counts the
     # narrower kind is the reading ("laptop" before "computer").
     best = max(counts, key=lambda concept_id: (counts[concept_id], len(broader_concepts(concept_id)), concept_id))
-    return best if counts[best] >= _DOMINANT_KIND_SHARE * len(rows) else ""
+    if counts[best] >= _DOMINANT_KIND_SHARE * len(rows):
+        return best
+    # A game's name is on its lamp, its case and its passes too: "mario kart" asks for the game, where half of what a
+    # card could show under that name is one.
+    known = sum(1 for product, fields in rows if any(not kind.startswith("__") for kind in _product_concepts(product, fields)))
+    return "video_game" if counts.get("video_game", 0) * 2 >= max(known, 1) else ""
 
 
 def _families_of(rows: list[tuple[ProviderProduct, dict[str, str]]]) -> tuple[str, ...]:
@@ -3973,15 +3984,16 @@ def _select_products_by_words(
                 readings[i] = kind_reading
         if not any(kind_reading.as_noun for kind_reading in readings.values()):
             readings = {}
-    chosen = sorted(readings)
     understood_concept = ""
+    carrying_all = (
+        [members[i] for i in may_carry(units) if all(_carries(unit, haystack_at(i)) for unit in units)] if units else []
+    )
+    concept_id = _dominant_known_kind(carrying_all)
+    if concept_id == "video_game":
+        # "WWE 2K26": the word a game's name begins with is no kind of product, whatever shelf its shop keeps it on.
+        readings = {}
+    chosen = sorted(readings)
     if not chosen:
-        carrying_all = (
-            [members[i] for i in may_carry(units) if all(_carries(unit, haystack_at(i)) for unit in units)]
-            if units
-            else []
-        )
-        concept_id = _dominant_known_kind(carrying_all)
         if not concept_id:
             families = _families_of(carrying_all)
             if len(families) > 1:

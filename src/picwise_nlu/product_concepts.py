@@ -209,9 +209,24 @@ speaker|AV||speaker,speakers,bluetooth speaker,portable speaker|ηχείο,ηχ�
 walkie_talkie|AV||walkie talkie,walkie talkies,two way radio,two way radios|γουόκι τόκι,ασύρματος πομποδέκτης,ασύρματοι πομποδέκτες
 soundbar|AV||soundbar,soundbars,sound bar|μπάρα ήχου
 headphones|AV||headphones,headphone,headset,headsets,earphones,earbuds,~airpod,~airpods|ακουστικά,ακουστικό,ακουστικά κεφαλής,ψείρες
-game_console|AV||games console,game console,gaming console,games consoles,game consoles|κονσόλα,κονσόλες,κονσόλα παιχνιδιών
-game_controller|AV||~controller,~controllers,gamepad,joystick,game controller,game controllers,gaming controller,gaming controllers|χειριστήριο,χειριστήρια
-video_game|AV||video game,video games,video game software,pc game,pc games,console game,console games|βιντεοπαιχνίδι,βιντεοπαιχνίδια,ηλεκτρονικό παιχνίδι,ηλεκτρονικά παιχνίδια
+game_console|AV||games console,game console,gaming console,games consoles,game consoles,video game console,video game consoles,~console,~consoles|κονσόλα,κονσόλες,κονσόλα παιχνιδιών
+ps5_console|AV|game_console|ps5 console,ps5 consoles|κονσόλα ps5
+ps4_console|AV|game_console|ps4 console,ps4 consoles|κονσόλα ps4
+xbox_console|AV|game_console|xbox console,xbox consoles,xbox series console,xbox series consoles,xbox one console,xbox one consoles|κονσόλα xbox
+switch_console|AV|game_console|switch console,switch consoles,nintendo switch console,nintendo switch consoles|κονσόλα nintendo switch
+switch_2_console|AV|game_console|switch 2 console,switch 2 consoles,switch2 console,switch2 consoles|κονσόλα switch 2
+console_case|AV||switch case,switch cases,nintendo switch case,nintendo switch cases,switch carry case,switch carry cases,switch travel case,switch2 case,switch2 cases,steam deck case|θήκη switch
+racing_wheel|AV||racing wheel,racing wheels,gaming wheel,gaming wheels,gaming steering wheel,gaming steering wheels|τιμονιέρα
+game_controller|AV||~controller,~controllers,gamepad,joystick,game controller,game controllers,gaming controller,gaming controllers,gamepads,joysticks,dualsense,dualsense controller,dualsense controllers,dualshock,dualshock controller,joy con,joy cons,joycon,joycons,fight stick,fighting stick,arcade stick,split pad|χειριστήριο,χειριστήρια
+video_game|AV||video game,video games,video game software,console game,console games,videogame,videogames,computer game,computer games|βιντεοπαιχνίδι,βιντεοπαιχνίδια,ηλεκτρονικό παιχνίδι,ηλεκτρονικά παιχνίδια
+ps5_game|AV|video_game|ps5 game,ps5 games|παιχνίδι ps5,παιχνίδια ps5
+ps4_game|AV|video_game|ps4 game,ps4 games|παιχνίδι ps4,παιχνίδια ps4
+xbox_game|AV|video_game|xbox game,xbox games|παιχνίδι xbox,παιχνίδια xbox
+xbox_series_game|AV|xbox_game|xbox series game,xbox series games|παιχνίδια xbox series x
+xbox_one_game|AV|xbox_game|xbox one game,xbox one games|παιχνίδια xbox one
+switch_game|AV|video_game|switch game,switch games,nintendo switch game,nintendo switch games|παιχνίδια nintendo switch,παιχνίδια switch
+switch_2_game|AV|video_game|switch 2 game,switch 2 games,switch2 game,switch2 games|παιχνίδια switch 2
+pc_game|AV|video_game|pc game,pc games|παιχνίδια pc
 camera|AV||camera,cameras,digital camera,mirrorless camera,dslr|φωτογραφική μηχανή,φωτογραφικές μηχανές,κάμερα,κάμερες
 action_camera|AV|camera|action camera,action cameras,action cam|κάμερα δράσης
 microphone|AV||microphone,microphones,mic|μικρόφωνο,μικρόφωνα
@@ -345,6 +360,11 @@ pulse_oximeter|HE||pulse oximeter,oximeter|οξύμετρο,παλμικό οξ�
 smoke_detector|HE||smoke detector,smoke alarm,carbon monoxide detector|ανιχνευτής καπνού,ανιχνευτής μονοξειδίου
 safe|HE||~safe,~safes,home safe,home safes,security safe,security safes,office safe,office safes,underfloor safe,underfloor safes,floor safe,floor safes,wall safe,wall safes,deposit safe,deposit safes,hotel safe,hotel safes,laptop safe,laptop safes,~safe box,~safe boxes,gun safe,gun safes,gun cabinet,gun cabinets|χρηματοκιβώτιο,χρηματοκιβώτια
 key_safe|HE||key safe,key safes,key cabinet,key cabinets|κλειδοθήκη ασφαλείας,κλειδοθήκες ασφαλείας
+padlock|HE||padlock,padlocks,combination padlock,combination padlocks|λουκέτο,λουκέτα
+smart_lock|HE||smart lock,smart locks,smart door lock,smart door locks,keyless door lock,keyless door locks|έξυπνη κλειδαριά
+door_lock|HE||door lock,door locks,mortice lock,mortice locks,rim lock,rim locks,euro cylinder,euro cylinders,cylinder lock,cylinder locks,night latch,night latches,nightlatch,nightlatches|κλειδαριά,κλειδαριές
+door_handle|HT||door handle,door handles,door knob,door knobs|πόμολο,πόμολα
+burglar_alarm|HE||burglar alarm,burglar alarms,house alarm,house alarms,home alarm,home alarms,alarm system,alarm systems,home security system,home security systems,shed alarm|συναγερμός,συναγερμοί
 bathroom_scale|HE||bathroom scale,bathroom scales,body scale|ζυγαριά μπάνιου,ζυγαριά
 massager|HE||massager,massage gun|συσκευή μασάζ
 glucose_meter|HE||glucose meter,blood glucose meter|μετρητής σακχάρου,σακχαρόμετρο
@@ -841,6 +861,11 @@ tv_stand | tv corner stand: corner; corner tv stand: corner; corner tv unit: cor
 storage_cabinet | drinks cabinet: drinks; cocktail cabinet: cocktail
 mattress_topper | foam topper: foam; memory foam topper: memory foam
 pin_badge | enamel pin: enamel
+console_case | switch2 case: switch 2; steam deck case: steam deck
+game_controller | dualsense: dualsense; dualsense controller: dualsense; dualshock: dualshock; dualshock controller: dualshock; joy con: joy; joycon: joy; fight stick: stick; fighting stick: stick; arcade stick: stick; split pad: split
+smart_lock | keyless door lock: keyless
+door_lock | mortice lock: mortice; rim lock: rim; euro cylinder: cylinder; cylinder lock: cylinder; night latch: nightlatch; nightlatch: nightlatch
+padlock | combination padlock: combination
 tool_bag | tool backpack: backpack; tool belt: belt
 bathroom_cabinet | bathroom mirror cabinet: mirror; mirror cabinet: mirror; mirrored bathroom cabinet: mirror; vanity unit: vanity; bathroom vanity unit: vanity
 kitchen_unit | kitchen wall unit: wall; kitchen base unit: base
