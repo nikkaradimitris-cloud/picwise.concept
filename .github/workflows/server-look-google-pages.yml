@@ -13,7 +13,7 @@
 # The repository is public and so is this log: secrets and links never printed; counts, kinds, words of
 # titles and shops' names only.
 #
-# Run: look 111, what tonight's code would lose
+# Run: look 112, the live code against tonight's last, and the first cards of what people type
 name: The pages for Google, counted (read-only)
 on:
   push:
@@ -153,11 +153,22 @@ jobs:
           PYTHONDONTWRITEBYTECODE: "1"
           PICWISE_LOOK_GROUPS: "500"
         run: |
-          cd new
-          python3 ../deployment/server/look_words_of_a_kind.py --reread --first 14 handbag='\bred\b' exercise_bike='black' coat='\bred\b' --loose 'slate coaster|shin guard|SpotClean|teapot' --loose 'GPS Golf Watch|golf gps watch' --loose 'vent[- ]axia'
-          python3 ../deployment/server/look_words_of_a_kind.py --reread --first 40 --loose '\b6 ?(seater|chairs|seats)|\b7 ?piece dining|dining.*(and|&|with) (6|six)' --loose 'bathroom.{0,60}mirror|mirror.{0,60}bathroom' --loose '(hat|beanie|scarf|gloves?|snood) ?(&|and|\+|,) ?(hat|beanie|scarf|gloves?|snood)' --loose 'squash|shuttlecock|badminton'
-          python3 ../deployment/server/look_words_of_a_kind.py --reread --first 60 --loose '\bfleece\b'
-          python3 ../deployment/server/look_words_of_a_kind.py --reread --first 16 --loose '[3-9] ?wood\b' --loose 'golf.*(hybrid|rescue)' --loose 'long sleeve.{0,30}top|top.{0,30}long sleeve'
+          kinds=deployment/server/look_kinds_changed.py; look=deployment/server/look_page_candidates.py; at="$RUNNER_TEMP/look"
+          python3 $kinds read "$PWD/old" "$at/kinds-old.json" &
+          python3 $kinds read "$PWD/new" "$at/kinds-new.json" &
+          wait
+          (cd new && python3 ../$kinds changes "$at/kinds-old.json" "$at/kinds-new.json" "$at/kinds-changed.json")
+          (cd new && python3 ../deployment/server/look_key_of.py "$at/kinds-old.json" "$at/kinds-new.json" 60)
+          for half in 0 1; do
+            python3 $look ask "$PWD/old" "deployment/server/all_searches_$half.json" "$at/old-$half.json" &
+            PICWISE_LOOK_KINDS="$at/kinds-changed.json" python3 $look ask "$PWD/new" "deployment/server/all_searches_$half.json" "$at/new-$half.json" &
+          done
+          wait
+          for side in old new; do python3 -c "import json,sys; a,b,o=sys.argv[1:]; json.dump({**json.load(open(a)),**json.load(open(b))},open(o,'w'))" "$at/$side-0.json" "$at/$side-1.json" "$at/$side.json"; done
+          python3 $look changes "$at/old.json" "$at/new.json"
+          (cd new && python3 ../$look standing "$at/old.json" "$at/new.json")
+          python3 deployment/server/look_first_cards.py "$at/new.json" deployment/server/first_cards.json --all
+          python3 deployment/server/look_first_cards.py "$at/new.json" deployment/server/everyday_searches.json
       - name: Remove the copies
         if: always()
         run: rm -rf "$RUNNER_TEMP/look"
