@@ -99,10 +99,20 @@ class ATopsShelfHoldsJumpersTests(unittest.TestCase):
         self.assertEqual(
             _kinds(
                 "",
+                "garden & outdoor > garden buildings > garden bridges",
+                "Sampleworks 8 ft Wooden Garden Bridge, Waterproof Bike Tent w/ Zipper Door",
+            ),
+            {UNCERTAIN_MARKER},
+        )
+
+    def test_the_shed_of_a_sheds_shelf_is_a_shed_whatever_its_title_adds(self) -> None:
+        self.assertEqual(
+            _kinds(
+                "",
                 "garden & outdoor > garden buildings > garden sheds",
                 "Sampleworks 8 x 6.5 ft Outdoor Garden Storage Shed, Waterproof Bike Tent w/ Zipper Door",
             ),
-            {UNCERTAIN_MARKER},
+            {"garden_shed"},
         )
 
 
@@ -131,7 +141,7 @@ class BandsAreRingsTests(unittest.TestCase):
             _kinds("", "Apparel & Accessories > Jewelry > Watch Accessories > Watch Bands", "Leather Watch Band 20mm Brown"),
             {ACCESSORY_MARKER},
         )
-        self.assertEqual(_kinds("", "", "Fitness Resistance Band"), set())
+        self.assertEqual(_kinds("", "", "Fitness Resistance Band"), {"resistance_band"})
 
 
 

@@ -1497,6 +1497,15 @@ def _concepts_in_text(text: str) -> list[_Span]:
     return list(_read_concepts_in_text(text))
 
 
+def _a_letter_short(span: _Span, tokens: tuple[str, ...]) -> bool:
+    """A word of a feed's text read as a kind's short name only because doubled letters are read as one: the "TE" of
+    "Einhell TE-AG 115 Angle Grinder" is no "tee"."""
+    if span.end - span.start != 1 or len(tokens[span.start]) > 2:
+        return False
+    concept = get_product_concepts_by_id()[span.concept_id]
+    return tokens[span.start] not in {normalize_understanding_text(name) for name in concept.english + concept.greek}
+
+
 # Reading a feed reads the same text many times over: a product's title by several
 # rules, and a shop's category path and product type for each of its products.
 @lru_cache(maxsize=131072)
@@ -1505,7 +1514,7 @@ def _read_concepts_in_text(text: str) -> tuple[_Span, ...]:
     if not tokens:
         return tuple()
     candidates = [_exact_candidates(token) for token in tokens]
-    spans = [span for span in _find_spans(tokens, candidates) if not span.weak]
+    spans = [span for span in _find_spans(tokens, candidates) if not span.weak and not _a_letter_short(span, tokens)]
     spans = _choose_spans(spans)
     # The product in a title is named before what it is for: "charger for iphone".
     cut = next((i for i, token in enumerate(tokens) if token in _PURPOSE_WORDS), len(tokens))
@@ -1561,6 +1570,11 @@ _SHELVES_OF_THEIR_OWN = {
     "mattress pads": "Mattress Toppers",
     "storage cabinets & lockers": "Storage Cabinets",
     "robes": "Dressing Gowns",
+    "desktop computer & server cases": "PC Cases",
+    "room dividers": "Room Dividers",
+    "swing sets & playsets": "Swing Sets",
+    "playhouses": "Playhouses",
+    "range hoods": "Cooker Hoods",
 }
 
 
@@ -1785,6 +1799,8 @@ _MAKERS_NAMES = (
     (re.compile(r"(?<!\w)ice[\s-]guard(?!\w)", flags=re.IGNORECASE), "Iceguard"),
     # York Barbell makes weight plates and dumbbells too.
     (re.compile(r"(?<!\w)york\s+barbell(?!\w)(?=.*\w)", flags=re.IGNORECASE), "York"),
+    # How a ceiling light is fixed, no mount: "Dimmable LED Ceiling Light Flush Mount in 3 Sizes".
+    (re.compile(r"(?<!\w)((?:semi[\s-]*)?flush)[\s-]+mount(?:ed)?(?!\w)", flags=re.IGNORECASE), r"\1"),
     # What a weight plate, a pan or a stove is made of, no iron.
     (re.compile(r"(?<!\w)(cast|wrought)[\s-]+iron(?!\w)", flags=re.IGNORECASE), r"\1iron"),
 )
@@ -3707,6 +3723,7 @@ _DESCRIPTOR_TAIL_WORDS = frozenset(
     """
     color colour colours colors version edition set sets pack packs pcs piece pieces
     plus pro max mini lite air ultra uk eu us plug size type new
+    metric imperial unc unf bsp whitworth collection assorted
     """.split()
 )
 # Metals right after a product's name describe it, as "gold" and "silver" do: "... Diamond

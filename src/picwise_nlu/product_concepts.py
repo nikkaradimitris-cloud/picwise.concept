@@ -92,6 +92,7 @@ air_purifier|HA||air purifier,air purifiers|καθαριστής αέρα,καθ
 fire_pit|GA||fire pit,fire pits,firepit,firepits,fire bowl,fire bowls,chiminea,chimineas|εστία φωτιάς,εστίες φωτιάς
 sauna|GA||sauna,saunas,outdoor sauna,outdoor saunas,infrared sauna,infrared saunas,sauna cabin,sauna cabins|σάουνα,σάουνες
 heater|HA||heater,heaters,electric heater,electric heaters,radiator heater,electric fire,electric fires,electric fireplace,electric fireplaces,fireplace,fireplaces,fireplace stove,fireplace stoves,log burner,log burners,wood burner,wood burners|θερμάστρα,θερμάστρες,καλοριφέρ λαδιού,αερόθερμο,τζάκι,ηλεκτρικό τζάκι
+cooker_hood|HA||cooker hood,cooker hoods,extractor hood,extractor hoods,range hood,range hoods,kitchen extractor,kitchen extractors|απορροφητήρας,απορροφητήρες
 fan|HA||fan,fans,electric fan,ceiling fan light,ceiling fan lights,ceiling fan with light,ceiling fans with lights|ανεμιστήρας,ανεμιστήρες
 heat_pump|HA||heat pump,heat pumps|αντλία θερμότητας,αντλίες θερμότητας
 water_heater|HA||water heater,water heaters,boiler,immersion heater|θερμοσίφωνας,θερμοσίφωνες,ηλιακός θερμοσίφωνας,λέβητας
@@ -141,6 +142,7 @@ coat_stand|FU||coat stand,coat stands,coat rack,coat racks,hat stand,hat stands|
 shoe_storage|FU||shoe rack,shoe racks,shoe cabinet,shoe cabinets,shoe cupboard,shoe cupboards,~shoe storage,shoe storage cabinet,shoe storage cabinets,shoe storage cupboard,shoe storage cupboards|παπουτσοθήκη,παπουτσοθήκες
 filing_cabinet|FU||filing cabinet,filing cabinets,file cabinet,file cabinets,filing storage cabinet,filing storage cabinets,file storage cabinet,file storage cabinets|αρχειοθήκη,αρχειοθήκες
 display_cabinet|FU||display cabinet,display cabinets,china cabinet,china cabinets,display storage cabinet,display storage cabinets|βιτρίνα,βιτρίνες
+room_divider|FU||room divider,room dividers,room divider screen,room divider screens,folding screen,folding screens,screen divider|παραβάν
 storage_cabinet|FU||storage cabinet,storage cabinets,drinks cabinet,drinks cabinets,cocktail cabinet,cocktail cabinets,storage cupboard,storage cupboards,~cabinet,~cabinets,~cupboard,~cupboards|ντουλάπι,ντουλάπια
 kitchen_unit|FU||kitchen cabinet,kitchen cabinets,kitchen cupboard,kitchen cupboards,kitchen unit,kitchen units,kitchen base unit,kitchen base units,kitchen wall unit,kitchen wall units|ντουλάπι κουζίνας,ντουλάπια κουζίνας
 bathroom_cabinet|FU||bathroom cabinet,bathroom cabinets,bathroom storage cabinet,bathroom storage cabinets,vanity unit,vanity units,bathroom vanity unit,bathroom vanity units,bathroom mirror cabinet,bathroom mirror cabinets,mirror cabinet,mirror cabinets,mirrored bathroom cabinet,mirrored bathroom cabinets,medicine cabinet,medicine cabinets|ντουλάπι μπάνιου,ντουλάπια μπάνιου
@@ -309,7 +311,7 @@ trowel|HT||trowel,trowels|μυστρί,μυστριά
 sanding_block|HT||sanding block,sanding blocks,hand sanding block,hand sanding blocks,hand sander,hand sanders,hand sanding pad,hand sanding pads|τάκος τριψίματος
 sharpener|HT||~sharpener,~sharpeners,knife sharpener,knife sharpeners,blade sharpener,blade sharpeners,tool sharpener,tool sharpeners,sharpening stone,sharpening stones,sharpening steel,sharpening steels,whetstone,whetstones|ακονιστήρι,ακονιστήρια
 caulking_gun|HT||caulking gun,caulking guns,caulk gun,caulk guns,sealant gun,sealant guns,mastic gun,mastic guns,silicone gun,silicone guns,foam gun,foam guns|πιστόλι σιλικόνης
-allen_keys|HT||allen keys,allen key,allen key set,allen key sets,hex keys,hex key,hex key set,hex key sets,hexagon key,hexagon keys,torx key,torx keys|κλειδιά άλεν,κλειδί άλεν
+allen_keys|HT||allen keys,allen key,allen key set,allen key sets,hex keys,hex key,hex key set,hex key sets,hexagon key,hexagon keys,torx key,torx keys,hexagon allen key,hexagon allen keys|κλειδιά άλεν,κλειδί άλεν
 paint_brush|HT||paint brush,paint brushes,paintbrush,paintbrushes,paint brush set,paint brush sets,decorating brush,decorating brushes|πινέλο,πινέλα
 paint_roller|HT||paint roller,paint rollers,paint roller set,paint roller sets|ρολό βαψίματος,ρολά βαψίματος
 torch|HT||~torch,~torches,led torch,led torches,hand torch,hand torches,flashlight,flashlights,pocket torch,pocket torches,rechargeable torch,rechargeable torches,pen torch,pen torches,inspection torch,inspection torches|φακός,φακοί
@@ -411,6 +413,7 @@ waistcoat|CL||waistcoat,waistcoats|γιλέκο κοστουμιού,γιλέκ�
 t_shirt|CL||t shirt,t shirts,tshirt,tee,tees,tee shirt,tee shirts|μπλουζάκι,μπλουζάκια,κοντομάνικο,μπλούζα
 tank_top|CL||tank top,tank tops,vest top,vest tops|αμάνικο μπλουζάκι,αμάνικα μπλουζάκια
 shirt|CL||shirt,shirts|πουκάμισο,πουκάμισα
+overshirt|CL||overshirt,overshirts,shacket,shackets|πουκάμισο ζακέτα
 polo_shirt|CL|shirt|polo shirt,polo shirts,polo,polos|μπλουζάκι πόλο,μπλουζάκια πόλο,πόλο
 sweatshirt|CL||sweatshirt,sweatshirts|φούτερ
 hoodie|CL|sweatshirt|hoodie,hoodies,hooded sweatshirt,hooded sweatshirts|φούτερ με κουκούλα
@@ -460,7 +463,7 @@ handbag|JW|bag|handbag,handbags,shoulder bag,crossbody bag,tote bag|τσάντα
 suitcase|JW||suitcase,suitcases,luggage|βαλίτσα,βαλίτσες
 wallet|JW||wallet,wallets,purse|πορτοφόλι,πορτοφόλια
 belt|JW||belt,belts|ζώνη,ζώνες
-hat|JW||hat,hats,~cap,~caps,beanie|καπέλο,καπέλα,σκούφος
+hat|JW||hat,hats,~cap,~caps,beanie,hat and scarf,hats and scarves,hat and scarf set,hat and scarf sets,beanie and scarf,beanie and scarf set,beanie hat and scarf,hat scarf,hat scarf set,beanie scarf,beanie scarf set,beanie hat scarf,beanies|καπέλο,καπέλα,σκούφος
 gloves|JW||gloves|γάντια
 tablet|CO||tablet,tablets,android tablet,ipad|τάμπλετ,ταμπλέτα υπολογιστή
 e_reader|CO||e reader,ebook reader,kindle|ηλεκτρονικός αναγνώστης βιβλίων
@@ -524,6 +527,9 @@ aquarium|BK||aquarium,fish tank|ενυδρείο
 building_blocks|BK||building blocks,building block set,building block sets,building bricks|τουβλάκια
 lego|BK|building_blocks|lego|λέγκο
 board_game|BK||board game,board games|επιτραπέζιο,επιτραπέζια,επιτραπέζιο παιχνίδι
+dartboard|BK||dartboard,dartboards,dart board,dart boards|στόχος για βελάκια
+playset|BK||swing and slide set,swing and slide sets,slide and swing set,climbing frame,climbing frames,kids slide,kids slides,toddler slide,toddler slides,garden slide,garden slides,swing set,swing sets,climber playset,outdoor playset,toddler playset|τσουλήθρα,τσουλήθρες
+playhouse|BK||playhouse,playhouses,wooden playhouse,kids playhouse,wendy house,wendy houses|σπιτάκι κήπου
 jigsaw_puzzle|BK||jigsaw puzzle,jigsaw puzzles,piece puzzle,piece puzzles,3d puzzle,3d puzzles,~puzzle,~puzzles|παζλ
 card_game|BK||card game,card games|παιχνίδι με κάρτες,παιχνίδια με κάρτες
 doll|BK||doll,dolls|κούκλα,κούκλες
@@ -861,6 +867,9 @@ tv_stand | tv corner stand: corner; corner tv stand: corner; corner tv unit: cor
 storage_cabinet | drinks cabinet: drinks; cocktail cabinet: cocktail
 mattress_topper | foam topper: foam; memory foam topper: memory foam
 pin_badge | enamel pin: enamel
+hat | hat and scarf: scarf; hats and scarves: scarf; hat and scarf set: scarf; hat and scarf sets: scarf; beanie and scarf: beanie scarf; beanie and scarf set: beanie scarf; beanie hat and scarf: beanie scarf; hat scarf: scarf; hat scarf set: scarf; beanie scarf: beanie scarf; beanie scarf set: beanie scarf; beanie hat scarf: beanie scarf
+overshirt | shacket: shacket
+playset | climbing frame: climbing; climbing frames: climbing; kids slide: slide; toddler slide: slide; garden slide: slide
 console_case | switch2 case: switch 2; steam deck case: steam deck
 game_controller | dualsense: dualsense; dualsense controller: dualsense; dualshock: dualshock; dualshock controller: dualshock; joy con: joy; joycon: joy; fight stick: stick; fighting stick: stick; arcade stick: stick; split pad: split
 smart_lock | keyless door lock: keyless

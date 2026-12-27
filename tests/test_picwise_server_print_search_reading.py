@@ -38,6 +38,7 @@ for path in (ROOT / "deployment" / "server", ROOT / "src"):
 
 import print_search_reading as measure  # noqa: E402
 from picwise_nlu.concept_understanding import ConceptReading  # noqa: E402
+from picwise_nlu.product_concepts import get_product_concepts_by_id  # noqa: E402
 
 
 def _reader(kinds: dict[str, tuple[str, bool]]):
@@ -271,8 +272,9 @@ class ScriptTests(unittest.TestCase):
             self.assertEqual(done.returncode, 0, done.stderr)
             out = done.stdout
             self.assertIn("IN SHORT, per category", out)
-            # 16 since cufflinks became a kind (the daily task of 2026-12-17).
-            self.assertIn("JW jewelry_watches_bags_fashion_accessories: 16 kinds", out)
+            category = "jewelry_watches_bags_fashion_accessories"
+            of_jewellery = [c for c in get_product_concepts_by_id().values() if c.mega_category_id == category]
+            self.assertIn(f"JW {category}: {len(of_jewellery)} kinds", out)
             self.assertIn("Every search read as a kind of another category", out)
             self.assertIn("== JW jewelry_watches_bags_fashion_accessories", out)
             self.assertNotIn("== HA", out)
