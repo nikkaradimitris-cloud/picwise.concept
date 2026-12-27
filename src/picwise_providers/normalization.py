@@ -7,6 +7,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Any, Mapping
 from urllib.parse import parse_qs, unquote, urlsplit
 
+from .broken_letters import with_letters_mended
 from .contracts import ProviderProduct
 from .decision_labels import parse_price_amount
 from .product_condition import settled_condition
@@ -380,7 +381,14 @@ def normalize_feed_row_to_provider_product(
         title=title_as_written,
         raw=payload,
     )
-    title = readable_title(title_as_written)
+    title, brand = readable_title(title_as_written), _first_non_empty(payload, _BRAND_KEYS)
+    mended = with_letters_mended(title)
+    if mended != title:
+        from .ai_shelves import AI_KEY_COLUMN, key_of
+
+        # The answers given for it stay under the name the shop wrote.
+        payload[AI_KEY_COLUMN] = key_of(title, brand, payload)
+        title = mended
     price_text, currency = _price_and_currency(payload)
     # A description that says "Refurbished Yes" beside a column that says "new" on every row of its shop.
     condition = settled_condition(payload)
@@ -391,7 +399,7 @@ def normalize_feed_row_to_provider_product(
         provider_key=str(provider_key or "").strip(),
         provider_product_id=provider_product_id,
         title=title,
-        brand=_first_non_empty(payload, _BRAND_KEYS),
+        brand=brand,
         category_text=_first_non_empty(payload, _CATEGORY_KEYS),
         product_url=product_url,
         image_url=_picture_of(payload),

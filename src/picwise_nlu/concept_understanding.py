@@ -2011,7 +2011,7 @@ def _with_context_markers(kinds: frozenset[str], category: str, title: str, prod
         name = str(title or "").split(" | ", 1)[0]
         if _A_RIDERS_TYPE_RE.fullmatch(str(product_type or "")) or _FOR_RIDING_RE.search(f"{product_type} | {category} | {name}"):
             kinds = kinds | {RIDING_MARKER}
-        if _FOR_CHILDREN_RE.search(name) or _A_CHILDS_TYPE_RE.search(str(product_type or "")):
+        if _FOR_CHILDREN_RE.search(name):
             kinds = kinds | {JUNIOR_MARKER}
     return kinds | _product_context_markers(category, title)
 
@@ -2336,11 +2336,6 @@ _FOR_CHILDREN_RE = re.compile(
     r"(?<!\w)(?:kid'?s|kids'|children'?s|childrens|toddlers?(?:'s)?|youth|juniors?)(?!\w)|^(?:boys|girls)'?(?! (?:lie|rule|just|will|night|who|like|of|in)(?!\w))(?!\w)|"
     r"(?<!\w)(?:boys|girls)'? (?:jeans|trousers|shorts|leggings|shirts?|t-?shirts?|tees?|tops?|hoodies?|sweatshirts?|jumpers?|jackets?|"
     r"coats?|dress(?:es)?|skirts?|suits?|shoes|trainers|boots|sandals|slippers|snapback|caps?|hats?|beanies?|gloves|pyjamas|swim\w*|school)(?!\w)",
-    flags=re.IGNORECASE,
-)
-# A shop's own shelf of them: "Boys' Clothes", "Kids > Shoes".
-_A_CHILDS_TYPE_RE = re.compile(
-    r"(?:\A|>)\s*(?:boys|girls|kids|children'?s|toddlers?|bab(?:y|ies)|infants?)'?(?:\s+(?:clothes|clothing|wear|shoes|footwear|accessories|hats))?\s*(?:\Z|>)",
     flags=re.IGNORECASE,
 )
 

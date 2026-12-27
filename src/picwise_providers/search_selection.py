@@ -3232,7 +3232,7 @@ _DESCRIBING_WORDS = frozenset(
     cosy cozy comfy comfortable stylish elegant trendy cute pretty beautiful fancy fashionable designer
     denim fleece knitted thermal zip cropped sleeveless scented rose slate dark plain satin lace striped padded quilted lined
     stretch gym yoga running training workout sport sports ladies womens mens childrens boys girls toddler christmas xmas vertical
-    hybrid wedge bundle
+    hybrid wedge bundle off
     """.split()
 )
 # Words of a size or a count: "shoes size 9", "batteries pack of 4".

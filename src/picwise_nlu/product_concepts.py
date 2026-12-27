@@ -940,6 +940,7 @@ barbell | barbell set: set; curl bar: curl
 weight_plates | olympic plate: olympic; bumper plate: bumper
 trousers | chino; cargo trousers: cargo
 jacket | coat
+top | long sleeve top: long sleeve; sleeveless top: sleeveless; gym top: gym; thermal top: thermal; knitted top: knitted
 sweater | cardigan; sweater vest: vest; knitted vest: vest
 underwear | boxer; brief
 swimwear | swimsuit; swim shorts: shorts; bikini

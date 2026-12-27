@@ -498,10 +498,6 @@ class ASearchTests(unittest.TestCase):
         ):
             with self.subTest(title=title):
                 self.assertEqual(JUNIOR_MARKER in kinds(title, shelf), childs)
-        # Or its shop's own shelf says so.
-        for shelf, childs in (("Boys' Clothes", True), ("Clothing > Kids > Tops", True), ("Men/Boys", False), ("Girls Night Out", False), ("Baby Pink Tops", False)):
-            with self.subTest(shelf=shelf):
-                self.assertEqual(JUNIOR_MARKER in kinds("Marvel Avengers Superhero T-Shirt", tees, shelf), childs)
         rows = ("Boys Blue Mickey Mouse Baseball Cap", "Fixturon Straw Hat Beige", "Fixturon Wool Beanie Grey", "Fixturon Baseball Cap Navy",
                 "Fixturon Children's Bobble Hat", "Fixturon Baseball Cap for Kids")
         products = tuple(

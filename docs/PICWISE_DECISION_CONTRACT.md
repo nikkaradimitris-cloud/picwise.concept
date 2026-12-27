@@ -793,7 +793,7 @@ could not ask well, "vitamins" showed perfume, and "quilt cover" and "car cover"
 10. **What is made for riding a motorcycle, or for a child, answers who asks for it.** 256 of the 429 answers to "jacket", 46 of the 80
    to "boots" and 75 of the 381 to "trousers" were one motorcycle shop's armoured ones. Clothes, shoes, gloves and hats for riding
    (their shop's type, their shelf or their own name says so) answer "motorcycle jacket", "motorbike boots", "biker gloves"; a child's
-   ("Kids", "Children's", "Youth", "Boys Jeans", or their shop's shelf, "Boys' Clothes") answer "kids hat", "boys jeans". Both also answer when nothing else does: no other
+   ("Kids", "Children's", "Youth", "Boys Jeans") answer "kids hat", "boys jeans". Both also answer when nothing else does: no other
    product of the kind, of the maker the search names, or with all of its words. "Kids" is read as children's, junior, youth and
    toddler in a title. As with dogs' beds and camping beds since 16 October.
 11. **A maker's name says no colour of what it makes.** "Red jacket" answered with Red Run's in navy, green and black, "green
