@@ -13,7 +13,7 @@
 # The repository is public and so is this log: secrets and links never printed; counts, kinds, words of
 # titles and shops' names only.
 #
-# Run: 94, 2026-12-27 13:30 Athens: what the departments' pages would show.
+# Run: 95, 2026-12-27 14:20 Athens: the last mends of the day: the searches before and after against the live code, and the departments.
 name: The pages for Google, counted (read-only)
 on:
   push:
@@ -146,17 +146,21 @@ jobs:
           persist-credentials: false
           ref: claude/look-code
           path: new
-      - name: The products read as another kind
+      - name: The products read as another kind, and the searches before and after
         env:
           PICWISE_PREPARED_CATALOGUE_FILE: ${{ runner.temp }}/look/catalogue.json.gz
           PYTHONDONTWRITEBYTECODE: "1"
-          PICWISE_LOOK_GROUPS: "20"
+          PICWISE_LOOK_GROUPS: "500"
         run: |
-          kinds=deployment/server/look_kinds_changed.py; at="$RUNNER_TEMP/look"
+          kinds=deployment/server/look_kinds_changed.py; look=deployment/server/look_page_candidates.py; list=deployment/server/searches_before_after.json; at="$RUNNER_TEMP/look"
           python3 $kinds read "$PWD/old" "$at/kinds-old.json" &
           python3 $kinds read "$PWD/new" "$at/kinds-new.json" &
           wait
           (cd new && python3 ../$kinds changes "$at/kinds-old.json" "$at/kinds-new.json" "$at/kinds-changed.json")
+          python3 $look ask "$PWD/old" $list "$at/old.json" &
+          PICWISE_LOOK_KINDS="$at/kinds-changed.json" python3 $look ask "$PWD/new" $list "$at/new.json" &
+          wait
+          python3 $look changes "$at/old.json" "$at/new.json"
       - name: What the departments show
         env:
           PICWISE_PREPARED_CATALOGUE_FILE: ${{ runner.temp }}/look/catalogue.json.gz
