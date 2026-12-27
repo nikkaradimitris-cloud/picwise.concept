@@ -222,6 +222,20 @@ class AddressTests(unittest.TestCase):
         self.assertIn("/uk-price-check</loc>", site["/sitemap.xml"][1])
         self.assertIn('href="/uk-price-check"', site["/uk-price-check"][1])
 
+    def test_a_search_for_the_sales_leads_here(self) -> None:
+        for query, there in (("january sales", True), ("Boxing Day sale", True), ("deals", True), ("sofa sale", False), ("sale", True), ("sail", False)):
+            for check in (_check(), None):
+                said: list[tuple[str, dict[str, str]]] = []
+                with patch.dict(price_check._KEPT, {"when": WHEN if check else None, "check": check}), patch(
+                    "picwise_providers.state.loaded_prepared_at", return_value=WHEN
+                ), patch("picwise_app.routes.home_store_on", return_value=True):
+                    b"".join(app({"REQUEST_METHOD": "GET", "PATH_INFO": "/search", "QUERY_STRING": "q=" + query.replace(" ", "+"), "wsgi.url_scheme": "https",
+                                  "SERVER_NAME": "localhost", "SERVER_PORT": "443", "wsgi.input": io.BytesIO(b"")},
+                                 lambda status, headers: said.append((status, dict(headers)))))
+                leads = there and check is not None
+                self.assertEqual(said[0][0], "302 Found" if leads else "200 OK", query)
+                self.assertEqual(said[0][1].get("Location"), "/uk-price-check" if leads else None, query)
+
     def test_a_night_without_them(self) -> None:
         site = self._site(None)
         self.assertEqual(site["/uk-price-check"][0], "404 Not Found")

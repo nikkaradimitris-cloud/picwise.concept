@@ -827,9 +827,12 @@ could not ask well, "vitamins" showed perfume, and "quilt cover" and "car cover"
     "vinyl", "cctv", "headphone stand", "swimming", "fishing") says so, and shows nothing that only says the word.
 17. **The Recommended is an ordinary one of its kind**: where the middle one by price is a set of two things ("Kettle & Toaster Set")
     or a piece of its year ("1997 Vintage ..."), it is the nearest that is neither, if at least one in three is not.
-18. **A title that is obscene, or that says of a supplement or a tincture that it treats an illness, is not shown at all**
-    (`eligibility.title_not_shown`): children use the site, Google's safe search reads it, and British law lets nobody advertise such a
-    cure. Only the coarse words count, each as no other product says it: a "bastard" file and a door's "knob" stay.
+18. **An obscene joke answers who asks for one** (`plain_words.for_the_search`): 1,444 of the 2,776 T-shirts, jumpers and hoodies of
+    a shop of slogans say one, and "Christmas jumper", "T-shirt" and "fishing" showed them. "Stag do T-shirt", "rude T-shirt" and a
+    search that says such a word itself show them; no page of the categories does. Only the coarse words count, each as no other
+    product says it: a "bastard" file and a door's "knob" stay.
+19. **What the law lets nobody advertise is not shown at all** (`eligibility.title_not_shown`): a supplement, a tincture or a ring
+    whose title says that it treats an illness, and what says of itself that it is a knock-off.
 
 Pinned by `tests/test_picwise_everyday_words.py`, `tests/test_picwise_first_cards.py` and `tests/test_picwise_strict_kind_reading.py`.
 
@@ -1237,7 +1240,9 @@ price", from 2026-11-19; from 2026-11-15 to 2026-11-19 they were read after offe
    22,471 products of 78 shops, each once whatever its sizes, their lowest price from Black Friday to Cyber Monday against a week
    before, and what they cost since. It says what it leaves out: sales begun before 20 November (the shops' sale prices are read since
    the 19th), codes typed at the till, the largest chains.
-6. Pinned by `tests/test_picwise_price_check.py`.
+6. A search for a sale and nothing else ("january sales", "deals", "boxing day sale") leads here: its words had found a shop's sofas
+   named "BF Sale". "Sofa sale" stays a search.
+7. Pinned by `tests/test_picwise_price_check.py`.
 
 ## From a search to the page of its kind, and what a shared link shows, 2026-12-28
 

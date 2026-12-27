@@ -258,6 +258,20 @@ def price_check_now() -> PriceCheck | None:
     return current_price_check()
 
 
+# A search for a sale and nothing else: the words found a shop's sofas named "BF Sale" (27 December 2026), and what fell
+# is counted here. "Sale sofas" is a search for sofas.
+_A_SALE = frozenset(
+    f"{when}{what}"
+    for when in ("", "january ", "new year ", "new years ", "boxing day ", "winter ", "christmas ", "black friday ", "today's ", "todays ", "best ")
+    for what in ("sale", "sales", "deal", "deals", "offers", "discounts", "bargains")
+) | {"clearance", "clearance sale", "special offers", "price drops", "price drop", "reduced", "reductions", "black friday", "boxing day", "cyber monday",
+     "january sales uk", "uk sales", "uk deals", "on sale", "on offer"}
+
+
+def asks_for_a_sale(query: str) -> bool:
+    return " ".join(str(query or "").lower().replace("\u2019", "'").split()) in _A_SALE
+
+
 # ---- the page ----
 _TITLE = "UK price check: what shops\u2019 prices did in 30 nights"
 

@@ -23,6 +23,7 @@ from picwise_nlu.concept_understanding import annotate_product_concepts, sold_wi
 from picwise_providers.ai_shelves import kind_lists, on_list  # noqa: E402
 from picwise_providers.eligibility import title_not_shown  # noqa: E402
 from picwise_search import resolve_live_search  # noqa: E402
+from picwise_search.plain_words import obscene  # noqa: E402
 import test_picwise_price_first as price_first  # noqa: E402
 
 TOOLS = "Hardware > Tools > Nailers & Staplers"
@@ -31,6 +32,7 @@ PADS = "Electronics > Video-Game Console Accessories"
 PING_PONG = "Sporting Goods > Indoor Games > Ping Pong > Ping Pong Tables"
 KITCHEN = "Home & Garden > Kitchen & Dining > Kitchen Appliances"
 WARDROBES = "Furniture > Cabinets & Storage > Cupboards & Wardrobes"
+CLOTHES = "Clothing & Accessories > Clothing > Shirts & Tops"
 
 
 def kinds(title: str, shelf: str, product_type: str = "") -> set[str]:
@@ -106,18 +108,21 @@ class WhatATitleSaysTests(unittest.TestCase):
             self.assertIs(sold_with_another(title), two, title)
 
 
-class TitlesNotShownTests(unittest.TestCase):
+class TitlesTests(unittest.TestCase):
     def test_obscene_slogans(self) -> None:
-        shelf = "Clothing & Accessories > Clothing > Shirts & Tops"
         for title in ("F*ck Off Santa, I'm Broke Funny Christmas Jumper - Navy / L", "Christmas Jumper Wanker Funny Christmas Jumper - Royal / M",
                       "Master Baiter Funny Fishing Sweatshirt - Black / S"):
-            self.assertTrue(title_not_shown(title, shelf), title)
+            self.assertTrue(obscene(title), title)
 
     def test_words_that_are_other_things(self) -> None:
         for title in ("Fixturon Bastard Cut Flat File", "Pussy Willow Stems", "Talbot Medium Shuttlecocks", "Blue Tits Cushion", "Peacock Blue Vase",
                       "Red Cocktail Dress", "Door Knob Brass", "I'm Not Short, I'm Just a Tall Elf Funny Christmas Jumper", "Moby Dick Hardback",
                       "Dick Tracy Print", "Sexy Men Eau de Toilette 100ml"):
-            self.assertFalse(title_not_shown(title, "Home & Garden"), title)
+            self.assertFalse(obscene(title), title)
+
+    def test_what_says_of_itself_that_it_is_a_copy(self) -> None:
+        self.assertTrue(title_not_shown("Mashup Ring Warriors Bootleg / Knockoff Austin", TOYS))
+        self.assertFalse(title_not_shown("High Waist Bootleg Jeans", "Clothing & Accessories > Clothing > Trousers & Jeans"))
 
     def test_a_supplement_that_says_it_treats_an_illness(self) -> None:
         shelf = "Health & Beauty > Healthcare > Fitness & Nutrition > Vitamins & Supplements"
@@ -153,6 +158,9 @@ _ROWS = [
     ("Fixturon Ceiling Light with 3 Black Lampshades", "", "Home & Garden > Lighting > Lighting Fixtures > Ceiling Light Fixtures", 59.99),
     ("Fixturon Headset with Charge Stand", "headsets", "Headsets", 117.99),
     ("Fixturon Cement Mixer with Wheels 650W", "", "Hardware > Tools > Cement Mixers", 250.00),
+    ("Oh Deer Funny Christmas Jumper - Navy / L", "", CLOTHES, 29.99),
+    ("Christmas Jumper Wanker Funny Christmas Jumper - Royal / M", "", CLOTHES, 27.99),
+    ("Master Baiter Funny Fishing Sweatshirt - Black / S", "", CLOTHES, 25.99),
 ]
 
 
@@ -212,6 +220,12 @@ class FirstCardsTests(unittest.TestCase):
         self.assertEqual(self.titles("toaster")[0], "White 4-Slice Toaster 1750W")
         # Where sets are what is asked for, one of them is.
         self.assertIn("Set", self.titles("kettle and toaster set")[0])
+
+    def test_an_obscene_joke_answers_who_asks_for_one(self) -> None:
+        self.assertEqual(self.titles("christmas jumper"), ["Oh Deer Funny Christmas Jumper - Navy / L"])
+        self.assertEqual(self.titles("sweatshirt"), [])
+        self.assertIn("Christmas Jumper Wanker Funny Christmas Jumper - Royal / M", self.titles("rude christmas jumper"))
+        self.assertEqual(self.titles("master baiter sweatshirt"), ["Master Baiter Funny Fishing Sweatshirt - Black / S"])
 
     def test_names(self) -> None:
         for query, kind in (("plush toys", "soft_toy"), ("cat toy", "pet_toy"), ("staple gun", "staple_gun"), ("nail gun", "nail_gun"),

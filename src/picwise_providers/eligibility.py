@@ -24,20 +24,6 @@ from .normalization import derive_stable_provider_product_id, extract_merchant_n
 # GamingKit once its own pages say the price its basket charges; 8wines if the owner opens drinks.
 LEFT_OUT_SHOPS = frozenset({"so divine", "pchub.uk", "gamingkit", "8wines uk"})
 
-# What a title may not say on a site that children use and Google's safe search reads: of the 2,776 T-shirts, jumpers and
-# hoodies of one shop of slogans about half are obscene, and "Christmas jumper", "fishing" and "T-shirt" showed them
-# (27 December 2026). The words are the coarse ones alone, each as no other product says it: a "bastard" file, a door's
-# "knob", a "Pussy Willow" stem, NARS's "Orgasm" and "Sexy" perfumes stay.
-_OBSCENE_RE = re.compile(
-    r"(?<!\w)(?:f[u*][c*]?k(?:s|ing|er|ers|ed|off)?|f\*+k\w*|motherf\w+|(?:bull)?shit(?:s|ty|ter|show|faced|head)?|c[u*]nts?|cu n ts|wank(?:er|ers|ing)?|"
-    r"(?<!moby )dick(?:s|mas|head)?(?! (?:tracy|turpin|whittington|smith))|cocks?(?! ?(?:tail|robin|crow))|tits?mas|(?<!blue )(?<!great )(?<!coal )(?<!tailed )tits|"
-    r"puss(?:y|ay|ies)(?![\s-]?(?:willow|cat(?!\w)|foot|bow))|twats?|milfs?|porn ?hub|only ?fans|blow ?jobs?|arseholes?|assholes?|bitch(?:es|y)?|whores?|slut(?:s|ty)?|"
-    r"vagine|vag inn|licking pussy|cumin cider|i['\u2019]?m cumin|cum world cup|full of seamen|fastest sperm|flicking (?:the )?bean|finger ?blasting|begg?in['\u2019]? for a peggin\w*|"
-    r"master ?baiter|(?:clean|squirting) beaver|camel tow(?:e|ing)|balls deep|check out my balls|empty my sack|size of my sack|sack so big|santa came twice|"
-    r"coming in your back door|touch my elf|smells like a foot|for the ho['\u2019]?s|scrum on my face|lick me|well hung|todger|horny(?! goat)|freeballing|"
-    r"that['\u2019]?s what she said|jingle (?:my|his) bells|big package for you|dildos?|butt plugs?|cock rings?|masturbat\w*|bdsm)(?!\w)",
-    flags=re.IGNORECASE,
-)
 # A supplement, a tincture or a ring that says it treats an illness: no shop may advertise one so in Britain, nor may a page
 # that links to it.
 _AN_ILLNESS_RE = re.compile(
@@ -49,10 +35,14 @@ _SOLD_FOR_HEALTH_RE = re.compile(r"(?<!\w)(?:vitamins? & supplements|sleeping ai
 _TESTS_FOR_IT_RE = re.compile(r"(?<!\w)(?:test(?:s|ing|er)?|monitors?|meters?|kit|strips?|socks|book)(?!\w)", flags=re.IGNORECASE)
 
 
+# A wrestler's figure whose shop calls it "Bootleg / Knockoff": a copy of a trade mark's goods. Bootleg jeans are a cut.
+_A_COPY_RE = re.compile(r"(?<!\w)(?:bootleg\s*/\s*knock-?\s?off|counterfeit)(?!\w)", flags=re.IGNORECASE)
+
+
 def title_not_shown(title: str, category: str) -> bool:
-    """Is a product's title obscene, or one that says of a supplement that it treats an illness?"""
+    """Does a product's title say of a supplement that it treats an illness, or of itself that it is a copy?"""
     title, category = str(title or ""), str(category or "")
-    if _OBSCENE_RE.search(title):
+    if _A_COPY_RE.search(title):
         return True
     return bool(
         "health & beauty" in category.lower()
