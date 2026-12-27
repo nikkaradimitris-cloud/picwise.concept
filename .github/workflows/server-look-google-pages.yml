@@ -13,7 +13,7 @@
 # The repository is public and so is this log: secrets and links never printed; counts, kinds, words of
 # titles and shops' names only.
 #
-# Run: look 116, the live code against tonight's with the first cards mended
+# Run: look 117, tonight's code as it goes up, against the live one
 name: The pages for Google, counted (read-only)
 on:
   push:
@@ -169,8 +169,8 @@ jobs:
           (cd new && python3 ../$look standing "$at/old.json" "$at/new.json")
           python3 deployment/server/look_first_cards.py "$at/new.json" deployment/server/first_cards.json --all
           python3 deployment/server/look_first_cards.py "$at/new.json" deployment/server/everyday_searches.json
-          (cd new && python3 ../deployment/server/look_titles_not_shown.py '\bcocks?\b' '\bdicks?\b' '\btits?\b' '\bshit' '\bbitch' '\bpuss' '\bvag' '\bho.?s\b' '\bsuck' '\bsperm|\bcum\b|\borgasm|\bpeg+in' '\bpiss|\bcrap\b|\bbastard|\bbollock|\barse' 'black friday|cyber monday|boxing day|\bbf sale' 'illness|disease|\bcures?\b|\btreats?\b|\bhealing\b')
-          (cd new && python3 ../deployment/server/look_words_of_a_kind.py --reread --first 70 --loose '\b(soft toy|plush|teddy|cuddly)\b@@soft_toy' --loose 'staple|tacker@@staple_gun' --loose 'controller|gamepad|dualsense' --loose 'set|bundle@@zzz' toaster='set')
+          (cd new && python3 ../deployment/server/look_titles_not_shown.py)
+          (cd new && python3 ../deployment/server/look_words_of_a_kind.py --reread --first 40 --loose 'dualsense|raceline|rudder' --loose 'hiking|walking (shoe|boot|trainer)')
 
       - name: Remove the copies
         if: always()
