@@ -1223,7 +1223,11 @@ price", from 2026-11-19; from 2026-11-15 to 2026-11-19 they were read after offe
    sizes; at most 3 of a shop and 2 of a kind, none under £10, none over 70%, none that only brings a price back. A commission
    changes nothing in it. Each leads to its shop with the site's marked link and to its kind's page.
 4. Below 200 changes there is no page, no line of it in the sitemap and no link to it: they come and go together.
-5. Pinned by `tests/test_picwise_price_check.py`.
+5. "Was Black Friday cheaper?" tells one count of the memory of prices, kept in `data/black_friday_2026.json` with how it was made:
+   22,471 products of 78 shops, each once whatever its sizes, their lowest price from Black Friday to Cyber Monday against a week
+   before, and what they cost since. It says what it leaves out: sales begun before 20 November (the shops' sale prices are read since
+   the 19th), codes typed at the till, the largest chains.
+6. Pinned by `tests/test_picwise_price_check.py`.
 
 ## From a search to the page of its kind, and what a shared link shows, 2026-12-28
 

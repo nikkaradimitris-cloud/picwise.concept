@@ -18,6 +18,7 @@ import statistics
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from datetime import date, datetime
+from functools import lru_cache
 from html import escape
 from pathlib import Path
 from typing import Any
@@ -44,6 +45,8 @@ _FEW_SHOPS, _LARGE_PART = 3, 0.4
 _TOO_GOOD = 70.0
 _DEPARTMENTS = Path(__file__).resolve().parents[2] / "data" / "home_departments.json"
 _NAMES = Path(__file__).resolve().parents[2] / "data" / "home_store.json"
+# Black Friday's figures, counted once from the memory of prices and kept: the file says how.
+_BLACK_FRIDAY = Path(__file__).resolve().parents[2] / "data" / "black_friday_2026.json"
 
 
 @dataclass(frozen=True)
@@ -287,6 +290,42 @@ def _few_shops_html(check: PriceCheck) -> str:
     )
 
 
+@lru_cache(maxsize=1)
+def _black_friday() -> Mapping[str, Any] | None:
+    try:
+        return json.loads(_BLACK_FRIDAY.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+
+
+def _black_friday_html(figures: Mapping[str, Any] | None) -> str:
+    """What the same prices did over Black Friday: figures of one count, told with their days and what they leave out."""
+    if not figures or not figures.get("products"):
+        return ""
+    whole, cheaper, dearer = int(figures["products"]), int(figures["cheaper"]), int(figures["dearer"])
+    same = whole - cheaper - dearer
+
+    def day(name: str) -> str:
+        told = date.fromisoformat(str(figures[name]))
+        return f"{told.day} {told:%B}"
+
+    parts = (("down", cheaper, "cost less"), ("same", same, "the same"), ("up", dearer, "cost more"))
+    bar = "".join(f'<i class="pw-pc-{way}" style="flex:{count} 1 0"></i>' for way, count, _words in parts)
+    said = "".join(f'<li><i class="pw-pc-{way}"></i>{_share(count, whole)} {words}</li>' for way, count, words in parts)
+    lead = "For most things, no." if same > whole / 2 else "For some things."
+    return (
+        '<section class="pw-gp-sec" aria-labelledby="pw-pc-friday"><h2 class="pw-hs-h2" id="pw-pc-friday">Was Black Friday cheaper?</h2>'
+        f"<p>{lead} We followed {whole:,} products in {figures['shops']:,} shops from {day('before')}. At its lowest price from Black Friday to "
+        f"Cyber Monday, {_share(cheaper, whole)} cost less than a week earlier and {_share(dearer, whole)} cost more. The rest did not change. "
+        f"The typical cut was {figures['typical_fall']:.0f}%, and {figures['shops_cheaper']:,} of the {figures['shops']:,} shops made one.</p>"
+        f'<div class="pw-pc-split" aria-hidden="true">{bar}</div><ul class="pw-pc-key">{said}</ul>'
+        f"<p>Waiting cost little. On {day('now')}, {_share(int(figures['kept']), cheaper)} of the products that were cut still cost that or less, and "
+        f"{_share(int(figures['now_same']), whole)} of all the products cost what they had on Black Friday.</p>"
+        f'<p class="pw-gp-small">Products listed on all those days, each counted once whatever its sizes. Sales that began before {day("before")} and '
+        "codes typed at the till are not in it. The largest chains are not among the shops PicWise reads.</p></section>"
+    )
+
+
 def _table_html(check: PriceCheck) -> str:
     def change(percent: float | None) -> str:
         return f"{percent:.0f}%" if percent is not None else "\u2013"
@@ -344,7 +383,7 @@ def render_price_check(check: PriceCheck) -> str:
         f"<p>{check.back:,} of the {check.down:,} falls ({_share(check.back, check.down)}) only bring back a price the product already had "
         "earlier in the same 30 nights: it went up first, then came down. Before you trust a sale tag, look at the weeks before it. "
         "On PicWise each product\u2019s card shows its own last 30 nights.</p></section>"
-        f"{_table_html(check)}"
+        f"{_table_html(check)}{_black_friday_html(_black_friday())}"
         + (
             '<section class="pw-gp-sec" aria-labelledby="pw-pc-falls"><h2 class="pw-hs-h2" id="pw-pc-falls">The largest falls tonight</h2>'
             "<p>To a price the product did not have before in these 30 nights.</p>"
@@ -391,7 +430,11 @@ PRICE_CHECK_STYLES = (
     ".pw-pc-bar{font-size:16px;color:var(--hs-ink);}"
     ".pw-pc-bar b{font-size:30px;font-weight:800;letter-spacing:-.02em;margin-right:6px;}"
     ".pw-pc-bar i{display:block;height:18px;margin-top:6px;border-radius:0 6px 6px 0;}"
-    ".pw-pc-down{background:#1d8a4e;}.pw-pc-up{background:#d98a00;}"
+    ".pw-pc-down{background:#1d8a4e;}.pw-pc-up{background:#d98a00;}.pw-pc-same{background:#c3ccd8;}"
+    ".pw-pc-split{display:flex;gap:2px;height:18px;margin:14px 0 8px;max-width:760px;}.pw-pc-split i{min-width:3px;}"
+    ".pw-pc-split i:first-child{border-radius:6px 0 0 6px;}.pw-pc-split i:last-child{border-radius:0 6px 6px 0;}"
+    ".pw-pc-key{list-style:none;display:flex;flex-wrap:wrap;gap:4px 18px;margin:0 0 14px;padding:0;font-size:14px;color:var(--hs-ink);}"
+    ".pw-pc-key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;}"
     ".pw-pc-table tbody th{height:48px;padding:0;border-top:1px solid var(--hs-line);font-size:14px;font-weight:600;color:var(--hs-ink);vertical-align:middle;}"
     ".pw-pc-table th+td,.pw-pc-table th+th{text-align:right;padding-left:8px;font-variant-numeric:tabular-nums;}"
     ".pw-pc-table thead th{white-space:normal;vertical-align:bottom;}"

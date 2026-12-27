@@ -173,6 +173,26 @@ class PageTests(unittest.TestCase):
         self.assertIn('<a class="pw-pc-more" href="/uk/sofas/">All sofas</a>', self.html)
         self.assertIn('<th scope="row"><a href="/uk/furniture/">Furniture</a></th>', self.html)
 
+    def test_black_fridays_figures_are_one_count_told_with_its_days(self) -> None:
+        self.assertIn("Was Black Friday cheaper?", self.words)
+        figures = {"before": "2026-11-20", "friday": "2026-11-27", "until": "2026-11-30", "now": "2026-12-27", "products": 1000, "shops": 40,
+                   "cheaper": 40, "dearer": 30, "shops_cheaper": 9, "shops_dearer": 5, "typical_fall": 6.6, "kept": 30,
+                   "now_cheaper": 60, "now_same": 910, "now_dearer": 30}
+        words = " ".join(unescape(re.sub(r"<[^>]+>", " ", price_check._black_friday_html(figures))).split())
+        self.assertIn("We followed 1,000 products in 40 shops from 20 November. At its lowest price from Black Friday to Cyber Monday, 4% cost less "
+                      "than a week earlier and 3% cost more.", words)
+        self.assertIn("The typical cut was 7%, and 9 of the 40 shops made one.", words)
+        self.assertIn("4% cost less 93% the same 3% cost more", words)
+        self.assertIn("On 27 December, 75% of the products that were cut still cost that or less, and 91% of all the products cost what they had on Black Friday.", words)
+        self.assertIn("The largest chains are not among the shops PicWise reads.", words)
+        self.assertEqual(price_check._black_friday_html(None), "")
+
+    def test_the_kept_figures_add_up(self) -> None:
+        kept = price_check._black_friday()
+        self.assertEqual(kept["now_cheaper"] + kept["now_same"] + kept["now_dearer"], kept["products"])
+        self.assertLessEqual(kept["kept"], kept["cheaper"])
+        self.assertLessEqual(kept["shops_cheaper"], kept["shops"])
+
     def test_it_promises_nothing(self) -> None:
         for word in ("best", "cheapest in the uk", "hurry", "deal", "comparison"):
             with self.subTest(word=word):
