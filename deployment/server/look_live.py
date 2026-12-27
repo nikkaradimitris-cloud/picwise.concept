@@ -30,7 +30,7 @@ def main(asked: list[str]) -> int:
         try:
             request = urllib.request.Request(SITE + path, headers={"User-Agent": "Mozilla/5.0 (PicWise look; robot)"})
             with urllib.request.urlopen(request, timeout=40) as answer:
-                status, page = answer.status, answer.read().decode("utf-8", "replace")
+                status, page, where = answer.status, answer.read().decode("utf-8", "replace"), urllib.parse.urlsplit(answer.url)
         except Exception as error:  # noqa: BLE001 - a look prints what happened
             print(f"L|{item}|{type(error).__name__} {getattr(error, 'code', '')}")
             continue
@@ -40,6 +40,14 @@ def main(asked: list[str]) -> int:
         count = re.search(r"\b\d+ of [\d,]+\b|\bNo products found[^.]{0,80}|[\d,]+ [^.]{0,60}listed in stock[^.]{0,140}\.", words)
         unmatched = re.findall(r"[^.]{0,40}could not match[^.]{0,80}", words)
         print(f"L|{item}|{status}|{len(page) // 1024} KB|{took:.2f} s|{html.unescape(title.group(1)) if title else ''}|{count.group(0).strip() if count else ''}" + (f"|UNMATCHED {unmatched[0].strip()}" if unmatched else ""))
+        if where.path != urllib.parse.urlsplit(path).path:
+            print(f"   SENT TO {where.path}?{where.query}")
+        proof = re.findall(r'<meta name="(p:domain_verify|google-site-verification)"', page)
+        if proof:
+            print("   PROOFS " + ", ".join(proof))
+        heads = re.findall(r"<h2\b[^>]*>(.*?)</h2>", page, re.S) if item.startswith("/") else []
+        if heads:
+            print("   PARTS " + " · ".join(_text(head) for head in heads)[:400])
         cards = re.findall(r"<article\b.*?</article>", page, re.S) or re.findall(r'<li class="pw-card.*?</li>', page, re.S)
         choices = re.findall(r'<a class="pw-kind-choice"[^>]*>(.*?)</a>', page, re.S)
         if choices:
