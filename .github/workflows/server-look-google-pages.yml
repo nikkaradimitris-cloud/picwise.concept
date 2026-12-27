@@ -13,7 +13,7 @@
 # The repository is public and so is this log: secrets and links never printed; counts, kinds, words of
 # titles and shops' names only.
 #
-# Run: 81, 2026-12-27 11:10 Athens: cabinets, toppers, gowns and scarves too, and what is left without a kind, by the shops that pay.
+# Run: 82, 2026-12-27 11:40 Athens: what the shops about to come in sell, and what no kind reads of it.
 name: The pages for Google, counted (read-only)
 on:
   push:
@@ -29,6 +29,7 @@ on:
       - 'deployment/server/look_no_kind.py'
       - 'deployment/server/look_words.py'
       - 'deployment/server/look_types.py'
+      - 'deployment/server/look_coming.py'
       - 'deployment/server/page_candidates.json'
       - 'deployment/server/look_names.py'
       - 'deployment/server/look_samples.py'
@@ -137,42 +138,35 @@ jobs:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
-          ref: claude/price-check
-          path: old
-      - uses: actions/checkout@v5
-        with:
-          persist-credentials: false
           ref: claude/golf-and-tools
           path: new
-      - name: The products read as another kind, and the searches before and after
+      - name: The feeds of the shops about to come in
         env:
-          PICWISE_PREPARED_CATALOGUE_FILE: ${{ runner.temp }}/look/catalogue.json.gz
+          AWIN_FEED_URL_AWIN: ${{ secrets.AWIN_FEED_URL_AWIN }}
+          AWIN_API_TOKEN: ${{ secrets.AWIN_API_TOKEN }}
+          AWIN_PUBLISHER_ID: ${{ secrets.AWIN_PUBLISHER_ID }}
+          AWIN_FEED_MAX_BYTES: "2147483648"
+        run: python3 .github/scripts/trial_joined_shops.py only "$RUNNER_TEMP/look"
+      - name: Prepare them
+        env:
+          PICWISE_CAP_SHARE: "1"
+          PICWISE_CAP_CATEGORY_MAX: "12000"
           PYTHONDONTWRITEBYTECODE: "1"
-          PICWISE_LOOK_GROUPS: "400"
         run: |
-          kinds=deployment/server/look_kinds_changed.py; look=deployment/server/look_page_candidates.py; list=deployment/server/searches_before_after.json; at="$RUNNER_TEMP/look"
-          python3 $kinds read "$PWD/old" "$at/kinds-old.json" &
-          python3 $kinds read "$PWD/new" "$at/kinds-new.json" &
-          wait
-          (cd new && python3 ../$kinds changes "$at/kinds-old.json" "$at/kinds-new.json" "$at/kinds-changed.json")
-          python3 $look ask "$PWD/old" $list "$at/old.json" &
-          PICWISE_LOOK_KINDS="$at/kinds-changed.json" python3 $look ask "$PWD/new" $list "$at/new.json" &
-          wait
-          python3 $look changes "$at/old.json" "$at/new.json"
-      - name: What is left without a kind
+          cd new && AWIN_FEED_FILE_AWIN="$RUNNER_TEMP/look/joined.bin" python3 tools/prepare_catalogue.py --keep-going \
+            --feed-file "$RUNNER_TEMP/look/first.csv" --out "$RUNNER_TEMP/look/run/catalogue.json.gz" \
+            --static-dir "$RUNNER_TEMP/look/run" 2>&1 | grep -E "^prepare_catalogue: [0-9]|failed|could not" | cut -c1-300 || true
+      - name: What they are read as
         env:
-          PICWISE_PREPARED_CATALOGUE_FILE: ${{ runner.temp }}/look/catalogue.json.gz
-          PICWISE_LOOK_KINDS: ${{ runner.temp }}/look/kinds-changed.json
-          PICWISE_LOOK_SHOPS: "My Tool Shed;Living and Home;Lights.co.uk;Back to the Office;Discount Golf Store;Tyres UK;Ready Steady Bed;Gardenista;Game Over"
+          PICWISE_PREPARED_CATALOGUE_FILE: ${{ runner.temp }}/look/run/catalogue.json.gz
           PYTHONDONTWRITEBYTECODE: "1"
-        run: cd new && python3 ../deployment/server/look_left.py
+        run: cd new && python3 ../deployment/server/look_coming.py
       - name: Searches in full
         env:
-          PICWISE_PREPARED_CATALOGUE_FILE: ${{ runner.temp }}/look/catalogue.json.gz
-          PICWISE_LOOK_KINDS: ${{ runner.temp }}/look/kinds-changed.json
+          PICWISE_PREPARED_CATALOGUE_FILE: ${{ runner.temp }}/look/run/catalogue.json.gz
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
-          cd new && python3 ../deployment/server/look_words.py --first 5 "storage cabinet" "drinks cabinet" "cabinet" "tv cabinet" "sideboard" "bookcase" "shoe cabinet" "bathroom cabinet" "bathroom mirror cabinet" "kitchen cabinet" "filing cabinet" "mattress topper" "memory foam topper" "mattress" "dressing gown" "robe" "scarf" "brooch" "pin badge" "jewellery box" "skort" "basketball hoop" "football goal" "football" "basketball" "table tennis table" "ceiling fan" "ceiling fan with light" "corner tv stand" "tv stand" "weight plates" "dumbbells" "torque wrench" "socket set" "spanner" "gun safe" "key safe" "mens suit" "waistcoat" "earrings" "necklace" "iron" "steam iron" "callaway" "golf driver left handed" "chrome soft" "junior tennis racket"
+          cd new && python3 ../deployment/server/look_words.py --first 5 "ps5 games" "ps5" "playstation 5" "ps4 games" "xbox games" "xbox series x games" "xbox series x" "nintendo switch games" "nintendo switch" "switch 2 games" "switch 2" "nintendo switch 2" "xbox controller" "ps5 controller" "gaming headset" "video games" "pc games" "steam deck" "mario kart" "fifa" "ea fc 26" "call of duty" "zelda" "pokemon" "amiibo" "lego" "funko pop" "gift card" "playstation gift card" "xbox gift card" "nintendo eshop card" "game pass" "gaming chair" "gaming mouse" "gaming keyboard" "polo shirt" "mens polo shirt" "mens jeans" "mens chinos" "mens jacket" "original penguin" "farah" "board games" "jigsaw" "jigsaw puzzle" "puzzle" "1000 piece jigsaw" "kids games" "brain teaser" "escape room game" "murder mystery game"
       - name: Remove the copies
         if: always()
         run: rm -rf "$RUNNER_TEMP/look"
