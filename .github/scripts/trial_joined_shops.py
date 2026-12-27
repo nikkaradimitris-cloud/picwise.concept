@@ -122,6 +122,12 @@ def only(folder: Path) -> int:
                for entry in ((note.get("intake") or {}).get("shops") or []) if isinstance(entry, dict)}
     names = {awin._column(row, "Advertiser ID"): awin._column(row, "Advertiser Name").casefold() for row in feed_rows}
     J.MOST_NEW = 1000
+    # Shops asked for by name, whether the site knows them already or not.
+    wanted = {name.strip().casefold() for name in os.environ.get("PICWISE_ONLY_SHOPS", "").split(";") if name.strip()}
+    if wanted:
+        on_site = {name for name in names.values() if name not in wanted}
+        if os.environ.get("PICWISE_LEFT_OUT_TOO") == "1":
+            globals()["LEFT_OUT_SHOPS"] = ()
     choice = J.choose_feeds(joined, feed_rows, [link], in_copies={ident for ident, name in names.items() if name in on_site},
                             today=datetime.now(timezone.utc).date(), left_out=LEFT_OUT_SHOPS)
     print(mask(J.say_choice(choice, on=True)))

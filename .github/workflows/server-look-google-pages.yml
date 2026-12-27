@@ -13,7 +13,7 @@
 # The repository is public and so is this log: secrets and links never printed; counts, kinds, words of
 # titles and shops' names only.
 #
-# Run: 82, 2026-12-27 11:40 Athens: what the shops about to come in sell, and what no kind reads of it.
+# Run: 83, 2026-12-27 12:00 Athens: the same of ShopTo.Net, Original Penguin and The Happy Puzzle Company, asked for by name.
 name: The pages for Google, counted (read-only)
 on:
   push:
@@ -146,6 +146,7 @@ jobs:
           AWIN_API_TOKEN: ${{ secrets.AWIN_API_TOKEN }}
           AWIN_PUBLISHER_ID: ${{ secrets.AWIN_PUBLISHER_ID }}
           AWIN_FEED_MAX_BYTES: "2147483648"
+          PICWISE_ONLY_SHOPS: "ShopTo.Net;Original Penguin;The Happy Puzzle Company"
         run: python3 .github/scripts/trial_joined_shops.py only "$RUNNER_TEMP/look"
       - name: Prepare them
         env:
