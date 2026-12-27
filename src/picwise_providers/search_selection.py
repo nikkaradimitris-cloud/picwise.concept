@@ -1638,8 +1638,11 @@ _AUDIENCES = (
     ("junior juniors junior's youth youths", "junior juniors youth youths kids kid children childrens"),
     ("boys boy boy's", "boys boy"),
     ("girls girl girl's", "girls girl"),
+    ("toddler toddlers toddler's infant infants", "toddler toddlers infant infants"),
 )
 _AUDIENCE_FORMS = {typed: tuple(said.split()) for typing, said in _AUDIENCES for typed in typing.split()}
+# The words that ask for a child's: of what is worn, only what says it is a child's answers them (`_for_whom_asked`).
+_ASK_FOR_A_CHILDS = frozenset(typed for typing, _said in _AUDIENCES[2:] for typed in typing.split())
 # The kinds made for women or for men unless a title says otherwise: "womens dress" is every dress that
 # is no girl's, though one title in twenty says so.
 _KINDS_FOR = {
@@ -1651,8 +1654,11 @@ _KINDS_FOR = {
 }
 _A_CHILD = r"boys?|girls?|kids?|juniors?|children|childrens|baby(?!\s+(?:blue|pink|blades?))|toddlers?|infants?|dolls?|dogs?|pets?"
 _SAYS_ANOTHER = {
-    "women": rf"men|mens|gents|gentlemen|male|homme|uomo|{_A_CHILD}",
-    "men": rf"women|womens|ladies|female|femme|donna|{_A_CHILD}",
+    # What only the other wears says it too: "mens swimwear" had a bikini second.
+    "women": rf"men|mens|gents|gentlemen|male|homme|uomo|swim\s?(?:shorts?|trunks?)|{_A_CHILD}",
+    "men": rf"women|womens|ladies|female|femme|donna|bikinis?|tankinis?|swimsuits?|camis?|camisoles?|bras?|bralettes?|night(?:ie|dress|gown)s?|{_A_CHILD}",
+    "boys": r"girls?",
+    "girls": r"boys?",
 }
 # A perfume says it in words of its own, "Pour Femme", "Hugo Man", "Potion For Him": of 3,120 perfumes 56 said women or
 # ladies, some 190 more a word that says the same (the catalogue of 26 December 2026).
@@ -1672,6 +1678,10 @@ def _made_for(word: str, kind: str) -> str:
     for audience, kinds in _KINDS_FOR.items():
         if kind in kinds and audience in _AUDIENCE_FORMS.get(word, ()):
             return rf"|\A(?!.*(?<!\w)(?:{_SAYS_ANOTHER[audience]})(?!\w))"
+    for child, other in (("boys", "girls?"), ("girls", "boys?")):
+        if child in _AUDIENCE_FORMS.get(word, ()):
+            # What is for children is for a boy, unless its title says a girl's alone.
+            return rf"|\A(?!.*(?<!\w){other}(?!\w)).*(?<!\w)(?:kids?|child|children|childrens|juniors?|youths?)(?!\w)"
     return ""
 # Two words that say one thing together, read side by side: "small double" is a size of its own
 # (4 ft), "rose gold" a metal, "semi flush" a way to hang a light.
@@ -2042,6 +2052,52 @@ def _pack_pattern(number: str, kind_names: str) -> re.Pattern[str]:
     )
 
 
+# "Non" and "not" before a word of the search say that the product is not so.
+_NOT_SO = frozenset({"non", "not"})
+# A child under three, as a search says it and as a title does: what is small is not for it (a miniature stood first for "toys for
+# 1 year old", look 121 of 27 December 2026), so only a toy that says it is for the smallest answers.
+_UNDER_THREE_ASKED_RE = re.compile(
+    r"(?<!\w)(?:(?:1|2|one|two) years?|\d{1,2} months?|toddlers?|infants?|newborns?|bab(?:y|ies))(?!\w)", flags=re.IGNORECASE
+)
+_FOR_THE_SMALLEST_RE = re.compile(
+    r"(?<!\w)(?:for (?:a |your |the )?bab(?:y|ies)|baby'?s? (?:toys?|rattles?|gym|walkers?|teethers?|sensory|activity|comforters?|play)|toddlers?|"
+    r"infants?|newborns?|nursery|my first|(?:0|3|6|9|10|12|18|24)\s*(?:m|months?)\+?|(?:1|2|one|two)\s*\+?\s*years?|ages?\s*[012]\+?)(?!\w)",
+    flags=re.IGNORECASE,
+)
+
+
+def _for_whom_asked(
+    units: tuple[_FilterUnit, ...],
+    members: list[tuple[ProviderProduct, dict[str, str]]],
+    haystacks: list[dict[tuple[str, ...], str]],
+    concept_id: str,
+    tokens: tuple[str, ...],
+) -> tuple[list[tuple[ProviderProduct, dict[str, str]]], list[dict[tuple[str, ...], str]]]:
+    """The products of a search without those whose title says they are for somebody else, or the opposite of what is asked.
+
+    "Womens winter coat" had shown a man's puffer coat and "mens gilet" a lady's, none having every word: a title that says the other
+    is never the answer, one that says nobody may be. What a child wears says so: "kids jacket" with none for a child is none, not
+    the grown-ups'; and a toy for a child under three says so too."""
+    concept = get_product_concepts_by_id().get(concept_id)
+    worn = concept_id == "belt" or concept_id in kinds_worn()
+    tests: list[Callable[[dict[tuple[str, ...], str]], bool]] = []
+    for unit in units:
+        word = unit.terms[0]
+        if worn and word in _ASK_FOR_A_CHILDS and len(unit.terms) == 1:
+            tests.append(lambda haystack, unit=unit: _carries(unit, haystack))
+        elif unit.unless is not None and (word in _AUDIENCE_FORMS or word in _NOT_SO):
+            tests.append(
+                lambda haystack, unit=unit: not unit.unless.search(haystack.get(_TITLE_ALONE, ""))
+                or bool(unit.pattern.search(haystack.get(_TITLE_ALONE, "")))
+            )
+    if concept is not None and "toy" in (concept_id, *concept.broader) and _UNDER_THREE_ASKED_RE.search(" ".join(tokens)):
+        tests.append(lambda haystack: bool(_FOR_THE_SMALLEST_RE.search(haystack.get(_TITLE_ALONE, ""))))
+    if not tests:
+        return members, haystacks
+    kept = [(row, haystack) for row, haystack in zip(members, haystacks) if all(test(haystack) for test in tests)]
+    return [row for row, _haystack_kept in kept], [haystack for _row, haystack in kept]
+
+
 def _filter_units(
     filters: tuple[str, ...],
     sources: dict[str, str],
@@ -2104,6 +2160,22 @@ def _filter_units(
                 )
             )
             index += taken
+            continue
+        if word in _NOT_SO and following.isalpha() and len(following) > 2:
+            # "non dimmable downlights", "not dimmable": a title says it of itself; the word alone is its opposite.
+            said = "|".join(re.escape(form) for form in _word_forms(following))
+            units.append(
+                _FilterUnit(
+                    display=f"{sources.get(word, word)} {sources.get(following, following)}",
+                    terms=(word, following),
+                    pattern=re.compile(rf"(?<!\w)(?:non|not|no)[\s-]*(?:{said})(?!\w)", flags=re.IGNORECASE),
+                    known=True,
+                    fields=_TITLE_ALONE,
+                    unless=re.compile(rf"(?<!\w)(?<!\bnon[\s-])(?<!\bnot\s)(?<!\bno\s)(?:{said})(?!\w)", flags=re.IGNORECASE),
+                    by_words=False,
+                )
+            )
+            index += 2
             continue
         if word == "wifi" and _WIFI_RE.match(following):
             # "wifi 6 router": the standard, "Wi-Fi 6 (802.11ax)" and "WiFi 6E" in a title.
@@ -2236,7 +2308,9 @@ def _filter_units(
                 known=word in spec_values or word in name_words or word in _qualifier_feed_words(),
                 names=word in name_words,
                 unless=_unless(word),
-                fields=_KIND_PHRASE_FIELDS if word in COLOURS else _FILTER_FIELDS,
+                # A shop's "Boys' Clothes" hold grown-ups' caps too: of what is worn, the title says that it is a child's.
+                fields=_TITLE_ALONE if word in _ASK_FOR_A_CHILDS and kind in kinds_worn()
+                else _KIND_PHRASE_FIELDS if word in COLOURS else _FILTER_FIELDS,
                 a_colour_among=frozenset(filters) if word in COLOURS else frozenset(),
                 first_colour=colours_in_turn and word in COLOURS,
             )
@@ -3216,6 +3290,13 @@ def _select_products_for_concept(
 
     units = units_of()
     haystacks = [_haystack(fields) for _product, fields in members]
+    if not _ASK_FOR_A_CHILDS.isdisjoint(filters):
+        # What the night's reading marked as a child's says so, in whatever words of its own: "Boys Blue Baseball Cap" is a "kids hat".
+        haystacks = [
+            {**haystack, **{scope: f"{haystack.get(scope, '')} kids" for scope in (_FILTER_FIELDS, _TITLE_ALONE)}}
+            if JUNIOR_MARKER in _product_concepts(*row) else haystack
+            for row, haystack in zip(members, haystacks)
+        ]
     if in_turn and not any(all(_carries(unit, haystack) for unit in units) for haystack in haystacks):
         # None with every word has the colour first: those that have it second, where they answer more.
         anywhere = units_of(in_turn=False)
@@ -3229,6 +3310,7 @@ def _select_products_for_concept(
             haystack = _haystack(row[1])
             if id(row[0]) not in held and all(_carries(unit, haystack) for unit in units):
                 members, haystacks = [*members, row], [*haystacks, haystack]
+    members, haystacks = _for_whom_asked(units, members, haystacks, concept_id, tuple(reading.tokens))
     nowhere = frozenset(
         unit.terms
         for unit in units

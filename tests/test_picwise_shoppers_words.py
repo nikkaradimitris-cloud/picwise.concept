@@ -63,7 +63,7 @@ _READ = {
     "projector screen": ("projector_screen", ()), "lights": ("lamp", ()), "lights for the bedroom": ("lamp", ("bedroom",)),
     "breakfast bar stools": ("stool", ("bar",)), "bedside drawers": ("bedside_table", ()), "chaise longue": ("chair", ("chaise",)),
     "jigsaw puzzles": ("jigsaw_puzzle", ()), "jigsaw": ("jigsaw", ()), "new balance trainers": ("athletic_shoes", ("new", "balance")),
-    "weights": ("dumbbells", ()), "new laptop": ("laptop", ()), "pillow case": ("bed_linen", ()),
+    "weights": ("dumbbells", ()), "new laptop": ("laptop", ()), "pillow case": ("pillowcase", ()),
 }
 # Read as they were: words of other things, and of none.
 _AS_BEFORE = {

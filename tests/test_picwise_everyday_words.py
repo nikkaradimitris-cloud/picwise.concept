@@ -320,7 +320,7 @@ class ASearchTests(unittest.TestCase):
         for query, kind in (
             ("chester draws", "chest_of_drawers"), ("chest of draws", "chest_of_drawers"), ("sandles", "sandals"), ("mens hoody", "hoodie"),
             ("slow coker", "slow_cooker"), ("lawn mover", "lawn_mower"), ("cordless hover", "vacuum_cleaner"), ("gold earnings", "earrings"),
-            ("beside table", "bedside_table"), ("wellies", "boots"), ("telly", "television"), ("trackies", "joggers"), ("quilt cover", "bed_linen"),
+            ("beside table", "bedside_table"), ("wellies", "wellingtons"), ("telly", "television"), ("trackies", "joggers"), ("quilt cover", "bed_linen"),
             ("1/4 zip mens", "quarter_zip"), ("half zip", "quarter_zip"), ("co-ord", "co_ord"), ("coord set", "co_ord"),
         ):
             with self.subTest(query=query):
@@ -587,8 +587,9 @@ class ASearchTests(unittest.TestCase):
             )
             for place, title in enumerate(rows)
         )
-        for query, titles in (("hat", set(rows[1:4])), ("kids hat", set(rows[4:])), ("childrens hat", set(rows[4:])), ("boys hat", {rows[0]}),
-                              ("mickey mouse hat", {rows[0]})):
+        childs = {rows[0], *rows[4:]}
+        for query, titles in (("hat", set(rows[1:4])), ("kids hat", childs), ("childrens hat", childs), ("boys hat", childs),
+                              ("girls hat", set(rows[4:])), ("mickey mouse hat", {rows[0]})):
             with self.subTest(query=query):
                 answer = select_provider_products_for_query(query, products, shown=12)
                 self.assertEqual({product.title for product in answer.selected_products}, titles)

@@ -137,6 +137,8 @@ rice_cooker|KI||rice cooker,rice cookers|συσκευή για ρύζι,συσκ
 slow_cooker|KI||slow cooker,slow cookers|συσκευή αργού μαγειρέματος,συσκευές αργού μαγειρέματος
 kitchen_scale|KI||kitchen scale,kitchen scales|ζυγαριά κουζίνας
 office_chair|FU|chair|office chair,office chairs,computer chair,computer chairs,desk chair|καρέκλα γραφείου,καρέκλες γραφείου,καρέκλα υπολογιστή,πολυθρόνα γραφείου
+kneeling_chair|FU|chair|kneeling chair,kneeling chairs,kneeling stool,kneeling stools,posture chair,posture chairs|καρέκλα γονατίσματος
+nursing_chair|FU|chair|nursing chair,nursing chairs,nursery chair,nursery chairs,glider chair,glider chairs,breastfeeding chair,breastfeeding chairs|πολυθρόνα θηλασμού
 chair|FU||chair,chairs,armchair,armchairs,recliner,recliners,accent chair,accent chairs,chaise longue,chaise longues,chaise lounge,chaise lounges|καρέκλα,καρέκλες
 desk|FU||desk,desks,computer desk,office desk,computer table,computer tables,study table,study tables,writing table,writing tables|γραφείο υπολογιστή,γραφεία υπολογιστή,γραφείο,γραφεία
 sofa|FU||sofa,sofas,couch,settee|καναπές,καναπέδες
@@ -275,6 +277,7 @@ bicycle|MO||bicycle,bicycles,bike,bikes,city bike,mountain bike,mountain bikes|�
 e_bike|MO|bicycle|electric bike,electric bikes,electric bicycle,e bike,ebike|ηλεκτρικό ποδήλατο,ηλεκτρικά ποδήλατα
 helmet|MO||helmet,helmets|κράνος,κράνη
 bicycle_helmet|MO|helmet|bicycle helmet,bicycle helmets,bike helmet,bike helmets,cycling helmet|κράνος ποδηλάτου,κράνη ποδηλάτου
+bike_light|MO||bike light,bike lights,bicycle light,bicycle lights,cycle light,cycle lights,cycling light,cycling lights|φως ποδηλάτου,φώτα ποδηλάτου
 moto_helmet|MO|helmet|motorcycle helmet,motorcycle helmets,motorbike helmet,moto helmet|κράνος μηχανής,κράνη μηχανής,κράνος μοτοσυκλέτας
 intercom|MO||motorcycle intercom,motorcycle intercoms,motorbike intercom,motorbike intercoms,helmet intercom,helmet intercoms,~intercom,~intercoms|ενδοεπικοινωνία μοτοσυκλέτας
 scooter|MO||scooter,scooters,kick scooter|πατίνι,πατίνια
@@ -394,6 +397,7 @@ garden_sprayer|GA||garden sprayer,sprayer,plant spray bottle,plant spray bottles
 paint|GA||paint,wall paint,primer|χρώμα τοίχου,μπογιά,αστάρι
 tap|GA||tap,taps,faucet,mixer tap|βρύση,βρύσες,μπαταρία νιπτήρα,μπαταρία κουζίνας
 blood_pressure_monitor|HE||blood pressure monitor,blood pressure monitors,bp monitor|πιεσόμετρο,πιεσόμετρα,μετρητής πίεσης
+heart_rate_monitor|HE||~heart rate monitor,~heart rate monitors,heart rate strap,heart rate straps,heart rate chest strap,heart rate chest straps|μετρητής παλμών,παλμογράφος
 thermometer|HE||thermometer,thermometers|θερμόμετρο,θερμόμετρα
 pulse_oximeter|HE||pulse oximeter,oximeter|οξύμετρο,παλμικό οξύμετρο
 smoke_detector|HE||smoke detector,smoke alarm,carbon monoxide detector|ανιχνευτής καπνού,ανιχνευτής μονοξειδίου
@@ -436,6 +440,7 @@ high_chair|BK||high chair,high chairs|καρεκλάκι φαγητού
 baby_monitor|BK||baby monitor,baby monitors|ενδοεπικοινωνία μωρού
 cot|BK||cot,cots,crib,travel cot|κούνια μωρού,κούνια,παρκοκρέβατο
 nappies|BK||nappies,diapers|πάνες,πάνες μωρού
+baby_clothes|CL||~baby clothes,~baby clothing,~baby wear,~babywear,~baby grow,~baby grows,~babygrow,~babygrows,~baby bodysuit,~baby bodysuits,~baby vest,~baby vests,~baby sleepsuit,~baby sleepsuits,~sleepsuit,~sleepsuits,~newborn clothes,~baby outfit,~baby outfits,~baby dress,~baby dresses|βρεφικά ρούχα,μωρουδιακά
 toy|BK||toy,toys|παιχνίδι,παιχνίδια
 soft_toy|BK|toy|soft toy,soft toys,plush toy,plush toys,plushie,plushies,teddy bear,teddy bears,~teddy,~teddies,cuddly toy,cuddly toys,stuffed toy,stuffed toys,stuffed animal,stuffed animals|λούτρινο,λούτρινα,λούτρινο παιχνίδι,λούτρινα παιχνίδια
 pet_toy|BK||dog toy,dog toys,cat toy,cat toys,pet toy,pet toys,puppy toy,puppy toys,kitten toy,kitten toys|παιχνίδι σκύλου,παιχνίδια σκύλου,παιχνίδι γάτας,παιχνίδια γάτας
@@ -453,10 +458,12 @@ tent|BK||tent,tents|σκηνή,σκηνές
 play_tent|BK|toy|play tent,play tents,kids tent,kids tents,kids play tent,kids play tents,play teepee,play teepees,kids teepee,kids teepees|σκηνή παιχνιδιού,σκηνές παιχνιδιού,παιδική σκηνή,παιδικές σκηνές
 sleeping_bag|BK||sleeping bag,sleeping bags|υπνόσακος,υπνόσακοι
 trousers|CL||trousers,pants,pant,chinos,cargo trousers,~trouser|παντελόνι,παντελόνια
+ski_trousers|CL|trousers|ski trousers,ski trouser,ski pants,ski pant,salopettes,ski salopettes,ski suit,ski suits,snowboard pants,snowboard trousers|παντελόνι σκι,παντελόνια σκι
 joggers|CL|trousers|joggers,jogger,jogging bottoms,track pants,track pant,tracksuit bottoms,sweatpants,trackie bottoms,trackies,track bottoms,tracky bottoms|παντελόνι φόρμας,παντελόνια φόρμας
 work_trousers|CL|trousers|work trousers,work pants|παντελόνι εργασίας,παντελόνια εργασίας
 jeans|CL||jeans|τζιν
 jacket|CL||jacket,jackets,coat,coats,~parka,~parkas,~anorak,~anoraks,~windbreaker,~windbreakers,~windcheater,~windcheaters|μπουφάν,παλτό,μπουφάν χειμερινό
+ski_jacket|CL|jacket|ski jacket,ski jackets,ski coat,ski coats,snowboard jacket,snowboard jackets,snowboarding jacket,snowboarding jackets|μπουφάν σκι
 blazer|CL|jacket|blazer,blazers,~suit jacket,~suit jackets,~tuxedo jacket,~tuxedo jackets,~dinner jacket,~dinner jackets|σακάκι,σακάκια
 fleece|CL|jacket|fleece jacket,fleece jackets,fleece top,fleece tops,~fleece,~fleeces|φλις
 track_top|CL||track top,track tops,track jacket,track jackets,tracksuit top,tracksuit tops|ζακέτα φόρμας,ζακέτες φόρμας
@@ -502,7 +509,11 @@ raincoat|CL||raincoat,rain jacket|αδιάβροχο
 shoes|FO||shoes,shoe,~loafer,~loafers|παπούτσια,παπούτσι
 athletic_shoes|FO|shoes|athletic shoes,sneakers,sneaker,trainers,sports shoes|αθλητικά παπούτσια,αθλητικά
 running_shoes|FO|athletic_shoes|running shoes,running shoe,running trainers,running trainer|παπούτσια τρεξίματος,παπούτσια για τρέξιμο,αθλητικά παπούτσια για τρέξιμο
-boots|FO|shoes|boots,ankle boots,wellies,~welly,wellington boot,wellington boots,~wellingtons|μπότες,μποτάκια
+boots|FO|shoes|boots,ankle boots|μπότες,μποτάκια
+wellingtons|FO|boots|wellington boots,wellington boot,wellies,~welly,~wellingtons,welly boots,welly boot,rain boots,rain boot|γαλότσες,γαλότσα
+ski_boots|FO|boots|ski boots,ski boot,snowboard boots,snowboard boot,snowboarding boots|μπότες σκι
+formal_shoes|FO|shoes|oxford shoes,oxford shoe,derby shoes,derby shoe,brogues,~brogue,brogue shoes,brogue shoe,formal shoes,formal shoe,dress shoes,dress shoe,smart shoes,smart shoe,monk strap shoes|δετά παπούτσια,επίσημα παπούτσια
+mules|FO|shoes|~mules,~mule,mule slippers,mule slipper,mule sandals,mule shoes,suede mules,leather mules,heeled mules,womens mules,mens mules|σαμπό
 hiking_boots|FO|boots|hiking boots,walking boots|ορειβατικά μποτάκια,ορειβατικά
 hiking_shoes|FO|shoes|hiking shoes,hiking trainers,walking shoes|ορειβατικά παπούτσια
 safety_shoes|FO|shoes|safety shoes,safety boots,work shoes,work boots,steel toe cap boot,steel toe cap boots,steel toe boot,steel toe boots,steel toe cap shoe,steel toe cap shoes,safety trainer,safety trainers,work trainer,work trainers|παπούτσια εργασίας,παπούτσια ασφαλείας
@@ -512,6 +523,7 @@ insoles|FO||insoles|πάτοι,ανατομικοί πάτοι
 watch|JW||watch,watches,wristwatch,wristwatches|ρολόι,ρολόγια,ρολόι χειρός,ρολόγια χειρός
 ring|JW||~ring,~rings,gold ring,silver ring,engagement ring,eternity band,eternity bands,wedding band,wedding bands|δαχτυλίδι,δαχτυλίδια
 necklace|JW||necklace,necklaces,~pendant,~pendants,~gold chain,~gold chains,~silver chain,~silver chains,~neck chain,~neck chains,~mens chain,~mens chains,~curb chain,~belcher chain,~figaro chain,~snake chain,~cuban chain,~tennis chain,~men chain|κολιέ,μενταγιόν
+locket|JW|necklace|~locket,~lockets,locket necklace,locket necklaces,locket pendant,locket pendants,gold locket,gold lockets,silver locket,silver lockets,heart locket,heart lockets,photo locket|μενταγιόν με φωτογραφία
 bracelet|JW||bracelet,bracelets,~bangle,~bangles|βραχιόλι,βραχιόλια
 earrings|JW||earrings,ear studs,stud earrings,ear cuff,ear cuffs,huggie hoops,huggie hoop,hoop earring|σκουλαρίκια,σκουλαρίκι
 charm|JW||~charm,~charms,bracelet charm,bracelet charms|γούρι,γούρια
@@ -524,6 +536,7 @@ pin_badge|JW||pin badge,pin badges,lapel pin,lapel pins,lapel pin badge,lapel pi
 jewellery_box|JW||jewellery box,jewellery boxes,jewellery case,jewellery cases,jewelry box,jewelry boxes|κοσμηματοθήκη,κοσμηματοθήκες
 scarf|JW||scarf,scarves,scarfs|κασκόλ,φουλάρι
 bag|JW||bag,bags|τσάντα,τσάντες
+waist_bag|JW|bag|bum bag,bum bags,bumbag,bumbags,waist bag,waist bags,waist pack,waist packs,fanny pack,fanny packs,running belt,running belts,running waist belt|τσαντάκι μέσης,τσαντάκια μέσης
 backpack|JW|bag|backpack,backpacks,rucksack|σακίδιο,σακίδιο πλάτης,τσάντα πλάτης
 laptop_bag|JW|bag|laptop bag,laptop bags,laptop case,laptop cases,laptop sleeve,laptop sleeves|τσάντα laptop,τσάντα λάπτοπ,θήκη laptop,θήκη λάπτοπ
 handbag|JW|bag|handbag,handbags,shoulder bag,crossbody bag,tote bag|τσάντα χειρός,τσάντα ώμου
@@ -533,6 +546,7 @@ belt|JW||belt,belts|ζώνη,ζώνες
 weightlifting_belt|BK||weightlifting belt,weightlifting belts,weight lifting belt,weight lifting belts,lifting belt,lifting belts,gym belt,gym belts,powerlifting belt,powerlifting belts|ζώνη άρσης βαρών,ζώνες άρσης βαρών
 hat|JW||hat,hats,~cap,~caps,beanie,hat and scarf,hats and scarves,hat and scarf set,hat and scarf sets,beanie and scarf,beanie and scarf set,beanie hat and scarf,hat scarf,hat scarf set,beanie scarf,beanie scarf set,beanie hat scarf,beanies|καπέλο,καπέλα,σκούφος
 gloves|JW||gloves|γάντια
+ski_gloves|JW|gloves|ski gloves,ski glove,ski mittens,ski mitts,snowboard gloves|γάντια σκι
 tablet|CO||tablet,tablets,android tablet,ipad|τάμπλετ,ταμπλέτα υπολογιστή
 e_reader|CO||e reader,ebook reader,kindle|ηλεκτρονικός αναγνώστης βιβλίων
 graphics_card|CO||graphics card,graphics cards,video card,gpu|κάρτα γραφικών,κάρτες γραφικών
@@ -591,7 +605,8 @@ hydroponic_system|GA||hydroponic system,hydroponic systems,hydroponics kit,hydro
 gazebo|GA||gazebo,gazebos,marquee,marquees,party tent,party tents|κιόσκι,κιόσκια
 towels|FU||towel,towels,bath towel,beach towel|πετσέτα,πετσέτες,πετσέτα μπάνιου,πετσέτα θαλάσσης
 bedding|FU||bedding,bedding set,bedding sets,bed in a bag,bed in a bags|κλινοσκεπάσματα,είδη κρεβατιού
-bed_linen|FU|bedding|bed sheets,bed linen,duvet cover,~sheets,~pillow case,~pillow cases,quilt cover,quilt covers,quilt cover set,quilt cover sets,~duvet set,~duvet sets,duvet cover set,duvet cover sets,duvet covers,bed sheet,fitted sheet,fitted sheets,flat sheet,flat sheets,fitted bed sheet,fitted bed sheets|σεντόνια,σετ σεντόνια,παπλωματοθήκη
+bed_linen|FU|bedding|bed sheets,bed linen,duvet cover,~sheets,quilt cover,quilt covers,quilt cover set,quilt cover sets,~duvet set,~duvet sets,duvet cover set,duvet cover sets,duvet covers,bed sheet,fitted sheet,fitted sheets,flat sheet,flat sheets,fitted bed sheet,fitted bed sheets|σεντόνια,σετ σεντόνια,παπλωματοθήκη
+pillowcase|FU|bed_linen|~pillowcase,~pillowcases,~pillow case,~pillow cases,pillowcase pair,pillowcase pairs,pair of pillowcases,housewife pillowcase,housewife pillowcases,oxford pillowcase,oxford pillowcases,silk pillowcase,silk pillowcases,satin pillowcase,satin pillowcases|μαξιλαροθήκη,μαξιλαροθήκες
 bedroom_set|FU||bedroom set,bedroom sets,bedroom furniture set,bedroom furniture sets|σετ κρεβατοκάμαρας
 pillow|FU|bedding|pillow,pillows|μαξιλάρι,μαξιλάρια
 duvet|FU|bedding|duvet,duvets,quilt,comforter|πάπλωμα,παπλώματα,κουβέρτα
@@ -750,6 +765,7 @@ swim_ring|BK||swim ring,swim rings,~rubber ring,~rubber rings,pool float,pool fl
 ring_light|AV||~ring light,~ring lights,selfie ring light,selfie light,selfie lights|φωτιστικό δαχτυλίδι
 doorbell|HE||doorbell,doorbells,door bell,door bells,video doorbell,video doorbells,ring doorbell,ring doorbells,door chime,door chimes|κουδούνι πόρτας,κουδούνια πόρτας
 cable_ties|HT||cable tie,cable ties,zip tie,zip ties|δεματικό καλωδίων,δεματικά καλωδίων
+wall_plug|HT||~wall plug,~wall plugs,rawl plug,rawl plugs,rawlplug,rawlplugs,plasterboard fixing,plasterboard fixings|ούπα
 hair_accessories|JW||hair tie,hair ties,hair band,hair bands,hairband,hairbands,hair clip,hair clips,hair slide,hair slides,hair bow,hair bows,hair claw,hair claws,hair grip,hair grips,hair pin,hair pins,scrunchie,scrunchies,hair accessory,hair accessories,~headband,~headbands|κοκαλάκι μαλλιών,κοκαλάκια μαλλιών
 musical_keyboard|AV||musical keyboard,musical keyboards,piano keyboard,piano keyboards,keyboard piano,keyboard pianos,digital piano,digital pianos,electric piano,electric pianos,midi keyboard,midi keyboards,midi controller,midi controllers,~piano,~pianos,synthesiser,synthesisers,synthesizer,synthesizers|πιάνο,αρμόνιο
 audio_mixer|AV||audio mixer,audio mixers,mixing desk,mixing desks,mixing console,mixing consoles,dj mixer,dj mixers,dj controller,dj controllers,dj deck,dj decks|κονσόλα ήχου
@@ -1024,7 +1040,7 @@ sweater | cardigan; sweater vest: vest; knitted vest: vest
 underwear | boxer; brief
 swimwear | swimsuit; swim shorts: shorts; bikini
 jumpsuit | playsuit; romper; romper suit: romper
-boots | ankle boot: ankle; wellies: wellington; welly: wellington; wellington boot: wellington
+boots | ankle boot: ankle
 sandals | slider
 slippers | flip flop: flip
 ring | gold ring: gold; silver ring: silver; engagement ring: engagement; eternity band: eternity; wedding band: wedding
