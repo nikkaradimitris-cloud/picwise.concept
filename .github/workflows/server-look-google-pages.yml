@@ -13,7 +13,7 @@
 # The repository is public and so is this log: secrets and links never printed; counts, kinds, words of
 # titles and shops' names only.
 #
-# Run: 76, 2026-12-27 10:05 Athens: the titles no kind reads, the other shops.
+# Run: 77, 2026-12-27 10:15 Athens: the types and shelves of the products no kind reads.
 name: The pages for Google, counted (read-only)
 on:
   push:
@@ -27,6 +27,7 @@ on:
       - 'deployment/server/look_kinds_changed.py'
       - 'deployment/server/look_audience.py'
       - 'deployment/server/look_no_kind.py'
+      - 'deployment/server/look_types.py'
       - 'deployment/server/page_candidates.json'
       - 'deployment/server/look_names.py'
       - 'deployment/server/look_samples.py'
@@ -142,11 +143,12 @@ jobs:
           persist-credentials: false
           ref: claude/price-check
           path: new
-      - name: The titles no kind reads
+      - name: The types and shelves of the products no kind reads
         env:
           PICWISE_PREPARED_CATALOGUE_FILE: ${{ runner.temp }}/look/catalogue.json.gz
+          PICWISE_LOOK_SHOPS: "Discount Golf Store=14;My Tool Shed=6;Tooled Up=5;SafeFort (UK)=6;Workout For Less=5;Simply LED=4;Cheap Furniture Warehouse=4;Living and Home=5;Sport and Leisure UK=6"
           PYTHONDONTWRITEBYTECODE: "1"
-        run: cd old && python3 ../deployment/server/look_no_kind.py
+        run: cd old && python3 ../deployment/server/look_types.py
       - name: Remove the copies
         if: always()
         run: rm -rf "$RUNNER_TEMP/look"
