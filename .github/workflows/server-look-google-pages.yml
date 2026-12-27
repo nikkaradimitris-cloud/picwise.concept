@@ -13,7 +13,7 @@
 # The repository is public and so is this log: secrets and links never printed; counts, kinds, words of
 # titles and shops' names only.
 #
-# Run: look 114, the titles behind the odd first cards
+# Run: look 115, a shop's slogans, and what stands on the shelves of toys, pads and shades
 name: The pages for Google, counted (read-only)
 on:
   push:
@@ -154,14 +154,13 @@ jobs:
           PICWISE_LOOK_GROUPS: "500"
         run: |
           cd new
+          python3 ../deployment/server/look_slogans.py "Bad Shirt Club" "Chargrilled"
           look="python3 ../deployment/server/look_words_of_a_kind.py --reread"
-          $look --first 60 --loose 'lamp ?shades?|\bshade\b' --loose 'strip|\btape light|led tape'
-          $look --first 60 --loose 'controller|gamepad|joystick|flight ?stick|racing wheel|steering wheel|joy-?con'
-          $look --first 40 --loose '\bbelts?\b@@tyres,watch' --loose 'squish|plush|stuffed|soft toy|teddy' --loose 'porcelain tea set|play house'
-          $look --first 60 --loose 'cctv|security camera|ip camera|network camera|surveillance|doorbell' --loose 'beanie' --loose 'weld' --loose 'vinyl'
-          $look --first 60 --loose '\b(arthrit\w*|cancer|diabet\w*|tumou?r|asthma|eczema|psoriasis|epilep\w*|cholesterol|blood pressure|hypertension|migraine|depress\w*|anxiety|insomnia|infection\w*|antibacterial|erectile|libido|testosterone|weight loss|fat burn\w*|slimming|detox|cure|cures|heals?|healing|pain relief|remedy|medicine|tablets?|capsules?|supplement\w*|tincture)\b'
-          $look --first 60 --loose '\b(stag do|hen do|rude|funny|offensive|adult humou?r|naughty|willy|knob|knobhead|bellend|twat|piss\w*|crap|bastard|gimp|cumin|cum|squirt\w*|finger blast\w*|vagine|vag|bush|balls|nuts|wood)\b.*(t-?shirt|tee|sweatshirt|hoodie|jumper|mug)'
-          $look --first 12 --loose '(headphone|headset|laptop|monitor|phone|tablet|tv|speaker) (stand|holder|mount|arm|bracket)s?\b' --loose 'wardrobe'
+          $look --first 40 --loose 'lamp ?shades?@@lamp,parasol,fan,perfume,sofa,ceiling_fan' --loose '(eau de (parfum|toilette|cologne)|\bEDP\b|\bEDT\b)@@perfume,body_mist,__accessory__,makeup' --loose 'parasol|umbrella'
+          $look --first 60 toy='plush|soft toy|stuffed|teddy,squish,figure,doll,miniature,fidget|sensory,stress ball,lego,car|vehicle,puzzle,mug,costume'
+          $look --first 70 --loose '\b(teddy|bear|bunny|rabbit|elephant|unicorn|penguin|reindeer|comforter)\b@@pyjamas,t_shirt,sweatshirt,sweater,shirt,bed,mattress,chair,necklace,earrings,bracelet,ring'
+          $look --first 30 --loose '(dual ?sense|dual ?shock|playstation|\bps[345]\b|xbox|nintendo|switch).*(controller|gamepad|pad|headset|dock|charg)' --loose 'weight ?lifting belt|lifting belt|gym belt|powerlifting' --loose 'nailer|nail gun@@nail_gun' --loose '(two|2|triple|3|double|single) ?-?doors?'
+          $look --first 25 nail_gun='staple,nail' belt='lift|gym|training|weight,leather' face_cream='.' coffee_machine='set|bundle|toaster' toaster='set|bundle|kettle' kettle='set|bundle|toaster' microwave='set|bundle|kettle|toaster' air_fryer='set|bundle|kettle'
       - name: Remove the copies
         if: always()
         run: rm -rf "$RUNNER_TEMP/look"
