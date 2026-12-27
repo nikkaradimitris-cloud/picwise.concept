@@ -4,6 +4,7 @@ import re
 from functools import lru_cache
 from typing import Any
 
+from .letter_bits import words_within
 from .normalizer import normalize_query
 from .vocabulary_source import load_clean_vocab_by_mega_category
 
@@ -221,9 +222,8 @@ def _best_token_match(token: str, token_lexicon: tuple[str, ...]) -> tuple[str, 
     best_candidate = ""
     best_distance = max_distance + 1
     tie = False
-    for candidate in token_lexicon:
-        if abs(len(candidate) - len(token)) > max_distance:
-            continue
+    # The words whose letters say that they are further away are left out before their edits are counted.
+    for candidate in words_within(token, token_lexicon, max_distance):
         distance = _damerau_levenshtein(token, candidate, max_distance=max_distance)
         if distance > max_distance:
             continue
