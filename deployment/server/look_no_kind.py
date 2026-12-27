@@ -1,10 +1,9 @@
-"""The products of no sure kind by the shelf they stand on, the most first: which kinds the lexicon
-lacks (2026-12-26: sideboards, chests of drawers and TV stands are no kind). A read-only look.
+"""The words of the titles that no kind reads, by shop: a read-only look for new kinds (27/12/2026).
 
     PICWISE_PREPARED_CATALOGUE_FILE=... look_no_kind.py
 
-Per last name of the shelf and per type: how many products, how many shops, a sample of titles; then the
-nouns those titles end with. Titles as the site shows them, never a link. Always exits 0.
+Of each shop with many: how many have no kind or are in doubt, the last words of their titles counted, and some titles. Titles
+and counts only; never an address or an id.
 """
 from __future__ import annotations
 
@@ -20,28 +19,47 @@ sys.path[:0] = [str(Path.cwd()), str(Path.cwd() / "src")]
 
 def main() -> int:
     from picwise_providers import prepared_catalogue
+    from picwise_providers.normalization import extract_merchant_name
 
     path = Path(os.environ["PICWISE_PREPARED_CATALOGUE_FILE"])
     with gzip.open(path, "rt", encoding="ascii") as handle:
         stated = re.search(r'"code": "([0-9a-f]{64})"', handle.read(4000))
     prepared_catalogue.code_fingerprint = lambda **_kwargs: stated.group(1)
-    prepared = prepared_catalogue.read_prepared_catalogue_to_measure(path)
-    count, shops, titles, marks = Counter(), defaultdict(Counter), defaultdict(list), defaultdict(Counter)
-    for product, kinds, non_new, fields in zip(prepared.products, prepared.kinds, prepared.non_new, prepared.search_fields):
-        sure = [kind for kind in kinds if not str(kind).startswith("__")]
-        if non_new or sure:
+    held = prepared_catalogue.read_prepared_catalogue_to_measure(path)
+    none, doubt, whole = Counter(), Counter(), Counter()
+    titles = defaultdict(Counter)
+    for product, kinds in zip(held.products, held.kinds):
+        shop = str(extract_merchant_name(product.raw) or "").strip()
+        whole[shop] += 1
+        real = {kind for kind in kinds if not kind.startswith("__")}
+        if real:
             continue
-        shop = str((product.raw or {}).get("merchant_name") or "") or "-"
-        shelf = str(product.category_text or "")
-        last = re.split(r"\s*(?:>|\|\|)\s*", shelf)[-1].strip() or str(fields.get("product_type") or "")
-        count[last] += 1
-        shops[last][shop] += 1
-        marks[last][",".join(sorted(str(kind) for kind in kinds)) or "none"] += 1
-        if len(titles[last]) < 6 and sum(1 for row in titles[last] if row[0] == shop) < 2:
-            titles[last].append((shop, product.title[:58]))
-    print(f"{sum(count.values())} products of no sure kind on {len(count)} shelves")
-    for shelf, total in count.most_common(170):
-        print(f"S|{shelf[:70]}|{total}|{len(shops[shelf])} shops: {', '.join(f'{name[:18]} {n}' for name, n in shops[shelf].most_common(3))}|{dict(marks[shelf])}|" + " ¦ ".join(title for _shop, title in titles[shelf]))
+        (doubt if "__uncertain_kind__" in kinds else none)[shop] += 1
+        head = re.split(r" - |\(|,| \| | with | for ", str(product.title or ""))[0].strip()
+        titles[shop][head] += 1
+    print(f"{sum(whole.values()):,} products; with no kind {sum(none.values()):,}, in doubt {sum(doubt.values()):,}")
+    for shop, count in (none + doubt).most_common(34):
+        print(f"  {count:5,} of {whole[shop]:5,} | none {none[shop]:5,} | in doubt {doubt[shop]:5,} | {shop}")
+    golf = titles["Discount Golf Store"]
+    print(f"\n== Discount Golf Store: {len(golf)} names")
+    ends = Counter()
+    for head, count in golf.items():
+        words = re.sub(r"[^A-Za-z/&' ]+", " ", head).lower().split()
+        for size in (1, 2, 3):
+            if len(words) >= size:
+                ends[" ".join(words[-size:])] += 1
+    print(" ¦ ".join(f"{name} {count}" for name, count in ends.most_common(230) if count > 2))
+    print("\nnames:")
+    print(" ¦ ".join(name[:70] for name in sorted(golf))[:14000])
+    for shop in ("My Tool Shed", "Tooled Up", "Shopping Ads: Google & Bing", "Living with Luxury", "Webbs Motorcycles", "MoreThisWay"):
+        ends = Counter()
+        for head, count in titles[shop].items():
+            words = re.sub(r"[^A-Za-z/&' ]+", " ", head).lower().split()
+            for size in (1, 2):
+                if len(words) >= size:
+                    ends[" ".join(words[-size:])] += 1
+        print(f"\n== {shop}: {len(titles[shop])} names")
+        print(" ¦ ".join(f"{name} {count}" for name, count in ends.most_common(260) if count > 1)[:6500])
     return 0
 
 
