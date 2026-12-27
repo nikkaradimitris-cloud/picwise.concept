@@ -13,7 +13,7 @@
 # The repository is public and so is this log: secrets and links never printed; counts, kinds, words of
 # titles and shops' names only.
 #
-# Run: look 106, every search before and after the forty things
+# Run: look 107, what the lamps in doubt were read from
 name: The pages for Google, counted (read-only)
 on:
   push:
@@ -158,14 +158,7 @@ jobs:
           python3 $kinds read "$PWD/new" "$at/kinds-new.json" &
           wait
           (cd new && python3 ../$kinds changes "$at/kinds-old.json" "$at/kinds-new.json" "$at/kinds-changed.json")
-          for half in 0 1; do
-            python3 $look ask "$PWD/old" "deployment/server/all_searches_$half.json" "$at/old-$half.json" &
-            PICWISE_LOOK_KINDS="$at/kinds-changed.json" python3 $look ask "$PWD/new" "deployment/server/all_searches_$half.json" "$at/new-$half.json" &
-          done
-          wait
-          for side in old new; do python3 -c "import json,sys; a,b,o=sys.argv[1:]; json.dump({**json.load(open(a)),**json.load(open(b))},open(o,'w'))" "$at/$side-0.json" "$at/$side-1.json" "$at/$side.json"; done
-          python3 $look changes "$at/old.json" "$at/new.json"
-          (cd new && python3 ../$look standing "$at/old.json" "$at/new.json") || true
+          (cd new && python3 ../deployment/server/look_key_of.py "$at/kinds-old.json" "$at/kinds-new.json" 60)
       - name: Remove the copies
         if: always()
         run: rm -rf "$RUNNER_TEMP/look"
