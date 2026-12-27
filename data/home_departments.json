@@ -1939,6 +1939,18 @@
     "drawing": ""
    },
    {
+    "kind": "ceiling_fan",
+    "name": "Ceiling fans",
+    "query": "ceiling fan",
+    "drawing": ""
+   },
+   {
+    "kind": "extractor_fan",
+    "name": "Extractor fans",
+    "query": "extractor fan",
+    "drawing": ""
+   },
+   {
     "kind": "heat_pump",
     "name": "Heat pumps",
     "query": "heat pump",

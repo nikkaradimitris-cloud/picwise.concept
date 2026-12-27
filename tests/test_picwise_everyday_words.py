@@ -127,10 +127,37 @@ class LightsTests(unittest.TestCase):
 
     def test_a_ceiling_fan_with_a_light_is_a_fan(self) -> None:
         title, shelf = "42-Inch Walnut Finish Ceiling Fan Light with Six Blades", LIGHTS + " > Lighting Fixtures > Ceiling Light Fixtures"
-        self.assertEqual(kinds(title, shelf, "Ceiling Fan Lights"), {"fan"})
+        self.assertEqual(kinds(title, shelf, "Ceiling Fan Lights"), a("ceiling_fan"))
         raw = {"product_type": "Ceiling Fan Lights"}
         table = {key_of(title, "", raw): shelf}
-        self.assertEqual(checked_kinds(frozenset({"fan"}), title=title, brand="", raw=raw, table=table), {"fan"})
+        self.assertEqual(checked_kinds(a("ceiling_fan"), title=title, brand="", raw=raw, table=table), a("ceiling_fan"))
+
+    def test_an_extractor_fan_is_a_kind_of_its_own_among_fans(self) -> None:
+        """"Ceiling fan" held wall and ceiling extractor fans, and "bathroom fan" 16 of the hundreds that move a room's air out."""
+        fans, trade = "Home & Garden > Household Appliances > Climate Control Appliances > Fans", "Hardware > Heating, Ventilation & Air Conditioning"
+        for title, shelf, kind in (
+            ("Fixturon White Wall & Ceiling Extractor Fan - 100mm", fans + " > Ventilation Fans", "extractor_fan"),
+            ("Fixturon K200M Centrifugal Duct Fan AC Motor - 200mm/8", fans + " > Ventilation Fans", "extractor_fan"),
+            ("Fixturon T-Series Range 6 Wall Fan", fans + " > Ventilation Fans", "extractor_fan"),
+            ("Fixturon Slim 125 EC Box Fan - 125mm", fans + " > Ventilation Fans", "extractor_fan"),
+            ("Fixturon Compact Plate Axial Fan Three Phase AC - 350mm", fans + " > Wall Mount Fans", "extractor_fan"),
+            ("Fixturon Clearflow Roof Fan Three Phase AC - 500mm", trade, "extractor_fan"),
+            ("Fixturon LED ceiling fan, white, quiet", fans + " > Ceiling Fans", "ceiling_fan"),
+            ("Fixturon Fan with light, black, remote control", fans + " > Ceiling Fans", "ceiling_fan"),
+        ):
+            with self.subTest(title=title):
+                self.assertEqual(kinds(title, shelf), a(kind))
+        for title, shelf in (("Fixturon 400mm Wall Fan (16 Inch)", " > Wall Mount Fans"), ("16-Inch 5-Blade Pedestal Fan - Black", " > Desk & Pedestal Fans")):
+            with self.subTest(title=title):
+                self.assertEqual(kinds(title, fans + shelf), {"fan"})
+        for query, kind, words in (
+            ("extractor fan", "extractor_fan", ()), ("bathroom extractor fan", "extractor_fan", ("bathroom",)), ("bathroom fan", "extractor_fan", ("bathroom",)),
+            ("inline duct fan", "extractor_fan", ("inline", "duct")), ("ceiling fan", "ceiling_fan", ()), ("ceiling fan with light", "ceiling_fan", ("light",)),
+            ("fan", "fan", ()), ("kitchen extractor", "cooker_hood", ()), ("case fan", "pc_cooling", ("fan",)),
+        ):
+            with self.subTest(query=query):
+                read = understand_product_query(query)
+                self.assertEqual((read.concept_id, tuple(read.filters)), (kind, words))
 
 
 class JewelleryTests(unittest.TestCase):
@@ -255,6 +282,20 @@ class WhatNoShopHasTests(unittest.TestCase):
         self.assertEqual(kinds("Capri Sofabed U Shape Corner", "Furniture > Sofas"), a("sofa_bed"))
 
 
+class ATopTests(unittest.TestCase):
+    def test_a_top_is_worn_unless_another_thing_has_it(self) -> None:
+        """"Top" alone had answered with whatever a title called so, up to £1,400."""
+        for query, kind, words in (
+            ("top", "top", ()), ("black top", "top", ("black",)), ("white lace top", "top", ("white", "lace")), ("girls top", "top", ("girls",)),
+            ("halter top", "top", ("halter",)), ("running top", "top", ("running",)), ("crop top", "crop_top", ()), ("vest top", "tank_top", ()),
+            ("football top", "shirt", ("football",)), ("rugby top", "shirt", ("rugby",)),
+            ("table top", "table", ()), ("top hat", "hat", ()), ("work top", None, ()), ("spinning top", None, ()), ("roof top tent", "tent", ("roof",)),
+        ):
+            with self.subTest(query=query):
+                read = understand_product_query(query)
+                self.assertEqual((read.concept_id, tuple(read.filters)), (kind, words))
+
+
 class ASearchTests(unittest.TestCase):
     def test_a_word_spelt_right_is_no_slip_of_a_products(self) -> None:
         for word in ("leopard", "tiger", "hamper", "bunny", "collagen", "handbook", "bunting", "coast", "barber"):
@@ -346,6 +387,7 @@ class ASearchTests(unittest.TestCase):
         watches = "Apparel & Accessories > Jewelry > Watches"
         rows = (
             ("Fixturon Pedestal Fan 16 inch", fans), ("Fixturon LED Ceiling Fan Graphite", fans + " > Ceiling Fans"),
+            ("Fixturon Silver Wall & Ceiling Extractor Fan - 100mm", fans + " > Ventilation Fans"),
             ("Fixturon Propagator Unheated", beds), ("Fixturon Heated Propagator", beds),
             ("Garmin Approach S70 47mm Golf GPS Watch", watches), ("Fixturon Mens Watch Blue Dial", watches),
         )
@@ -360,7 +402,8 @@ class ASearchTests(unittest.TestCase):
         )
         for query, titles in (
             ("tower fan", set()), ("desk fan", set()), ("pedestal fan", {"Fixturon Pedestal Fan 16 inch"}),
-            ("fan", {"Fixturon Pedestal Fan 16 inch", "Fixturon LED Ceiling Fan Graphite"}),
+            ("ceiling fan", {"Fixturon LED Ceiling Fan Graphite"}), ("extractor fan", {"Fixturon Silver Wall & Ceiling Extractor Fan - 100mm"}),
+            ("fan", {"Fixturon Pedestal Fan 16 inch", "Fixturon LED Ceiling Fan Graphite", "Fixturon Silver Wall & Ceiling Extractor Fan - 100mm"}),
             ("heated propagator", {"Fixturon Heated Propagator"}),
             # The one Garmin in the shops is a golfer's watch: "garmin watch" had come to show three smartwatches, "not garmin".
             ("garmin watch", {"Garmin Approach S70 47mm Golf GPS Watch"}),
@@ -453,6 +496,10 @@ class ASearchTests(unittest.TestCase):
         ):
             with self.subTest(title=title):
                 self.assertEqual(JUNIOR_MARKER in kinds(title, shelf), childs)
+        # Or its shop's own shelf says so.
+        for shelf, childs in (("Boys' Clothes", True), ("Clothing > Kids > Tops", True), ("Men/Boys", False), ("Girls Night Out", False), ("Baby Pink Tops", False)):
+            with self.subTest(shelf=shelf):
+                self.assertEqual(JUNIOR_MARKER in kinds("Marvel Avengers Superhero T-Shirt", tees, shelf), childs)
         rows = ("Boys Blue Mickey Mouse Baseball Cap", "Fixturon Straw Hat Beige", "Fixturon Wool Beanie Grey", "Fixturon Baseball Cap Navy",
                 "Fixturon Children's Bobble Hat", "Fixturon Baseball Cap for Kids")
         products = tuple(

@@ -185,7 +185,7 @@ class AHomesTitlesTests(unittest.TestCase):
             ("dressing gown", "dressing_gown", ()),
             ("scarf print dress", "dress", ("scarf", "print")),
             ("football goal", "football_goal", ()),
-            ("ceiling fan with light", "fan", ("ceiling", "light")),
+            ("ceiling fan with light", "ceiling_fan", ("light",)),
         ):
             with self.subTest(query=query):
                 read = understand_product_query(query)

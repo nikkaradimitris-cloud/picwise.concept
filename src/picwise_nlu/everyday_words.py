@@ -287,12 +287,12 @@ _ON_THE_SHELF: dict[str, tuple[tuple[re.Pattern[str], str], ...]] = {
     "outdoor grill carts": _rules((r"(?<!\w)(?:barbecue|bbq|grill)(?!\w)", "grill")),
     "heating radiators": _rules((r"(?<!\w)radiator(?!\w)", "radiator")),
     "fireplaces": _rules((r"(?<!\w)fireplaces? tv|(?<!\w)tv (?:stand|cabinet)", "tv_stand"), (r"(?<!\w)fireplaces?(?!\w)", "heater")),
-    "ceiling fans": _rules((r"(?<!\w)fan(?!\w)", "fan")),
-    "ventilation fans": _rules((r"(?<!\w)(?:fan|duct)(?!\w)", "fan")),
+    "ceiling fans": _rules((r"(?<!\w)fan(?!\w)", "ceiling_fan")),
+    "ventilation fans": _rules((r"(?<!\w)(?:fan|duct)(?!\w)", "extractor_fan")),
     "heating, ventilation & air conditioning": _rules(
         (r"(?<!\w)(?:heat recovery|mvhr|kinetic|comfoair)(?!\w)", "heat_recovery_unit"), (r"(?<!\w)(?:piv|pozidry|positive input)(?!\w)", "piv_unit"),
         (r"(?<!\w)(?:extract(?: ventilation)? unit|ventilation unit|multivent)(?!\w)", "ventilation_unit"), (r"(?<!\w)air curtain(?!\w)", "air_curtain"),
-        (r"(?<!\w)fan(?!\w)", "fan"),
+        (r"(?<!\w)fan(?!\w)", "extractor_fan"),
     ),
     "in-line water filters": _rules((r"(?<!\w)system(?!\w)", "water_filter")),
     "portable water filters & purifiers": _rules((r"(?<!\w)system(?!\w)", "water_filter")),
@@ -402,7 +402,7 @@ def second_kind(product_type: str, category: str, title: str, *, an_accessory: b
         return None if _A_SLOGAN_RE.search(name) else next((kind for words, kind in _CLOTHES if words.search(name)), None)
     if shelf in _SHELVES_OF_LIGHTS or shelf == "light ropes & strings":
         if _CEILING_FAN_RE.search(text):
-            return "fan"
+            return "ceiling_fan"
         if _STRING_LIGHTS_RE.search(text) and (shelf in {"light ropes & strings", "lighting"}):
             return "string_lights"
         said = _A_LIGHT_RE.search(text)
@@ -414,6 +414,14 @@ def second_kind(product_type: str, category: str, title: str, *, an_accessory: b
 
 # --- A search -------------------------------------------------------------------------------------------------------------
 
+_OF_A_TOP = (
+    "black|white|grey|gray|red|blue|green|yellow|orange|pink|purple|brown|beige|cream|navy|teal|ivory|khaki|olive|burgundy|lilac|mint|coral|gold|silver|"
+    "nude|neon|womens|women's|ladies|mens|men's|girls|boys|kids|maternity|plus size|petite|lace|satin|silk|cotton|linen|mesh|crochet|sequin|velvet|"
+    "chiffon|ribbed|denim|leather|halter|halterneck|bardot|corset|wrap|peplum|cami|strappy|asymmetric|backless|sheer|see through|off (?:the )?shoulder|one shoulder|"
+    "cold shoulder|long sleeved?|short sleeved?|sleeveless|cropped|oversized|fitted|loose|summer|winter|autumn|spring|party|evening|festival|christmas|"
+    "halloween|sparkly|glitter|floral|striped|stripe|leopard print|animal print|polka dot|frill|ruffle|puff sleeve|button up|smart|casual|dressy|"
+    "(?:v|square|high|roll|boat|cowl|scoop|crew|round|plunge|funnel|turtle) ?neck|running|cycling|swim|ski|yoga|sports?|training|workout|pilates|dance"
+)
 _SEARCH_SAYS = _rules(
     (r"(?<![\w/])(?:1/4|\u00bc)[ -]?zip(?!\w)", "quarter zip"),
     (r"(?<![\w/])(?:1/2|\u00bd)[ -]?zip(?!\w)", "half zip"),
@@ -434,6 +442,9 @@ _SEARCH_SAYS = _rules(
     (r"(?<!\w)hall (tables?|consoles?)(?!\w)", r"hallway \1"),
     # A "biker jacket" is a cut of jacket; boots, gloves and trousers of bikers are for the motorcycle.
     (r"(?<!\w)bikers? (boots?|gloves?|trousers|pants|jeans|suits?|helmets?)(?!\w)", r"motorcycle \1"),
+    (r"(?<!\w)(football|rugby) tops?(?!\w)", r"\1 shirt"),
+    # A top is worn, where nothing before it is another thing's ("table top", "work top", "roof top tent").
+    (rf"\A((?:(?:{_OF_A_TOP}) )*)top\Z", r"\1tops"),
     (r"(?<!\w)edt(?!\w)", "eau de toilette"),
     (r"(?<!\w)edp(?!\w)", "eau de parfum"),
 )

@@ -217,7 +217,7 @@ class QueryReadingTests(unittest.TestCase):
             ("dining table", "table", "dining"),
             ("laser printer", "printer", "laser"),
             ("gaming chair", "chair", "gaming"),
-            ("ceiling fan", "fan", "ceiling"),
+            ("pedestal fan", "fan", "pedestal"),
             ("standing desk", "desk", "standing"),
         ):
             with self.subTest(query=query):

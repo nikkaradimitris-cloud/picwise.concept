@@ -167,8 +167,10 @@ _ON_ITS_SHELF = {
     "tool clamps & vises": ((r"(?<!g )(?<!screw )(?:k?clamps?|klamps?)", "g clamp"), (r"(?<!bench )vices?", "bench vice")),
     "sharpeners": ((r"(?<!blade )(?<!knife )sharpeners?", "blade sharpener"),),
     "work lights": ((r"(?<!work )(?<!inspection )lamps?", "work lamp"),),
+    # A wall fan, a box fan, a roof mounted fan: what moves a room's air out of it.
+    "ventilation fans": ((r"(?<!extractor )(?<!extract )(?<!extraction )(?<!exhaust )(?<!duct )(?<!axial )fans?(?! (?:motors?|speed|controllers?|switch(?:es)?|covers?|grilles?))", "extractor fan"),),
 }
-_TOOLS_AISLE_RE = re.compile(r"(?:^|\|)\s*hardware\s*>\s*tools\s*>", flags=re.IGNORECASE)
+_TOOLS_AISLE_RE = re.compile(r"(?:^|\|)\s*hardware\s*>\s*tools\s*>|(?:^|>)\s*fans\s*>\s*ventilation fans\s*$", flags=re.IGNORECASE)
 
 
 @lru_cache(maxsize=1)
@@ -180,7 +182,8 @@ def _on_its_shelf() -> dict[str, tuple[tuple[re.Pattern[str], str], ...]]:
 
 
 def title_on_its_shelf(title: str, category: str) -> str:
-    """A tool's title with the words its shelf gives a meaning of their own written as the vocabulary names them."""
+    """A tool's title, or an extractor fan's, with the words its shelf gives a meaning of their own written as the vocabulary
+    names them."""
     if not _TOOLS_AISLE_RE.search(str(category or "")):
         return title
     shelf = " ".join(str(category).split(">")[-1].lower().split())

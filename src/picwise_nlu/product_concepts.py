@@ -99,9 +99,11 @@ sauna|GA||sauna,saunas,outdoor sauna,outdoor saunas,infrared sauna,infrared saun
 heater|HA||heater,heaters,electric heater,electric heaters,electric fire,electric fires,electric fireplace,electric fireplaces,fireplace,fireplaces,fireplace stove,fireplace stoves,log burner,log burners,wood burner,wood burners|θερμάστρα,θερμάστρες,καλοριφέρ λαδιού,αερόθερμο,τζάκι,ηλεκτρικό τζάκι
 radiator|HA|heater|radiator,radiators,radiator heater,radiator heaters,designer radiator,designer radiators,vertical radiator,vertical radiators,towel radiator,towel radiators,oil filled radiator,oil filled radiators|καλοριφέρ
 cooker_hood|HA||cooker hood,cooker hoods,extractor hood,extractor hoods,range hood,range hoods,kitchen extractor,kitchen extractors|απορροφητήρας,απορροφητήρες
-fan|HA||fan,fans,electric fan,ceiling fan light,ceiling fan lights,ceiling fan with light,ceiling fans with lights,fan light,fan lights,pedestal fan,pedestal fans,floor fan,floor fans|ανεμιστήρας,ανεμιστήρες
+fan|HA||fan,fans,electric fan,pedestal fan,pedestal fans,floor fan,floor fans|ανεμιστήρας,ανεμιστήρες
 tower_fan|HA|fan|tower fan,tower fans|ανεμιστήρας κολώνα,ανεμιστήρες κολώνα
 desk_fan|HA|fan|desk fan,desk fans,table fan,table fans|επιτραπέζιος ανεμιστήρας,επιτραπέζιοι ανεμιστήρες
+ceiling_fan|HA|fan|ceiling fan,ceiling fans,ceiling fan light,ceiling fan lights,ceiling fan with light,ceiling fans with lights,ceiling light fan,ceiling light fans,fan light,fan lights,fan with light,fans with lights|ανεμιστήρας οροφής,ανεμιστήρες οροφής
+extractor_fan|HA|fan|extractor fan,extractor fans,extract fan,extract fans,extraction fan,extraction fans,exhaust fan,exhaust fans,exhaust axial fan,ventilation fan,ventilation fans,bathroom fan,bathroom fans,shower fan,shower fans,bathroom extractor,bathroom extractors,duct fan,duct fans,ducted fan,ducted fans,inline fan,inline fans,in line fan,in line fans,axial fan,axial fans,plate fan,plate fans,roof fan,roof fans,centrifugal fan,centrifugal fans,mixed flow fan,mixed flow fans|εξαεριστήρας,εξαεριστήρες
 heat_pump|HA||heat pump,heat pumps|αντλία θερμότητας,αντλίες θερμότητας
 water_heater|HA||water heater,water heaters,boiler,immersion heater|θερμοσίφωνας,θερμοσίφωνες,ηλιακός θερμοσίφωνας,λέβητας
 vacuum_cleaner|HA||vacuum cleaner,vacuum cleaners,vacuum,vacuums,hoover|ηλεκτρική σκούπα,ηλεκτρικές σκούπες,σκούπα,σκούπες
@@ -1000,7 +1002,9 @@ hammer | mallet; rubber mallet: mallet; sledge hammer: sledge; sledgehammer: sle
 garden_shed | bike shed: bike; metal shed: metal
 multimeter | clamp meter: clamp
 tile_cutter | tile saw: saw
-fan | pedestal fan: pedestal; floor fan: floor; ceiling fan light: ceiling light; ceiling fan with light: ceiling light; fan light: light
+fan | pedestal fan: pedestal; floor fan: floor
+ceiling_fan | ceiling fan light: light; ceiling fan with light: light; ceiling light fan: light; fan light: light; fan with light: light
+extractor_fan | bathroom fan: bathroom; shower fan: shower; bathroom extractor: bathroom; duct fan: duct; ducted fan: duct; inline fan: inline; in line fan: inline; axial fan: axial; plate fan: plate; roof fan: roof; centrifugal fan: centrifugal; mixed flow fan: mixed flow
 tv_stand | tv corner stand: corner; corner tv stand: corner; corner tv unit: corner
 storage_cabinet | drinks cabinet: drinks; cocktail cabinet: cocktail; bar cabinet: bar; home bar cabinet: bar; wine cabinet: wine
 mattress_topper | foam topper: foam; memory foam topper: memory foam
