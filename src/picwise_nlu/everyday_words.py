@@ -109,6 +109,8 @@ _STRING_LIGHTS_RE = re.compile(
     r" lights?(?!\w)",
     flags=re.IGNORECASE,
 )
+# A shop's own type that holds them: "Christmas Lighting".
+_TYPED_STRING_LIGHTS_RE = re.compile(r"(?<!\w)(?:christmas|xmas|fairy|festoon|string|party) (?:lighting|lights?)\s*\Z", flags=re.IGNORECASE)
 _CEILING_FAN_RE = re.compile(r"(?<!\w)(?:ceiling )?fan(?: with)? light(?!\w)|(?<!\w)ceiling fan(?!\w)", flags=re.IGNORECASE)
 _SHELVES_OF_LIGHTS = frozenset(
     {
@@ -229,7 +231,16 @@ _ON_THE_SHELF: dict[str, tuple[tuple[re.Pattern[str], str], ...]] = {
     "coasters": _rules((r"(?<!\w)coasters?(?!\w)", "coaster")),
     "hats": _rules((r"(?<!\w)(?:caps?|hats?|beanies?|visor)(?!\w)", "hat")),
     "gloves & mittens": _rules((r"(?<!\w)(?:gloves?|mitts?|mittens?)(?!\w)", "gloves")),
-    "cosmetic & toiletry bags": _rules((r"(?<!\w)(?:bag|pouch)(?!\w)", "bag")),
+    "cosmetic & toiletry bags": _rules((r"(?<!\w)(?:bag|pouch|case)(?!\w)", "makeup_bag")),
+    "vases": _rules((r"(?<!\w)vases?(?!\w)", "vase")),
+    "axes": _rules((r"(?<!\w)(?:axes?|hatchets?|mauls?)(?!\w)", "axe")),
+    "umbrellas": _rules((r"(?<!\w)umbrellas?(?!\w)", "umbrella")),
+    "ties": _rules((r"(?<!\w)ties?(?!\w)", "tie")),
+    "power generators": _rules((r"(?<!\w)generators?(?!\w)", "generator")),
+    "posters, prints & visual artwork": _rules((r"(?<!\w)(?:posters?|prints?|wall art|canvas|paintings?)(?!\w)", "wall_art")),
+    "posters, prints, & visual artwork": _rules((r"(?<!\w)(?:posters?|prints?|wall art|canvas|paintings?)(?!\w)", "wall_art")),
+    "electric riding vehicles": _rules((r"(?<!\w)ride[ -]on(?!\w)|(?<!\w)electric(?!\w)", "ride_on_car")),
+    "riding toys": _rules((r"(?<!\w)ride[ -]on(?!\w)|(?<!\w)electric(?!\w)", "ride_on_car")),
     "mugs": _rules((r"(?<!\w)(?:mug|cup)(?!\w)", "mug")),
     "golf training aids": _rules((r"", "golf_training_aid")),
     "golf gloves": _rules((r"(?<!\w)mitts?(?!\w)|thermamitts", "golf_glove")),
@@ -377,9 +388,11 @@ def second_kind(product_type: str, category: str, title: str, *, an_accessory: b
     """The kind that a title's own noun and the shelf of Google's it stands on both say, or None. A product read as an
     accessory is asked about on the shelves of clothes alone, which hold none: a "Shirt & Tie" there is a slogan."""
     shelf = _shelf_of(category)
+    text = " ".join(str(title or "").split())
+    if _TYPED_STRING_LIGHTS_RE.search(str(product_type or "")) and _STRING_LIGHTS_RE.search(text):
+        return "string_lights"
     if not shelf or (an_accessory and shelf not in _CLOTHES_SHELVES):
         return None
-    text = " ".join(str(title or "").split())
     if shelf in _CLOTHES_SHELVES:
         typed = next((kind for words, kind in _TYPED_BY_GARMENT if words.search(" ".join(str(product_type or "").split()))), None)
         if typed is not None:
@@ -406,6 +419,16 @@ _SEARCH_SAYS = _rules(
     (r"(?<![\w/])(?:1/2|\u00bd)[ -]?zip(?!\w)", "half zip"),
     (r"(?<!\w)nike blazers?(?! (?:trainer|shoe|mid|low|sneaker))(?!\w)", "nike blazer trainers"),
     (r"(?<!\w)co-?ords?(?: sets?)?(?!\w)|(?<!\w)co ords?(?: sets?)?(?!\w)", "co ord set"),
+    # Pills, not the tablets of a desk.
+    (r"(?<!\w)(vitamin \w+|vitamins?|multivitamins?|magnesium|zinc|iron|calcium|collagen|electrolyte|turmeric|glucosamine|ginseng|garlic|"
+     r"cod liver oil|herbal|effervescent|biotin|folic acid|melatonin|ashwagandha|probiotics?|creatine|slimming|sea moss) tablets?(?!\w)",
+     r"\1 supplement tablets"),
+    # A hundred pieces of anything are a puzzle's; the jigsaw alone is a tool's name too.
+    (r"(?<!\w)(\d{2,5} (?:piece|pc|pcs)) jigsaws?(?! puzzles?)(?!\w)", r"\1 jigsaw puzzle"),
+    (r"(?<!\w)ping pong(?= tables?(?!\w))", "table tennis"),
+    (r"(?<!\w)love ?seats?(?!\w)", "2 seater sofa"),
+    (r"(?<!\w)electric fires?(?!\w)", "electric fireplace"),
+    (r"(?<!\w)hall (tables?|consoles?)(?!\w)", r"hallway \1"),
     (r"(?<!\w)edt(?!\w)", "eau de toilette"),
     (r"(?<!\w)edp(?!\w)", "eau de parfum"),
 )

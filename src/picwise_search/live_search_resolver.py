@@ -493,6 +493,10 @@ def resolve_live_search(
     )
 
 
+# So many products that carry every word of a search say that none of them is a slip of a brand's name.
+_NO_SLIP_FROM = 4
+
+
 def _resolve_one_search(
     query: str,
     *,
@@ -518,6 +522,22 @@ def _resolve_one_search(
     # search answered as if so typed and the page saying so.
     brand_search = search_brands().read(raw_query)
     if brand_search.corrected and not _brand_read:
+        # A word the products carry is no slip: once the lamps of "Linea Light" came in, "linear pendant light" showed two
+        # of them and none of the linear pendants (27 December 2026).
+        as_typed = _resolve_one_search(
+            raw_query,
+            shown=shown,
+            min_price=min_price,
+            max_price=max_price,
+            fitting_for=fitting_for,
+            _brand_read=True,
+        )
+        if (
+            as_typed.provider_feed_selected_products
+            and not as_typed.provider_feed_unmatched_query_terms
+            and int(as_typed.provider_feed_total_count or 0) >= _NO_SLIP_FROM
+        ):
+            return as_typed
         corrected = _resolve_one_search(
             brand_search.corrected,
             shown=shown,

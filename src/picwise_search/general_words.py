@@ -65,6 +65,9 @@ _BY_NAMES: tuple[tuple[str, tuple[str, ...], str], ...] = (
      ("laptop", "headphones", "monitor", "tablet", "speaker", "smartphone"), ""),
     ("computer, computers, computing, computer equipment", ("laptop", "desktop pc", "monitor", "keyboard", "printer"), _LOOKING_FOR),
     ("gaming, gaming setup, gaming gear, gaming accessories", ("gaming laptop", "gaming monitor", "gaming chair", "gaming mouse", "gaming headset"), _LOOKING_FOR),
+    # A puzzle to most, a saw to the rest; a child's and a shoe.
+    ("jigsaw, jigsaws", ("jigsaw puzzle", "cordless jigsaw", "corded jigsaw"), "What kind of jigsaw?"),
+    ("slide, slides", ("kids slide", "sliders"), "What kind of slide?"),
     ("games, game", ("video game", "board game", "card game", "jigsaw puzzle"), "What kind of games?"),
     ("sports, sport, sports equipment, sporting goods, fitness, fitness equipment, gym, gym equipment, home gym, exercise equipment, "
      "workout equipment, home gym equipment", ("dumbbells", "weight bench", "exercise bike", "treadmill", "kettlebell", "boxing gloves"), _LOOKING_FOR),

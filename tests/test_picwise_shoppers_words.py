@@ -67,7 +67,7 @@ _READ = {
 }
 # Read as they were: words of other things, and of none.
 _AS_BEFORE = {
-    "light grey sofa": "sofa", "light oak desk": "desk", "christmas lights": "", "teddy bear": "", "car pet hair remover": "",
+    "light grey sofa": "sofa", "light oak desk": "desk", "christmas lights": "string_lights", "teddy bear": "", "car pet hair remover": "",
     "telephoto lens": "", "bed with drawers": "bed", "wardrobe with drawers": "wardrobe", "phone case": "phone_case",
     "iphone case": "phone_case", "computer desk": "desk", "computer monitor": "monitor", "shoe storage bench": "bench",
     "chest freezer": "freezer", "closest": "",

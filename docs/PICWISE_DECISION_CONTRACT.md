@@ -770,12 +770,19 @@ could not ask well, "vitamins" showed perfume, and "quilt cover" and "car cover"
    sets of clothes, string lights, pieces for piercings, sets of jewellery, charms, plant food, compost, humidifiers, supports, body
    mists, soaps, serums, sofa covers, drinks trolleys, garden swings, parasol bases, TV brackets, monitor arms, chisels, lathes and more.
    EDT and EDP in a title or a search are eau de toilette and eau de parfum.
-4. **A word spelt right is no slip**: over 850 of the 40,000 most used English words were read as a product ("leopard" a bodysuit, "hamper" a
+4. **A word spelt right is no slip**: over 900 of the 40,000 most used English words were read as a product ("leopard" a bodysuit, "hamper" a
    hammer, "tiger" a tiller, "collagen" perfume). They are listed in `picwise_nlu/common_words.py`; the words the British do type for
    a product stay corrected ("hover", "chester draws", "lawn mover", "gold earnings", "beside table").
 5. **A case or a cover is a phone's** only when nothing says of what else: "iphone 16 case", not "pencil case".
 6. **What a thing is made of or is for describes it**, though the word now names a kind too: with no denim jacket on the site "denim
    jacket" shows jackets and says that none is denim, as before, and does not ask which product is meant.
+7. **What no shop has is said so.** Of 2,201 everyday searches some were answered with another product that has one of their words:
+   "reading glasses" with a floor lamp, "tea bags" with handbags, "bird table" with 1,152 tables, "coffee beans" with a bracelet,
+   "3d printer" with printers. Some fifty such things are kinds of their own now, most with no product tonight, and their searches
+   say "No products found".
+8. **A search is read the British way**: "electric fire" is an electric fireplace, "hall table" a hallway table, "love seat" a sofa of two
+   seats, "gold chain" a necklace, "1000 piece jigsaw" a puzzle, "electrolyte tablets" pills and no tablet; "jigsaw" and "slide" alone ask
+   which is meant.
 
 Pinned by `tests/test_picwise_everyday_words.py`.
 
@@ -1334,7 +1341,9 @@ a sketch of each answer, the owner chose:
    from two brands' names or more, from a known word too, or from a kind the reading would
    correct it into, it is not guessed: when nothing else answers the search, the page asks
    "Did you mean ...?" with the searches it could be. The page names a brand without an
-   ending of a company's name ("Workwear Nation Ltd" is "Workwear Nation").
+   ending of a company's name ("Workwear Nation Ltd" is "Workwear Nation"). Since 27
+   December 2026 nor is a search corrected when four products or more carry every word of
+   it: "linear pendant light" is no slip of the brand Linea Light.
 5. **A brand with a kind, decided by the owner, 2026-11-20** («Μόνο της Canon», asked after
    the measure found "canon ink cartridge" opening with other brands' compatibles naming
    Canon, cheaper): a search for a kind that names a brand's whole name before the kind

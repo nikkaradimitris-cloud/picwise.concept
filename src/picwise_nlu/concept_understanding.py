@@ -1860,6 +1860,8 @@ _NAMED_ALIKE = {
     # A laptop's or a till's screen filed under televisions, the cheapest "TV" of all.
     "television": re.compile(r"\A(?!.*(?<!\w)(?:tvs?|televisions?|smart)(?!\w)).*(?<!\w)(?:led|lcd)\s+disp\w*", flags=re.IGNORECASE),
 }
+# A tent for bikes that its shop calls an arch, and files with the arches roses climb.
+_A_STORAGE_ARCH_RE = re.compile(r"(?<!\w)(?:storage arch|(?:bike|storage) tent)(?!\w)", flags=re.IGNORECASE)
 # A motorcycle's tyre a shop files with the cars': "M/C", "Scooter" and a cross-ply size ("100/90 D19") say so,
 # and two of the three cheapest "19 inch tyres" were such (2026-12-26).
 _A_MOTORCYCLE_S_TYRE_RE = re.compile(r"(?<!\w)(?:m/c|scooter|\d{2,3}/\d{2,3}\s?d\s?\d{2})(?!\w)", flags=re.IGNORECASE)
@@ -1942,6 +1944,8 @@ def annotate_product_concepts(product_type: str, category: str, title: str) -> f
             kinds = frozenset(broader_concepts(second))
     if any(kind in kinds and named.search(title) for kind, named in _NAMED_ALIKE.items()):
         return frozenset({ACCESSORY_MARKER})
+    if "garden_arch" in kinds and _A_STORAGE_ARCH_RE.search(title):
+        return frozenset({UNCERTAIN_MARKER})
     if "tyres" in kinds and "motorcycle_tyres" not in kinds and _A_MOTORCYCLE_S_TYRE_RE.search(title):
         kinds = kinds - {"tyres"} | {"motorcycle_tyres"}
     if kinds == {"chair"} and _A_STOOL_RE.match(title):

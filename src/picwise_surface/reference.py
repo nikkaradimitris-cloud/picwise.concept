@@ -56,7 +56,8 @@ from .trends import TRENDS_SCRIPT, TRENDS_STYLES, load_trends_panel, render_tren
 # no product cards until intent confidence and provider availability are both verified."
 # Now it says what a buyer needs, and gives two searches to try.
 _NO_PRODUCTS_FOUND = "No products found for \u201c{query}\u201d."
-_NO_PRODUCTS_EXAMPLES = ("washing machine", "laptop")
+# Two that the shops have (a washing machine none of them had on 27 December 2026).
+_NO_PRODUCTS_EXAMPLES = ("wardrobe", "laptop")
 
 
 def _no_products_try_html(try_first: str = "") -> str:

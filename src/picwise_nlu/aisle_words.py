@@ -117,6 +117,9 @@ def golf_kind(product_type: str, category: str, lead: str, names_another: Callab
     else:
         last = _last_of_golfs(text)
     shelf = " ".join(str(category or "").split(">")[-1].lower().split())
+    if last is None and shelf == "golf ball markers" and re.search(r"(?<!\w)markers?\Z", text):
+        # A "Dartboard Golf Poker Chip Marker": what is on it is no kind of its own.
+        return "golf_ball_marker"
     if last is None:
         if names_another(text) or _GOES_WITH_GOLF_RE.search(text):
             return None

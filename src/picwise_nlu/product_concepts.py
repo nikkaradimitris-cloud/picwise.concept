@@ -99,7 +99,7 @@ sauna|GA||sauna,saunas,outdoor sauna,outdoor saunas,infrared sauna,infrared saun
 heater|HA||heater,heaters,electric heater,electric heaters,radiator heater,electric fire,electric fires,electric fireplace,electric fireplaces,fireplace,fireplaces,fireplace stove,fireplace stoves,log burner,log burners,wood burner,wood burners|θερμάστρα,θερμάστρες,καλοριφέρ λαδιού,αερόθερμο,τζάκι,ηλεκτρικό τζάκι
 radiator|HA|heater|radiator,radiators,designer radiator,designer radiators,vertical radiator,vertical radiators,towel radiator,towel radiators,oil filled radiator,oil filled radiators|καλοριφέρ
 cooker_hood|HA||cooker hood,cooker hoods,extractor hood,extractor hoods,range hood,range hoods,kitchen extractor,kitchen extractors|απορροφητήρας,απορροφητήρες
-fan|HA||fan,fans,electric fan,ceiling fan light,ceiling fan lights,ceiling fan with light,ceiling fans with lights,fan light,fan lights|ανεμιστήρας,ανεμιστήρες
+fan|HA||fan,fans,electric fan,ceiling fan light,ceiling fan lights,ceiling fan with light,ceiling fans with lights,fan light,fan lights,tower fan,tower fans,desk fan,desk fans,pedestal fan,pedestal fans,floor fan,floor fans|ανεμιστήρας,ανεμιστήρες
 heat_pump|HA||heat pump,heat pumps|αντλία θερμότητας,αντλίες θερμότητας
 water_heater|HA||water heater,water heaters,boiler,immersion heater|θερμοσίφωνας,θερμοσίφωνες,ηλιακός θερμοσίφωνας,λέβητας
 vacuum_cleaner|HA||vacuum cleaner,vacuum cleaners,vacuum,vacuums,hoover|ηλεκτρική σκούπα,ηλεκτρικές σκούπες,σκούπα,σκούπες
@@ -305,7 +305,7 @@ nail_gun|PT||nail gun,nailer,staple gun,nail guns,nailers,staple guns,hand tacke
 welder|PT||welder,welding machine|ηλεκτροκόλληση,ηλεκτροκολλήσεις
 screwdriver|HT||screwdriver,screwdrivers|κατσαβίδι
 screwdriver_set|HT|screwdriver|screwdriver set,screwdriver sets|σετ κατσαβίδια,σετ κατσαβιδιών,κατσαβίδια
-socket_set|HT||socket set,socket sets,ratchet set|καρυδάκια,σετ καρυδάκια,κασετίνα καρυδάκια
+socket_set|HT||socket set,socket sets,ratchet set,~spark plug socket,~spark plug sockets|καρυδάκια,σετ καρυδάκια,κασετίνα καρυδάκια
 spanner|HT||spanner,spanners,wrench,wrenches,torque wrench|γερμανοπολύγωνο,γερμανοπολύγωνα,γαλλικό κλειδί,δυναμόκλειδο
 pliers|HT||pliers|πένσα,πένσες,μυτοτσίμπιδο
 hammer|HT||hammer,hammers,mallet,mallets,rubber mallet,rubber mallets,sledge hammer,sledge hammers,sledgehammer,sledgehammers,claw hammer,claw hammers,club hammer,club hammers|σφυρί,σφυριά
@@ -345,7 +345,7 @@ paint_brush|HT||paint brush,paint brushes,paintbrush,paintbrushes,paint brush se
 paint_roller|HT||paint roller,paint rollers,paint roller set,paint roller sets|ρολό βαψίματος,ρολά βαψίματος
 torch|HT||~torch,~torches,led torch,led torches,hand torch,hand torches,flashlight,flashlights,pocket torch,pocket torches,rechargeable torch,rechargeable torches,pen torch,pen torches,inspection torch,inspection torches|φακός,φακοί
 head_torch|HT|torch|head torch,head torches,headtorch,headtorches,headband torch|φακός κεφαλής,φακοί κεφαλής
-blow_torch|HT||blow torch,blow torches,blowtorch,blowtorches,blow lamp,blow lamps|φλόγιστρο
+blow_torch|HT||blow torch,blow torches,blowtorch,blowtorches,blow lamp,blow lamps,plumbers torch,plumbers torches,plumbers blow torch,gas torch,gas torches|φλόγιστρο
 work_light|HT||work light,work lights,worklight,worklights,inspection light,inspection lights,inspection lamp,inspection lamps,site light,site lights,work lamp,work lamps|φως εργασίας,προβολέας εργασίας
 sack_truck|HT||sack truck,sack trucks,hand truck,hand trucks,sack barrow,sack barrows,platform trolley,platform trolleys|καρότσι μεταφοράς
 tape_measure|HT||tape measure,measuring tape,tape measures,measuring tapes|μετροταινία
@@ -399,14 +399,14 @@ burglar_alarm|HE||burglar alarm,burglar alarms,house alarm,house alarms,home ala
 bathroom_scale|HE||bathroom scale,bathroom scales,body scale|ζυγαριά μπάνιου,ζυγαριά
 massager|HE||massager,massage gun|συσκευή μασάζ
 joint_support|HE||knee support,knee supports,knee brace,knee braces,knee sleeve,knee sleeves,elbow support,elbow supports,elbow brace,elbow braces,elbow sleeve,elbow sleeves,ankle support,ankle supports,ankle brace,ankle braces,wrist support,wrist supports,wrist brace,wrist braces,back brace,back braces|επιγονατίδα,επιγονατίδες
-vitamins|HE||vitamins,~vitamin,multivitamin,multivitamins,~supplement,~supplements,food supplement,food supplements|βιταμίνες,συμπλήρωμα διατροφής
+vitamins|HE||vitamins,~vitamin,multivitamin,multivitamins,~supplement,~supplements,food supplement,food supplements,supplement tablets,supplement tablet,vitamin tablets,vitamin tablet|βιταμίνες,συμπλήρωμα διατροφής
 protein_powder|HE||protein powder,protein powders,whey protein,protein shake,protein shakes|πρωτεΐνη σε σκόνη
 motion_sensor|HE||~motion sensor,~motion sensors,~motion detector,~motion detectors,~pir sensor,~pir sensors|ανιχνευτής κίνησης
 glucose_meter|HE||glucose meter,blood glucose meter|μετρητής σακχάρου,σακχαρόμετρο
 electric_shaver|BE||electric shaver,electric shavers,shaver,shavers,razor|ξυριστική μηχανή,ξυριστικές μηχανές,ξυριστική
 hair_clipper|BE||hair clipper,hair clippers,beard trimmer,trimmer|κουρευτική μηχανή,κουρευτική
 hair_dryer|BE||hair dryer,hair dryers,hairdryer|πιστολάκι,πιστολάκι μαλλιών,σεσουάρ
-hair_straightener|BE||hair straightener,hair straighteners,flat iron,~straighteners,~straightener|ισιωτική,ισιωτική μαλλιών,πρέσα μαλλιών
+hair_straightener|BE||hair straightener,hair straighteners,flat iron,~straighteners,~straightener,hair straightening iron,hair straightening irons,straightening iron,straightening irons|ισιωτική,ισιωτική μαλλιών,πρέσα μαλλιών
 electric_toothbrush|BE||electric toothbrush,electric toothbrushes|ηλεκτρική οδοντόβουρτσα
 epilator|BE||epilator,epilators|αποτριχωτική μηχανή
 shampoo|BE||shampoo,shampoos|σαμπουάν
@@ -501,7 +501,7 @@ slippers|FO|shoes|slippers,flip flops|παντόφλες,σαγιονάρες
 insoles|FO||insoles|πάτοι,ανατομικοί πάτοι
 watch|JW||watch,watches,wristwatch,wristwatches|ρολόι,ρολόγια,ρολόι χειρός,ρολόγια χειρός
 ring|JW||~ring,~rings,gold ring,silver ring,engagement ring,eternity band,eternity bands,wedding band,wedding bands|δαχτυλίδι,δαχτυλίδια
-necklace|JW||necklace,necklaces,~pendant,~pendants|κολιέ,μενταγιόν
+necklace|JW||necklace,necklaces,~pendant,~pendants,~gold chain,~gold chains,~silver chain,~silver chains,~neck chain,~neck chains,~mens chain,~mens chains,~curb chain,~belcher chain,~figaro chain,~snake chain,~cuban chain,~tennis chain,~men chain|κολιέ,μενταγιόν
 bracelet|JW||bracelet,bracelets|βραχιόλι,βραχιόλια
 earrings|JW||earrings,ear studs,stud earrings,ear cuff,ear cuffs,huggie hoops,huggie hoop,hoop earring|σκουλαρίκια,σκουλαρίκι
 charm|JW||~charm,~charms,bracelet charm,bracelet charms|γούρι,γούρια
@@ -559,7 +559,7 @@ food_storage|KI||food containers,lunch box,food storage containers|δοχεία 
 electric_grill|KI||electric griddle,electric griddles,teppanyaki grill,teppanyaki grills,table top grill,table top grills,tabletop grill,tabletop grills,health grill,health grills,contact grill,contact grills,indoor grill,indoor grills|γκριλιέρα,γκριλιέρες
 grill|GA||bbq,bbqs,barbecue,barbecues,barbeque,barbeques,grill,grills,gas grill,gas grills,gas bbq,gas bbqs,charcoal grill,charcoal grills,charcoal bbq,charcoal bbqs|ψησταριά,ψησταριές,μπάρμπεκιου,ψησταριά υγραερίου
 garden_furniture|GA||garden furniture,patio furniture,outdoor furniture,garden chairs,~garden table and chair,~garden table and chairs,~garden table and chair set,~garden table and chair sets,~outdoor table and chair,~outdoor table and chairs,~patio table and chair,~patio table and chairs,garden dining set,garden dining sets,garden lounge set,garden lounge sets,garden sofa set,garden sofa sets,garden bistro set,garden bistro sets,garden table set,garden table sets,rattan garden set,rattan garden sets,rattan furniture set,rattan furniture sets,patio set,patio sets,patio dining set,patio dining sets,outdoor dining set,outdoor dining sets,outdoor sofa set,outdoor sofa sets,outdoor lounge set,outdoor lounge sets,bistro set,bistro sets,garden table,garden tables,garden sofa,garden sofas,garden corner sofa,garden corner sofas,sun lounger,sun loungers,sunlounger,sunloungers,garden lounger,garden loungers,~patio,~bistro table and chair,~bistro table and chairs,garden chaise lounge,garden chaise lounges,garden chaise longue,garden chaise longues,outdoor chaise lounge,outdoor chaise lounges,~rattan furniture|έπιπλα κήπου,καρέκλες κήπου,τραπέζι κήπου
-parasol|GA||parasol,patio umbrella,sun umbrella|ομπρέλα βεράντας,ομπρέλα κήπου,ομπρέλα παραλίας
+parasol|GA||parasol,patio umbrella,sun umbrella,patio umbrellas,garden umbrella,garden umbrellas,outdoor umbrella,outdoor umbrellas,beach umbrella,beach umbrellas,cantilever umbrella,cantilever umbrellas,parasols|ομπρέλα βεράντας,ομπρέλα κήπου,ομπρέλα παραλίας
 parasol_base|GA||parasol base,parasol bases,umbrella base,umbrella bases,parasol stand,parasol stands,parasol weight,parasol weights|βάση ομπρέλας
 garden_swing|GA|garden_furniture|garden swing,garden swings,garden swing seat,garden swing seats,garden swing chair,garden swing chairs,swing chair,swing chairs,swing seat,swing seats,porch swing,porch swings|κούνια κήπου
 hammock|GA|garden_furniture|hammock,hammocks|αιώρα,αιώρες
@@ -668,6 +668,55 @@ hearing_aid|HE||hearing aid,hearing amplifier|ακουστικό βαρηκοΐ�
 wheelchair|HE||wheelchair,rollator,walking frame|αναπηρικό αμαξίδιο,περιπατητήρας
 shower_seat|HE||shower seat,shower seats,shower chair,shower chairs,shower stool,shower stools,bath seat,bath seats,bath chair,bath chairs|κάθισμα μπάνιου,καρέκλα μπάνιου,κάθισμα ντουζιέρας
 face_mask|HE||face mask,face masks|μάσκα προσώπου,μάσκες προσώπου
+meat_grinder|KI||meat grinder,meat grinders,meat mincer,meat mincers,~mincer,~mincers|κρεατομηχανή,κρεατομηχανές
+reading_glasses|JW||reading glasses|γυαλιά πρεσβυωπίας
+coffee_grinder|KI||coffee grinder,coffee grinders,coffee bean grinder,coffee bean grinders,burr grinder,burr grinders,burr coffee grinder,burr coffee grinders|μύλος καφέ,μύλοι καφέ
+hair_curler|BE||curling iron,curling irons,curling tong,curling tongs,curling wand,curling wands,hair curler,hair curlers,hair tongs,hair waver|ψαλίδι μαλλιών,ψαλίδια μαλλιών
+bird_feeder|GA||bird feeder,bird feeders,bird table,bird tables,bird house,bird houses,birdhouse,birdhouses,bird bath,bird baths,nest box,nest boxes|ταΐστρα πουλιών,ταΐστρες πουλιών
+life_jacket|BK||life jacket,life jackets,lifejacket,lifejackets,buoyancy aid,buoyancy aids,life vest,life vests|σωσίβιο,σωσίβια
+tea|KI||tea bag,tea bags,teabag,teabags,loose leaf tea,~green tea,~herbal tea|τσάι
+coffee|KI||~coffee beans,~coffee bean,~ground coffee,~instant coffee,~coffee pods,~coffee capsules|κόκκοι καφέ
+bakeware|KI||bakeware,baking tray,baking trays,baking sheet,baking sheets,baking tin,baking tins,oven tray,oven trays,roasting tin,roasting tins,roasting tray,roasting trays,cake tin,cake tins,muffin tin,muffin tins,loaf tin,loaf tins|ταψί,ταψιά
+watering_can|GA||watering can,watering cans|ποτιστήρι,ποτιστήρια
+mobility_scooter|HE||mobility scooter,mobility scooters|σκούτερ αναπηρίας
+camping_stove|BK||camping stove,camping stoves,camp stove,camp stoves,gas camping stove|γκαζάκι κάμπινγκ
+printer_3d|CO||3d printer,3d printers|τρισδιάστατος εκτυπωτής
+rugby_ball|BK||rugby ball,rugby balls|μπάλα ράγκμπι
+airbed|FU||air bed,air beds,airbed,airbeds,air mattress,air mattresses,inflatable bed,inflatable beds,inflatable mattress,inflatable mattresses,blow up bed,blow up beds|φουσκωτό στρώμα,φουσκωτά στρώματα
+radio|AV||~radio,~radios,dab radio,dab radios,digital radio,digital radios,clock radio,clock radios,portable radio,portable radios,fm radio,fm radios|ραδιόφωνο,ραδιόφωνα
+train_set|BK|toy|train set,train sets,model train,model trains,toy train,toy trains|τρενάκι,τρενάκια
+plug_socket|HT||~plug socket,~plug sockets,~power socket,~power sockets,~usb socket,~usb sockets,electrical socket,electrical sockets,wall socket,wall sockets|πρίζα,πρίζες
+metal_detector|BK||metal detector,metal detectors|ανιχνευτής μετάλλων
+decanter|KI||~decanter,~decanters,whisky decanter,whisky decanters,whiskey decanter,whiskey decanters,wine decanter,wine decanters|καράφα,καράφες
+teapot|KI||~teapot,~teapots,~tea pot,~tea pots,ceramic teapot,glass teapot|τσαγιέρα,τσαγιέρες
+wall_art|FU||~wall art,canvas art,~canvas print,~canvas prints,wall print,wall prints,wall poster,wall posters,art print,art prints,framed print,framed prints,~poster,~posters,~painting,~paintings|αφίσα,αφίσες,πίνακας ζωγραφικής,πίνακες ζωγραφικής
+heels|FO|shoes|heels,high heels,high heel shoes,high heeled shoes,heeled shoes,heeled sandals,stilettos,court shoes|ψηλοτάκουνα,ψηλά τακούνια
+laminator|CO||~laminator,~laminators,laminating machine,laminating machines,a4 laminator,a4 laminators,a3 laminator|πλαστικοποιητής
+notebook|CO||~notebook,~notebooks,~notepad,~notepads,~journal,~journals,writing pad,writing pads|σημειωματάριο,σημειωματάρια
+diary|CO||~diary,~diaries,desk diary,desk diaries|ημερολόγιο,ημερολόγια
+cabinet_handle|HT||cabinet handle,cabinet handles,cupboard handle,cupboard handles,drawer handle,drawer handles,cabinet knob,cabinet knobs,drawer knob,drawer knobs,cupboard knob,cupboard knobs|πόμολο ντουλαπιού,πόμολα ντουλαπιών
+pencil_sharpener|CO||pencil sharpener,pencil sharpeners|ξύστρα μολυβιών
+changing_bag|BK|bag|changing bag,changing bags,baby changing bag,baby changing bags,nappy bag,nappy bags|τσάντα αλλαγής
+oven_gloves|KI||oven glove,oven gloves,oven mitt,oven mitts|γάντια φούρνου
+tea_towel|KI||tea towel,tea towels|πετσέτα κουζίνας,πετσέτες κουζίνας
+laptop_stand|CO||laptop stand,laptop stands,laptop riser,laptop risers|βάση λάπτοπ
+mouse_mat|CO||mouse mat,mouse mats,mouse pad,mouse pads,mousepad,mousepads,desk mat,desk mats|μαξιλαράκι ποντικιού
+makeup_bag|JW|bag|makeup bag,makeup bags,make up bag,make up bags,cosmetic bag,cosmetic bags,toiletry bag,toiletry bags,wash bag,wash bags|νεσεσέρ
+vase|FU||vase,vases,flower vase,flower vases|βάζο,βάζα
+umbrella|JW||~umbrella,~umbrellas,golf umbrella,golf umbrellas,folding umbrella,folding umbrellas,walking umbrella,walking umbrellas|ομπρέλα βροχής,ομπρέλες βροχής
+tie|CL||~tie,~ties,necktie,neckties,neck tie,neck ties,silk tie,silk ties,bow tie,bow ties|γραβάτα,γραβάτες,παπιγιόν
+sink|FU||~sink,~sinks,kitchen sink,kitchen sinks,belfast sink,belfast sinks,bathroom sink,bathroom sinks,wash basin,wash basins|νεροχύτης,νεροχύτες,νιπτήρας,νιπτήρες
+generator|PT||~generator,~generators,inverter generator,inverter generators,petrol generator,petrol generators,diesel generator,diesel generators,portable generator,portable generators|γεννήτρια,γεννήτριες
+axe|HT||~axe,~axes,hand axe,hand axes,felling axe,felling axes,splitting axe,splitting axes,hatchet,hatchets,splitting maul,splitting mauls|τσεκούρι,τσεκούρια
+solar_panel|GA||solar panel,solar panels|φωτοβολταϊκό πάνελ,φωτοβολταϊκά πάνελ
+hot_tub|GA||hot tub,hot tubs,inflatable hot tub,inflatable hot tubs,jacuzzi,jacuzzis|υδρομασάζ
+drum_kit|AV||drum kit,drum kits,drum set,drum sets|ντραμς
+chess_set|BK||chess set,chess sets,chess board,chess boards,chessboard,chessboards|σκάκι
+sewing_machine|HA||sewing machine,sewing machines|ραπτομηχανή,ραπτομηχανές
+record_player|AV||record player,record players,turntable,turntables,vinyl player,vinyl players|πικάπ
+dolls_house|BK|toy|dolls house,dolls houses,doll house,doll houses,dollhouse,dollhouses|κουκλόσπιτο,κουκλόσπιτα
+rc_car|BK|toy|remote control car,remote control cars,remote controlled car,remote controlled cars,rc car,rc cars,radio controlled car,radio controlled cars|τηλεκατευθυνόμενο αυτοκίνητο
+ride_on_car|BK|toy|ride on car,ride on cars,ride on toy,ride on toys,electric ride on,kids electric ride on,kids ride on,kids electric car,kids electric cars|αυτοκίνητο για παιδιά
 """
 
 
@@ -823,6 +872,9 @@ refrigerator | fridge freezer: freezer
 freezer | chest freezer: chest
 fire_pit | chiminea
 sauna | infrared sauna: infrared; outdoor sauna: outdoor
+bird_feeder | bird table: table; bird house: house; bird bath: bath; nest box: nest
+bakeware | baking tray: tray; cake tin: cake; muffin tin: muffin; loaf tin: loaf; roasting tin: roasting
+tie | bow tie: bow; silk tie: silk
 heater | electric fire: fire; electric fireplace: fireplace; fireplace; fireplace stove: stove; log burner: burner; wood burner: burner
 water_heater | immersion heater: immersion
 iron | steam generator iron: generator
@@ -890,7 +942,7 @@ boots | ankle boot: ankle; wellies: wellington; welly: wellington; wellington bo
 sandals | slider
 slippers | flip flop: flip
 ring | gold ring: gold; silver ring: silver; engagement ring: engagement; eternity band: eternity; wedding band: wedding
-necklace | pendant
+necklace | pendant; gold chain; silver chain; neck chain: chain; mens chain: chain; curb chain: curb; belcher chain: belcher; figaro chain: figaro; snake chain: snake; cuban chain: cuban; tennis chain: tennis
 earrings | ear stud: stud; stud earring: stud; ear cuff: cuff; huggie hoop: huggie; hoop earring: hoop
 laptop_bag | laptop sleeve: sleeve
 handbag | shoulder bag: shoulder; crossbody bag: crossbody; tote bag: tote
@@ -943,7 +995,7 @@ hammer | mallet; rubber mallet: mallet; sledge hammer: sledge; sledgehammer: sle
 garden_shed | bike shed: bike; metal shed: metal
 multimeter | clamp meter: clamp
 tile_cutter | tile saw: saw
-fan | ceiling fan light: ceiling light; ceiling fan with light: ceiling light; fan light: light
+fan | tower fan: tower; desk fan: desk; pedestal fan: pedestal; floor fan: floor; ceiling fan light: ceiling light; ceiling fan with light: ceiling light; fan light: light
 tv_stand | tv corner stand: corner; corner tv stand: corner; corner tv unit: corner
 storage_cabinet | drinks cabinet: drinks; cocktail cabinet: cocktail; bar cabinet: bar; home bar cabinet: bar; wine cabinet: wine
 mattress_topper | foam topper: foam; memory foam topper: memory foam
