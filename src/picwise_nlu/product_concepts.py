@@ -96,8 +96,8 @@ piv_unit|HA|ventilation_unit|piv unit,piv units,piv fan,piv fans,positive input 
 air_purifier|HA||air purifier,air purifiers|καθαριστής αέρα,καθαριστές αέρα,ιονιστής
 fire_pit|GA||fire pit,fire pits,firepit,firepits,fire bowl,fire bowls,chiminea,chimineas|εστία φωτιάς,εστίες φωτιάς
 sauna|GA||sauna,saunas,outdoor sauna,outdoor saunas,infrared sauna,infrared saunas,sauna cabin,sauna cabins|σάουνα,σάουνες
-heater|HA||heater,heaters,electric heater,electric heaters,radiator heater,electric fire,electric fires,electric fireplace,electric fireplaces,fireplace,fireplaces,fireplace stove,fireplace stoves,log burner,log burners,wood burner,wood burners|θερμάστρα,θερμάστρες,καλοριφέρ λαδιού,αερόθερμο,τζάκι,ηλεκτρικό τζάκι
-radiator|HA|heater|radiator,radiators,designer radiator,designer radiators,vertical radiator,vertical radiators,towel radiator,towel radiators,oil filled radiator,oil filled radiators|καλοριφέρ
+heater|HA||heater,heaters,electric heater,electric heaters,electric fire,electric fires,electric fireplace,electric fireplaces,fireplace,fireplaces,fireplace stove,fireplace stoves,log burner,log burners,wood burner,wood burners|θερμάστρα,θερμάστρες,καλοριφέρ λαδιού,αερόθερμο,τζάκι,ηλεκτρικό τζάκι
+radiator|HA|heater|radiator,radiators,radiator heater,radiator heaters,designer radiator,designer radiators,vertical radiator,vertical radiators,towel radiator,towel radiators,oil filled radiator,oil filled radiators|καλοριφέρ
 cooker_hood|HA||cooker hood,cooker hoods,extractor hood,extractor hoods,range hood,range hoods,kitchen extractor,kitchen extractors|απορροφητήρας,απορροφητήρες
 fan|HA||fan,fans,electric fan,ceiling fan light,ceiling fan lights,ceiling fan with light,ceiling fans with lights,fan light,fan lights,pedestal fan,pedestal fans,floor fan,floor fans|ανεμιστήρας,ανεμιστήρες
 tower_fan|HA|fan|tower fan,tower fans|ανεμιστήρας κολώνα,ανεμιστήρες κολώνα

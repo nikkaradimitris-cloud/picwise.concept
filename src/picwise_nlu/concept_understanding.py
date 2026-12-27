@@ -1950,7 +1950,7 @@ def annotate_product_concepts(product_type: str, category: str, title: str) -> f
         kinds = kinds - {"tyres"} | {"motorcycle_tyres"}
     if kinds == {"chair"} and _A_STOOL_RE.match(title):
         kinds = frozenset({"stool"})
-    return _with_context_markers(kinds, category, title)
+    return _with_context_markers(kinds, category, title, product_type)
 
 
 def kinds_before_the_aisle_rule(product_type: str, category: str, title: str) -> frozenset[str]:
@@ -1965,7 +1965,7 @@ def kinds_before_the_aisle_rule(product_type: str, category: str, title: str) ->
     if golfs is not None:
         return golfs
     return _with_context_markers(
-        _annotate_kinds(product_type, category, title, aisle_rule=False), category, title
+        _annotate_kinds(product_type, category, title, aisle_rule=False), category, title, product_type
     )
 
 
@@ -2004,10 +2004,19 @@ def _golfs_kinds(product_type: str, category: str, title: str) -> frozenset[str]
     return frozenset({*broader_concepts(kind), *juniors})
 
 
-def _with_context_markers(kinds: frozenset[str], category: str, title: str) -> frozenset[str]:
+def _with_context_markers(kinds: frozenset[str], category: str, title: str, product_type: str = "") -> frozenset[str]:
     if not kinds or kinds & {ACCESSORY_MARKER, UNCERTAIN_MARKER}:
         return kinds
+    if not kinds.isdisjoint(_kinds_worn()) and _FOR_RIDING_RE.search(f"{product_type} | {category} | {_title_lead(title)}"):
+        kinds = kinds | {RIDING_MARKER}
     return kinds | _product_context_markers(category, title)
+
+
+@lru_cache(maxsize=1)
+def _kinds_worn() -> frozenset[str]:
+    """Clothes, shoes and gloves, but for what is a motorcyclist's by its own name."""
+    worn = {kind for kind, concept in get_product_concepts_by_id().items() if concept.mega_category_id in _WORN_CATEGORIES}
+    return frozenset(kind for kind in worn | {"gloves"} if "motorcycle" not in kind)
 
 
 def _annotate_kinds(product_type: str, category: str, title: str, *, aisle_rule: bool = True) -> frozenset[str]:
@@ -2317,6 +2326,17 @@ _JUNIOR_WORDS = frozenset(
     "kid kids kid's junior juniors junior's child child's children childrens children's youth youths boy boys boy's girl girls girl's "
     "toddler toddlers son daughter grandson granddaughter".split()
 )
+
+# What is worn on a motorcycle: 253 of the 429 answers to "jacket" and 70 of the 80 to "boots" were Webbs's armoured ones
+# (27 December 2026). "Motorcycle jacket" and "biker boots" ask for them, and so does a word that no other jacket carries
+# (`search_selection._select_products_for_concept`).
+RIDING_MARKER = "__riding__"
+_FOR_RIDING_RE = re.compile(r"(?<!\w)(?:motorcycles?|motorbikes?|motorcyclists?|motocross|moto-?x)(?!\w)", flags=re.IGNORECASE)
+_RIDING_WORDS = frozenset(
+    "motorcycle motorcycles motorcyclist motorcyclists motorbike motorbikes motocross moto motox scooter bike bikes biker bikers "
+    "biking riding rider riders armoured armored".split()
+)
+_WORN_CATEGORIES = frozenset({"clothing_apparel_workwear", "footwear_shoes_sneakers_boots"})
 
 _PET_WORDS = frozenset(
     normalize_understanding_text(word)
@@ -3775,6 +3795,8 @@ def query_allows_context(tokens: tuple[str, ...], marker: str) -> bool:
         return bool(words & _CAMPING_WORDS)
     if marker == JUNIOR_MARKER:
         return bool(words & _JUNIOR_WORDS)
+    if marker == RIDING_MARKER:
+        return bool(words & _RIDING_WORDS)
     return True
 
 

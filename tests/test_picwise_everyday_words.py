@@ -14,7 +14,7 @@ for folder in (HERE, ROOT, ROOT / "src"):
 
 from picwise_nlu.common_words import SPELT_RIGHT
 from picwise_nlu.concept_understanding import (
-    ACCESSORY_MARKER, UNCERTAIN_MARKER, annotate_product_concepts, understand_product_query,
+    ACCESSORY_MARKER, RIDING_MARKER, UNCERTAIN_MARKER, annotate_product_concepts, understand_product_query,
 )
 from picwise_nlu.everyday_words import kind_of_a_set, name_of, second_kind
 from picwise_nlu.product_concepts import broader_concepts, get_product_concepts_by_id
@@ -364,6 +364,43 @@ class ASearchTests(unittest.TestCase):
             ("heated propagator", {"Fixturon Heated Propagator"}),
             # The one Garmin in the shops is a golfer's watch: "garmin watch" had come to show three smartwatches, "not garmin".
             ("garmin watch", {"Garmin Approach S70 47mm Golf GPS Watch"}),
+        ):
+            with self.subTest(query=query):
+                answer = select_provider_products_for_query(query, products, shown=12)
+                self.assertEqual({product.title for product in answer.selected_products}, titles)
+
+    def test_what_is_worn_on_a_motorcycle_is_shown_to_who_asks_for_it(self) -> None:
+        """253 of the 429 answers to "jacket", and 70 of the 80 to "boots", were a motorcycle shop's armoured ones."""
+        coats, shoes = CLOTHES + "Outerwear > Coats & Jackets", "Apparel & Accessories > Shoes"
+        for title, shelf, kind, marked in (
+            ("Fixturon Mesh Motorcycle Jacket Black Mens", coats, "jacket", True),
+            ("Fixturon Titan Waterproof Motorcycle Boots Black", "Apparel & Accessories > Shoes", "boots", True),
+            ("Fixturon Black Leather Biker Jacket", coats, "jacket", False),
+        ):
+            with self.subTest(title=title):
+                read = kinds(title, shelf, "Boots" if kind == "boots" else "Jackets")
+                self.assertIn(kind, read)
+                self.assertEqual(RIDING_MARKER in read, marked)
+        rows = (
+            ("Fixturon Puffer Jacket Navy", coats), ("Fixturon Parka Coat Green Waterproof", coats), ("Fixturon Quilted Jacket Red", coats),
+            ("Ridewell Mesh Motorcycle Jacket Black", coats), ("Ridewell Leather Motorcycle Jacket Brown", coats),
+            ("Ridewell Waterproof Motorcycle Jacket", coats), ("Fixturon Winter Boots Brown", shoes), ("Ridewell Road Motorcycle Boots Black", shoes),
+        )
+        products = tuple(
+            ProviderProduct(
+                provider_key="awin", provider_product_id=f"r{place}", title=title, brand=title.split()[0], category_text=shelf,
+                product_url=f"https://fixture.example.invalid/out/r{place}", image_url=f"https://fixture.example.invalid/img/r{place}.jpg",
+                price_text=f"{40 + place * 7}.00", availability_text="in stock", currency="GBP",
+                raw={"merchant_name": "Fixture Store One", "product_type": "", "google_product_category": shelf, "ean": _ean(500000192000 + place)},
+            )
+            for place, (title, shelf) in enumerate(rows)
+        )
+        ordinary = {title for title, _shelf in rows[:3]}
+        for query, titles in (
+            ("jacket", ordinary), ("waterproof jacket", {"Fixturon Parka Coat Green Waterproof"}), ("boots", {"Fixturon Winter Boots Brown"}),
+            ("motorcycle jacket", {title for title, _shelf in rows[3:6]}), ("motorbike jacket", {title for title, _shelf in rows[3:6]}),
+            # Nothing else answers these: no other jacket is of leather, and the maker makes no other.
+            ("leather jacket", {"Ridewell Leather Motorcycle Jacket Brown"}), ("ridewell jacket", {title for title, _shelf in rows[3:6]}),
         ):
             with self.subTest(query=query):
                 answer = select_provider_products_for_query(query, products, shown=12)

@@ -20,6 +20,7 @@ from picwise_nlu.concept_understanding import (
     CATEGORY_FIELD_SEPARATOR,
     JUNIOR_MARKER,
     PET_MARKER,
+    RIDING_MARKER,
     UNCERTAIN_MARKER,
     ConceptReading,
     annotate_product_concepts,
@@ -1531,8 +1532,8 @@ def _context_allows_member(
     A pet product answers a search that names a pet ("dog bed") or a kind that is for
     pets ("cat litter"), never a plain "bed" or "sofa" or "toy". A camping product
     answers furniture searches only when the buyer says camping: "bed" is not answered
-    with a camping cot. A child's golf club answers a search that says a child. Owner rule of 2026-10-16: the kind asked
-    for, and only that.
+    with a camping cot. A child's golf club answers a search that says a child, and a jacket for riding a motorcycle
+    one that says so. Owner rule of 2026-10-16: the kind asked for, and only that.
     """
     if PET_MARKER in concepts:
         pet_kind = bool({"pet", "dog", "cat"} & set(concept_id.split("_")))
@@ -1546,6 +1547,8 @@ def _context_allows_member(
             and not query_allows_context(query_tokens, CAMPING_MARKER)
         ):
             return False
+    if RIDING_MARKER in concepts and not query_allows_context(query_tokens, RIDING_MARKER):
+        return False
     return JUNIOR_MARKER not in concepts or query_allows_context(query_tokens, JUNIOR_MARKER)
 
 
@@ -2952,6 +2955,11 @@ def _none_of_the_narrower_kind(
     return replace(empty, try_first=str(broader.primary_english or "") if broader is not None else "")
 
 
+def _scopes_of(fields: dict[str, str]) -> dict[tuple[str, ...], str]:
+    """A product's words, by the fields each kind of filter is looked for in."""
+    return {scope: " ".join(fields[name] for name in scope if fields.get(name)) for scope in _SCOPES}
+
+
 def _select_products_for_concept(
     reading: ConceptReading,
     eligible: tuple[ProviderProduct, ...],
@@ -2982,8 +2990,13 @@ def _select_products_for_concept(
     holds, a multiple of `safe_max`.
     """
 
+    # Clothes for riding a motorcycle that the search does not ask for. They answer it only when nothing else does: no other
+    # product of the kind, of the maker it names, or with all of its words ("leather jacket", with no other of leather).
+    ridden_in: list[tuple[ProviderProduct, dict[str, str]]] = []
+
     def members_for(concept_id: str) -> list[tuple[ProviderProduct, dict[str, str]]]:
         rows = []
+        ridden_in.clear()
         # Only the products that may be members are read (`_kind_index`), each judged
         # as when every product was.
         index = _kind_index(eligible, eligible_fields)
@@ -2993,6 +3006,8 @@ def _select_products_for_concept(
             if concept_id in concepts:
                 if _context_allows_member(concepts, concept_id, reading.tokens):
                     rows.append((product, fields))
+                elif RIDING_MARKER in concepts and _context_allows_member(concepts - {RIDING_MARKER}, concept_id, reading.tokens):
+                    ridden_in.append((product, fields))
             elif not concepts and _unannotated_product_names_concept(
                 fields, reading.feed_terms, concept_id
             ):
@@ -3008,13 +3023,13 @@ def _select_products_for_concept(
     # products (`category_scope.settle_kinds`), and no other product is put in its place, none
     # of its broader kind ("backpack" is no search for bags) and none found by its words.
     closed = category_scope.kind_closed(concept_id)
-    members = members_for(concept_id)
+    members = members_for(concept_id) or list(ridden_in)
     if (not members and reading.fallback_concept_id and not closed
             and not category_scope.kind_closed(reading.fallback_concept_id)):
         # None of the narrower kind ("σκούπα ρομπότ"): answer with the broader kind it
         # belongs to and say which word of the name could not be honoured. One product
         # of the narrower kind is answer enough: fewer and right (owner, 2026-10-16).
-        broader_members = members_for(reading.fallback_concept_id)
+        broader_members = members_for(reading.fallback_concept_id) or list(ridden_in)
         if broader_members and narrower_none.shows_none(concept_id):
             # With its switch on, none of it either, as a kind with none shows; its broader
             # kind is the first search the page offers to try (question (8) of 2026-12-25,
@@ -3049,6 +3064,8 @@ def _select_products_for_concept(
 
     if brand is not None and brand_words:
         own = _brand_members(brand, brand_words, members, eligible, eligible_fields)
+        if own is None and ridden_in:
+            own = _brand_members(brand, brand_words, ridden_in, eligible, eligible_fields)
         if own is not None:
             members = own
             named = set(brand_words)
@@ -3072,13 +3089,13 @@ def _select_products_for_concept(
         )
 
     units = units_of()
-    haystacks = [
-        {
-            scope: " ".join(fields[name] for name in scope if fields.get(name))
-            for scope in _SCOPES
-        }
-        for _product, fields in members
-    ]
+    haystacks = [_scopes_of(fields) for _product, fields in members]
+    if ridden_in and units and not any(all(_carries(unit, haystack) for unit in units) for haystack in haystacks):
+        held = {id(product) for product, _fields in members}
+        for row in ridden_in:
+            haystack = _scopes_of(row[1])
+            if id(row[0]) not in held and all(_carries(unit, haystack) for unit in units):
+                members, haystacks = [*members, row], [*haystacks, haystack]
     nowhere = frozenset(
         unit.terms
         for unit in units
