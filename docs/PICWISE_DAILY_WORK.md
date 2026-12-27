@@ -138,10 +138,18 @@ limit, 91 pages answered).
    `?s=ig`, `?s=pin`), numbers only, no cookie, nothing kept of a person; the same word passed on
    in Awin's own click reference, so that a commission says which channel brought it. First read
    what the privacy page and the home page's "Zero Cookies & Tracking" say: a change of their
-   words is his.
+   words is his. **Its second half built 28/12, nothing of the privacy page changed** (it names the
+   referrer among the technical logs, and Awin's processing once one follows a link; the word is a
+   channel's): the presses counted under the word of the page they were pressed on, read-only
+   (`count_searches.page_word`, `fd4fe3d`); the word passed on as Awin's click reference by the button
+   pressed on that page (`picwise_app.channel_word`, `clickref=pin`), behind
+   `data/channel_word_switch.json`, off, on `claude/channel-word`; it prepares nothing. Its
+   «ανέβασε» is put to him only once the count shows visits from our links.
 4. Questions (5), (6) and (7) of 25/12 (a shop's main category changes only by a clear margin; the
    strategy's decision 4; a product back within 7 nights of its cut waits for its category), each
-   behind its switch with its numbers. **(7) built 26/12** (`e15ddc4`, `returning_needs_category` in
+   behind its switch with its numbers. **(5) and (7) on the site since 28/12 00:06 Athens** (the
+   release of the session of his Project, `6d33633`: `main_margin` 0.05, `returning_needs_category`
+   true). **(7) built 26/12** (`e15ddc4`, `returning_needs_category` in
    `data/checks_switch.json`, off). **(5) built 26/12** (`e3681af`, `main_margin` in
    `data/shop_cap_switch.json`, 0; the night's note names each capped shop's second category). **(6)
    built 26/12** (`cc0490c`, `shared_first` in `data/shop_cap_switch.json`, off; trial 51874468780: the
@@ -171,6 +179,11 @@ limit, 91 pages answered).
    Supermetrics' trial ended on 30/11).
 6. **The price-drop notice** he asked for on 9/12 («θέλω να φτιαχτεί ο μηχανισμός για την ενημέρωση
    της πτώσης τιμής»): not built; what it keeps of a visitor is read against the privacy page first.
+   **Specified 28/12** (`docs/PICWISE_PRICE_DROP_NOTICE_SPEC.md`): first a notice on the visitor's
+   own device (the browser asks one public list of the night's lower prices and compares its own
+   favourites; none of them is sent, as the privacy page promises); its words and look, and one
+   sentence of the privacy page, are his. A notice that brings the visitor back (a browser's push, an
+   email) keeps personal data: his, once the first shows use.
 7. **The next round of applications at Awin,** when step 1 is on the site and step 3 counts 200
    visits a week: his yes is given (25/12). Of the 67 answers to the first, 54 were no, and by his
    rule of 21/11 a shop that says no leaves the site: so not before.
