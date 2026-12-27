@@ -486,7 +486,23 @@ def resolve_live_search(
     # Of a general word the kinds its letters matched say nothing: "pet supplies" had asked between office and power
     # supplies. The page says that no product was found, and what PicWise covers.
     if resolution is None:
-        return replace(resolve(raw_query, fitting_for), provider_feed_ambiguous_product_families=())
+        found = resolve(raw_query, fitting_for)
+        if general is not None and found.provider_feed_selected_products:
+            # The shops have nothing of what is meant, and the word's letters found what only says it: "swimming" a pair
+            # of cufflinks, "cricket" a lapel's pin.
+            found = replace(
+                found,
+                provider_feed_selected_products=(),
+                provider_feed_more_products=(),
+                provider_feed_selected_count=0,
+                provider_feed_matched_count=0,
+                provider_feed_total_count=0,
+                provider_feed_recommended_product_id=None,
+                provider_feed_cheapest_product_ids=(),
+                provider_feed_selection_status="insufficient_relevant_products",
+                provider_feed_unmatched_query_terms=(),
+            )
+        return replace(found, provider_feed_ambiguous_product_families=())
     return replace(
         resolution,
         provider_feed_ambiguous_product_families=asks_between(raw_query, families, resolution.provider_feed_unmatched_query_terms),

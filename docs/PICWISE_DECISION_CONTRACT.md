@@ -820,8 +820,18 @@ could not ask well, "vitamins" showed perfume, and "quilt cover" and "car cover"
     ("tennis", "squash", "padel", "yoga") shows what it is played with first: its cheapest is a grip.
 15. **A dining table sold with its chairs seats as many**: "6 seater dining set" is answered by "Dining Table + 6 Chairs". A golf
     club is asked for by its number as its shop writes it ("3 wood": "Loft:3Wood 15*").
+16. **The first cards of what is typed most were read by eye** (27 December 2026, 606 searches), and what stood wrong is apart now:
+    pads from racing wheels and flight sticks ("controller" shows no stick; they answer their own names), staple guns from nail guns,
+    soft toys from sweaters and squeezed ones, a dog's toys from miniatures with a dog, a belt for lifting weights from one for
+    trousers, a parasol from the table with a hole for it. "Double wardrobe" is one of two doors. What no shop has ("lampshade",
+    "vinyl", "cctv", "headphone stand", "swimming", "fishing") says so, and shows nothing that only says the word.
+17. **The Recommended is an ordinary one of its kind**: where the middle one by price is a set of two things ("Kettle & Toaster Set")
+    or a piece of its year ("1997 Vintage ..."), it is the nearest that is neither, if at least one in three is not.
+18. **A title that is obscene, or that says of a supplement or a tincture that it treats an illness, is not shown at all**
+    (`eligibility.title_not_shown`): children use the site, Google's safe search reads it, and British law lets nobody advertise such a
+    cure. Only the coarse words count, each as no other product says it: a "bastard" file and a door's "knob" stay.
 
-Pinned by `tests/test_picwise_everyday_words.py` and `tests/test_picwise_strict_kind_reading.py`.
+Pinned by `tests/test_picwise_everyday_words.py`, `tests/test_picwise_first_cards.py` and `tests/test_picwise_strict_kind_reading.py`.
 
 ## Offers first, decided by the owner, 2026-11-01
 

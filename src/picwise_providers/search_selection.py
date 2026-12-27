@@ -34,6 +34,7 @@ from picwise_nlu.concept_understanding import (
     kinds_named_by_word,
     query_allows_context,
     read_condition_request,
+    sold_with_another,
     strip_accents_if_needed,
     suggest_product_names,
     title_past_its_brand,
@@ -1528,7 +1529,11 @@ _FURNITURE_MEGA_CATEGORY = "furniture_living_storage_smart_home"
 _FOR_WHOM_MARKERS = frozenset({RIDING_MARKER, JUNIOR_MARKER})
 # Narrower kinds that the plain name of their broader one does not mean: "fan" asks for what cools a person, and 620 of its 970
 # answers moved a building's air out, for up to £8,226. They answer their own name, a maker's and a word of theirs alone.
-_NOT_MEANT_BY: dict[str, frozenset[str]] = {"fan": frozenset({"ventilation_fan"})}
+# "Controller" and "PS5 controller" opened with a flight stick at £170.
+_NOT_MEANT_BY: dict[str, frozenset[str]] = {
+    "fan": frozenset({"ventilation_fan"}),
+    "game_controller": frozenset({"racing_wheel", "flight_stick"}),
+}
 
 
 def _context_allows_member(
@@ -1727,9 +1732,14 @@ _LINES_OF_A_KIND = {
     ("table", "dining-set"): _DINING_SET_NAMES,
     ("garden_furniture", "table-and-chairs"): _GARDEN_SET_NAMES,
     ("garden_furniture", "table"): (
-        r"\A(?!.*(?<!\w)(?:sets?|bistro)(?!\w))(?:(?!(?<!\w)(?:with|for)(?!\w)).)*(?<!\w)tables?(?!\w)"
+        # "Garden Table with Parasol Hole - Only 2Pcs Black Chairs" is the two chairs.
+        r"\A(?!.*(?<!\w)(?:sets?|bistro|only \d+ ?pcs)(?!\w))(?:(?!(?<!\w)(?:with|for)(?!\w)).)*(?<!\w)tables?(?!\w)"
     ),
     ("garden_furniture", "bistro"): r"bistro\s+(?:[\w-]+\s+)?(?:sets?|tables?|chairs?)(?!\w)",
+    # A wardrobe is single, double or triple by its doors, which is how its shops write it.
+    ("wardrobe", "single"): r"(?<!\w)(?:single(?!\w)|(?:1|one)[\s-]?doors?(?!\w))",
+    ("wardrobe", "double"): r"(?<!\w)(?:double(?!\w)|(?:2|two)[\s-]?doors?(?!\w))",
+    ("wardrobe", "triple"): r"(?<!\w)(?:triple(?!\w)|(?:3|three)[\s-]?doors?(?!\w))",
     ("tyres", "winter"): _WINTER_LINES,
     ("tyres", "all-season"): _ALL_SEASON_LINES,
     ("tyres", "all-weather"): _ALL_SEASON_LINES,
@@ -2885,6 +2895,8 @@ def _median_recommendation(ordered: list[_PricedProduct]) -> tuple[int | None, s
     - it must carry an EAN/GTIN, so that "not cheaper elsewhere on PicWise" can be
       known. If the middle product has none, the product nearest to it in price that
       has one; of two equally near, the cheaper;
+    - a set of two things ("Kettle & Four-Slice Toaster Set") or a vintage piece of its year gives its place to the
+      nearest product that is neither, where at least one in three is not (`_stands_apart`, 27 December 2026);
     - with no product carrying one, there is no Recommended, and the cheapest are shown.
 
     The card says "Mid-priced for this category", so the nearest product with a code
@@ -2911,7 +2923,26 @@ def _median_recommendation(ordered: list[_PricedProduct]) -> tuple[int | None, s
             best = (rank, index)
     if best is None:
         return None, "no_product_code"
+    if _stands_apart(ordered[best[1]].product.title):
+        may_be = [
+            (abs(entry.price - middle_price), entry.price, index)
+            for index, entry in enumerate(ordered[:counted])
+            if entry.key.startswith("gtin:") and lowest < entry.price < highest
+        ]
+        ordinary = [rank for rank in may_be if not _stands_apart(ordered[rank[2]].product.title)]
+        if ordinary and 3 * len(ordinary) >= len(may_be):
+            return min(ordinary)[2], "recommended"
     return best[1], "recommended"
+
+
+# "1997 Vintage Chanel Logo Clip-On Earrings", "2007 Chanel Logo Belt": worn before, as their shop says by the year.
+_OF_ITS_YEAR_RE = re.compile(r"\A\W*(?:19[3-9]\d|20[01]\d)s?\s", flags=re.IGNORECASE)
+
+
+def _stands_apart(title: str) -> bool:
+    """Is a product no first example of its kind: two things sold as one ("toaster" had a kettle and toaster set for its
+    Recommended), or a piece of 1997 ("earrings", £975)?"""
+    return bool(_OF_ITS_YEAR_RE.match(str(title or ""))) or sold_with_another(str(title or ""))
 
 
 # How a product made for another brand's says so ("Compatible ... Canon", "Replacement

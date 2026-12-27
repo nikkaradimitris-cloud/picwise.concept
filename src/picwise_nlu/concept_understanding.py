@@ -1857,6 +1857,9 @@ _NAMED_ALIKE = {
     "inspection_mirror": re.compile(r"(?<!\w)creepers?(?!\w)", flags=re.IGNORECASE),
     # A laptop's own screen sold as a part ("Lenovo HD IPS disply uni for"), its shop's spelling.
     "monitor": re.compile(r"(?<!\w)disply\s+(?:uni|for)", flags=re.IGNORECASE),
+    # A top that makes a table for it of another; a gear stick or a rim that fits a racing wheel one has.
+    "game_table": re.compile(r"(?<!\w)conversion\s+top(?!\w)", flags=re.IGNORECASE),
+    "game_controller": re.compile(r"(?<!\w)(?:add-?\s?on|shifter|handbrake)(?!\w)", flags=re.IGNORECASE),
     # A laptop's or a till's screen filed under televisions, the cheapest "TV" of all.
     "television": re.compile(r"\A(?!.*(?<!\w)(?:tvs?|televisions?|smart)(?!\w)).*(?<!\w)(?:led|lcd)\s+disp\w*", flags=re.IGNORECASE),
 }
@@ -1866,6 +1869,18 @@ _A_STORAGE_ARCH_RE = re.compile(r"(?<!\w)(?:storage arch|(?:bike|storage) tent)(
 # and two of the three cheapest "19 inch tyres" were such (2026-12-26).
 _A_MOTORCYCLE_S_TYRE_RE = re.compile(r"(?<!\w)(?:m/c|scooter|\d{2,3}/\d{2,3}\s?d\s?\d{2})(?!\w)", flags=re.IGNORECASE)
 # A stool a shop files with the chairs, named so before what it has or is for, no chair in its title.
+# What stands beside a parasol, has a hole for one, or hangs from one: a table, a lounge set, a heater.
+_BESIDE_A_PARASOL_RE = re.compile(
+    r"(?<!\w)(?:parasol|umbrella) (?:hole|patio heater|heater|lights?|base|stand|cover)(?!\w)|(?<!\w)(?:set|table|sofa|lounge)(?!\w).*(?<!\w)parasol(?!\w)",
+    flags=re.IGNORECASE,
+)
+# Squeezed and stretched in the hand, whatever its shop's shelf of soft toys says.
+_SQUEEZED_RE = re.compile(r"(?<!\w)(?:squish\w*|squash\w*|stress ball|stretchy?|fidget|sensory|scrunchems)(?!\w)", flags=re.IGNORECASE)
+_DRAWN_WITH_BEARS_RE = re.compile(r"(?<!\w)(?:teddy(?: bears?)?|bears?) (?:design|print|pattern|graphic|theme)(?!\w)|(?<!\w)tea set(?!\w)", flags=re.IGNORECASE)
+_A_PET_S_RE = re.compile(r"(?<!\w)(?:for (?:cats?|dogs?|pets?|pupp(?:y|ies)|kittens?)|(?:dog|cat|pet|puppy|kitten) (?:chew )?toys?)(?!\w)", flags=re.IGNORECASE)
+_NAILS_AND_STAPLES_RE = re.compile(r"(?<!\w)(?:nail(?:er)?s?(?: gun)? (?:and|&|/) staple(?:r|s)?|staple(?:r|s)?(?: gun)? (?:and|&|/) (?:\w+ ){0,3}nail(?:er|s)?)(?!\w)", flags=re.IGNORECASE)
+# A scent says so of itself, on any shelf: MoreThisWay files an eau de parfum with the blenders.
+_AN_EAU_RE = re.compile(r"(?<!\w)eau de (?:(parfum)|(toilette)|cologne)(?!\w)", flags=re.IGNORECASE)
 _A_STOOL_RE = re.compile(
     r"\A(?!.*(?<!\w)(?:arm)?chairs?(?!\w))(?:(?!(?<!\w)(?:with|and|for)(?!\w)|[&+]).)*(?<!\w)stools?(?!\w)", flags=re.IGNORECASE
 )
@@ -1937,6 +1952,8 @@ def annotate_product_concepts(product_type: str, category: str, title: str) -> f
         return golfs
     set_of_many = kind_of_a_set(category, title)
     kinds = frozenset(broader_concepts(set_of_many)) if set_of_many else _annotate_kinds(product_type, category, title)
+    if "parasol" in kinds and _BESIDE_A_PARASOL_RE.search(title):
+        kinds = frozenset({UNCERTAIN_MARKER})
     if not kinds or kinds == {UNCERTAIN_MARKER} or kinds == {ACCESSORY_MARKER}:
         # Left without a kind or in doubt: Google's shelf and the title's own noun, where the two agree (`everyday_words`).
         second = second_kind(product_type, category, title, an_accessory=kinds == {ACCESSORY_MARKER})
@@ -1950,7 +1967,36 @@ def annotate_product_concepts(product_type: str, category: str, title: str) -> f
         kinds = kinds - {"tyres"} | {"motorcycle_tyres"}
     if kinds == {"chair"} and _A_STOOL_RE.match(title):
         kinds = frozenset({"stool"})
-    return _with_context_markers(kinds, category, title, product_type)
+    return _with_context_markers(_as_its_title_says(kinds, title), category, title, product_type)
+
+
+_A_SET_OF_THINGS_RE = re.compile(r"(?<!\w)(?:set|bundle|combo)(?!\w)", flags=re.IGNORECASE)
+_JOINED_RE = re.compile(r"\s(?:&|\+|and|with)\s|,\s", flags=re.IGNORECASE)
+
+
+@lru_cache(maxsize=4096)
+def sold_with_another(title: str) -> bool:
+    """Does a title sell two things of different kinds as one: "Kettle & Four-Slice Toaster Set"?"""
+    if not _A_SET_OF_THINGS_RE.search(str(title or "")):
+        return False
+    named = [head for part in _JOINED_RE.split(title) for head in [_head_of_text(part)] if head not in (None, ACCESSORY_MARKER, UNCERTAIN_MARKER)]
+    return any(not _related(first, second) for at, first in enumerate(named) for second in named[at + 1 :])
+
+
+def _as_its_title_says(kinds: frozenset[str], title: str) -> frozenset[str]:
+    """The kinds of a product whose shelf holds two things that its title tells apart."""
+    if "toy" in kinds and _A_PET_S_RE.search(title):
+        return frozenset({"pet_toy"})
+    if "soft_toy" in kinds and (_SQUEEZED_RE.search(title) or _DRAWN_WITH_BEARS_RE.search(title)):
+        return kinds - {"soft_toy"}
+    if "welder" in kinds and re.search(r"(?<!\w)plastic weld", title, flags=re.IGNORECASE):
+        return frozenset({UNCERTAIN_MARKER})
+    if kinds & {"nail_gun", "staple_gun"} and _NAILS_AND_STAPLES_RE.search(title):
+        return frozenset({"nail_gun", "staple_gun"})
+    scent = _AN_EAU_RE.search(title) if kinds and not kinds & {ACCESSORY_MARKER, "perfume", "body_mist", "candle", "reed_diffuser"} else None
+    if scent:
+        return frozenset({"perfume", *(("eau_de_parfum",) if scent[1] else ("eau_de_toilette",) if scent[2] else ())})
+    return kinds
 
 
 def kinds_before_the_aisle_rule(product_type: str, category: str, title: str) -> frozenset[str]:
@@ -2026,6 +2072,9 @@ def kinds_worn() -> frozenset[str]:
 def _annotate_kinds(product_type: str, category: str, title: str, *, aisle_rule: bool = True) -> frozenset[str]:
     # A shop's own path of shelves is read at its narrowest shelf (`_shop_path_type`).
     product_type = _shop_path_type(product_type)
+    if normalize_understanding_text(product_type) == "table tennis":
+        # The sport, not something for a table: fifteen tables were read as accessories of one.
+        product_type = ""
     # A fitter's tap and a joiner's router, on their own shelves (`aisle_words.title_on_its_shelf`).
     title = title_on_its_shelf(title, category)
     # What follows a spaced "+" in a type comes with the product, as in a title:
@@ -3237,6 +3286,8 @@ _SUB_AISLE_HOLDS = {
     ("hardware", "hardware accessories", "hardware fasteners"): "",
     # A gift may be anything ("Legend Slate Coaster" of a shop of gifts): its title says what.
     ("arts & entertainment", "party & celebration", "gift giving"): " ".join(sorted(_DEPARTMENT_BY_CODE)),
+    # A bag to give it in is no bag.
+    ("arts & entertainment", "party & celebration", "gift giving", "gift wrapping"): "",
 }
 # A shop's own shelf in Google's British or older names.
 _BRITISH_SHELF_NAMES = {"sweets & chocolate": "candy & chocolate", "jewellery": "jewelry"}
@@ -3789,6 +3840,10 @@ def _kinds_named_before_purpose(title: str) -> list[str]:
     return [span.concept_id for span in _concepts_in_text(text) if span.start < cut]
 
 
+# Google's shelf of teddy bears.
+_STUFFED_ANIMALS_RE = re.compile(r"(?<!\w)stuffed animals(?!\w)", flags=re.IGNORECASE)
+
+
 def _product_context_markers(category: str, title: str) -> frozenset[str]:
     markers: set[str] = set()
     category_words = set(normalize_understanding_text(category).split())
@@ -3796,7 +3851,7 @@ def _product_context_markers(category: str, title: str) -> frozenset[str]:
     lead_tokens = tuple(normalize_understanding_text(lead).split())
     head = _pick_head(_concepts_in_text(lead), lead_tokens)
     before_head = lead_tokens[head.start - 1] if head is not None and head.start > 0 else ""
-    if category_words & _PET_AISLE_WORDS or before_head in _PET_WORDS:
+    if category_words & _PET_AISLE_WORDS and not _STUFFED_ANIMALS_RE.search(category) or before_head in _PET_WORDS:
         markers.add(PET_MARKER)
     if category_words & _CAMPING_WORDS or set(lead_tokens) & _CAMPING_WORDS:
         markers.add(CAMPING_MARKER)

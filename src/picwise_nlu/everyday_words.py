@@ -150,7 +150,8 @@ _BEAUTY = _rules(
     (r"(?<!\w)conditioners?(?!\w)", "conditioner"),
     (r"(?<!\w)shampoos?(?!\w)", "shampoo"),
     (r"(?<!\w)(?:body|hand|foot) ?(?:lotion|cream|butter)|(?<!\w)(?<!shave )(?<!aftershave )lotions?(?!\w)", "body_lotion"),
-    (r"(?<!\w)(?:cream|moisturi[sz]er|creme|cr\u00e8me)(?!\w)", "face_cream"),
+    # What lightens the skin is another thing, and no first answer to "moisturiser".
+    (r"\A(?!.*(?<!\w)(?:lightening|whitening|bleaching|fairness)(?!\w)).*(?<!\w)(?:cream|moisturi[sz]er|creme|cr\u00e8me)(?!\w)", "face_cream"),
 )
 _A_PERFUME = _rules(
     (r"(?<!\w)(?:eau de parfum|edp)(?!\w)", "eau_de_parfum"),
@@ -330,7 +331,7 @@ _ON_THE_SHELF: dict[str, tuple[tuple[re.Pattern[str], str], ...]] = {
     "grinders": _rules((r"(?<!\w)die grinder(?!\w)", "die_grinder"), (r"(?<!\w)bench grinder(?!\w)", "bench_grinder"), (r"(?<!\w)grinder(?!\w)", "angle_grinder")),
     "polishers & buffers": _rules((r"(?<!\w)polisher(?!\w)", "polisher")),
     "compressors": _rules((r"(?<!\w)compressor(?!\w)", "air_compressor"), (r"(?<!\w)wrench(?!\w)", "impact_wrench")),
-    "nailers & staplers": _rules((r"(?<!\w)(?:tacker|stapler|nailer)(?!\w)", "nail_gun")),
+    "nailers & staplers": _rules((r"(?<!\w)(?:tacker|stapler)(?!\w)", "staple_gun"), (r"(?<!\w)nailer(?!\w)", "nail_gun")),
     "laser levels": _rules((r"(?<!\w)laser(?!\w)(?!.*(?<!\w)tripod(?!\w))", "laser_level")),
     "bubble levels": _rules((r"(?<!\w)level(?!\w)", "spirit_level")),
     "calipers": _rules((r"(?<!\w)calipers?(?!\w)", "calipers")),
@@ -451,6 +452,9 @@ _SEARCH_SAYS = _rules(
     # A hundred pieces of anything are a puzzle's; the jigsaw alone is a tool's name too.
     (r"(?<!\w)(\d{2,5} (?:piece|pc|pcs)) jigsaws?(?! puzzles?)(?!\w)", r"\1 jigsaw puzzle"),
     (r"(?<!\w)ping pong(?= tables?(?!\w))", "table tennis"),
+    (r"(?<!\w)concrete mixer(s?)(?!\w)", r"cement mixer\1"),
+    # Records; dumbbells, floors and Funko's figures say what is made of it.
+    (r"\Avinyls?\Z", "vinyl records"),
     (r"(?<!\w)love ?seats?(?!\w)", "2 seater sofa"),
     (r"(?<!\w)electric fires?(?!\w)", "electric fireplace"),
     (r"(?<!\w)hall (tables?|consoles?)(?!\w)", r"hallway \1"),

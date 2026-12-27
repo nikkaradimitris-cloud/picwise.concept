@@ -41,9 +41,10 @@ _TYPES = {
     "xbox one": "Xbox One", "switch": "Switch", "switch 2": "Switch 2", "pc": "PC", "xbox digital": "Xbox download",
     "pc digital": "PC download", "nintendo digital": "Nintendo download", "psn digital": "PlayStation download",
 }
-_GAMES_SHELF_RE = re.compile(r"(?:^|>)\s*video game software\s*(?:$|\|)", flags=re.IGNORECASE)
-_CONSOLES_SHELF_RE = re.compile(r"(?:^|>)\s*video game consoles\s*(?:$|\|)", flags=re.IGNORECASE)
-_BESIDE_A_CONSOLE_RE = re.compile(r"(?:^|>)\s*video game console accessories\s*(?:$|>|\|)", flags=re.IGNORECASE)
+# Google writes them "Video Game" in one language of its list and "Video-Game" in the other.
+_GAMES_SHELF_RE = re.compile(r"(?:^|>)\s*video[ -]game software\s*(?:$|\|)", flags=re.IGNORECASE)
+_CONSOLES_SHELF_RE = re.compile(r"(?:^|>)\s*video[ -]game consoles\s*(?:$|\|)", flags=re.IGNORECASE)
+_BESIDE_A_CONSOLE_RE = re.compile(r"(?:^|>)\s*video[ -]game console accessories\s*(?:$|>|\|)", flags=re.IGNORECASE)
 _A_CASE_FOR_IT_RE = re.compile(r"(?<!\w)(?:cases?|pouch)(?!\w)")
 _HELD_IN_THE_HAND_RE = re.compile(r"(?<!\w)(?:joy ?cons?|controllers?|gamepads?|split pads?|(?:fight|fighting|arcade) sticks?)(?!\w)")
 _GOES_WITH_IT_RE = re.compile(

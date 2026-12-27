@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import re
+
 from .contracts import PROVIDER_ELIGIBILITY_STATUSES, ProviderEligibilityResult, ProviderProduct
 from .normalization import derive_stable_provider_product_id, extract_merchant_name, is_valid_http_url
 
@@ -21,6 +23,43 @@ from .normalization import derive_stable_provider_product_id, extract_merchant_n
 # among the pans and the puzzles (2026-12-27). So Divine and PCHUB.UK back only on his word;
 # GamingKit once its own pages say the price its basket charges; 8wines if the owner opens drinks.
 LEFT_OUT_SHOPS = frozenset({"so divine", "pchub.uk", "gamingkit", "8wines uk"})
+
+# What a title may not say on a site that children use and Google's safe search reads: of the 2,776 T-shirts, jumpers and
+# hoodies of one shop of slogans about half are obscene, and "Christmas jumper", "fishing" and "T-shirt" showed them
+# (27 December 2026). The words are the coarse ones alone, each as no other product says it: a "bastard" file, a door's
+# "knob", a "Pussy Willow" stem, NARS's "Orgasm" and "Sexy" perfumes stay.
+_OBSCENE_RE = re.compile(
+    r"(?<!\w)(?:f[u*][c*]?k(?:s|ing|er|ers|ed|off)?|f\*+k\w*|motherf\w+|(?:bull)?shit(?:s|ty|ter|show|faced|head)?|c[u*]nts?|cu n ts|wank(?:er|ers|ing)?|"
+    r"(?<!moby )dick(?:s|mas|head)?(?! (?:tracy|turpin|whittington|smith))|cocks?(?! ?(?:tail|robin|crow))|tits?mas|(?<!blue )(?<!great )(?<!coal )(?<!tailed )tits|"
+    r"puss(?:y|ay|ies)(?![\s-]?(?:willow|cat(?!\w)|foot|bow))|twats?|milfs?|porn ?hub|only ?fans|blow ?jobs?|arseholes?|assholes?|bitch(?:es|y)?|whores?|slut(?:s|ty)?|"
+    r"vagine|vag inn|licking pussy|cumin cider|i['\u2019]?m cumin|cum world cup|full of seamen|fastest sperm|flicking (?:the )?bean|finger ?blasting|begg?in['\u2019]? for a peggin\w*|"
+    r"master ?baiter|(?:clean|squirting) beaver|camel tow(?:e|ing)|balls deep|check out my balls|empty my sack|size of my sack|sack so big|santa came twice|"
+    r"coming in your back door|touch my elf|smells like a foot|for the ho['\u2019]?s|scrum on my face|lick me|well hung|todger|horny(?! goat)|freeballing|"
+    r"that['\u2019]?s what she said|jingle (?:my|his) bells|big package for you|dildos?|butt plugs?|cock rings?|masturbat\w*|bdsm)(?!\w)",
+    flags=re.IGNORECASE,
+)
+# A supplement, a tincture or a ring that says it treats an illness: no shop may advertise one so in Britain, nor may a page
+# that links to it.
+_AN_ILLNESS_RE = re.compile(
+    r"(?<!\w)(?:arthritis|rheumati\w+|respiratory disorders?|migraines?|diabet(?:es|ic)|hypertension|cancer|tumou?rs?|asthma|epilepsy|depression|"
+    r"alzheimer\w*|impotence|infertility)(?!\w)",
+    flags=re.IGNORECASE,
+)
+_SOLD_FOR_HEALTH_RE = re.compile(r"(?<!\w)(?:vitamins? & supplements|sleeping aids|snoring|magnetic|tincture|supplements?|herbal|homeopath\w*)(?!\w)", flags=re.IGNORECASE)
+_TESTS_FOR_IT_RE = re.compile(r"(?<!\w)(?:test(?:s|ing|er)?|monitors?|meters?|kit|strips?|socks|book)(?!\w)", flags=re.IGNORECASE)
+
+
+def title_not_shown(title: str, category: str) -> bool:
+    """Is a product's title obscene, or one that says of a supplement that it treats an illness?"""
+    title, category = str(title or ""), str(category or "")
+    if _OBSCENE_RE.search(title):
+        return True
+    return bool(
+        "health & beauty" in category.lower()
+        and _AN_ILLNESS_RE.search(title)
+        and _SOLD_FOR_HEALTH_RE.search(f"{title} {category}")
+        and not _TESTS_FOR_IT_RE.search(title)
+    )
 
 
 def shop_key(raw: object) -> str:
@@ -56,6 +95,8 @@ def evaluate_provider_product_eligibility(product: ProviderProduct) -> ProviderE
         reason_codes.append("missing_provider_product_id")
     if shop_key(product.raw) in LEFT_OUT_SHOPS:
         reason_codes.append("shop_left_out")
+    if title_not_shown(product.title, product.category_text):
+        reason_codes.append("title_not_shown")
 
     category_state, category_reasons = _category_mapping_state(product.category_text)
     reason_codes.extend(category_reasons)
@@ -74,6 +115,7 @@ def evaluate_provider_product_eligibility(product: ProviderProduct) -> ProviderE
         "invalid_product_url",
         "missing_provider_product_id",
         "shop_left_out",
+        "title_not_shown",
     }
     if any(code in blocking_codes for code in reason_codes):
         status = "blocked"
