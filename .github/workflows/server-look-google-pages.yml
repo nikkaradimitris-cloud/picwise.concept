@@ -13,7 +13,7 @@
 # The repository is public and so is this log: secrets and links never printed; counts, kinds, words of
 # titles and shops' names only.
 #
-# Run: look 105, every name of Google's shelves asked
+# Run: look 106, every search before and after the forty things
 name: The pages for Google, counted (read-only)
 on:
   push:
@@ -140,7 +140,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
-          ref: ccr-1361f1a7-dcpo60
+          ref: claude/look-code-3
           path: old
       - uses: actions/checkout@v5
         with:
@@ -151,20 +151,21 @@ jobs:
         env:
           PICWISE_PREPARED_CATALOGUE_FILE: ${{ runner.temp }}/look/catalogue.json.gz
           PYTHONDONTWRITEBYTECODE: "1"
-          PICWISE_LOOK_GROUPS: "120"
+          PICWISE_LOOK_GROUPS: "500"
         run: |
           kinds=deployment/server/look_kinds_changed.py; look=deployment/server/look_page_candidates.py; at="$RUNNER_TEMP/look"
           python3 $kinds read "$PWD/old" "$at/kinds-old.json" &
           python3 $kinds read "$PWD/new" "$at/kinds-new.json" &
           wait
           (cd new && python3 ../$kinds changes "$at/kinds-old.json" "$at/kinds-new.json" "$at/kinds-changed.json")
-          export PICWISE_LOOK_KINDS="$at/kinds-changed.json"
-          python3 $look ask "$PWD/new" deployment/server/searches_not_a_kind.json "$at/new.json"
-          (cd new && python3 ../deployment/server/look_by_words.py "$at/new.json")
-          for half in 0 1; do python3 $look ask "$PWD/new" "deployment/server/shelf_names_$half.json" "$at/names-$half.json" & done; wait
-          python3 -c "import json,sys; a,b,o=sys.argv[1:]; json.dump({**json.load(open(a)),**json.load(open(b))},open(o,'w'))" "$at/names-0.json" "$at/names-1.json" "$at/names.json"
-          (cd new && python3 ../deployment/server/look_shelf_names.py ../deployment/server/shelf_names.json "$at/names.json")
-          (cd new && python3 ../deployment/server/look_words_of_a_kind.py --first 14 --loose '\blamp ?shades?\b' --loose '\bbulbs?\Z|\bled bulbs?\b' --loose '\bblankets?\b|\bthrows?\b' --loose 'cushion' --loose 'cable ties?\b' --loose '\btool ?kits?\b|\btool sets?\b')
+          for half in 0 1; do
+            python3 $look ask "$PWD/old" "deployment/server/all_searches_$half.json" "$at/old-$half.json" &
+            PICWISE_LOOK_KINDS="$at/kinds-changed.json" python3 $look ask "$PWD/new" "deployment/server/all_searches_$half.json" "$at/new-$half.json" &
+          done
+          wait
+          for side in old new; do python3 -c "import json,sys; a,b,o=sys.argv[1:]; json.dump({**json.load(open(a)),**json.load(open(b))},open(o,'w'))" "$at/$side-0.json" "$at/$side-1.json" "$at/$side.json"; done
+          python3 $look changes "$at/old.json" "$at/new.json"
+          (cd new && python3 ../$look standing "$at/old.json" "$at/new.json") || true
       - name: Remove the copies
         if: always()
         run: rm -rf "$RUNNER_TEMP/look"
