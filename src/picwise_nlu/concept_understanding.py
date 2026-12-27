@@ -1520,9 +1520,17 @@ def _a_letter_short(span: _Span, tokens: tuple[str, ...]) -> bool:
     TE-AG 115 Angle Grinder" is no "tee", and a "Side Table Brass" no pair of "bras". A longer word that is no word of
     English is still read so ("Trainners")."""
     word = tokens[span.start]
-    if span.end - span.start != 1 or span.kind != "en" or word in _one_word_names(span.concept_id):
+    if span.end - span.start != 1 or span.kind != "en" or word in _names_as_one_word(span.concept_id):
         return False
     return len(word) <= 2 or is_known_english_word(word)
+
+
+@lru_cache(maxsize=None)
+def _names_as_one_word(concept_id: str) -> frozenset[str]:
+    """A kind's own names, each written as one word: "sofabed", "trackpant"."""
+    concept = get_product_concepts_by_id()[concept_id]
+    names = (normalize_understanding_text(name) for name in concept.english + concept.weak + concept.greek)
+    return frozenset(name.replace(" ", "") for name in names)
 
 
 # Reading a feed reads the same text many times over: a product's title by several
@@ -1845,6 +1853,8 @@ _NAMED_ALIKE = {
     "tablet": re.compile(r"(?<!\w)ext(?:ended)?[\s-]*war(?:ranty)?(?!\w)", flags=re.IGNORECASE),
     "garden_furniture": re.compile(r"(?<!\w)cushions?\s+(?:storage\s+)?(?:box|bag)(?:es|s)?(?!\w)", flags=re.IGNORECASE),
     "golf_balls": re.compile(r"(?<!\w)golf\s+balls?\s+dispensers?(?!\w)", flags=re.IGNORECASE),
+    # What a mechanic lies on under a car, filed with the mirrors he looks in.
+    "inspection_mirror": re.compile(r"(?<!\w)creepers?(?!\w)", flags=re.IGNORECASE),
     # A laptop's own screen sold as a part ("Lenovo HD IPS disply uni for"), its shop's spelling.
     "monitor": re.compile(r"(?<!\w)disply\s+(?:uni|for)", flags=re.IGNORECASE),
     # A laptop's or a till's screen filed under televisions, the cheapest "TV" of all.
@@ -1917,6 +1927,9 @@ def annotate_product_concepts(product_type: str, category: str, title: str) -> f
     if games is not None:
         return games
     title = _title_to_read(title)
+    if _A_MOTORCYCLES_RE.search(title) and is_golfs(product_type, category):
+        # A motorcycle's gloves filed with golf's: the shelf says nothing of them.
+        category = ""
     golfs = _golfs_kinds(product_type, category, title)
     if golfs is not None:
         return golfs
@@ -1960,6 +1973,7 @@ def _games_kinds(product_type: str, category: str, title: str) -> frozenset[str]
     return frozenset(kinds) if kinds else frozenset({ACCESSORY_MARKER})
 
 
+_A_MOTORCYCLES_RE = re.compile(r"(?<!\w)(?:motorcycles?|motorbikes?)(?!\w)", flags=re.IGNORECASE)
 _GOLFS_LEAD_RE = re.compile(r"[(\[,;:|]|\s[-\u2013\u2014]\s")
 
 

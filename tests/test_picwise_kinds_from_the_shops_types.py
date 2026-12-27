@@ -73,7 +73,7 @@ class ShopTypesTests(unittest.TestCase):
             ("Industrial Rechargeable Batteries", "Fixturon 12V 7Ah Rechargeable Battery", {"battery"}),
             ("Household Batteries", "Fixturon AA Batteries 24 Pack", {"battery"}),
             ("Bedding", "Fixturon Duvet 10.5 Tog Double", {"bedding", "duvet"}),
-            ("Bedding", "Fixturon Fitted Sheet Double", {"bedding"}),
+            ("Bedding", "Fixturon Fitted Sheet Double", {"bedding", "bed_linen"}),
             ("Sweatshirts", "Fixturon Crew Neck Sweatshirt Grey", {"sweatshirt"}),
             ("Ballpoint Pens", "Fixturon Ballpoint Pen Blue 50 Pack", {"pen"}),
             ("Markers", "Fixturon Whiteboard Markers 4 Pack", {"marker"}),
