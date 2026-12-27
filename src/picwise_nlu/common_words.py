@@ -77,14 +77,15 @@ SPELT_RIGHT = frozenset(
     steve still stills stink stinks stirring stockport stockton stoke stood stoop store stowe straighten
     straightened strangling stricter striker strikers stringer stripped stroll strolled stronger stutter sucks
     summertime summit summits supplemental supplemented sutter swaps swarming swearing swelling swingers swinging
-    swirling tacky talbot taller tallies tally tapas taped tapped teamsters teaspoons teeny telephoned teller
-    tellers tells tends tenet tenets tenth tenths terre terry tessa texts three threes threw thrillers throes thrown
-    tides tiger tigers tight tiled tilly tired title titles toasted tommy toned tones tonne tonnes topsy torah
-    torched torre torres toughest tracey tracy trained trainee trainees traitors trams tranny trans traveling
-    travelling treatises trent trickier tricky trier trimmed trinkets triplets tripped troops tully twilight tyler
-    tyrell undersea underway underwent unitary valle ventures videotape villains ville wales walled waller wally
-    walmart washed watchdog watched watcher watchers watchman watchmen weekly weeks welded weller welles whine
-    whines whiskers whitening whiteside wider wilder willy winchester wing wings winks winner winners winnie wiped
-    wiser witch witches witness wives woolly workbook worksheet wretch wretched wynne
+    swirling synthesis synthesise synthesised synthesize synthesized tacky talbot taller tallies tally tapas taped
+    tapped teamsters teaspoons teeny telephoned teller tellers tells tends tenet tenets tenth tenths terre terry
+    tessa texts three threes threw thrillers throes thrown tides tiger tigers tight tiled tilly tired title titles
+    toasted tommy toned tones tonne tonnes topsy torah torched torre torres toughest tracey tracy trained trainee
+    trainees traitors trams tranny trans traveling travelling treatises trent trickier tricky trier trimmed trinkets
+    triplets tripped troops tully twilight tyler tyrell undersea underway underwent unitary valle ventures videotape
+    villains ville wales walled waller wally walmart washed watchdog watched watcher watchers watchman watchmen
+    weekly weeks welded weller welles whine whines whiskers whitening whiteside wider wilder willy winchester wing
+    wings winks winner winners winnie wiped wiser witch witches witness wives woolly workbook worksheet wretch
+    wretched wynne
     """.split()
 )

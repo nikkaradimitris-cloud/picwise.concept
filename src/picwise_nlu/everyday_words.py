@@ -94,14 +94,14 @@ _TRACKSUIT_RE = re.compile(r"(?<!\w)tracksuit(?!\w)", flags=re.IGNORECASE)
 # A light named by how it hangs: "Empire 4Lt Flush", "Louisiana Pendant", "Alex 183cm Outdoor Post".
 _A_LIGHT_RE = re.compile(
     r"(?<!\w)(?:(?:semi[ -]*)?flush|pendants?|multi[ -]*drop|posts?|lanterns?|bollards?|bulkheads?|chandeliers?|spotlights?|downlights?|"
-    r"floodlights?|uplighters?|high bay|light bar|(?:garden |ground |pond )?spike|(?:wall|ceiling|table|floor|picture|mirror|shaver|post|deck|"
+    r"floodlights?|uplighters?|high bay|light bar|(?:garden |ground |pond )?spike|(?:wall|ceiling|table|floor|track|picture|mirror|shaver|post|deck|"
     r"ground|stake|path|step|spike|night|led|outdoor|shelf|hanging) (?:light|lamp|lighting)s?|(?:led )?(?:floor|table)(?= \d+(?:\.\d+)?w\b))(?!\w)",
     flags=re.IGNORECASE,
 )
 # What goes on, in or beside a light, and what lights something else.
 _OF_A_LIGHT_RE = re.compile(
     r"(?<!\w)(?:shades?|lampshades?|bulbs?|reflectors?|connectors?|drivers?|transformers?|dimmer switch|cord sets?|rails?|circuit track|"
-    r"base only|brackets?|ceiling mount|strips?|hub|kits?|packs?|solid|shampoo|figurine|sensors? \d+)(?!\w)",
+    r"base only|brackets?|ceiling mount|end caps?|live ends?|joiners?|couplers?|adapt[eo]rs?|strips?|hub|(?<!track light )(?<!track lighting )kits?|packs?|solid|shampoo|figurine|sensors? \d+)(?!\w)",
     flags=re.IGNORECASE,
 )
 _STRING_LIGHTS_RE = re.compile(
@@ -239,8 +239,10 @@ _ON_THE_SHELF: dict[str, tuple[tuple[re.Pattern[str], str], ...]] = {
     "umbrellas": _rules((r"(?<!\w)umbrellas?(?!\w)", "umbrella")),
     "ties": _rules((r"(?<!\w)ties?(?!\w)", "tie")),
     "power generators": _rules((r"(?<!\w)generators?(?!\w)", "generator")),
-    "posters, prints & visual artwork": _rules((r"(?<!\w)(?:posters?|prints?|wall art|canvas|paintings?)(?!\w)", "wall_art")),
-    "posters, prints, & visual artwork": _rules((r"(?<!\w)(?:posters?|prints?|wall art|canvas|paintings?)(?!\w)", "wall_art")),
+    "posters, prints & visual artwork": _rules((r"(?<!\w)(?:posters?|prints?|wall art|canvas|paintings?|portraits?)(?!\w)", "wall_art")),
+    "posters, prints, & visual artwork": _rules((r"(?<!\w)(?:posters?|prints?|wall art|canvas|paintings?|portraits?)(?!\w)", "wall_art")),
+    "kitchen appliances": _rules((r"(?<!\w)(?:hot ?plate|induction cooker)(?!\w)", "hob")),
+    "cooktops": _rules((r"(?<!\w)(?:hot ?plate|cooker|stove)(?!\w)", "hob")),
     "electric riding vehicles": _rules((r"(?<!\w)ride[ -]on(?!\w)|(?<!\w)electric(?!\w)", "ride_on_car")),
     "riding toys": _rules((r"(?<!\w)ride[ -]on(?!\w)|(?<!\w)electric(?!\w)", "ride_on_car")),
     "mugs": _rules((r"(?<!\w)(?:mug|cup)(?!\w)", "mug")),
@@ -450,7 +452,6 @@ _SEARCH_SAYS = _rules(
     (r"(?<!\w)swim(?:ming)? trunks(?!\w)", "swim shorts"),
     # The plate alone is eaten from; a hot plate, a number plate and a weight's plate are other things.
     (r"\Aplate\Z", "plates"),
-    (r"(?<!\w)hotplate(s?)(?!\w)", r"hot plate\1"),
     # "Gold studs", "diamond studs": a jewel's words before them, or nothing. A football boot's have others.
     (r"\A((?:(?:mens|womens|ladies|kids|baby|small|tiny|round|square|star|heart|flower|gold|silver|platinum|titanium|diamond|pearl|sapphire|"
      r"ruby|emerald|opal|crystal|moissanite|turquoise|amethyst|topaz|white|yellow|rose|black|blue|green|pink|red|sterling|real|solid|cz|\d+ct|"

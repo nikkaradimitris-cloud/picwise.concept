@@ -4,7 +4,7 @@
  "model": "claude-haiku-5-5",
  "taxonomy": "data/taxonomy_sources/google/taxonomy.en-US.txt",
  "cost_usd": 0.2096,
- "about": "kinds: each kind's lines, chosen by the AI from Google's taxonomy (run 44782688770), each with the lines under it; exact: the lines the scan gave the products the site reads as the kind, judged by the AI to be the kind itself (the check of the same run: the 15 lines a kind with the most products, judged by the line and 5 titles), each alone, without the tree's first five lines (the scan's slips, read as no answer) and without a department alone. A wider check (run 44787284618: 40 lines a kind, judged by the titles alone) was not kept: it said yes to lines such as Mattresses for beds and Mobile Phone Cases for chargers. Read by picwise_providers.ai_shelves (rule 2). Added by hand on 2026-12-27, read from the products that stand there (Simply LED's): Google's shelves of floodlights, garden, picture, track, cabinet, night and security lights, for lamps. And the same day, from what stands there: ceiling fans with a light on Google's shelves of ceiling lights; shorts, trousers, t-shirts, shirts and jumpers for sport on Activewear; bracelets on Clothing Accessories and on Watches.",
+ "about": "kinds: each kind's lines, chosen by the AI from Google's taxonomy (run 44782688770), each with the lines under it; exact: the lines the scan gave the products the site reads as the kind, judged by the AI to be the kind itself (the check of the same run: the 15 lines a kind with the most products, judged by the line and 5 titles), each alone, without the tree's first five lines (the scan's slips, read as no answer) and without a department alone. A wider check (run 44787284618: 40 lines a kind, judged by the titles alone) was not kept: it said yes to lines such as Mattresses for beds and Mobile Phone Cases for chargers. Read by picwise_providers.ai_shelves (rule 2). Added by hand on 2026-12-27, read from the products that stand there (Simply LED's): Google's shelves of floodlights, garden, picture, track, cabinet, night and security lights, for lamps. And the same day, from what stands there: ceiling fans with a light on Google's shelves of ceiling lights; shorts, trousers, t-shirts, shirts and jumpers for sport on Activewear; bracelets on Clothing Accessories and on Watches. And drinks, whose line his list of categories closes: a search for wine or whisky puts nothing in their place.",
  "kinds": {
   "washing_machine": [
    "Home & Garden > Household Appliances > Laundry Appliances > Washing Machines"
@@ -1226,6 +1226,9 @@
    "Business & Industrial > Work Safety Protective Gear > Protective Masks",
    "Health & Beauty > Personal Care > Cosmetics > Skin Care > Skin Care Masks & Peels",
    "Health & Beauty > Personal Care > Cosmetics > Skin Care > Compressed Skin Care Mask Sheets"
+  ],
+  "drinks": [
+   "Food, Beverages & Tobacco > Beverages > Alcoholic Beverages"
   ]
  },
  "exact": {

@@ -2999,10 +2999,10 @@ def _called_so_by_their_shop(
     """Where no product is of a kind that the search calls by a name no title is trusted with ("keyring", "door", "throw"):
     those no kind was read for, or that were read as something's accessory ("Leather Watch Box"), whose shop calls them so.
 
-    The name alone: Google's shelf is one of the kind's names ("Personalised Keyring" on "Keychains", and no "CO2 Generator"
-    among a gardener's things for "generator"). A name of two words that the title ends with ("Leather Watch Box for Men"), or
-    other words of the search, all of them in the title, say which thing is meant: "door wedge", "moses basket", "leather
-    watch strap"."""
+    The name alone: Google's shelf and the title are both of the kind's names ("Personalised Keyring" on "Keychains"; no "CO2
+    Generator" among a gardener's things for "generator", no pergola on "Trellises, Arbors & Pergolas" for "trellis"). A name of
+    two words that the title ends with ("Leather Watch Box for Men"), or other words of the search, all of them in the title, say
+    which thing is meant: "door wedge", "moses basket", "leather watch strap"."""
     concept = get_product_concepts_by_id().get(str(reading.concept_id))
     words = list(reading.concept_words)
     if concept is None or not words or " ".join(words) not in concept.weak:
@@ -3016,7 +3016,7 @@ def _called_so_by_their_shop(
     typed = r"[\s-]+".join([*map(re.escape, words[:-1]), rf"(?:{'|'.join(map(re.escape, _word_forms(words[-1])))})"])
     typed_anywhere = re.compile(rf"(?<!\w)(?:{typed})(?!\w)", flags=re.IGNORECASE)
     any_name = _kind_name_pattern(concept.concept_id)
-    a_shelf = re.compile(any_name, flags=re.IGNORECASE)
+    a_shelf, in_a_title = re.compile(any_name, flags=re.IGNORECASE), re.compile(rf"(?<!\w)(?:{any_name})(?!\w)", flags=re.IGNORECASE)
     named_last = re.compile(
         rf"(?<!\w)(?:{any_name})(?:\s+(?:\S*\d\S*|single|double|king|super|size|small|medium|large|set|pack))*\Z", flags=re.IGNORECASE
     )
@@ -3031,9 +3031,10 @@ def _called_so_by_their_shop(
                 continue
             what_it_is = _TITLE_NAMES_UNTIL_RE.split(title, maxsplit=1)[0]
             called = (bool(others) and typed_anywhere.search(title)) or (len(words) > 1 and typed_last.search(what_it_is))
-            if not called:
-                shelf = str(product.category_text or "").rsplit(">", 1)[-1]
-                called = any(a_shelf.fullmatch(part.strip()) for part in re.split(r"[&,]|\sand\s", shelf))
+            if not called and in_a_title.search(title):
+                shelf = [part.strip() for part in re.split(r"[&,]|\sand\s", str(product.category_text or "").rsplit(">", 1)[-1]) if part.strip()]
+                # "Wine & Liquor Cabinets" are cabinets, "Tile & Shingle Cutters" cutters: a name in the singular is the last one's.
+                called = any(a_shelf.fullmatch(part) for part in shelf if part is shelf[-1] or part.endswith("s") or " " not in shelf[-1])
             if called and (not an_accessory or named_last.search(what_it_is)):
                 places.append(place)
     return [(eligible[place], eligible_fields[place]) for place in sorted(places)]

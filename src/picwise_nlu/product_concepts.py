@@ -117,7 +117,7 @@ cafetiere|KI||cafetiere,cafetieres,french press,french presses|καφετιέρ�
 microwave|KI||microwave,microwaves,microwave oven,microwave ovens|φούρνος μικροκυμάτων,φούρνοι μικροκυμάτων,μικροκύματα
 oven|KI||oven,ovens,built in oven|φούρνος,φούρνοι,εντοιχιζόμενος φούρνος
 cooker|KI||cooker,cookers,~stove,range cooker|κουζίνα,κουζίνες,ηλεκτρική κουζίνα,ηλεκτρικές κουζίνες
-hob|KI||hob,hobs,cooktop,induction hob|εστία,εστίες,επαγωγική εστία
+hob|KI||hob,hobs,cooktop,induction hob,~hot plate,~hot plates,~hotplate,~hotplates|εστία,εστίες,επαγωγική εστία
 air_fryer|KI||air fryer,air fryers,air fryer oven,air fryer ovens|φριτέζα αέρος,φριτέζες αέρος,φριτέζα αέρα,φριτέζα χωρίς λάδι
 deep_fryer|KI||deep fryer,deep fryers|φριτέζα,φριτέζες
 mixer|KI||~mixer,~mixers,stand mixer,hand mixer,food mixer|μίξερ,κουζινομηχανή,κουζινομηχανές
@@ -782,7 +782,7 @@ serving_tray|KI||~tray,~trays,serving tray,serving trays,tea tray,tea trays,lap 
 kitchen_island|FU||~kitchen island,~kitchen islands|νησίδα κουζίνας
 coffee_filter|KI||~coffee filter,~coffee filters,~coffee filter paper,~coffee filter papers|φίλτρα καφέ
 shutters|FU||~shutter,~shutters,~window shutter,~window shutters,plantation shutters|παντζούρια
-flowers|GA||~flowers,~bouquet,~bouquets,flower bouquet,flower bouquets,flowers bouquet,fresh flowers,cut flowers,fresh cut flowers,flower delivery,~artificial flower,~artificial flowers,~fake flowers,~dried flowers|λουλούδια,μπουκέτο,μπουκέτα
+flowers|GA||~flowers,~bouquet,~bouquets,flower bouquet,flower bouquets,flowers bouquet,fresh flowers,cut flowers,fresh cut flowers,flower delivery,~artificial flower,~artificial flowers,~fake flower,~fake flowers,~dried flower,~dried flowers|λουλούδια,μπουκέτο,μπουκέτα
 houseplant|GA||~plant,~plants,~house plant,~house plants,~houseplant,~houseplants,~indoor plant,~indoor plants,~artificial plant,~artificial plants,~fake plant,~fake plants|φυτό εσωτερικού χώρου,φυτά εσωτερικού χώρου
 spade|GA||~spade,~spades,garden spade,garden spades,digging spade,digging spades|τσάπα,τσάπες
 shovel|GA||~shovel,~shovels,garden shovel,garden shovels|φτυάρι,φτυάρια
@@ -1025,6 +1025,8 @@ bracelet | bangle
 blanket | fleece blanket: fleece; electric blanket: electric; heated blanket: heated; weighted blanket: weighted; heated throw: heated
 cushion | scatter cushion: scatter; cushion cover: cover; seat cushion: seat; garden cushion: garden
 guitar | acoustic guitar: acoustic; electric guitar: electric; bass guitar: bass; classical guitar: classical; ukulele
+hob | hot plate: hot; hotplate: hot
+flowers | dried flower: dried; artificial flower: artificial; fake flower: artificial
 drinks | whisky; whiskey; vodka; gin; rum; tequila; brandy; cognac; bourbon; champagne; prosecco; beer; lager; cider; wine; red wine: red; white wine: white; rose wine: rose; sparkling wine: sparkling
 hair_accessories | hair tie: tie; hair band: band; hairband; hair clip: clip; hair slide: slide; hair bow: bow; hair claw: claw; hair grip: grip; hair pin: pin; scrunchie; headband
 musical_keyboard | digital piano: piano; electric piano: piano; piano; synthesiser; synthesizer

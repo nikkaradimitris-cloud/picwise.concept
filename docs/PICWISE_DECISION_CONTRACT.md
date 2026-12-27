@@ -811,9 +811,10 @@ could not ask well, "vitamins" showed perfume, and "quilt cover" and "car cover"
     nobody sells is not answered with a product that has its word: "throw" showed projectors, "cushions" diamonds of that cut,
     "whisky" an eau de toilette, "glasses" dining tables of glass. Some sixty of them are kinds of their own (27 December 2026, every
     name of Google's shelves asked on the night's catalogue). Where such a name is trusted in a search alone (`~`) and no product is
-    of the kind, those of no kind, or read as an accessory, that their shop calls so are shown: by Google's shelf for the name alone
-    ("Personalised Keyring" on "Keychains", no "Sound Machine with Clock" for "clock"), by the title for a search whose every word it
-    has ("door wedge", "moses basket"; `search_selection._called_so_by_their_shop`).
+    of the kind, those of no kind, or read as an accessory, that their shop calls so are shown: by Google's shelf and the title both
+    for the name alone ("Personalised Keyring" on "Keychains", no "Sound Machine with Clock" for "clock", no pergola on "Trellises,
+    Arbors & Pergolas" for "trellis"), by the title for a search whose every word it has ("door wedge", "moses basket";
+    `search_selection._called_so_by_their_shop`). Drinks are of a category that his list closes: "wine" puts nothing in their place.
 14. **General words of the tools are asked apart**: "hand tools" with spanners first and no drill, "power tools", "tool kit", "saw",
     "garden tools"; "glasses" and "chest" ask which are meant, "heating" offers heaters and radiators.
 

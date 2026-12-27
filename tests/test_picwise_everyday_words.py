@@ -116,6 +116,13 @@ class LightsTests(unittest.TestCase):
             with self.subTest(title=title):
                 self.assertNotIn("lamp", kinds(title, LIGHTS + " > Lighting Fixtures", "Lighting"))
 
+    def test_a_track_lights_kit_is_the_light_and_its_connector_none(self) -> None:
+        shelf = LIGHTS + " > Track Lighting"
+        self.assertEqual(kinds("Sampleworks Cayo 5 Head 2 x 0.8m Track Light Kit in White", shelf), {"lamp"})
+        for title in ("Sampleworks Track Light Connector White", "Sampleworks Track Light Live End Black", "Sampleworks Track Lighting Rail 1m"):
+            with self.subTest(title=title):
+                self.assertNotIn("lamp", kinds(title, shelf))
+
     def test_string_lights_are_their_own_kind(self) -> None:
         shelf = LIGHTS + " > Light Ropes & Strings"
         for title in ("Festive 7ft Christmas Tree Compact Lights 1000 LEDs", "Lyyt 5 Metre Festoon Light (10 Lights)", "Festive Glow-Worm Lights LED 18.7m String Light"):
@@ -666,6 +673,28 @@ class ThingsNoShopHasTests(unittest.TestCase):
         for query in ("door", "clock", "generator", "blue keyring"):
             with self.subTest(query=query):
                 self.assertEqual(self._found(query, *rows), set())
+
+    def test_a_shelf_alone_names_nothing_its_title_does_not(self) -> None:
+        shelves = {
+            "axe": ("Fixturon U.53T Separator", "Hardware > Tools > Axes"),
+            "trellis": ("Fixturon Climbing Rose Obelisk", "Home & Garden > Lawn & Garden > Outdoor Living > Garden Arches, Trellises, Arbors & Pergolas"),
+            # "Tile & Shingle Cutters" are cutters, for all that the shelf's first word is a tile.
+            "tile": ("Fixturon Tile Scriber", "Hardware > Tools > Tile & Shingle Cutters"),
+            # Drinks are of a category that his list closes: nothing is put in their place.
+            "red wine": ("Fixturon Red Wine Face Mist 115ml", "Health & Beauty > Personal Care > Cosmetics > Skin Care > Toners & Astringents"),
+        }
+        for query, row in shelves.items():
+            with self.subTest(query=query):
+                self.assertEqual(self._found(query, row), set())
+
+    def test_a_hot_plate_is_found_by_either_spelling(self) -> None:
+        rows = (("Fixturon 1000W Single Hot Plate Single Ring Hob", "Home & Garden > Kitchen & Dining > Kitchen Appliances > Cooktops"),
+                ("Fixturon 2000W Single Electric Induction Cooker and Hot Plate", "Home & Garden > Kitchen & Dining > Kitchen Appliances"),
+                ("Fixturon 60cm Integrated Electric Induction Hob", "Home & Garden > Kitchen & Dining > Kitchen Appliances > Cooktops"))
+        for query in ("hot plate", "hot plates", "hotplate", "hotplates"):
+            with self.subTest(query=query):
+                self.assertEqual(self._found(query, *rows), {rows[0][0], rows[1][0]})
+        self.assertEqual(self._found("induction hob", *rows), {rows[1][0], rows[2][0]})
 
     def test_general_words_of_two_things_are_asked_about(self) -> None:
         for query, first in (("hand tools", "spanner"), ("power tools", "drill"), ("saw", "circular saw"), ("glasses", "drinking glasses"),
