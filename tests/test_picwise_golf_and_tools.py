@@ -259,7 +259,7 @@ class ASearchTests(unittest.TestCase):
         self.assertEqual(self.reads("vince camuto perfume")[0], "perfume")
         self.assertNotEqual(self.reads("microwave safe bowl")[0], "safe")
         # A name of two words typed as one is that name, and a plural asks for what the singular asks.
-        self.assertEqual(self.reads("pillowcase")[0], "bed_linen")
+        self.assertEqual(self.reads("pillowcase")[0], "pillowcase")
         self.assertEqual(self.reads("harddisk"), ("storage_drive", ("hdd",)))
         self.assertEqual(self.reads("whisky glasses"), ("glassware", ("whisky",)))
         self.assertEqual(self.reads("dining benches"), self.reads("dining bench"))

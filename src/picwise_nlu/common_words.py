@@ -87,5 +87,6 @@ SPELT_RIGHT = frozenset(
     wally walmart washed watchdog watched watcher watchers watchman watchmen weekly weeks welded weller welles whine
     whines whiskers whitening whiteside wider wilder willy winchester wing wings winks winner winners winnie wiped
     wiser witch witches witness wives woolly workbook worksheet wretch wretched wynne
+    derbyshire dressage locke locked melee miles moles muddle mullen muller muses myles oxfordshire rainbow rainbows
     """.split()
 )
