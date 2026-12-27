@@ -26,4 +26,4 @@ jobs:
         with:
           persist-credentials: false
       - name: The pages and the certificate
-        run: python3 deployment/server/check_site_pages.py
+        run: python3 deployment/server/check_site_pages.py --given 2000
