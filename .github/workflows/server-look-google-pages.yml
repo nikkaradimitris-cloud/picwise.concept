@@ -13,7 +13,7 @@
 # The repository is public and so is this log: secrets and links never printed; counts, kinds, words of
 # titles and shops' names only.
 #
-# Run: look 108, the small mends, and who sells flowers
+# Run: look 109, the last word of the everyday things
 name: The pages for Google, counted (read-only)
 on:
   push:
@@ -166,7 +166,7 @@ jobs:
           wait
           for side in old new; do python3 -c "import json,sys; a,b,o=sys.argv[1:]; json.dump({**json.load(open(a)),**json.load(open(b))},open(o,'w'))" "$at/$side-0.json" "$at/$side-1.json" "$at/$side.json"; done
           python3 $look changes "$at/old.json" "$at/new.json"
-          (cd new && python3 ../deployment/server/look_words_of_a_kind.py --first 26 dinnerware=. candle_holder=. --loose 'bouquets?\b|\bflowers\b|\broses\b' --loose 'cushions?/covers|replacement cushion' --loose 'sink\b' --loose 'generators?\b')
+          (cd new && python3 ../deployment/server/look_words_of_a_kind.py --first 26 flowers=. dinnerware=. --loose 'key ?rings?\b|keychains?\b')
       - name: Remove the copies
         if: always()
         run: rm -rf "$RUNNER_TEMP/look"

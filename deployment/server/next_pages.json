@@ -2095,5 +2095,33 @@
 "query": "lego",
 "under": "toys-and-games",
 "by": "type"
+},
+{
+"slug": "gold-bangles",
+"name": "Gold bangles",
+"query": "gold bangle",
+"under": "bangles",
+"by": "metal"
+},
+{
+"slug": "swim-shorts",
+"name": "Swim shorts",
+"query": "swim shorts",
+"under": "swimwear",
+"by": "type"
+},
+{
+"slug": "parkas",
+"name": "Parkas",
+"query": "parka",
+"under": "jackets",
+"by": "type"
+},
+{
+"slug": "diamond-stud-earrings",
+"name": "Diamond stud earrings",
+"query": "diamond stud earrings",
+"under": "stud-earrings",
+"by": "stone"
 }
 ]
