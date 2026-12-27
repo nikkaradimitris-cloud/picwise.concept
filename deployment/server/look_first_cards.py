@@ -30,6 +30,8 @@ def main(argv: list[str]) -> int:
         query = query["query"] if isinstance(query, dict) else query
         row = answers.get(query) or {}
         if not row.get("total"):
+            if "--none" in argv:
+                print(f"N|{query}|{','.join(row.get('unmatched') or [])}|{row.get('state', '')}")
             continue
         first = row["first"][:4]
         prices = [float(found.group(1).replace(",", "")) for card in first if (found := re.search(r"\[\D*([\d,]+(?:\.\d+)?)", card))]
