@@ -13,7 +13,7 @@
 # The repository is public and so is this log: secrets and links never printed; counts, kinds, words of
 # titles and shops' names only.
 #
-# Run: look 117, tonight's code as it goes up, against the live one
+# Run: look 118, the next pages worked out, those asked before and 878 more
 name: The pages for Google, counted (read-only)
 on:
   push:
@@ -158,19 +158,11 @@ jobs:
           python3 $kinds read "$PWD/new" "$at/kinds-new.json" &
           wait
           (cd new && python3 ../$kinds changes "$at/kinds-old.json" "$at/kinds-new.json" "$at/kinds-changed.json")
-          (cd new && python3 ../deployment/server/look_key_of.py "$at/kinds-old.json" "$at/kinds-new.json" 60)
-          for half in 0 1; do
-            python3 $look ask "$PWD/old" "deployment/server/all_searches_$half.json" "$at/old-$half.json" &
-            PICWISE_LOOK_KINDS="$at/kinds-changed.json" python3 $look ask "$PWD/new" "deployment/server/all_searches_$half.json" "$at/new-$half.json" &
+                    for list in next_pages more_pages; do
+            (cd new && PICWISE_LOOK_KINDS="$at/kinds-changed.json" python3 ../deployment/server/look_next_pages.py "../deployment/server/$list.json" > "$at/$list.txt" 2>&1) &
           done
           wait
-          for side in old new; do python3 -c "import json,sys; a,b,o=sys.argv[1:]; json.dump({**json.load(open(a)),**json.load(open(b))},open(o,'w'))" "$at/$side-0.json" "$at/$side-1.json" "$at/$side.json"; done
-          python3 $look changes "$at/old.json" "$at/new.json"
-          (cd new && python3 ../$look standing "$at/old.json" "$at/new.json")
-          python3 deployment/server/look_first_cards.py "$at/new.json" deployment/server/first_cards.json --all
-          python3 deployment/server/look_first_cards.py "$at/new.json" deployment/server/everyday_searches.json
-          (cd new && python3 ../deployment/server/look_titles_not_shown.py)
-          (cd new && python3 ../deployment/server/look_words_of_a_kind.py --reread --first 40 --loose 'dualsense|raceline|rudder' --loose 'hiking|walking (shoe|boot|trainer)')
+          cat "$at/next_pages.txt" "$at/more_pages.txt"
 
       - name: Remove the copies
         if: always()

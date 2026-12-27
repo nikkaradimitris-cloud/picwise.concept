@@ -1,0 +1,6148 @@
+[
+{
+"slug": "shoes",
+"name": "Shoes",
+"query": "shoes",
+"under": "fashion",
+"by": "type"
+},
+{
+"slug": "trainers",
+"name": "Trainers",
+"query": "trainers",
+"under": "shoes",
+"by": "type"
+},
+{
+"slug": "downlights",
+"name": "Downlights",
+"query": "downlight",
+"under": "lighting",
+"by": "type"
+},
+{
+"slug": "kind-washing-machine",
+"name": "Washing machines",
+"query": "washing machine",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-tumble-dryer",
+"name": "Tumble dryers",
+"query": "tumble dryer",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-clothes-airer",
+"name": "Clothes airers",
+"query": "clothes airer",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-washer-dryer",
+"name": "Washer dryers",
+"query": "washer dryer",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-dishwasher",
+"name": "Dishwashers",
+"query": "dishwasher",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-refrigerator",
+"name": "Fridges",
+"query": "fridge",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-freezer",
+"name": "Freezers",
+"query": "freezer",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-air-conditioner",
+"name": "Air conditioners",
+"query": "air conditioner",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-dehumidifier",
+"name": "Dehumidifiers",
+"query": "dehumidifier",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-humidifier",
+"name": "Humidifiers",
+"query": "humidifier",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-air-curtain",
+"name": "Air curtains",
+"query": "air curtain",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-ventilation-unit",
+"name": "Ventilation units",
+"query": "ventilation unit",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-heat-recovery-unit",
+"name": "Heat recovery units",
+"query": "heat recovery unit",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-piv-unit",
+"name": "Piv units",
+"query": "piv unit",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-air-purifier",
+"name": "Air purifiers",
+"query": "air purifier",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-heater",
+"name": "Heaters",
+"query": "heater",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-radiator",
+"name": "Radiators",
+"query": "radiator",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-cooker-hood",
+"name": "Cooker hoods",
+"query": "cooker hood",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-fan",
+"name": "Fans",
+"query": "fan",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-tower-fan",
+"name": "Tower fans",
+"query": "tower fan",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-desk-fan",
+"name": "Desk fans",
+"query": "desk fan",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-ventilation-fan",
+"name": "Ventilation fans",
+"query": "ventilation fan",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-extractor-fan",
+"name": "Extractor fans",
+"query": "extractor fan",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-heat-pump",
+"name": "Heat pumps",
+"query": "heat pump",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-water-heater",
+"name": "Water heaters",
+"query": "water heater",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-vacuum-cleaner",
+"name": "Vacuum cleaners",
+"query": "vacuum cleaner",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-robot-vacuum",
+"name": "Robot vacuums",
+"query": "robot vacuum",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-steam-mop",
+"name": "Steam mops",
+"query": "steam mop",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-carpet-cleaner",
+"name": "Carpet cleaners",
+"query": "carpet cleaner",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-iron",
+"name": "Irons",
+"query": "iron",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-coffee-machine",
+"name": "Coffee machines",
+"query": "coffee machine",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-cafetiere",
+"name": "Cafetieres",
+"query": "cafetiere",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-microwave",
+"name": "Microwaves",
+"query": "microwave",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-oven",
+"name": "Ovens",
+"query": "oven",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-cooker",
+"name": "Cookers",
+"query": "cooker",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-hob",
+"name": "Hobs",
+"query": "hob",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-air-fryer",
+"name": "Air fryers",
+"query": "air fryer",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-deep-fryer",
+"name": "Deep fryers",
+"query": "deep fryer",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-mixer",
+"name": "Mixers",
+"query": "mixer",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-hand-blender",
+"name": "Hand blenders",
+"query": "hand blender",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-blender",
+"name": "Blenders",
+"query": "blender",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-mixer-grinder",
+"name": "Mixer grinders",
+"query": "mixer grinder",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-food-processor",
+"name": "Food processors",
+"query": "food processor",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-toaster",
+"name": "Toasters",
+"query": "toaster",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-sandwich-toaster",
+"name": "Sandwich toasters",
+"query": "sandwich toaster",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-kettle",
+"name": "Kettles",
+"query": "kettle",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-juicer",
+"name": "Juicers",
+"query": "juicer",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-cookware",
+"name": "Pans",
+"query": "pan",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-frying-pan",
+"name": "Frying pans",
+"query": "frying pan",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-wok",
+"name": "Woks",
+"query": "wok",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-pressure-cooker",
+"name": "Pressure cookers",
+"query": "pressure cooker",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-rice-cooker",
+"name": "Rice cookers",
+"query": "rice cooker",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-slow-cooker",
+"name": "Slow cookers",
+"query": "slow cooker",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-kitchen-scale",
+"name": "Kitchen scales",
+"query": "kitchen scale",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-sofa-cover",
+"name": "Sofa covers",
+"query": "sofa cover",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-mattress-topper",
+"name": "Mattress toppers",
+"query": "mattress topper",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-coat-stand",
+"name": "Coat stands",
+"query": "coat stand",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-shoe-storage",
+"name": "Shoe racks",
+"query": "shoe rack",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-filing-cabinet",
+"name": "Filing cabinets",
+"query": "filing cabinet",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-display-cabinet",
+"name": "Display cabinets",
+"query": "display cabinet",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-room-divider",
+"name": "Room dividers",
+"query": "room divider",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-storage-cabinet",
+"name": "Storage cabinets",
+"query": "storage cabinet",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-drinks-trolley",
+"name": "Drinks trolleys",
+"query": "drinks trolley",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-blanket-box",
+"name": "Blanket boxes",
+"query": "blanket box",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-kitchen-unit",
+"name": "Kitchen cabinets",
+"query": "kitchen cabinet",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-bathroom-cabinet",
+"name": "Bathroom cabinets",
+"query": "bathroom cabinet",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-headboard",
+"name": "Headboards",
+"query": "headboard",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-string-lights",
+"name": "String lights",
+"query": "string light",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-smartwatch",
+"name": "Smartwatches",
+"query": "smartwatch",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-monitor-arm",
+"name": "Monitor arms",
+"query": "monitor arm",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-card-printer",
+"name": "Card printers",
+"query": "card printer",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-modem",
+"name": "Modems",
+"query": "modem",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-server",
+"name": "Servers",
+"query": "server",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-card-reader",
+"name": "Card readers",
+"query": "card reader",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-transceiver-module",
+"name": "Transceiver modules",
+"query": "transceiver module",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-mobile-hotspot",
+"name": "Mobile hotspots",
+"query": "mobile hotspot",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-network-bridge",
+"name": "Network bridges",
+"query": "network bridge",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-numeric-keypad",
+"name": "Numeric keypads",
+"query": "numeric keypad",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-tv-bracket",
+"name": "Tv brackets",
+"query": "tv bracket",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-digital-signage",
+"name": "Digital signages",
+"query": "digital signage",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-walkie-talkie",
+"name": "Walkie talkies",
+"query": "walkie talkie",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-soundbar",
+"name": "Soundbars",
+"query": "soundbar",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-ps5-console",
+"name": "Ps5 consoles",
+"query": "ps5 console",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-ps4-console",
+"name": "Ps4 consoles",
+"query": "ps4 console",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-xbox-console",
+"name": "Xbox consoles",
+"query": "xbox console",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-switch-console",
+"name": "Switch consoles",
+"query": "switch console",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-switch-2-console",
+"name": "Switch 2 consoles",
+"query": "switch 2 console",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-console-case",
+"name": "Switch cases",
+"query": "switch case",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-racing-wheel",
+"name": "Racing wheels",
+"query": "racing wheel",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-flight-stick",
+"name": "Flight sticks",
+"query": "flight stick",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-ps5-game",
+"name": "Ps5 games",
+"query": "ps5 game",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-ps4-game",
+"name": "Ps4 games",
+"query": "ps4 game",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-xbox-game",
+"name": "Xbox games",
+"query": "xbox game",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-xbox-series-game",
+"name": "Xbox series games",
+"query": "xbox series game",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-xbox-one-game",
+"name": "Xbox one games",
+"query": "xbox one game",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-switch-game",
+"name": "Switch games",
+"query": "switch game",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-switch-2-game",
+"name": "Switch 2 games",
+"query": "switch 2 game",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-pc-game",
+"name": "Pc games",
+"query": "pc game",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-camera",
+"name": "Cameras",
+"query": "camera",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-action-camera",
+"name": "Action cameras",
+"query": "action camera",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-projector-screen",
+"name": "Projector screens",
+"query": "projector screen",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-amplifier",
+"name": "Amplifiers",
+"query": "amplifier",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-alloy-wheels",
+"name": "Alloy wheels",
+"query": "alloy wheels",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-dash-cam",
+"name": "Dash cams",
+"query": "dash cam",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-ratchet-strap",
+"name": "Ratchet straps",
+"query": "ratchet strap",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-bicycle",
+"name": "Bicycles",
+"query": "bicycle",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-e-bike",
+"name": "Electric bikes",
+"query": "electric bike",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-helmet",
+"name": "Helmets",
+"query": "helmet",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-bicycle-helmet",
+"name": "Bicycle helmets",
+"query": "bicycle helmet",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-intercom",
+"name": "Motorcycle intercoms",
+"query": "motorcycle intercom",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-scooter",
+"name": "Scooters",
+"query": "scooter",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-e-scooter",
+"name": "Electric scooters",
+"query": "electric scooter",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-bike-lock",
+"name": "Bike locks",
+"query": "bike lock",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-drill",
+"name": "Drills",
+"query": "drill",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-rotary-hammer",
+"name": "Rotary hammers",
+"query": "rotary hammer",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-impact-driver",
+"name": "Impact drivers",
+"query": "impact driver",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-angle-grinder",
+"name": "Angle grinders",
+"query": "angle grinder",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-bench-grinder",
+"name": "Bench grinders",
+"query": "bench grinder",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-die-grinder",
+"name": "Die grinders",
+"query": "die grinder",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-impact-wrench",
+"name": "Impact wrenches",
+"query": "impact wrench",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-reciprocating-saw",
+"name": "Reciprocating saws",
+"query": "reciprocating saw",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-table-saw",
+"name": "Table saws",
+"query": "table saw",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-bandsaw",
+"name": "Bandsaws",
+"query": "bandsaw",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-lathe",
+"name": "Lathes",
+"query": "lathe",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-polisher",
+"name": "Polishers",
+"query": "polisher",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-shot-blaster",
+"name": "Shot blasters",
+"query": "shot blaster",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-scroll-saw",
+"name": "Scroll saws",
+"query": "scroll saw",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-cut-off-saw",
+"name": "Chop saws",
+"query": "chop saw",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-tile-cutter",
+"name": "Tile cutters",
+"query": "tile cutter",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-wood-router",
+"name": "Wood routers",
+"query": "wood router",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-planer",
+"name": "Planers",
+"query": "planer",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-paddle-mixer",
+"name": "Paddle mixers",
+"query": "paddle mixer",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-paint-sprayer",
+"name": "Paint sprayers",
+"query": "paint sprayer",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-circular-saw",
+"name": "Circular saws",
+"query": "circular saw",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-jigsaw",
+"name": "Jigsaws",
+"query": "jigsaw",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-mitre-saw",
+"name": "Mitre saws",
+"query": "mitre saw",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-sander",
+"name": "Sanders",
+"query": "sander",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-heat-gun",
+"name": "Heat guns",
+"query": "heat gun",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-air-compressor",
+"name": "Air compressors",
+"query": "air compressor",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-multi-tool",
+"name": "Oscillating multi tools",
+"query": "oscillating multi tool",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-nail-gun",
+"name": "Nail guns",
+"query": "nail gun",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-staple-gun",
+"name": "Staple guns",
+"query": "staple gun",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-welder",
+"name": "Welders",
+"query": "welder",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-screwdriver",
+"name": "Screwdrivers",
+"query": "screwdriver",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-screwdriver-set",
+"name": "Screwdriver sets",
+"query": "screwdriver set",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-socket-set",
+"name": "Socket sets",
+"query": "socket set",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-spanner",
+"name": "Spanners",
+"query": "spanner",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-pliers",
+"name": "Pliers",
+"query": "pliers",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-hammer",
+"name": "Hammers",
+"query": "hammer",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-ratchet",
+"name": "Ratchets",
+"query": "ratchet",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-breaker-bar",
+"name": "Breaker bars",
+"query": "breaker bar",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-pry-bar",
+"name": "Pry bars",
+"query": "pry bar",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-tap-and-die",
+"name": "Tap and die sets",
+"query": "tap and die set",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-grease-gun",
+"name": "Grease guns",
+"query": "grease gun",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-pipe-cutter",
+"name": "Pipe cutters",
+"query": "pipe cutter",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-bolt-cutters",
+"name": "Bolt cutters",
+"query": "bolt cutters",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-wire-cutters",
+"name": "Wire cutters",
+"query": "wire cutters",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-wire-strippers",
+"name": "Wire strippers",
+"query": "wire strippers",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-tin-snips",
+"name": "Tin snips",
+"query": "tin snips",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-glass-cutter",
+"name": "Glass cutters",
+"query": "glass cutter",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-calipers",
+"name": "Vernier calipers",
+"query": "vernier caliper",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-chisel",
+"name": "Chisels",
+"query": "chisel",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-reamer",
+"name": "Reamers",
+"query": "reamer",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-chalk-line",
+"name": "Chalk lines",
+"query": "chalk line",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-measuring-wheel",
+"name": "Measuring wheels",
+"query": "measuring wheel",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-plunger",
+"name": "Plungers",
+"query": "plunger",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-plastering-float",
+"name": "Plasterers floats",
+"query": "plasterers float",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-circuit-tester",
+"name": "Circuit testers",
+"query": "circuit tester",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-inspection-mirror",
+"name": "Inspection mirrors",
+"query": "inspection mirror",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-riveter",
+"name": "Riveters",
+"query": "riveter",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-pin-punch",
+"name": "Pin punches",
+"query": "pin punch",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-gear-puller",
+"name": "Gear pullers",
+"query": "gear puller",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-hand-file",
+"name": "Hand files",
+"query": "hand file",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-hand-plane",
+"name": "Hand planes",
+"query": "hand plane",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-clamp",
+"name": "Clamps",
+"query": "clamp",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-bench-vice",
+"name": "Bench vices",
+"query": "bench vice",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-trowel",
+"name": "Trowels",
+"query": "trowel",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-sanding-block",
+"name": "Sanding blocks",
+"query": "sanding block",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-sharpener",
+"name": "Sharpeners",
+"query": "sharpener",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-caulking-gun",
+"name": "Caulking guns",
+"query": "caulking gun",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-allen-keys",
+"name": "Allen keys",
+"query": "allen keys",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-paint-brush",
+"name": "Paint brushes",
+"query": "paint brush",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-paint-roller",
+"name": "Paint rollers",
+"query": "paint roller",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-torch",
+"name": "Torches",
+"query": "torch",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-head-torch",
+"name": "Head torches",
+"query": "head torch",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-blow-torch",
+"name": "Blow torches",
+"query": "blow torch",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-work-light",
+"name": "Work lights",
+"query": "work light",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-sack-truck",
+"name": "Sack trucks",
+"query": "sack truck",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-tape-measure",
+"name": "Tape measures",
+"query": "tape measure",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-laser-measure",
+"name": "Laser measures",
+"query": "laser measure",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-steel-rule",
+"name": "Steel rules",
+"query": "steel rule",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-try-square",
+"name": "Try squares",
+"query": "try square",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-stud-finder",
+"name": "Stud finders",
+"query": "stud finder",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-thermal-camera",
+"name": "Thermal imaging cameras",
+"query": "thermal imaging camera",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-inspection-camera",
+"name": "Inspection cameras",
+"query": "inspection camera",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-spirit-level",
+"name": "Spirit levels",
+"query": "spirit level",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-laser-level",
+"name": "Laser levels",
+"query": "laser level",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-utility-knife",
+"name": "Utility knifes",
+"query": "utility knife",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-tool-chest",
+"name": "Tool chests",
+"query": "tool chest",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-tool-bag",
+"name": "Tool bags",
+"query": "tool bag",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-multimeter",
+"name": "Multimeters",
+"query": "multimeter",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-soldering-iron",
+"name": "Soldering irons",
+"query": "soldering iron",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-hand-saw",
+"name": "Hand saws",
+"query": "hand saw",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-work-gloves",
+"name": "Work gloves",
+"query": "work gloves",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-lawn-mower",
+"name": "Lawn mowers",
+"query": "lawn mower",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-robot-mower",
+"name": "Robotic lawn mowers",
+"query": "robotic lawn mower",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-brush-cutter",
+"name": "Brush cutters",
+"query": "brush cutter",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-hedge-trimmer",
+"name": "Hedge trimmers",
+"query": "hedge trimmer",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-chainsaw",
+"name": "Chainsaws",
+"query": "chainsaw",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-leaf-blower",
+"name": "Leaf blowers",
+"query": "leaf blower",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-pressure-washer",
+"name": "Pressure washers",
+"query": "pressure washer",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-garden-hose",
+"name": "Garden hoses",
+"query": "garden hose",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-tiller",
+"name": "Tillers",
+"query": "tiller",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-ladder",
+"name": "Ladders",
+"query": "ladder",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-step-stool",
+"name": "Step stools",
+"query": "step stool",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-work-platform",
+"name": "Work platforms",
+"query": "work platform",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-scaffold-tower",
+"name": "Scaffold towers",
+"query": "scaffold tower",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-post-hole-digger",
+"name": "Post hole diggers",
+"query": "post hole digger",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-awning",
+"name": "Awning",
+"query": "awning",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-garden-sprayer",
+"name": "Garden sprayers",
+"query": "garden sprayer",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-thermometer",
+"name": "Thermometers",
+"query": "thermometer",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-safe",
+"name": "Safes",
+"query": "safe",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-key-safe",
+"name": "Key safes",
+"query": "key safe",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-padlock",
+"name": "Padlocks",
+"query": "padlock",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-smart-lock",
+"name": "Smart locks",
+"query": "smart lock",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-door-lock",
+"name": "Door locks",
+"query": "door lock",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-door-handle",
+"name": "Door handles",
+"query": "door handle",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-burglar-alarm",
+"name": "Burglar alarms",
+"query": "burglar alarm",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-joint-support",
+"name": "Knee supports",
+"query": "knee support",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-vitamins",
+"name": "Vitamins",
+"query": "vitamins",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-protein-powder",
+"name": "Protein powders",
+"query": "protein powder",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-motion-sensor",
+"name": "Motion sensors",
+"query": "motion sensor",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-conditioner",
+"name": "Conditioners",
+"query": "conditioner",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-body-wash",
+"name": "Body washes",
+"query": "body wash",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-soap",
+"name": "Soaps",
+"query": "soap",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-body-lotion",
+"name": "Body lotions",
+"query": "body lotion",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-face-wash",
+"name": "Face washes",
+"query": "face wash",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-serum",
+"name": "Serums",
+"query": "serum",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-toy",
+"name": "Toys",
+"query": "toy",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-soft-toy",
+"name": "Soft toys",
+"query": "soft toy",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-pet-toy",
+"name": "Dog toys",
+"query": "dog toy",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-punching-bag",
+"name": "Punching bags",
+"query": "punching bag",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-elliptical-trainer",
+"name": "Cross trainers",
+"query": "cross trainer",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-yoga-mat",
+"name": "Yoga mats",
+"query": "yoga mat",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-tent",
+"name": "Tents",
+"query": "tent",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-play-tent",
+"name": "Play tents",
+"query": "play tent",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-sleeping-bag",
+"name": "Sleeping bags",
+"query": "sleeping bag",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-work-trousers",
+"name": "Work trousers",
+"query": "work trousers",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-blazer",
+"name": "Blazers",
+"query": "blazer",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-fleece",
+"name": "Fleece jackets",
+"query": "fleece jacket",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-gilet",
+"name": "Gilets",
+"query": "gilet",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-waistcoat",
+"name": "Waistcoats",
+"query": "waistcoat",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-bra",
+"name": "Bras",
+"query": "bra",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-sports-bra",
+"name": "Sports bras",
+"query": "sports bra",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-bodysuit",
+"name": "Bodysuits",
+"query": "bodysuit",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-co-ord",
+"name": "Co ord sets",
+"query": "co ord set",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-base-layer",
+"name": "Base layers",
+"query": "base layer",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-jersey",
+"name": "Football jerseys",
+"query": "football jersey",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-shirt",
+"name": "Shirts",
+"query": "shirt",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-overshirt",
+"name": "Overshirts",
+"query": "overshirt",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-costume",
+"name": "Fancy dress",
+"query": "fancy dress",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-skort",
+"name": "Skorts",
+"query": "skort",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-tights",
+"name": "Tights",
+"query": "tights",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-pyjamas",
+"name": "Pyjamas",
+"query": "pyjamas",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-dressing-gown",
+"name": "Dressing gowns",
+"query": "dressing gown",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-suit",
+"name": "Suits",
+"query": "suit",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-jumpsuit",
+"name": "Jumpsuits",
+"query": "jumpsuit",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-dungarees",
+"name": "Dungarees",
+"query": "dungarees",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-motorcycle-suit",
+"name": "Motorcycle suits",
+"query": "motorcycle suit",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-tracksuit",
+"name": "Tracksuits",
+"query": "tracksuit",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-safety-vest",
+"name": "Hi vis vests",
+"query": "hi vis vest",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-raincoat",
+"name": "Raincoats",
+"query": "raincoat",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-running-shoes",
+"name": "Running shoes",
+"query": "running shoes",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-hiking-boots",
+"name": "Hiking boots",
+"query": "hiking boots",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-hiking-shoes",
+"name": "Hiking shoes",
+"query": "hiking shoes",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-safety-shoes",
+"name": "Safety shoes",
+"query": "safety shoes",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-sandals",
+"name": "Sandals",
+"query": "sandals",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-slippers",
+"name": "Slippers",
+"query": "slippers",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-jewellery-set",
+"name": "Jewellery sets",
+"query": "jewellery set",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-body-jewellery",
+"name": "Body jewellery",
+"query": "body jewellery",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-sunglasses",
+"name": "Sunglasses",
+"query": "sunglasses",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-cufflinks",
+"name": "Cufflinks",
+"query": "cufflinks",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-pin-badge",
+"name": "Pin badges",
+"query": "pin badge",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-jewellery-box",
+"name": "Jewellery boxes",
+"query": "jewellery box",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-scarf",
+"name": "Scarfs",
+"query": "scarf",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-weightlifting-belt",
+"name": "Weightlifting belts",
+"query": "weightlifting belt",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-gloves",
+"name": "Gloves",
+"query": "gloves",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-e-reader",
+"name": "E readers",
+"query": "e reader",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-pc-case",
+"name": "Pc cases",
+"query": "pc case",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-smart-speaker",
+"name": "Smart speakers",
+"query": "smart speaker",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-drone",
+"name": "Drones",
+"query": "drone",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-vr-headset",
+"name": "Vr headsets",
+"query": "vr headset",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-tv-box",
+"name": "Tv boxes",
+"query": "tv box",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-car-audio",
+"name": "Car stereos",
+"query": "car stereo",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-knife-set",
+"name": "Knife sets",
+"query": "knife set",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-cutlery",
+"name": "Cutleries",
+"query": "cutlery",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-dinnerware",
+"name": "Dinner sets",
+"query": "dinner set",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-glassware",
+"name": "Glasses sets",
+"query": "glasses set",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-mug",
+"name": "Mugs",
+"query": "mug",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-coaster",
+"name": "Coasters",
+"query": "coaster",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-hip-flask",
+"name": "Hip flasks",
+"query": "hip flask",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-water-bottle",
+"name": "Water bottles",
+"query": "water bottle",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-hot-water-bottle",
+"name": "Hot water bottles",
+"query": "hot water bottle",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-water-filter-jug",
+"name": "Water filter jugs",
+"query": "water filter jug",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-water-filter",
+"name": "Water filter systems",
+"query": "water filter system",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-water-filter-cartridge",
+"name": "Water filter cartridges",
+"query": "water filter cartridge",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-food-storage",
+"name": "Food containers",
+"query": "food containers",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-electric-grill",
+"name": "Electric griddles",
+"query": "electric griddle",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-grill",
+"name": "Bbqs",
+"query": "bbq",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-parasol-base",
+"name": "Parasol bases",
+"query": "parasol base",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-garden-swing",
+"name": "Garden swing",
+"query": "garden swing",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-hammock",
+"name": "Hammocks",
+"query": "hammock",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-pergola",
+"name": "Pergolas",
+"query": "pergola",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-garden-arch",
+"name": "Garden arches",
+"query": "garden arch",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-log-splitter",
+"name": "Log splitters",
+"query": "log splitter",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-greenhouse",
+"name": "Greenhouses",
+"query": "greenhouse",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-carport",
+"name": "Carports",
+"query": "carport",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-grow-tent",
+"name": "Grow tents",
+"query": "grow tent",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-propagator",
+"name": "Propagators",
+"query": "propagator",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-fertiliser",
+"name": "Fertilisers",
+"query": "fertiliser",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-compost",
+"name": "Compost",
+"query": "compost",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-composter",
+"name": "Compost bins",
+"query": "compost bin",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-grow-light",
+"name": "Grow lights",
+"query": "grow light",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-hydroponic-system",
+"name": "Hydroponic systems",
+"query": "hydroponic system",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-bedroom-set",
+"name": "Bedroom sets",
+"query": "bedroom set",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-candle",
+"name": "Candles",
+"query": "candle",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-building-blocks",
+"name": "Building blocks",
+"query": "building blocks",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-lego",
+"name": "Lego",
+"query": "lego",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-board-game",
+"name": "Board games",
+"query": "board game",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-dartboard",
+"name": "Dartboards",
+"query": "dartboard",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-playset",
+"name": "Swing and slide sets",
+"query": "swing and slide set",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-sandpit",
+"name": "Sandpits",
+"query": "sandpit",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-playhouse",
+"name": "Playhouses",
+"query": "playhouse",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-jigsaw-puzzle",
+"name": "Jigsaw puzzles",
+"query": "jigsaw puzzle",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-card-game",
+"name": "Card games",
+"query": "card game",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-doll",
+"name": "Dolls",
+"query": "doll",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-medicine-ball",
+"name": "Medicine balls",
+"query": "medicine ball",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-power-rack",
+"name": "Squat racks",
+"query": "squat rack",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-multi-gym",
+"name": "Multi gyms",
+"query": "multi gym",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-hand-grips",
+"name": "Hand grips",
+"query": "hand grip",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-aerobic-step",
+"name": "Aerobic steps",
+"query": "aerobic step",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-compass",
+"name": "Compass",
+"query": "compass",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-shin-guards",
+"name": "Shin guards",
+"query": "shin guard",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-golf-club",
+"name": "Golf clubs",
+"query": "golf clubs",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-golf-driver",
+"name": "Golf drivers",
+"query": "golf driver",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-fairway-wood",
+"name": "Fairway woods",
+"query": "fairway wood",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-golf-hybrid",
+"name": "Golf hybrids",
+"query": "golf hybrid",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-golf-irons",
+"name": "Golf irons",
+"query": "golf irons",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-golf-wedge",
+"name": "Golf wedges",
+"query": "golf wedge",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-golf-chipper",
+"name": "Golf chippers",
+"query": "golf chipper",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-putter",
+"name": "Putters",
+"query": "putter",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-golf-set",
+"name": "Golf club sets",
+"query": "golf club set",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-golf-balls",
+"name": "Golf balls",
+"query": "golf balls",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-golf-bag",
+"name": "Golf bags",
+"query": "golf bag",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-golf-travel-cover",
+"name": "Golf travel covers",
+"query": "golf travel cover",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-golf-trolley",
+"name": "Golf trolleys",
+"query": "golf trolley",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-golf-glove",
+"name": "Golf gloves",
+"query": "golf gloves",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-golf-headcover",
+"name": "Golf headcovers",
+"query": "golf headcover",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-golf-grip",
+"name": "Golf grips",
+"query": "golf grips",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-golf-rangefinder",
+"name": "Golf rangefinders",
+"query": "golf rangefinder",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-golf-launch-monitor",
+"name": "Golf launch monitors",
+"query": "golf launch monitor",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-golf-mat",
+"name": "Golf putting mats",
+"query": "golf putting mat",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-golf-training-aid",
+"name": "Golf training aids",
+"query": "golf training aid",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-golf-net",
+"name": "Golf nets",
+"query": "golf net",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-golf-tees",
+"name": "Golf tees",
+"query": "golf tees",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-golf-ball-retriever",
+"name": "Golf ball retrievers",
+"query": "golf ball retriever",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-golf-ball-marker",
+"name": "Golf ball markers",
+"query": "golf ball marker",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-resistance-band",
+"name": "Resistance bands",
+"query": "resistance bands",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-skipping-rope",
+"name": "Skipping ropes",
+"query": "skipping rope",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-foam-roller",
+"name": "Foam rollers",
+"query": "foam roller",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-ankle-weights",
+"name": "Ankle weights",
+"query": "ankle weights",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-gym-ball",
+"name": "Gym balls",
+"query": "gym ball",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-pull-up-bar",
+"name": "Pull up bars",
+"query": "pull up bar",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-rowing-machine",
+"name": "Rowing machines",
+"query": "rowing machine",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-yoga-block",
+"name": "Yoga blocks",
+"query": "yoga block",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-tennis-racket",
+"name": "Tennis rackets",
+"query": "tennis racket",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-squash-racket",
+"name": "Squash rackets",
+"query": "squash racket",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-paddle-board",
+"name": "Paddle boards",
+"query": "paddle board",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-kayak",
+"name": "Kayaks",
+"query": "kayak",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-dice",
+"name": "Dices",
+"query": "dice",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-dice-tray",
+"name": "Dice towers",
+"query": "dice tower",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-football",
+"name": "Footballs",
+"query": "football",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-basketball",
+"name": "Basketballs",
+"query": "basketball",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-basketball-hoop",
+"name": "Basketball hoops",
+"query": "basketball hoop",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-football-goal",
+"name": "Football goals",
+"query": "football goal",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-game-table",
+"name": "Game tables",
+"query": "game table",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-meat-grinder",
+"name": "Meat grinders",
+"query": "meat grinder",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-reading-glasses",
+"name": "Reading glasses",
+"query": "reading glasses",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-coffee-grinder",
+"name": "Coffee grinders",
+"query": "coffee grinder",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-hair-curler",
+"name": "Curling irons",
+"query": "curling iron",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-bird-feeder",
+"name": "Bird feeders",
+"query": "bird feeder",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-life-jacket",
+"name": "Life jackets",
+"query": "life jacket",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-tea",
+"name": "Tea bags",
+"query": "tea bag",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-coffee",
+"name": "Coffee beans",
+"query": "coffee beans",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-bakeware",
+"name": "Bakeware",
+"query": "bakeware",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-watering-can",
+"name": "Watering cans",
+"query": "watering can",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-mobility-scooter",
+"name": "Mobility scooters",
+"query": "mobility scooter",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-camping-stove",
+"name": "Camping stoves",
+"query": "camping stove",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-printer-3d",
+"name": "3d printers",
+"query": "3d printer",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-rugby-ball",
+"name": "Rugby balls",
+"query": "rugby ball",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-airbed",
+"name": "Air beds",
+"query": "air bed",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-radio",
+"name": "Radios",
+"query": "radio",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-train-set",
+"name": "Train sets",
+"query": "train set",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-plug-socket",
+"name": "Plug sockets",
+"query": "plug socket",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-metal-detector",
+"name": "Metal detectors",
+"query": "metal detector",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-decanter",
+"name": "Decanters",
+"query": "decanter",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-teapot",
+"name": "Teapots",
+"query": "teapot",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-wall-art",
+"name": "Wall arts",
+"query": "wall art",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-heels",
+"name": "Heels",
+"query": "heels",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-laminator",
+"name": "Laminators",
+"query": "laminator",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-notebook",
+"name": "Notebooks",
+"query": "notebook",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-diary",
+"name": "Diaries",
+"query": "diary",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-cabinet-handle",
+"name": "Cabinet handles",
+"query": "cabinet handle",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-pencil-sharpener",
+"name": "Pencil sharpeners",
+"query": "pencil sharpener",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-changing-bag",
+"name": "Changing bags",
+"query": "changing bag",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-oven-gloves",
+"name": "Oven gloves",
+"query": "oven glove",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-tea-towel",
+"name": "Tea towels",
+"query": "tea towel",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-laptop-stand",
+"name": "Laptop stands",
+"query": "laptop stand",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-mouse-mat",
+"name": "Mouse mats",
+"query": "mouse mat",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-makeup-bag",
+"name": "Makeup bags",
+"query": "makeup bag",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-vase",
+"name": "Vases",
+"query": "vase",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-umbrella",
+"name": "Umbrellas",
+"query": "umbrella",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-tie",
+"name": "Ties",
+"query": "tie",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-sink",
+"name": "Sinks",
+"query": "sink",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-generator",
+"name": "Generators",
+"query": "generator",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-axe",
+"name": "Axes",
+"query": "axe",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-solar-panel",
+"name": "Solar panels",
+"query": "solar panel",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-hot-tub",
+"name": "Hot tubs",
+"query": "hot tub",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-drum-kit",
+"name": "Drum kits",
+"query": "drum kit",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-chess-set",
+"name": "Chess sets",
+"query": "chess set",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-sewing-machine",
+"name": "Sewing machines",
+"query": "sewing machine",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-record-player",
+"name": "Record players",
+"query": "record player",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-vinyl-record",
+"name": "Vinyl records",
+"query": "vinyl record",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-headphone-stand",
+"name": "Headphone stands",
+"query": "headphone stand",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-security-camera",
+"name": "Security cameras",
+"query": "security camera",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-lampshade",
+"name": "Lampshades",
+"query": "lampshade",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-dolls-house",
+"name": "Dolls houses",
+"query": "dolls house",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-rc-car",
+"name": "Remote control cars",
+"query": "remote control car",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-blanket",
+"name": "Blankets",
+"query": "blanket",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-cushion",
+"name": "Cushions",
+"query": "cushion",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-flower-bulbs",
+"name": "Flower bulbs",
+"query": "flower bulb",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-guitar",
+"name": "Guitars",
+"query": "guitar",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-darts",
+"name": "Darts",
+"query": "darts",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-poker-set",
+"name": "Poker sets",
+"query": "poker set",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-sledge",
+"name": "Sledges",
+"query": "sledge",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-thermostat",
+"name": "Thermostats",
+"query": "thermostat",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-filament",
+"name": "Filaments",
+"query": "filament",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-christmas-tree",
+"name": "Christmas trees",
+"query": "christmas tree",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-key-ring",
+"name": "Key ring",
+"query": "key ring",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-curtain-rail",
+"name": "Curtain ring",
+"query": "curtain ring",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-napkin-ring",
+"name": "Napkin ring",
+"query": "napkin ring",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-swim-ring",
+"name": "Swim ring",
+"query": "swim ring",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-ring-light",
+"name": "Ring lights",
+"query": "ring light",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-doorbell",
+"name": "Doorbells",
+"query": "doorbell",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-cable-ties",
+"name": "Cable ties",
+"query": "cable tie",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-hair-accessories",
+"name": "Hair ties",
+"query": "hair tie",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-musical-keyboard",
+"name": "Musical keyboards",
+"query": "musical keyboard",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-audio-mixer",
+"name": "Audio mixers",
+"query": "audio mixer",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-wedding-dress",
+"name": "Wedding dress",
+"query": "wedding dress",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-hanger",
+"name": "Coat hangers",
+"query": "coat hanger",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-coat-hook",
+"name": "Coat hooks",
+"query": "coat hook",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-watch-strap",
+"name": "Watch straps",
+"query": "watch strap",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-watch-box",
+"name": "Watch boxes",
+"query": "watch box",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-trouser-press",
+"name": "Trouser press",
+"query": "trouser press",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-mattress-protector",
+"name": "Mattress protectors",
+"query": "mattress protector",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-radiator-cover",
+"name": "Radiator covers",
+"query": "radiator cover",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-fridge-magnet",
+"name": "Fridge magnets",
+"query": "fridge magnet",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-bin-bags",
+"name": "Bin bags",
+"query": "bin bag",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-gift-wrap",
+"name": "Gift bags",
+"query": "gift bag",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-cool-box",
+"name": "Cool bags",
+"query": "cool bag",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-camera-bag",
+"name": "Camera bags",
+"query": "camera bag",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-shower-enclosure",
+"name": "Shower screens",
+"query": "shower screen",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-shower-curtain",
+"name": "Shower curtains",
+"query": "shower curtain",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-bathtub",
+"name": "Bath tubs",
+"query": "bath tub",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-toilet",
+"name": "Toilets",
+"query": "toilet",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-toilet-roll",
+"name": "Toilet rolls",
+"query": "toilet roll",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-hard-hat",
+"name": "Hard hats",
+"query": "hard hat",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-number-plate",
+"name": "Number plates",
+"query": "number plate",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-fan-belt",
+"name": "Fan belts",
+"query": "fan belt",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-nail-lamp",
+"name": "Nail lamps",
+"query": "nail lamp",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-doormat",
+"name": "Door mats",
+"query": "door mat",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-fence",
+"name": "Fences",
+"query": "fence",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-trellis",
+"name": "Trellis",
+"query": "trellis",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-door",
+"name": "Doors",
+"query": "door",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-tiles",
+"name": "Tiles",
+"query": "tile",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-wallpaper",
+"name": "Wallpapers",
+"query": "wallpaper",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-tape",
+"name": "Tapes",
+"query": "tape",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-basket",
+"name": "Baskets",
+"query": "basket",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-laundry-basket",
+"name": "Laundry baskets",
+"query": "laundry basket",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-hanging-basket",
+"name": "Hanging baskets",
+"query": "hanging basket",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-picnic-basket",
+"name": "Picnic baskets",
+"query": "picnic basket",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-bowl",
+"name": "Bowls",
+"query": "bowl",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-serving-tray",
+"name": "Trays",
+"query": "tray",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-kitchen-island",
+"name": "Kitchen islands",
+"query": "kitchen island",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-coffee-filter",
+"name": "Coffee filters",
+"query": "coffee filter",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-shutters",
+"name": "Shutters",
+"query": "shutter",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-flowers",
+"name": "Flowers",
+"query": "flowers",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-houseplant",
+"name": "Plants",
+"query": "plant",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-spade",
+"name": "Spades",
+"query": "spade",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-shovel",
+"name": "Shovels",
+"query": "shovel",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-snow-shovel",
+"name": "Snow shovels",
+"query": "snow shovel",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-garden-fork",
+"name": "Garden forks",
+"query": "garden fork",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-candle-holder",
+"name": "Candle holders",
+"query": "candle holder",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-bottle-opener",
+"name": "Bottle openers",
+"query": "bottle opener",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-safety-glasses",
+"name": "Safety glasses",
+"query": "safety glasses",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-ear-defenders",
+"name": "Ear defenders",
+"query": "ear defender",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-bath-bomb",
+"name": "Bath bombs",
+"query": "bath bomb",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kind-ride-on-car",
+"name": "Ride on cars",
+"query": "ride on car",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "engagement-rings",
+"name": "Engagement rings",
+"query": "engagement rings",
+"under": "rings",
+"by": "type"
+},
+{
+"slug": "diamond-engagement-rings",
+"name": "Diamond engagement rings",
+"query": "diamond engagement rings",
+"under": "rings",
+"by": "type"
+},
+{
+"slug": "diamond-rings",
+"name": "Diamond rings",
+"query": "diamond rings",
+"under": "rings",
+"by": "type"
+},
+{
+"slug": "white-gold-rings",
+"name": "White gold rings",
+"query": "white gold rings",
+"under": "rings",
+"by": "type"
+},
+{
+"slug": "yellow-gold-rings",
+"name": "Yellow gold rings",
+"query": "yellow gold rings",
+"under": "rings",
+"by": "type"
+},
+{
+"slug": "rose-gold-rings",
+"name": "Rose gold rings",
+"query": "rose gold rings",
+"under": "rings",
+"by": "type"
+},
+{
+"slug": "wedding-rings",
+"name": "Wedding rings",
+"query": "wedding rings",
+"under": "rings",
+"by": "type"
+},
+{
+"slug": "signet-rings",
+"name": "Signet rings",
+"query": "signet rings",
+"under": "rings",
+"by": "type"
+},
+{
+"slug": "mens-rings",
+"name": "Mens rings",
+"query": "mens rings",
+"under": "rings",
+"by": "type"
+},
+{
+"slug": "womens-rings",
+"name": "Womens rings",
+"query": "womens rings",
+"under": "rings",
+"by": "type"
+},
+{
+"slug": "sapphire-rings",
+"name": "Sapphire rings",
+"query": "sapphire rings",
+"under": "rings",
+"by": "type"
+},
+{
+"slug": "emerald-rings",
+"name": "Emerald rings",
+"query": "emerald rings",
+"under": "rings",
+"by": "type"
+},
+{
+"slug": "ruby-rings",
+"name": "Ruby rings",
+"query": "ruby rings",
+"under": "rings",
+"by": "type"
+},
+{
+"slug": "pearl-rings",
+"name": "Pearl rings",
+"query": "pearl rings",
+"under": "rings",
+"by": "type"
+},
+{
+"slug": "gemstone-rings",
+"name": "Gemstone rings",
+"query": "gemstone rings",
+"under": "rings",
+"by": "type"
+},
+{
+"slug": "halo-rings",
+"name": "Halo rings",
+"query": "halo rings",
+"under": "rings",
+"by": "type"
+},
+{
+"slug": "solitaire-rings",
+"name": "Solitaire rings",
+"query": "solitaire rings",
+"under": "rings",
+"by": "type"
+},
+{
+"slug": "lab-grown-diamond-rings",
+"name": "Lab grown diamond rings",
+"query": "lab grown diamond rings",
+"under": "rings",
+"by": "type"
+},
+{
+"slug": "moissanite-rings",
+"name": "Moissanite rings",
+"query": "moissanite rings",
+"under": "rings",
+"by": "type"
+},
+{
+"slug": "stacking-rings",
+"name": "Stacking rings",
+"query": "stacking rings",
+"under": "rings",
+"by": "type"
+},
+{
+"slug": "diamond-earrings",
+"name": "Diamond earrings",
+"query": "diamond earrings",
+"under": "earrings",
+"by": "type"
+},
+{
+"slug": "diamond-hoop-earrings",
+"name": "Diamond hoop earrings",
+"query": "diamond hoop earrings",
+"under": "earrings",
+"by": "type"
+},
+{
+"slug": "lab-grown-diamond-earrings",
+"name": "Lab grown diamond earrings",
+"query": "lab grown diamond earrings",
+"under": "earrings",
+"by": "type"
+},
+{
+"slug": "silver-hoop-earrings",
+"name": "Silver hoop earrings",
+"query": "silver hoop earrings",
+"under": "earrings",
+"by": "type"
+},
+{
+"slug": "silver-stud-earrings",
+"name": "Silver stud earrings",
+"query": "silver stud earrings",
+"under": "earrings",
+"by": "type"
+},
+{
+"slug": "gold-stud-earrings",
+"name": "Gold stud earrings",
+"query": "gold stud earrings",
+"under": "earrings",
+"by": "type"
+},
+{
+"slug": "gold-drop-earrings",
+"name": "Gold drop earrings",
+"query": "gold drop earrings",
+"under": "earrings",
+"by": "type"
+},
+{
+"slug": "crystal-earrings",
+"name": "Crystal earrings",
+"query": "crystal earrings",
+"under": "earrings",
+"by": "type"
+},
+{
+"slug": "tassel-earrings",
+"name": "Tassel earrings",
+"query": "tassel earrings",
+"under": "earrings",
+"by": "type"
+},
+{
+"slug": "mens-earrings",
+"name": "Mens earrings",
+"query": "mens earrings",
+"under": "earrings",
+"by": "type"
+},
+{
+"slug": "kids-earrings",
+"name": "Kids earrings",
+"query": "kids earrings",
+"under": "earrings",
+"by": "type"
+},
+{
+"slug": "clip-on-earrings",
+"name": "Clip on earrings",
+"query": "clip on earrings",
+"under": "earrings",
+"by": "type"
+},
+{
+"slug": "diamond-necklaces",
+"name": "Diamond necklaces",
+"query": "diamond necklaces",
+"under": "necklaces",
+"by": "type"
+},
+{
+"slug": "gold-chains",
+"name": "Gold chains",
+"query": "gold chains",
+"under": "necklaces",
+"by": "type"
+},
+{
+"slug": "silver-chains",
+"name": "Silver chains",
+"query": "silver chains",
+"under": "necklaces",
+"by": "type"
+},
+{
+"slug": "cuban-chains",
+"name": "Cuban chains",
+"query": "cuban chains",
+"under": "necklaces",
+"by": "type"
+},
+{
+"slug": "cross-pendants",
+"name": "Cross pendants",
+"query": "cross pendants",
+"under": "necklaces",
+"by": "type"
+},
+{
+"slug": "locket-necklaces",
+"name": "Locket necklaces",
+"query": "locket necklaces",
+"under": "necklaces",
+"by": "type"
+},
+{
+"slug": "birthstone-necklaces",
+"name": "Birthstone necklaces",
+"query": "birthstone necklaces",
+"under": "necklaces",
+"by": "type"
+},
+{
+"slug": "layered-necklaces",
+"name": "Layered necklaces",
+"query": "layered necklaces",
+"under": "necklaces",
+"by": "type"
+},
+{
+"slug": "diamond-bracelets",
+"name": "Diamond bracelets",
+"query": "diamond bracelets",
+"under": "bracelets",
+"by": "type"
+},
+{
+"slug": "diamond-tennis-bracelets",
+"name": "Diamond tennis bracelets",
+"query": "diamond tennis bracelets",
+"under": "bracelets",
+"by": "type"
+},
+{
+"slug": "silver-bangles",
+"name": "Silver bangles",
+"query": "silver bangles",
+"under": "bracelets",
+"by": "type"
+},
+{
+"slug": "womens-bracelets",
+"name": "Womens bracelets",
+"query": "womens bracelets",
+"under": "bracelets",
+"by": "type"
+},
+{
+"slug": "anklets",
+"name": "Anklets",
+"query": "anklets",
+"under": "jewellery-and-watches",
+"by": "type"
+},
+{
+"slug": "jewellery-sets",
+"name": "Jewellery sets",
+"query": "jewellery sets",
+"under": "jewellery-and-watches",
+"by": "type"
+},
+{
+"slug": "necklace-and-earring-sets",
+"name": "Necklace and earring sets",
+"query": "necklace and earring sets",
+"under": "jewellery-and-watches",
+"by": "type"
+},
+{
+"slug": "3-door-wardrobes",
+"name": "3 door wardrobes",
+"query": "3 door wardrobes",
+"under": "wardrobes",
+"by": "type"
+},
+{
+"slug": "4-door-wardrobes",
+"name": "4 door wardrobes",
+"query": "4 door wardrobes",
+"under": "wardrobes",
+"by": "type"
+},
+{
+"slug": "double-wardrobes",
+"name": "Double wardrobes",
+"query": "double wardrobes",
+"under": "wardrobes",
+"by": "type"
+},
+{
+"slug": "triple-wardrobes",
+"name": "Triple wardrobes",
+"query": "triple wardrobes",
+"under": "wardrobes",
+"by": "type"
+},
+{
+"slug": "single-wardrobes",
+"name": "Single wardrobes",
+"query": "single wardrobes",
+"under": "wardrobes",
+"by": "type"
+},
+{
+"slug": "mirrored-wardrobes",
+"name": "Mirrored wardrobes",
+"query": "mirrored wardrobes",
+"under": "wardrobes",
+"by": "type"
+},
+{
+"slug": "sliding-door-wardrobes",
+"name": "Sliding door wardrobes",
+"query": "sliding door wardrobes",
+"under": "wardrobes",
+"by": "type"
+},
+{
+"slug": "black-wardrobes",
+"name": "Black wardrobes",
+"query": "black wardrobes",
+"under": "wardrobes",
+"by": "type"
+},
+{
+"slug": "fabric-wardrobes",
+"name": "Fabric wardrobes",
+"query": "fabric wardrobes",
+"under": "wardrobes",
+"by": "type"
+},
+{
+"slug": "pine-wardrobes",
+"name": "Pine wardrobes",
+"query": "pine wardrobes",
+"under": "wardrobes",
+"by": "type"
+},
+{
+"slug": "kids-wardrobes",
+"name": "Kids wardrobes",
+"query": "kids wardrobes",
+"under": "wardrobes",
+"by": "type"
+},
+{
+"slug": "corner-wardrobes",
+"name": "Corner wardrobes",
+"query": "corner wardrobes",
+"under": "wardrobes",
+"by": "type"
+},
+{
+"slug": "kids-beds",
+"name": "Kids beds",
+"query": "kids beds",
+"under": "beds",
+"by": "type"
+},
+{
+"slug": "childrens-beds",
+"name": "Childrens beds",
+"query": "childrens beds",
+"under": "beds",
+"by": "type"
+},
+{
+"slug": "cabin-beds",
+"name": "Cabin beds",
+"query": "cabin beds",
+"under": "beds",
+"by": "type"
+},
+{
+"slug": "high-sleeper-beds",
+"name": "High sleeper beds",
+"query": "high sleeper beds",
+"under": "beds",
+"by": "type"
+},
+{
+"slug": "day-beds",
+"name": "Day beds",
+"query": "day beds",
+"under": "beds",
+"by": "type"
+},
+{
+"slug": "guest-beds",
+"name": "Guest beds",
+"query": "guest beds",
+"under": "beds",
+"by": "type"
+},
+{
+"slug": "sleigh-beds",
+"name": "Sleigh beds",
+"query": "sleigh beds",
+"under": "beds",
+"by": "type"
+},
+{
+"slug": "divan-beds",
+"name": "Divan beds",
+"query": "divan beds",
+"under": "beds",
+"by": "type"
+},
+{
+"slug": "floor-beds",
+"name": "Floor beds",
+"query": "floor beds",
+"under": "beds",
+"by": "type"
+},
+{
+"slug": "house-beds",
+"name": "House beds",
+"query": "house beds",
+"under": "beds",
+"by": "type"
+},
+{
+"slug": "car-beds",
+"name": "Car beds",
+"query": "car beds",
+"under": "beds",
+"by": "type"
+},
+{
+"slug": "beds-with-mattress",
+"name": "Beds with mattress",
+"query": "beds with mattress",
+"under": "beds",
+"by": "type"
+},
+{
+"slug": "beds-with-storage",
+"name": "Beds with storage",
+"query": "beds with storage",
+"under": "beds",
+"by": "type"
+},
+{
+"slug": "trundle-beds",
+"name": "Trundle beds",
+"query": "trundle beds",
+"under": "beds",
+"by": "type"
+},
+{
+"slug": "futon-beds",
+"name": "Futon beds",
+"query": "futon beds",
+"under": "beds",
+"by": "type"
+},
+{
+"slug": "writing-desks",
+"name": "Writing desks",
+"query": "writing desks",
+"under": "desks",
+"by": "type"
+},
+{
+"slug": "computer-desks",
+"name": "Computer desks",
+"query": "computer desks",
+"under": "desks",
+"by": "type"
+},
+{
+"slug": "gaming-desks",
+"name": "Gaming desks",
+"query": "gaming desks",
+"under": "desks",
+"by": "type"
+},
+{
+"slug": "corner-desks",
+"name": "Corner desks",
+"query": "corner desks",
+"under": "desks",
+"by": "type"
+},
+{
+"slug": "standing-desks",
+"name": "Standing desks",
+"query": "standing desks",
+"under": "desks",
+"by": "type"
+},
+{
+"slug": "small-desks",
+"name": "Small desks",
+"query": "small desks",
+"under": "desks",
+"by": "type"
+},
+{
+"slug": "white-desks",
+"name": "White desks",
+"query": "white desks",
+"under": "desks",
+"by": "type"
+},
+{
+"slug": "black-desks",
+"name": "Black desks",
+"query": "black desks",
+"under": "desks",
+"by": "type"
+},
+{
+"slug": "folding-desks",
+"name": "Folding desks",
+"query": "folding desks",
+"under": "desks",
+"by": "type"
+},
+{
+"slug": "wall-shelves",
+"name": "Wall shelves",
+"query": "wall shelves",
+"under": "shelving",
+"by": "type"
+},
+{
+"slug": "floating-shelves",
+"name": "Floating shelves",
+"query": "floating shelves",
+"under": "shelving",
+"by": "type"
+},
+{
+"slug": "corner-shelves",
+"name": "Corner shelves",
+"query": "corner shelves",
+"under": "shelving",
+"by": "type"
+},
+{
+"slug": "ladder-shelves",
+"name": "Ladder shelves",
+"query": "ladder shelves",
+"under": "shelving",
+"by": "type"
+},
+{
+"slug": "bathroom-shelves",
+"name": "Bathroom shelves",
+"query": "bathroom shelves",
+"under": "shelving",
+"by": "type"
+},
+{
+"slug": "industrial-shelving",
+"name": "Industrial shelving",
+"query": "industrial shelving",
+"under": "shelving",
+"by": "type"
+},
+{
+"slug": "shelving-units",
+"name": "Shelving units",
+"query": "shelving units",
+"under": "shelving",
+"by": "type"
+},
+{
+"slug": "display-cabinets",
+"name": "Display cabinets",
+"query": "display cabinets",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "storage-cabinets",
+"name": "Storage cabinets",
+"query": "storage cabinets",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "tall-cabinets",
+"name": "Tall cabinets",
+"query": "tall cabinets",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "bathroom-cabinets",
+"name": "Bathroom cabinets",
+"query": "bathroom cabinets",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "shoe-cabinets",
+"name": "Shoe cabinets",
+"query": "shoe cabinets",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "shoe-storage",
+"name": "Shoe storage",
+"query": "shoe storage",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "hallway-furniture",
+"name": "Hallway furniture",
+"query": "hallway furniture",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kids-furniture",
+"name": "Kids furniture",
+"query": "kids furniture",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "living-room-furniture",
+"name": "Living room furniture",
+"query": "living room furniture",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "bedroom-furniture",
+"name": "Bedroom furniture",
+"query": "bedroom furniture",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "office-furniture",
+"name": "Office furniture",
+"query": "office furniture",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "dining-sets",
+"name": "Dining sets",
+"query": "dining sets",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "dining-table-and-chairs",
+"name": "Dining table and chairs",
+"query": "dining table and chairs",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "4-seater-dining-sets",
+"name": "4 seater dining sets",
+"query": "4 seater dining sets",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "6-seater-dining-sets",
+"name": "6 seater dining sets",
+"query": "6 seater dining sets",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "breakfast-bars",
+"name": "Breakfast bars",
+"query": "breakfast bars",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "bar-table-and-stools",
+"name": "Bar table and stools",
+"query": "bar table and stools",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "chaise-longues",
+"name": "Chaise longues",
+"query": "chaise longues",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "gaming-chairs",
+"name": "Gaming chairs",
+"query": "gaming chairs",
+"under": "chairs",
+"by": "type"
+},
+{
+"slug": "rocking-chairs",
+"name": "Rocking chairs",
+"query": "rocking chairs",
+"under": "chairs",
+"by": "type"
+},
+{
+"slug": "egg-chairs",
+"name": "Egg chairs",
+"query": "egg chairs",
+"under": "chairs",
+"by": "type"
+},
+{
+"slug": "hanging-chairs",
+"name": "Hanging chairs",
+"query": "hanging chairs",
+"under": "chairs",
+"by": "type"
+},
+{
+"slug": "massage-chairs",
+"name": "Massage chairs",
+"query": "massage chairs",
+"under": "chairs",
+"by": "type"
+},
+{
+"slug": "tub-chairs",
+"name": "Tub chairs",
+"query": "tub chairs",
+"under": "chairs",
+"by": "type"
+},
+{
+"slug": "bedroom-chairs",
+"name": "Bedroom chairs",
+"query": "bedroom chairs",
+"under": "chairs",
+"by": "type"
+},
+{
+"slug": "desk-chairs",
+"name": "Desk chairs",
+"query": "desk chairs",
+"under": "chairs",
+"by": "type"
+},
+{
+"slug": "kids-chairs",
+"name": "Kids chairs",
+"query": "kids chairs",
+"under": "chairs",
+"by": "type"
+},
+{
+"slug": "garden-rocking-chairs",
+"name": "Garden rocking chairs",
+"query": "garden rocking chairs",
+"under": "garden-furniture",
+"by": "type"
+},
+{
+"slug": "bistro-sets",
+"name": "Bistro sets",
+"query": "bistro sets",
+"under": "garden-furniture",
+"by": "type"
+},
+{
+"slug": "garden-bistro-sets",
+"name": "Garden bistro sets",
+"query": "garden bistro sets",
+"under": "garden-furniture",
+"by": "type"
+},
+{
+"slug": "garden-benches",
+"name": "Garden benches",
+"query": "garden benches",
+"under": "garden-furniture",
+"by": "type"
+},
+{
+"slug": "wooden-garden-furniture",
+"name": "Wooden garden furniture",
+"query": "wooden garden furniture",
+"under": "garden-furniture",
+"by": "type"
+},
+{
+"slug": "garden-bar-sets",
+"name": "Garden bar sets",
+"query": "garden bar sets",
+"under": "garden-furniture",
+"by": "type"
+},
+{
+"slug": "garden-storage",
+"name": "Garden storage",
+"query": "garden storage",
+"under": "garden-furniture",
+"by": "type"
+},
+{
+"slug": "garden-storage-boxes",
+"name": "Garden storage boxes",
+"query": "garden storage boxes",
+"under": "garden-furniture",
+"by": "type"
+},
+{
+"slug": "garden-parasols",
+"name": "Garden parasols",
+"query": "garden parasols",
+"under": "garden-furniture",
+"by": "type"
+},
+{
+"slug": "hanging-egg-chairs",
+"name": "Hanging egg chairs",
+"query": "hanging egg chairs",
+"under": "garden-furniture",
+"by": "type"
+},
+{
+"slug": "hammocks",
+"name": "Hammocks",
+"query": "hammocks",
+"under": "garden-furniture",
+"by": "type"
+},
+{
+"slug": "christmas-lights",
+"name": "Christmas lights",
+"query": "christmas lights",
+"under": "lighting",
+"by": "type"
+},
+{
+"slug": "christmas-tree-lights",
+"name": "Christmas tree lights",
+"query": "christmas tree lights",
+"under": "lighting",
+"by": "type"
+},
+{
+"slug": "fairy-lights",
+"name": "Fairy lights",
+"query": "fairy lights",
+"under": "lighting",
+"by": "type"
+},
+{
+"slug": "string-lights",
+"name": "String lights",
+"query": "string lights",
+"under": "lighting",
+"by": "type"
+},
+{
+"slug": "led-strip-lights",
+"name": "Led strip lights",
+"query": "led strip lights",
+"under": "lighting",
+"by": "type"
+},
+{
+"slug": "track-lights",
+"name": "Track lights",
+"query": "track lights",
+"under": "lighting",
+"by": "type"
+},
+{
+"slug": "track-lighting-kits",
+"name": "Track lighting kits",
+"query": "track lighting kits",
+"under": "lighting",
+"by": "type"
+},
+{
+"slug": "night-lights",
+"name": "Night lights",
+"query": "night lights",
+"under": "lighting",
+"by": "type"
+},
+{
+"slug": "security-lights",
+"name": "Security lights",
+"query": "security lights",
+"under": "lighting",
+"by": "type"
+},
+{
+"slug": "flood-lights",
+"name": "Flood lights",
+"query": "flood lights",
+"under": "lighting",
+"by": "type"
+},
+{
+"slug": "bollard-lights",
+"name": "Bollard lights",
+"query": "bollard lights",
+"under": "lighting",
+"by": "type"
+},
+{
+"slug": "garden-lights",
+"name": "Garden lights",
+"query": "garden lights",
+"under": "lighting",
+"by": "type"
+},
+{
+"slug": "path-lights",
+"name": "Path lights",
+"query": "path lights",
+"under": "lighting",
+"by": "type"
+},
+{
+"slug": "stair-lights",
+"name": "Stair lights",
+"query": "stair lights",
+"under": "lighting",
+"by": "type"
+},
+{
+"slug": "mirror-lights",
+"name": "Mirror lights",
+"query": "mirror lights",
+"under": "lighting",
+"by": "type"
+},
+{
+"slug": "bathroom-mirror-lights",
+"name": "Bathroom mirror lights",
+"query": "bathroom mirror lights",
+"under": "lighting",
+"by": "type"
+},
+{
+"slug": "under-cabinet-lights",
+"name": "Under cabinet lights",
+"query": "under cabinet lights",
+"under": "lighting",
+"by": "type"
+},
+{
+"slug": "strip-lights",
+"name": "Strip lights",
+"query": "strip lights",
+"under": "lighting",
+"by": "type"
+},
+{
+"slug": "battens",
+"name": "Battens",
+"query": "battens",
+"under": "lighting",
+"by": "type"
+},
+{
+"slug": "panel-lights",
+"name": "Panel lights",
+"query": "panel lights",
+"under": "lighting",
+"by": "type"
+},
+{
+"slug": "high-bay-lights",
+"name": "High bay lights",
+"query": "high bay lights",
+"under": "lighting",
+"by": "type"
+},
+{
+"slug": "emergency-lights",
+"name": "Emergency lights",
+"query": "emergency lights",
+"under": "lighting",
+"by": "type"
+},
+{
+"slug": "exit-signs",
+"name": "Exit signs",
+"query": "exit signs",
+"under": "lighting",
+"by": "type"
+},
+{
+"slug": "clip-on-lamps",
+"name": "Clip on lamps",
+"query": "clip on lamps",
+"under": "lighting",
+"by": "type"
+},
+{
+"slug": "touch-lamps",
+"name": "Touch lamps",
+"query": "touch lamps",
+"under": "table-lamps",
+"by": "type"
+},
+{
+"slug": "bedside-lamps",
+"name": "Bedside lamps",
+"query": "bedside lamps",
+"under": "table-lamps",
+"by": "type"
+},
+{
+"slug": "mushroom-lamps",
+"name": "Mushroom lamps",
+"query": "mushroom lamps",
+"under": "table-lamps",
+"by": "type"
+},
+{
+"slug": "cordless-table-lamps",
+"name": "Cordless table lamps",
+"query": "cordless table lamps",
+"under": "table-lamps",
+"by": "type"
+},
+{
+"slug": "tripod-floor-lamps",
+"name": "Tripod floor lamps",
+"query": "tripod floor lamps",
+"under": "floor-lamps",
+"by": "type"
+},
+{
+"slug": "arc-floor-lamps",
+"name": "Arc floor lamps",
+"query": "arc floor lamps",
+"under": "floor-lamps",
+"by": "type"
+},
+{
+"slug": "tall-floor-lamps",
+"name": "Tall floor lamps",
+"query": "tall floor lamps",
+"under": "floor-lamps",
+"by": "type"
+},
+{
+"slug": "swing-arm-wall-lights",
+"name": "Swing arm wall lights",
+"query": "swing arm wall lights",
+"under": "wall-lights",
+"by": "type"
+},
+{
+"slug": "bedside-wall-lights",
+"name": "Bedside wall lights",
+"query": "bedside wall lights",
+"under": "wall-lights",
+"by": "type"
+},
+{
+"slug": "plug-in-wall-lights",
+"name": "Plug in wall lights",
+"query": "plug in wall lights",
+"under": "wall-lights",
+"by": "type"
+},
+{
+"slug": "wall-lamps",
+"name": "Wall lamps",
+"query": "wall lamps",
+"under": "wall-lights",
+"by": "type"
+},
+{
+"slug": "bathroom-downlights",
+"name": "Bathroom downlights",
+"query": "bathroom downlights",
+"under": "downlights",
+"by": "type"
+},
+{
+"slug": "fire-rated-downlights",
+"name": "Fire rated downlights",
+"query": "fire rated downlights",
+"under": "downlights",
+"by": "type"
+},
+{
+"slug": "gu10-downlights",
+"name": "Gu10 downlights",
+"query": "gu10 downlights",
+"under": "downlights",
+"by": "type"
+},
+{
+"slug": "recessed-downlights",
+"name": "Recessed downlights",
+"query": "recessed downlights",
+"under": "downlights",
+"by": "type"
+},
+{
+"slug": "black-downlights",
+"name": "Black downlights",
+"query": "black downlights",
+"under": "downlights",
+"by": "type"
+},
+{
+"slug": "extractor-fans",
+"name": "Extractor fans",
+"query": "extractor fans",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "bathroom-extractor-fans",
+"name": "Bathroom extractor fans",
+"query": "bathroom extractor fans",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "kitchen-extractor-fans",
+"name": "Kitchen extractor fans",
+"query": "kitchen extractor fans",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "inline-extractor-fans",
+"name": "Inline extractor fans",
+"query": "inline extractor fans",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "duct-fans",
+"name": "Duct fans",
+"query": "duct fans",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "wall-fans",
+"name": "Wall fans",
+"query": "wall fans",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "heaters",
+"name": "Heaters",
+"query": "heaters",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "electric-heaters",
+"name": "Electric heaters",
+"query": "electric heaters",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "electric-fires",
+"name": "Electric fires",
+"query": "electric fires",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "fireplaces",
+"name": "Fireplaces",
+"query": "fireplaces",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "throws",
+"name": "Throws",
+"query": "throws",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "cushions",
+"name": "Cushions",
+"query": "cushions",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "mirrors",
+"name": "Mirrors",
+"query": "mirrors",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "wall-mirrors",
+"name": "Wall mirrors",
+"query": "wall mirrors",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "full-length-mirrors",
+"name": "Full length mirrors",
+"query": "full length mirrors",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "clocks",
+"name": "Clocks",
+"query": "clocks",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "wall-clocks",
+"name": "Wall clocks",
+"query": "wall clocks",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "rugs",
+"name": "Rugs",
+"query": "rugs",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "curtains",
+"name": "Curtains",
+"query": "curtains",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "bedding-sets",
+"name": "Bedding sets",
+"query": "bedding sets",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "duvet-covers",
+"name": "Duvet covers",
+"query": "duvet covers",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "pillows",
+"name": "Pillows",
+"query": "pillows",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "towels",
+"name": "Towels",
+"query": "towels",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "vases",
+"name": "Vases",
+"query": "vases",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "artificial-plants",
+"name": "Artificial plants",
+"query": "artificial plants",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "photo-frames",
+"name": "Photo frames",
+"query": "photo frames",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "wall-art",
+"name": "Wall art",
+"query": "wall art",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "wine-glasses",
+"name": "Wine glasses",
+"query": "wine glasses",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "beer-glasses",
+"name": "Beer glasses",
+"query": "beer glasses",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "whisky-glasses",
+"name": "Whisky glasses",
+"query": "whisky glasses",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "champagne-flutes",
+"name": "Champagne flutes",
+"query": "champagne flutes",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "tumblers",
+"name": "Tumblers",
+"query": "tumblers",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "dinner-sets",
+"name": "Dinner sets",
+"query": "dinner sets",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "teddy-bears",
+"name": "Teddy bears",
+"query": "teddy bears",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "plush-toys",
+"name": "Plush toys",
+"query": "plush toys",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "playing-cards",
+"name": "Playing cards",
+"query": "playing cards",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "ride-on-toys",
+"name": "Ride on toys",
+"query": "ride on toys",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "toy-cars",
+"name": "Toy cars",
+"query": "toy cars",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "dolls",
+"name": "Dolls",
+"query": "dolls",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "gaming-monitors",
+"name": "Gaming monitors",
+"query": "gaming monitors",
+"under": "monitors",
+"by": "type"
+},
+{
+"slug": "curved-monitors",
+"name": "Curved monitors",
+"query": "curved monitors",
+"under": "monitors",
+"by": "type"
+},
+{
+"slug": "portable-monitors",
+"name": "Portable monitors",
+"query": "portable monitors",
+"under": "monitors",
+"by": "type"
+},
+{
+"slug": "power-supplies",
+"name": "Power supplies",
+"query": "power supplies",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "tool-kits",
+"name": "Tool kits",
+"query": "tool kits",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "cordless-drills",
+"name": "Cordless drills",
+"query": "cordless drills",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "combi-drills",
+"name": "Combi drills",
+"query": "combi drills",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "work-lights",
+"name": "Work lights",
+"query": "work lights",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "torches",
+"name": "Torches",
+"query": "torches",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "head-torches",
+"name": "Head torches",
+"query": "head torches",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "backpacks",
+"name": "Backpacks",
+"query": "backpacks",
+"under": "fashion",
+"by": "type"
+},
+{
+"slug": "laptop-bags",
+"name": "Laptop bags",
+"query": "laptop bags",
+"under": "fashion",
+"by": "type"
+},
+{
+"slug": "tote-bags",
+"name": "Tote bags",
+"query": "tote bags",
+"under": "fashion",
+"by": "type"
+},
+{
+"slug": "crossbody-bags",
+"name": "Crossbody bags",
+"query": "crossbody bags",
+"under": "fashion",
+"by": "type"
+},
+{
+"slug": "shoulder-bags",
+"name": "Shoulder bags",
+"query": "shoulder bags",
+"under": "fashion",
+"by": "type"
+},
+{
+"slug": "clutch-bags",
+"name": "Clutch bags",
+"query": "clutch bags",
+"under": "fashion",
+"by": "type"
+},
+{
+"slug": "bucket-bags",
+"name": "Bucket bags",
+"query": "bucket bags",
+"under": "fashion",
+"by": "type"
+},
+{
+"slug": "bum-bags",
+"name": "Bum bags",
+"query": "bum bags",
+"under": "fashion",
+"by": "type"
+},
+{
+"slug": "holdalls",
+"name": "Holdalls",
+"query": "holdalls",
+"under": "fashion",
+"by": "type"
+},
+{
+"slug": "gym-bags",
+"name": "Gym bags",
+"query": "gym bags",
+"under": "fashion",
+"by": "type"
+},
+{
+"slug": "suitcases",
+"name": "Suitcases",
+"query": "suitcases",
+"under": "fashion",
+"by": "type"
+},
+{
+"slug": "leather-bags",
+"name": "Leather bags",
+"query": "leather bags",
+"under": "fashion",
+"by": "type"
+},
+{
+"slug": "leather-handbags",
+"name": "Leather handbags",
+"query": "leather handbags",
+"under": "fashion",
+"by": "type"
+},
+{
+"slug": "designer-handbags",
+"name": "Designer handbags",
+"query": "designer handbags",
+"under": "fashion",
+"by": "type"
+},
+{
+"slug": "black-handbags",
+"name": "Black handbags",
+"query": "black handbags",
+"under": "fashion",
+"by": "type"
+},
+{
+"slug": "card-holders",
+"name": "Card holders",
+"query": "card holders",
+"under": "fashion",
+"by": "type"
+},
+{
+"slug": "leather-wallets",
+"name": "Leather wallets",
+"query": "leather wallets",
+"under": "fashion",
+"by": "type"
+},
+{
+"slug": "mens-wallets",
+"name": "Mens wallets",
+"query": "mens wallets",
+"under": "fashion",
+"by": "type"
+},
+{
+"slug": "mens-belts",
+"name": "Mens belts",
+"query": "mens belts",
+"under": "fashion",
+"by": "type"
+},
+{
+"slug": "leather-belts",
+"name": "Leather belts",
+"query": "leather belts",
+"under": "fashion",
+"by": "type"
+},
+{
+"slug": "sunglasses",
+"name": "Sunglasses",
+"query": "sunglasses",
+"under": "fashion",
+"by": "type"
+},
+{
+"slug": "mens-sunglasses",
+"name": "Mens sunglasses",
+"query": "mens sunglasses",
+"under": "fashion",
+"by": "type"
+},
+{
+"slug": "womens-sunglasses",
+"name": "Womens sunglasses",
+"query": "womens sunglasses",
+"under": "fashion",
+"by": "type"
+},
+{
+"slug": "socks",
+"name": "Socks",
+"query": "socks",
+"under": "fashion",
+"by": "type"
+},
+{
+"slug": "mens-socks",
+"name": "Mens socks",
+"query": "mens socks",
+"under": "fashion",
+"by": "type"
+},
+{
+"slug": "swimming-trunks",
+"name": "Swimming trunks",
+"query": "swimming trunks",
+"under": "fashion",
+"by": "type"
+},
+{
+"slug": "bikinis",
+"name": "Bikinis",
+"query": "bikinis",
+"under": "fashion",
+"by": "type"
+},
+{
+"slug": "swimsuits",
+"name": "Swimsuits",
+"query": "swimsuits",
+"under": "fashion",
+"by": "type"
+},
+{
+"slug": "underwear",
+"name": "Underwear",
+"query": "underwear",
+"under": "fashion",
+"by": "type"
+},
+{
+"slug": "football-shirts",
+"name": "Football shirts",
+"query": "football shirts",
+"under": "fashion",
+"by": "type"
+},
+{
+"slug": "football-boots",
+"name": "Football boots",
+"query": "football boots",
+"under": "shoes",
+"by": "type"
+},
+{
+"slug": "walking-boots",
+"name": "Walking boots",
+"query": "walking boots",
+"under": "shoes",
+"by": "type"
+},
+{
+"slug": "hiking-boots",
+"name": "Hiking boots",
+"query": "hiking boots",
+"under": "shoes",
+"by": "type"
+},
+{
+"slug": "walking-shoes",
+"name": "Walking shoes",
+"query": "walking shoes",
+"under": "shoes",
+"by": "type"
+},
+{
+"slug": "chelsea-boots",
+"name": "Chelsea boots",
+"query": "chelsea boots",
+"under": "shoes",
+"by": "type"
+},
+{
+"slug": "ankle-boots",
+"name": "Ankle boots",
+"query": "ankle boots",
+"under": "shoes",
+"by": "type"
+},
+{
+"slug": "sandals",
+"name": "Sandals",
+"query": "sandals",
+"under": "shoes",
+"by": "type"
+},
+{
+"slug": "heels",
+"name": "Heels",
+"query": "heels",
+"under": "shoes",
+"by": "type"
+},
+{
+"slug": "slippers",
+"name": "Slippers",
+"query": "slippers",
+"under": "shoes",
+"by": "type"
+},
+{
+"slug": "wellies",
+"name": "Wellies",
+"query": "wellies",
+"under": "shoes",
+"by": "type"
+},
+{
+"slug": "safety-boots",
+"name": "Safety boots",
+"query": "safety boots",
+"under": "shoes",
+"by": "type"
+},
+{
+"slug": "work-boots",
+"name": "Work boots",
+"query": "work boots",
+"under": "shoes",
+"by": "type"
+},
+{
+"slug": "basketball-shoes",
+"name": "Basketball shoes",
+"query": "basketball shoes",
+"under": "shoes",
+"by": "type"
+},
+{
+"slug": "slip-on-shoes",
+"name": "Slip on shoes",
+"query": "slip on shoes",
+"under": "shoes",
+"by": "type"
+},
+{
+"slug": "high-top-trainers",
+"name": "High top trainers",
+"query": "high top trainers",
+"under": "trainers",
+"by": "type"
+},
+{
+"slug": "leather-trainers",
+"name": "Leather trainers",
+"query": "leather trainers",
+"under": "trainers",
+"by": "type"
+},
+{
+"slug": "fleeces",
+"name": "Fleeces",
+"query": "fleeces",
+"under": "fashion",
+"by": "type"
+},
+{
+"slug": "fleece-jackets",
+"name": "Fleece jackets",
+"query": "fleece jackets",
+"under": "fashion",
+"by": "type"
+},
+{
+"slug": "waterproof-trousers",
+"name": "Waterproof trousers",
+"query": "waterproof trousers",
+"under": "fashion",
+"by": "type"
+},
+{
+"slug": "motorcycle-gloves",
+"name": "Motorcycle gloves",
+"query": "motorcycle gloves",
+"under": "fashion",
+"by": "type"
+},
+{
+"slug": "motorcycle-trousers",
+"name": "Motorcycle trousers",
+"query": "motorcycle trousers",
+"under": "fashion",
+"by": "type"
+},
+{
+"slug": "leather-motorcycle-jackets",
+"name": "Leather motorcycle jackets",
+"query": "leather motorcycle jackets",
+"under": "fashion",
+"by": "type"
+},
+{
+"slug": "motorcycle-clothing",
+"name": "Motorcycle clothing",
+"query": "motorcycle clothing",
+"under": "fashion",
+"by": "type"
+},
+{
+"slug": "golf-shorts",
+"name": "Golf shorts",
+"query": "golf shorts",
+"under": "fashion",
+"by": "type"
+},
+{
+"slug": "golf-trousers",
+"name": "Golf trousers",
+"query": "golf trousers",
+"under": "fashion",
+"by": "type"
+},
+{
+"slug": "golf-caps",
+"name": "Golf caps",
+"query": "golf caps",
+"under": "fashion",
+"by": "type"
+},
+{
+"slug": "mens-golf-shoes",
+"name": "Mens golf shoes",
+"query": "mens golf shoes",
+"under": "shoes",
+"by": "type"
+},
+{
+"slug": "womens-golf-shoes",
+"name": "Womens golf shoes",
+"query": "womens golf shoes",
+"under": "shoes",
+"by": "type"
+},
+{
+"slug": "funny-t-shirts",
+"name": "Funny t shirts",
+"query": "funny t shirts",
+"under": "fashion",
+"by": "type"
+},
+{
+"slug": "graphic-t-shirts",
+"name": "Graphic t shirts",
+"query": "graphic t shirts",
+"under": "fashion",
+"by": "type"
+},
+{
+"slug": "long-sleeve-t-shirts",
+"name": "Long sleeve t shirts",
+"query": "long sleeve t shirts",
+"under": "fashion",
+"by": "type"
+},
+{
+"slug": "oversized-t-shirts",
+"name": "Oversized t shirts",
+"query": "oversized t shirts",
+"under": "fashion",
+"by": "type"
+},
+{
+"slug": "plain-t-shirts",
+"name": "Plain t shirts",
+"query": "plain t shirts",
+"under": "fashion",
+"by": "type"
+},
+{
+"slug": "graphic-hoodies",
+"name": "Graphic hoodies",
+"query": "graphic hoodies",
+"under": "fashion",
+"by": "type"
+},
+{
+"slug": "oversized-hoodies",
+"name": "Oversized hoodies",
+"query": "oversized hoodies",
+"under": "fashion",
+"by": "type"
+},
+{
+"slug": "trench-coats",
+"name": "Trench coats",
+"query": "trench coats",
+"under": "fashion",
+"by": "type"
+},
+{
+"slug": "winter-coats",
+"name": "Winter coats",
+"query": "winter coats",
+"under": "fashion",
+"by": "type"
+},
+{
+"slug": "coats",
+"name": "Coats",
+"query": "coats",
+"under": "fashion",
+"by": "type"
+},
+{
+"slug": "kids-clothes",
+"name": "Kids clothes",
+"query": "kids clothes",
+"under": "fashion",
+"by": "type"
+},
+{
+"slug": "kids-shoes",
+"name": "Kids shoes",
+"query": "kids shoes",
+"under": "fashion",
+"by": "type"
+},
+{
+"slug": "steering-wheels",
+"name": "Steering wheels",
+"query": "steering wheels",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "ps5-controllers",
+"name": "Ps5 controllers",
+"query": "ps5 controllers",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "ps5-games",
+"name": "Ps5 games",
+"query": "ps5 games",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "aftershave",
+"name": "Aftershave",
+"query": "aftershave",
+"under": "perfume",
+"by": "type"
+},
+{
+"slug": "aftershave-gift-sets",
+"name": "Aftershave gift sets",
+"query": "aftershave gift sets",
+"under": "perfume",
+"by": "type"
+},
+{
+"slug": "perfume-for-women",
+"name": "Perfume for women",
+"query": "perfume for women",
+"under": "perfume",
+"by": "type"
+},
+{
+"slug": "30ml-perfumes",
+"name": "30ml perfumes",
+"query": "30ml perfumes",
+"under": "perfume",
+"by": "type"
+},
+{
+"slug": "amber-perfumes",
+"name": "Amber perfumes",
+"query": "amber perfumes",
+"under": "perfume",
+"by": "type"
+},
+{
+"slug": "floral-perfumes",
+"name": "Floral perfumes",
+"query": "floral perfumes",
+"under": "perfume",
+"by": "type"
+},
+{
+"slug": "jasmine-perfumes",
+"name": "Jasmine perfumes",
+"query": "jasmine perfumes",
+"under": "perfume",
+"by": "type"
+},
+{
+"slug": "sandalwood-perfumes",
+"name": "Sandalwood perfumes",
+"query": "sandalwood perfumes",
+"under": "perfume",
+"by": "type"
+},
+{
+"slug": "dior-perfumes",
+"name": "Dior perfumes",
+"query": "dior perfumes",
+"under": "perfume",
+"by": "type"
+},
+{
+"slug": "chanel-perfumes",
+"name": "Chanel perfumes",
+"query": "chanel perfumes",
+"under": "perfume",
+"by": "type"
+},
+{
+"slug": "armaf-perfumes",
+"name": "Armaf perfumes",
+"query": "armaf perfumes",
+"under": "perfume",
+"by": "type"
+},
+{
+"slug": "rasasi-perfumes",
+"name": "Rasasi perfumes",
+"query": "rasasi perfumes",
+"under": "perfume",
+"by": "type"
+},
+{
+"slug": "calvin-klein-perfumes",
+"name": "Calvin klein perfumes",
+"query": "calvin klein perfumes",
+"under": "perfume",
+"by": "type"
+},
+{
+"slug": "hugo-boss-perfumes",
+"name": "Hugo boss perfumes",
+"query": "hugo boss perfumes",
+"under": "perfume",
+"by": "type"
+},
+{
+"slug": "jean-paul-gaultier-perfumes",
+"name": "Jean paul gaultier perfumes",
+"query": "jean paul gaultier perfumes",
+"under": "perfume",
+"by": "type"
+},
+{
+"slug": "yves-saint-laurent-perfumes",
+"name": "Yves saint laurent perfumes",
+"query": "yves saint laurent perfumes",
+"under": "perfume",
+"by": "type"
+},
+{
+"slug": "giorgio-armani-perfumes",
+"name": "Giorgio armani perfumes",
+"query": "giorgio armani perfumes",
+"under": "perfume",
+"by": "type"
+},
+{
+"slug": "dolce-and-gabbana-perfumes",
+"name": "Dolce and gabbana perfumes",
+"query": "dolce and gabbana perfumes",
+"under": "perfume",
+"by": "type"
+},
+{
+"slug": "gucci-perfumes",
+"name": "Gucci perfumes",
+"query": "gucci perfumes",
+"under": "perfume",
+"by": "type"
+},
+{
+"slug": "burberry-perfumes",
+"name": "Burberry perfumes",
+"query": "burberry perfumes",
+"under": "perfume",
+"by": "type"
+},
+{
+"slug": "carolina-herrera-perfumes",
+"name": "Carolina herrera perfumes",
+"query": "carolina herrera perfumes",
+"under": "perfume",
+"by": "type"
+},
+{
+"slug": "montblanc-perfumes",
+"name": "Montblanc perfumes",
+"query": "montblanc perfumes",
+"under": "perfume",
+"by": "type"
+},
+{
+"slug": "prada-perfumes",
+"name": "Prada perfumes",
+"query": "prada perfumes",
+"under": "perfume",
+"by": "type"
+},
+{
+"slug": "swiss-watches",
+"name": "Swiss watches",
+"query": "swiss watches",
+"under": "watches",
+"by": "type"
+},
+{
+"slug": "divers-watches",
+"name": "Divers watches",
+"query": "divers watches",
+"under": "watches",
+"by": "type"
+},
+{
+"slug": "smart-watches",
+"name": "Smart watches",
+"query": "smart watches",
+"under": "watches",
+"by": "type"
+},
+{
+"slug": "quartz-watches",
+"name": "Quartz watches",
+"query": "quartz watches",
+"under": "watches",
+"by": "type"
+},
+{
+"slug": "skeleton-watches",
+"name": "Skeleton watches",
+"query": "skeleton watches",
+"under": "watches",
+"by": "type"
+},
+{
+"slug": "digital-watches",
+"name": "Digital watches",
+"query": "digital watches",
+"under": "watches",
+"by": "type"
+},
+{
+"slug": "sports-watches",
+"name": "Sports watches",
+"query": "sports watches",
+"under": "watches",
+"by": "type"
+},
+{
+"slug": "dress-watches",
+"name": "Dress watches",
+"query": "dress watches",
+"under": "watches",
+"by": "type"
+},
+{
+"slug": "leather-strap-watches",
+"name": "Leather strap watches",
+"query": "leather strap watches",
+"under": "watches",
+"by": "type"
+},
+{
+"slug": "moonphase-watches",
+"name": "Moonphase watches",
+"query": "moonphase watches",
+"under": "watches",
+"by": "type"
+},
+{
+"slug": "guess-watches",
+"name": "Guess watches",
+"query": "guess watches",
+"under": "watches",
+"by": "type"
+},
+{
+"slug": "hugo-boss-watches",
+"name": "Hugo boss watches",
+"query": "hugo boss watches",
+"under": "watches",
+"by": "type"
+},
+{
+"slug": "armani-exchange-watches",
+"name": "Armani exchange watches",
+"query": "armani exchange watches",
+"under": "watches",
+"by": "type"
+},
+{
+"slug": "fossil-watches",
+"name": "Fossil watches",
+"query": "fossil watches",
+"under": "watches",
+"by": "type"
+},
+{
+"slug": "swatch-watches",
+"name": "Swatch watches",
+"query": "swatch watches",
+"under": "watches",
+"by": "type"
+},
+{
+"slug": "tissot-watches",
+"name": "Tissot watches",
+"query": "tissot watches",
+"under": "watches",
+"by": "type"
+},
+{
+"slug": "citizen-watches",
+"name": "Citizen watches",
+"query": "citizen watches",
+"under": "watches",
+"by": "type"
+},
+{
+"slug": "seiko-watches",
+"name": "Seiko watches",
+"query": "seiko watches",
+"under": "watches",
+"by": "type"
+},
+{
+"slug": "casio-watches",
+"name": "Casio watches",
+"query": "casio watches",
+"under": "watches",
+"by": "type"
+},
+{
+"slug": "olivia-burton-watches",
+"name": "Olivia burton watches",
+"query": "olivia burton watches",
+"under": "watches",
+"by": "type"
+},
+{
+"slug": "daniel-wellington-watches",
+"name": "Daniel wellington watches",
+"query": "daniel wellington watches",
+"under": "watches",
+"by": "type"
+},
+{
+"slug": "lacoste-watches",
+"name": "Lacoste watches",
+"query": "lacoste watches",
+"under": "watches",
+"by": "type"
+},
+{
+"slug": "calvin-klein-watches",
+"name": "Calvin klein watches",
+"query": "calvin klein watches",
+"under": "watches",
+"by": "type"
+},
+{
+"slug": "police-watches",
+"name": "Police watches",
+"query": "police watches",
+"under": "watches",
+"by": "type"
+},
+{
+"slug": "kids-watches",
+"name": "Kids watches",
+"query": "kids watches",
+"under": "watches",
+"by": "type"
+},
+{
+"slug": "adjustable-dumbbells",
+"name": "Adjustable dumbbells",
+"query": "adjustable dumbbells",
+"under": "dumbbells",
+"by": "type"
+},
+{
+"slug": "dumbbell-racks",
+"name": "Dumbbell racks",
+"query": "dumbbell racks",
+"under": "sports",
+"by": "type"
+},
+{
+"slug": "barbell-sets",
+"name": "Barbell sets",
+"query": "barbell sets",
+"under": "sports",
+"by": "type"
+},
+{
+"slug": "gym-mats",
+"name": "Gym mats",
+"query": "gym mats",
+"under": "sports",
+"by": "type"
+},
+{
+"slug": "exercise-mats",
+"name": "Exercise mats",
+"query": "exercise mats",
+"under": "sports",
+"by": "type"
+},
+{
+"slug": "yoga-blocks",
+"name": "Yoga blocks",
+"query": "yoga blocks",
+"under": "sports",
+"by": "type"
+},
+{
+"slug": "exercise-balls",
+"name": "Exercise balls",
+"query": "exercise balls",
+"under": "sports",
+"by": "type"
+},
+{
+"slug": "pull-up-bars",
+"name": "Pull up bars",
+"query": "pull up bars",
+"under": "sports",
+"by": "type"
+},
+{
+"slug": "punch-bags",
+"name": "Punch bags",
+"query": "punch bags",
+"under": "sports",
+"by": "type"
+},
+{
+"slug": "boxing-pads",
+"name": "Boxing pads",
+"query": "boxing pads",
+"under": "sports",
+"by": "type"
+},
+{
+"slug": "table-tennis-tables",
+"name": "Table tennis tables",
+"query": "table tennis tables",
+"under": "sports",
+"by": "type"
+},
+{
+"slug": "pool-tables",
+"name": "Pool tables",
+"query": "pool tables",
+"under": "sports",
+"by": "type"
+},
+{
+"slug": "snooker-cues",
+"name": "Snooker cues",
+"query": "snooker cues",
+"under": "sports",
+"by": "type"
+},
+{
+"slug": "dartboards",
+"name": "Dartboards",
+"query": "dartboards",
+"under": "sports",
+"by": "type"
+},
+{
+"slug": "trampolines-with-enclosure",
+"name": "Trampolines with enclosure",
+"query": "trampolines with enclosure",
+"under": "sports",
+"by": "type"
+},
+{
+"slug": "walking-pads",
+"name": "Walking pads",
+"query": "walking pads",
+"under": "sports",
+"by": "type"
+},
+{
+"slug": "folding-treadmills",
+"name": "Folding treadmills",
+"query": "folding treadmills",
+"under": "treadmills",
+"by": "type"
+},
+{
+"slug": "spin-bikes",
+"name": "Spin bikes",
+"query": "spin bikes",
+"under": "exercise-bikes",
+"by": "type"
+},
+{
+"slug": "recumbent-bikes",
+"name": "Recumbent bikes",
+"query": "recumbent bikes",
+"under": "exercise-bikes",
+"by": "type"
+},
+{
+"slug": "rowing-machines",
+"name": "Rowing machines",
+"query": "rowing machines",
+"under": "sports",
+"by": "type"
+},
+{
+"slug": "cross-trainers",
+"name": "Cross trainers",
+"query": "cross trainers",
+"under": "sports",
+"by": "type"
+},
+{
+"slug": "multi-gyms",
+"name": "Multi gyms",
+"query": "multi gyms",
+"under": "sports",
+"by": "type"
+},
+{
+"slug": "squat-racks",
+"name": "Squat racks",
+"query": "squat racks",
+"under": "sports",
+"by": "type"
+},
+{
+"slug": "electric-scooters",
+"name": "Electric scooters",
+"query": "electric scooters",
+"under": "sports",
+"by": "type"
+},
+{
+"slug": "bikes",
+"name": "Bikes",
+"query": "bikes",
+"under": "sports",
+"by": "type"
+},
+{
+"slug": "golf-clubs",
+"name": "Golf clubs",
+"query": "golf clubs",
+"under": "sports",
+"by": "type"
+},
+{
+"slug": "golf-sets",
+"name": "Golf sets",
+"query": "golf sets",
+"under": "sports",
+"by": "type"
+},
+{
+"slug": "golf-putters",
+"name": "Golf putters",
+"query": "golf putters",
+"under": "sports",
+"by": "type"
+},
+{
+"slug": "used-golf-clubs",
+"name": "Used golf clubs",
+"query": "used golf clubs",
+"under": "sports",
+"by": "type"
+}
+]
