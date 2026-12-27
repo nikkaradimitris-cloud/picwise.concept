@@ -2,7 +2,7 @@
 # (27/12/2026; `deployment/server/look_black_friday.py`). Counts, shares and shops' names only. The key is removed from the
 # runner before anything is read, the copy after. The repository is public: nothing here prints an address or an id.
 #
-# Run: 2, the figures of the page of the price check
+# Run: 3, 28/12: by shop, so that no share is one shop's
 name: The memory of prices, Black Friday to Boxing Day (read-only)
 on:
   push:

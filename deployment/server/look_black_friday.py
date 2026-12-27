@@ -107,6 +107,35 @@ def main(path: str) -> int:
         print(f"  {name}:", ", ".join(f"{shop} {count}" for shop, count in Counter(row[1] for row in found).most_common(20)))
     for low, high in ((1, 5), (5, 10), (10, 20), (20, 30), (30, 50), (50, 101)):
         print(f"  falls of {low} to {high}%: {sum(1 for fall in falls if low <= fall < high)}")
+    # By shop, so that no share is one shop's: how many shops cut anything, how many cut one in ten of what they sell, from two starts.
+    for start_day in ("2026-11-13", "2026-11-20"):
+        start = nearest(start_day)
+        held: dict[str, Counter] = defaultdict(Counter)
+        for row in rows:
+            seen = [price for price in (on(row, night) for night in weekend) if price is not None]
+            if len(seen) < 3 or on(row, start) is None:
+                continue
+            path_of = [price for price in (on(row, night) for night in range(start, weekend[-1] + 1)) if price is not None]
+            held[row[1]]["all"] += 1
+            held[row[1]]["cut"] += moved(on(row, start), min(seen)) < 0
+            held[row[1]]["ever lower in the three weeks"] += moved(max(path_of), min(seen)) < 0
+            held[row[1]]["risen"] += moved(on(row, start), min(seen)) > 0
+        shops = {shop: row for shop, row in held.items() if row["all"] >= 5}
+        print(f"\nBY SHOP from {nights[start]}: {len(held)} shops, {len(shops)} with 5 products or more followed; made a cut {sum(1 for row in shops.values() if row['cut'])}; "
+              f"cut one in ten or more {sum(1 for row in shops.values() if row['cut'] >= 0.1 * row['all'])}; one in two or more {sum(1 for row in shops.values() if row['cut'] >= 0.5 * row['all'])}; "
+              f"were ever lower {sum(1 for row in shops.values() if row['ever lower in the three weeks'])}; raised a price {sum(1 for row in shops.values() if row['risen'])}")
+        for shop, row in sorted(shops.items(), key=lambda item: -item[1]["cut"] / item[1]["all"])[:24]:
+            print(f"  {shop}: {row['cut']} cut, {row['risen']} risen of {row['all']} ({100 * row['cut'] / row['all']:.0f}%)")
+    # After Christmas against Black Friday, by shop: each product once.
+    after: dict[str, Counter] = defaultdict(Counter)
+    for row in followed:
+        after[row[1]]["all"] += 1
+        after[row[1]][{-1: "cheaper", 0: "same", 1: "dearer"}[moved(lowest[row[0]], on(row, today))]] += 1
+    big = {shop: row for shop, row in after.items() if row["all"] >= 5}
+    print(f"\nAFTER CHRISTMAS ({nights[today]}) against the lowest of Black Friday, by shop: {len(big)} shops with 5 or more; something cheaper now {sum(1 for row in big.values() if row['cheaper'])}; "
+          f"one in ten or more cheaper {sum(1 for row in big.values() if row['cheaper'] >= 0.1 * row['all'])}; something dearer {sum(1 for row in big.values() if row['dearer'])}")
+    for shop, row in sorted(big.items(), key=lambda item: -item[1]["cheaper"] / item[1]["all"])[:16]:
+        print(f"  {shop}: {row['cheaper']} cheaper, {row['dearer']} dearer of {row['all']} ({100 * row['cheaper'] / row['all']:.0f}%)")
     if "--all" not in sys.argv:
         return 0
 
