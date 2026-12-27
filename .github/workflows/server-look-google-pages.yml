@@ -13,7 +13,7 @@
 # The repository is public and so is this log: secrets and links never printed; counts, kinds, words of
 # titles and shops' names only.
 #
-# Run: 83, 2026-12-27 12:00 Athens: the same of ShopTo.Net, Original Penguin and The Happy Puzzle Company, asked for by name.
+# Run: 84, 2026-12-27 12:10 Athens: every title of ShopTo.Net, to write the games' reader, and why a shop's rows are held.
 name: The pages for Google, counted (read-only)
 on:
   push:
@@ -30,6 +30,7 @@ on:
       - 'deployment/server/look_words.py'
       - 'deployment/server/look_types.py'
       - 'deployment/server/look_coming.py'
+      - 'deployment/server/look_every_title.py'
       - 'deployment/server/page_candidates.json'
       - 'deployment/server/look_names.py'
       - 'deployment/server/look_samples.py'
@@ -157,17 +158,12 @@ jobs:
           cd new && AWIN_FEED_FILE_AWIN="$RUNNER_TEMP/look/joined.bin" python3 tools/prepare_catalogue.py --keep-going \
             --feed-file "$RUNNER_TEMP/look/first.csv" --out "$RUNNER_TEMP/look/run/catalogue.json.gz" \
             --static-dir "$RUNNER_TEMP/look/run" 2>&1 | grep -E "^prepare_catalogue: [0-9]|failed|could not" | cut -c1-300 || true
-      - name: What they are read as
+      - name: Every title
         env:
           PICWISE_PREPARED_CATALOGUE_FILE: ${{ runner.temp }}/look/run/catalogue.json.gz
+          PICWISE_LOOK_NOTE: ${{ runner.temp }}/look/run/prepared.json
           PYTHONDONTWRITEBYTECODE: "1"
-        run: cd new && python3 ../deployment/server/look_coming.py
-      - name: Searches in full
-        env:
-          PICWISE_PREPARED_CATALOGUE_FILE: ${{ runner.temp }}/look/run/catalogue.json.gz
-          PYTHONDONTWRITEBYTECODE: "1"
-        run: |
-          cd new && python3 ../deployment/server/look_words.py --first 5 "ps5 games" "ps5" "playstation 5" "ps4 games" "xbox games" "xbox series x games" "xbox series x" "nintendo switch games" "nintendo switch" "switch 2 games" "switch 2" "nintendo switch 2" "xbox controller" "ps5 controller" "gaming headset" "video games" "pc games" "steam deck" "mario kart" "fifa" "ea fc 26" "call of duty" "zelda" "pokemon" "amiibo" "lego" "funko pop" "gift card" "playstation gift card" "xbox gift card" "nintendo eshop card" "game pass" "gaming chair" "gaming mouse" "gaming keyboard" "polo shirt" "mens polo shirt" "mens jeans" "mens chinos" "mens jacket" "original penguin" "farah" "board games" "jigsaw" "jigsaw puzzle" "puzzle" "1000 piece jigsaw" "kids games" "brain teaser" "escape room game" "murder mystery game"
+        run: cd new && python3 ../deployment/server/look_every_title.py "ShopTo.Net"
       - name: Remove the copies
         if: always()
         run: rm -rf "$RUNNER_TEMP/look"
