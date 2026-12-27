@@ -28,6 +28,12 @@ _SHADES = COLOURS | frozenset(
 _SHADES_AT_THE_END = _SHADES | frozenset("rose sand stone rust wine plum slate denim forest chalk sail honey sage neon carbon ice birch peach sky royal".split())
 _PARTS_RE = re.compile(r"(\s+[-\u2013\u2014|]\s+|[()|,;])")
 _JOINED_RE = re.compile(r"\s*-\s*")
+_LINES = frozenset({"-", "\u2013", "\u2014"})
+_SIZE_WORDS = frozenset(
+    "one size os xxs xs s m l xl xxl xxxl small medium large extra regular petite tall short long slim standard wide narrow uk us eu fits all most "
+    "mens men's men womens women's women ladies unisex kids junior boys girls adult adults baby toddler left right hand pack set of pair "
+    "sleeve sleeves sleeved sleeveless leg length width waist neck crew hooded zip with without fit fitted".split()
+)
 
 
 def _names_a_colour(piece: str, *, most: int = 3) -> bool:
@@ -41,8 +47,15 @@ def _ends_with_a_colour(piece: str) -> bool:
     return bool(words) and words[-1] in _SHADES
 
 
-def _first_of(part: str) -> str:
-    """One part of a title, of its colours the first alone: "35 / black/metallic silver/white" is "35 / black"."""
+def _is_a_size(piece: str) -> bool:
+    """A size, a fit, a code or whom it is for, which stands before a colour: "36.5", "one size", "dd1391-004", "petite"."""
+    words = piece.split()
+    return any(character.isdigit() for character in piece) or all(word in _SIZE_WORDS for word in words) or "with" in words
+
+
+def _first_of(part: str, *, after_the_name: bool) -> str:
+    """One part of a title, of its colours the first alone: "35 / black/metallic silver/white" is "35 / black". After the
+    product's name a list begins with the colour's own name, whatever it is: "36 / starfish / black / white" is no black shoe."""
     pieces, kept, found = part.split("/"), [], False
     for piece in pieces:
         if found and (_names_a_colour(piece, most=5) or not re.search(r"[^\W\d_]", piece)):
@@ -54,6 +67,8 @@ def _first_of(part: str) -> str:
             if _names_a_colour(first) and any(_names_a_colour(other) for other in others):
                 piece = first
             found = _names_a_colour(piece) or _ends_with_a_colour(piece)
+            if not found and after_the_name and len(piece.split()) <= 3 and not _is_a_size(piece.strip()):
+                found = True
         kept.append(piece)
     return "/".join(kept)
 
@@ -63,7 +78,12 @@ def first_colours(text: str) -> str:
     """`text` (in small letters) without the colours that come second in its lists of colours; any other text as it is."""
     if "/" not in text and "-" not in text:
         return text
-    return "".join(part if place % 2 else _first_of(part) for place, part in enumerate(_PARTS_RE.split(text)))
+    split = _PARTS_RE.split(text)
+    # A part after a line set apart by spaces: what the shop says of this one, after the product's name.
+    return "".join(
+        part if place % 2 else _first_of(part, after_the_name=place > 0 and split[place - 1].strip() in _LINES)
+        for place, part in enumerate(split)
+    )
 
 
 @lru_cache(maxsize=8192)

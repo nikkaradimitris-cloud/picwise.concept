@@ -550,6 +550,10 @@ class ASearchTests(unittest.TestCase):
             ("air max 1 - 36.5 / white-mystic-dates-wolf grey / db5074", "air max 1 - 36.5 /white/ db5074"), ("jacket grey/red", "jacket grey"),
             ("black t-shirt", "black t-shirt"), ("off-white t-shirt", "off-white t-shirt"), ("cortez - fd0653-001 / grey", "cortez - fd0653-001 / grey"),
             ("island hoodie / black", "island hoodie / black"), ("tracksuit bottoms/joggers - black", "tracksuit bottoms/joggers - black"),
+            # After the product's name a list begins with the colour's own name, whatever it is; a size, a code or a fit is none.
+            ("jordan 1 - 36 / starfish / black / white / cz0775", "jordan 1 - 36 / starfish / cz0775"), ("hoodie - l / black", "hoodie - l / black"),
+            ("jacket - night cargo / black / semi impact orange - green / s", "jacket - night cargo  - green / s"),
+            ("star pro - 36 / 171327c / black/ black/white", "star pro - 36 / 171327c / black"), ("polo - short sleeve / navy", "polo - short sleeve / navy"),
         ):
             with self.subTest(title=title):
                 self.assertEqual(first_colours(title), first)
