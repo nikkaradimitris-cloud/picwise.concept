@@ -785,18 +785,22 @@ could not ask well, "vitamins" showed perfume, and "quilt cover" and "car cover"
    which is meant.
 9. **Two things with one name are two kinds**: a laser level is no spirit level (one at £75 was the Recommended of "spirit level"), a
    carport no gazebo, a coffee machine sold with a grinder no coffee grinder. A tower fan and a desk fan are narrower kinds of fan: with
-   none in the shops their searches say so, and do not show 968 ceiling and duct fans. Where a shop's type lists several kinds ("Fans &
+   none in the shops their searches say so, and do not show 968 ceiling and duct fans. Ceiling fans
+   and extractor fans (duct, axial, roof, bathroom and wall fans of the ventilation shelf) are narrower kinds too: "ceiling fan"
+   held wall and ceiling extractors. Where a shop's type lists several kinds ("Fans &
    Heaters") a title's narrower kind of one of them chooses it: an oil filled radiator is a heater and no fan.
 10. **What is made for riding a motorcycle, or for a child, answers who asks for it.** 256 of the 429 answers to "jacket", 46 of the 80
    to "boots" and 75 of the 381 to "trousers" were one motorcycle shop's armoured ones. Clothes, shoes, gloves and hats for riding
    (their shop's type, their shelf or their own name says so) answer "motorcycle jacket", "motorbike boots", "biker gloves"; a child's
-   ("Kids", "Children's", "Youth", "Boys Jeans") answer "kids hat", "boys jeans". Both also answer when nothing else does: no other
+   ("Kids", "Children's", "Youth", "Boys Jeans", or their shop's shelf, "Boys' Clothes") answer "kids hat", "boys jeans". Both also answer when nothing else does: no other
    product of the kind, of the maker the search names, or with all of its words. "Kids" is read as children's, junior, youth and
    toddler in a title. As with dogs' beds and camping beds since 16 October.
 11. **A maker's name says no colour of what it makes.** "Red jacket" answered with Red Run's in navy, green and black, "green
     jacket" with Galvin Green's, "white jacket" with Off-White's black ones, "black drill" with Black & Decker's. A colour is read
     in the title and the shop's type, without the maker's name; a search that names the maker ("galvin green jacket", "black and
     decker drill") finds it by its name. Gold and silver are metals too and are read as before; "Black Friday" says no colour.
+12. **"Top" is worn.** Alone, or after a garment's words ("black top", "lace top", "girls top", "running top"), it asks for a top;
+    "football top" for a football shirt. "Table top", "work top" and "roof top tent" are read as before.
 
 Pinned by `tests/test_picwise_everyday_words.py` and `tests/test_picwise_strict_kind_reading.py`.
 
