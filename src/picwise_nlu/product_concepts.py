@@ -103,7 +103,8 @@ fan|HA||fan,fans,electric fan,pedestal fan,pedestal fans,floor fan,floor fans|α
 tower_fan|HA|fan|tower fan,tower fans|ανεμιστήρας κολώνα,ανεμιστήρες κολώνα
 desk_fan|HA|fan|desk fan,desk fans,table fan,table fans|επιτραπέζιος ανεμιστήρας,επιτραπέζιοι ανεμιστήρες
 ceiling_fan|HA|fan|ceiling fan,ceiling fans,ceiling fan light,ceiling fan lights,ceiling fan with light,ceiling fans with lights,ceiling light fan,ceiling light fans,fan light,fan lights,fan with light,fans with lights|ανεμιστήρας οροφής,ανεμιστήρες οροφής
-extractor_fan|HA|fan|extractor fan,extractor fans,extract fan,extract fans,extraction fan,extraction fans,exhaust fan,exhaust fans,exhaust axial fan,ventilation fan,ventilation fans,bathroom fan,bathroom fans,shower fan,shower fans,bathroom extractor,bathroom extractors,duct fan,duct fans,ducted fan,ducted fans,inline fan,inline fans,in line fan,in line fans,axial fan,axial fans,plate fan,plate fans,roof fan,roof fans,centrifugal fan,centrifugal fans,mixed flow fan,mixed flow fans|εξαεριστήρας,εξαεριστήρες
+ventilation_fan|HA|fan|ventilation fan,ventilation fans,exhaust fan,exhaust fans,exhaust axial fan,duct fan,duct fans,ducted fan,ducted fans,inline fan,inline fans,in line fan,in line fans,axial fan,axial fans,plate fan,plate fans,roof fan,roof fans,centrifugal fan,centrifugal fans,mixed flow fan,mixed flow fans|ανεμιστήρας εξαερισμού,ανεμιστήρες εξαερισμού
+extractor_fan|HA|ventilation_fan|extractor fan,extractor fans,extract fan,extract fans,extraction fan,extraction fans,bathroom fan,bathroom fans,shower fan,shower fans,bathroom extractor,bathroom extractors|εξαεριστήρας,εξαεριστήρες
 heat_pump|HA||heat pump,heat pumps|αντλία θερμότητας,αντλίες θερμότητας
 water_heater|HA||water heater,water heaters,boiler,immersion heater|θερμοσίφωνας,θερμοσίφωνες,ηλιακός θερμοσίφωνας,λέβητας
 vacuum_cleaner|HA||vacuum cleaner,vacuum cleaners,vacuum,vacuums,hoover|ηλεκτρική σκούπα,ηλεκτρικές σκούπες,σκούπα,σκούπες
@@ -1005,7 +1006,8 @@ multimeter | clamp meter: clamp
 tile_cutter | tile saw: saw
 fan | pedestal fan: pedestal; floor fan: floor
 ceiling_fan | ceiling fan light: light; ceiling fan with light: light; ceiling light fan: light; fan light: light; fan with light: light
-extractor_fan | bathroom fan: bathroom; shower fan: shower; bathroom extractor: bathroom; duct fan: duct; ducted fan: duct; inline fan: inline; in line fan: inline; axial fan: axial; plate fan: plate; roof fan: roof; centrifugal fan: centrifugal; mixed flow fan: mixed flow
+extractor_fan | bathroom fan: bathroom; shower fan: shower; bathroom extractor: bathroom
+ventilation_fan | exhaust fan: exhaust; duct fan: duct; ducted fan: duct; inline fan: inline; in line fan: inline; axial fan: axial; plate fan: plate; roof fan: roof; centrifugal fan: centrifugal; mixed flow fan: mixed flow
 tv_stand | tv corner stand: corner; corner tv stand: corner; corner tv unit: corner
 storage_cabinet | drinks cabinet: drinks; cocktail cabinet: cocktail; bar cabinet: bar; home bar cabinet: bar; wine cabinet: wine
 mattress_topper | foam topper: foam; memory foam topper: memory foam

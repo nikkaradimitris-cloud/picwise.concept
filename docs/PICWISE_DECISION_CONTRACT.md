@@ -785,10 +785,11 @@ could not ask well, "vitamins" showed perfume, and "quilt cover" and "car cover"
    which is meant.
 9. **Two things with one name are two kinds**: a laser level is no spirit level (one at £75 was the Recommended of "spirit level"), a
    carport no gazebo, a coffee machine sold with a grinder no coffee grinder. A tower fan and a desk fan are narrower kinds of fan: with
-   none in the shops their searches say so, and do not show 968 ceiling and duct fans. Ceiling fans
-   and extractor fans (duct, axial, roof, bathroom and wall fans of the ventilation shelf) are narrower kinds too: "ceiling fan"
-   held wall and ceiling extractors. "Fan" alone asks for what cools a person, not for an extractor (620 of its 970 answers), which it
-   offers among the kinds to choose from (`search_selection._NOT_MEANT_BY`). Where a shop's type lists several kinds ("Fans &
+   none in the shops their searches say so, and do not show 968 ceiling and duct fans. Ceiling
+   fans are a narrower kind too ("ceiling fan" held wall and ceiling extractors), and so are ventilation fans (duct, axial, roof and
+   wall fans of the ventilation shelf) with extractor fans among them. "Fan" alone asks for what cools a person: a ventilation fan
+   (620 of its 970 answers, up to £8,226) answers its own names, a maker's and a word that no other fan carries, and is offered
+   among the kinds to choose from (`search_selection._NOT_MEANT_BY`). Where a shop's type lists several kinds ("Fans &
    Heaters") a title's narrower kind of one of them chooses it: an oil filled radiator is a heater and no fan.
 10. **What is made for riding a motorcycle, or for a child, answers who asks for it.** 256 of the 429 answers to "jacket", 46 of the 80
    to "boots" and 75 of the 381 to "trousers" were one motorcycle shop's armoured ones. Clothes, shoes, gloves and hats for riding

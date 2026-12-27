@@ -288,11 +288,11 @@ _ON_THE_SHELF: dict[str, tuple[tuple[re.Pattern[str], str], ...]] = {
     "heating radiators": _rules((r"(?<!\w)radiator(?!\w)", "radiator")),
     "fireplaces": _rules((r"(?<!\w)fireplaces? tv|(?<!\w)tv (?:stand|cabinet)", "tv_stand"), (r"(?<!\w)fireplaces?(?!\w)", "heater")),
     "ceiling fans": _rules((r"(?<!\w)fan(?!\w)", "ceiling_fan")),
-    "ventilation fans": _rules((r"(?<!\w)(?:fan|duct)(?!\w)", "extractor_fan")),
+    "ventilation fans": _rules((r"(?<!\w)extract(?:or|ion)?(?: \w+)? fan(?!\w)", "extractor_fan"), (r"(?<!\w)(?:fan|duct)(?!\w)", "ventilation_fan")),
     "heating, ventilation & air conditioning": _rules(
         (r"(?<!\w)(?:heat recovery|mvhr|kinetic|comfoair)(?!\w)", "heat_recovery_unit"), (r"(?<!\w)(?:piv|pozidry|positive input)(?!\w)", "piv_unit"),
         (r"(?<!\w)(?:extract(?: ventilation)? unit|ventilation unit|multivent)(?!\w)", "ventilation_unit"), (r"(?<!\w)air curtain(?!\w)", "air_curtain"),
-        (r"(?<!\w)fan(?!\w)", "extractor_fan"),
+        (r"(?<!\w)extract(?:or|ion)?(?: \w+)? fan(?!\w)", "extractor_fan"), (r"(?<!\w)fan(?!\w)", "ventilation_fan"),
     ),
     "in-line water filters": _rules((r"(?<!\w)system(?!\w)", "water_filter")),
     "portable water filters & purifiers": _rules((r"(?<!\w)system(?!\w)", "water_filter")),

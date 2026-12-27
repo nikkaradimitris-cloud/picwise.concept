@@ -1526,7 +1526,7 @@ _FURNITURE_MEGA_CATEGORY = "furniture_living_storage_smart_home"
 _FOR_WHOM_MARKERS = frozenset({RIDING_MARKER, JUNIOR_MARKER})
 # Narrower kinds that the plain name of their broader one does not mean: "fan" asks for what cools a person, and 620 of its 970
 # answers moved a building's air out, for up to £8,226. They answer their own name, a maker's and a word of theirs alone.
-_NOT_MEANT_BY: dict[str, frozenset[str]] = {"fan": frozenset({"extractor_fan"})}
+_NOT_MEANT_BY: dict[str, frozenset[str]] = {"fan": frozenset({"ventilation_fan"})}
 
 
 def _context_allows_member(

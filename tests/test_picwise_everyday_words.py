@@ -132,16 +132,18 @@ class LightsTests(unittest.TestCase):
         table = {key_of(title, "", raw): shelf}
         self.assertEqual(checked_kinds(a("ceiling_fan"), title=title, brand="", raw=raw, table=table), a("ceiling_fan"))
 
-    def test_an_extractor_fan_is_a_kind_of_its_own_among_fans(self) -> None:
-        """"Ceiling fan" held wall and ceiling extractor fans, and "bathroom fan" 16 of the hundreds that move a room's air out."""
+    def test_a_ceiling_an_extractor_and_a_ventilation_fan_are_three_kinds_of_fan(self) -> None:
+        """"Ceiling fan" held wall and ceiling extractor fans, and "fan" 620 that move a building's air, for up to £8,226."""
         fans, trade = "Home & Garden > Household Appliances > Climate Control Appliances > Fans", "Hardware > Heating, Ventilation & Air Conditioning"
         for title, shelf, kind in (
             ("Fixturon White Wall & Ceiling Extractor Fan - 100mm", fans + " > Ventilation Fans", "extractor_fan"),
-            ("Fixturon K200M Centrifugal Duct Fan AC Motor - 200mm/8", fans + " > Ventilation Fans", "extractor_fan"),
-            ("Fixturon T-Series Range 6 Wall Fan", fans + " > Ventilation Fans", "extractor_fan"),
-            ("Fixturon Slim 125 EC Box Fan - 125mm", fans + " > Ventilation Fans", "extractor_fan"),
-            ("Fixturon Compact Plate Axial Fan Three Phase AC - 350mm", fans + " > Wall Mount Fans", "extractor_fan"),
-            ("Fixturon Clearflow Roof Fan Three Phase AC - 500mm", trade, "extractor_fan"),
+            ("Fixturon CV2GIP dMEV Continuous Extract Fan", fans + " > Ventilation Fans", "extractor_fan"),
+            ("Fixturon Silent Bathroom Extractor Fan 100mm 4 - Timer", fans + " > Ventilation Fans", "extractor_fan"),
+            ("Fixturon K200M Centrifugal Duct Fan AC Motor - 200mm/8", fans + " > Ventilation Fans", "ventilation_fan"),
+            ("Fixturon T-Series Range 6 Wall Fan", fans + " > Ventilation Fans", "ventilation_fan"),
+            ("Fixturon Slim 125 EC Box Fan - 125mm", fans + " > Ventilation Fans", "ventilation_fan"),
+            ("Fixturon Compact Plate Axial Fan Three Phase AC - 350mm", fans + " > Wall Mount Fans", "ventilation_fan"),
+            ("Fixturon Clearflow Roof Fan Three Phase AC - 500mm", trade, "ventilation_fan"),
             ("Fixturon LED ceiling fan, white, quiet", fans + " > Ceiling Fans", "ceiling_fan"),
             ("Fixturon Fan with light, black, remote control", fans + " > Ceiling Fans", "ceiling_fan"),
         ):
@@ -152,7 +154,8 @@ class LightsTests(unittest.TestCase):
                 self.assertEqual(kinds(title, fans + shelf), {"fan"})
         for query, kind, words in (
             ("extractor fan", "extractor_fan", ()), ("bathroom extractor fan", "extractor_fan", ("bathroom",)), ("bathroom fan", "extractor_fan", ("bathroom",)),
-            ("inline duct fan", "extractor_fan", ("inline", "duct")), ("ceiling fan", "ceiling_fan", ()), ("ceiling fan with light", "ceiling_fan", ("light",)),
+            ("inline duct fan", "ventilation_fan", ("inline", "duct")), ("roof fan", "ventilation_fan", ("roof",)),
+            ("ceiling fan", "ceiling_fan", ()), ("ceiling fan with light", "ceiling_fan", ("light",)),
             ("fan", "fan", ()), ("kitchen extractor", "cooker_hood", ()), ("case fan", "pc_cooling", ("fan",)),
         ):
             with self.subTest(query=query):
@@ -287,7 +290,7 @@ class ATopTests(unittest.TestCase):
         """"Top" alone had answered with whatever a title called so, up to £1,400."""
         for query, kind, words in (
             ("top", "top", ()), ("black top", "top", ("black",)), ("white lace top", "top", ("white", "lace")), ("girls top", "top", ("girls",)),
-            ("halter top", "top", ("halter",)), ("running top", "top", ("running",)), ("crop top", "crop_top", ()), ("vest top", "tank_top", ()),
+            ("halter top", "top", ("halter",)), ("running top", "top", ("running",)), ("long sleeve top", "top", ("long", "sleeve")), ("crop top", "crop_top", ()), ("vest top", "tank_top", ()),
             ("football top", "shirt", ("football",)), ("rugby top", "shirt", ("rugby",)),
             ("table top", "table", ()), ("top hat", "hat", ()), ("work top", None, ()), ("spinning top", None, ()), ("roof top tent", "tent", ("roof",)),
         ):
@@ -403,7 +406,8 @@ class ASearchTests(unittest.TestCase):
         for query, titles in (
             ("tower fan", set()), ("desk fan", set()), ("pedestal fan", {"Fixturon Pedestal Fan 16 inch"}),
             ("ceiling fan", {"Fixturon LED Ceiling Fan Graphite"}), ("extractor fan", {"Fixturon Silver Wall & Ceiling Extractor Fan - 100mm"}),
-            # "Fan" asks for what cools a person; the extractor answers its own name and a word that no other fan carries.
+            # "Fan" asks for what cools a person; the extractor answers its own names and a word that no other fan carries.
+            ("ventilation fan", {"Fixturon Silver Wall & Ceiling Extractor Fan - 100mm"}),
             ("fan", {"Fixturon Pedestal Fan 16 inch", "Fixturon LED Ceiling Fan Graphite"}),
             ("100mm fan", {"Fixturon Silver Wall & Ceiling Extractor Fan - 100mm"}),
             ("heated propagator", {"Fixturon Heated Propagator"}),

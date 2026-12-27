@@ -291,7 +291,7 @@ def _kind_groups(
             continue
         concepts = frozenset(product_kinds)
         for kind in concepts - _KIND_MARKERS:
-            # An extractor fan is no answer to "fan", and one of the kinds of fan to choose from.
+            # A ventilation fan is no answer to "fan", and one of the kinds of fan to choose from.
             if _context_allows_member(concepts - _NOT_MEANT_BY.get(kind, frozenset()), kind, tuple(kind.split("_"))):
                 members[kind].append(index)
     read = {kind: rows for kind, rows in members.items() if len(rows) >= MIN_PRODUCTS}
