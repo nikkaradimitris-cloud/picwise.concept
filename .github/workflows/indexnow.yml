@@ -3,7 +3,7 @@
 # θεωρείς μετά από δική σου έρευνα ότι στέκει και είναι σωστό»). Run by a push to its own branch when a batch of pages
 # has opened on the live site, never every night.
 #
-# Run: 2026-12-27 01:25 Athens, again, to read its reason.
+# Run: 2026-12-28 01:35 Athens: the price check, the guides and the night's catalogue.
 name: Tell Bing of the open pages (IndexNow)
 on:
   push:
