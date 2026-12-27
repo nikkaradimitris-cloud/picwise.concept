@@ -820,6 +820,10 @@ class TheSitesOwnTreeTests(unittest.TestCase):
         for ceiling, apart, wall in GUIDES["downlights"].rows:
             height = float(ceiling.split()[0])
             self.assertEqual((apart, wall), (f"{height / 2:.1f} m", f"{height * 25:.0f} cm"))
+        for floor, *watts in GUIDES["heaters"].rows:
+            self.assertEqual(watts, [f"{int(floor.split()[0]) * each:,} W" for each in (80, 100, 130)])
+        for _room, each, whole in GUIDES["electric-radiators"].rows:
+            self.assertEqual(whole, f"{int(each.split()[0]) * 12:,} W")
         for letter, around, across in GUIDES["rings"].rows:
             self.assertEqual(across, f"{float(around.split()[0]) / math.pi:.1f} mm", letter)
 

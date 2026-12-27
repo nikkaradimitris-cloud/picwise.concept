@@ -17,6 +17,7 @@ from dataclasses import dataclass
 
 READ_ON = "26 December 2026"
 _READ_LATER = "27 December 2026"
+_READ_LAST = "28 December 2026"
 
 
 @dataclass(frozen=True)
@@ -399,12 +400,218 @@ GUIDES: dict[str, Guide] = {
         figures=True,
         read_on=_READ_LATER,
     ),
+    "winter-tyres": Guide(
+        heading="Do you need winter tyres in the UK?",
+        says="No law in the UK asks for them. What decides is the cold and the snow where you drive: below about 7 "
+        "\u00b0C the rubber of a summer tyre stiffens and holds the road less well.",
+        head=("Tyre", "Made for", "In the UK"),
+        rows=(
+            ("Summer", "Above 7 \u00b0C, dry or wet", "On most cars all year"),
+            ("All-season", "All year, where winters are mild", "One set, a middle way between the other two"),
+            ("Winter", "Under 7 \u00b0C, snow and ice", "Usually October to March"),
+        ),
+        then="The mark of a tyre tested on snow is a mountain of three peaks with a snowflake in it; M+S alone is "
+        "not the same. Germany and others ask for it in wintry weather, of visitors too.",
+        read_at="the RAC, the AA, Autocar and The Motor Ombudsman",
+        read_on=_READ_LAST,
+    ),
+    "chests-of-drawers": Guide(
+        heading="Why a chest of drawers has to be fixed to the wall",
+        says="With its drawers open the weight moves to the front, and even a light child who climbs them can bring "
+        "a big one down. It takes a strap or a bracket to stop it.",
+        head=("Do", "Because"),
+        rows=(
+            ("Fix it to the wall", "Then it cannot tip, whoever pulls at it"),
+            ("Open one drawer at a time", "Several open together pull it forward"),
+            ("Put nothing heavy on top", "It falls the more easily"),
+            ("Leave no toy up there", "A child climbs the drawers to reach it"),
+        ),
+        then="The screws and plugs have to suit your wall; a DIY shop can tell you which. Bookcases, wardrobes and "
+        "TVs need the same.",
+        read_at="IKEA, Lancashire County Council and Ireland\u2019s consumer protection commission",
+        read_on=_READ_LAST,
+    ),
+    "boxing-gloves": Guide(
+        heading="What weight of boxing gloves you need",
+        says="Gloves go by ounces: the more ounces, the more padding. Go by what you weigh and by what you will do "
+        "in them. The makers do not all agree, so here is what they cover.",
+        head=("You weigh", "Bag and pads", "Sparring"),
+        rows=(
+            ("Under 60 kg", "10 oz", "14 oz"), ("60\u201368 kg", "10\u201312 oz", "14\u201316 oz"),
+            ("68\u201380 kg", "12\u201314 oz", "16 oz"), ("Over 80 kg", "14\u201316 oz", "16\u201318 oz"),
+        ),
+        then="Most UK gyms ask for 16 oz to spar, for your partner\u2019s sake: ask yours first. Children start at "
+        "6 to 8 oz.",
+        read_at="Everlast, Made4Fighters and Fight Equipment UK",
+        figures=True,
+        read_on=_READ_LAST,
+    ),
+    "kettlebells": Guide(
+        heading="What weight of kettlebell to start with",
+        says="What the makers and the trainers give to start from. Learn the movement with a light one before you "
+        "buy a heavy one.",
+        head=("You are", "Women", "Men"),
+        rows=(
+            ("New to weights", "8\u201312 kg", "12\u201316 kg"), ("Used to weights", "12\u201316 kg", "16\u201324 kg"),
+            ("Advanced", "16\u201324 kg", "24\u201332 kg"),
+        ),
+        then="Swings take a heavier one than lifts over the head, so many people end up with two.",
+        read_at="Wolverson Fitness, Fit&Well, Titan Fitness and Kettlebell Kings",
+        figures=True,
+        read_on=_READ_LAST,
+    ),
+    "ram": Guide(
+        heading="Which memory fits your computer",
+        says="Two things have to match: the generation, DDR4 or DDR5, and the shape. The notch of one generation is "
+        "in another place, so it does not go into the other\u2019s slot.",
+        head=("Your computer", "Look for"),
+        rows=(
+            ("A desktop PC", "DIMM, also written UDIMM"), ("A laptop, or a very small PC", "SODIMM, the shorter one"),
+            ("It has DDR4 now", "DDR4 only"), ("It has DDR5 now", "DDR5 only"),
+        ),
+        then="The maker\u2019s page for your model says which it takes, how much at the most and in how many slots.",
+        read_at="Crucial, Coolblue and Acemagic",
+        read_on=_READ_LAST,
+    ),
+    "memory-cards": Guide(
+        heading="What C10, U3 and V30 on a memory card mean",
+        says="Each mark is the slowest the card may write, in megabytes a second. The large number on the front is "
+        "its fastest, and says less about filming.",
+        head=("Mark", "Writes at least", "Enough for"),
+        rows=(
+            ("C10, U1 or V10", "10 MB/s", "Photos and Full HD video"), ("U3 or V30", "30 MB/s", "Most 4K video, drones"),
+            ("V60", "60 MB/s", "4K in more detail, 6K"), ("V90", "90 MB/s", "8K"),
+        ),
+        then="A1 and A2 are for apps on an Android phone or tablet. The camera\u2019s own manual says which mark it "
+        "asks for.",
+        read_at="the SD Association, SanDisk and Kingston",
+        figures=True,
+        read_on=_READ_LAST,
+    ),
+    "heaters": Guide(
+        heading="How many watts it takes to warm a room",
+        says="Multiply the length of the floor by its width, in metres. The makers and shops of heaters give about "
+        "100 watts for each square metre under an ordinary ceiling, less in a new home and more in an old one.",
+        head=("Floor", "New home", "Average", "Old or draughty"),
+        rows=(
+            ("8 m\u00b2", "640 W", "800 W", "1,040 W"), ("12 m\u00b2", "960 W", "1,200 W", "1,560 W"),
+            ("16 m\u00b2", "1,280 W", "1,600 W", "2,080 W"), ("20 m\u00b2", "1,600 W", "2,000 W", "2,600 W"),
+        ),
+        then="Worked out at 80, 100 and 130 watts. Plug a heater straight into the wall, never into an extension "
+        "lead, keep it a metre from curtains, beds and clothes, and turn it off when you sleep.",
+        read_at="Electric Radiator Shop, Homebuilding & Renovating and Ideal Home; the safety advice is Electrical "
+        "Safety First\u2019s",
+        figures=True,
+        read_on=_READ_LAST,
+    ),
+    "electric-radiators": Guide(
+        heading="Which rooms need more heat",
+        says="Not every room is kept as warm. These are the watts a shop of electric radiators gives for each "
+        "square metre of floor under a 2.4 m ceiling, and what they come to.",
+        head=("Room", "Each m\u00b2", "A room of 12 m\u00b2"),
+        rows=(
+            ("Bathroom", "110 W", "1,320 W"), ("Living room", "100 W", "1,200 W"), ("Bedroom", "80 W", "960 W"),
+            ("Kitchen", "60 W", "720 W"),
+        ),
+        then="Large windows and thin walls add to it. If a room falls between two sizes the larger one is the "
+        "safer: its thermostat turns it down.",
+        read_at="Appliances Direct and Electric Radiator Shop",
+        figures=True,
+        read_on=_READ_LAST,
+    ),
+    "divers-watches": Guide(
+        heading="What 30 m, 100 m and 200 m on a watch mean",
+        says="The metres are the pressure of a short test in a laboratory, not how deep you may go. This is what "
+        "the jewellers and the makers say each is good for.",
+        head=("On the watch", "Good for"),
+        rows=(
+            ("30 m or 3 ATM", "Rain and washing hands, not swimming"), ("50 m or 5 ATM", "Swimming, but no diving in"),
+            ("100 m or 10 ATM", "Swimming and snorkelling"), ("200 m or 20 ATM", "Scuba diving"),
+        ),
+        then="A true diver\u2019s watch meets the standard ISO 6425, for which every single one is tested. Seals "
+        "wear with age, so an old watch may keep out less than its number says.",
+        read_at="Goldsmiths, F.Hinds, Timex, Gear Patrol and Wikipedia",
+        read_on=_READ_LAST,
+    ),
+    "work-lights": Guide(
+        heading="How many lumens a work light needs",
+        says="Lumens say how much light comes out. Too little throws hard shadows where you work; too much, close "
+        "up, dazzles.",
+        head=("Work", "Lumens"),
+        rows=(
+            ("Looking closely: under a sink, a fuse box", "300\u2013600"), ("A room, a garage, a car", "1,000 or more"),
+            ("Outdoors, a building site", "1,000\u20133,000"),
+        ),
+        then="IP44 keeps splashes out and is usually enough indoors. For dust and rain look for IP54 at the least, "
+        "better IP65.",
+        read_at="Ledlenser, Tooled-Up and Rapid",
+        figures=True,
+        read_on=_READ_LAST,
+    ),
+    "torches": Guide(
+        heading="What IP44, IP54 and IP67 on a torch mean",
+        says="The first number is about dust, the second about water: the higher, the more it keeps out. Most LED "
+        "hand torches give 200 to 500 lumens, one for a key ring about 75.",
+        head=("Mark", "Dust", "Water"),
+        rows=(
+            ("IP44", "Keeps out larger bits only", "Splashes"), ("IP54", "Mostly kept out", "Splashes"),
+            ("IP65", "Kept out", "A jet of water"), ("IP67", "Kept out", "A short time under water"),
+            ("IP68", "Kept out", "Longer, as its maker says"),
+        ),
+        then="An X in place of a number, as in IPX8, means that part was not tested.",
+        read_at="Ledlenser and Tooled-Up",
+        read_on=_READ_LAST,
+    ),
+    "soft-toys": Guide(
+        heading="Before you give a small child a soft toy",
+        says="What the safety charities and gov.uk tell buyers to look at. Under three, everything goes in the "
+        "mouth.",
+        head=("Look at", "Because"),
+        rows=(
+            ("The UKCA or CE mark", "With it the maker says the toy meets the rules"),
+            ("The age on the label", "Under three, small parts can choke"),
+            ("Eyes, nose and seams: tug them gently", "What comes off can be swallowed"),
+            ("Fur and hair", "What sheds can choke too"), ("Ribbons and cords", "Loose or long ones are a danger"),
+        ),
+        then="The Lion Mark is on the toys of the members of the British Toy and Hobby Association, who promise to "
+        "meet the safety rules.",
+        read_at="RoSPA, the Child Accident Prevention Trust, Trading Standards and gov.uk",
+        read_on=_READ_LAST,
+    ),
+    "jigsaw-puzzles": Guide(
+        heading="How much table a jigsaw needs",
+        says="These are Ravensburger\u2019s sizes when finished. Other makers\u2019 are close, but a puzzle of 500 "
+        "large pieces can be as big as one of 1,000: the box gives its own.",
+        head=("Pieces", "Finished, about"),
+        rows=(
+            ("500", "49 \u00d7 36 cm"), ("1,000", "70 \u00d7 50 cm"), ("1,500", "80 \u00d7 60 cm"),
+            ("2,000", "98 \u00d7 75 cm"),
+        ),
+        then="Leave as much room again for the loose pieces. For a child, go by the age on the box.",
+        read_at="Ravensburger and CEWE",
+        figures=True,
+        read_on=_READ_LAST,
+    ),
+    "swing-and-slide-sets": Guide(
+        heading="Where to put a swing or a slide",
+        says="What the makers and sellers of garden play sets in the UK ask for.",
+        head=("What", "How it should be"),
+        rows=(
+            ("Clear space all round", "2 m, with no fence, wall or washing line"),
+            ("Under it", "Grass, play bark or rubber; never concrete or paving"), ("The ground", "Level"),
+            ("Its feet", "Anchored as its instructions say"),
+        ),
+        then="Only the anchors go in concrete, below the level of the ground, never the play area. Look on the "
+        "label for the age and the most it carries.",
+        read_at="TP Toys, Dunster House, Rebo and Active Garden",
+        read_on=_READ_LAST,
+    ),
 }
 
 
 def joined(text: str) -> str:
     """A number kept on one line with its unit: "90 cm" is not cut after the 90."""
-    return re.sub(r"(?<=\d) (?=(?:cm|mm|m|kg|in|inch|W|watts|volts|lumens|hours)\b)", "\u00a0", text)
+    return re.sub(r"(?<=\d) (?=(?:cm|mm|m|kg|in|inch|oz|ATM|MB|W|watts|volts|lumens|hours)\b)", "\u00a0", text)
 
 
 def guide_of(slug: str) -> Guide | None:

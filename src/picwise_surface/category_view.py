@@ -352,7 +352,7 @@ def _guide_html(page: CategoryPage) -> str:
     said_by = f" From {guide.read_at}, read on {guide.read_on}." if guide.read_at else ""
     return (
         '<section class="pw-gp-sec" aria-labelledby="pw-gp-guide">'
-        f'<h2 class="pw-hs-h2" id="pw-gp-guide">{escape(guide.heading)}</h2><p>{escape(joined(guide.says))}</p>'
+        f'<h2 class="pw-hs-h2" id="pw-gp-guide">{escape(joined(guide.heading))}</h2><p>{escape(joined(guide.says))}</p>'
         f'<table class="pw-gp-table pw-gp-guide{"" if guide.figures else " pw-gp-words"}"><thead><tr>{head}</tr></thead><tbody>{rows}</tbody></table>'
         f'<p class="pw-gp-small">{escape(joined(guide.then))}{escape(said_by)}</p></section>'
     )
