@@ -81,24 +81,31 @@ class ProductConcept:
 _CONCEPT_TABLE = """
 washing_machine|HA||washing machine,washing machines,washer,washers|πλυντήριο ρούχων,πλυντήρια ρούχων,πλυντήριο,πλυντήρια
 tumble_dryer|HA||tumble dryer,tumble dryers,clothes dryer,clothes dryers|στεγνωτήριο,στεγνωτήρια,στεγνωτήριο ρούχων,στεγνωτήρια ρούχων
-clothes_airer|HA||clothes airer,clothes airers,heated airer,heated airers,heated clothes airer,heated clothes airers,heated clothes dryer,heated clothes dryers|απλώστρα,απλώστρες,ηλεκτρική απλώστρα,ηλεκτρικές απλώστρες
+clothes_airer|HA||clothes airer,clothes airers,heated airer,heated airers,heated clothes airer,heated clothes airers,heated clothes dryer,heated clothes dryers,rotary airer,rotary airers,rotary washing line,rotary washing lines|απλώστρα,απλώστρες,ηλεκτρική απλώστρα,ηλεκτρικές απλώστρες
 washer_dryer|HA||washer dryer,washer dryers|πλυντήριο στεγνωτήριο,πλυντήρια στεγνωτήρια,πλυντηριοστεγνωτήριο
 dishwasher|HA||dishwasher,dishwashers|πλυντήριο πιάτων,πλυντήρια πιάτων
 refrigerator|HA||fridge,fridges,refrigerator,refrigerators,fridge freezer,fridge freezers|ψυγείο,ψυγεία,ψυγειοκαταψύκτης,ψυγειοκαταψύκτες
 freezer|HA||freezer,freezers,chest freezer,chest freezers|καταψύκτης,καταψύκτες
 air_conditioner|HA||air conditioner,air conditioners,air conditioning unit,aircon|κλιματιστικό,κλιματιστικά
 dehumidifier|HA||dehumidifier,dehumidifiers|αφυγραντήρας,αφυγραντήρες
+humidifier|HA||humidifier,humidifiers,cool mist humidifier,cool mist humidifiers|υγραντήρας,υγραντήρες
+air_curtain|HA||air curtain,air curtains,over door heater,over door heaters|αεροκουρτίνα
+ventilation_unit|HA||ventilation unit,ventilation units,extract unit,extract units,whole house extract unit,whole house extract units,mev unit,mev units,whole house ventilation,whole house ventilations|μονάδα εξαερισμού
+heat_recovery_unit|HA|ventilation_unit|heat recovery unit,heat recovery units,heat recovery ventilation unit,heat recovery ventilation units,mvhr,mvhrs,mvhr unit,mvhr units,single room heat recovery unit,single room heat recovery units,heat recovery ventilation|μονάδα ανάκτησης θερμότητας
+piv_unit|HA|ventilation_unit|piv unit,piv units,piv fan,piv fans,positive input ventilation,positive input ventilation unit,positive input ventilation units|μονάδα αερισμού
 air_purifier|HA||air purifier,air purifiers|καθαριστής αέρα,καθαριστές αέρα,ιονιστής
 fire_pit|GA||fire pit,fire pits,firepit,firepits,fire bowl,fire bowls,chiminea,chimineas|εστία φωτιάς,εστίες φωτιάς
 sauna|GA||sauna,saunas,outdoor sauna,outdoor saunas,infrared sauna,infrared saunas,sauna cabin,sauna cabins|σάουνα,σάουνες
 heater|HA||heater,heaters,electric heater,electric heaters,radiator heater,electric fire,electric fires,electric fireplace,electric fireplaces,fireplace,fireplaces,fireplace stove,fireplace stoves,log burner,log burners,wood burner,wood burners|θερμάστρα,θερμάστρες,καλοριφέρ λαδιού,αερόθερμο,τζάκι,ηλεκτρικό τζάκι
+radiator|HA|heater|radiator,radiators,designer radiator,designer radiators,vertical radiator,vertical radiators,towel radiator,towel radiators,oil filled radiator,oil filled radiators|καλοριφέρ
 cooker_hood|HA||cooker hood,cooker hoods,extractor hood,extractor hoods,range hood,range hoods,kitchen extractor,kitchen extractors|απορροφητήρας,απορροφητήρες
-fan|HA||fan,fans,electric fan,ceiling fan light,ceiling fan lights,ceiling fan with light,ceiling fans with lights|ανεμιστήρας,ανεμιστήρες
+fan|HA||fan,fans,electric fan,ceiling fan light,ceiling fan lights,ceiling fan with light,ceiling fans with lights,fan light,fan lights|ανεμιστήρας,ανεμιστήρες
 heat_pump|HA||heat pump,heat pumps|αντλία θερμότητας,αντλίες θερμότητας
 water_heater|HA||water heater,water heaters,boiler,immersion heater|θερμοσίφωνας,θερμοσίφωνες,ηλιακός θερμοσίφωνας,λέβητας
 vacuum_cleaner|HA||vacuum cleaner,vacuum cleaners,vacuum,vacuums,hoover|ηλεκτρική σκούπα,ηλεκτρικές σκούπες,σκούπα,σκούπες
 robot_vacuum|HA|vacuum_cleaner|robot vacuum,robot vacuums,robot vacuum cleaner,robot vacuum cleaners,robotic vacuum|σκούπα ρομπότ,σκούπες ρομπότ,ρομπότ σκούπα
 steam_mop|HA||steam mop,steam cleaner,steam cleaners|ατμοκαθαριστής,σφουγγαρίστρα ατμού
+carpet_cleaner|HA||carpet cleaner,carpet cleaners,carpet washer,carpet washers,carpet shampooer,carpet shampooers|καθαριστής χαλιών
 iron|HA||iron,steam iron,clothes iron,steam generator iron|σίδερο,σίδερα,σίδερο ατμού,σύστημα σιδερώματος
 coffee_machine|KI||coffee machine,coffee machines,coffee maker,coffee makers,espresso machine,espresso machines|καφετιέρα,καφετιέρες,μηχανή καφέ,μηχανές καφέ,μηχανή εσπρέσο,καφετιέρα φίλτρου
 cafetiere|KI||cafetiere,cafetieres,french press,french presses|καφετιέρα french press,καφετιέρες french press
@@ -111,6 +118,7 @@ deep_fryer|KI||deep fryer,deep fryers|φριτέζα,φριτέζες
 mixer|KI||~mixer,~mixers,stand mixer,hand mixer,food mixer|μίξερ,κουζινομηχανή,κουζινομηχανές
 hand_blender|KI||hand blender,immersion blender,stick blender|μίνι πίμερ,ραβδομπλέντερ
 blender|KI||blender,blenders|μπλέντερ
+mixer_grinder|KI||mixer grinder,mixer grinders,wet and dry grinder,wet and dry grinders,wet dry grinder,wet dry grinders|μύλος μπαχαρικών
 food_processor|KI||food processor,food processors|πολυμίξερ,~multi
 toaster|KI||toaster,toasters|φρυγανιέρα,φρυγανιέρες
 sandwich_toaster|KI||sandwich toaster,sandwich toasters,sandwich maker,sandwich makers,toastie maker,toastie makers,sandwich press,sandwich presses,panini press,panini presses|τοστιέρα,τοστιέρες
@@ -128,7 +136,8 @@ chair|FU||chair,chairs,armchair,armchairs,recliner,recliners,accent chair,accent
 desk|FU||desk,desks,computer desk,office desk,computer table,computer tables,study table,study tables,writing table,writing tables|γραφείο υπολογιστή,γραφεία υπολογιστή,γραφείο,γραφεία
 sofa|FU||sofa,sofas,couch,settee|καναπές,καναπέδες
 sofa_bed|FU|sofa|sofa bed,sofa beds|καναπές κρεβάτι,καναπέδες κρεβάτι
-bed|FU||bed,beds,bed frame,bed frames,divan,divans,divan bed,divan beds,divan base,divan bases,bedstead,bedsteads,bed base,bed bases|κρεβάτι,κρεβάτια
+sofa_cover|FU||sofa cover,sofa covers,sofa slipcover,sofa slipcovers,slipcover,slipcovers,couch cover,couch covers,settee cover,settee covers,armchair cover,armchair covers,chair cover,chair covers,dining chair cover,dining chair covers|κάλυμμα καναπέ,καλύμματα καναπέ
+bed|FU||bed,beds,bed frame,bed frames,divan,divans,divan bed,divan beds,divan base,divan bases,bedstead,bedsteads,bed base,bed bases,day bed,day beds,daybed,daybeds|κρεβάτι,κρεβάτια
 mattress|FU||mattress,mattresses|στρώμα,στρώματα
 mattress_topper|FU||mattress topper,mattress toppers,foam topper,foam toppers,memory foam topper,memory foam toppers,bed topper,bed toppers|ανώστρωμα,ανωστρώματα
 wardrobe|FU||wardrobe,wardrobes,armoire,armoires,~closet,~closets,wardrobe cabinet,wardrobe cabinets,wardrobe storage cabinet,wardrobe storage cabinets|ντουλάπα,ντουλάπες
@@ -141,9 +150,11 @@ chest_of_drawers|FU||chest of drawers,chests of drawers,drawer chest,drawer ches
 coat_stand|FU||coat stand,coat stands,coat rack,coat racks,hat stand,hat stands|καλόγερος ρούχων,καλόγεροι ρούχων
 shoe_storage|FU||shoe rack,shoe racks,shoe cabinet,shoe cabinets,shoe cupboard,shoe cupboards,~shoe storage,shoe storage cabinet,shoe storage cabinets,shoe storage cupboard,shoe storage cupboards|παπουτσοθήκη,παπουτσοθήκες
 filing_cabinet|FU||filing cabinet,filing cabinets,file cabinet,file cabinets,filing storage cabinet,filing storage cabinets,file storage cabinet,file storage cabinets|αρχειοθήκη,αρχειοθήκες
-display_cabinet|FU||display cabinet,display cabinets,china cabinet,china cabinets,display storage cabinet,display storage cabinets|βιτρίνα,βιτρίνες
+display_cabinet|FU||display cabinet,display cabinets,china cabinet,china cabinets,display storage cabinet,display storage cabinets,display unit,display units,glazed cabinet,glazed cabinets|βιτρίνα,βιτρίνες
 room_divider|FU||room divider,room dividers,room divider screen,room divider screens,folding screen,folding screens,screen divider|παραβάν
-storage_cabinet|FU||storage cabinet,storage cabinets,drinks cabinet,drinks cabinets,cocktail cabinet,cocktail cabinets,storage cupboard,storage cupboards,~cabinet,~cabinets,~cupboard,~cupboards|ντουλάπι,ντουλάπια
+storage_cabinet|FU||storage cabinet,storage cabinets,drinks cabinet,drinks cabinets,cocktail cabinet,cocktail cabinets,storage cupboard,storage cupboards,~cabinet,~cabinets,~cupboard,~cupboards,bar cabinet,bar cabinets,home bar cabinet,home bar cabinets,wine cabinet,wine cabinets|ντουλάπι,ντουλάπια
+drinks_trolley|FU||drinks trolley,drinks trolleys,bar cart,bar carts,serving trolley,serving trolleys,kitchen trolley,kitchen trolleys,hostess trolley,hostess trolleys|τρόλεϊ ποτών
+blanket_box|FU||blanket box,blanket boxes,ottoman box,ottoman boxes,ottoman storage box,ottoman storage boxes|μπαούλο,μπαούλα
 kitchen_unit|FU||kitchen cabinet,kitchen cabinets,kitchen cupboard,kitchen cupboards,kitchen unit,kitchen units,kitchen base unit,kitchen base units,kitchen wall unit,kitchen wall units|ντουλάπι κουζίνας,ντουλάπια κουζίνας
 bathroom_cabinet|FU||bathroom cabinet,bathroom cabinets,bathroom storage cabinet,bathroom storage cabinets,vanity unit,vanity units,bathroom vanity unit,bathroom vanity units,bathroom mirror cabinet,bathroom mirror cabinets,mirror cabinet,mirror cabinets,mirrored bathroom cabinet,mirrored bathroom cabinets,medicine cabinet,medicine cabinets|ντουλάπι μπάνιου,ντουλάπια μπάνιου
 tv_stand|FU||tv stand,tv stands,tv unit,tv units,tv cabinet,tv cabinets,television stand,television stands,media unit,media units,entertainment unit,entertainment units,entertainment center,entertainment centers,tv table,tv tables,tv bench,tv benches,tv console,tv consoles,television unit,television units,television cabinet,television cabinets,entertainment stand,entertainment stands,tv corner stand,tv corner stands,corner tv stand,corner tv stands,corner tv unit,corner tv units,tv storage cabinet,tv storage cabinets,tv storage unit,tv storage units|έπιπλο τηλεόρασης,έπιπλα τηλεόρασης
@@ -152,7 +163,8 @@ stool|FU||bar stool,bar stools,barstool,barstools,counter stool,counter stools,k
 footstool|FU||footstool,footstools,foot stool,foot stools,pouffe,pouffes,foot rest,foot rests,footrest,footrests,storage ottoman,storage ottomans,~ottoman,~ottomans,pouf,poufs|υποπόδιο,υποπόδια
 headboard|FU||headboard,headboards|κεφαλάρι κρεβατιού,κεφαλάρια κρεβατιού
 bean_bag|FU||bean bag,bean bags,beanbag,beanbags,bean bag chair,bean bag chairs,beanbag chair,beanbag chairs,bean bag armchair,bean bag armchairs,beanbag armchair,beanbag armchairs|πουφ,πουφ πολυθρόνα
-lamp|FU||lamp,lamps,desk lamp,ceiling light,ceiling lights,pendant light,pendant lights,wall light,wall lights,chandelier,chandeliers,light fitting,light fittings,light fixture,light fixtures,lighting fixture,lighting fixtures,downlight,downlights,spotlight,spotlights,floodlight,floodlights,flood light,flood lights,uplighter,uplighters,wall lantern,wall lanterns,picture light,picture lights,step light,step lights,~cabinet light,~cabinet lights,~cupboard light,~cupboard lights,security light,security lights,night light,night lights,track light,track lights,~outdoor light,~outdoor lights,~garden light,~garden lights,~exterior light,~exterior lights,~bathroom light,~bathroom lights,~kitchen light,~kitchen lights,~bedroom light,~bedroom lights,~living room light,~living room lights,~dining room light,~dining room lights,~hallway light,~hallway lights,~solar light,~solar lights,~led light,~led lights,~hanging light,~hanging lights,~light pendant,~light pendants,~ceiling pendant,~ceiling pendants,~ceiling lighting,~wall lighting,~pendant lighting,~outdoor lighting,~garden lighting,~bathroom lighting,~kitchen lighting,~bedroom lighting,~living room lighting,~dining room lighting,~hallway lighting,~led lighting,~desk light,~desk lights,~bedside light,~bedside lights,~reading light,~reading lights,~flush light,~flush lights,~island light,~island lights,spot light,spot lights,~strip light,~strip lights,~hall light,~hall lights,~landing light,~landing lights,~porch light,~porch lights,~cupboard lighting,~cabinet lighting,~track lighting|φωτιστικό,φωτιστικά,πορτατίφ,φωτιστικό οροφής
+lamp|FU||lamp,lamps,desk lamp,ceiling light,ceiling lights,pendant light,pendant lights,wall light,wall lights,chandelier,chandeliers,light fitting,light fittings,light fixture,light fixtures,lighting fixture,lighting fixtures,downlight,downlights,spotlight,spotlights,floodlight,floodlights,flood light,flood lights,uplighter,uplighters,wall lantern,wall lanterns,picture light,picture lights,step light,step lights,~cabinet light,~cabinet lights,~cupboard light,~cupboard lights,security light,security lights,night light,night lights,track light,track lights,~outdoor light,~outdoor lights,~garden light,~garden lights,~exterior light,~exterior lights,~bathroom light,~bathroom lights,~kitchen light,~kitchen lights,~bedroom light,~bedroom lights,~living room light,~living room lights,~dining room light,~dining room lights,~hallway light,~hallway lights,~solar light,~solar lights,~led light,~led lights,~hanging light,~hanging lights,~light pendant,~light pendants,~ceiling pendant,~ceiling pendants,~ceiling lighting,~wall lighting,~pendant lighting,~outdoor lighting,~garden lighting,~bathroom lighting,~kitchen lighting,~bedroom lighting,~living room lighting,~dining room lighting,~hallway lighting,~led lighting,~desk light,~desk lights,~bedside light,~bedside lights,~reading light,~reading lights,~flush light,~flush lights,~island light,~island lights,spot light,spot lights,~strip light,~strip lights,~hall light,~hall lights,~landing light,~landing lights,~porch light,~porch lights,~cupboard lighting,~cabinet lighting,~track lighting,pendant lighting,ceiling lighting,wall lighting,post light,post lights,post lantern,post lanterns,deck light,deck lights,ground light,ground lights,spike light,spike lights,stake light,stake lights,bollard light,bollard lights,bulkhead light,bulkhead lights,shaver light,shaver lights|φωτιστικό,φωτιστικά,πορτατίφ,φωτιστικό οροφής
+string_lights|FU||string light,string lights,fairy light,fairy lights,christmas tree light,christmas tree lights,christmas light,christmas lights,xmas light,xmas lights,xmas tree light,xmas tree lights,festoon light,festoon lights,icicle light,icicle lights,cluster light,cluster lights,curtain lights,rope lights,net lights,twinkle lights,~curtain light,~rope light,~net light|λαμπάκια,χριστουγεννιάτικα λαμπάκια
 light_bulb|FU||light bulb,light bulbs,led bulb,smart bulb|λάμπα,λάμπες,λαμπτήρας,λαμπτήρες
 smart_plug|FU||smart plug,smart plugs|έξυπνη πρίζα,έξυπνες πρίζες
 smartphone|PH||smartphone,smartphones,smart phone,smart phones,android phone,android phones,galaxy phone,galaxy phones,~5g phone,~5g phones,~5g mobile phone,~5g mobile phones,~iphone,~iphones|σμαρτφόν,έξυπνο κινητό,έξυπνα κινητά
@@ -172,6 +184,7 @@ smartwatch|PH|watch|smartwatch,smartwatches,smart watch,fitness tracker,fitness 
 laptop|CO||laptop,laptops,notebook computer,notebook computers,~macbook,~macbooks,~mac book,~mac books,~chromebook,~chromebooks|λάπτοπ,φορητός υπολογιστής,φορητοί υπολογιστές,φορητό
 desktop_pc|CO||desktop pc,desktop pcs,desktop computer,desktop computers,workstation,workstations,~desktop,~pc,~computer,~computers|υπολογιστής,υπολογιστές,σταθερός υπολογιστής,κομπιούτερ,σταθμός εργασίας,σταθμοί εργασίας
 monitor|CO||monitor,monitors,computer monitor,computer monitors,pc monitor,pc monitors,pc screen,pc screens,computer screen,computer screens,~screen|οθόνη υπολογιστή,οθόνες υπολογιστή,οθόνη,οθόνες,μόνιτορ
+monitor_arm|CO||monitor arm,monitor arms,monitor mount,monitor mounts,monitor stand,monitor stands,monitor riser,monitor risers,monitor bracket,monitor brackets|βραχίονας οθόνης,βάση οθόνης
 printer|CO||printer,printers,multifunction printer,multifunction printers,all in one printer|εκτυπωτής,εκτυπωτές,πολυμηχάνημα,πολυμηχανήματα
 label_printer|CO||label printer,label printers,label maker,label makers|ετικετογράφος,ετικετογράφοι,εκτυπωτής ετικετών
 receipt_printer|CO||receipt printer,receipt printers,pos printer,pos printers,ticket printer,ticket printers,till printer,till printers|εκτυπωτής αποδείξεων,εκτυπωτές αποδείξεων
@@ -205,7 +218,8 @@ scanner|CO||scanner,scanners,document scanner,document scanners,barcode scanner,
 storage_drive|CO||external hard drive,external hard drives,hard drive,hard drives,internal hard drive,internal hard drives,ssd,ssds,solid state drive,solid state drives,~hdd,~hdds,hard disk,hard disks,hard disk drive,hard disk drives,~external drive,~external drives|σκληρός δίσκος,εξωτερικός σκληρός δίσκος
 usb_flash_drive|CO||usb stick,usb sticks,usb flash drive,usb flash drives,flash drive,flash drives,pen drive,pen drives,memory stick,memory sticks,thumb drive,thumb drives,usb drive,usb drives|στικάκι,στικάκια,φλασάκι,φλασάκια
 docking_station|CO||docking station,docking stations,dock,docks,laptop dock,laptop docks,port replicator,port replicators,usb hub|βάση σύνδεσης
-television|AV||tv,tvs,television,televisions,smart tv|τηλεόραση,τηλεοράσεις
+television|AV||tv,tvs,television,televisions,smart tv,~telly,~tellys,~tellies|τηλεόραση,τηλεοράσεις
+tv_bracket|AV||tv bracket,tv brackets,tv wall bracket,tv wall brackets,tv wall mount,tv wall mounts,tv mount,tv mounts|βάση τηλεόρασης
 digital_signage|AV||digital signage,digital signage display,digital signage displays,signage display,signage displays,digital sign,digital signs,public display,public displays|οθόνη ψηφιακής σήμανσης,οθόνες ψηφιακής σήμανσης
 speaker|AV||speaker,speakers,bluetooth speaker,portable speaker|ηχείο,ηχεία
 walkie_talkie|AV||walkie talkie,walkie talkies,two way radio,two way radios|γουόκι τόκι,ασύρματος πομποδέκτης,ασύρματοι πομποδέκτες
@@ -256,6 +270,7 @@ e_bike|MO|bicycle|electric bike,electric bikes,electric bicycle,e bike,ebike|η�
 helmet|MO||helmet,helmets|κράνος,κράνη
 bicycle_helmet|MO|helmet|bicycle helmet,bicycle helmets,bike helmet,bike helmets,cycling helmet|κράνος ποδηλάτου,κράνη ποδηλάτου
 moto_helmet|MO|helmet|motorcycle helmet,motorcycle helmets,motorbike helmet,moto helmet|κράνος μηχανής,κράνη μηχανής,κράνος μοτοσυκλέτας
+intercom|MO||motorcycle intercom,motorcycle intercoms,motorbike intercom,motorbike intercoms,helmet intercom,helmet intercoms,~intercom,~intercoms|ενδοεπικοινωνία μοτοσυκλέτας
 scooter|MO||scooter,scooters,kick scooter|πατίνι,πατίνια
 e_scooter|MO|scooter|electric scooter,electric scooters,e scooter|ηλεκτρικό πατίνι,ηλεκτρικά πατίνια
 bike_lock|MO||bike lock,bike locks,bicycle lock|κλειδαριά ποδηλάτου,λουκέτο ποδηλάτου
@@ -269,6 +284,9 @@ impact_wrench|PT||impact wrench,impact wrenches,air impact wrench,air impact wre
 reciprocating_saw|PT||reciprocating saw,reciprocating saws,recip saw,recip saws,sabre saw,sabre saws,scorpion saw,scorpion saws|σπαθοσέγα,σπαθοσέγες
 table_saw|PT||table saw,table saws,site saw,site saws,bench saw,bench saws|πριόνι πάγκου
 bandsaw|PT||bandsaw,bandsaws,band saw,band saws|πριονοκορδέλα,πριονοκορδέλες
+lathe|PT||lathe,lathes,wood lathe,wood lathes,metal lathe,metal lathes,mini lathe,mini lathes|τόρνος
+polisher|PT||polisher,polishers,car polisher,car polishers,cordless polisher,cordless polishers,polishing machine,polishing machines|αλοιφαδόρος
+shot_blaster|PT||shot blaster,shot blasters,sand blaster,sand blasters,sandblaster,sandblasters,shot blasting kit,shot blasting kits,blast cabinet,blast cabinets|αμμοβολή
 scroll_saw|PT||scroll saw,scroll saws|ξεγυριστήρι
 cut_off_saw|PT||chop saw,chop saws,cut off saw,cut off saws,disc cutter,disc cutters|δισκοπρίονο μετάλλου
 tile_cutter|PT||tile cutter,tile cutters,tile saw,tile saws|κόφτης πλακιδίων
@@ -283,7 +301,7 @@ sander|PT||sander,sanders,orbital sander,belt sander|τριβείο,τριβεί
 heat_gun|PT||heat gun,heat guns|πιστόλι θερμού αέρα
 air_compressor|PT||air compressor,air compressors,compressor|αεροσυμπιεστής,αεροσυμπιεστές,κομπρεσέρ
 multi_tool|PT||oscillating multi tool,multi tool,multitool|πολυεργαλείο
-nail_gun|PT||nail gun,nailer,staple gun,nail guns,nailers,staple guns|καρφωτικό,καρφωτικά
+nail_gun|PT||nail gun,nailer,staple gun,nail guns,nailers,staple guns,hand tacker,hand tackers,multi tacker,multi tackers|καρφωτικό,καρφωτικά
 welder|PT||welder,welding machine|ηλεκτροκόλληση,ηλεκτροκολλήσεις
 screwdriver|HT||screwdriver,screwdrivers|κατσαβίδι
 screwdriver_set|HT|screwdriver|screwdriver set,screwdriver sets|σετ κατσαβίδια,σετ κατσαβιδιών,κατσαβίδια
@@ -300,6 +318,17 @@ pipe_cutter|HT||pipe cutter,pipe cutters,tube cutter,tube cutters,tubing cutter,
 bolt_cutters|HT||bolt cutters,bolt cutter,bolt cropper,bolt croppers|μπετοψάλιδο,κόφτης μπουλονιών
 wire_cutters|HT||wire cutters,wire cutter,side cutters,side cutter,cable cutters,cable cutter,diagonal cutters,diagonal cutter,cable cropper,cable croppers,cable shears,cutting nippers,cutting nipper|πλαγιοκόφτης,κόφτης καλωδίων
 wire_strippers|HT||wire strippers,wire stripper,cable strippers,cable stripper,wire stripping pliers|απογυμνωτής καλωδίων
+tin_snips|HT||tin snips,aviation snips,metal snips,~snips|ψαλίδι λαμαρίνας
+glass_cutter|HT||glass cutter,glass cutters|κόφτης γυαλιού
+calipers|HT||vernier caliper,vernier calipers,digital caliper,digital calipers,outside caliper,outside calipers,inside caliper,inside calipers,~caliper,~calipers|παχύμετρο
+chisel|HT||chisel,chisels,wood chisel,wood chisels,cold chisel,cold chisels,bolster chisel,bolster chisels,brick bolster,brick bolsters,chisel set,chisel sets|σκαρπέλο,σκαρπέλα
+reamer|HT||reamer,reamers,hand reamer,hand reamers|γλύφανο
+chalk_line|HT||chalk line,chalk lines,brick line,brick lines,string line,string lines,builders line,builders lines|ράμμα
+measuring_wheel|HT||measuring wheel,measuring wheels|οδόμετρο
+plunger|HT||plunger,plungers,sink plunger,sink plungers,toilet plunger,toilet plungers|βεντούζα αποχέτευσης
+plastering_float|HT||plasterers float,plasterers floats,plastering float,plastering floats,render float,render floats,wood float,wood floats,sponge float,sponge floats,plasterers hawk,plasterers hawks,plastering hawk,plastering hawks|φραγκόφτυαρο
+circuit_tester|HT||circuit tester,circuit testers,voltage tester,voltage testers,mains tester,mains testers,socket tester,socket testers|δοκιμαστικό ρεύματος
+inspection_mirror|HT||inspection mirror,inspection mirrors|καθρέφτης επιθεώρησης
 riveter|HT||riveter,riveters,rivet gun,rivet guns,pop rivet gun,pop rivet guns,riveter gun,riveter guns,riveting tool,riveting tools,rivet nut tool,rivet nut tools|πριτσιναδόρος,πριτσιναδόροι
 pin_punch|HT||pin punch,pin punches,pin punch set,pin punch sets,~punch set,~punch sets,centre punch,centre punches,center punch,hollow punch set,number punch set,letter punch set|ζουμπάς,ζουμπάδες
 gear_puller|HT||gear puller,gear pullers,bearing puller,bearing pullers,hub puller,hub pullers,puller set,puller sets,hydraulic puller,hydraulic pullers|εξωλκέας,εξωλκείς
@@ -321,7 +350,7 @@ work_light|HT||work light,work lights,worklight,worklights,inspection light,insp
 sack_truck|HT||sack truck,sack trucks,hand truck,hand trucks,sack barrow,sack barrows,platform trolley,platform trolleys|καρότσι μεταφοράς
 tape_measure|HT||tape measure,measuring tape,tape measures,measuring tapes|μετροταινία
 laser_measure|HT||laser measure,laser measures,laser distance measure,laser distance measures,laser distance meter,laser distance meters,laser measuring tool,laser measuring tools,laser tape measure|μετρητής λέιζερ
-steel_rule|HT||steel rule,steel rules,steel ruler,steel rulers,metal ruler,metal rulers,folding rule,folding rules,~ruler,~rulers|χάρακας,μεταλλικός χάρακας
+steel_rule|HT||steel rule,steel rules,steel ruler,steel rulers,metal ruler,metal rulers,folding rule,folding rules,~ruler,~rulers,straight edge,straight edges|χάρακας,μεταλλικός χάρακας
 try_square|HT||try square,try squares,combination square,combination squares,set square,set squares,carpenters square,speed square,framing square,roofing square|γωνιά ξυλουργού
 stud_finder|HT||stud finder,stud finders,stud detector,stud detectors,stud sensor,stud sensors,wall scanner,wall scanners,cable detector,cable detectors,pipe detector,pipe detectors,cable sensor,cable sensors|ανιχνευτής τοίχου
 thermal_camera|HT||thermal imaging camera,thermal imaging cameras,thermal camera,thermal cameras,thermal imager,thermal imagers|θερμική κάμερα,θερμοκάμερα
@@ -333,7 +362,7 @@ tool_box|HT||tool box,toolbox,tool case,tool boxes,toolboxes,tool cases|εργα
 tool_chest|HT||tool chest,tool chests,tool cabinet,tool cabinets,roller cabinet,roller cabinets,roll cab,roll cabs,tool trolley,tool trolleys|εργαλειοφόρος
 tool_bag|HT||tool bag,tool bags,tool backpack,tool backpacks,tool holdall,tool holdalls,tool belt,tool belts|τσάντα εργαλείων
 multimeter|HT||multimeter,multimeters,clamp meter,clamp meters|πολύμετρο
-soldering_iron|HT||soldering iron|κολλητήρι
+soldering_iron|HT||soldering iron,soldering station,soldering stations,soldering torch,soldering torches|κολλητήρι
 hand_saw|HT||hand saw,hand saws,pruning saw,pruning saws,hand tile saw,hand tile saws|πριόνι,πριόνια,πριόνι κλαδέματος
 work_gloves|HT|gloves|work gloves|γάντια εργασίας
 lawn_mower|GA||lawn mower,lawn mowers,lawnmower,mower|χλοοκοπτικό,χλοοκοπτικά,μηχανή γκαζόν
@@ -353,14 +382,14 @@ scaffold_tower|GA||scaffold tower,scaffold towers,scaffolding tower,scaffolding 
 post_hole_digger|GA||post hole digger,post hole diggers,posthole digger,posthole diggers,earth auger,earth augers|τρυπάνι εδάφους
 garden_shed|GA||garden shed,garden sheds,shed,sheds,metal shed,metal sheds,storage shed,storage sheds,bike shed,bike sheds,tool shed,tool sheds|αποθήκη κήπου,αποθήκες κήπου
 awning|GA||awning,awnings,patio awning,patio awnings|τέντα,τέντες
-garden_sprayer|GA||garden sprayer,sprayer|ψεκαστήρας,ψεκαστήρες
+garden_sprayer|GA||garden sprayer,sprayer,plant spray bottle,plant spray bottles,plant mister,plant misters|ψεκαστήρας,ψεκαστήρες
 paint|GA||paint,wall paint,primer|χρώμα τοίχου,μπογιά,αστάρι
 tap|GA||tap,taps,faucet,mixer tap|βρύση,βρύσες,μπαταρία νιπτήρα,μπαταρία κουζίνας
 blood_pressure_monitor|HE||blood pressure monitor,blood pressure monitors,bp monitor|πιεσόμετρο,πιεσόμετρα,μετρητής πίεσης
 thermometer|HE||thermometer,thermometers|θερμόμετρο,θερμόμετρα
 pulse_oximeter|HE||pulse oximeter,oximeter|οξύμετρο,παλμικό οξύμετρο
 smoke_detector|HE||smoke detector,smoke alarm,carbon monoxide detector|ανιχνευτής καπνού,ανιχνευτής μονοξειδίου
-safe|HE||~safe,~safes,home safe,home safes,security safe,security safes,office safe,office safes,underfloor safe,underfloor safes,floor safe,floor safes,wall safe,wall safes,deposit safe,deposit safes,hotel safe,hotel safes,laptop safe,laptop safes,~safe box,~safe boxes,gun safe,gun safes,gun cabinet,gun cabinets|χρηματοκιβώτιο,χρηματοκιβώτια
+safe|HE||~safe,~safes,home safe,home safes,security safe,security safes,office safe,office safes,underfloor safe,underfloor safes,floor safe,floor safes,wall safe,wall safes,deposit safe,deposit safes,hotel safe,hotel safes,laptop safe,laptop safes,~safe box,~safe boxes,gun safe,gun safes,gun cabinet,gun cabinets,charging safe,charging safes,battery safe,battery safes,vehicle safe,vehicle safes|χρηματοκιβώτιο,χρηματοκιβώτια
 key_safe|HE||key safe,key safes,key cabinet,key cabinets|κλειδοθήκη ασφαλείας,κλειδοθήκες ασφαλείας
 padlock|HE||padlock,padlocks,combination padlock,combination padlocks|λουκέτο,λουκέτα
 smart_lock|HE||smart lock,smart locks,smart door lock,smart door locks,keyless door lock,keyless door locks|έξυπνη κλειδαριά
@@ -369,15 +398,26 @@ door_handle|HT||door handle,door handles,door knob,door knobs|πόμολο,πό�
 burglar_alarm|HE||burglar alarm,burglar alarms,house alarm,house alarms,home alarm,home alarms,alarm system,alarm systems,home security system,home security systems,shed alarm|συναγερμός,συναγερμοί
 bathroom_scale|HE||bathroom scale,bathroom scales,body scale|ζυγαριά μπάνιου,ζυγαριά
 massager|HE||massager,massage gun|συσκευή μασάζ
+joint_support|HE||knee support,knee supports,knee brace,knee braces,knee sleeve,knee sleeves,elbow support,elbow supports,elbow brace,elbow braces,elbow sleeve,elbow sleeves,ankle support,ankle supports,ankle brace,ankle braces,wrist support,wrist supports,wrist brace,wrist braces,back brace,back braces|επιγονατίδα,επιγονατίδες
+vitamins|HE||vitamins,~vitamin,multivitamin,multivitamins,~supplement,~supplements,food supplement,food supplements|βιταμίνες,συμπλήρωμα διατροφής
+protein_powder|HE||protein powder,protein powders,whey protein,protein shake,protein shakes|πρωτεΐνη σε σκόνη
+motion_sensor|HE||~motion sensor,~motion sensors,~motion detector,~motion detectors,~pir sensor,~pir sensors|ανιχνευτής κίνησης
 glucose_meter|HE||glucose meter,blood glucose meter|μετρητής σακχάρου,σακχαρόμετρο
 electric_shaver|BE||electric shaver,electric shavers,shaver,shavers,razor|ξυριστική μηχανή,ξυριστικές μηχανές,ξυριστική
 hair_clipper|BE||hair clipper,hair clippers,beard trimmer,trimmer|κουρευτική μηχανή,κουρευτική
 hair_dryer|BE||hair dryer,hair dryers,hairdryer|πιστολάκι,πιστολάκι μαλλιών,σεσουάρ
-hair_straightener|BE||hair straightener,hair straighteners,flat iron|ισιωτική,ισιωτική μαλλιών,πρέσα μαλλιών
+hair_straightener|BE||hair straightener,hair straighteners,flat iron,~straighteners,~straightener|ισιωτική,ισιωτική μαλλιών,πρέσα μαλλιών
 electric_toothbrush|BE||electric toothbrush,electric toothbrushes|ηλεκτρική οδοντόβουρτσα
 epilator|BE||epilator,epilators|αποτριχωτική μηχανή
 shampoo|BE||shampoo,shampoos|σαμπουάν
-face_cream|BE||face cream,moisturiser,moisturizer|κρέμα προσώπου,ενυδατική κρέμα
+conditioner|BE||~conditioner,~conditioners,hair conditioner,hair conditioners|μαλακτικό μαλλιών
+body_wash|BE||body wash,body washes,bodywash,shower gel,shower gels|αφρόλουτρο,αφρόλουτρα
+soap|BE||~soap,~soaps,soap bar,soap bars,hand soap,hand soaps,bath bar,bath bars|σαπούνι,σαπούνια
+body_lotion|BE||body lotion,body lotions,body cream,body creams,body butter,body butters,hand cream,hand creams|κρέμα σώματος,κρέμα χεριών
+face_wash|BE||face wash,face washes,facial cleanser,facial cleansers,face cleanser,face cleansers,~cleanser,~cleansers|καθαριστικό προσώπου
+serum|BE||~serum,~serums,face serum,face serums,hair serum,hair serums,facial serum,facial serums|ορός προσώπου
+body_mist|BE||body mist,body mists,body spray,body sprays,fragrance mist,fragrance mists,hair mist,hair mists|σπρέι σώματος
+face_cream|BE||face cream,moisturiser,moisturizer,moisturisers,moisturizers,face creams,face moisturiser,face moisturisers,facial moisturiser,day cream,day creams,night cream,night creams|κρέμα προσώπου,ενυδατική κρέμα
 perfume|BE||perfume,perfumes,fragrance,parfum,perfume spray,parfum spray,cologne,colognes,eau de cologne,cologne spray,~aftershave,~aftershaves,~after shave,~after shaves|άρωμα,αρώματα,κολόνια,κολόνιες
 eau_de_toilette|BE|perfume|eau de toilette,eau de toilette spray|eau de toilette
 eau_de_parfum|BE|perfume|eau de parfum,eau de parfum spray|eau de parfum
@@ -403,34 +443,48 @@ tent|BK||tent,tents|σκηνή,σκηνές
 play_tent|BK|toy|play tent,play tents,kids tent,kids tents,kids play tent,kids play tents,play teepee,play teepees,kids teepee,kids teepees|σκηνή παιχνιδιού,σκηνές παιχνιδιού,παιδική σκηνή,παιδικές σκηνές
 sleeping_bag|BK||sleeping bag,sleeping bags|υπνόσακος,υπνόσακοι
 trousers|CL||trousers,pants,pant,chinos,cargo trousers|παντελόνι,παντελόνια
-joggers|CL|trousers|joggers,jogger,jogging bottoms,track pants,track pant,tracksuit bottoms,sweatpants|παντελόνι φόρμας,παντελόνια φόρμας
+joggers|CL|trousers|joggers,jogger,jogging bottoms,track pants,track pant,tracksuit bottoms,sweatpants,trackie bottoms,trackies,track bottoms,tracky bottoms|παντελόνι φόρμας,παντελόνια φόρμας
 work_trousers|CL|trousers|work trousers,work pants|παντελόνι εργασίας,παντελόνια εργασίας
 jeans|CL||jeans|τζιν
 jacket|CL||jacket,jackets,coat,coats|μπουφάν,παλτό,μπουφάν χειμερινό
+blazer|CL|jacket|blazer,blazers,suit jacket,suit jackets,tuxedo jacket,tuxedo jackets,dinner jacket,dinner jackets|σακάκι,σακάκια
+fleece|CL|jacket|fleece jacket,fleece jackets,fleece top,fleece tops,~fleece,~fleeces|φλις
 track_top|CL||track top,track tops,track jacket,track jackets,tracksuit top,tracksuit tops|ζακέτα φόρμας,ζακέτες φόρμας
 gilet|CL||gilet,gilets,body warmer,body warmers,bodywarmer,bodywarmers|γιλέκο,γιλέκα
 waistcoat|CL||waistcoat,waistcoats|γιλέκο κοστουμιού,γιλέκα κοστουμιού
 t_shirt|CL||t shirt,t shirts,tshirt,tee,tees,tee shirt,tee shirts|μπλουζάκι,μπλουζάκια,κοντομάνικο,μπλούζα
-tank_top|CL||tank top,tank tops,vest top,vest tops|αμάνικο μπλουζάκι,αμάνικα μπλουζάκια
+tank_top|CL|top|tank top,tank tops,vest top,vest tops|αμάνικο μπλουζάκι,αμάνικα μπλουζάκια
+top|CL||womens top,womens tops,ladies top,ladies tops,~tops,~long sleeve top,~long sleeve tops,~sleeveless top,~sleeveless tops,~gym top,~gym tops,~going out top,~going out tops,~thermal top,~thermal tops,~summer top,~summer tops,~knitted top,~knitted tops|γυναικεία μπλούζα,γυναικείες μπλούζες
+blouse|CL|top|blouse,blouses|πουκαμίσα
+crop_top|CL|top|crop top,crop tops,cropped top,cropped tops|κροπ τοπ
+bra|CL||bra,bras,bralette,bralettes|σουτιέν
+sports_bra|CL|bra|sports bra,sports bras,bra top,bra tops,gym bra,gym bras|αθλητικό σουτιέν
+bodysuit|CL||bodysuit,bodysuits,unitard,unitards,leotard,leotards|κορμάκι
+co_ord|CL||co ord set,co ord sets,coord set,coord sets,~matching set,~matching sets,~two piece set,~two piece sets|σετ ρούχων
+base_layer|CL||base layer,base layers,baselayer,baselayers,compression top,compression tops|ισοθερμική μπλούζα
+jersey|CL||football jersey,football jerseys,basketball jersey,basketball jerseys,cycling jersey,cycling jerseys,sports jersey,sports jerseys,~jersey,~jerseys|αθλητική φανέλα
 shirt|CL||shirt,shirts|πουκάμισο,πουκάμισα
 overshirt|CL||overshirt,overshirts,shacket,shackets|πουκάμισο ζακέτα
 polo_shirt|CL|shirt|polo shirt,polo shirts,polo,polos|μπλουζάκι πόλο,μπλουζάκια πόλο,πόλο
 sweatshirt|CL||sweatshirt,sweatshirts|φούτερ
-hoodie|CL|sweatshirt|hoodie,hoodies,hooded sweatshirt,hooded sweatshirts|φούτερ με κουκούλα
-sweater|CL||sweater,sweaters,jumper,jumpers,cardigan,cardigans,polo neck,polo necks|πουλόβερ,ζακέτα
+hoodie|CL|sweatshirt|hoodie,hoodies,hooded sweatshirt,hooded sweatshirts,hoody,hoodys,hooded top,hooded tops|φούτερ με κουκούλα
+quarter_zip|CL|sweatshirt|quarter zip,quarter zips,quarter zip top,quarter zip tops,quarter zip pullover,quarter zip pullovers,quarter zip jumper,quarter zip jumpers,quarter zip sweatshirt,quarter zip sweatshirts,half zip,half zips,half zip top,half zip tops,half zip pullover,half zip pullovers,half zip sweatshirt,half zip sweatshirts|μπλούζα με μισό φερμουάρ
+sweater|CL||sweater,sweaters,jumper,jumpers,cardigan,cardigans,polo neck,polo necks,~pullover,~pullovers,sweater vest,sweater vests,knitted vest,knitted vests|πουλόβερ,ζακέτα
 dress|CL||dress,dresses|φόρεμα,φορέματα
 costume|CL||fancy dress,fancy dress costume,fancy dress costumes,~costume,~costumes|αποκριάτικη στολή,αποκριάτικες στολές,στολή μεταμφίεσης
 skirt|CL||skirt,skirts|φούστα,φούστες
 skort|CL||skort,skorts|φούστα παντελόνι
 shorts|CL||shorts|σορτς,βερμούδα
 leggings|CL||leggings,legging|κολάν
+tights|CL||tights,running tights,gym tights|καλσόν
 underwear|CL||underwear,boxers,briefs|εσώρουχα,μπόξερ,σλιπ
 socks|CL||socks|κάλτσες
 swimwear|CL||swimwear,swimsuit,swim shorts,bikini|μαγιό
 pyjamas|CL||pyjamas,pajamas|πιτζάμες
 dressing_gown|CL||dressing gown,dressing gowns,bathrobe,bathrobes,bath robe,bath robes,hooded robe,hooded robes,~robe,~robes|ρόμπα,ρόμπες,μπουρνούζι
-suit|CL||suit,suits|κοστούμι,κουστούμι
+suit|CL||suit,suits,tuxedo,tuxedos|κοστούμι,κουστούμι
 jumpsuit|CL||jumpsuit,jumpsuits,playsuit,playsuits,romper,rompers,romper suit,romper suits|ολόσωμη φόρμα,ολόσωμες φόρμες
+dungarees|CL||dungarees,dungaree,denim dungarees|σαλοπέτα,σαλοπέτες
 motorcycle_suit|CL||motorcycle suit,motorcycle suits,motorbike suit,motorbike suits,over suit,over suits,oversuit,oversuits|στολή μηχανής,στολές μηχανής
 tracksuit|CL||tracksuit,tracksuits,tracksuit set,tracksuit sets|αθλητική φόρμα,αθλητικές φόρμες,σετ φόρμας
 safety_vest|CL||hi vis vest,safety vest|γιλέκο ασφαλείας
@@ -438,7 +492,7 @@ raincoat|CL||raincoat,rain jacket|αδιάβροχο
 shoes|FO||shoes,shoe|παπούτσια,παπούτσι
 athletic_shoes|FO|shoes|athletic shoes,sneakers,sneaker,trainers,sports shoes|αθλητικά παπούτσια,αθλητικά
 running_shoes|FO|athletic_shoes|running shoes,running shoe,running trainers,running trainer|παπούτσια τρεξίματος,παπούτσια για τρέξιμο,αθλητικά παπούτσια για τρέξιμο
-boots|FO|shoes|boots,ankle boots|μπότες,μποτάκια
+boots|FO|shoes|boots,ankle boots,wellies,~welly,wellington boot,wellington boots,~wellingtons|μπότες,μποτάκια
 hiking_boots|FO|boots|hiking boots|ορειβατικά μποτάκια,ορειβατικά
 hiking_shoes|FO|shoes|hiking shoes|ορειβατικά παπούτσια
 safety_shoes|FO|shoes|safety shoes,safety boots,work shoes,work boots,steel toe cap boot,steel toe cap boots,steel toe boot,steel toe boots,steel toe cap shoe,steel toe cap shoes,safety trainer,safety trainers,work trainer,work trainers|παπούτσια εργασίας,παπούτσια ασφαλείας
@@ -447,9 +501,12 @@ slippers|FO|shoes|slippers,flip flops|παντόφλες,σαγιονάρες
 insoles|FO||insoles|πάτοι,ανατομικοί πάτοι
 watch|JW||watch,watches,wristwatch,wristwatches|ρολόι,ρολόγια,ρολόι χειρός,ρολόγια χειρός
 ring|JW||~ring,~rings,gold ring,silver ring,engagement ring,eternity band,eternity bands,wedding band,wedding bands|δαχτυλίδι,δαχτυλίδια
-necklace|JW||necklace,necklaces,~pendant|κολιέ,μενταγιόν
+necklace|JW||necklace,necklaces,~pendant,~pendants|κολιέ,μενταγιόν
 bracelet|JW||bracelet,bracelets|βραχιόλι,βραχιόλια
-earrings|JW||earrings,ear studs,stud earrings|σκουλαρίκια,σκουλαρίκι
+earrings|JW||earrings,ear studs,stud earrings,ear cuff,ear cuffs,huggie hoops,huggie hoop,hoop earring|σκουλαρίκια,σκουλαρίκι
+charm|JW||~charm,~charms,bracelet charm,bracelet charms|γούρι,γούρια
+jewellery_set|JW||jewellery set,jewellery sets,jewelry set,jewelry sets,necklace and earring set,necklace and earring sets,necklace and earrings set,necklace and earrings sets,necklace earring set,necklace earring sets,necklace earrings set,necklace earrings sets,earring and necklace set,earring and necklace sets,earrings and necklace set,earrings and necklace sets,necklace and bracelet set,necklace and bracelet sets,necklace bracelet set,necklace bracelet sets,bracelet and necklace set,bracelet and necklace sets,necklace and ring set,necklace and ring sets,necklace ring set,necklace ring sets,necklace and earrings bundle,necklace and earrings bundles,necklace earrings bundle,necklace earrings bundles|σετ κοσμημάτων
+body_jewellery|JW||body jewellery,body jewelry,belly bar,belly bars,belly ring,belly rings,belly button bar,belly button bars,belly button ring,belly button rings,navel bar,navel bars,navel ring,navel rings,nose stud,nose studs,nose ring,nose rings,nose pin,nose pins,nose bone,nose bones,nose screw,nose screws,nose hoop,nose hoops,septum ring,septum rings,septum clicker,septum clickers,labret,labrets,labret stud,labret studs,tongue bar,tongue bars,tongue stud,tongue studs,tragus stud,tragus studs,tragus earring,tragus earrings,cartilage earring,cartilage earrings,cartilage stud,cartilage studs,helix earring,helix earrings,daith ring,daith rings,segment ring,segment rings,ear stretcher,ear stretchers|κοσμήματα σώματος
 sunglasses|JW||sunglasses|γυαλιά ηλίου
 cufflinks|JW||cufflinks,cufflink,cuff links,cuff link|μανικετόκουμπα,μανικετόκουμπο
 brooch|JW||brooch,brooches|καρφίτσα,καρφίτσες
@@ -460,7 +517,7 @@ bag|JW||bag,bags|τσάντα,τσάντες
 backpack|JW|bag|backpack,backpacks,rucksack|σακίδιο,σακίδιο πλάτης,τσάντα πλάτης
 laptop_bag|JW|bag|laptop bag,laptop bags,laptop case,laptop cases,laptop sleeve,laptop sleeves|τσάντα laptop,τσάντα λάπτοπ,θήκη laptop,θήκη λάπτοπ
 handbag|JW|bag|handbag,handbags,shoulder bag,crossbody bag,tote bag|τσάντα χειρός,τσάντα ώμου
-suitcase|JW||suitcase,suitcases,luggage|βαλίτσα,βαλίτσες
+suitcase|JW||suitcase,suitcases,luggage,suit case,suit cases|βαλίτσα,βαλίτσες
 wallet|JW||wallet,wallets,purse|πορτοφόλι,πορτοφόλια
 belt|JW||belt,belts|ζώνη,ζώνες
 hat|JW||hat,hats,~cap,~caps,beanie,hat and scarf,hats and scarves,hat and scarf set,hat and scarf sets,beanie and scarf,beanie and scarf set,beanie hat and scarf,hat scarf,hat scarf set,beanie scarf,beanie scarf set,beanie hat scarf,beanies|καπέλο,καπέλα,σκούφος
@@ -485,31 +542,45 @@ selfie_stick|PH||selfie stick,~tripod|μπαστούνι selfie,τρίποδο
 car_audio|TY||car stereo,car radio,car speakers|ηχοσύστημα αυτοκινήτου,ράδιο αυτοκινήτου
 gps_navigator|TY||gps navigator,sat nav,gps|πλοηγός gps,πλοηγός
 dishwasher_tablets|KI||dishwasher tablets,dishwasher pods|ταμπλέτες πλυντηρίου πιάτων,κάψουλες πλυντηρίου πιάτων
-laundry_detergent|KI||laundry detergent,washing powder,washing liquid|απορρυπαντικό ρούχων,σκόνη πλυντηρίου,απορρυπαντικό
+laundry_detergent|KI||laundry detergent,washing powder,washing liquid,fabric softener,fabric softeners,fabric conditioner,fabric conditioners|απορρυπαντικό ρούχων,σκόνη πλυντηρίου,απορρυπαντικό
 knife_set|KI||knife set,kitchen knives,chef knife|σετ μαχαιριών,μαχαίρια κουζίνας,μαχαίρι κουζίνας
 cutlery|KI||cutlery,cutlery set|μαχαιροπίρουνα,σετ μαχαιροπίρουνα
 dinnerware|KI||dinner set,dinner sets,dinner plates,~plates,dinnerware|σερβίτσιο,πιάτα
-glassware|KI||glasses set,drinking glasses,wine glasses,drinking glass,wine glass,pint glass,pint glasses,beer glass,beer glasses,whisky glass,whisky glasses,whiskey glass,whiskey glasses,gin glass,gin glasses,shot glass,shot glasses,champagne flute,champagne flutes,champagne glass,champagne glasses,cocktail glass,cocktail glasses,highball glass,highball glasses,tankard,tankards|ποτήρια,σετ ποτηριών
+glassware|KI||glasses set,drinking glasses,wine glasses,drinking glass,wine glass,pint glass,pint glasses,beer glass,beer glasses,whisky glass,whisky glasses,whiskey glass,whiskey glasses,gin glass,gin glasses,shot glass,shot glasses,champagne flute,champagne flutes,champagne glass,champagne glasses,cocktail glass,cocktail glasses,highball glass,highball glasses,tankard,tankards,hi ball glass,hi ball glasses,martini glass,martini glasses,tumbler glass,tumbler glasses,gin goblet,gin goblets|ποτήρια,σετ ποτηριών
 mug|KI||mug,mugs,coffee mug,coffee mugs,travel mug,travel mugs|κούπα,κούπες
+coaster|KI||~coaster,~coasters,drinks coaster,drinks coasters,slate coaster,slate coasters,coaster set,coaster sets|σουβέρ
 hip_flask|KI||hip flask,hip flasks|φλασκί
 water_bottle|KI||water bottle,water bottles,drinks bottle,drinks bottles|παγούρι,παγούρια
 hot_water_bottle|HE||hot water bottle,hot water bottles|θερμοφόρα,θερμοφόρες
 water_filter_jug|KI||water filter jug,filter jug|κανάτα φίλτρου νερού
+water_filter|KI||water filter system,water filter systems,water filtration system,water filtration systems,under sink water filter,under sink water filters,countertop water filter,countertop water filters,gravity water filter,gravity water filters,~water filter,~water filters|φίλτρο νερού
+water_filter_cartridge|KI||water filter cartridge,water filter cartridges,ceramic water filter,ceramic water filters,replacement water filter,replacement water filters|ανταλλακτικό φίλτρο νερού
 food_storage|KI||food containers,lunch box,food storage containers|δοχεία φαγητού,φαγητοδοχείο,τάπερ
 electric_grill|KI||electric griddle,electric griddles,teppanyaki grill,teppanyaki grills,table top grill,table top grills,tabletop grill,tabletop grills,health grill,health grills,contact grill,contact grills,indoor grill,indoor grills|γκριλιέρα,γκριλιέρες
 grill|GA||bbq,bbqs,barbecue,barbecues,barbeque,barbeques,grill,grills,gas grill,gas grills,gas bbq,gas bbqs,charcoal grill,charcoal grills,charcoal bbq,charcoal bbqs|ψησταριά,ψησταριές,μπάρμπεκιου,ψησταριά υγραερίου
-garden_furniture|GA||garden furniture,patio furniture,outdoor furniture,garden chairs,~garden table and chair,~garden table and chairs,~garden table and chair set,~garden table and chair sets,~outdoor table and chair,~outdoor table and chairs,~patio table and chair,~patio table and chairs,garden dining set,garden dining sets,garden lounge set,garden lounge sets,garden sofa set,garden sofa sets,garden bistro set,garden bistro sets,garden table set,garden table sets,rattan garden set,rattan garden sets,rattan furniture set,rattan furniture sets,patio set,patio sets,patio dining set,patio dining sets,outdoor dining set,outdoor dining sets,outdoor sofa set,outdoor sofa sets,outdoor lounge set,outdoor lounge sets,bistro set,bistro sets,garden table,garden tables,garden sofa,garden sofas,garden corner sofa,garden corner sofas,sun lounger,sun loungers,sunlounger,sunloungers,garden lounger,garden loungers,~patio,~bistro table and chair,~bistro table and chairs,garden chaise lounge,garden chaise lounges,garden chaise longue,garden chaise longues,outdoor chaise lounge,outdoor chaise lounges|έπιπλα κήπου,καρέκλες κήπου,τραπέζι κήπου
+garden_furniture|GA||garden furniture,patio furniture,outdoor furniture,garden chairs,~garden table and chair,~garden table and chairs,~garden table and chair set,~garden table and chair sets,~outdoor table and chair,~outdoor table and chairs,~patio table and chair,~patio table and chairs,garden dining set,garden dining sets,garden lounge set,garden lounge sets,garden sofa set,garden sofa sets,garden bistro set,garden bistro sets,garden table set,garden table sets,rattan garden set,rattan garden sets,rattan furniture set,rattan furniture sets,patio set,patio sets,patio dining set,patio dining sets,outdoor dining set,outdoor dining sets,outdoor sofa set,outdoor sofa sets,outdoor lounge set,outdoor lounge sets,bistro set,bistro sets,garden table,garden tables,garden sofa,garden sofas,garden corner sofa,garden corner sofas,sun lounger,sun loungers,sunlounger,sunloungers,garden lounger,garden loungers,~patio,~bistro table and chair,~bistro table and chairs,garden chaise lounge,garden chaise lounges,garden chaise longue,garden chaise longues,outdoor chaise lounge,outdoor chaise lounges,~rattan furniture|έπιπλα κήπου,καρέκλες κήπου,τραπέζι κήπου
 parasol|GA||parasol,patio umbrella,sun umbrella|ομπρέλα βεράντας,ομπρέλα κήπου,ομπρέλα παραλίας
+parasol_base|GA||parasol base,parasol bases,umbrella base,umbrella bases,parasol stand,parasol stands,parasol weight,parasol weights|βάση ομπρέλας
+garden_swing|GA|garden_furniture|garden swing,garden swings,garden swing seat,garden swing seats,garden swing chair,garden swing chairs,swing chair,swing chairs,swing seat,swing seats,porch swing,porch swings|κούνια κήπου
+hammock|GA|garden_furniture|hammock,hammocks|αιώρα,αιώρες
+pergola|GA||pergola,pergolas|πέργκολα,πέργκολες
+garden_arch|GA||garden arch,garden arches,rose arch,rose arches|αψίδα κήπου
+log_splitter|GA||log splitter,log splitters|σχιστήρας ξύλων
 pool|GA||swimming pool,above ground pool,paddling pool|πισίνα,φουσκωτή πισίνα
 flower_pot|GA||flower pot,flower pots,plant pot,plant pots,planter,planters,planter box,planter boxes,planter bed,planter beds,raised garden bed,raised garden beds,raised bed,raised beds,garden bed,garden beds,flower bed,flower beds,raised flower bed,raised flower beds|γλάστρα,γλάστρες,ζαρντινιέρα,ζαρντινιέρες
 greenhouse|GA||greenhouse,greenhouses,polytunnel,polytunnels,cold frame,cold frames|θερμοκήπιο,θερμοκήπια
 grow_tent|GA||grow tent,grow tents,lighthouse lite,propagator tent,propagator tents,dark propagator,dark propagators|σκηνή καλλιέργειας,σκηνές καλλιέργειας
 propagator|GA||propagator,propagators,heated propagator,heated propagators|θερμοκήπιο σποράς
-hydroponic_system|GA||hydroponic system,hydroponic systems,hydroponics kit,hydroponics kits,hydroponic kit,hydroponic kits,oxypot,oxypots|υδροπονικό σύστημα,υδροπονικά συστήματα
-gazebo|GA||gazebo,gazebos|κιόσκι,κιόσκια
+fertiliser|GA||fertiliser,fertilisers,fertilizer,fertilizers,plant food,plant foods,plant feed,plant feeds,plant nutrient,plant nutrients,lawn feed,lawn feeds,tomato feed,tomato feeds,tomato food,tomato foods|λίπασμα,λιπάσματα
+compost|GA||~compost,~composts,potting compost,potting soil,potting mix,multi purpose compost,coco coir,rockwool cube,rockwool cubes|φυτόχωμα,χώμα για γλάστρες
+composter|GA||compost bin,compost bins,composter,composters|κομποστοποιητής
+grow_light|GA|lamp|grow light,grow lights,led grow light,led grow lights|φωτιστικό ανάπτυξης φυτών
+hydroponic_system|GA||hydroponic system,hydroponic systems,hydroponics kit,hydroponics kits,hydroponic kit,hydroponic kits,oxypot,oxypots,flood and drain system,flood and drain systems,flood drain system,flood drain systems,autopot system,autopot systems,easyfeed system,alien rain,alien aero|υδροπονικό σύστημα,υδροπονικά συστήματα
+gazebo|GA||gazebo,gazebos,marquee,marquees,party tent,party tents|κιόσκι,κιόσκια
 towels|FU||towel,towels,bath towel,beach towel|πετσέτα,πετσέτες,πετσέτα μπάνιου,πετσέτα θαλάσσης
 bedding|FU||bedding,bedding set,bedding sets,bed in a bag,bed in a bags|κλινοσκεπάσματα,είδη κρεβατιού
-bed_linen|FU|bedding|bed sheets,bed linen,duvet cover,~sheets,~pillow case,~pillow cases|σεντόνια,σετ σεντόνια,παπλωματοθήκη
+bed_linen|FU|bedding|bed sheets,bed linen,duvet cover,~sheets,~pillow case,~pillow cases,quilt cover,quilt covers,quilt cover set,quilt cover sets,duvet set,duvet sets,duvet cover set,duvet cover sets,duvet covers|σεντόνια,σετ σεντόνια,παπλωματοθήκη
+bedroom_set|FU||bedroom set,bedroom sets,bedroom furniture set,bedroom furniture sets|σετ κρεβατοκάμαρας
 pillow|FU|bedding|pillow,pillows|μαξιλάρι,μαξιλάρια
 duvet|FU|bedding|duvet,duvets,quilt,comforter|πάπλωμα,παπλώματα,κουβέρτα
 bedspread|FU|bedding|bedspread,bedspreads,coverlet,coverlets|κουβερλί
@@ -518,6 +589,7 @@ rug|FU||rug,rugs,carpet|χαλί,χαλιά
 bath_mat|FU||bath mat,bath mats,bathmat,bathmats,bath rug,bath rugs,shower mat,shower mats|πατάκι μπάνιου,πατάκια μπάνιου
 mirror|FU||mirror,mirrors,wall mirror|καθρέφτης,καθρέφτες
 photo_frame|FU||photo frame,photo frames,picture frame,picture frames|κορνίζα,κορνίζες
+candle|FU||~candle,~candles,scented candle,scented candles|κερί,κεριά,αρωματικό κερί
 wall_clock|FU||wall clock,alarm clock|ρολόι τοίχου,ξυπνητήρι
 baby_bottle|BK||baby bottle,baby bottles,feeding bottle|μπιμπερό
 breast_pump|BK||breast pump|θήλαστρο
@@ -528,14 +600,21 @@ building_blocks|BK||building blocks,building block set,building block sets,build
 lego|BK|building_blocks|lego|λέγκο
 board_game|BK||board game,board games|επιτραπέζιο,επιτραπέζια,επιτραπέζιο παιχνίδι
 dartboard|BK||dartboard,dartboards,dart board,dart boards|στόχος για βελάκια
-playset|BK||swing and slide set,swing and slide sets,slide and swing set,climbing frame,climbing frames,kids slide,kids slides,toddler slide,toddler slides,garden slide,garden slides,swing set,swing sets,climber playset,outdoor playset,toddler playset|τσουλήθρα,τσουλήθρες
+playset|BK||swing and slide set,swing and slide sets,slide and swing set,climbing frame,climbing frames,kids slide,kids slides,toddler slide,toddler slides,garden slide,garden slides,swing set,swing sets,climber playset,outdoor playset,toddler playset,kids swing,kids swings,toddler swing,toddler swings,childrens swing,childrens swings|τσουλήθρα,τσουλήθρες
+sandpit|BK||sandpit,sandpits,sand pit,sand pits,sandbox,sandboxes,sand and water table,sand and water tables,sand water table,sand water tables,sand and water pit,sand and water pits|αμμοδόχος
 playhouse|BK||playhouse,playhouses,wooden playhouse,kids playhouse,wendy house,wendy houses|σπιτάκι κήπου
-jigsaw_puzzle|BK||jigsaw puzzle,jigsaw puzzles,piece puzzle,piece puzzles,3d puzzle,3d puzzles,~puzzle,~puzzles|παζλ
-card_game|BK||card game,card games|παιχνίδι με κάρτες,παιχνίδια με κάρτες
+jigsaw_puzzle|BK||jigsaw puzzle,jigsaw puzzles,piece puzzle,piece puzzles,3d puzzle,3d puzzles,~puzzle,~puzzles,puzzle kit,puzzle kits|παζλ
+card_game|BK||card game,card games,playing cards,deck of cards|παιχνίδι με κάρτες,παιχνίδια με κάρτες
 doll|BK||doll,dolls|κούκλα,κούκλες
 kettlebell|BK||kettlebell,kettlebells|kettlebell
 medicine_ball|BK||medicine ball,medicine balls,slam ball,slam balls|μπάλα με βάρος,μπάλες με βάρος
 weight_bench|BK||weight bench,gym bench,weights bench,weights benches|πάγκος γυμναστικής
+power_rack|BK||squat rack,squat racks,power rack,power racks,squat stand,squat stands,half rack,half racks,weight rack,weight racks,dumbbell rack,dumbbell racks,weight plate rack,weight plate racks|ορθοστάτης βαρών
+multi_gym|BK||multi gym,multi gyms,multigym,multigyms|πολυόργανο γυμναστικής
+hand_grips|BK||hand grip,hand grips,hand gripper,hand grippers,grip strengthener,grip strengtheners|όργανο λαβής
+aerobic_step|BK||aerobic step,aerobic steps,exercise step,exercise steps,step platform,step platforms|σκαλοπάτι γυμναστικής
+compass|BK||~compass,~compasses,sundial compass,sundial compasses,navigation compass|πυξίδα,πυξίδες
+shin_guards|BK||shin guard,shin guards,shin pad,shin pads|επικαλαμίδες
 golf_club|BK||golf clubs,golf club|μπαστούνια γκολφ,μπαστούνι γκολφ
 golf_driver|BK|golf_club|golf driver,golf drivers|ντράιβερ γκολφ
 fairway_wood|BK|golf_club|fairway wood,fairway woods,golf fairway wood,golf fairway woods,golf wood,golf woods|ξύλα γκολφ
@@ -555,6 +634,7 @@ golf_grip|BK||golf grips,golf grip,golf club grip,golf club grips,putter grip,pu
 golf_rangefinder|BK||golf rangefinder,golf rangefinders,golf range finder,golf range finders,golf laser,golf gps,~rangefinder,~rangefinders,~range finder,~range finders|αποστασιόμετρο γκολφ
 golf_launch_monitor|BK||golf launch monitor,golf launch monitors,launch monitor,launch monitors,golf simulator,golf simulators|προσομοιωτής γκολφ
 golf_mat|BK||golf putting mat,golf putting mats,putting mat,putting mats,golf mat,golf mats,golf practice mat,golf practice mats,golf hitting mat,golf hitting mats,putting green,golf putting green,golf putting greens,putting greens|χαλάκι γκολφ
+golf_training_aid|BK||golf training aid,golf training aids,golf alignment stick,golf alignment sticks,alignment stick,alignment sticks,golf swing trainer,golf swing trainers,golf practice aid,golf practice aids|βοήθημα εξάσκησης γκολφ
 golf_net|BK||golf net,golf nets,golf practice net,golf practice nets,golf hitting net,golf hitting nets|δίχτυ γκολφ
 golf_tees|BK||golf tees,golf tee|καρφάκια γκολφ
 golf_ball_retriever|BK||golf ball retriever,golf ball retrievers,ball retriever,ball retrievers|μαζευτήρι για μπάλες γκολφ
@@ -573,6 +653,7 @@ trampoline|BK||trampoline,trampolines|τραμπολίνο,τραμπολίνα
 paddle_board|BK||paddle board,paddle boards,paddleboard,paddleboards,sup board,sup boards|σανίδα sup,σανίδες sup
 kayak|BK||kayak,kayaks|καγιάκ
 dice|BK||dice,dice set,dice sets|ζάρια
+dice_tray|BK||dice tower,dice towers,dice tray,dice trays,dice bag,dice bags,dice vault,dice vaults,dice box,dice boxes|πύργος ζαριών
 football|BK||football,soccer ball,~ball|μπάλα,μπάλες,μπάλα ποδοσφαίρου
 basketball|BK||basketball,basketballs|μπάλα μπάσκετ,μπάλες μπάσκετ
 basketball_hoop|BK||basketball hoop,basketball hoops,basketball net,basketball nets|μπασκέτα,μπασκέτες
@@ -737,7 +818,7 @@ def get_product_concepts_by_id() -> dict[str, ProductConcept]:
 # "nightstand", "wrench") is not here, nor one most of its products do not say of themselves
 # ("electric heater", "computer desk", "bed frame").
 _NARROWER_NAMES_TABLE = """
-clothes_airer | heated airer: heated; heated clothes airer: heated; heated clothes dryer: heated
+clothes_airer | heated airer: heated; heated clothes airer: heated; heated clothes dryer: heated; rotary airer: rotary; rotary washing line: rotary
 refrigerator | fridge freezer: freezer
 freezer | chest freezer: chest
 fire_pit | chiminea
@@ -751,8 +832,8 @@ hob | induction hob: induction
 mixer | stand mixer: stand; hand mixer: hand
 cookware | saucepan; stock pot: stock
 chair | armchair; recliner; accent chair: accent; chaise longue: chaise; chaise lounge: chaise
-bed | divan; divan bed: divan; divan base: divan
-lamp | desk lamp: desk; ceiling light: ceiling; pendant light: pendant; wall light: wall; chandelier; downlight; spotlight; floodlight; flood light: floodlight; uplighter; wall lantern: lantern; picture light: picture; step light: step; cabinet light: cabinet; cupboard light: cupboard; security light: security; night light: night; track light: track; outdoor light: outdoor; garden light: outdoor; exterior light: outdoor; bathroom light: bathroom; kitchen light: kitchen; bedroom light: bedroom; living room light: living room; dining room light: dining room; hallway light: hallway; solar light: solar; led light: led; hanging light: hanging; light pendant: pendant; ceiling pendant: pendant; ceiling lighting: ceiling; wall lighting: wall; pendant lighting: pendant; outdoor lighting: outdoor; garden lighting: outdoor; bathroom lighting: bathroom; kitchen lighting: kitchen; bedroom lighting: bedroom; living room lighting: living room; dining room lighting: dining room; hallway lighting: hallway; led lighting: led; desk light: desk; bedside light: bedside; reading light: reading; flush light: flush; island light: island; spot light: spotlight; strip light: strip; hall light: hall; landing light: landing; porch light: porch; cupboard lighting: cupboard; cabinet lighting: cabinet; track lighting: track
+bed | divan; divan bed: divan; divan base: divan; day bed: day; daybed
+lamp | desk lamp: desk; ceiling light: ceiling; pendant light: pendant; wall light: wall; chandelier; downlight; spotlight; floodlight; flood light: floodlight; uplighter; wall lantern: lantern; picture light: picture; step light: step; cabinet light: cabinet; cupboard light: cupboard; security light: security; night light: night; track light: track; outdoor light: outdoor; garden light: outdoor; exterior light: outdoor; bathroom light: bathroom; kitchen light: kitchen; bedroom light: bedroom; living room light: living room; dining room light: dining room; hallway light: hallway; solar light: solar; led light: led; hanging light: hanging; light pendant: pendant; ceiling pendant: pendant; ceiling lighting: ceiling; wall lighting: wall; pendant lighting: pendant; outdoor lighting: outdoor; garden lighting: outdoor; bathroom lighting: bathroom; kitchen lighting: kitchen; bedroom lighting: bedroom; living room lighting: living room; dining room lighting: dining room; hallway lighting: hallway; led lighting: led; desk light: desk; bedside light: bedside; reading light: reading; flush light: flush; island light: island; spot light: spotlight; strip light: strip; hall light: hall; landing light: landing; porch light: porch; cupboard lighting: cupboard; cabinet lighting: cabinet; track lighting: track; post light: post; post lantern: post lantern; deck light: deck; ground light: ground; spike light: spike; stake light: stake; bollard light: bollard; bulkhead light: bulkhead; night light: night; shaver light: shaver; pendant lighting: pendant; ceiling lighting: ceiling; wall lighting: wall
 bench | dining bench: dining; storage bench: storage; shoe bench: shoe; shoe storage bench: shoe; hallway bench: hallway; entryway bench: entryway
 stool | bar stool: bar; barstool: bar; breakfast bar stool: bar; kitchen bar stool: bar; breakfast bar chair: bar; counter stool: counter; kitchen stool: kitchen; breakfast stool: breakfast; dressing table stool: dressing; dressing stool: dressing; vanity stool: vanity; storage stool: storage
 footstool | pouffe; storage ottoman: storage; ottoman
@@ -801,16 +882,16 @@ barbell | barbell set: set; curl bar: curl
 weight_plates | olympic plate: olympic; bumper plate: bumper
 trousers | chino; cargo trousers: cargo
 jacket | coat
-sweater | cardigan
+sweater | cardigan; sweater vest: vest; knitted vest: vest
 underwear | boxer; brief
 swimwear | swimsuit; swim shorts: shorts; bikini
 jumpsuit | playsuit; romper; romper suit: romper
-boots | ankle boot: ankle
+boots | ankle boot: ankle; wellies: wellington; welly: wellington; wellington boot: wellington
 sandals | slider
 slippers | flip flop: flip
 ring | gold ring: gold; silver ring: silver; engagement ring: engagement; eternity band: eternity; wedding band: wedding
 necklace | pendant
-earrings | ear stud: stud; stud earring: stud
+earrings | ear stud: stud; stud earring: stud; ear cuff: cuff; huggie hoop: huggie; hoop earring: hoop
 laptop_bag | laptop sleeve: sleeve
 handbag | shoulder bag: shoulder; crossbody bag: crossbody; tote bag: tote
 wallet | purse
@@ -825,7 +906,7 @@ car_audio | car speaker: speaker
 knife_set | chef knife: chef
 dinnerware | dinner plate: plate
 grill | gas grill: gas; gas bbq: gas; charcoal grill: charcoal; charcoal bbq: charcoal
-garden_furniture | garden chair: chair; garden table: table; garden table and chair: table-and-chairs; garden table and chair set: table-and-chairs; bistro table and chair: bistro; garden chaise lounge: chaise; garden chaise longue: chaise; outdoor chaise lounge: chaise; outdoor table and chair: table-and-chairs; patio table and chair: table-and-chairs; garden table set: table set; garden dining set: dining set; patio dining set: dining set; outdoor dining set: dining set; garden lounge set: lounge set; outdoor lounge set: lounge set; garden sofa set: sofa set; outdoor sofa set: sofa set; garden sofa: sofa; garden corner sofa: corner sofa; patio set: set; garden bistro set: bistro; bistro set: bistro; rattan garden set: rattan set; rattan furniture set: rattan set; sun lounger: lounger; sunlounger: lounger; garden lounger: lounger
+garden_furniture | garden chair: chair; garden table: table; garden table and chair: table-and-chairs; garden table and chair set: table-and-chairs; bistro table and chair: bistro; garden chaise lounge: chaise; garden chaise longue: chaise; outdoor chaise lounge: chaise; outdoor table and chair: table-and-chairs; patio table and chair: table-and-chairs; garden table set: table set; garden dining set: dining set; patio dining set: dining set; outdoor dining set: dining set; garden lounge set: lounge set; outdoor lounge set: lounge set; garden sofa set: sofa set; outdoor sofa set: sofa set; garden sofa: sofa; garden corner sofa: corner sofa; patio set: set; garden bistro set: bistro; bistro set: bistro; rattan garden set: rattan set; rattan furniture set: rattan set; sun lounger: lounger; sunlounger: lounger; garden lounger: lounger; rattan furniture: rattan
 pool | paddling pool: paddling
 flower_pot | planter; planter box: planter; planter bed: planter; raised garden bed: raised; raised bed: raised; raised flower bed: raised
 greenhouse | polytunnel; cold frame: cold
@@ -856,20 +937,40 @@ hand_plane | block plane: block; smoothing plane: smoothing; rebate plane: rebat
 paddle_mixer | cement mixer: cement; concrete mixer: concrete; plaster mixer: plaster; mortar mixer: mortar
 torch | led torch: led; pen torch: pen; rechargeable torch: rechargeable; pocket torch: pocket
 work_light | inspection light: inspection; inspection lamp: inspection
-safe | gun safe: gun; gun cabinet: gun; underfloor safe: underfloor; floor safe: floor; wall safe: wall; deposit safe: deposit; hotel safe: hotel; laptop safe: laptop
+safe | gun safe: gun; gun cabinet: gun; underfloor safe: underfloor; floor safe: floor; wall safe: wall; deposit safe: deposit; hotel safe: hotel; laptop safe: laptop; charging safe: charging; battery safe: battery; vehicle safe: vehicle
 glassware | wine glass: wine; beer glass: beer; pint glass: pint; whisky glass: whisky; whiskey glass: whisky; gin glass: gin; shot glass: shot; champagne flute: champagne; champagne glass: champagne; cocktail glass: cocktail; highball glass: highball; tankard
 hammer | mallet; rubber mallet: mallet; sledge hammer: sledge; sledgehammer: sledge; claw hammer: claw; club hammer: club
 garden_shed | bike shed: bike; metal shed: metal
 multimeter | clamp meter: clamp
 tile_cutter | tile saw: saw
-fan | ceiling fan light: ceiling light; ceiling fan with light: ceiling light
+fan | ceiling fan light: ceiling light; ceiling fan with light: ceiling light; fan light: light
 tv_stand | tv corner stand: corner; corner tv stand: corner; corner tv unit: corner
-storage_cabinet | drinks cabinet: drinks; cocktail cabinet: cocktail
+storage_cabinet | drinks cabinet: drinks; cocktail cabinet: cocktail; bar cabinet: bar; home bar cabinet: bar; wine cabinet: wine
 mattress_topper | foam topper: foam; memory foam topper: memory foam
 pin_badge | enamel pin: enamel
+lathe | wood lathe: wood
+chisel | bolster chisel: bolster; brick bolster: bolster
+water_filter | under sink water filter: sink; countertop water filter: countertop; gravity water filter: gravity
+gazebo | party tent: tent
+heat_recovery_unit | single room heat recovery unit: single room
+ventilation_unit | mev unit: mev
+monitor_arm | monitor stand: stand; monitor riser: riser
+radiator | vertical radiator: vertical; towel radiator: towel; oil filled radiator: oil
+card_game | playing card: playing
+body_lotion | hand cream: hand
+face_cream | day cream: day; night cream: night
+dice_tray | dice tower: tower; dice tray: tray; dice bag: bag; dice box: box; dice vault: vault
+joint_support | knee support: knee; knee brace: knee; knee sleeve: knee; elbow support: elbow; elbow brace: elbow; elbow sleeve: elbow; ankle support: ankle; ankle brace: ankle; wrist support: wrist; wrist brace: wrist; back brace: back
+sofa_cover | armchair cover: armchair; chair cover: chair; dining chair cover: dining chair
+string_lights | christmas tree light: christmas tree; christmas light: christmas; xmas light: christmas; xmas tree light: christmas tree; festoon light: festoon; icicle light: icicle; cluster light: cluster; curtain light: curtain; rope light: rope; net light: net
+body_jewellery | belly bar: belly; belly ring: belly; belly button bar: belly; belly button ring: belly; navel bar: belly; navel ring: belly; nose stud: nose stud; nose ring: nose; nose pin: nose; nose bone: nose bone; nose screw: nose screw; nose hoop: nose; septum ring: septum; septum clicker: septum; labret; labret stud: labret; tongue bar: tongue; tongue stud: tongue; tragus stud: tragus; tragus earring: tragus; cartilage earring: cartilage; cartilage stud: cartilage; helix earring: helix; daith ring: daith; segment ring: segment; ear stretcher: stretcher
+jewellery_set | necklace and earring set: necklace earring; necklace and earrings set: necklace earring; necklace earring set: necklace earring; earring and necklace set: necklace earring; necklace and bracelet set: necklace bracelet; bracelet and necklace set: necklace bracelet; necklace and ring set: necklace ring; necklace ring set: necklace ring
+bodysuit | unitard; leotard
+blazer | tuxedo jacket: tuxedo; dinner jacket: dinner
+suit | tuxedo
 hat | hat and scarf: scarf; hats and scarves: scarf; hat and scarf set: scarf; hat and scarf sets: scarf; beanie and scarf: beanie scarf; beanie and scarf set: beanie scarf; beanie hat and scarf: beanie scarf; hat scarf: scarf; hat scarf set: scarf; beanie scarf: beanie scarf; beanie scarf set: beanie scarf; beanie hat scarf: beanie scarf
 overshirt | shacket: shacket
-playset | climbing frame: climbing; climbing frames: climbing; kids slide: slide; toddler slide: slide; garden slide: slide
+playset | climbing frame: climbing; climbing frames: climbing; kids slide: slide; toddler slide: slide; garden slide: slide; kids swing: swing; toddler swing: swing; childrens swing: swing
 console_case | switch2 case: switch 2; steam deck case: steam deck
 game_controller | dualsense: dualsense; dualsense controller: dualsense; dualshock: dualshock; dualshock controller: dualshock; joy con: joy; joycon: joy; fight stick: stick; fighting stick: stick; arcade stick: stick; split pad: split
 smart_lock | keyless door lock: keyless

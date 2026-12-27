@@ -1,0 +1,256 @@
+"""The ordinary words of clothes, lights, jewellery, beauty, rooms and gardens ("Everyday words, 2026-12-28" in
+docs/PICWISE_DECISION_CONTRACT.md). The titles are written as the shops write theirs, 27 December 2026."""
+from __future__ import annotations
+
+import sys
+import unittest
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
+for folder in (HERE, ROOT, ROOT / "src"):
+    if str(folder) not in sys.path:
+        sys.path.insert(0, str(folder))
+
+from picwise_nlu.common_words import SPELT_RIGHT
+from picwise_nlu.concept_understanding import (
+    ACCESSORY_MARKER, UNCERTAIN_MARKER, annotate_product_concepts, understand_product_query,
+)
+from picwise_nlu.everyday_words import kind_of_a_set, name_of, second_kind
+from picwise_nlu.product_concepts import broader_concepts, get_product_concepts_by_id
+from picwise_providers.ai_shelves import checked_kinds, key_of
+from picwise_search.general_words import general_search
+
+CLOTHES = "Apparel & Accessories > Clothing > "
+JEWELLERY = "Apparel & Accessories > Jewelry > "
+LIGHTS = "Home & Garden > Lighting"
+SCENTS = "Health & Beauty > Personal Care > Cosmetics > Perfume & Cologne"
+
+
+def kinds(title: str, category: str, product_type: str = "") -> set[str]:
+    return set(annotate_product_concepts(product_type, category, title))
+
+
+def a(kind: str) -> set[str]:
+    return set(broader_concepts(kind))
+
+
+class ClothesTests(unittest.TestCase):
+    def test_a_garment_is_read_by_the_noun_its_name_ends_with(self) -> None:
+        for title, shelf, kind in (
+            ("Navy Heritage Knit Short - UK L", "Activewear", "shorts"),
+            ("Black Jersey Sequin Trouser - 8", "Pants", "trousers"),
+            ("Popper Sweatpant - Yonder - XL / Regular", "Activewear", "joggers"),
+            ("Black Baby Tank - M", "Shirts & Tops", "tank_top"),
+            ("Green Animal Tiered Hem Top - 8", "Shirts & Tops", "top"),
+            ("White Puff Sleeve Blouse - 16", "Shirts & Tops", "blouse"),
+            ("Gym Desert Garden Crop Top - L / White", "Activewear", "crop_top"),
+            ("White Long Line Bra Top - XS", "Activewear", "sports_bra"),
+            ("Grey Marl 1/4 Zip With Yarn Dye Cuff - 3XL", "Shirts & Tops", "quarter_zip"),
+            ("Training Tights - Grey - Grey / XS", "Activewear", "tights"),
+            ("Tennis Unitard - S", "One-Pieces > Bodysuits & Unitards", "bodysuit"),
+            ("Retro Jersey - Black - Black / S", "Activewear", "jersey"),
+            ("Women\u2019s Denim Dungarees - Dark Wash", "One-Pieces > Overalls", "dungarees"),
+            ("Satin PJ Shirt - Black / XS", "Sleepwear & Loungewear > Loungewear", "pyjamas"),
+            ("Christmas Santa Jumper-MED", "Shirts & Tops", "sweater"),
+        ):
+            with self.subTest(title=title):
+                self.assertEqual(kinds(title, CLOTHES + shelf), a(kind))
+
+    def test_the_shops_own_type_does_not_stand_in_the_way(self) -> None:
+        self.assertEqual(kinds("Milano Denim Blue Jeans", CLOTHES + "Pants", "suits"), a("jeans"))
+        self.assertEqual(kinds("Skull & Bones Black Tee", CLOTHES + "Shirts & Tops", "shirt"), a("t_shirt"))
+        self.assertEqual(kinds("Royal Waistcoat", CLOTHES + "Outerwear > Vests", "suit"), a("waistcoat"))
+
+    def test_a_shade_after_the_name_is_a_colour(self) -> None:
+        for title in ("Seeker Organic Cotton Hoodie Bottle Green/XS", "Landmark Cotton Blend Hoodie Sky Blue/3XL"):
+            with self.subTest(title=title):
+                self.assertEqual(kinds(title, CLOTHES + "Shirts & Tops", "Men's Tops"), a("hoodie"))
+        self.assertEqual(name_of("Landmark Cotton Blend Hoodie Burnt Orange/M"), "Landmark Cotton Blend Hoodie")
+
+    def test_a_shop_that_types_its_slogans_by_the_garment(self) -> None:
+        novelty = "Novelty T-Shirts"
+        self.assertEqual(kinds("Suits Suck classic fit.", CLOTHES + "Shirts & Tops", novelty), a("t_shirt"))
+        self.assertEqual(kinds("Water Polo - Drowning Horses male t-shirt.", CLOTHES + "Shirts & Tops", novelty), a("t_shirt"))
+        self.assertEqual(kinds("London Real hoodie.", CLOTHES + "Shirts & Tops", novelty), a("hoodie"))
+
+    def test_a_set_of_clothes_is_a_set_whatever_piece_it_names(self) -> None:
+        sets = CLOTHES + "Outfit Sets"
+        self.assertEqual(kinds("Women\u2019s Black Matching Top & Shorts Set - XS / XS", sets), {"co_ord"})
+        self.assertEqual(kinds("Men's 1/4 Zip With Dye Cuff Tracksuit Set - S / XL", sets), {"tracksuit"})
+        self.assertIsNone(kind_of_a_set(sets, "Black Velour Hoodie"))
+        self.assertIsNone(kind_of_a_set(CLOTHES + "Shorts", "Pack of 2 Shorts Set"))
+
+    def test_shoes_called_blazer_are_shoes(self) -> None:
+        self.assertEqual(kinds("Nike Blazer Mid 77 - 42 / White", "Apparel & Accessories > Shoes"), a("shoes"))
+        self.assertEqual(kinds("Wool Blazer Navy", CLOTHES + "Outerwear > Coats & Jackets"), a("blazer"))
+        self.assertEqual(understand_product_query("nike blazer").concept_id, "athletic_shoes")
+
+    def test_sports_clothes_keep_their_kind_where_the_ai_files_them(self) -> None:
+        title, brand, raw = "Navy Heritage Knit Short", "Sampleworks", {"product_type": ""}
+        key = key_of(title, brand, raw)
+        for kind in ("shorts", "trousers", "t_shirt", "shirt", "sweater"):
+            with self.subTest(kind=kind):
+                table = {key: "Apparel & Accessories > Clothing > Activewear"}
+                self.assertEqual(checked_kinds(frozenset({kind}), title=title, brand=brand, raw=raw, table=table), {kind})
+
+
+class LightsTests(unittest.TestCase):
+    def test_a_light_named_by_how_it_hangs(self) -> None:
+        for title in (
+            "Empire 4Lt Flush - Chrome Metal & Clear Crystal", "Louisiana Pendant - Chrome Metal & Clear Lens",
+            "Alex 183cm Outdoor Post - Silk Black Metal & Glass, IP44", "Andretti 2Lt Wall Light-Antique Brass & Ivory String Fabric",
+            "Claw Touch Table Lamp- Chrome Metal, Acrylic & Frosted Glass", "Punch 5Lt Multi - Drop - Black Metal",
+        ):
+            with self.subTest(title=title):
+                self.assertEqual(kinds(title, LIGHTS), {"lamp"})
+        self.assertEqual(kinds("Sampleworks LED Garden Spike 5W Modern Style Cool White", LIGHTS + " > In-Ground Lights", "Lighting"), {"lamp"})
+
+    def test_what_goes_with_a_light_is_none(self) -> None:
+        for title in ("AeroTube Reflector 150mm (6\")", "300mm Paintable Ceiling Mount in White", "Dale Pendant Cord Set in Pewter"):
+            with self.subTest(title=title):
+                self.assertNotIn("lamp", kinds(title, LIGHTS + " > Lighting Fixtures", "Lighting"))
+
+    def test_string_lights_are_their_own_kind(self) -> None:
+        shelf = LIGHTS + " > Light Ropes & Strings"
+        for title in ("Festive 7ft Christmas Tree Compact Lights 1000 LEDs", "Lyyt 5 Metre Festoon Light (10 Lights)", "Festive Glow-Worm Lights LED 18.7m String Light"):
+            with self.subTest(title=title):
+                self.assertEqual(kinds(title, shelf, "Lighting"), {"string_lights"})
+        for query, words in (("fairy lights", ()), ("christmas tree lights", ("christmas", "tree")), ("festoon lights", ("festoon",))):
+            with self.subTest(query=query):
+                self.assertIsNone(general_search(query))
+                reading = understand_product_query(query)
+                self.assertEqual((reading.concept_id, tuple(reading.filters)), ("string_lights", words))
+
+    def test_a_ceiling_fan_with_a_light_is_a_fan(self) -> None:
+        title, shelf = "42-Inch Walnut Finish Ceiling Fan Light with Six Blades", LIGHTS + " > Lighting Fixtures > Ceiling Light Fixtures"
+        self.assertEqual(kinds(title, shelf, "Ceiling Fan Lights"), {"fan"})
+        raw = {"product_type": "Ceiling Fan Lights"}
+        table = {key_of(title, "", raw): shelf}
+        self.assertEqual(checked_kinds(frozenset({"fan"}), title=title, brand="", raw=raw, table=table), {"fan"})
+
+
+class JewelleryTests(unittest.TestCase):
+    def test_each_piece_by_its_noun(self) -> None:
+        for title, shelf, kind in (
+            ("White Topaz Pebble Pendant", "Charms & Pendants", "necklace"),
+            ("Alexandrite Ember Charm", "Charms & Pendants", "charm"),
+            ("Amethyst Small Huggie Hoops", "Earrings", "earrings"),
+            ("Diamond Cut Belcher Chain", "Necklaces", "necklace"),
+            ("Azure Blue Conway 9ct Yellow Gold and Stingray Leather Bracelet Gift Wrapped (Paper & Bow) +\u00a31.50", "Watches", "bracelet"),
+            ("Surgical Steel Jewelled Drop Internally Threaded Screw Fit Labret Stud - Silver", "Body Jewelry", "body_jewellery"),
+        ):
+            with self.subTest(title=title):
+                shelf = shelf.replace("Body Jewelry", "Body Jewellery")
+                self.assertEqual(kinds(title, JEWELLERY + shelf), a(kind))
+
+    def test_a_set_of_jewellery(self) -> None:
+        for title in ("Flower Necklace & Ring Set - Silver / Gold", "Hoop Earrings Bundle - Gold / Silver", "Birth Star Set Jewellery - Aries"):
+            with self.subTest(title=title):
+                self.assertEqual(kinds(title, JEWELLERY + "Jewelry Sets"), {"jewellery_set"})
+
+    def test_piercings_are_asked_for_by_where_they_go(self) -> None:
+        for query, word in (("belly bar", "belly"), ("septum ring", "septum"), ("labret", "labret"), ("tongue bar", "tongue"), ("tragus earring", "tragus")):
+            with self.subTest(query=query):
+                reading = understand_product_query(query)
+                self.assertEqual((reading.concept_id, tuple(reading.filters)), ("body_jewellery", (word,)))
+
+
+class BeautyTests(unittest.TestCase):
+    def test_edt_and_edp_say_which_perfume(self) -> None:
+        self.assertEqual(kinds("Cool Water 75ml EDT Spray", SCENTS), a("eau_de_toilette"))
+        self.assertEqual(kinds("Pour Femme Gift Set 50ml EDP + 50ml Body Lotion + Shower Gel", SCENTS), a("eau_de_parfum"))
+        self.assertEqual(understand_product_query("sauvage edt").concept_id, "eau_de_toilette")
+        self.assertEqual(understand_product_query("black opium edp 50ml").concept_id, "eau_de_parfum")
+
+    def test_for_her_does_not_hide_the_perfume(self) -> None:
+        self.assertEqual(kinds("Sample Jeans For Her Eau de Parfum 30ml Spray", SCENTS), a("eau_de_parfum"))
+
+    def test_mists_soaps_and_creams(self) -> None:
+        shelf = "Health & Beauty > Personal Care > Cosmetics > "
+        for title, category, kind in (
+            ("Lovely Sheer Body Mist 250ml Spray", shelf + "Bath & Body", "body_mist"),
+            ("Oats & Honey Soap - Handmade", shelf + "Bath & Body > Bar Soap", "soap"),
+            ("Retinol 4% Serum for Fine Lines (30ml)", shelf + "Skincare", "serum"),
+        ):
+            with self.subTest(title=title):
+                self.assertEqual(kinds(title, category), a(kind))
+
+
+class HomeAndGardenTests(unittest.TestCase):
+    def test_things_with_no_name_until_now(self) -> None:
+        for title, category, kind in (
+            ("Sensi Bloom A & B", "Home & Garden > Lawn & Garden > Gardening > Fertilizers", "fertiliser"),
+            ("HR-15 Humidifier & Digital Humidistat", "Home & Garden > Household Appliances > Climate Control Appliances > Humidifiers", "humidifier"),
+            ("Tailored sofa cover for the Toast Sofa Bed", "Home & Garden > Decor > Slipcovers", "sofa_cover"),
+            ("Vernon Upholstered Daybed in Oak", "Furniture", "bed"),
+            ("Dual-Ply Knee Sleeves - 3XL", "Health & Beauty > Healthcare > Supports & Braces", "joint_support"),
+            ("Brushed Gold Drinks Trolley", "Furniture > Carts & Islands", "drinks_trolley"),
+            ("Heavy Duty Parasol Base 60L With Wheels", "Home & Garden > Lawn & Garden > Outdoor Living > Outdoor Umbrella & Sunshade Accessories > Outdoor Umbrella Bases", "parasol_base"),
+            ("3-In-1 Mixer Grinder - Wet & Dry Grinding", "Home & Garden > Kitchen & Dining > Kitchen Appliances > Food Mixers & Blenders", "mixer_grinder"),
+        ):
+            with self.subTest(title=title):
+                self.assertEqual(kinds(title, category), a(kind))
+
+    def test_a_printer_named_by_its_makers_line(self) -> None:
+        shelf = "Electronics > Print, Copy, Scan & Fax > Printers, Photocopiers & Fax Machines"
+        self.assertEqual(kinds("Epson WorkForce WF-7830DTWF", shelf), {"printer"})
+
+
+class WhatIsLeftAloneTests(unittest.TestCase):
+    def test_a_product_already_read_is_not_asked_about_again(self) -> None:
+        self.assertEqual(kinds("Trampoline Cover 10ft", "Toys & Games > Outdoor Play Equipment > Trampoline Accessories"), {ACCESSORY_MARKER})
+        self.assertEqual(kinds("Toner Collection Unit", "Electronics > Print, Copy, Scan & Fax > Toner & Inkjet Cartridges"), {UNCERTAIN_MARKER})
+
+    def test_no_shelf_no_second_reading(self) -> None:
+        self.assertIsNone(second_kind("", "", "Black Knit Short"))
+        self.assertIsNone(second_kind("", "Home & Garden > Decor", "Table Top"))
+
+    def test_an_accessory_is_asked_about_among_clothes_alone(self) -> None:
+        self.assertIsNone(second_kind("", LIGHTS + " > Lamps", "Tripod Floor Lamp Base Only", an_accessory=True))
+        self.assertEqual(second_kind("", CLOTHES + "Activewear", "Off White Polo Tennis T-Shirt - XS", an_accessory=True), "t_shirt")
+
+    def test_every_kind_the_shelves_give_is_in_the_vocabulary(self) -> None:
+        from picwise_nlu import everyday_words
+
+        given = {kind for rules in everyday_words._ON_THE_SHELF.values() for _words, kind in rules}
+        given |= {kind for _words, kind in (*everyday_words._CLOTHES, *everyday_words._TYPED_BY_GARMENT)}
+        self.assertEqual(given - set(get_product_concepts_by_id()), set())
+
+
+class ASearchTests(unittest.TestCase):
+    def test_a_word_spelt_right_is_no_slip_of_a_products(self) -> None:
+        for word in ("leopard", "tiger", "hamper", "bunny", "collagen", "handbook", "bunting", "coast", "barber"):
+            with self.subTest(word=word):
+                self.assertFalse(understand_product_query(word).concept_id)
+        self.assertGreater(len(SPELT_RIGHT), 800)
+        self.assertEqual(understand_product_query("leopard print dress").concept_id, "dress")
+
+    def test_the_slips_and_the_words_of_the_british_are_read(self) -> None:
+        for query, kind in (
+            ("chester draws", "chest_of_drawers"), ("chest of draws", "chest_of_drawers"), ("sandles", "sandals"), ("mens hoody", "hoodie"),
+            ("slow coker", "slow_cooker"), ("lawn mover", "lawn_mower"), ("cordless hover", "vacuum_cleaner"), ("gold earnings", "earrings"),
+            ("beside table", "bedside_table"), ("wellies", "boots"), ("telly", "television"), ("trackies", "joggers"), ("quilt cover", "bed_linen"),
+            ("1/4 zip mens", "quarter_zip"), ("half zip", "quarter_zip"), ("co-ord", "co_ord"), ("coord set", "co_ord"),
+        ):
+            with self.subTest(query=query):
+                self.assertEqual(understand_product_query(query).concept_id, kind)
+        reading = understand_product_query("dinning table")
+        self.assertEqual((reading.concept_id, tuple(reading.filters)), ("table", ("dining",)))
+
+    def test_a_case_or_a_cover_is_a_phones_only_when_nothing_else_is_named(self) -> None:
+        for query in ("case", "cover", "iphone 16 pro max case", "samsung a15 cover", "clear magsafe case"):
+            with self.subTest(query=query):
+                self.assertEqual(understand_product_query(query).concept_id, "phone_case")
+        for query in ("pencil case", "guitar case", "car cover", "cushion covers"):
+            with self.subTest(query=query):
+                self.assertFalse(understand_product_query(query).concept_id)
+
+    def test_a_vest_is_asked_about(self) -> None:
+        found = general_search("vest")
+        self.assertIsNotNone(found)
+        self.assertIn("vest top", found.searches)
+
+
+if __name__ == "__main__":
+    unittest.main()

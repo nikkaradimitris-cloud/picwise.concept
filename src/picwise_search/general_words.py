@@ -45,8 +45,6 @@ _BY_NAMES: tuple[tuple[str, tuple[str, ...], str], ...] = (
      ("table lamp", "mirror", "rug", "cushion", "side table", "pendant light"), _LOOKING_FOR),
     ("lighting, lights, light, home lighting, indoor lighting, light fittings, light fixtures",
      ("ceiling light", "pendant light", "table lamp", "wall light", "floor lamp", "outdoor light"), ""),
-    # The shops' titles say "Christmas Tree Compact Lights 500 LEDs".
-    ("fairy lights, string lights, christmas lights, xmas lights, twinkle lights", ("christmas tree lights", "solar light", "outdoor light"), _LOOKING_FOR),
     # "28mm scale" is a miniature's.
     ("scales, scale, weighing scales", ("kitchen scale", "bathroom scales", "digital scales", "luggage scale"), ""),
     ("clothes, clothing, fashion, apparel", ("jacket", "dress", "hoodie", "jeans", "t shirt", "jumper"), ""),
@@ -54,6 +52,9 @@ _BY_NAMES: tuple[tuple[str, tuple[str, ...], str], ...] = (
      ("mens jacket", "mens hoodie", "mens t shirt", "mens trousers", "mens jumper", "mens shorts"), ""),
     ("womens clothes, womens clothing, womenswear, womens fashion, ladies clothes, ladies clothing, clothes for women, womens wear",
      ("dress", "womens jacket", "womens jumper", "skirt", "leggings", "womens trousers"), ""),
+    # A vest is worn under a shirt, over a jumper, or by a road.
+    ("vest, vests, mens vest, mens vests", ("vest top", "gilet", "waistcoat", "safety vest"), "What kind of vest?"),
+    ("womens vest, womens vests, ladies vest, ladies vests", ("womens vest top", "womens gilet"), "What kind of vest?"),
     ("jewellery, jewelry, jewellry, jewelery, jewels", ("necklace", "bracelet", "ring", "earrings", "watch"), ""),
     ("mens jewellery, mens jewelry, jewellery for men", ("mens bracelet", "mens necklace", "mens ring", "cufflinks"), ""),
     ("womens jewellery, womens jewelry, ladies jewellery, jewellery for women",
@@ -73,7 +74,7 @@ _BY_NAMES: tuple[tuple[str, tuple[str, ...], str], ...] = (
     ("golf clubs, golf club, golfclubs", ("golf club set", "golf driver", "golf irons", "putter", "golf wedge", "fairway wood", "golf hybrid"), ""),
     ("golf accessories", ("golf gloves", "golf balls", "golf headcover", "golf grips", "golf rangefinder", "golf travel cover"), _LOOKING_FOR),
     ("beauty, beauty products, cosmetics, toiletries", ("perfume", "makeup", "shampoo", "moisturiser", "soap"), _LOOKING_FOR),
-    ("skincare, skin care, skincare products", ("moisturiser", "serum", "face cream", "face mask", "cleanser"), ""),
+    ("skincare, skin care, skincare products", ("face cream", "serum", "face wash", "body lotion", "sunscreen", "face mask"), ""),
     ("pet, pets, pet supplies, pet products, pet accessories", ("dog bed", "cat tree", "dog crate", "dog lead", "cat bed"), _LOOKING_FOR),
     ("kids, children, childrens, for kids", ("toys", "kids bed", "bunk bed", "kids bean bag", "board games"), _LOOKING_FOR),
     ("baby, babies, baby stuff, nursery", ("cot", "pram", "baby toy", "baby clothes", "high chair"), _LOOKING_FOR),
