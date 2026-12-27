@@ -793,6 +793,10 @@ could not ask well, "vitamins" showed perfume, and "quilt cover" and "car cover"
    ("Kids", "Children's", "Youth", "Boys Jeans") answer "kids hat", "boys jeans". Both also answer when nothing else does: no other
    product of the kind, of the maker the search names, or with all of its words. "Kids" is read as children's, junior, youth and
    toddler in a title. As with dogs' beds and camping beds since 16 October.
+11. **A maker's name says no colour of what it makes.** "Red jacket" answered with Red Run's in navy, green and black, "green
+    jacket" with Galvin Green's, "white jacket" with Off-White's black ones, "black drill" with Black & Decker's. A colour is read
+    in the title and the shop's type, without the maker's name; a search that names the maker ("galvin green jacket", "black and
+    decker drill") finds it by its name. Gold and silver are metals too and are read as before; "Black Friday" says no colour.
 
 Pinned by `tests/test_picwise_everyday_words.py` and `tests/test_picwise_strict_kind_reading.py`.
 
