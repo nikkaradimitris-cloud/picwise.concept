@@ -834,7 +834,22 @@ could not ask well, "vitamins" showed perfume, and "quilt cover" and "car cover"
 19. **What the law lets nobody advertise is not shown at all** (`eligibility.title_not_shown`): a supplement, a tincture or a ring
     whose title says that it treats an illness, and what says of itself that it is a knock-off.
 
-Pinned by `tests/test_picwise_everyday_words.py`, `tests/test_picwise_first_cards.py` and `tests/test_picwise_strict_kind_reading.py`.
+20. **Whom it is for, never the other** (`search_selection._for_whom_asked`, looks 120 to 122): a title that says it is for men is no
+    answer to a search for women's, nor the other way about, whatever else no product has ("womens winter coat" showed a man's puffer
+    coat, "mens gilet" a lady's); one that says nobody may stand, and the page still says "not womens". What a child wears says so:
+    "kids jacket" with none for a child is none, not the grown-ups'; "kids" takes in what is marked a boy's or a girl's, "boys" and
+    "girls" what is for children and is not said to be the other's.
+21. **What is not so is not its opposite**: "non dimmable downlights" is answered by those that say so, or by those that do not say
+    "dimmable"; it showed the dimmable ones.
+22. **A toy for a child under three says so**: "toys for 1 year old" shows what says a baby's, a toddler's or an age that fits, and none
+    of the 1,257 others, miniatures first among them.
+23. **January's words** (look 121, 475 searches read by eye): wellingtons, ski wear, ski boots and gloves, pillowcases, formal shoes,
+    mules, kneeling and nursing chairs, lockets, waist bags, bike lights, wall plugs, heart rate monitors and baby clothes are kinds of
+    their own; with none, the search says so. "Heart rate monitor" had shown 407 computer screens, "baby clothes" the 239 lamps
+    whose shop types them so, "mules" two Moscow Mule mugs, "oxford shoes" a maker's motorcycle boots, "bike lights" an exercise bike.
+
+Pinned by `tests/test_picwise_everyday_words.py`, `tests/test_picwise_first_cards.py`, `tests/test_picwise_whom_it_is_for.py` and
+`tests/test_picwise_strict_kind_reading.py`.
 
 ## Offers first, decided by the owner, 2026-11-01
 

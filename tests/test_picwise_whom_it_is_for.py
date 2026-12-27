@@ -46,6 +46,9 @@ class WhomItIsForTests(unittest.TestCase):
             with self.subTest(query=query):
                 self.assertEqual(self.shown(query, held), {"Fixturon Pink Faux Fur Coat"})
         self.assertEqual(self.shown("mens coat", held), {"Fixturon Men's Puffer Coat - Ocean Wave"})
+        swim = products(("Fixturon Neon Bikini Bottom", CLOTHES + "Swimwear"), ("Fixturon Red Swim Short", CLOTHES + "Swimwear"))
+        self.assertEqual(self.shown("mens swimwear", swim), {"Fixturon Red Swim Short"})
+        self.assertEqual(self.shown("womens swimwear", swim), {"Fixturon Neon Bikini Bottom"})
 
     def test_only_for_the_other_is_none(self) -> None:
         held = products(*((f"Fixturon Women's Longline Gilet {size}", CLOTHES + "Outerwear > Vests") for size in ("Khaki", "Navy", "Black")))
@@ -64,12 +67,28 @@ class WhomItIsForTests(unittest.TestCase):
         # With another word that no child's has, the child's still, not the grown-ups' that have it.
         self.assertEqual(self.shown("kids puffer jacket", held), {"Fixturon Kids Denim Jacket", "Fixturon Girls Jacket Red"})
 
+    def test_a_shop_s_shelf_for_boys_makes_no_childs_cap(self) -> None:
+        hats = CLOTHES[:-3].replace("Clothing", "Clothing Accessories") + " > Hats"
+        held = tuple(
+            ProviderProduct(
+                provider_key="awin", provider_product_id=f"b{place}", title=title, brand="", category_text=hats,
+                product_url=f"https://fixture.example.invalid/out/b{place}", image_url=f"https://fixture.example.invalid/img/b{place}.jpg",
+                price_text=f"{9 + place}.00", availability_text="in stock", currency="GBP",
+                raw={"merchant_name": "Fixture Store One", "product_type": "Kids' Accessories", "google_product_category": hats,
+                     "ean": _ean(500000195000 + place)},
+            )
+            for place, title in enumerate(("Fixturon Women's Rude Slogan Baseball Cap", "Fixturon Kids Dinosaur Baseball Cap"))
+        )
+        self.assertEqual(self.shown("girls hat", held), {"Fixturon Kids Dinosaur Baseball Cap"})
+
     def test_a_toy_for_the_smallest_says_so(self) -> None:
-        held = products(("Fixturon Ettercap Miniature Figure", TOYS), ("Fixturon Red Skull Action Figure", TOYS), ("Fixturon Baby Rattle Toy 6m+", TOYS))
+        held = products(("Fixturon Ettercap Miniature Figure", TOYS), ("Fixturon Red Skull Action Figure", TOYS), ("Fixturon Baby Rattle Toy 6m+", TOYS),
+                        ("Fixturon Beanie Babies Plush Toy", TOYS))
         for query in ("toys for 1 year old", "toys for 18 months", "toys for toddlers"):
             with self.subTest(query=query):
                 self.assertNotIn("Fixturon Ettercap Miniature Figure", self.shown(query, held))
                 self.assertNotIn("Fixturon Red Skull Action Figure", self.shown(query, held))
+                self.assertNotIn("Fixturon Beanie Babies Plush Toy", self.shown(query, held))
 
 
 class NotSoTests(unittest.TestCase):

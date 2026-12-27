@@ -1654,8 +1654,9 @@ _KINDS_FOR = {
 }
 _A_CHILD = r"boys?|girls?|kids?|juniors?|children|childrens|baby(?!\s+(?:blue|pink|blades?))|toddlers?|infants?|dolls?|dogs?|pets?"
 _SAYS_ANOTHER = {
-    "women": rf"men|mens|gents|gentlemen|male|homme|uomo|{_A_CHILD}",
-    "men": rf"women|womens|ladies|female|femme|donna|{_A_CHILD}",
+    # What only the other wears says it too: "mens swimwear" had a bikini second.
+    "women": rf"men|mens|gents|gentlemen|male|homme|uomo|swim\s?(?:shorts?|trunks?)|{_A_CHILD}",
+    "men": rf"women|womens|ladies|female|femme|donna|bikinis?|tankinis?|swimsuits?|camis?|camisoles?|bras?|bralettes?|night(?:ie|dress|gown)s?|{_A_CHILD}",
     "boys": r"girls?",
     "girls": r"boys?",
 }
@@ -2059,8 +2060,9 @@ _UNDER_THREE_ASKED_RE = re.compile(
     r"(?<!\w)(?:(?:1|2|one|two) years?|\d{1,2} months?|toddlers?|infants?|newborns?|bab(?:y|ies))(?!\w)", flags=re.IGNORECASE
 )
 _FOR_THE_SMALLEST_RE = re.compile(
-    r"(?<!\w)(?:bab(?:y|ies)|toddlers?|infants?|newborns?|nursery|my first|(?:0|3|6|9|10|12|18|24)\s*(?:m|months?)\+?|"
-    r"(?:1|2|one|two)\s*\+?\s*years?|ages?\s*[012]\+?)(?!\w)", flags=re.IGNORECASE
+    r"(?<!\w)(?:for (?:a |your |the )?bab(?:y|ies)|baby'?s? (?:toys?|rattles?|gym|walkers?|teethers?|sensory|activity|comforters?|play)|toddlers?|"
+    r"infants?|newborns?|nursery|my first|(?:0|3|6|9|10|12|18|24)\s*(?:m|months?)\+?|(?:1|2|one|two)\s*\+?\s*years?|ages?\s*[012]\+?)(?!\w)",
+    flags=re.IGNORECASE,
 )
 
 
@@ -2306,7 +2308,9 @@ def _filter_units(
                 known=word in spec_values or word in name_words or word in _qualifier_feed_words(),
                 names=word in name_words,
                 unless=_unless(word),
-                fields=_KIND_PHRASE_FIELDS if word in COLOURS else _FILTER_FIELDS,
+                # A shop's "Boys' Clothes" hold grown-ups' caps too: of what is worn, the title says that it is a child's.
+                fields=_TITLE_ALONE if word in _ASK_FOR_A_CHILDS and kind in kinds_worn()
+                else _KIND_PHRASE_FIELDS if word in COLOURS else _FILTER_FIELDS,
                 a_colour_among=frozenset(filters) if word in COLOURS else frozenset(),
                 first_colour=colours_in_turn and word in COLOURS,
             )
@@ -3289,7 +3293,8 @@ def _select_products_for_concept(
     if not _ASK_FOR_A_CHILDS.isdisjoint(filters):
         # What the night's reading marked as a child's says so, in whatever words of its own: "Boys Blue Baseball Cap" is a "kids hat".
         haystacks = [
-            {**haystack, _FILTER_FIELDS: f"{haystack.get(_FILTER_FIELDS, '')} kids"} if JUNIOR_MARKER in _product_concepts(*row) else haystack
+            {**haystack, **{scope: f"{haystack.get(scope, '')} kids" for scope in (_FILTER_FIELDS, _TITLE_ALONE)}}
+            if JUNIOR_MARKER in _product_concepts(*row) else haystack
             for row, haystack in zip(members, haystacks)
         ]
     if in_turn and not any(all(_carries(unit, haystack) for unit in units) for haystack in haystacks):
