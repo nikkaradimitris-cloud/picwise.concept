@@ -170,7 +170,7 @@ headboard|FU||headboard,headboards|κεφαλάρι κρεβατιού,κεφα�
 bean_bag|FU||bean bag,bean bags,beanbag,beanbags,bean bag chair,bean bag chairs,beanbag chair,beanbag chairs,bean bag armchair,bean bag armchairs,beanbag armchair,beanbag armchairs|πουφ,πουφ πολυθρόνα
 lamp|FU||lamp,lamps,desk lamp,ceiling light,ceiling lights,pendant light,pendant lights,wall light,wall lights,chandelier,chandeliers,light fitting,light fittings,light fixture,light fixtures,lighting fixture,lighting fixtures,downlight,downlights,spotlight,spotlights,floodlight,floodlights,flood light,flood lights,uplighter,uplighters,wall lantern,wall lanterns,picture light,picture lights,step light,step lights,~cabinet light,~cabinet lights,~cupboard light,~cupboard lights,security light,security lights,night light,night lights,track light,track lights,~outdoor light,~outdoor lights,~garden light,~garden lights,~exterior light,~exterior lights,~bathroom light,~bathroom lights,~kitchen light,~kitchen lights,~bedroom light,~bedroom lights,~living room light,~living room lights,~dining room light,~dining room lights,~hallway light,~hallway lights,~solar light,~solar lights,~led light,~led lights,~hanging light,~hanging lights,~light pendant,~light pendants,~ceiling pendant,~ceiling pendants,~ceiling lighting,~wall lighting,~pendant lighting,~outdoor lighting,~garden lighting,~bathroom lighting,~kitchen lighting,~bedroom lighting,~living room lighting,~dining room lighting,~hallway lighting,~led lighting,~desk light,~desk lights,~bedside light,~bedside lights,~reading light,~reading lights,~flush light,~flush lights,~island light,~island lights,spot light,spot lights,~strip light,~strip lights,~hall light,~hall lights,~landing light,~landing lights,~porch light,~porch lights,~cupboard lighting,~cabinet lighting,~track lighting,pendant lighting,ceiling lighting,wall lighting,post light,post lights,post lantern,post lanterns,deck light,deck lights,ground light,ground lights,spike light,spike lights,stake light,stake lights,bollard light,bollard lights,bulkhead light,bulkhead lights,shaver light,shaver lights,~recessed light,~recessed lights,~recessed lighting|φωτιστικό,φωτιστικά,πορτατίφ,φωτιστικό οροφής
 string_lights|FU||string light,string lights,fairy light,fairy lights,christmas tree light,christmas tree lights,christmas light,christmas lights,xmas light,xmas lights,xmas tree light,xmas tree lights,festoon light,festoon lights,icicle light,icicle lights,cluster light,cluster lights,curtain lights,rope lights,net lights,twinkle lights,~curtain light,~rope light,~net light|λαμπάκια,χριστουγεννιάτικα λαμπάκια
-light_bulb|FU||light bulb,light bulbs,led bulb,smart bulb|λάμπα,λάμπες,λαμπτήρας,λαμπτήρες
+light_bulb|FU||light bulb,light bulbs,led bulb,smart bulb,~bulb,~bulbs|λάμπα,λάμπες,λαμπτήρας,λαμπτήρες
 smart_plug|FU||smart plug,smart plugs|έξυπνη πρίζα,έξυπνες πρίζες
 smartphone|PH||smartphone,smartphones,smart phone,smart phones,android phone,android phones,galaxy phone,galaxy phones,~5g phone,~5g phones,~5g mobile phone,~5g mobile phones,~iphone,~iphones|σμαρτφόν,έξυπνο κινητό,έξυπνα κινητά
 mobile_phone|PH||mobile phone,mobile phones,cell phone,cell phones,phone,phones,basic phone,basic phones,feature phone,feature phones,flip phone,flip phones,big button phone,big button phones,senior phone,senior phones|κινητό,κινητά,κινητό τηλέφωνο,κινητά τηλέφωνα,τηλέφωνο,απλό κινητό,απλά κινητά
@@ -239,7 +239,7 @@ switch_2_console|AV|game_console|switch 2 console,switch 2 consoles,switch2 cons
 console_case|AV||switch case,switch cases,nintendo switch case,nintendo switch cases,switch carry case,switch carry cases,switch travel case,switch2 case,switch2 cases,steam deck case|θήκη switch
 racing_wheel|AV|game_controller|racing wheel,racing wheels,gaming wheel,gaming wheels,gaming steering wheel,gaming steering wheels|τιμονιέρα
 game_controller|AV||~controller,~controllers,gamepad,joystick,game controller,game controllers,gaming controller,gaming controllers,gamepads,joysticks,dualsense,dualsense controller,dualsense controllers,dualshock,dualshock controller,joy con,joy cons,joycon,joycons,fight stick,fighting stick,arcade stick,split pad|χειριστήριο,χειριστήρια
-video_game|AV||video game,video games,video game software,console game,console games,videogame,videogames,computer game,computer games|βιντεοπαιχνίδι,βιντεοπαιχνίδια,ηλεκτρονικό παιχνίδι,ηλεκτρονικά παιχνίδια
+video_game|AV||guitar hero,video game,video games,video game software,console game,console games,videogame,videogames,computer game,computer games|βιντεοπαιχνίδι,βιντεοπαιχνίδια,ηλεκτρονικό παιχνίδι,ηλεκτρονικά παιχνίδια
 ps5_game|AV|video_game|ps5 game,ps5 games|παιχνίδι ps5,παιχνίδια ps5
 ps4_game|AV|video_game|ps4 game,ps4 games|παιχνίδι ps4,παιχνίδια ps4
 xbox_game|AV|video_game|xbox game,xbox games|παιχνίδι xbox,παιχνίδια xbox
@@ -452,7 +452,7 @@ trousers|CL||trousers,pants,pant,chinos,cargo trousers|παντελόνι,παν
 joggers|CL|trousers|joggers,jogger,jogging bottoms,track pants,track pant,tracksuit bottoms,sweatpants,trackie bottoms,trackies,track bottoms,tracky bottoms|παντελόνι φόρμας,παντελόνια φόρμας
 work_trousers|CL|trousers|work trousers,work pants|παντελόνι εργασίας,παντελόνια εργασίας
 jeans|CL||jeans|τζιν
-jacket|CL||jacket,jackets,coat,coats,~parka,~parkas,~anorak,~anoraks,~windbreaker,~windbreakers,~windcheater,~windcheaters,~overcoat,~overcoats|μπουφάν,παλτό,μπουφάν χειμερινό
+jacket|CL||jacket,jackets,coat,coats,~parka,~parkas,~anorak,~anoraks,~windbreaker,~windbreakers,~windcheater,~windcheaters|μπουφάν,παλτό,μπουφάν χειμερινό
 blazer|CL|jacket|blazer,blazers,~suit jacket,~suit jackets,~tuxedo jacket,~tuxedo jackets,~dinner jacket,~dinner jackets|σακάκι,σακάκια
 fleece|CL|jacket|fleece jacket,fleece jackets,fleece top,fleece tops,~fleece,~fleeces|φλις
 track_top|CL||track top,track tops,track jacket,track jackets,tracksuit top,tracksuit tops|ζακέτα φόρμας,ζακέτες φόρμας
@@ -495,7 +495,7 @@ motorcycle_suit|CL||motorcycle suit,motorcycle suits,motorbike suit,motorbike su
 tracksuit|CL||tracksuit,tracksuits,tracksuit set,tracksuit sets|αθλητική φόρμα,αθλητικές φόρμες,σετ φόρμας
 safety_vest|CL||hi vis vest,safety vest|γιλέκο ασφαλείας
 raincoat|CL||raincoat,rain jacket|αδιάβροχο
-shoes|FO||shoes,shoe|παπούτσια,παπούτσι
+shoes|FO||shoes,shoe,~loafer,~loafers|παπούτσια,παπούτσι
 athletic_shoes|FO|shoes|athletic shoes,sneakers,sneaker,trainers,sports shoes|αθλητικά παπούτσια,αθλητικά
 running_shoes|FO|athletic_shoes|running shoes,running shoe,running trainers,running trainer|παπούτσια τρεξίματος,παπούτσια για τρέξιμο,αθλητικά παπούτσια για τρέξιμο
 boots|FO|shoes|boots,ankle boots,wellies,~welly,wellington boot,wellington boots,~wellingtons|μπότες,μποτάκια
@@ -508,7 +508,7 @@ insoles|FO||insoles|πάτοι,ανατομικοί πάτοι
 watch|JW||watch,watches,wristwatch,wristwatches|ρολόι,ρολόγια,ρολόι χειρός,ρολόγια χειρός
 ring|JW||~ring,~rings,gold ring,silver ring,engagement ring,eternity band,eternity bands,wedding band,wedding bands|δαχτυλίδι,δαχτυλίδια
 necklace|JW||necklace,necklaces,~pendant,~pendants,~gold chain,~gold chains,~silver chain,~silver chains,~neck chain,~neck chains,~mens chain,~mens chains,~curb chain,~belcher chain,~figaro chain,~snake chain,~cuban chain,~tennis chain,~men chain|κολιέ,μενταγιόν
-bracelet|JW||bracelet,bracelets|βραχιόλι,βραχιόλια
+bracelet|JW||bracelet,bracelets,~bangle,~bangles|βραχιόλι,βραχιόλια
 earrings|JW||earrings,ear studs,stud earrings,ear cuff,ear cuffs,huggie hoops,huggie hoop,hoop earring|σκουλαρίκια,σκουλαρίκι
 charm|JW||~charm,~charms,bracelet charm,bracelet charms|γούρι,γούρια
 jewellery_set|JW||jewellery set,jewellery sets,jewelry set,jewelry sets,necklace and earring set,necklace and earring sets,necklace and earrings set,necklace and earrings sets,necklace earring set,necklace earring sets,necklace earrings set,necklace earrings sets,earring and necklace set,earring and necklace sets,earrings and necklace set,earrings and necklace sets,necklace and bracelet set,necklace and bracelet sets,necklace bracelet set,necklace bracelet sets,bracelet and necklace set,bracelet and necklace sets,necklace and ring set,necklace and ring sets,necklace ring set,necklace ring sets,necklace and earrings bundle,necklace and earrings bundles,necklace earrings bundle,necklace earrings bundles|σετ κοσμημάτων
@@ -534,7 +534,7 @@ graphics_card|CO||graphics card,graphics cards,video card,gpu|κάρτα γρα�
 processor|CO||processor,processors,cpu|επεξεργαστής,επεξεργαστές
 ram_memory|CO||ram memory,ram module,ram modules,memory module,memory modules,ddr3 ram,ddr4 ram,ddr5 ram,dimm,dimms,sodimm,sodimms,so dimm,so dimms,~sodimm ram,~so dimm ram,~computer memory,~computer ram,~desktop ram,~desktop memory,~laptop ram,~laptop memory,~pc ram,~pc memory,~server ram,~server memory,~gaming ram,~memory ram,~ram|μνήμη ram,μνήμες ram
 motherboard|CO||motherboard,motherboards|μητρική,μητρική κάρτα,μητρικές
-power_supply|CO||power supply unit,power supply units,psu,psus,pc power supply|τροφοδοτικό,τροφοδοτικά
+power_supply|CO||power supply unit,power supply units,psu,psus,pc power supply,~power supply,~power supplies|τροφοδοτικό,τροφοδοτικά
 pc_case|CO||pc case,pc cases,computer case,computer cases,tower case|κουτί υπολογιστή
 pc_cooling|CO||case fan,case fans,pc fan,pc fans,cpu cooler,cpu coolers,computer cooling system,computer cooling systems,liquid cooler|ανεμιστήρας υπολογιστή,ψύκτρα,ψύξη υπολογιστή
 printer_paper|CO||printer paper,copy paper,a4 paper|χαρτί εκτυπωτή,χαρτί φωτοτυπικού,χαρτί a4
@@ -597,7 +597,7 @@ bath_mat|FU||bath mat,bath mats,bathmat,bathmats,bath rug,bath rugs,shower mat,s
 mirror|FU||mirror,mirrors,wall mirror|καθρέφτης,καθρέφτες
 photo_frame|FU||photo frame,photo frames,picture frame,picture frames|κορνίζα,κορνίζες
 candle|FU||~candle,~candles,scented candle,scented candles|κερί,κεριά,αρωματικό κερί
-wall_clock|FU||wall clock,alarm clock|ρολόι τοίχου,ξυπνητήρι
+wall_clock|FU||wall clock,alarm clock,mantel clock,grandfather clock,~clock,~clocks|ρολόι τοίχου,ξυπνητήρι
 baby_bottle|BK||baby bottle,baby bottles,feeding bottle|μπιμπερό
 breast_pump|BK||breast pump|θήλαστρο
 pet_carrier|BK||pet carrier,dog carrier,cat carrier|τσάντα μεταφοράς κατοικιδίου,κλουβί μεταφοράς
@@ -723,6 +723,17 @@ sewing_machine|HA||sewing machine,sewing machines|ραπτομηχανή,ραπ�
 record_player|AV||record player,record players,turntable,turntables,vinyl player,vinyl players|πικάπ
 dolls_house|BK|toy|dolls house,dolls houses,doll house,doll houses,dollhouse,dollhouses|κουκλόσπιτο,κουκλόσπιτα
 rc_car|BK|toy|remote control car,remote control cars,remote controlled car,remote controlled cars,rc car,rc cars,radio controlled car,radio controlled cars|τηλεκατευθυνόμενο αυτοκίνητο
+blanket|FU|bedding|~blanket,~blankets,fleece blanket,fleece blankets,throw blanket,throw blankets,electric blanket,electric blankets,heated blanket,heated blankets,weighted blanket,weighted blankets,heated throw,heated throws,~throw,~throws,~sofa throw,~sofa throws,~bed throw,~bed throws|ριχτάρι,ριχτάρια,ηλεκτρική κουβέρτα,ηλεκτρικές κουβέρτες
+cushion|FU||~cushion,~cushions,scatter cushion,scatter cushions,cushion cover,cushion covers,throw pillow,throw pillows,~sofa cushion,~sofa cushions,~seat cushion,~seat cushions,~garden cushion,~garden cushions|μαξιλάρα,μαξιλάρες,διακοσμητικό μαξιλάρι,διακοσμητικά μαξιλάρια
+flower_bulbs|GA||flower bulb,flower bulbs,tulip bulb,tulip bulbs,daffodil bulb,daffodil bulbs,spring bulb,spring bulbs,plant bulb,plant bulbs|βολβοί λουλουδιών
+guitar|AV||~guitar,~guitars,acoustic guitar,acoustic guitars,electric guitar,electric guitars,bass guitar,bass guitars,classical guitar,classical guitars,ukulele,ukuleles|κιθάρα,κιθάρες
+darts|BK||~darts,~dart,~dart set,~dart sets,~darts set,~darts sets,dart flight,dart flights|βελάκια
+poker_set|BK||poker set,poker sets,poker chip,poker chips,poker chip set,poker chip sets|σετ πόκερ,μάρκες πόκερ
+sledge|BK||~sledge,~sledges,snow sledge,snow sledges,~sled,~sleds,toboggan,toboggans|έλκηθρο,έλκηθρα
+drinks|KI||~whisky,~whiskey,~vodka,~gin,~rum,~tequila,~brandy,~cognac,~bourbon,~champagne,~prosecco,~beer,~beers,~lager,~cider,~wine,~wines,~red wine,~white wine,~rose wine,~sparkling wine|κρασί,κρασιά,μπύρα,μπύρες,ουίσκι
+thermostat|HA||~thermostat,~thermostats,room thermostat,room thermostats,smart thermostat,smart thermostats,wireless thermostat,wireless thermostats|θερμοστάτης,θερμοστάτες
+filament|CO||~filament,~filaments,pla filament,petg filament,3d printer filament|νήμα εκτυπωτή
+christmas_tree|FU||~christmas tree,~christmas trees,~xmas tree,~xmas trees,artificial christmas tree,artificial christmas trees|χριστουγεννιάτικο δέντρο,χριστουγεννιάτικα δέντρα
 ride_on_car|BK|toy|ride on car,ride on cars,ride on toy,ride on toys,electric ride on,kids electric ride on,kids ride on,kids electric car,kids electric cars|αυτοκίνητο για παιδιά
 """
 
@@ -940,7 +951,7 @@ cot | travel cot: travel
 barbell | barbell set: set; curl bar: curl
 weight_plates | olympic plate: olympic; bumper plate: bumper
 trousers | chino; cargo trousers: cargo
-jacket | coat; parka; anorak; windbreaker; windcheater; overcoat
+jacket | coat; parka; anorak; windbreaker; windcheater: windbreaker
 top | long sleeve top: long sleeve; sleeveless top: sleeveless; gym top: gym; thermal top: thermal; knitted top: knitted
 sweater | cardigan; sweater vest: vest; knitted vest: vest
 underwear | boxer; brief
@@ -951,6 +962,9 @@ sandals | slider
 slippers | flip flop: flip
 ring | gold ring: gold; silver ring: silver; engagement ring: engagement; eternity band: eternity; wedding band: wedding
 necklace | pendant; gold chain; silver chain; neck chain: chain; mens chain: chain; curb chain: curb; belcher chain: belcher; figaro chain: figaro; snake chain: snake; cuban chain: cuban; tennis chain: tennis
+bracelet | bangle
+shoes | loafer
+video_game | guitar hero
 earrings | ear stud: stud; stud earring: stud; ear cuff: cuff; huggie hoop: huggie; hoop earring: hoop
 laptop_bag | laptop sleeve: sleeve
 handbag | shoulder bag: shoulder; crossbody bag: crossbody; tote bag: tote

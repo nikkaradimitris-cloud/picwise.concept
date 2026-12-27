@@ -445,6 +445,11 @@ _SEARCH_SAYS = _rules(
     (r"(?<!\w)(football|rugby) tops?(?!\w)", r"\1 shirt"),
     # A top is worn, where nothing before it is another thing's ("table top", "work top", "roof top tent").
     (rf"\A((?:(?:{_OF_A_TOP}) )*)top\Z", r"\1tops"),
+    (r"(?<!\w)swim(?:ming)? trunks(?!\w)", "swim shorts"),
+    # "Gold studs", "diamond studs": a jewel's words before them, or nothing. A football boot's have others.
+    (r"\A((?:(?:mens|womens|ladies|kids|baby|small|tiny|round|square|star|heart|flower|gold|silver|platinum|titanium|diamond|pearl|sapphire|"
+     r"ruby|emerald|opal|crystal|moissanite|turquoise|amethyst|topaz|white|yellow|rose|black|blue|green|pink|red|sterling|real|solid|cz|\d+ct|"
+     r"\d+k|\d+) )*)studs\Z", r"\1stud earrings"),
     (r"(?<!\w)edt(?!\w)", "eau de toilette"),
     (r"(?<!\w)edp(?!\w)", "eau de parfum"),
 )
