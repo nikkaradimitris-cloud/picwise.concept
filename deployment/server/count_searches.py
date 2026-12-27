@@ -27,7 +27,10 @@ counted.
   the pages requested and where from, which the privacy page names among the technical
   logs), counted by where they came from: our own links' word (`?s=ig`, `?s=pin`, ...),
   else the site the visitor came from (Instagram, Pinterest, Google ...), else none; with the
-  shops' buttons pressed (`/out/feed`). Robots, tools and PicWise's own looks are left out
+  shops' buttons pressed (`/out/feed`), each one pressed on the page one of our links led to
+  counted under that link's word too (`page_word`, the second half of step 3, 2026-12-28: what a
+  post brought is told by its presses as well as its arrivals, the plan's measure of whether to
+  go on with the posts). Robots, tools and PicWise's own looks are left out
   by what they say they are; a robot that says it is a browser is not, so the pages asked
   by browsers are more than the people who read them (on 26/12: 188 searches in 7 days,
   where the pages' own script, which only a browser runs, reported 5). The arrivals from
@@ -267,6 +270,24 @@ def where_from(target: str, referrer: str) -> str:
     return "another site"
 
 
+def page_word(referrer: str) -> str:
+    """The word of our own link under which a shop's button was pressed: the `s` of the page the button
+    was on, when that page is PicWise's own ("our link pin"); "" for any other page or none. The browser
+    names the page it leaves (the site's `Referrer-Policy`, strict-origin-when-cross-origin, keeps the
+    whole address between PicWise's own pages), so a press on the page a post led to counts for that
+    post's channel, and a press after the visitor moved on to another page counts for none."""
+    if referrer in ("", "-"):
+        return ""
+    parts = urllib.parse.urlsplit(referrer)
+    host = (parts.hostname or "").lower()
+    if not (host == OWN_HOST or host.endswith("." + OWN_HOST)):
+        return ""
+    word = (urllib.parse.parse_qs(parts.query).get("s") or [""])[0].strip().lower()
+    if not word:
+        return ""
+    return f"our link {word}" if word in CHANNELS else "our link, another word"
+
+
 def _visit_days(lines: Iterable[str], days: set[date]) -> dict[date, dict[str, Counter]]:
     """Per day: the pages browsers asked and the arrivals by source, the buttons pressed, what
     robots and tools that say so asked."""
@@ -292,7 +313,7 @@ def _visit_days(lines: Iterable[str], days: set[date]) -> dict[date, dict[str, C
         source = where_from(target, found.group("referrer"))
         if path.startswith("/out/feed"):
             if status in ("200", "302"):
-                held["pressed"][source] += 1
+                held["pressed"][page_word(found.group("referrer"))] += 1
             continue
         if status != "200" or path.startswith(NOT_A_PAGE) or "." in path.rsplit("/", 1)[-1]:
             continue
@@ -308,9 +329,12 @@ def _visits_line(label: str, held: dict[str, Counter]) -> str:
     arrivals = sum(held["from"].values())
     sources = ", ".join(f"{name} {count}" for name, count in sorted(held["from"].items(), key=lambda row: (-row[1], row[0])))
     pressed = sum(held["pressed"].values())
+    under = ", ".join(f"{name} {count}" for name, count in sorted(held["pressed"].items(), key=lambda row: (-row[1], row[0]))
+                      if name)
     return (f"visits, {label}: {held['pages']['all']} pages asked by browsers ({held['pages']['searches']} of them searches), "
             f"{arrivals} arrivals from outside" + (f" ({sources})" if sources else "")
-            + f"; the shops' buttons pressed {pressed}; asked by robots and tools that say so {held['not people']['asked']}")
+            + f"; the shops' buttons pressed {pressed}" + (f" (on pages reached by {under})" if under else "")
+            + f"; asked by robots and tools that say so {held['not people']['asked']}")
 
 
 def given_pages_summary(lines: Iterable[str], since: date, today: date) -> list[str]:
