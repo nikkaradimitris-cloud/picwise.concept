@@ -13,7 +13,7 @@
 # The repository is public and so is this log: secrets and links never printed; counts, kinds, words of
 # titles and shops' names only.
 #
-# Run: 90, 2026-12-27 12:20 Athens: the everyday words after their mends, before and after.
+# Run: 91, 2026-12-27 12:25 Athens: which everyday searches end with nothing.
 name: The pages for Google, counted (read-only)
 on:
   push:
@@ -44,6 +44,7 @@ on:
       - 'deployment/server/look_placeholder_pictures.py'
       - 'deployment/server/look_no_picture.py'
       - 'deployment/server/searches_before_after.json'
+      - 'deployment/server/look_dead_ends.py'
 permissions:
   contents: read
 concurrency:
@@ -144,35 +145,25 @@ jobs:
           persist-credentials: false
           ref: claude/look-code
           path: new
-      - name: The products read as another kind, and the searches before and after
+      - name: The products read as another kind
         env:
           PICWISE_PREPARED_CATALOGUE_FILE: ${{ runner.temp }}/look/catalogue.json.gz
           PYTHONDONTWRITEBYTECODE: "1"
-          PICWISE_LOOK_GROUPS: "400"
+          PICWISE_LOOK_GROUPS: "20"
         run: |
-          kinds=deployment/server/look_kinds_changed.py; look=deployment/server/look_page_candidates.py; list=deployment/server/searches_before_after.json; at="$RUNNER_TEMP/look"
+          kinds=deployment/server/look_kinds_changed.py; at="$RUNNER_TEMP/look"
           python3 $kinds read "$PWD/old" "$at/kinds-old.json" &
           python3 $kinds read "$PWD/new" "$at/kinds-new.json" &
           wait
           (cd new && python3 ../$kinds changes "$at/kinds-old.json" "$at/kinds-new.json" "$at/kinds-changed.json")
-          python3 $look ask "$PWD/old" $list "$at/old.json" &
-          PICWISE_LOOK_KINDS="$at/kinds-changed.json" python3 $look ask "$PWD/new" $list "$at/new.json" &
-          wait
-          python3 $look changes "$at/old.json" "$at/new.json"
-      - name: What is left without a kind
-        env:
-          PICWISE_PREPARED_CATALOGUE_FILE: ${{ runner.temp }}/look/catalogue.json.gz
-          PICWISE_LOOK_KINDS: ${{ runner.temp }}/look/kinds-changed.json
-          PICWISE_LOOK_SHOPS: "My Tool Shed;Living and Home;Lights.co.uk;Back to the Office;Discount Golf Store;Tyres UK;Ready Steady Bed;Gardenista;Game Over"
-          PYTHONDONTWRITEBYTECODE: "1"
-        run: cd new && python3 ../deployment/server/look_left.py
-      - name: Searches in full
+      - name: Everyday searches that end with nothing
         env:
           PICWISE_PREPARED_CATALOGUE_FILE: ${{ runner.temp }}/look/catalogue.json.gz
           PICWISE_LOOK_KINDS: ${{ runner.temp }}/look/kinds-changed.json
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
-          cd new && python3 ../deployment/server/look_words.py --first 4 "denim jacket" "jacket" "nintendo switch" "nintendo switch 2" "xbox" "ps5" "kids slide" "swing" "fitted sheet" "bedding" "hair mist" "racing wheel" "polisher" "brass table lamp" "side table brass" "woolly hat" "denim dungarees" "fleece jacket" "satin dress" "gym leggings" "running shorts" "christmas jumper" "vertical radiator" "zip hoodie" "knitted jumper" "thermal leggings" "scented candle" "rose perfume" "plain t shirt" "blouse" "crop top" "sports bra" "bra" "tops" "womens tops" "quarter zip" "cardigan" "blazer" "fleece" "vest" "tights" "bodysuit" "co ord set" "jewellery set" "pendant" "charms" "hoop earrings" "belly bar" "nose stud" "septum ring" "body jewellery" "fertiliser" "plant food" "humidifier" "electric fireplace" "sofa cover" "knee support" "body mist" "soap" "body wash" "serum" "moisturiser" "body lotion" "conditioner" "string lights" "fairy lights" "christmas tree lights" "ceiling fan with light" "room divider" "drinks trolley" "bow tie" "bikini" "dior edp" "sauvage edt" "eau de toilette" "perfume gift set" "chester draws" "hamper" "leopard print dress" "pencil case" "vitamins" "protein powder" "radiator" "pergola" "monitor arm" "tv bracket" "chisel" "lathe" "dungarees" "mens shorts" "mens t shirt" "mens hoodie" "womens leggings" "pendant light" "outdoor lights" "garden lights" "wall light" "perfume" "mens trainers" "ring" "necklace"
+          cd new && python3 ../deployment/server/look_dead_ends.py ../deployment/server/everyday_searches.json
+          python3 ../deployment/server/look_words.py --first 6 --titles "swing chair" --titles "swing chairs" --titles "pillowcase" --titles "sofabed" --titles "racing wheel" "satin dress" "swing chair"
       - name: Remove the copies
         if: always()
         run: rm -rf "$RUNNER_TEMP/look"
