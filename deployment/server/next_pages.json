@@ -1,0 +1,2099 @@
+[
+{
+"slug": "shoes",
+"name": "Shoes",
+"query": "shoes",
+"under": "fashion",
+"by": "type"
+},
+{
+"slug": "trainers",
+"name": "Trainers",
+"query": "trainers",
+"under": "shoes",
+"by": "type"
+},
+{
+"slug": "mens-shoes",
+"name": "Men's shoes",
+"query": "mens shoes",
+"under": "shoes",
+"by": "type"
+},
+{
+"slug": "womens-shoes",
+"name": "Women's shoes",
+"query": "womens shoes",
+"under": "shoes",
+"by": "type"
+},
+{
+"slug": "golf-shoes",
+"name": "Golf shoes",
+"query": "golf shoes",
+"under": "shoes",
+"by": "type"
+},
+{
+"slug": "running-shoes",
+"name": "Running shoes",
+"query": "running shoes",
+"under": "shoes",
+"by": "type"
+},
+{
+"slug": "suede-shoes",
+"name": "Suede shoes",
+"query": "suede shoes",
+"under": "shoes",
+"by": "material"
+},
+{
+"slug": "leather-shoes",
+"name": "Leather shoes",
+"query": "leather shoes",
+"under": "shoes",
+"by": "material"
+},
+{
+"slug": "loafers",
+"name": "Loafers",
+"query": "loafers",
+"under": "shoes",
+"by": "type"
+},
+{
+"slug": "boots",
+"name": "Boots",
+"query": "boots",
+"under": "shoes",
+"by": "type"
+},
+{
+"slug": "womens-boots",
+"name": "Women's boots",
+"query": "womens boots",
+"under": "boots",
+"by": "type"
+},
+{
+"slug": "motorcycle-boots",
+"name": "Motorcycle boots",
+"query": "motorcycle boots",
+"under": "boots",
+"by": "type"
+},
+{
+"slug": "black-shoes",
+"name": "Black shoes",
+"query": "black shoes",
+"under": "shoes",
+"by": "colour"
+},
+{
+"slug": "white-shoes",
+"name": "White shoes",
+"query": "white shoes",
+"under": "shoes",
+"by": "colour"
+},
+{
+"slug": "grey-shoes",
+"name": "Grey shoes",
+"query": "grey shoes",
+"under": "shoes",
+"by": "colour"
+},
+{
+"slug": "navy-shoes",
+"name": "Navy shoes",
+"query": "navy shoes",
+"under": "shoes",
+"by": "colour"
+},
+{
+"slug": "blue-shoes",
+"name": "Blue shoes",
+"query": "blue shoes",
+"under": "shoes",
+"by": "colour"
+},
+{
+"slug": "green-shoes",
+"name": "Green shoes",
+"query": "green shoes",
+"under": "shoes",
+"by": "colour"
+},
+{
+"slug": "red-shoes",
+"name": "Red shoes",
+"query": "red shoes",
+"under": "shoes",
+"by": "colour"
+},
+{
+"slug": "pink-shoes",
+"name": "Pink shoes",
+"query": "pink shoes",
+"under": "shoes",
+"by": "colour"
+},
+{
+"slug": "beige-shoes",
+"name": "Beige shoes",
+"query": "beige shoes",
+"under": "shoes",
+"by": "colour"
+},
+{
+"slug": "brown-shoes",
+"name": "Brown shoes",
+"query": "brown shoes",
+"under": "shoes",
+"by": "colour"
+},
+{
+"slug": "cream-shoes",
+"name": "Cream shoes",
+"query": "cream shoes",
+"under": "shoes",
+"by": "colour"
+},
+{
+"slug": "yellow-shoes",
+"name": "Yellow shoes",
+"query": "yellow shoes",
+"under": "shoes",
+"by": "colour"
+},
+{
+"slug": "purple-shoes",
+"name": "Purple shoes",
+"query": "purple shoes",
+"under": "shoes",
+"by": "colour"
+},
+{
+"slug": "mens-trainers",
+"name": "Men's trainers",
+"query": "mens trainers",
+"under": "trainers",
+"by": "type"
+},
+{
+"slug": "womens-trainers",
+"name": "Women's trainers",
+"query": "womens trainers",
+"under": "trainers",
+"by": "type"
+},
+{
+"slug": "black-trainers",
+"name": "Black trainers",
+"query": "black trainers",
+"under": "trainers",
+"by": "colour"
+},
+{
+"slug": "white-trainers",
+"name": "White trainers",
+"query": "white trainers",
+"under": "trainers",
+"by": "colour"
+},
+{
+"slug": "grey-trainers",
+"name": "Grey trainers",
+"query": "grey trainers",
+"under": "trainers",
+"by": "colour"
+},
+{
+"slug": "navy-trainers",
+"name": "Navy trainers",
+"query": "navy trainers",
+"under": "trainers",
+"by": "colour"
+},
+{
+"slug": "pink-trainers",
+"name": "Pink trainers",
+"query": "pink trainers",
+"under": "trainers",
+"by": "colour"
+},
+{
+"slug": "hoodies",
+"name": "Hoodies",
+"query": "hoodie",
+"under": "fashion",
+"by": "type"
+},
+{
+"slug": "mens-hoodies",
+"name": "Men's hoodies",
+"query": "mens hoodie",
+"under": "hoodies",
+"by": "type"
+},
+{
+"slug": "womens-hoodies",
+"name": "Women's hoodies",
+"query": "womens hoodie",
+"under": "hoodies",
+"by": "type"
+},
+{
+"slug": "zip-hoodies",
+"name": "Zip hoodies",
+"query": "zip hoodie",
+"under": "hoodies",
+"by": "type"
+},
+{
+"slug": "black-hoodies",
+"name": "Black hoodies",
+"query": "black hoodie",
+"under": "hoodies",
+"by": "colour"
+},
+{
+"slug": "white-hoodies",
+"name": "White hoodies",
+"query": "white hoodie",
+"under": "hoodies",
+"by": "colour"
+},
+{
+"slug": "grey-hoodies",
+"name": "Grey hoodies",
+"query": "grey hoodie",
+"under": "hoodies",
+"by": "colour"
+},
+{
+"slug": "navy-hoodies",
+"name": "Navy hoodies",
+"query": "navy hoodie",
+"under": "hoodies",
+"by": "colour"
+},
+{
+"slug": "blue-hoodies",
+"name": "Blue hoodies",
+"query": "blue hoodie",
+"under": "hoodies",
+"by": "colour"
+},
+{
+"slug": "green-hoodies",
+"name": "Green hoodies",
+"query": "green hoodie",
+"under": "hoodies",
+"by": "colour"
+},
+{
+"slug": "red-hoodies",
+"name": "Red hoodies",
+"query": "red hoodie",
+"under": "hoodies",
+"by": "colour"
+},
+{
+"slug": "sweatshirts",
+"name": "Sweatshirts",
+"query": "sweatshirt",
+"under": "fashion",
+"by": "type"
+},
+{
+"slug": "mens-sweatshirts",
+"name": "Men's sweatshirts",
+"query": "mens sweatshirt",
+"under": "sweatshirts",
+"by": "type"
+},
+{
+"slug": "womens-sweatshirts",
+"name": "Women's sweatshirts",
+"query": "womens sweatshirt",
+"under": "sweatshirts",
+"by": "type"
+},
+{
+"slug": "quarter-zips",
+"name": "Quarter zips & half zips",
+"query": "quarter zip",
+"under": "fashion",
+"by": "type"
+},
+{
+"slug": "black-sweatshirts",
+"name": "Black sweatshirts",
+"query": "black sweatshirt",
+"under": "sweatshirts",
+"by": "colour"
+},
+{
+"slug": "white-sweatshirts",
+"name": "White sweatshirts",
+"query": "white sweatshirt",
+"under": "sweatshirts",
+"by": "colour"
+},
+{
+"slug": "grey-sweatshirts",
+"name": "Grey sweatshirts",
+"query": "grey sweatshirt",
+"under": "sweatshirts",
+"by": "colour"
+},
+{
+"slug": "navy-sweatshirts",
+"name": "Navy sweatshirts",
+"query": "navy sweatshirt",
+"under": "sweatshirts",
+"by": "colour"
+},
+{
+"slug": "blue-sweatshirts",
+"name": "Blue sweatshirts",
+"query": "blue sweatshirt",
+"under": "sweatshirts",
+"by": "colour"
+},
+{
+"slug": "green-sweatshirts",
+"name": "Green sweatshirts",
+"query": "green sweatshirt",
+"under": "sweatshirts",
+"by": "colour"
+},
+{
+"slug": "red-sweatshirts",
+"name": "Red sweatshirts",
+"query": "red sweatshirt",
+"under": "sweatshirts",
+"by": "colour"
+},
+{
+"slug": "pink-sweatshirts",
+"name": "Pink sweatshirts",
+"query": "pink sweatshirt",
+"under": "sweatshirts",
+"by": "colour"
+},
+{
+"slug": "jumpers",
+"name": "Jumpers",
+"query": "jumper",
+"under": "fashion",
+"by": "type"
+},
+{
+"slug": "womens-jumpers",
+"name": "Women's jumpers",
+"query": "womens jumper",
+"under": "jumpers",
+"by": "type"
+},
+{
+"slug": "christmas-jumpers",
+"name": "Christmas jumpers",
+"query": "christmas jumper",
+"under": "jumpers",
+"by": "season"
+},
+{
+"slug": "black-jumpers",
+"name": "Black jumpers",
+"query": "black jumper",
+"under": "jumpers",
+"by": "colour"
+},
+{
+"slug": "white-jumpers",
+"name": "White jumpers",
+"query": "white jumper",
+"under": "jumpers",
+"by": "colour"
+},
+{
+"slug": "grey-jumpers",
+"name": "Grey jumpers",
+"query": "grey jumper",
+"under": "jumpers",
+"by": "colour"
+},
+{
+"slug": "navy-jumpers",
+"name": "Navy jumpers",
+"query": "navy jumper",
+"under": "jumpers",
+"by": "colour"
+},
+{
+"slug": "red-jumpers",
+"name": "Red jumpers",
+"query": "red jumper",
+"under": "jumpers",
+"by": "colour"
+},
+{
+"slug": "t-shirts",
+"name": "T-shirts",
+"query": "t-shirt",
+"under": "fashion",
+"by": "type"
+},
+{
+"slug": "mens-t-shirts",
+"name": "Men's T-shirts",
+"query": "mens t shirt",
+"under": "t-shirts",
+"by": "type"
+},
+{
+"slug": "womens-t-shirts",
+"name": "Women's T-shirts",
+"query": "womens t shirt",
+"under": "t-shirts",
+"by": "type"
+},
+{
+"slug": "black-t-shirts",
+"name": "Black T-shirts",
+"query": "black t shirt",
+"under": "t-shirts",
+"by": "colour"
+},
+{
+"slug": "white-t-shirts",
+"name": "White T-shirts",
+"query": "white t shirt",
+"under": "t-shirts",
+"by": "colour"
+},
+{
+"slug": "grey-t-shirts",
+"name": "Grey T-shirts",
+"query": "grey t shirt",
+"under": "t-shirts",
+"by": "colour"
+},
+{
+"slug": "navy-t-shirts",
+"name": "Navy T-shirts",
+"query": "navy t shirt",
+"under": "t-shirts",
+"by": "colour"
+},
+{
+"slug": "blue-t-shirts",
+"name": "Blue T-shirts",
+"query": "blue t shirt",
+"under": "t-shirts",
+"by": "colour"
+},
+{
+"slug": "green-t-shirts",
+"name": "Green T-shirts",
+"query": "green t shirt",
+"under": "t-shirts",
+"by": "colour"
+},
+{
+"slug": "red-t-shirts",
+"name": "Red T-shirts",
+"query": "red t shirt",
+"under": "t-shirts",
+"by": "colour"
+},
+{
+"slug": "pink-t-shirts",
+"name": "Pink T-shirts",
+"query": "pink t shirt",
+"under": "t-shirts",
+"by": "colour"
+},
+{
+"slug": "shirts",
+"name": "Shirts",
+"query": "shirt",
+"under": "fashion",
+"by": "type"
+},
+{
+"slug": "mens-shirts",
+"name": "Men's shirts",
+"query": "mens shirt",
+"under": "shirts",
+"by": "type"
+},
+{
+"slug": "polo-shirts",
+"name": "Polo shirts",
+"query": "polo shirt",
+"under": "fashion",
+"by": "type"
+},
+{
+"slug": "mens-polo-shirts",
+"name": "Men's polo shirts",
+"query": "mens polo shirt",
+"under": "polo-shirts",
+"by": "type"
+},
+{
+"slug": "golf-polo-shirts",
+"name": "Golf polo shirts",
+"query": "golf polo shirt",
+"under": "polo-shirts",
+"by": "type"
+},
+{
+"slug": "black-shirts",
+"name": "Black shirts",
+"query": "black shirt",
+"under": "shirts",
+"by": "colour"
+},
+{
+"slug": "white-shirts",
+"name": "White shirts",
+"query": "white shirt",
+"under": "shirts",
+"by": "colour"
+},
+{
+"slug": "navy-shirts",
+"name": "Navy shirts",
+"query": "navy shirt",
+"under": "shirts",
+"by": "colour"
+},
+{
+"slug": "blue-shirts",
+"name": "Blue shirts",
+"query": "blue shirt",
+"under": "shirts",
+"by": "colour"
+},
+{
+"slug": "green-shirts",
+"name": "Green shirts",
+"query": "green shirt",
+"under": "shirts",
+"by": "colour"
+},
+{
+"slug": "black-polo-shirts",
+"name": "Black polo shirts",
+"query": "black polo shirt",
+"under": "polo-shirts",
+"by": "colour"
+},
+{
+"slug": "white-polo-shirts",
+"name": "White polo shirts",
+"query": "white polo shirt",
+"under": "polo-shirts",
+"by": "colour"
+},
+{
+"slug": "navy-polo-shirts",
+"name": "Navy polo shirts",
+"query": "navy polo shirt",
+"under": "polo-shirts",
+"by": "colour"
+},
+{
+"slug": "blue-polo-shirts",
+"name": "Blue polo shirts",
+"query": "blue polo shirt",
+"under": "polo-shirts",
+"by": "colour"
+},
+{
+"slug": "jackets",
+"name": "Jackets",
+"query": "jacket",
+"under": "fashion",
+"by": "type"
+},
+{
+"slug": "mens-jackets",
+"name": "Men's jackets",
+"query": "mens jacket",
+"under": "jackets",
+"by": "type"
+},
+{
+"slug": "womens-jackets",
+"name": "Women's jackets",
+"query": "womens jacket",
+"under": "jackets",
+"by": "type"
+},
+{
+"slug": "puffer-jackets",
+"name": "Puffer jackets",
+"query": "puffer jacket",
+"under": "jackets",
+"by": "type"
+},
+{
+"slug": "waterproof-jackets",
+"name": "Waterproof jackets",
+"query": "waterproof jacket",
+"under": "jackets",
+"by": "type"
+},
+{
+"slug": "windbreakers",
+"name": "Windbreakers",
+"query": "windbreaker",
+"under": "jackets",
+"by": "type"
+},
+{
+"slug": "golf-jackets",
+"name": "Golf jackets",
+"query": "golf jacket",
+"under": "jackets",
+"by": "type"
+},
+{
+"slug": "motorcycle-jackets",
+"name": "Motorcycle jackets",
+"query": "motorcycle jacket",
+"under": "jackets",
+"by": "type"
+},
+{
+"slug": "bomber-jackets",
+"name": "Bomber jackets",
+"query": "bomber jacket",
+"under": "jackets",
+"by": "type"
+},
+{
+"slug": "black-jackets",
+"name": "Black jackets",
+"query": "black jacket",
+"under": "jackets",
+"by": "colour"
+},
+{
+"slug": "white-jackets",
+"name": "White jackets",
+"query": "white jacket",
+"under": "jackets",
+"by": "colour"
+},
+{
+"slug": "grey-jackets",
+"name": "Grey jackets",
+"query": "grey jacket",
+"under": "jackets",
+"by": "colour"
+},
+{
+"slug": "navy-jackets",
+"name": "Navy jackets",
+"query": "navy jacket",
+"under": "jackets",
+"by": "colour"
+},
+{
+"slug": "blue-jackets",
+"name": "Blue jackets",
+"query": "blue jacket",
+"under": "jackets",
+"by": "colour"
+},
+{
+"slug": "green-jackets",
+"name": "Green jackets",
+"query": "green jacket",
+"under": "jackets",
+"by": "colour"
+},
+{
+"slug": "red-jackets",
+"name": "Red jackets",
+"query": "red jacket",
+"under": "jackets",
+"by": "colour"
+},
+{
+"slug": "track-tops",
+"name": "Track tops",
+"query": "track top",
+"under": "fashion",
+"by": "type"
+},
+{
+"slug": "blazers",
+"name": "Blazers",
+"query": "blazer",
+"under": "fashion",
+"by": "type"
+},
+{
+"slug": "gilets",
+"name": "Gilets & body warmers",
+"query": "gilet",
+"under": "fashion",
+"by": "type"
+},
+{
+"slug": "dresses",
+"name": "Dresses",
+"query": "dress",
+"under": "fashion",
+"by": "type"
+},
+{
+"slug": "midi-dresses",
+"name": "Midi dresses",
+"query": "midi dress",
+"under": "dresses",
+"by": "type"
+},
+{
+"slug": "maxi-dresses",
+"name": "Maxi dresses",
+"query": "maxi dress",
+"under": "dresses",
+"by": "type"
+},
+{
+"slug": "mini-dresses",
+"name": "Mini dresses",
+"query": "mini dress",
+"under": "dresses",
+"by": "type"
+},
+{
+"slug": "satin-dresses",
+"name": "Satin dresses",
+"query": "satin dress",
+"under": "dresses",
+"by": "material"
+},
+{
+"slug": "floral-dresses",
+"name": "Floral dresses",
+"query": "floral dress",
+"under": "dresses",
+"by": "type"
+},
+{
+"slug": "black-dresses",
+"name": "Black dresses",
+"query": "black dress",
+"under": "dresses",
+"by": "colour"
+},
+{
+"slug": "blue-dresses",
+"name": "Blue dresses",
+"query": "blue dress",
+"under": "dresses",
+"by": "colour"
+},
+{
+"slug": "pink-dresses",
+"name": "Pink dresses",
+"query": "pink dress",
+"under": "dresses",
+"by": "colour"
+},
+{
+"slug": "green-dresses",
+"name": "Green dresses",
+"query": "green dress",
+"under": "dresses",
+"by": "colour"
+},
+{
+"slug": "skirts",
+"name": "Skirts",
+"query": "skirt",
+"under": "fashion",
+"by": "type"
+},
+{
+"slug": "midi-skirts",
+"name": "Midi skirts",
+"query": "midi skirt",
+"under": "skirts",
+"by": "type"
+},
+{
+"slug": "pleated-skirts",
+"name": "Pleated skirts",
+"query": "pleated skirt",
+"under": "skirts",
+"by": "type"
+},
+{
+"slug": "tennis-skirts",
+"name": "Tennis skirts",
+"query": "tennis skirt",
+"under": "skirts",
+"by": "type"
+},
+{
+"slug": "leggings",
+"name": "Leggings",
+"query": "leggings",
+"under": "fashion",
+"by": "type"
+},
+{
+"slug": "black-leggings",
+"name": "Black leggings",
+"query": "black leggings",
+"under": "leggings",
+"by": "colour"
+},
+{
+"slug": "flared-leggings",
+"name": "Flared leggings",
+"query": "flared leggings",
+"under": "leggings",
+"by": "type"
+},
+{
+"slug": "joggers",
+"name": "Joggers & tracksuit bottoms",
+"query": "joggers",
+"under": "fashion",
+"by": "type"
+},
+{
+"slug": "mens-joggers",
+"name": "Men's joggers",
+"query": "mens joggers",
+"under": "joggers",
+"by": "type"
+},
+{
+"slug": "womens-joggers",
+"name": "Women's joggers",
+"query": "womens joggers",
+"under": "joggers",
+"by": "type"
+},
+{
+"slug": "black-joggers",
+"name": "Black joggers",
+"query": "black joggers",
+"under": "joggers",
+"by": "colour"
+},
+{
+"slug": "white-joggers",
+"name": "White joggers",
+"query": "white joggers",
+"under": "joggers",
+"by": "colour"
+},
+{
+"slug": "grey-joggers",
+"name": "Grey joggers",
+"query": "grey joggers",
+"under": "joggers",
+"by": "colour"
+},
+{
+"slug": "navy-joggers",
+"name": "Navy joggers",
+"query": "navy joggers",
+"under": "joggers",
+"by": "colour"
+},
+{
+"slug": "blue-joggers",
+"name": "Blue joggers",
+"query": "blue joggers",
+"under": "joggers",
+"by": "colour"
+},
+{
+"slug": "green-joggers",
+"name": "Green joggers",
+"query": "green joggers",
+"under": "joggers",
+"by": "colour"
+},
+{
+"slug": "red-joggers",
+"name": "Red joggers",
+"query": "red joggers",
+"under": "joggers",
+"by": "colour"
+},
+{
+"slug": "pink-joggers",
+"name": "Pink joggers",
+"query": "pink joggers",
+"under": "joggers",
+"by": "colour"
+},
+{
+"slug": "trousers",
+"name": "Trousers",
+"query": "trousers",
+"under": "fashion",
+"by": "type"
+},
+{
+"slug": "mens-trousers",
+"name": "Men's trousers",
+"query": "mens trousers",
+"under": "trousers",
+"by": "type"
+},
+{
+"slug": "womens-trousers",
+"name": "Women's trousers",
+"query": "womens trousers",
+"under": "trousers",
+"by": "type"
+},
+{
+"slug": "cargo-trousers",
+"name": "Cargo trousers",
+"query": "cargo trousers",
+"under": "trousers",
+"by": "type"
+},
+{
+"slug": "chinos",
+"name": "Chinos",
+"query": "chinos",
+"under": "trousers",
+"by": "type"
+},
+{
+"slug": "wide-leg-trousers",
+"name": "Wide leg trousers",
+"query": "wide leg trousers",
+"under": "trousers",
+"by": "type"
+},
+{
+"slug": "jeans",
+"name": "Jeans",
+"query": "jeans",
+"under": "fashion",
+"by": "type"
+},
+{
+"slug": "black-trousers",
+"name": "Black trousers",
+"query": "black trousers",
+"under": "trousers",
+"by": "colour"
+},
+{
+"slug": "white-trousers",
+"name": "White trousers",
+"query": "white trousers",
+"under": "trousers",
+"by": "colour"
+},
+{
+"slug": "grey-trousers",
+"name": "Grey trousers",
+"query": "grey trousers",
+"under": "trousers",
+"by": "colour"
+},
+{
+"slug": "navy-trousers",
+"name": "Navy trousers",
+"query": "navy trousers",
+"under": "trousers",
+"by": "colour"
+},
+{
+"slug": "blue-trousers",
+"name": "Blue trousers",
+"query": "blue trousers",
+"under": "trousers",
+"by": "colour"
+},
+{
+"slug": "green-trousers",
+"name": "Green trousers",
+"query": "green trousers",
+"under": "trousers",
+"by": "colour"
+},
+{
+"slug": "red-trousers",
+"name": "Red trousers",
+"query": "red trousers",
+"under": "trousers",
+"by": "colour"
+},
+{
+"slug": "pink-trousers",
+"name": "Pink trousers",
+"query": "pink trousers",
+"under": "trousers",
+"by": "colour"
+},
+{
+"slug": "brown-trousers",
+"name": "Brown trousers",
+"query": "brown trousers",
+"under": "trousers",
+"by": "colour"
+},
+{
+"slug": "shorts",
+"name": "Shorts",
+"query": "shorts",
+"under": "fashion",
+"by": "type"
+},
+{
+"slug": "mens-shorts",
+"name": "Men's shorts",
+"query": "mens shorts",
+"under": "shorts",
+"by": "type"
+},
+{
+"slug": "womens-shorts",
+"name": "Women's shorts",
+"query": "womens shorts",
+"under": "shorts",
+"by": "type"
+},
+{
+"slug": "black-shorts",
+"name": "Black shorts",
+"query": "black shorts",
+"under": "shorts",
+"by": "colour"
+},
+{
+"slug": "white-shorts",
+"name": "White shorts",
+"query": "white shorts",
+"under": "shorts",
+"by": "colour"
+},
+{
+"slug": "grey-shorts",
+"name": "Grey shorts",
+"query": "grey shorts",
+"under": "shorts",
+"by": "colour"
+},
+{
+"slug": "navy-shorts",
+"name": "Navy shorts",
+"query": "navy shorts",
+"under": "shorts",
+"by": "colour"
+},
+{
+"slug": "blue-shorts",
+"name": "Blue shorts",
+"query": "blue shorts",
+"under": "shorts",
+"by": "colour"
+},
+{
+"slug": "green-shorts",
+"name": "Green shorts",
+"query": "green shorts",
+"under": "shorts",
+"by": "colour"
+},
+{
+"slug": "red-shorts",
+"name": "Red shorts",
+"query": "red shorts",
+"under": "shorts",
+"by": "colour"
+},
+{
+"slug": "swimwear",
+"name": "Swimwear",
+"query": "swimwear",
+"under": "fashion",
+"by": "type",
+"say": "swimwear items",
+"mass": true
+},
+{
+"slug": "hats",
+"name": "Hats",
+"query": "hat",
+"under": "fashion",
+"by": "type"
+},
+{
+"slug": "caps",
+"name": "Caps",
+"query": "cap",
+"under": "hats",
+"by": "type"
+},
+{
+"slug": "baseball-caps",
+"name": "Baseball caps",
+"query": "baseball cap",
+"under": "hats",
+"by": "type"
+},
+{
+"slug": "beanies",
+"name": "Beanies",
+"query": "beanie",
+"under": "hats",
+"by": "type"
+},
+{
+"slug": "bucket-hats",
+"name": "Bucket hats",
+"query": "bucket hat",
+"under": "hats",
+"by": "type"
+},
+{
+"slug": "gloves",
+"name": "Gloves",
+"query": "gloves",
+"under": "fashion",
+"by": "type"
+},
+{
+"slug": "belts",
+"name": "Belts",
+"query": "belt",
+"under": "fashion",
+"by": "type"
+},
+{
+"slug": "scarves",
+"name": "Scarves",
+"query": "scarf",
+"under": "fashion",
+"by": "type"
+},
+{
+"slug": "wallets",
+"name": "Wallets",
+"query": "wallet",
+"under": "fashion",
+"by": "type"
+},
+{
+"slug": "purses",
+"name": "Purses",
+"query": "purse",
+"under": "fashion",
+"by": "type"
+},
+{
+"slug": "handbags",
+"name": "Handbags",
+"query": "handbag",
+"under": "fashion",
+"by": "type"
+},
+{
+"slug": "bags",
+"name": "Bags",
+"query": "bag",
+"under": "fashion",
+"by": "type"
+},
+{
+"slug": "jumpsuits",
+"name": "Jumpsuits",
+"query": "jumpsuit",
+"under": "fashion",
+"by": "type"
+},
+{
+"slug": "vest-tops",
+"name": "Vest tops & tank tops",
+"query": "vest top",
+"under": "fashion",
+"by": "type"
+},
+{
+"slug": "tops",
+"name": "Tops",
+"query": "tops",
+"under": "fashion",
+"by": "type"
+},
+{
+"slug": "crop-tops",
+"name": "Crop tops",
+"query": "crop top",
+"under": "fashion",
+"by": "type"
+},
+{
+"slug": "blouses",
+"name": "Blouses",
+"query": "blouse",
+"under": "fashion",
+"by": "type"
+},
+{
+"slug": "pyjamas",
+"name": "Pyjamas",
+"query": "pyjamas",
+"under": "fashion",
+"by": "type"
+},
+{
+"slug": "tracksuits",
+"name": "Tracksuits",
+"query": "tracksuit",
+"under": "fashion",
+"by": "type"
+},
+{
+"slug": "co-ords",
+"name": "Co-ords",
+"query": "co ord set",
+"under": "fashion",
+"by": "type"
+},
+{
+"slug": "suits",
+"name": "Suits",
+"query": "suit",
+"under": "fashion",
+"by": "type"
+},
+{
+"slug": "skorts",
+"name": "Skorts",
+"query": "skort",
+"under": "fashion",
+"by": "type"
+},
+{
+"slug": "downlights",
+"name": "Downlights",
+"query": "downlight",
+"under": "lighting",
+"by": "type"
+},
+{
+"slug": "solar-lights",
+"name": "Solar lights",
+"query": "solar light",
+"under": "lighting",
+"by": "type"
+},
+{
+"slug": "bulkhead-lights",
+"name": "Bulkhead lights",
+"query": "bulkhead light",
+"under": "lighting",
+"by": "type"
+},
+{
+"slug": "rechargeable-lamps",
+"name": "Rechargeable lamps",
+"query": "rechargeable lamp",
+"under": "lighting",
+"by": "type"
+},
+{
+"slug": "reading-lamps",
+"name": "Reading lamps & lights",
+"query": "reading lamp",
+"under": "lighting",
+"by": "type"
+},
+{
+"slug": "step-lights",
+"name": "Step lights",
+"query": "step light",
+"under": "lighting",
+"by": "type"
+},
+{
+"slug": "flush-lights",
+"name": "Flush ceiling lights",
+"query": "flush light",
+"under": "lighting",
+"by": "type"
+},
+{
+"slug": "post-lights",
+"name": "Post lights",
+"query": "post light",
+"under": "outdoor-lights",
+"by": "type"
+},
+{
+"slug": "recessed-lights",
+"name": "Recessed lights",
+"query": "recessed light",
+"under": "lighting",
+"by": "type"
+},
+{
+"slug": "rattan-lights",
+"name": "Rattan lights",
+"query": "rattan lamp",
+"under": "lighting",
+"by": "material"
+},
+{
+"slug": "crystal-lights",
+"name": "Crystal lights",
+"query": "crystal lamp",
+"under": "lighting",
+"by": "material"
+},
+{
+"slug": "brass-lights",
+"name": "Brass lights",
+"query": "brass lamp",
+"under": "lighting",
+"by": "material"
+},
+{
+"slug": "glass-lights",
+"name": "Glass lights",
+"query": "glass lamp",
+"under": "lighting",
+"by": "material"
+},
+{
+"slug": "chrome-lights",
+"name": "Chrome lights",
+"query": "chrome lamp",
+"under": "lighting",
+"by": "material"
+},
+{
+"slug": "ceiling-fans",
+"name": "Ceiling fans",
+"query": "ceiling fan",
+"under": "lighting",
+"by": "type"
+},
+{
+"slug": "ceiling-fans-with-lights",
+"name": "Ceiling fans with lights",
+"query": "ceiling fan with light",
+"under": "ceiling-fans",
+"by": "type"
+},
+{
+"slug": "bathroom-ceiling-lights",
+"name": "Bathroom ceiling lights",
+"query": "bathroom ceiling light",
+"under": "bathroom-lights",
+"by": "type"
+},
+{
+"slug": "bathroom-wall-lights",
+"name": "Bathroom wall lights",
+"query": "bathroom wall light",
+"under": "bathroom-lights",
+"by": "type"
+},
+{
+"slug": "outdoor-ceiling-lights",
+"name": "Outdoor ceiling lights",
+"query": "outdoor ceiling light",
+"under": "ceiling-lights",
+"by": "type"
+},
+{
+"slug": "ceiling-spotlights",
+"name": "Ceiling spotlights",
+"query": "ceiling spotlight",
+"under": "ceiling-lights",
+"by": "type"
+},
+{
+"slug": "wall-spotlights",
+"name": "Wall spotlights",
+"query": "wall spotlight",
+"under": "wall-lights",
+"by": "type"
+},
+{
+"slug": "wall-lights-with-switch",
+"name": "Wall lights with a switch",
+"query": "wall light with switch",
+"under": "wall-lights",
+"by": "type"
+},
+{
+"slug": "antique-brass-ceiling-lights",
+"name": "Antique brass ceiling lights",
+"query": "antique brass ceiling light",
+"under": "ceiling-lights",
+"by": "material"
+},
+{
+"slug": "chrome-ceiling-lights",
+"name": "Chrome ceiling lights",
+"query": "chrome ceiling light",
+"under": "ceiling-lights",
+"by": "material"
+},
+{
+"slug": "wooden-ceiling-lights",
+"name": "Wooden ceiling lights",
+"query": "wood ceiling light",
+"under": "ceiling-lights",
+"by": "material"
+},
+{
+"slug": "ring-ceiling-lights",
+"name": "Ring ceiling lights",
+"query": "ring ceiling light",
+"under": "ceiling-lights",
+"by": "shape"
+},
+{
+"slug": "chrome-pendant-lights",
+"name": "Chrome pendant lights",
+"query": "chrome pendant light",
+"under": "pendant-lights",
+"by": "material"
+},
+{
+"slug": "smoked-glass-pendant-lights",
+"name": "Smoked glass pendant lights",
+"query": "smoked glass pendant light",
+"under": "pendant-lights",
+"by": "material"
+},
+{
+"slug": "copper-pendant-lights",
+"name": "Copper pendant lights",
+"query": "copper pendant light",
+"under": "pendant-lights",
+"by": "material"
+},
+{
+"slug": "linear-chandeliers",
+"name": "Linear chandeliers",
+"query": "linear chandelier",
+"under": "chandeliers",
+"by": "shape"
+},
+{
+"slug": "stainless-steel-wall-lights",
+"name": "Stainless steel wall lights",
+"query": "stainless steel wall light",
+"under": "wall-lights",
+"by": "material"
+},
+{
+"slug": "led-table-lamps",
+"name": "LED table lamps",
+"query": "led table lamp",
+"under": "table-lamps",
+"by": "type"
+},
+{
+"slug": "gold-table-lamps",
+"name": "Gold table lamps",
+"query": "gold table lamp",
+"under": "table-lamps",
+"by": "colour"
+},
+{
+"slug": "reading-floor-lamps",
+"name": "Reading floor lamps",
+"query": "reading floor lamp",
+"under": "floor-lamps",
+"by": "type"
+},
+{
+"slug": "dimmable-floor-lamps",
+"name": "Dimmable floor lamps",
+"query": "dimmable floor lamp",
+"under": "floor-lamps",
+"by": "type"
+},
+{
+"slug": "glass-floor-lamps",
+"name": "Glass floor lamps",
+"query": "glass floor lamp",
+"under": "floor-lamps",
+"by": "material"
+},
+{
+"slug": "gold-floor-lamps",
+"name": "Gold floor lamps",
+"query": "gold floor lamp",
+"under": "floor-lamps",
+"by": "colour"
+},
+{
+"slug": "led-downlights",
+"name": "LED downlights",
+"query": "led downlight",
+"under": "downlights",
+"by": "type"
+},
+{
+"slug": "white-downlights",
+"name": "White downlights",
+"query": "white downlight",
+"under": "downlights",
+"by": "colour"
+},
+{
+"slug": "led-spotlights",
+"name": "LED spotlights",
+"query": "led spotlight",
+"under": "spotlights",
+"by": "type"
+},
+{
+"slug": "black-spotlights",
+"name": "Black spotlights",
+"query": "black spotlight",
+"under": "spotlights",
+"by": "colour"
+},
+{
+"slug": "white-spotlights",
+"name": "White spotlights",
+"query": "white spotlight",
+"under": "spotlights",
+"by": "colour"
+},
+{
+"slug": "outdoor-wall-lights-with-sensor",
+"name": "Outdoor wall lights with a sensor",
+"query": "outdoor wall light sensor",
+"under": "outdoor-wall-lights",
+"by": "type"
+},
+{
+"slug": "up-and-down-outdoor-wall-lights",
+"name": "Up and down outdoor wall lights",
+"query": "up down outdoor wall light",
+"under": "outdoor-wall-lights",
+"by": "type"
+},
+{
+"slug": "anthracite-outdoor-wall-lights",
+"name": "Anthracite outdoor wall lights",
+"query": "anthracite outdoor wall light",
+"under": "outdoor-wall-lights",
+"by": "colour"
+},
+{
+"slug": "white-outdoor-wall-lights",
+"name": "White outdoor wall lights",
+"query": "white outdoor wall light",
+"under": "outdoor-wall-lights",
+"by": "colour"
+},
+{
+"slug": "golf-balls",
+"name": "Golf balls",
+"query": "golf balls",
+"under": "sports",
+"by": "type"
+},
+{
+"slug": "golf-drivers",
+"name": "Golf drivers",
+"query": "golf driver",
+"under": "sports",
+"by": "type"
+},
+{
+"slug": "golf-irons",
+"name": "Golf irons",
+"query": "golf irons",
+"under": "sports",
+"by": "type"
+},
+{
+"slug": "putters",
+"name": "Putters",
+"query": "putter",
+"under": "sports",
+"by": "type"
+},
+{
+"slug": "golf-bags",
+"name": "Golf bags",
+"query": "golf bag",
+"under": "sports",
+"by": "type"
+},
+{
+"slug": "golf-trolleys",
+"name": "Golf trolleys",
+"query": "golf trolley",
+"under": "sports",
+"by": "type"
+},
+{
+"slug": "golf-gloves",
+"name": "Golf gloves",
+"query": "golf gloves",
+"under": "sports",
+"by": "type"
+},
+{
+"slug": "trampolines",
+"name": "Trampolines",
+"query": "trampoline",
+"under": "sports",
+"by": "type"
+},
+{
+"slug": "barbells",
+"name": "Barbells",
+"query": "barbell",
+"under": "sports",
+"by": "type"
+},
+{
+"slug": "resistance-bands",
+"name": "Resistance bands",
+"query": "resistance band",
+"under": "sports",
+"by": "type"
+},
+{
+"slug": "yoga-mats",
+"name": "Yoga mats",
+"query": "yoga mat",
+"under": "sports",
+"by": "type"
+},
+{
+"slug": "skipping-ropes",
+"name": "Skipping ropes",
+"query": "skipping rope",
+"under": "sports",
+"by": "type"
+},
+{
+"slug": "gazebos",
+"name": "Gazebos",
+"query": "gazebo",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "garden-sheds",
+"name": "Garden sheds",
+"query": "garden shed",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "plant-pots",
+"name": "Plant pots & planters",
+"query": "plant pot",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "parasols",
+"name": "Parasols",
+"query": "parasol",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "folding-chairs",
+"name": "Folding chairs",
+"query": "folding chair",
+"under": "chairs",
+"by": "type"
+},
+{
+"slug": "high-back-chairs",
+"name": "High back chairs",
+"query": "high back chair",
+"under": "chairs",
+"by": "type"
+},
+{
+"slug": "curved-sofas",
+"name": "Curved sofas",
+"query": "curved sofa",
+"under": "sofas",
+"by": "shape"
+},
+{
+"slug": "recliner-armchairs",
+"name": "Recliner armchairs",
+"query": "recliner armchair",
+"under": "armchairs",
+"by": "type"
+},
+{
+"slug": "foam-mattresses",
+"name": "Foam mattresses",
+"query": "foam mattress",
+"under": "mattresses",
+"by": "type"
+},
+{
+"slug": "garden-sofas",
+"name": "Garden sofas",
+"query": "garden sofa",
+"under": "garden-furniture",
+"by": "type"
+},
+{
+"slug": "sun-loungers",
+"name": "Sun loungers",
+"query": "sun lounger",
+"under": "garden-furniture",
+"by": "type"
+},
+{
+"slug": "garden-tables",
+"name": "Garden tables",
+"query": "garden table",
+"under": "garden-furniture",
+"by": "type"
+},
+{
+"slug": "leather-beds",
+"name": "Leather beds",
+"query": "leather bed",
+"under": "beds",
+"by": "material"
+},
+{
+"slug": "console-tables-with-drawers",
+"name": "Console tables with drawers",
+"query": "console table with drawers",
+"under": "console-tables",
+"by": "type"
+},
+{
+"slug": "glass-coffee-tables",
+"name": "Glass coffee tables",
+"query": "glass coffee table",
+"under": "coffee-tables",
+"by": "material"
+},
+{
+"slug": "ceramic-dining-tables",
+"name": "Ceramic dining tables",
+"query": "ceramic dining table",
+"under": "dining-tables",
+"by": "material"
+},
+{
+"slug": "gold-necklaces",
+"name": "Gold necklaces",
+"query": "gold necklace",
+"under": "necklaces",
+"by": "metal"
+},
+{
+"slug": "pendant-necklaces",
+"name": "Pendant necklaces",
+"query": "pendant necklace",
+"under": "necklaces",
+"by": "type"
+},
+{
+"slug": "cross-necklaces",
+"name": "Cross necklaces",
+"query": "cross necklace",
+"under": "necklaces",
+"by": "type"
+},
+{
+"slug": "chain-necklaces",
+"name": "Chains & chain necklaces",
+"query": "chain necklace",
+"under": "necklaces",
+"by": "type"
+},
+{
+"slug": "gold-bracelets",
+"name": "Gold bracelets",
+"query": "gold bracelet",
+"under": "bracelets",
+"by": "metal"
+},
+{
+"slug": "chain-bracelets",
+"name": "Chain bracelets",
+"query": "chain bracelet",
+"under": "bracelets",
+"by": "type"
+},
+{
+"slug": "gold-rings",
+"name": "Gold rings",
+"query": "gold ring",
+"under": "rings",
+"by": "metal"
+},
+{
+"slug": "eternity-rings",
+"name": "Eternity rings",
+"query": "eternity ring",
+"under": "rings",
+"by": "type"
+},
+{
+"slug": "cufflinks",
+"name": "Cufflinks",
+"query": "cufflinks",
+"under": "jewellery-and-watches",
+"by": "type"
+},
+{
+"slug": "brooches",
+"name": "Brooches",
+"query": "brooch",
+"under": "jewellery-and-watches",
+"by": "type"
+},
+{
+"slug": "body-jewellery",
+"name": "Body jewellery",
+"query": "body jewellery",
+"under": "jewellery-and-watches",
+"by": "type",
+"say": "pieces of body jewellery",
+"mass": true
+},
+{
+"slug": "jewellery-boxes",
+"name": "Jewellery boxes",
+"query": "jewellery box",
+"under": "jewellery-and-watches",
+"by": "type"
+},
+{
+"slug": "body-mists",
+"name": "Body mists",
+"query": "body mist",
+"under": "perfume",
+"by": "type"
+},
+{
+"slug": "unisex-perfumes",
+"name": "Unisex perfumes",
+"query": "unisex perfume",
+"under": "perfume",
+"by": "type"
+},
+{
+"slug": "60ml-perfumes",
+"name": "60ml perfumes",
+"query": "60ml perfume",
+"under": "perfume",
+"by": "size"
+},
+{
+"slug": "75ml-perfumes",
+"name": "75ml perfumes",
+"query": "75ml perfume",
+"under": "perfume",
+"by": "size"
+},
+{
+"slug": "80ml-perfumes",
+"name": "80ml perfumes",
+"query": "80ml perfume",
+"under": "perfume",
+"by": "size"
+},
+{
+"slug": "200ml-perfumes",
+"name": "200ml perfumes",
+"query": "200ml perfume",
+"under": "perfume",
+"by": "size"
+},
+{
+"slug": "coffee-machines",
+"name": "Coffee machines",
+"query": "coffee machine",
+"under": "kitchen",
+"by": "type"
+},
+{
+"slug": "kettles",
+"name": "Kettles",
+"query": "kettle",
+"under": "kitchen",
+"by": "type"
+},
+{
+"slug": "toasters",
+"name": "Toasters",
+"query": "toaster",
+"under": "kitchen",
+"by": "type"
+},
+{
+"slug": "microwaves",
+"name": "Microwaves",
+"query": "microwave",
+"under": "kitchen",
+"by": "type"
+},
+{
+"slug": "blenders",
+"name": "Blenders",
+"query": "blender",
+"under": "kitchen",
+"by": "type"
+},
+{
+"slug": "hand-blenders",
+"name": "Hand blenders",
+"query": "hand blender",
+"under": "kitchen",
+"by": "type"
+},
+{
+"slug": "cookware-sets",
+"name": "Cookware sets",
+"query": "cookware set",
+"under": "kitchen",
+"by": "type"
+},
+{
+"slug": "frying-pans",
+"name": "Frying pans",
+"query": "frying pan",
+"under": "kitchen",
+"by": "type"
+},
+{
+"slug": "mugs",
+"name": "Mugs",
+"query": "mug",
+"under": "kitchen",
+"by": "type"
+},
+{
+"slug": "drinking-glasses",
+"name": "Drinking glasses",
+"query": "drinking glasses",
+"under": "kitchen",
+"by": "type"
+},
+{
+"slug": "air-fryers",
+"name": "Air fryers",
+"query": "air fryer",
+"under": "kitchen",
+"by": "type"
+},
+{
+"slug": "slow-cookers",
+"name": "Slow cookers",
+"query": "slow cooker",
+"under": "kitchen",
+"by": "type"
+},
+{
+"slug": "water-bottles",
+"name": "Water bottles",
+"query": "water bottle",
+"under": "kitchen",
+"by": "type"
+},
+{
+"slug": "hip-flasks",
+"name": "Hip flasks",
+"query": "hip flask",
+"under": "kitchen",
+"by": "type"
+},
+{
+"slug": "board-games",
+"name": "Board games",
+"query": "board game",
+"under": "toys-and-games",
+"by": "type"
+},
+{
+"slug": "jigsaw-puzzles",
+"name": "Jigsaw puzzles",
+"query": "jigsaw puzzle",
+"under": "toys-and-games",
+"by": "type"
+},
+{
+"slug": "card-games",
+"name": "Card games",
+"query": "card game",
+"under": "toys-and-games",
+"by": "type"
+},
+{
+"slug": "building-blocks",
+"name": "Building blocks",
+"query": "building blocks",
+"under": "toys-and-games",
+"by": "type"
+},
+{
+"slug": "dice-sets",
+"name": "Dice sets",
+"query": "dice",
+"under": "toys-and-games",
+"by": "type"
+},
+{
+"slug": "chess-sets",
+"name": "Chess sets",
+"query": "chess set",
+"under": "toys-and-games",
+"by": "type"
+},
+{
+"slug": "action-figures",
+"name": "Action figures",
+"query": "action figure",
+"under": "toys-and-games",
+"by": "type"
+},
+{
+"slug": "soft-toys",
+"name": "Soft toys",
+"query": "soft toy",
+"under": "toys-and-games",
+"by": "type"
+},
+{
+"slug": "lego",
+"name": "LEGO",
+"query": "lego",
+"under": "toys-and-games",
+"by": "type"
+}
+]
