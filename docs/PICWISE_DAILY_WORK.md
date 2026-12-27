@@ -21,6 +21,8 @@ to decide; he is told only when he is needed (the scheduled task's prompt, WHEN 
 promotion of the shops that pay, the next round of applications once visitors come, and the approved
 shops on the site are not asked again.
 
+**His word, 27/12, about 15:00 Athens** (in the daily task's session, asking whether the report's price figures, ▼2,683 ▲914 and about 37,000 changes in a week, should go on the site for Google): «Εσύ αποφασίζεις αφού εσύ είσαι ο μάνατζερ ... ισχύει το είσαι manager μέχρι να το ανακαλέσω»: the role stands until he takes it back. Decided: no raw site-wide counts on a page (nobody searches them, they change every night, and some falls are only a shop's raised price brought back, which shown as falls would mislead); the same data, per department and per kind, with the real falls told apart from prices that only came back, is what the page `/uk-price-check` (the session of his Project, up with `claude/price-check` on 28/12, in the sitemap) and the categories' pages ("what came down in 30 nights") already give. Per kind further only once Google is seen reading them.
+
 **His word on questions, 26/12, 14:16 Athens:** «μου όμως της ερωτήσεις με τη μορφή λίστας για να μπορώ να
 τις έχω μαζεμένες και να τις απαντάω μία-μία». Whatever waits for him is put as one numbered list, all the open
 ones together, each a line or two with what is proposed; a question keeps its number until he answers it. The list
