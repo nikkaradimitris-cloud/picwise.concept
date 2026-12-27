@@ -654,13 +654,16 @@ class ThingsNoShopHasTests(unittest.TestCase):
             ("Wicker Moses Basket with Stand", "Baby & Toddler > Nursery"),
             ("Black Leather Watch Strap 20mm", "Apparel & Accessories > Jewelry > Watch Accessories"),
             ("Fixturon Sound Machine with Clock", "Health & Beauty > Personal Care > Sleeping Aids"),
+            ("Leather Watch Box for Men 12 Slot", "Apparel & Accessories > Jewelry > Watch Accessories"),
+            ("Fixturon 4KW LPG CO2 Generator", "Home & Garden > Lawn & Garden > Gardening"),
+            ("Pretty Scented Roses & Freesias", "Arts & Entertainment > Party & Celebration > Gift Giving > Fresh Cut Flowers"),
         )
-        for query, title in (("keyring", rows[0][0]), ("personalised keyring", rows[0][0]), ("red cushion", rows[1][0]), ("door wedge", rows[2][0]),
+        for query, title in (("watch box", rows[6][0]), ("mens watch box", rows[6][0]), ("flowers", rows[8][0]), ("keyring", rows[0][0]), ("personalised keyring", rows[0][0]), ("red cushion", rows[1][0]), ("door wedge", rows[2][0]),
                              ("moses basket", rows[3][0]), ("leather watch strap", rows[4][0])):
             with self.subTest(query=query):
                 self.assertEqual(self._found(query, *rows), {title})
-        # A door is no wedge, and a clock no machine that has one.
-        for query in ("door", "clock"):
+        # A door is no wedge, a clock no machine that has one, a generator none of a gardener's gases; no keyring is a blue one.
+        for query in ("door", "clock", "generator", "blue keyring"):
             with self.subTest(query=query):
                 self.assertEqual(self._found(query, *rows), set())
 

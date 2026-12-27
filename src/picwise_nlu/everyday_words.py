@@ -232,6 +232,8 @@ _ON_THE_SHELF: dict[str, tuple[tuple[re.Pattern[str], str], ...]] = {
     "hats": _rules((r"(?<!\w)(?:caps?|hats?|beanies?|visor)(?!\w)", "hat")),
     "gloves & mittens": _rules((r"(?<!\w)(?:gloves?|mitts?|mittens?)(?!\w)", "gloves")),
     "cosmetic & toiletry bags": _rules((r"(?<!\w)(?:bag|pouch|case)(?!\w)", "makeup_bag")),
+    # A florist's titles are its bouquets' names: "Pretty Scented Roses & Freesias".
+    "fresh cut flowers": _rules((r"", "flowers")),
     "vases": _rules((r"(?<!\w)vases?(?!\w)", "vase")),
     "axes": _rules((r"(?<!\w)(?:axes?|hatchets?|mauls?)(?!\w)", "axe")),
     "umbrellas": _rules((r"(?<!\w)umbrellas?(?!\w)", "umbrella")),

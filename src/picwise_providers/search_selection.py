@@ -2989,39 +2989,52 @@ def _none_of_the_narrower_kind(
     return replace(empty, try_first=str(broader.primary_english or "") if broader is not None else "")
 
 
-# Where a title stops naming its product: "Wicker Moses Basket with Stand", "Velvet Cushion - Red".
-_TITLE_NAMES_UNTIL_RE = re.compile(r"\s(?:with|for|in|by|from)\s|\s[-\u2013\u2014|]\s|[,(|]", flags=re.IGNORECASE)
+# Where a title stops naming its product: "Wicker Moses Basket with Stand", "Velvet Cushion - Red", "Cushions/Covers".
+_TITLE_NAMES_UNTIL_RE = re.compile(r"\s(?:with|for|in|by|from)\s|\s[-\u2013\u2014|]\s|[,(|/]", flags=re.IGNORECASE)
 
 
-def _called_so_by_their_titles(
+def _called_so_by_their_shop(
     reading: ConceptReading, eligible: tuple[ProviderProduct, ...], eligible_fields: tuple[dict[str, str], ...]
 ) -> list[tuple[ProviderProduct, dict[str, str]]]:
     """Where no product is of a kind that the search calls by a name no title is trusted with ("keyring", "door", "throw"):
-    those no kind was read for, or that were read as something's accessory ("Leather Watch Box"), whose own title calls them so.
-    The name must be what the title names, its last word before "with" or a dash ("Personalised Keyring", and no "Sound Machine
-    with Clock"); with every other word of the search in it too, they say which thing is meant, and the name may stand anywhere
-    in the title of a product of no kind ("door wedge", "moses basket")."""
+    those no kind was read for, or that were read as something's accessory ("Leather Watch Box"), whose shop calls them so.
+
+    The name alone: Google's shelf is one of the kind's names ("Personalised Keyring" on "Keychains", and no "CO2 Generator"
+    among a gardener's things for "generator"). A name of two words that the title ends with ("Leather Watch Box for Men"), or
+    other words of the search, all of them in the title, say which thing is meant: "door wedge", "moses basket", "leather
+    watch strap"."""
     concept = get_product_concepts_by_id().get(str(reading.concept_id))
     words = list(reading.concept_words)
     if concept is None or not words or " ".join(words) not in concept.weak:
         return []
-    named = r"[\s-]+".join([*map(re.escape, words[:-1]), rf"(?:{'|'.join(map(re.escape, _word_forms(words[-1])))})"])
-    anywhere = re.compile(rf"(?<!\w){named}(?!\w)", flags=re.IGNORECASE)
-    last = re.compile(rf"(?<!\w){named}(?:\s+(?:\S*\d\S*|single|double|king|super|size|small|medium|large|set|pack))*\Z", flags=re.IGNORECASE)
+    of_the_name = {form for word in (*words, *reading.name_words) for form in _word_forms(word)}
     others = [
         re.compile(rf"(?<!\w)(?:{'|'.join(map(re.escape, _word_forms(term)))})(?!\w)", flags=re.IGNORECASE)
         for term in reading.filters
-        if term not in _CONNECTIVE_TOKENS
+        if term not in _CONNECTIVE_TOKENS and term not in of_the_name
     ]
+    typed = r"[\s-]+".join([*map(re.escape, words[:-1]), rf"(?:{'|'.join(map(re.escape, _word_forms(words[-1])))})"])
+    typed_anywhere = re.compile(rf"(?<!\w)(?:{typed})(?!\w)", flags=re.IGNORECASE)
+    any_name = _kind_name_pattern(concept.concept_id)
+    a_shelf = re.compile(any_name, flags=re.IGNORECASE)
+    named_last = re.compile(
+        rf"(?<!\w)(?:{any_name})(?:\s+(?:\S*\d\S*|single|double|king|super|size|small|medium|large|set|pack))*\Z", flags=re.IGNORECASE
+    )
+    typed_last = re.compile(rf"(?<!\w)(?:{typed})(?:\s+(?:\S*\d\S*|set|pack))*\Z", flags=re.IGNORECASE)
     index = _kind_index(eligible, eligible_fields)
     places = []
-    for held, of_no_kind in ((index.no_kind, True), (index.by_kind.get(ACCESSORY_MARKER) or (), False)):
+    for held, an_accessory in ((index.no_kind, False), (index.by_kind.get(ACCESSORY_MARKER) or (), True)):
         for place in held:
-            title = " ".join(str(eligible[place].title or "").split())
-            if anywhere.search(title) and (
-                (of_no_kind and others and all(word.search(title) for word in others))
-                or last.search(_TITLE_NAMES_UNTIL_RE.split(title, maxsplit=1)[0])
-            ):
+            product = eligible[place]
+            title = " ".join(str(product.title or "").split())
+            if not all(word.search(title) for word in others):
+                continue
+            what_it_is = _TITLE_NAMES_UNTIL_RE.split(title, maxsplit=1)[0]
+            called = (bool(others) and typed_anywhere.search(title)) or (len(words) > 1 and typed_last.search(what_it_is))
+            if not called:
+                shelf = str(product.category_text or "").rsplit(">", 1)[-1]
+                called = any(a_shelf.fullmatch(part.strip()) for part in re.split(r"[&,]|\sand\s", shelf))
+            if called and (not an_accessory or named_last.search(what_it_is)):
                 places.append(place)
     return [(eligible[place], eligible_fields[place]) for place in sorted(places)]
 
@@ -3092,7 +3105,7 @@ def _select_products_for_concept(
     closed = category_scope.kind_closed(concept_id)
     members = members_for(concept_id) or list(set_apart)
     if not members and not closed:
-        members = _called_so_by_their_titles(reading, eligible, eligible_fields)
+        members = _called_so_by_their_shop(reading, eligible, eligible_fields)
     if (not members and reading.fallback_concept_id and not closed
             and not category_scope.kind_closed(reading.fallback_concept_id)):
         # None of the narrower kind ("σκούπα ρομπότ"): answer with the broader kind it

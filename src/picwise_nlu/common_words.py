@@ -33,58 +33,58 @@ SPELT_RIGHT = frozenset(
     conditioned conditions congolese connolly consults contains controlled controversy cookbooks cooked cookery
     coombs coors corrigan corset cough countess coven covert covet cries criss crouch crouched crunches cuddling
     cultivars cultivate cultivated curtail curtin cutler dapper dares darth datasets daybreak daydream deems
-    delights diarrhea diced diggs dior dipper disappears disperse divas dobbs dolph donne doris dorms doro downright
-    dr draper dreamers drove droves drummers dryness ducks duets duress dwellers ealing easing eating emulator
-    escorted facet facets fangs farewell fawcett feces fenced fertilized fetching filtering finns fireball flames
-    florian flowered flowery fodder folded follower followers foothills footsteps forest forests forrest fortress
-    fortresses foundational founders fragrant frans frazer fringe fringes frontier frontiers gameplay gardener
-    gardeners gauss generate generated generates generation generations giles gilles gillette gills ginny glover
-    goodwood goulding grail grainger grander grandeur greenleaf griggs grille grimm grins groove grooves grove
-    groves guitarist haddock hairdresser hairdressers hairless hairline halfback halts hamper handbook handicap
-    handmade handsome hannibal hardball hardline hardwick hatched hatcher hatchery hates header headers headless
-    headlight headlights headline headlines headshot headstone healer healers heals heather hella hello hells helms
-    helmut helps hesse hester highlight highlighted highlights highness hills hitchens hobbs hodge hodges holler
-    holly homemade homepage homie homies homme hooker hookers hooper hooters hosts hotter hottie howdy howie hoyer
-    hulls hummer hyatt impactful innes insolent interpol involves irony jacked jagger jeanne joker jokers journalism
-    journalist journeys jumped kettering keywords kindly kindness laborers laden lager lagged lagging lagos laker
-    lakers lambs laminated lander landslide landslides langer larger later latte lattes lauder leanings leonard
-    leonardo leopard leopards letting lifeless llama llamas loader loaders loathe lodgings logos loneliness lumps
-    luncheon malek males manager managers mariners marked market marketers markets marques marquess marquette
-    marquez marquis matters medicinal messaged messages microbes mille miller millers millimeter millimeters mince
-    minced miner miners minor minors mistresses modes monitored monsters moose morse moser motorola mountainside
-    moussa mousse mowed mufti nailed nanny napier naples natty navies omens owens paddock paine painter painters
-    pairings palatable palate palpable pansy panthers panting panty paolo parallel parallels parenting parke parkes
-    parma parse passover patter patti pawns payments peace peasants pease peeps peers pence penchant pending penis
-    pennant penning penny personas peter peters phoned phony piers pigments pilot pilots pinching pines pioneers
-    pitfalls pitts placer planar plastered plata plated plato platte plots plumbers plunder plunged plunkett poets
-    pokes polio polis polished polly polymers ponce ponder ponies ponte poole poorest popes porridge porter porters
-    poses posner posted postures potable potters potts potus pours powerfully pratt prays premiers pride prides
-    prime primed primes princess processed processes procession processions professor professors projected proms
-    prone propagate propagated prosecutor prosecutors prospect protests publisher publishers puddle puddles punisher
-    punter punters purge purges pursue pursues puzzled quill quits radiated radiates radiation radius ranchers ratio
-    ratios razer realtors reaper reassess redefine referring refrigerated research researched researcher researchers
-    researches retainer retainers reuters riffs ringo riveted roars robbed robben robbie robby robles rooster
-    roosters roper roseanne roster rosters route routed routes sadder saeed safest sages sakes salle sanderson
-    sandler sanger saunders saves scammer scammers scandal scandals scanned scares scariest scarlett scary scorer
-    scorers scratchy scrolled scrum seaboard seater selves sender serve served serves setter setters settle
-    settlement settlements settlers settles sever severing shaffer sharpened sharpness shatter shatters shaved
-    shaven shearing shedding sheen shelling shelly shelved shielding shilling shimmering shipper shippers ships
-    shire shiro shiver shivering shivers shone shook shoot shooter shooters shore shorty shotguns shouts shoved
-    showered shreds shudder shuts simmering sings sinus siren skilled skimming skipper skips skittles slade slander
-    slaps sleek sleepover sleet slimming slipped slippery slits sludge smelling smelting sneaked snickers snipe
-    sniper snipers snort soars sodium sodom sofia soldiers spanned spare spares spate spelling spider spiders spock
-    spode spooner spotter sprayed squatters stapleton starlight stave steed steelers steve still stills stink stinks
-    stirring stockport stockton stoke stood stoop store stowe straighten straightened strangling stricter striker
-    strikers stringer stripped stroll strolled stronger stutter sucks summertime summit summits supplemental
-    supplemented sutter swaps swarming swearing swelling swingers swinging swirling tacky talbot taller tallies
-    tally tapas taped tapped teamsters teaspoons teeny telephoned teller tellers tells tends tenet tenets tenth
-    tenths terre terry tessa texts three threes threw thrillers throes thrown tides tiger tigers tight tiled tilly
-    tired title titles toasted tommy toned tones tonne tonnes topsy torah torched torre torres toughest tracey tracy
-    trained trainee trainees traitors trams tranny trans traveling travelling treatises trent trickier tricky trier
-    trimmed trinkets triplets tripped troops tully twilight tyler tyrell undersea underway underwent unitary valle
-    ventures videotape villains ville wales walled waller wally walmart washed watchdog watched watcher watchers
-    watchman watchmen weekly weeks welded weller welles whine whines whiskers whitening whiteside wider wilder willy
-    winchester wing wings winks winner winners winnie wiped wiser witch witches witness wives woolly workbook
-    worksheet wretch wretched wynne
+    delights diarrhea diced diggs dior dipper disappears disperse divas dobbs dolph donne doorman doorways doris
+    dormant dorms doro downright dr draper dreamers drove droves drummers dryness ducks duets duress dwellers ealing
+    easing eating emulator escorted facet facets fangs farewell fawcett feces fenced fertilized fetching filtering
+    finns fireball flames florian flowered flowery fodder folded follower followers foothills footsteps forest
+    forests forrest fortress fortresses foundational founders fragrant frans frazer fringe fringes frontier
+    frontiers gameplay gardener gardeners gauss generate generated generates generation generations giles gilles
+    gillette gills ginny glover goodwood goulding grail grainger grander grandeur greenleaf griggs grille grimm
+    grins groove grooves grove groves guitarist haddock hairdresser hairdressers hairless hairline halfback halts
+    hamper handbook handicap handmade handsome hannibal hardball hardline hardwick hatched hatcher hatchery hates
+    header headers headless headlight headlights headline headlines headshot headstone healer healers heals heather
+    hella hello hells helms helmut helps hesse hester highlight highlighted highlights highness hills hitchens hobbs
+    hodge hodges holler holly homemade homepage homie homies homme hooker hookers hooper hooters hosts hotter hottie
+    howdy howie hoyer hulls hummer hyatt impactful innes insolent interpol involves irony jacked jagger jeanne joker
+    jokers journalism journalist journeys jumped kettering keywords kindly kindness laborers laden lager lagged
+    lagging lagos laker lakers lambs laminated lander landslide landslides langer larger later latte lattes lauder
+    leanings leonard leonardo leopard leopards letting lifeless llama llamas loader loaders loathe lodgings logos
+    loneliness lumps luncheon malek males manager managers mariners marked market marketers markets marques marquess
+    marquette marquez marquis matters medicinal messaged messages microbes mille miller millers millimeter
+    millimeters mince minced miner miners minor minors mistresses modes monitored monsters moose morse moser
+    motorola mountainside moussa mousse mowed mufti nailed nanny napier naples natty navies omens owens paddock
+    paine painter painters pairings palatable palate palpable pansy panthers panting panty paolo parallel parallels
+    parenting parke parkes parma parse passover patter patti pawns payments peace peasants pease peeps peers pence
+    penchant pending penis pennant penning penny personas peter peters phoned phony piers pigments pilot pilots
+    pinching pines pioneers pitfalls pitts placer planar plastered plata plated plato platt platte plots plumbers
+    plunder plunged plunkett poets pokes polio polis polished polly polymers ponce ponder ponies ponte poole poorest
+    popes porridge porter porters poses posner posted postures potable potters potts potus pours powerfully pratt
+    prays premiers pride prides prime primed primes princess processed processes procession processions professor
+    professors projected proms prone propagate propagated prosecutor prosecutors prospect protests publisher
+    publishers puddle puddles punisher punter punters purge purges pursue pursues puzzled quill quits radiated
+    radiates radiation radius ranchers ratio ratios razer realtors reaper reassess redefine referring refrigerated
+    research researched researcher researchers researches retainer retainers reuters riffs ringo riveted roars
+    robbed robben robbie robby robles rooster roosters roper roseanne roster rosters route routed routes sadder
+    saeed safest sages sakes salle sanderson sandler sanger saunders saves scammer scammers scandal scandals scanned
+    scares scariest scarlett scary scorer scorers scratchy scrolled scrum seaboard seater selves sender serve served
+    serves setter setters settle settlement settlements settlers settles sever severing shaffer sharpened sharpness
+    shatter shatters shaved shaven shearing shedding sheen shelling shelly shelved shielding shilling shimmering
+    shipper shippers ships shire shiro shiver shivering shivers shone shook shoot shooter shooters shore shorty
+    shotguns shouts shoved showered shreds shudder shuts simmering sings sinus siren skilled skimming skipper skips
+    skittles slade slander slaps sleek sleepover sleet slimming slipped slippery slits sludge smelling smelting
+    sneaked snickers snipe sniper snipers snort soars sodium sodom sofia soldiers spanned spare spares spate
+    spelling spider spiders spock spode spooner spotter sprayed squatters stapleton starlight stave steed steelers
+    steve still stills stink stinks stirring stockport stockton stoke stood stoop store stowe straighten
+    straightened strangling stricter striker strikers stringer stripped stroll strolled stronger stutter sucks
+    summertime summit summits supplemental supplemented sutter swaps swarming swearing swelling swingers swinging
+    swirling tacky talbot taller tallies tally tapas taped tapped teamsters teaspoons teeny telephoned teller
+    tellers tells tends tenet tenets tenth tenths terre terry tessa texts three threes threw thrillers throes thrown
+    tides tiger tigers tight tiled tilly tired title titles toasted tommy toned tones tonne tonnes topsy torah
+    torched torre torres toughest tracey tracy trained trainee trainees traitors trams tranny trans traveling
+    travelling treatises trent trickier tricky trier trimmed trinkets triplets tripped troops tully twilight tyler
+    tyrell undersea underway underwent unitary valle ventures videotape villains ville wales walled waller wally
+    walmart washed watchdog watched watcher watchers watchman watchmen weekly weeks welded weller welles whine
+    whines whiskers whitening whiteside wider wilder willy winchester wing wings winks winner winners winnie wiped
+    wiser witch witches witness wives woolly workbook worksheet wretch wretched wynne
     """.split()
 )

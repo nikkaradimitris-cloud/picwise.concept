@@ -776,13 +776,13 @@ tape|HT||~tape,~tapes,duct tape,gaffer tape,masking tape,parcel tape,packing tap
 basket|FU||~basket,~baskets,storage basket,storage baskets,wicker basket,wicker baskets,log basket,log baskets|καλάθι,καλάθια
 laundry_basket|FU||laundry basket,laundry baskets,washing basket,washing baskets,laundry bin,laundry bins,laundry hamper,laundry hampers|καλάθι άπλυτων,καλάθια άπλυτων
 hanging_basket|GA||hanging basket,hanging baskets|κρεμαστό καλάθι,κρεμαστά καλάθια
-picnic_basket|BK||picnic basket,picnic baskets,picnic hamper,picnic hampers|καλάθι πικνίκ,καλάθια πικνίκ
+picnic_basket|KI||picnic basket,picnic baskets,picnic hamper,picnic hampers|καλάθι πικνίκ,καλάθια πικνίκ
 bowl|KI||~bowl,~bowls,mixing bowl,mixing bowls,salad bowl,salad bowls,cereal bowl,cereal bowls,pasta bowl,pasta bowls,fruit bowl,fruit bowls,serving bowl,serving bowls|μπολ
 serving_tray|KI||~tray,~trays,serving tray,serving trays,tea tray,tea trays,lap tray,lap trays,breakfast tray,breakfast trays|δίσκος σερβιρίσματος,δίσκοι σερβιρίσματος
 kitchen_island|FU||~kitchen island,~kitchen islands|νησίδα κουζίνας
 coffee_filter|KI||~coffee filter,~coffee filters,~coffee filter paper,~coffee filter papers|φίλτρα καφέ
 shutters|FU||~shutter,~shutters,~window shutter,~window shutters,plantation shutters|παντζούρια
-flowers|GA||~flowers,~bouquet,~bouquets,~artificial flower,~artificial flowers,~fake flowers,~dried flowers|λουλούδια,μπουκέτο,μπουκέτα
+flowers|GA||~flowers,~bouquet,~bouquets,flower bouquet,flower bouquets,flowers bouquet,fresh flowers,cut flowers,fresh cut flowers,flower delivery,~artificial flower,~artificial flowers,~fake flowers,~dried flowers|λουλούδια,μπουκέτο,μπουκέτα
 houseplant|GA||~plant,~plants,~house plant,~house plants,~houseplant,~houseplants,~indoor plant,~indoor plants,~artificial plant,~artificial plants,~fake plant,~fake plants|φυτό εσωτερικού χώρου,φυτά εσωτερικού χώρου
 spade|GA||~spade,~spades,garden spade,garden spades,digging spade,digging spades|τσάπα,τσάπες
 shovel|GA||~shovel,~shovels,garden shovel,garden shovels|φτυάρι,φτυάρια
