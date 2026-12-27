@@ -26,6 +26,7 @@ from .app import (  # noqa: E402
     NOINDEX_HEADER,
     SECURITY_HEADERS,
 )
+from . import channel_word  # noqa: E402
 from .buying_routes import render_best_slug_html, render_buying_sitemap_xml  # noqa: E402
 from .prepared_renewal import RENEWAL_PATH, request_prepared_feed_renewal  # noqa: E402
 from .search_log import SEARCH_LOG_PATH, record_search  # noqa: E402
@@ -408,12 +409,15 @@ def answer(environ: dict[str, object], start_response: StartResponse, local_app:
             redirect_url=resolved["redirect_url"],
             event_name="redirect_success",
         )
+        # The word of our link the page was reached by, as Awin's click reference, behind its switch, off
+        # (`channel_word`; the general manager's order, step 3): the shop's address as it is while off.
+        location = channel_word.passed_on(resolved["redirect_url"], environ.get("HTTP_REFERER"), host)
         start_response(
             "302 Found",
             [
                 ("Content-Type", "text/plain; charset=utf-8"),
                 ("Content-Length", "0"),
-                ("Location", resolved["redirect_url"]),
+                ("Location", location),
                 # A click is never answered from a browser's or a cache's memory.
                 ("Cache-Control", "no-store"),
                 *SECURITY_HEADERS,
