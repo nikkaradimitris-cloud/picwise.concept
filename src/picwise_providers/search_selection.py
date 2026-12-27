@@ -2185,10 +2185,10 @@ def _filter_units(
             continue
         forms = _screen_of(word, kind) or "|".join(re.escape(form) for form in _word_forms(word))
         # A "non-modular" power supply is no modular one, unless the search says "non" itself; nor does a
-        # "Double Bed | No Mattress" come with one ("double bed and mattress").
+        # "Double Bed | No Mattress" come with one ("double bed and mattress"), nor is a downlight "not dimmable" a dimmable one.
         not_non = "" if "non" in filters else r"(?<!\bnon[\s-])"
-        if not {"no", "without"} & set(filters):
-            not_non += r"(?<!\bno\s)(?<!\bwithout\s)(?<!\bexcluding\s)"
+        if not {"no", "not", "without"} & set(filters):
+            not_non += r"(?<!\bno\s)(?<!\bnot\s)(?<!\bwithout\s)(?<!\bexcluding\s)"
         # "Emerald cut", "long sleeve": another thing, unless the search says them together.
         then, of_kinds = _NOT_THEN.get(word, ("", frozenset()))
         if then and (re.fullmatch(then, following) or (of_kinds and kind not in of_kinds)):

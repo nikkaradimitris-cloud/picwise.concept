@@ -159,6 +159,8 @@ _ROWS = [
     ("Fixturon POP! Vinyl Figure", "", f"{TOYS} > Action & Toy Figures", 11.99),
     ("Fixturon Ceiling Light with 3 Black Lampshades", "", "Home & Garden > Lighting > Lighting Fixtures > Ceiling Light Fixtures", 59.99),
     ("Fixturon Headset with Charge Stand", "headsets", "Headsets", 117.99),
+    ("Fixturon BB03 downlight not dimmable, chrome", "", "Home & Garden > Lighting > Lighting Fixtures > Ceiling Light Fixtures", 26.90),
+    ("Testmark LED Downlight 8W Dimmable", "", "Home & Garden > Lighting > Lighting Fixtures > Ceiling Light Fixtures", 18.08),
     ("Fixturon Cement Mixer with Wheels 650W", "", "Hardware > Tools > Cement Mixers", 250.00),
     ("Oh Deer Funny Christmas Jumper - Navy / L", "", CLOTHES, 29.99),
     ("Christmas Jumper Wanker Funny Christmas Jumper - Royal / M", "", CLOTHES, 27.99),
@@ -214,6 +216,8 @@ class FirstCardsTests(unittest.TestCase):
             ("triple wardrobe", {"Murcia 3 Door Wardrobe"}),
             ("garden table", {"Luana Rectangular Garden Table"}),
             ("concrete mixer", {"Fixturon Cement Mixer with Wheels 650W"}),
+            ("dimmable downlight", {"Testmark LED Downlight 8W Dimmable"}),
+            ("downlight", {"Testmark LED Downlight 8W Dimmable", "Fixturon BB03 downlight not dimmable, chrome"}),
         ):
             self.assertEqual(set(self.titles(query)), wanted, query)
 
