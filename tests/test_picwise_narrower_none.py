@@ -199,7 +199,7 @@ class TheSearchTests(_Switched, price_first._PageMixin, unittest.TestCase):
         os.environ[SWITCH_ENV] = "on"
         page = self._page("robot vacuum")
         self.assertIn("No products found for \u201crobot vacuum\u201d.", _visible_text(page))
-        self.assertEqual(_try_links(page), ["washing machine", "laptop"])
+        self.assertEqual(_try_links(page), ["wardrobe", "laptop"])
         self.assertEqual(resolve_live_search("robot vacuum").provider_feed_try_first, "")
 
     def test_the_file_turned_on_does_what_the_environment_s_word_does(self) -> None:

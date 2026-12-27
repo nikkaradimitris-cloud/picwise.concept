@@ -56,8 +56,6 @@ ANOTHER_SENSE = (
      "TIMCO Form B Washers – DIN125-B – Silver - M16 / 100", "washing_machine"),
     ("", "Health & Beauty > Personal Care > Cosmetics > Skincare > Toners & Astringents",
      "MY PURE SKIN Normalizing Face Toner 150ml", "toner"),
-    ("", "Sporting Goods > Outdoor Recreation > Boating & Water Sports > Boating & Water Sport Clothing > Life Jackets",
-     "Fit & Float Buoyancy Aid 50N ISO Adult >90kg Red Life Jacket", "jacket"),
     ("", "Home & Garden > Kitchen & Dining > Kitchen Tools & Utensils > Cake Servers", "Cake Slice | Ovenlove", "server"),
     ("", "Media > DVDs & Videos > Film & Television Digital Downloads",
      "Sahaba Stories for Kids | Islamic Digital Learning Pack", "television"),
@@ -84,6 +82,9 @@ THEIR_AISLE_HOLDS = (
     # A tool backpack is no fashion backpack: a tool bag, a kind of its own since 2026-12-27.
     ("", "Hardware > Hardware Accessories > Tool Storage & Organisation > Tool Bags", "Hultafors Tool Backpack", "tool_bag"),
     ("", "Sporting Goods > Outdoor Recreation > Golf > Golf Ball Markers", "Dartboard Golf Poker Chip Marker", "golf_ball_marker"),
+    # No jacket, and a kind of its own since 27 December 2026.
+    ("", "Sporting Goods > Outdoor Recreation > Boating & Water Sports > Boating & Water Sport Clothing > Life Jackets",
+     "Fit & Float Buoyancy Aid 50N ISO Adult >90kg Red Life Jacket", "life_jacket"),
     # Riding clothing holds its accessories: riding gloves are gloves.
     ("", "Sporting Goods > Outdoor Recreation > Equestrian > Riding Clothing & Accessories",
      "Fixturon Riding Gloves Black - Large", "gloves"),
@@ -184,12 +185,11 @@ class TheWordsSearchTests(unittest.TestCase):
                 self.assertIn(f"Results for: {query}", text)
                 self.assertNotIn("could not match", text)
 
-    def test_a_corrected_search_found_by_its_words_names_no_kind(self) -> None:
-        # "jaket" is read as jacket through a correction; the life jackets its words find
-        # are no jackets, so the page does not say it understood a jacket.
+    def test_a_corrected_search_names_the_kind_it_was_read_as(self) -> None:
+        # Life jackets are no jackets, and a kind of their own since 27 December 2026.
         ids, text = self._page("life jaket")
         self.assertEqual(set(ids), {"l1", "l2"})
-        self.assertNotIn("Understood as", text)
+        self.assertIn("Understood as: life jacket", text)
         # A corrected search answered by its kind still says what it was read as.
         ids, text = self._page("puffer jaket")
         self.assertEqual(ids, ["j1"])
