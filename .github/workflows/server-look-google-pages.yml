@@ -13,7 +13,7 @@
 # The repository is public and so is this log: secrets and links never printed; counts, kinds, words of
 # titles and shops' names only.
 #
-# Run: look 112, the live code against tonight's last, and the first cards of what people type
+# Run: look 113, what stands wrong among the first cards
 name: The pages for Google, counted (read-only)
 on:
   push:
@@ -153,22 +153,12 @@ jobs:
           PYTHONDONTWRITEBYTECODE: "1"
           PICWISE_LOOK_GROUPS: "500"
         run: |
-          kinds=deployment/server/look_kinds_changed.py; look=deployment/server/look_page_candidates.py; at="$RUNNER_TEMP/look"
-          python3 $kinds read "$PWD/old" "$at/kinds-old.json" &
-          python3 $kinds read "$PWD/new" "$at/kinds-new.json" &
-          wait
-          (cd new && python3 ../$kinds changes "$at/kinds-old.json" "$at/kinds-new.json" "$at/kinds-changed.json")
-          (cd new && python3 ../deployment/server/look_key_of.py "$at/kinds-old.json" "$at/kinds-new.json" 60)
-          for half in 0 1; do
-            python3 $look ask "$PWD/old" "deployment/server/all_searches_$half.json" "$at/old-$half.json" &
-            PICWISE_LOOK_KINDS="$at/kinds-changed.json" python3 $look ask "$PWD/new" "deployment/server/all_searches_$half.json" "$at/new-$half.json" &
-          done
-          wait
-          for side in old new; do python3 -c "import json,sys; a,b,o=sys.argv[1:]; json.dump({**json.load(open(a)),**json.load(open(b))},open(o,'w'))" "$at/$side-0.json" "$at/$side-1.json" "$at/$side.json"; done
-          python3 $look changes "$at/old.json" "$at/new.json"
-          (cd new && python3 ../$look standing "$at/old.json" "$at/new.json")
-          python3 deployment/server/look_first_cards.py "$at/new.json" deployment/server/first_cards.json --all
-          python3 deployment/server/look_first_cards.py "$at/new.json" deployment/server/everyday_searches.json
+          cd new
+          look="python3 ../deployment/server/look_words_of_a_kind.py --reread"
+          $look --first 30 --loose '(eau de (parfum|toilette|cologne)|\bEDP\b|\bEDT\b|\bperfume\b|\baftershave\b)@@perfume' --loose 'table tennis|ping pong' --loose 'lightening|whitening|bleach|fairness|glutathione'
+          $look --first 30 --loose 'staple|tacker|sharpshooter' --loose '(necklaces?|earrings?|bracelets?|rings?|cufflinks?|watch) (&|and) (\w+ )?(jewell?ery|gift|trinket) box' --loose 'dog toy|cat toy|(for|of) (cats?|dogs?|pets?)\b|(dogs?|cats?) (&|and) (cats?|dogs?)'
+          $look --first 60 --loose '\b(beaver|bean|baiter|pussy|cock|cocks|dick|dicks|tits?|boobs?|f\W?u\W?c\W?k\w*|shit\w*|bitch\w*|wank\w*|milf|sex|sexy|blow ?job|bollocks|arse|cunt|slut|whore|horny|orgasm|penis|vagina|anal|bdsm|dildo|erection|stripper|stag do|nude)\b'
+          $look --first 20 --loose 'only \d+ ?pcs' --loose 'gardena?n? table|parasol hole' --loose 'canvas' ceiling_fan='.' fan='tower,pedestal,desk,box,wall,ceiling,bladeless'
       - name: Remove the copies
         if: always()
         run: rm -rf "$RUNNER_TEMP/look"

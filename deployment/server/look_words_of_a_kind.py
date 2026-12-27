@@ -63,8 +63,12 @@ def main(argv: list[str]) -> int:
         step = max(1, len(rest) // given.first)
         print(f"  none of them {len(rest)}: " + " ¦ ".join(row[0][:64] for row in rest[::step][: given.first]))
     for words in given.loose:
+        # "words@@kind,kind": but for those the code of this folder reads as such a kind.
+        words, _mark, but_for = words.partition("@@")
         found = re.compile(words, re.I)
         hits = [row for row in everything if found.search(row[0])]
+        if but_for:
+            hits = [row for row in hits if not annotate_product_concepts(*product_kind_key(row[4], row[5])) & set(but_for.split(","))]
         kinds = Counter(kind for row in hits for kind in (row[2] or ("-",)))
         step = max(1, len(hits) // given.first)
         print(f"\nLOOSE /{words}/ {len(hits)}: {dict(kinds.most_common(8))} | shops {dict(Counter(row[1] for row in hits).most_common(5))}")
