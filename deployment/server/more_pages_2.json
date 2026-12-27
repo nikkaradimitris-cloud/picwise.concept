@@ -1,0 +1,1081 @@
+[
+{
+"slug": "heaters",
+"name": "Heaters",
+"query": "heater",
+"under": "appliances",
+"by": "type"
+},
+{
+"slug": "vacuum-cleaners",
+"name": "Vacuum cleaners",
+"query": "vacuum cleaner",
+"under": "appliances",
+"by": "type"
+},
+{
+"slug": "radiators",
+"name": "Electric radiators",
+"query": "electric radiator",
+"under": "appliances",
+"by": "type"
+},
+{
+"slug": "oil-filled-radiators",
+"name": "Oil filled radiators",
+"query": "oil filled radiator",
+"under": "heaters",
+"by": "type"
+},
+{
+"slug": "patio-heaters",
+"name": "Patio heaters",
+"query": "patio heater",
+"under": "heaters",
+"by": "type"
+},
+{
+"slug": "fan-heaters",
+"name": "Fan heaters",
+"query": "fan heater",
+"under": "heaters",
+"by": "type"
+},
+{
+"slug": "electric-fireplaces",
+"name": "Electric fires & fireplaces",
+"query": "electric fireplace",
+"under": "appliances",
+"by": "type"
+},
+{
+"slug": "fireplaces",
+"name": "Fireplaces",
+"query": "fireplace",
+"under": "appliances",
+"by": "type"
+},
+{
+"slug": "soft-toys",
+"name": "Soft toys",
+"query": "soft toy",
+"under": "toys",
+"by": "type"
+},
+{
+"slug": "teddy-bears",
+"name": "Teddy bears",
+"query": "teddy bear",
+"under": "soft-toys",
+"by": "type"
+},
+{
+"slug": "bunny-soft-toys",
+"name": "Bunny soft toys",
+"query": "bunny soft toy",
+"under": "soft-toys",
+"by": "type"
+},
+{
+"slug": "jigsaw-puzzles",
+"name": "Jigsaw puzzles",
+"query": "jigsaw puzzle",
+"under": "toys",
+"by": "type"
+},
+{
+"slug": "3d-puzzles",
+"name": "3D puzzles",
+"query": "3d puzzle",
+"under": "toys",
+"by": "type"
+},
+{
+"slug": "swing-and-slide-sets",
+"name": "Climbing frames & slides",
+"query": "swing and slide set",
+"under": "toys",
+"by": "type"
+},
+{
+"slug": "kids-slides",
+"name": "Kids slides",
+"query": "kids slide",
+"under": "toys",
+"by": "type"
+},
+{
+"slug": "play-tents",
+"name": "Play tents",
+"query": "play tent",
+"under": "toys",
+"by": "type"
+},
+{
+"slug": "storage-cabinets",
+"name": "Storage cabinets",
+"query": "storage cabinet",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "display-cabinets",
+"name": "Display cabinets",
+"query": "display cabinet",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "black-cabinets",
+"name": "Black cabinets",
+"query": "black cabinet",
+"under": "storage-cabinets",
+"by": "colour"
+},
+{
+"slug": "white-cabinets",
+"name": "White cabinets",
+"query": "white cabinet",
+"under": "storage-cabinets",
+"by": "colour"
+},
+{
+"slug": "wooden-cabinets",
+"name": "Wooden cabinets",
+"query": "wooden cabinet",
+"under": "storage-cabinets",
+"by": "material"
+},
+{
+"slug": "drinks-cabinets",
+"name": "Drinks cabinets",
+"query": "drinks cabinet",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "glass-display-cabinets",
+"name": "Glass display cabinets",
+"query": "glass display cabinet",
+"under": "display-cabinets",
+"by": "material"
+},
+{
+"slug": "wooden-display-cabinets",
+"name": "Wooden display cabinets",
+"query": "wooden display cabinet",
+"under": "display-cabinets",
+"by": "material"
+},
+{
+"slug": "blanket-boxes",
+"name": "Blanket boxes",
+"query": "blanket box",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "coat-stands",
+"name": "Coat stands",
+"query": "coat stand",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "shoe-racks",
+"name": "Shoe racks",
+"query": "shoe rack",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "room-dividers",
+"name": "Room dividers",
+"query": "room divider",
+"under": "furniture",
+"by": "type"
+},
+{
+"slug": "mattress-toppers",
+"name": "Mattress toppers",
+"query": "mattress topper",
+"under": "mattresses",
+"by": "type"
+},
+{
+"slug": "memory-foam-mattress-toppers",
+"name": "Memory foam mattress toppers",
+"query": "memory foam mattress topper",
+"under": "mattress-toppers",
+"by": "type"
+},
+{
+"slug": "torches",
+"name": "Torches",
+"query": "torch",
+"under": "lighting",
+"by": "type"
+},
+{
+"slug": "work-lights",
+"name": "Work lights",
+"query": "work light",
+"under": "lighting",
+"by": "type"
+},
+{
+"slug": "led-work-lights",
+"name": "LED work lights",
+"query": "led work light",
+"under": "work-lights",
+"by": "type"
+},
+{
+"slug": "rechargeable-work-lights",
+"name": "Rechargeable work lights",
+"query": "rechargeable work light",
+"under": "work-lights",
+"by": "type"
+},
+{
+"slug": "plug-in-wall-lights",
+"name": "Plug-in wall lights",
+"query": "plug in wall light",
+"under": "wall-lights",
+"by": "type"
+},
+{
+"slug": "swing-arm-wall-lights",
+"name": "Swing arm wall lights",
+"query": "swing arm wall light",
+"under": "wall-lights",
+"by": "type"
+},
+{
+"slug": "modern-wall-lights",
+"name": "Modern wall lights",
+"query": "modern wall light",
+"under": "wall-lights",
+"by": "type"
+},
+{
+"slug": "industrial-wall-lights",
+"name": "Industrial wall lights",
+"query": "industrial wall light",
+"under": "wall-lights",
+"by": "type"
+},
+{
+"slug": "wooden-wall-lights",
+"name": "Wooden wall lights",
+"query": "wooden wall light",
+"under": "wall-lights",
+"by": "material"
+},
+{
+"slug": "black-downlights",
+"name": "Black downlights",
+"query": "black downlight",
+"under": "downlights",
+"by": "colour"
+},
+{
+"slug": "tilting-downlights",
+"name": "Tilting downlights",
+"query": "tilting downlight",
+"under": "downlights",
+"by": "type"
+},
+{
+"slug": "dimmable-downlights",
+"name": "Dimmable downlights",
+"query": "dimmable downlight",
+"under": "downlights",
+"by": "type"
+},
+{
+"slug": "touch-table-lamps",
+"name": "Touch table lamps",
+"query": "touch table lamp",
+"under": "table-lamps",
+"by": "type"
+},
+{
+"slug": "wooden-table-lamps",
+"name": "Wooden table lamps",
+"query": "wooden table lamp",
+"under": "table-lamps",
+"by": "material"
+},
+{
+"slug": "marble-table-lamps",
+"name": "Marble table lamps",
+"query": "marble table lamp",
+"under": "table-lamps",
+"by": "material"
+},
+{
+"slug": "rechargeable-table-lamps",
+"name": "Rechargeable table lamps",
+"query": "rechargeable table lamp",
+"under": "table-lamps",
+"by": "type"
+},
+{
+"slug": "outdoor-table-lamps",
+"name": "Outdoor table lamps",
+"query": "outdoor table lamp",
+"under": "table-lamps",
+"by": "type"
+},
+{
+"slug": "outdoor-pendant-lights",
+"name": "Outdoor pendant lights",
+"query": "outdoor pendant light",
+"under": "pendant-lights",
+"by": "type"
+},
+{
+"slug": "cluster-pendant-lights",
+"name": "Cluster pendant lights",
+"query": "cluster pendant light",
+"under": "pendant-lights",
+"by": "type"
+},
+{
+"slug": "black-ceiling-fans",
+"name": "Black ceiling fans",
+"query": "black ceiling fan",
+"under": "ceiling-fans",
+"by": "colour"
+},
+{
+"slug": "white-ceiling-fans",
+"name": "White ceiling fans",
+"query": "white ceiling fan",
+"under": "ceiling-fans",
+"by": "colour"
+},
+{
+"slug": "dc-ceiling-fans",
+"name": "DC ceiling fans",
+"query": "dc ceiling fan",
+"under": "ceiling-fans",
+"by": "type"
+},
+{
+"slug": "womens-rings",
+"name": "Women's rings",
+"query": "womens ring",
+"under": "rings",
+"by": "type"
+},
+{
+"slug": "statement-rings",
+"name": "Statement rings",
+"query": "statement ring",
+"under": "rings",
+"by": "type"
+},
+{
+"slug": "adjustable-rings",
+"name": "Adjustable rings",
+"query": "adjustable ring",
+"under": "rings",
+"by": "type"
+},
+{
+"slug": "moissanite-rings",
+"name": "Moissanite rings",
+"query": "moissanite ring",
+"under": "rings",
+"by": "stone"
+},
+{
+"slug": "womens-bracelets",
+"name": "Women's bracelets",
+"query": "womens bracelet",
+"under": "bracelets",
+"by": "type"
+},
+{
+"slug": "womens-silver-bracelets",
+"name": "Women's silver bracelets",
+"query": "womens silver bracelet",
+"under": "womens-bracelets",
+"by": "metal"
+},
+{
+"slug": "womens-gold-bracelets",
+"name": "Women's gold bracelets",
+"query": "womens gold bracelet",
+"under": "womens-bracelets",
+"by": "metal"
+},
+{
+"slug": "rope-bracelets",
+"name": "Rope bracelets",
+"query": "rope bracelet",
+"under": "bracelets",
+"by": "type"
+},
+{
+"slug": "silver-stud-earrings",
+"name": "Silver stud earrings",
+"query": "silver stud earrings",
+"under": "stud-earrings",
+"by": "metal"
+},
+{
+"slug": "pearl-stud-earrings",
+"name": "Pearl stud earrings",
+"query": "pearl stud earrings",
+"under": "stud-earrings",
+"by": "stone"
+},
+{
+"slug": "crystal-stud-earrings",
+"name": "Crystal stud earrings",
+"query": "crystal stud earrings",
+"under": "stud-earrings",
+"by": "stone"
+},
+{
+"slug": "crystal-earrings",
+"name": "Crystal earrings",
+"query": "crystal earrings",
+"under": "earrings",
+"by": "stone"
+},
+{
+"slug": "moissanite-earrings",
+"name": "Moissanite earrings",
+"query": "moissanite earrings",
+"under": "earrings",
+"by": "stone"
+},
+{
+"slug": "statement-earrings",
+"name": "Statement earrings",
+"query": "statement earrings",
+"under": "earrings",
+"by": "type"
+},
+{
+"slug": "silver-drop-earrings",
+"name": "Silver drop earrings",
+"query": "silver drop earrings",
+"under": "drop-earrings",
+"by": "metal"
+},
+{
+"slug": "pearl-drop-earrings",
+"name": "Pearl drop earrings",
+"query": "pearl drop earrings",
+"under": "drop-earrings",
+"by": "stone"
+},
+{
+"slug": "flower-earrings",
+"name": "Flower earrings",
+"query": "flower earrings",
+"under": "earrings",
+"by": "type"
+},
+{
+"slug": "butterfly-earrings",
+"name": "Butterfly earrings",
+"query": "butterfly earrings",
+"under": "earrings",
+"by": "type"
+},
+{
+"slug": "silver-pendant-necklaces",
+"name": "Silver pendant necklaces",
+"query": "silver pendant necklace",
+"under": "necklaces",
+"by": "type"
+},
+{
+"slug": "womens-necklaces",
+"name": "Women's necklaces",
+"query": "womens necklace",
+"under": "necklaces",
+"by": "type"
+},
+{
+"slug": "star-necklaces",
+"name": "Star necklaces",
+"query": "star necklace",
+"under": "necklaces",
+"by": "type"
+},
+{
+"slug": "butterfly-necklaces",
+"name": "Butterfly necklaces",
+"query": "butterfly necklace",
+"under": "necklaces",
+"by": "type"
+},
+{
+"slug": "flower-necklaces",
+"name": "Flower necklaces",
+"query": "flower necklace",
+"under": "necklaces",
+"by": "type"
+},
+{
+"slug": "divers-watches",
+"name": "Divers' watches",
+"query": "divers watch",
+"under": "watches",
+"by": "type"
+},
+{
+"slug": "quartz-watches",
+"name": "Quartz watches",
+"query": "quartz watch",
+"under": "watches",
+"by": "type"
+},
+{
+"slug": "mens-chronograph-watches",
+"name": "Men's chronograph watches",
+"query": "mens chronograph watch",
+"under": "mens-watches",
+"by": "type"
+},
+{
+"slug": "mens-automatic-watches",
+"name": "Men's automatic watches",
+"query": "mens automatic watch",
+"under": "mens-watches",
+"by": "type"
+},
+{
+"slug": "mens-black-watches",
+"name": "Men's black watches",
+"query": "mens black watch",
+"under": "mens-watches",
+"by": "colour"
+},
+{
+"slug": "mens-blue-watches",
+"name": "Men's blue watches",
+"query": "mens blue watch",
+"under": "mens-watches",
+"by": "colour"
+},
+{
+"slug": "mens-rose-gold-watches",
+"name": "Men's rose gold watches",
+"query": "mens rose gold watch",
+"under": "mens-watches",
+"by": "metal"
+},
+{
+"slug": "ladies-rose-gold-watches",
+"name": "Ladies' rose gold watches",
+"query": "ladies rose gold watch",
+"under": "ladies-watches",
+"by": "metal"
+},
+{
+"slug": "ladies-chronograph-watches",
+"name": "Ladies' chronograph watches",
+"query": "ladies chronograph watch",
+"under": "ladies-watches",
+"by": "type"
+},
+{
+"slug": "stainless-steel-watches",
+"name": "Stainless steel watches",
+"query": "stainless steel watch",
+"under": "watches",
+"by": "type"
+},
+{
+"slug": "brown-leather-watches",
+"name": "Brown leather watches",
+"query": "brown leather watch",
+"under": "watches",
+"by": "type"
+},
+{
+"slug": "two-tone-watches",
+"name": "Two-tone watches",
+"query": "two tone watch",
+"under": "watches",
+"by": "colour"
+},
+{
+"slug": "mesh-strap-watches",
+"name": "Mesh strap watches",
+"query": "mesh strap watch",
+"under": "watches",
+"by": "type"
+},
+{
+"slug": "30ml-perfumes",
+"name": "30ml perfumes",
+"query": "30ml perfume",
+"under": "perfume",
+"by": "size"
+},
+{
+"slug": "125ml-perfumes",
+"name": "125ml perfumes",
+"query": "125ml perfume",
+"under": "perfume",
+"by": "size"
+},
+{
+"slug": "150ml-perfumes",
+"name": "150ml perfumes",
+"query": "150ml perfume",
+"under": "perfume",
+"by": "size"
+},
+{
+"slug": "amber-perfumes",
+"name": "Amber perfumes",
+"query": "amber perfume",
+"under": "perfume",
+"by": "type"
+},
+{
+"slug": "woody-perfumes",
+"name": "Woody perfumes",
+"query": "woody perfume",
+"under": "perfume",
+"by": "type"
+},
+{
+"slug": "leather-perfumes",
+"name": "Leather perfumes",
+"query": "leather perfume",
+"under": "perfume",
+"by": "type"
+},
+{
+"slug": "coffee-perfumes",
+"name": "Coffee perfumes",
+"query": "coffee perfume",
+"under": "perfume",
+"by": "type"
+},
+{
+"slug": "fruity-perfumes",
+"name": "Fruity perfumes",
+"query": "fruity perfume",
+"under": "perfume",
+"by": "type"
+},
+{
+"slug": "jasmine-perfumes",
+"name": "Jasmine perfumes",
+"query": "jasmine perfume",
+"under": "perfume",
+"by": "type"
+},
+{
+"slug": "patchouli-perfumes",
+"name": "Patchouli perfumes",
+"query": "patchouli perfume",
+"under": "perfume",
+"by": "type"
+},
+{
+"slug": "extrait-de-parfum",
+"name": "Extrait de parfum",
+"query": "extrait de parfum",
+"under": "perfume",
+"by": "type",
+"mass": true
+},
+{
+"slug": "perfume-oils",
+"name": "Perfume oils",
+"query": "perfume oil",
+"under": "perfume",
+"by": "type"
+},
+{
+"slug": "roll-on-perfumes",
+"name": "Roll-on perfumes",
+"query": "roll on perfume",
+"under": "perfume",
+"by": "type"
+},
+{
+"slug": "mens-eau-de-toilette",
+"name": "Men's eau de toilette",
+"query": "mens eau de toilette",
+"under": "mens-perfumes",
+"by": "type",
+"mass": true
+},
+{
+"slug": "mens-eau-de-parfum",
+"name": "Men's eau de parfum",
+"query": "mens eau de parfum",
+"under": "mens-perfumes",
+"by": "type",
+"mass": true
+},
+{
+"slug": "womens-eau-de-parfum",
+"name": "Women's eau de parfum",
+"query": "womens eau de parfum",
+"under": "womens-perfumes",
+"by": "type",
+"mass": true
+},
+{
+"slug": "womens-eau-de-toilette",
+"name": "Women's eau de toilette",
+"query": "womens eau de toilette",
+"under": "womens-perfumes",
+"by": "type",
+"mass": true
+},
+{
+"slug": "trampolines-with-enclosures",
+"name": "Trampolines with enclosures",
+"query": "trampoline with enclosure",
+"under": "trampolines",
+"by": "type"
+},
+{
+"slug": "kids-trampolines",
+"name": "Kids trampolines",
+"query": "kids trampoline",
+"under": "trampolines",
+"by": "type"
+},
+{
+"slug": "6ft-trampolines",
+"name": "6ft trampolines",
+"query": "6ft trampoline",
+"under": "trampolines",
+"by": "size"
+},
+{
+"slug": "8ft-trampolines",
+"name": "8ft trampolines",
+"query": "8ft trampoline",
+"under": "trampolines",
+"by": "size"
+},
+{
+"slug": "10ft-trampolines",
+"name": "10ft trampolines",
+"query": "10ft trampoline",
+"under": "trampolines",
+"by": "size"
+},
+{
+"slug": "golf-putting-mats",
+"name": "Golf putting mats",
+"query": "golf putting mat",
+"under": "sports",
+"by": "type"
+},
+{
+"slug": "golf-training-aids",
+"name": "Golf training aids",
+"query": "golf training aid",
+"under": "sports",
+"by": "type"
+},
+{
+"slug": "golf-nets",
+"name": "Golf nets",
+"query": "golf net",
+"under": "sports",
+"by": "type"
+},
+{
+"slug": "kids-boxing-gloves",
+"name": "Kids boxing gloves",
+"query": "kids boxing gloves",
+"under": "boxing-gloves",
+"by": "type"
+},
+{
+"slug": "black-boxing-gloves",
+"name": "Black boxing gloves",
+"query": "black boxing gloves",
+"under": "boxing-gloves",
+"by": "colour"
+},
+{
+"slug": "cast-iron-kettlebells",
+"name": "Cast iron kettlebells",
+"query": "cast iron kettlebell",
+"under": "kettlebells",
+"by": "type"
+},
+{
+"slug": "adjustable-weight-benches",
+"name": "Adjustable weight benches",
+"query": "adjustable weight bench",
+"under": "weight-benches",
+"by": "type"
+},
+{
+"slug": "folding-weight-benches",
+"name": "Folding weight benches",
+"query": "folding weight bench",
+"under": "weight-benches",
+"by": "type"
+},
+{
+"slug": "olympic-weight-plates",
+"name": "Olympic weight plates",
+"query": "olympic weight plate",
+"under": "weight-plates",
+"by": "type"
+},
+{
+"slug": "graphic-t-shirts",
+"name": "Graphic T-shirts",
+"query": "graphic t shirt",
+"under": "t-shirts",
+"by": "type"
+},
+{
+"slug": "tennis-t-shirts",
+"name": "Tennis T-shirts",
+"query": "tennis t shirt",
+"under": "t-shirts",
+"by": "type"
+},
+{
+"slug": "mens-graphic-t-shirts",
+"name": "Men's graphic T-shirts",
+"query": "mens graphic t shirt",
+"under": "t-shirts",
+"by": "type"
+},
+{
+"slug": "crew-neck-t-shirts",
+"name": "Crew neck T-shirts",
+"query": "crew neck t shirt",
+"under": "t-shirts",
+"by": "type"
+},
+{
+"slug": "football-shorts",
+"name": "Football shorts",
+"query": "football shorts",
+"under": "shorts",
+"by": "type"
+},
+{
+"slug": "tennis-shorts",
+"name": "Tennis shorts",
+"query": "tennis shorts",
+"under": "shorts",
+"by": "type"
+},
+{
+"slug": "gym-shorts",
+"name": "Gym shorts",
+"query": "gym shorts",
+"under": "shorts",
+"by": "type"
+},
+{
+"slug": "tennis-dresses",
+"name": "Tennis dresses",
+"query": "tennis dress",
+"under": "dresses",
+"by": "type"
+},
+{
+"slug": "tennis-shoes",
+"name": "Tennis shoes",
+"query": "tennis shoes",
+"under": "shoes",
+"by": "type"
+},
+{
+"slug": "tennis-polo-shirts",
+"name": "Tennis polo shirts",
+"query": "tennis polo shirt",
+"under": "polo-shirts",
+"by": "type"
+},
+{
+"slug": "mens-golf-shoes",
+"name": "Men's golf shoes",
+"query": "mens golf shoes",
+"under": "golf-shoes",
+"by": "type"
+},
+{
+"slug": "womens-golf-shoes",
+"name": "Women's golf shoes",
+"query": "womens golf shoes",
+"under": "golf-shoes",
+"by": "type"
+},
+{
+"slug": "waterproof-golf-shoes",
+"name": "Waterproof golf shoes",
+"query": "waterproof golf shoes",
+"under": "golf-shoes",
+"by": "type"
+},
+{
+"slug": "white-golf-shoes",
+"name": "White golf shoes",
+"query": "white golf shoes",
+"under": "golf-shoes",
+"by": "colour"
+},
+{
+"slug": "black-golf-shoes",
+"name": "Black golf shoes",
+"query": "black golf shoes",
+"under": "golf-shoes",
+"by": "colour"
+},
+{
+"slug": "cardigans",
+"name": "Cardigans",
+"query": "cardigan",
+"under": "fashion",
+"by": "type"
+},
+{
+"slug": "coats",
+"name": "Coats",
+"query": "coat",
+"under": "fashion",
+"by": "type"
+},
+{
+"slug": "bodysuits",
+"name": "Bodysuits",
+"query": "bodysuit",
+"under": "fashion",
+"by": "type"
+},
+{
+"slug": "sunglasses",
+"name": "Sunglasses",
+"query": "sunglasses",
+"under": "fashion",
+"by": "type"
+},
+{
+"slug": "backpacks",
+"name": "Backpacks",
+"query": "backpack",
+"under": "fashion",
+"by": "type"
+},
+{
+"slug": "tote-bags",
+"name": "Tote bags",
+"query": "tote bag",
+"under": "bags",
+"by": "type"
+},
+{
+"slug": "crossbody-bags",
+"name": "Crossbody bags",
+"query": "crossbody bag",
+"under": "bags",
+"by": "type"
+},
+{
+"slug": "leather-bags",
+"name": "Leather bags",
+"query": "leather bag",
+"under": "bags",
+"by": "material"
+},
+{
+"slug": "black-bags",
+"name": "Black bags",
+"query": "black bag",
+"under": "bags",
+"by": "colour"
+},
+{
+"slug": "leather-belts",
+"name": "Leather belts",
+"query": "leather belt",
+"under": "belts",
+"by": "material"
+},
+{
+"slug": "black-belts",
+"name": "Black belts",
+"query": "black belt",
+"under": "belts",
+"by": "colour"
+},
+{
+"slug": "leather-jackets",
+"name": "Leather jackets",
+"query": "leather jacket",
+"under": "jackets",
+"by": "material"
+},
+{
+"slug": "denim-jackets",
+"name": "Denim jackets",
+"query": "denim jacket",
+"under": "jackets",
+"by": "material"
+},
+{
+"slug": "gilets",
+"name": "Gilets",
+"query": "gilet",
+"under": "fashion",
+"by": "type"
+},
+{
+"slug": "fleece-jackets",
+"name": "Fleece jackets",
+"query": "fleece jacket",
+"under": "jackets",
+"by": "type"
+},
+{
+"slug": "lightweight-jackets",
+"name": "Lightweight jackets",
+"query": "lightweight jacket",
+"under": "jackets",
+"by": "type"
+},
+{
+"slug": "ps5-games",
+"name": "PS5 games",
+"query": "ps5 game",
+"under": "computers-and-tech",
+"by": "type",
+"proper": true
+},
+{
+"slug": "nintendo-switch-games",
+"name": "Nintendo Switch games",
+"query": "switch game",
+"under": "computers-and-tech",
+"by": "type",
+"proper": true
+},
+{
+"slug": "xbox-games",
+"name": "Xbox games",
+"query": "xbox game",
+"under": "computers-and-tech",
+"by": "type",
+"proper": true
+}
+]

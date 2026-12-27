@@ -17,6 +17,7 @@ import json
 import os
 import re
 import sys
+from collections import Counter
 from pathlib import Path
 
 sys.path[:0] = [str(Path.cwd()), str(Path.cwd() / "src")]
@@ -42,6 +43,7 @@ def main(path: str) -> int:
     from picwise_surface.category_facts import work_out_page
     from picwise_surface.category_pages import CategoryPage, category_tree, set_tree_for_tests, tree_from
     from picwise_surface.reference import _build_price_first_cards
+    from picwise_surface.shop_names import company_of
 
     resolve_live_search("kettle")
     tree_file = json.loads((Path.cwd() / "data" / "category_pages.json").read_text(encoding="utf-8"))
@@ -89,6 +91,13 @@ def main(path: str) -> int:
         top = facts.shops[0] if facts.shops else None
         if top and top.count > (0.95 if facts.count >= 20 else 0.80) * facts.count:
             why.append(f"{100 * top.count // facts.count}% of {top.name}")
+        # Two shops of one company are one (Tooled Up and My Tool Shed, the four of The Sleep People).
+        of_a_company = Counter()
+        for shop in facts.shops:
+            of_a_company[company_of(shop.name) or shop.name] += shop.count
+        company, theirs = of_a_company.most_common(1)[0] if of_a_company else ("-", 0)
+        if not why and theirs > (0.95 if facts.count >= 20 else 0.80) * facts.count:
+            why.append(f"{100 * theirs // facts.count}% of the company of {company}")
         ids = ids_of(row["query"])
         twin = next((slug for slug, other in standing if ids and len(ids & other) >= 0.85 * len(ids | other)), "")
         if twin:
@@ -97,7 +106,7 @@ def main(path: str) -> int:
             standing.append((row["slug"], ids))
         cards = _build_price_first_cards(resolution=facts.first) if facts.first is not None else []
         pick = next((f"{card.get('price')} {str(card.get('name') or '')[:60]}" for card in cards if card.get("recommended")), "-")
-        share = f"{100 * top.count // facts.count}% {top.name}" if top else "-"
+        share = f"{100 * top.count // facts.count}% {top.name}, {100 * theirs // max(1, facts.count)}% {company}" if top else "-"
         print(f"P|{'no: ' + ', '.join(why) if why else 'yes'}|{row['slug']}|{row['name']}|{row['query']}|{facts.count}|{facts.sellers}|{share}|"
               f"{facts.low} £{facts.middle:,.2f} {facts.high}|{pick}")
         if not why:

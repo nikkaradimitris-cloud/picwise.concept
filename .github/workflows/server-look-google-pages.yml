@@ -13,7 +13,7 @@
 # The repository is public and so is this log: secrets and links never printed; counts, kinds, words of
 # titles and shops' names only.
 #
-# Run: look 118, the next pages worked out, those asked before and 878 more
+# Run: look 119, 153 pages more for the next batch, two shops of one company counted as one
 name: The pages for Google, counted (read-only)
 on:
   push:
@@ -145,7 +145,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
-          ref: claude/release-2812f
+          ref: claude/r5-pages
           path: new
       - name: The searches before and after, and the pages that stand
         env:
@@ -158,11 +158,11 @@ jobs:
           python3 $kinds read "$PWD/new" "$at/kinds-new.json" &
           wait
           (cd new && python3 ../$kinds changes "$at/kinds-old.json" "$at/kinds-new.json" "$at/kinds-changed.json")
-                    for list in next_pages more_pages; do
+          for list in more_pages_2 more_pages; do
             (cd new && PICWISE_LOOK_KINDS="$at/kinds-changed.json" python3 ../deployment/server/look_next_pages.py "../deployment/server/$list.json" > "$at/$list.txt" 2>&1) &
           done
           wait
-          cat "$at/next_pages.txt" "$at/more_pages.txt"
+          cat "$at/more_pages_2.txt"; grep "^P|" "$at/more_pages.txt" | grep -v "one company\|of [0-9]* products"
 
       - name: Remove the copies
         if: always()
