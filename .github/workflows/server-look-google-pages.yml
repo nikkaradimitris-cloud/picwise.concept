@@ -13,7 +13,7 @@
 # The repository is public and so is this log: secrets and links never printed; counts, kinds, words of
 # titles and shops' names only.
 #
-# Run: 95, 2026-12-27 14:20 Athens: the last mends of the day: the searches before and after against the live code, and the departments.
+# Run: 96, 2026-12-27 15:10 Athens: what is worn, by riders of motorcycles and by children, and the searches for clothes before and after.
 name: The pages for Google, counted (read-only)
 on:
   push:
@@ -144,29 +144,24 @@ jobs:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
-          ref: claude/look-code
+          ref: claude/look-code-2
           path: new
-      - name: The products read as another kind, and the searches before and after
+      - name: What is worn, and the searches for clothes before and after
         env:
           PICWISE_PREPARED_CATALOGUE_FILE: ${{ runner.temp }}/look/catalogue.json.gz
           PYTHONDONTWRITEBYTECODE: "1"
-          PICWISE_LOOK_GROUPS: "500"
+          PICWISE_LOOK_GROUPS: "120"
         run: |
-          kinds=deployment/server/look_kinds_changed.py; look=deployment/server/look_page_candidates.py; list=deployment/server/searches_before_after.json; at="$RUNNER_TEMP/look"
+          kinds=deployment/server/look_kinds_changed.py; look=deployment/server/look_page_candidates.py; list=deployment/server/searches_worn.json; at="$RUNNER_TEMP/look"
           python3 $kinds read "$PWD/old" "$at/kinds-old.json" &
           python3 $kinds read "$PWD/new" "$at/kinds-new.json" &
           wait
+          (cd new && python3 ../deployment/server/look_worn.py "$at/kinds-new.json")
           (cd new && python3 ../$kinds changes "$at/kinds-old.json" "$at/kinds-new.json" "$at/kinds-changed.json")
           python3 $look ask "$PWD/old" $list "$at/old.json" &
           PICWISE_LOOK_KINDS="$at/kinds-changed.json" python3 $look ask "$PWD/new" $list "$at/new.json" &
           wait
           python3 $look changes "$at/old.json" "$at/new.json"
-      - name: What the departments show
-        env:
-          PICWISE_PREPARED_CATALOGUE_FILE: ${{ runner.temp }}/look/catalogue.json.gz
-          PICWISE_LOOK_KINDS: ${{ runner.temp }}/look/kinds-changed.json
-          PYTHONDONTWRITEBYTECODE: "1"
-        run: cd new && python3 ../deployment/server/look_departments.py
       - name: Remove the copies
         if: always()
         run: rm -rf "$RUNNER_TEMP/look"
