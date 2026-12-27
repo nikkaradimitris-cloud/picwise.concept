@@ -15,9 +15,12 @@ from .normalization import derive_stable_provider_product_id, extract_merchant_n
 # £219.75, their pages said £28.14 and £183.13; the 27 products it and Back to the Office
 # both had, by their codes, stood at 0.81 of the other's price in the middle. No price of it is
 # one a buyer pays (the general manager's work, owner, 2026-12-26, 14:45 Athens: «φτιάξε ό,τι
-# θεωρείς μετά από δική σου έρευνα ότι στέκει και είναι σωστό»). So Divine and PCHUB.UK back only on
-# his word; GamingKit once its own pages say the price its basket charges.
-LEFT_OUT_SHOPS = frozenset({"so divine", "pchub.uk", "gamingkit"})
+# θεωρείς μετά από δική σου έρευνα ότι στέκει και είναι σωστό»). 8wines sells wine alone, which the
+# owner's list of categories closes ("Food, Beverages & Tobacco", off), and its feed files bottles on
+# shelves of every kind ("... > Badminton > Shuttlecocks", "... > Flash Memory Cards"), so some stood
+# among the pans and the puzzles (2026-12-27). So Divine and PCHUB.UK back only on his word;
+# GamingKit once its own pages say the price its basket charges; 8wines if the owner opens drinks.
+LEFT_OUT_SHOPS = frozenset({"so divine", "pchub.uk", "gamingkit", "8wines uk"})
 
 
 def shop_key(raw: object) -> str:

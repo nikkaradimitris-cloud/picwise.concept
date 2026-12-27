@@ -11,6 +11,7 @@ Every row is local test data: fictional brands, `.invalid` URLs.
 from __future__ import annotations
 
 import csv
+import json
 import os
 import sys
 import tempfile
@@ -79,9 +80,19 @@ class LeftOutShopTests(unittest.TestCase):
                 self.assertEqual(result.status, "blocked")
                 self.assertIn("shop_left_out", result.reason_codes)
 
+    def test_a_wine_shop_is_left_out_while_the_owners_list_closes_drinks(self) -> None:
+        # Its feed files bottles among badminton, puzzles and flash memory: one stood among the pans on 2026-12-27.
+        switches = json.loads((ROOT / "data" / "category_switches.json").read_text(encoding="utf-8"))
+        self.assertFalse(next(line for line in switches["lines"] if line["google"] == "Food, Beverages & Tobacco")["on"])
+        for shop in ("8wines UK", "8Wines uk", "  8wines  UK "):
+            with self.subTest(shop=shop):
+                result = evaluate_provider_product_eligibility(_product(shop))
+                self.assertEqual(result.status, "blocked")
+                self.assertIn("shop_left_out", result.reason_codes)
+
     def test_another_shop_is_judged_as_before(self) -> None:
         for shop in ("So Divine Candles", "Divine", "Fixture Kitchen Shop", "PCHUB", "PC HUB UK", "pchub.uk shop",
-                     "Gaming Kit", "GamingKit Accessories"):
+                     "Gaming Kit", "GamingKit Accessories", "8wines Glasses"):
             with self.subTest(shop=shop):
                 result = evaluate_provider_product_eligibility(_product(shop))
                 self.assertEqual(result.status, "eligible")

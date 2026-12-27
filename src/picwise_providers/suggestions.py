@@ -33,11 +33,12 @@ from picwise_nlu.product_concepts import get_product_concepts_by_id
 from .contracts import ProviderProduct
 from .kind_choices import KindChoice
 from .search_selection import (
-    _FILTER_FIELDS,
+    _FOR_WHOM_MARKERS,
     _KIND_MARKERS,
     _carries,
     _context_allows_member,
     _filter_units,
+    _haystack,
     _product_concepts,
     _product_search_fields,
     _word_forms,
@@ -171,16 +172,19 @@ def build_search_suggestions(
     phrase_counts: dict[str, int] = {}
     for product in products:
         fields = _product_search_fields(product)
-        haystack = {_FILTER_FIELDS: " ".join(fields[name] for name in _FILTER_FIELDS if fields.get(name))}
+        haystack = _haystack(fields)
         for phrase in _shop_phrases(product, fields):
             if _answers_phrase(phrase, product, haystack):
                 phrase_counts[phrase] = phrase_counts.get(phrase, 0) + 1
         kinds = _product_concepts(product, fields)
         brand = " ".join(str(product.brand or "").split())
         for concept_id in kinds - _KIND_MARKERS:
-            if not _context_allows_member(kinds, concept_id, tuple(concept_id.split("_"))):
+            words = tuple(concept_id.split("_"))
+            if not _context_allows_member(kinds - _FOR_WHOM_MARKERS, concept_id, words):
                 continue
-            kind_counts[concept_id] = kind_counts.get(concept_id, 0) + 1
+            if _context_allows_member(kinds, concept_id, words):
+                kind_counts[concept_id] = kind_counts.get(concept_id, 0) + 1
+            # "Alpinestars jacket" shows the maker's jackets, though they are for riding and "jacket" does not.
             if brand:
                 key = (brand.lower(), concept_id)
                 brand_kind_counts[key] = brand_kind_counts.get(key, 0) + 1

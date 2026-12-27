@@ -1784,6 +1784,7 @@ _NOT_THEN: dict[str, tuple[str, frozenset[str]]] = {
     "short": ("sleeves?|sleeved", frozenset({"dress", "skirt", "jumpsuit", "coat"})),
     "soft": ("quilted|cool|touch|finish|covers?|knit|sprung", frozenset({"mattress"})),
     "medium": ("firm|soft", frozenset({"mattress"})),
+    "black": ("friday", frozenset()),
 }
 # Where a search's words are looked for: the fields that name this one product. The
 # keywords and description are marketing text each merchant writes its own way, and a
@@ -1797,7 +1798,15 @@ _FILTER_FIELDS = ("title", "product_type", "brand")
 _KIND_PHRASE_FIELDS = ("title", "product_type")
 # Where what a product is not is read (`_FilterUnit.unless`): its own title.
 _TITLE_ALONE = ("title",)
-_SCOPES = (_FILTER_FIELDS, _KIND_PHRASE_FIELDS, _TITLE_ALONE)
+_BRAND_ALONE = ("brand",)
+_SCOPES = (_FILTER_FIELDS, _KIND_PHRASE_FIELDS, _TITLE_ALONE, _BRAND_ALONE)
+# The colours a maker may have in its name ("Red Run", "Galvin Green", "Black & Decker", "Off-White", "Blue Tees"): "red jacket"
+# had answered with sixteen of Red Run's in navy, green and black. Gold and silver are metals too, and a maker's name may say them
+# of what it makes.
+_COLOURS = frozenset(
+    "black white grey gray red blue green yellow orange pink purple brown beige cream navy teal ivory charcoal khaki olive burgundy "
+    "turquoise lilac mint coral mustard violet".split()
+)
 # The kinds whose titles say a model and a size, hardly ever their own name: a word typed before the name
 # is one of the title's ("suv tyres", "studded tyres"), never the name of a part of the kind. So with games, whose
 # titles are their names ("dark souls ps5", "call of duty xbox").
@@ -1832,6 +1841,9 @@ class _FilterUnit:
     # The word beside the kind's name, in the product's title or its shop's type ("Floor Lamps"): a
     # product that says it so carries it too.
     beside: re.Pattern[str] | None = None
+    # For a colour (`_COLOURS`), all the words of the search: a maker's name says no colour of what it makes, unless the search
+    # names the maker.
+    a_colour_among: frozenset[str] = frozenset()
 
 
 # Words that say what a product has or is made of, never which kind of it it is: they
@@ -2205,14 +2217,35 @@ def _filter_units(
                 known=word in spec_values or word in name_words or word in _qualifier_feed_words(),
                 names=word in name_words,
                 unless=_unless(word),
+                fields=_KIND_PHRASE_FIELDS if word in _COLOURS else _FILTER_FIELDS,
+                a_colour_among=frozenset(filters) if word in _COLOURS else frozenset(),
             )
         )
         index += 1
     return tuple(units)
 
 
+@lru_cache(maxsize=8192)
+def _maker_with_a_colour(brand: str) -> tuple[frozenset[str], re.Pattern[str]] | None:
+    """The words of a maker's name that has a colour in it, and the name as a title writes it ("Black & Decker", "BLACK+DECKER"),
+    or its first two words; None for any other maker."""
+    words = [word for word in re.findall(r"[^\W_]+", brand) if word not in {"and", "the"}]
+    if _COLOURS.isdisjoint(words):
+        return None
+    if len(words) > 2 and not _COLOURS.isdisjoint(words[:2]):
+        # "Blue Tees Golf" is "Blue Tees" in its titles.
+        words = words[:2]
+    return frozenset(words), re.compile(rf"(?<!\w){r'[\W_]+(?:and[\W_]+)?'.join(map(re.escape, words))}(?!\w)", flags=re.IGNORECASE)
+
+
 def _carries(unit: _FilterUnit, texts: dict[str, str]) -> bool:
-    if not unit.pattern.search(texts.get(unit.fields, "")):
+    text = texts.get(unit.fields, "")
+    if unit.a_colour_among:
+        maker = _maker_with_a_colour(texts.get(_BRAND_ALONE, ""))
+        if maker is not None:
+            words, name = maker
+            text = texts.get(_FILTER_FIELDS, "") if words <= unit.a_colour_among else name.sub(" ", text)
+    if not unit.pattern.search(text):
         return unit.beside is not None and bool(unit.beside.search(texts.get(_KIND_PHRASE_FIELDS, "")))
     if unit.unless is None:
         return True
@@ -2960,11 +2993,6 @@ def _none_of_the_narrower_kind(
     return replace(empty, try_first=str(broader.primary_english or "") if broader is not None else "")
 
 
-def _scopes_of(fields: dict[str, str]) -> dict[tuple[str, ...], str]:
-    """A product's words, by the fields each kind of filter is looked for in."""
-    return {scope: " ".join(fields[name] for name in scope if fields.get(name)) for scope in _SCOPES}
-
-
 def _select_products_for_concept(
     reading: ConceptReading,
     eligible: tuple[ProviderProduct, ...],
@@ -3094,11 +3122,11 @@ def _select_products_for_concept(
         )
 
     units = units_of()
-    haystacks = [_scopes_of(fields) for _product, fields in members]
+    haystacks = [_haystack(fields) for _product, fields in members]
     if set_apart and units and not any(all(_carries(unit, haystack) for unit in units) for haystack in haystacks):
         held = {id(product) for product, _fields in members}
         for row in set_apart:
-            haystack = _scopes_of(row[1])
+            haystack = _haystack(row[1])
             if id(row[0]) not in held and all(_carries(unit, haystack) for unit in units):
                 members, haystacks = [*members, row], [*haystacks, haystack]
     nowhere = frozenset(
@@ -3395,10 +3423,7 @@ def _doubtful_products_by_words(
     members: list[tuple[ProviderProduct, dict[str, str]]] = []
     haystacks: list[dict[tuple[str, ...], str]] = []
     for product, fields in rows:
-        haystack = {
-            scope: " ".join(fields[name] for name in scope if fields.get(name))
-            for scope in _SCOPES
-        }
+        haystack = _haystack(fields)
         if all(_carries(unit, haystack) for unit in units):
             members.append((product, fields))
             haystacks.append(haystack)

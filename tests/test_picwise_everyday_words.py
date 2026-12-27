@@ -411,6 +411,37 @@ class ASearchTests(unittest.TestCase):
                 answer = select_provider_products_for_query(query, products, shown=12)
                 self.assertEqual({product.title for product in answer.selected_products}, titles)
 
+    def test_a_makers_name_says_no_colour(self) -> None:
+        """"Red jacket" answered with sixteen of Red Run's in navy, green and black, and "green jacket" with Galvin Green's."""
+        coats, drills = CLOTHES + "Outerwear > Coats & Jackets", "Hardware > Tools > Drills > Handheld Power Drills"
+        rows = (
+            ("Men's Sport Jacket - Core Navy", "Red Run", coats), ("Sport Jacket - Fire Red", "Red Run", coats),
+            ("Galvin Green Adam Waterproof Golf Jacket - Navy", "Galvin Green", coats), ("Fixturon Quilted Jacket Green", "Fixturon", coats),
+            ("Off-White Caravaggio Crown Jacket - Black", "Off-White", coats), ("Fixturon Down Jacket White", "Fixturon", coats),
+            ("Black and Decker BCD700S 18v Cordless Combi Drill", "Black & Decker", drills), ("Fixturon Cordless Drill Black", "Fixturon", drills),
+            ("BLACK+DECKER 18V Hammer Drill", "Black & Decker", drills),
+            # A shop's words for a sale are no colour either.
+            ("Fixturon Hammer Drill BLACK FRIDAY OFFER", "Fixturon", drills),
+        )
+        products = tuple(
+            ProviderProduct(
+                provider_key="awin", provider_product_id=f"c{place}", title=title, brand=brand, category_text=shelf,
+                product_url=f"https://fixture.example.invalid/out/c{place}", image_url=f"https://fixture.example.invalid/img/c{place}.jpg",
+                price_text=f"{40 + place * 7}.00", availability_text="in stock", currency="GBP",
+                raw={"merchant_name": "Fixture Store One", "product_type": "", "google_product_category": shelf, "ean": _ean(500000194000 + place)},
+            )
+            for place, (title, brand, shelf) in enumerate(rows)
+        )
+        titles = [title for title, _brand, _shelf in rows]
+        for query, places in (
+            ("red jacket", {1}), ("green jacket", {3}), ("white jacket", {5}), ("navy jacket", {0, 2}), ("black jacket", {4}), ("black drill", {7}),
+            # The maker itself is still found by its name.
+            ("red run jacket", {0, 1}), ("galvin green jacket", {2}), ("black and decker drill", {6, 8}),
+        ):
+            with self.subTest(query=query):
+                answer = select_provider_products_for_query(query, products, shown=12)
+                self.assertEqual({product.title for product in answer.selected_products}, {titles[place] for place in places})
+
     def test_a_childs_clothes_answer_a_search_that_says_a_child(self) -> None:
         hats, suits, tees = CLOTHES[:-3].replace("Clothing", "Clothing Accessories") + " > Hats", CLOTHES + "Suits", CLOTHES + "Shirts & Tops"
         for title, shelf, childs in (
