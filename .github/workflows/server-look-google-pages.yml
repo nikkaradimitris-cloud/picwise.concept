@@ -13,7 +13,7 @@
 # The repository is public and so is this log: secrets and links never printed; counts, kinds, words of
 # titles and shops' names only.
 #
-# Run: look 121, what people type in January, asked of tonight's code with every kind read anew
+# Run: look 122, the next release's code (whom a thing is for, January's words) against tonight's
 name: The pages for Google, counted (read-only)
 on:
   push:
@@ -141,11 +141,16 @@ jobs:
         with:
           persist-credentials: false
           ref: ccr-1361f1a7-dcpo60
-          path: old
+          path: live
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
           ref: claude/release-2812f
+          path: old
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          ref: claude/release-2912
           path: new
       - name: The searches before and after, and the pages that stand
         env:
@@ -154,13 +159,18 @@ jobs:
           PICWISE_LOOK_GROUPS: "500"
         run: |
           kinds=deployment/server/look_kinds_changed.py; look=deployment/server/look_page_candidates.py; at="$RUNNER_TEMP/look"
-          python3 $kinds read "$PWD/old" "$at/kinds-old.json" &
-          python3 $kinds read "$PWD/new" "$at/kinds-new.json" &
+          for side in live old new; do python3 $kinds read "$PWD/$side" "$at/kinds-$side.json" & done
           wait
-          (cd new && python3 ../$kinds changes "$at/kinds-old.json" "$at/kinds-new.json" "$at/kinds-changed.json")
-          (cd new && python3 ../deployment/server/look_key_of.py "$at/kinds-old.json" "$at/kinds-new.json" 60)
-          PICWISE_LOOK_KINDS="$at/kinds-changed.json" python3 $look ask "$PWD/new" "deployment/server/january_searches.json" "$at/january.json"
-          python3 deployment/server/look_first_cards.py "$at/january.json" deployment/server/january_searches.json --all --none
+          for side in old new; do (cd new && python3 ../$kinds changes "$at/kinds-live.json" "$at/kinds-$side.json" "$at/changed-$side.json" > "$at/changes-$side.txt"); done
+          (cd new && python3 ../$kinds changes "$at/kinds-old.json" "$at/kinds-new.json" "$at/changed-now.json")
+          for half in 0 1; do for side in old new; do
+            PICWISE_LOOK_KINDS="$at/changed-$side.json" python3 $look ask "$PWD/$side" "deployment/server/all_searches_$half.json" "$at/$side-$half.json" &
+          done; done
+          wait
+          for side in old new; do python3 -c "import json,sys; a,b,o=sys.argv[1:]; json.dump({**json.load(open(a)),**json.load(open(b))},open(o,'w'))" "$at/$side-0.json" "$at/$side-1.json" "$at/$side.json"; done
+          python3 $look changes "$at/old.json" "$at/new.json"
+          (cd new && python3 ../$look standing "$at/old.json" "$at/new.json" | grep -v "^N|" )
+          python3 deployment/server/look_first_cards.py "$at/new.json" deployment/server/january_searches.json --all --none | grep "|not \|^N|"
 
       - name: Remove the copies
         if: always()
