@@ -13,7 +13,7 @@
 # The repository is public and so is this log: secrets and links never printed; counts, kinds, words of
 # titles and shops' names only.
 #
-# Run: 102, 2026-12-27 18:30 Athens: clothes and shoes by the first colour their titles name; everything again.
+# Run: 103, 2026-12-27 18:50 Athens: the first colour by its own name; the searches of colours and the next pages.
 name: The pages for Google, counted (read-only)
 on:
   push:
@@ -145,7 +145,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
-          ref: claude/look-code-2
+          ref: claude/look-code-3
           path: new
       - name: The searches before and after, and the pages that stand
         env:
@@ -161,23 +161,13 @@ jobs:
           (cd new && python3 ../$kinds changes "$at/kinds-old.json" "$at/kinds-new.json" "$at/kinds-changed.json")
           python3 - "$at/list.json" <<'PY'
           import json, sys
-          lists = [json.load(open(f"deployment/server/{name}.json")) for name in ("searches_before_after", "searches_worn", "searches_colours")]
+          lists = [json.load(open(f"deployment/server/{name}.json")) for name in ("searches_worn", "searches_colours")]
           json.dump(list(dict.fromkeys(query for searches in lists for query in searches)), open(sys.argv[1], "w"))
           PY
           python3 $look ask "$PWD/old" "$at/list.json" "$at/old.json" &
           PICWISE_LOOK_KINDS="$at/kinds-changed.json" python3 $look ask "$PWD/new" "$at/list.json" "$at/new.json" &
           wait
           python3 $look changes "$at/old.json" "$at/new.json"
-          python3 - "$at/pages.json" <<'PY'
-          import json, sys
-          pages = [page["query"] for page in json.load(open("new/data/category_pages.json"))["pages"] if page.get("query") and page["batch"] <= 2]
-          json.dump(list(dict.fromkeys(pages)), open(sys.argv[1], "w"))
-          PY
-          python3 $look ask "$PWD/old" "$at/pages.json" "$at/old-pages.json" &
-          PICWISE_LOOK_KINDS="$at/kinds-changed.json" python3 $look ask "$PWD/new" "$at/pages.json" "$at/new-pages.json" &
-          wait
-          (cd new && python3 ../$look standing "$at/old-pages.json" "$at/new-pages.json")
-          (cd new && PICWISE_LOOK_KINDS="$at/kinds-changed.json" python3 ../deployment/server/look_departments.py)
           (cd new && PICWISE_LOOK_KINDS="$at/kinds-changed.json" python3 ../deployment/server/look_next_pages.py ../deployment/server/next_pages.json)
       - name: Remove the copies
         if: always()
