@@ -1989,6 +1989,9 @@ def _as_its_title_says(kinds: frozenset[str], title: str) -> frozenset[str]:
         return frozenset({"pet_toy"})
     if "athletic_shoes" in kinds and re.search(r"(?<!\w)(?:hiking|walking) (?:trainers?|shoes?)(?!\w)", title, flags=re.IGNORECASE):
         return kinds | {"hiking_shoes"}
+    if "game_controller" in kinds and re.search(r"(?<!\w)hotas(?!\w)", title, flags=re.IGNORECASE):
+        # A stick and a throttle, by the name flight simulators' makers give them.
+        return (kinds - {"game_controller"}) | {"flight_stick"}
     if "soft_toy" in kinds and (_SQUEEZED_RE.search(title) or _DRAWN_WITH_BEARS_RE.search(title)):
         return kinds - {"soft_toy"}
     if "welder" in kinds and re.search(r"(?<!\w)plastic weld", title, flags=re.IGNORECASE):

@@ -475,6 +475,14 @@ _SEARCH_SAYS = _rules(
     # Every golf watch is one, so that few titles say it; "GPS" alone is a smartwatch's.
     (r"(?<!\w)(?:golf gps|gps golf) (watch(?:es)?)(?!\w)", r"golf \1"),
     (r"(?<!\w)fleece vest(s?)(?!\w)", r"fleece gilet\1"),
+    # The machines as people type them, and their controllers: Microsoft's own plays on an Xbox One and on a Series X or S.
+    (r"(?<!\w)ps ([345])(?!\w)", r"ps\1"),
+    (r"(?<!\w)(?<!\d )x box(?! (?:files?|frames?))(?!\w)", "xbox"),
+    (r"(?<!\w)(xbox(?: one| series [xs])?|ps[345]|play ?station(?: [345])?|control|game) pads?(?!\w)|(?<!\w)joy ?pads?(?!\w)",
+     lambda found: f"{'' if found.group(1) in (None, 'control', 'game') else found.group(1) + ' '}controller"),
+    (r"(?<!\w)xbox (?:one(?: [xs])?|series [xs](?:[ /|&]+(?:and |or )?[xs])?) (?=(?:(?:wireless|wired|elite) )?controllers?(?!\w))", "xbox "),
+    # Few titles are of pedals alone; most come with their wheel.
+    (r"(?<!\w)(?:gaming|driving|(?:sim )?racing|sim) pedals?(?!\w)", "racing wheel and pedals"),
 )
 
 
