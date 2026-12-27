@@ -57,6 +57,9 @@ DECLARE_TO_GOOGLE = True
 # account, and reads again from time to time (his word of 2026-12-26, 14:12, of the sitemap to be given there:
 # «Άνοιξε το εσύ με το chrome»). Its name is no secret. Without it his account loses the site there.
 GOOGLE_PROOF_PATH = "/google3a978441923837e0.html"
+# The same for Pinterest, in the home page's head: with it the account picwiseuk may say the site is its own (Settings, claimed
+# websites), so that a pin of our pages carries its name and is counted for it. The tag alone declares nothing (27 December 2026).
+PINTEREST_PROOF_HTML = '<meta name="p:domain_verify" content="1080a18de92104e29174c5994d0d16cd">'
 # The same for the engines that are told of new pages by IndexNow (Bing, and by it DuckDuckGo and Yahoo): the file they
 # read at the site's root to know that the one who tells them holds the site (indexnow.org/documentation, read on
 # 2026-12-26). No account and no secret: the protocol has it open to everyone. `.github/scripts/indexnow.py` tells
@@ -158,6 +161,7 @@ def indexable_head_html(path: str, *, title: str, description: str, department: 
         f'<meta property="og:description" content="{escape(description, quote=True)}">'
         f'<meta property="og:url" content="{address}">'
         f"{_share_picture_html(department)}"
+        f"{PINTEREST_PROOF_HTML if path == '/' else ''}"
     )
 
 
