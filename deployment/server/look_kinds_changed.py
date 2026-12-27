@@ -21,6 +21,24 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 
+# Google's shelves as its British list names them, by the names of the American one the kinds' lists are written in.
+_AMERICAN = {
+    "clothing & accessories": "apparel & accessories", "jewellery & watches": "jewelry", "body jewellery": "body jewelry",
+    "jewellery sets": "jewelry sets", "healthcare": "health care", "trousers & jeans": "pants", "trousers": "pants",
+    "nightwear & loungewear": "sleepwear & loungewear", "pyjamas": "pajamas", "skincare": "skin care",
+    "lotions & moisturisers": "lotion & moisturizer", "haircare": "hair care", "weightlifting": "weight lifting",
+    "armchairs, recliners & sleeper chairs": "arm chairs, recliners & sleeper chairs", "bedside tables": "nightstands",
+    "printers, photocopiers & fax machines": "printers, copiers & fax machines", "make-up": "makeup", "gilets": "vests",
+    "i/o cards & adaptors": "i/o cards & adapters", "graphics cards & video adaptors": "video cards & adapters",
+    "cupboards & wardrobes": "armoires & wardrobes", "wine & spirit cabinets": "wine & liquor cabinets",
+    "video-game console accessories": "video game console accessories", "storage & organisation": "storage & organization",
+}
+
+
+def _american(line: str) -> str:
+    return " > ".join(_AMERICAN.get(step.strip().lower(), step.strip()) for step in line.split(">"))
+
+
 def _prepared():
     from picwise_providers import prepared_catalogue
 
@@ -65,7 +83,12 @@ def changes(old_path: Path, new_path: Path, out: Path) -> None:
         """The kinds left by the check against the kinds' own lines, the line that the product carries read as the AI's."""
         line = product_kind_key(prepared.products[place], prepared.search_fields[place])[1].split("||")[0].strip()
         real = {kind for kind in kinds if not kind.startswith("__")}
+        line = _american(line)
         left = {kind for kind in real if kind in lists and not ai_shelves.on_list(line, lists[kind])} if line else set()
+        if left and ">" not in line:
+            # A department alone says nothing against a kind that stands in it (`ai_shelves.checked_kinds`).
+            department = ai_shelves._levels(line)
+            left = {kind for kind in left if all(part[0] != department[0] for part, _alone in lists[kind])}
         return kinds if not left else ["__uncertain_kind__"] if left == real else sorted(set(kinds) - left)
 
     counts, samples, changed = Counter(), defaultdict(list), {}

@@ -13,7 +13,7 @@
 # The repository is public and so is this log: secrets and links never printed; counts, kinds, words of
 # titles and shops' names only.
 #
-# Run: 89, 2026-12-27 12:05 Athens: the everyday words, before and after.
+# Run: 90, 2026-12-27 12:20 Athens: the everyday words after their mends, before and after.
 name: The pages for Google, counted (read-only)
 on:
   push:
@@ -172,7 +172,7 @@ jobs:
           PICWISE_LOOK_KINDS: ${{ runner.temp }}/look/kinds-changed.json
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
-          cd new && python3 ../deployment/server/look_words.py --first 4 "blouse" "crop top" "sports bra" "bra" "tops" "womens tops" "quarter zip" "cardigan" "blazer" "fleece" "vest" "tights" "bodysuit" "co ord set" "jewellery set" "pendant" "charms" "hoop earrings" "belly bar" "nose stud" "septum ring" "body jewellery" "fertiliser" "plant food" "humidifier" "electric fireplace" "sofa cover" "knee support" "body mist" "soap" "body wash" "serum" "moisturiser" "body lotion" "conditioner" "string lights" "fairy lights" "christmas tree lights" "ceiling fan with light" "room divider" "drinks trolley" "bow tie" "bikini" "dior edp" "sauvage edt" "eau de toilette" "perfume gift set" "chester draws" "hamper" "leopard print dress" "pencil case" "vitamins" "protein powder" "radiator" "pergola" "monitor arm" "tv bracket" "chisel" "lathe" "dungarees" "mens shorts" "mens t shirt" "mens hoodie" "womens leggings" "pendant light" "outdoor lights" "garden lights" "wall light" "perfume" "mens trainers" "ring" "necklace"
+          cd new && python3 ../deployment/server/look_words.py --first 4 "denim jacket" "jacket" "nintendo switch" "nintendo switch 2" "xbox" "ps5" "kids slide" "swing" "fitted sheet" "bedding" "hair mist" "racing wheel" "polisher" "brass table lamp" "side table brass" "woolly hat" "denim dungarees" "fleece jacket" "satin dress" "gym leggings" "running shorts" "christmas jumper" "vertical radiator" "zip hoodie" "knitted jumper" "thermal leggings" "scented candle" "rose perfume" "plain t shirt" "blouse" "crop top" "sports bra" "bra" "tops" "womens tops" "quarter zip" "cardigan" "blazer" "fleece" "vest" "tights" "bodysuit" "co ord set" "jewellery set" "pendant" "charms" "hoop earrings" "belly bar" "nose stud" "septum ring" "body jewellery" "fertiliser" "plant food" "humidifier" "electric fireplace" "sofa cover" "knee support" "body mist" "soap" "body wash" "serum" "moisturiser" "body lotion" "conditioner" "string lights" "fairy lights" "christmas tree lights" "ceiling fan with light" "room divider" "drinks trolley" "bow tie" "bikini" "dior edp" "sauvage edt" "eau de toilette" "perfume gift set" "chester draws" "hamper" "leopard print dress" "pencil case" "vitamins" "protein powder" "radiator" "pergola" "monitor arm" "tv bracket" "chisel" "lathe" "dungarees" "mens shorts" "mens t shirt" "mens hoodie" "womens leggings" "pendant light" "outdoor lights" "garden lights" "wall light" "perfume" "mens trainers" "ring" "necklace"
       - name: Remove the copies
         if: always()
         run: rm -rf "$RUNNER_TEMP/look"
