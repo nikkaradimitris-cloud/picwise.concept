@@ -47,7 +47,7 @@ from .photo_sizes import at_width
 from .photo_viewer import PHOTO_VIEWER_SCRIPT, PHOTO_VIEWER_STYLES
 from .price_notes import PRICE_NOTE_STYLES
 from .reference import _PRICE_FIRST_DISCLOSURES, _build_price_first_cards, _render_choice_card
-from .seo import NOINDEX_META, SITE_NAME, canonical_url, icon_links_html, indexable_head_html
+from .seo import NOINDEX_META, PRICE_CHECK_PATH, SITE_NAME, canonical_url, icon_links_html, indexable_head_html
 from .store_pages import STORE_PAGES_STYLES
 from .title_facts import Group
 from .page_guides import READ_ON, guide_of, joined
@@ -352,7 +352,7 @@ def _guide_html(page: CategoryPage) -> str:
     said_by = f" From {guide.read_at}, read on {READ_ON}." if guide.read_at else ""
     return (
         '<section class="pw-gp-sec" aria-labelledby="pw-gp-guide">'
-        f'<h2 class="pw-hs-h2" id="pw-gp-guide">{escape(guide.heading)}</h2><p>{escape(joined(guide.says))}</p>'
+        f'<h2 class="pw-hs-h2" id="pw-gp-guide">{escape(joined(guide.heading))}</h2><p>{escape(joined(guide.says))}</p>'
         f'<table class="pw-gp-table pw-gp-guide{"" if guide.figures else " pw-gp-words"}"><thead><tr>{head}</tr></thead><tbody>{rows}</tbody></table>'
         f'<p class="pw-gp-small">{escape(joined(guide.then))}{escape(said_by)}</p></section>'
     )
@@ -546,8 +546,15 @@ def _changes_html(page: CategoryPage, facts: CategoryFacts) -> str:
         '<h2 class="pw-hs-h2" id="pw-gp-changes">Price changes in the last 30 nights</h2>'
         f"<p>{escape(words)}.</p>"
         + (f'<ul class="pw-gp-list" aria-label="The largest falls">{falls}</ul>' if falls else "")
-        + '<p class="pw-gp-small">Only against a price the shop had kept for 7 nights or more.</p></section>'
+        + f'<p class="pw-gp-small">Only against a price the shop had kept for 7 nights or more.{_price_check_link()}</p></section>'
     )
+
+
+def _price_check_link() -> str:
+    """To what prices did in every department, on the nights it is worked out (`price_check`)."""
+    from .price_check import current_price_check
+
+    return f' <a href="{PRICE_CHECK_PATH}">What prices did across UK shops</a>' if current_price_check() is not None else ""
 
 
 def pages_of_list(facts: CategoryFacts) -> int:
@@ -672,7 +679,7 @@ def _head(page: CategoryPage, facts: CategoryFacts | None, *, number: int, index
         + f"<title>{escape(title)}</title>"
         f'<meta name="description" content="{escape(description, quote=True)}">'
         f"{icon_links_html()}"
-        f"{indexable_head_html(address, title=title, description=description)}"
+        f"{indexable_head_html(address, title=title, description=description, department=_department_of(page))}"
         f"{data}"
     )
 
@@ -802,7 +809,7 @@ def render_department_hub(page: CategoryPage) -> str:
     head = (
         f"<title>{escape(title)}</title>"
         f'<meta name="description" content="{escape(description, quote=True)}">'
-        f"{icon_links_html()}{indexable_head_html(page_path(page), title=title, description=description)}{data}"
+        f"{icon_links_html()}{indexable_head_html(page_path(page), title=title, description=description, department=page.department)}{data}"
     )
     main = (
         f'{crumbs}<header class="pw-gp-head"><h1 class="pw-hs-h1">{escape(page.name)}</h1>'

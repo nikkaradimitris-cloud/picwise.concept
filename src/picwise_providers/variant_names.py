@@ -28,9 +28,6 @@ POWER = "power"
 OPTIONS = "options"
 # The order the card names them in, and how many it names.
 KINDS = (COLOURS, OPTIONS, SIZES, CAPACITIES, POWER)
-# Not a kind of variant: with a card's variants, that its shop's listings differ in price,
-# and the words of its cheapest ("From £32.50 (Vintage Indigo)"; owner, 2026-11-24).
-PRICE_FROM = "price_from"
 KINDS_SHOWN = 2
 # The titles read for one card at most: a page of a shop can hold hundreds of rows.
 TITLES_READ = 200
@@ -319,32 +316,12 @@ def variant_values(titles: Sequence[str]) -> tuple[tuple[str, tuple[str, ...]], 
 # διαθέσιμα». A shop that sells a product's sizes on one page lists it as one row: its sizes
 # are read on the page by the checks' bot, those in stock (`checks_applied.OPTIONS_COLUMN`).
 
-# An option's name, as shops write it, to the card's kind; any other name is an option.
-_OPTION_KINDS = (
-    (re.compile(r"(?i)\b(?:colou?rs?|shades?|finish(?:es)?|prints?|patterns?)\b"), COLOURS),
-    (re.compile(r"(?i)\b(?:sizes?|waist|leg|length|fit|width|dimensions?)\b"), SIZES),
-    (re.compile(r"(?i)\b(?:capacity|storage|memory|volume|litres?)\b"), CAPACITIES),
-    (re.compile(r"(?i)\b(?:power|watts?|wattage|voltage)\b"), POWER),
-)
-
-
 @answer_only
 def names_a_colour(text: str) -> bool:
     """Whether words name a colour: one of them is a colour a card names ("Vintage Indigo",
     "Grey Marl", "Black"), not a room or a use ("Bedroom"; owner, 2026-11-24, of "From £34.99
     (Bedroom)": the words in brackets only when they are a colour)."""
     return any(word in _SHOWN_COLOURS for word in re.findall(r"[a-z]+", str(text or "").lower()))
-
-
-@answer_only
-def option_kind(name: str) -> str:
-    """The card's kind of a shop's option ("Size", "Shoe Size", "Colour", "Wattage"). Not used since
-    2026-12-27 (`picwise_checks.page_options` tells the kinds apart): it goes, with `_OPTION_KINDS`, at
-    the next release that prepares the catalogue anew, which taking it out by itself would need."""
-    for pattern, kind in _OPTION_KINDS:
-        if pattern.search(str(name or "")):
-            return kind
-    return OPTIONS
 
 
 @answer_only

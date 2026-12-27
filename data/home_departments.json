@@ -1,5 +1,5 @@
 {
- "_about": "The departments of the home page as a store (docs/PICWISE_HOME_STORE_SPEC.md, 7.1; the owner, 2026-11-24, «Ναι σε όλα»): their four groups and, for each, its kinds: every kind of data/kind_lines/google_lines_by_kind.json whose Google line is open in data/category_switches.json on 2026-11-24, in the department of that line (alloy wheels in Car tyres by hand). 'name' is what a visitor reads, written by hand; 'query' the words its tile and row search; 'drawing' its picture (assets/home/art), or none. A kind with no product tonight is not shown. Written by hand on 2026-11-24 from those two files; changed only by hand. Taken off by the look on the server's data (2026-11-24): robot mowers (their search is the lawn mowers'), winter and summer tyres (the tyres'), and alloy wheels (no product; with them gone Car tyres is one kind and leads to its search).",
+ "_about": "The departments of the home page as a store (docs/PICWISE_HOME_STORE_SPEC.md, 7.1; the owner, 2026-11-24, «Ναι σε όλα»): their four groups and, for each, its kinds: every kind of data/kind_lines/google_lines_by_kind.json whose Google line is open in data/category_switches.json on 2026-11-24, in the department of that line (alloy wheels in Car tyres by hand). 'name' is what a visitor reads, written by hand; 'query' the words its tile and row search; 'drawing' its picture (assets/home/art), or none. A kind with no product tonight is not shown. Written by hand on 2026-11-24 from those two files; changed only by hand. Taken off by the look on the server's data (2026-11-24): robot mowers (their search is the lawn mowers'), winter and summer tyres (the tyres'), and alloy wheels (no product; with them gone Car tyres is one kind and leads to its search). On 27 December 2026 the 234 kinds the vocabulary had learnt since were added (golf, video games, the tools, the clothes, the furniture's own kinds), by the same rule, so that the two shops of golf and tools that pay and the shop of games are reached from the home page too.",
  "_πώς": "Για να αλλάξεις πώς λέγεται ένα είδος, άλλαξε το \"name\" του· για να μη φαίνεται, σβήσε τη γραμμή του.",
  "groups": [
   {
@@ -323,6 +323,132 @@
     "name": "Car audio",
     "query": "car stereo",
     "drawing": ""
+   },
+   {
+    "kind": "ps5_game",
+    "name": "PS5 games",
+    "query": "ps5 games",
+    "drawing": ""
+   },
+   {
+    "kind": "ps4_game",
+    "name": "PS4 games",
+    "query": "ps4 games",
+    "drawing": ""
+   },
+   {
+    "kind": "xbox_game",
+    "name": "Xbox games",
+    "query": "xbox games",
+    "drawing": ""
+   },
+   {
+    "kind": "switch_game",
+    "name": "Nintendo Switch games",
+    "query": "nintendo switch games",
+    "drawing": ""
+   },
+   {
+    "kind": "switch_2_game",
+    "name": "Nintendo Switch 2 games",
+    "query": "switch 2 games",
+    "drawing": ""
+   },
+   {
+    "kind": "pc_game",
+    "name": "PC games",
+    "query": "pc games",
+    "drawing": ""
+   },
+   {
+    "kind": "racing_wheel",
+    "name": "Racing wheels",
+    "query": "racing wheel",
+    "drawing": ""
+   },
+   {
+    "kind": "flight_stick",
+    "name": "Flight sticks",
+    "query": "flight stick",
+    "drawing": ""
+   },
+   {
+    "kind": "ip_phone",
+    "name": "IP phones",
+    "query": "ip phone",
+    "drawing": ""
+   },
+   {
+    "kind": "cordless_phone",
+    "name": "Cordless phones",
+    "query": "cordless phone",
+    "drawing": ""
+   },
+   {
+    "kind": "monitor_arm",
+    "name": "Monitor arms",
+    "query": "monitor arm",
+    "drawing": ""
+   },
+   {
+    "kind": "tv_bracket",
+    "name": "TV brackets",
+    "query": "tv bracket",
+    "drawing": ""
+   },
+   {
+    "kind": "projector_screen",
+    "name": "Projector screens",
+    "query": "projector screen",
+    "drawing": ""
+   },
+   {
+    "kind": "digital_signage",
+    "name": "Digital signage",
+    "query": "digital signage",
+    "drawing": ""
+   },
+   {
+    "kind": "receipt_printer",
+    "name": "Receipt printers",
+    "query": "receipt printer",
+    "drawing": ""
+   },
+   {
+    "kind": "card_printer",
+    "name": "Card printers",
+    "query": "card printer",
+    "drawing": ""
+   },
+   {
+    "kind": "large_format_printer",
+    "name": "Large format printers",
+    "query": "large format printer",
+    "drawing": ""
+   },
+   {
+    "kind": "modem",
+    "name": "Modems",
+    "query": "modem",
+    "drawing": ""
+   },
+   {
+    "kind": "mobile_hotspot",
+    "name": "Mobile hotspots",
+    "query": "mobile hotspot",
+    "drawing": ""
+   },
+   {
+    "kind": "transceiver_module",
+    "name": "Transceiver modules",
+    "query": "sfp transceiver",
+    "drawing": ""
+   },
+   {
+    "kind": "card_reader",
+    "name": "Card readers",
+    "query": "card reader",
+    "drawing": ""
    }
   ],
   "fashion": [
@@ -523,6 +649,192 @@
     "name": "Gloves",
     "query": "gloves",
     "drawing": ""
+   },
+   {
+    "kind": "top",
+    "name": "Tops",
+    "query": "tops",
+    "drawing": ""
+   },
+   {
+    "kind": "blouse",
+    "name": "Blouses",
+    "query": "blouse",
+    "drawing": ""
+   },
+   {
+    "kind": "crop_top",
+    "name": "Crop tops",
+    "query": "crop top",
+    "drawing": ""
+   },
+   {
+    "kind": "tank_top",
+    "name": "Vest tops",
+    "query": "vest top",
+    "drawing": ""
+   },
+   {
+    "kind": "sports_bra",
+    "name": "Sports bras",
+    "query": "sports bra",
+    "drawing": ""
+   },
+   {
+    "kind": "bodysuit",
+    "name": "Bodysuits",
+    "query": "bodysuit",
+    "drawing": ""
+   },
+   {
+    "kind": "base_layer",
+    "name": "Base layers",
+    "query": "base layer",
+    "drawing": ""
+   },
+   {
+    "kind": "polo_shirt",
+    "name": "Polo shirts",
+    "query": "polo shirt",
+    "drawing": ""
+   },
+   {
+    "kind": "jersey",
+    "name": "Football shirts & jerseys",
+    "query": "jersey",
+    "drawing": ""
+   },
+   {
+    "kind": "sweatshirt",
+    "name": "Sweatshirts",
+    "query": "sweatshirt",
+    "drawing": ""
+   },
+   {
+    "kind": "quarter_zip",
+    "name": "Quarter zips",
+    "query": "quarter zip",
+    "drawing": ""
+   },
+   {
+    "kind": "track_top",
+    "name": "Track tops",
+    "query": "track top",
+    "drawing": ""
+   },
+   {
+    "kind": "fleece",
+    "name": "Fleeces",
+    "query": "fleece",
+    "drawing": ""
+   },
+   {
+    "kind": "blazer",
+    "name": "Blazers",
+    "query": "blazer",
+    "drawing": ""
+   },
+   {
+    "kind": "overshirt",
+    "name": "Overshirts",
+    "query": "overshirt",
+    "drawing": ""
+   },
+   {
+    "kind": "gilet",
+    "name": "Gilets",
+    "query": "gilet",
+    "drawing": ""
+   },
+   {
+    "kind": "waistcoat",
+    "name": "Waistcoats",
+    "query": "waistcoat",
+    "drawing": ""
+   },
+   {
+    "kind": "joggers",
+    "name": "Joggers",
+    "query": "joggers",
+    "drawing": ""
+   },
+   {
+    "kind": "tracksuit",
+    "name": "Tracksuits",
+    "query": "tracksuit",
+    "drawing": ""
+   },
+   {
+    "kind": "co_ord",
+    "name": "Co-ord sets",
+    "query": "co ord set",
+    "drawing": ""
+   },
+   {
+    "kind": "jumpsuit",
+    "name": "Jumpsuits",
+    "query": "jumpsuit",
+    "drawing": ""
+   },
+   {
+    "kind": "dungarees",
+    "name": "Dungarees",
+    "query": "dungarees",
+    "drawing": ""
+   },
+   {
+    "kind": "skort",
+    "name": "Skorts",
+    "query": "skort",
+    "drawing": ""
+   },
+   {
+    "kind": "tights",
+    "name": "Tights",
+    "query": "tights",
+    "drawing": ""
+   },
+   {
+    "kind": "dressing_gown",
+    "name": "Dressing gowns",
+    "query": "dressing gown",
+    "drawing": ""
+   },
+   {
+    "kind": "motorcycle_suit",
+    "name": "Motorcycle suits",
+    "query": "motorcycle suit",
+    "drawing": ""
+   },
+   {
+    "kind": "scarf",
+    "name": "Scarves",
+    "query": "scarf",
+    "drawing": ""
+   },
+   {
+    "kind": "tie",
+    "name": "Ties",
+    "query": "tie",
+    "drawing": ""
+   },
+   {
+    "kind": "makeup_bag",
+    "name": "Makeup bags",
+    "query": "makeup bag",
+    "drawing": ""
+   },
+   {
+    "kind": "costume",
+    "name": "Costumes",
+    "query": "costume",
+    "drawing": ""
+   },
+   {
+    "kind": "hiking_shoes",
+    "name": "Hiking shoes",
+    "query": "hiking shoes",
+    "drawing": ""
    }
   ],
   "kitchen": [
@@ -687,6 +999,90 @@
     "name": "Grills",
     "query": "grill",
     "drawing": ""
+   },
+   {
+    "kind": "slow_cooker",
+    "name": "Slow cookers",
+    "query": "slow cooker",
+    "drawing": ""
+   },
+   {
+    "kind": "rice_cooker",
+    "name": "Rice cookers",
+    "query": "rice cooker",
+    "drawing": ""
+   },
+   {
+    "kind": "sandwich_toaster",
+    "name": "Sandwich toasters",
+    "query": "sandwich toaster",
+    "drawing": ""
+   },
+   {
+    "kind": "mixer_grinder",
+    "name": "Mixer grinders",
+    "query": "mixer grinder",
+    "drawing": ""
+   },
+   {
+    "kind": "meat_grinder",
+    "name": "Meat grinders",
+    "query": "meat grinder",
+    "drawing": ""
+   },
+   {
+    "kind": "coffee_grinder",
+    "name": "Coffee grinders",
+    "query": "coffee grinder",
+    "drawing": ""
+   },
+   {
+    "kind": "frying_pan",
+    "name": "Frying pans",
+    "query": "frying pan",
+    "drawing": ""
+   },
+   {
+    "kind": "wok",
+    "name": "Woks",
+    "query": "wok",
+    "drawing": ""
+   },
+   {
+    "kind": "mug",
+    "name": "Mugs",
+    "query": "mug",
+    "drawing": ""
+   },
+   {
+    "kind": "water_bottle",
+    "name": "Water bottles",
+    "query": "water bottle",
+    "drawing": ""
+   },
+   {
+    "kind": "hip_flask",
+    "name": "Hip flasks",
+    "query": "hip flask",
+    "drawing": ""
+   },
+   {
+    "kind": "coaster",
+    "name": "Coasters",
+    "query": "coaster",
+    "drawing": ""
+   },
+   {
+    "kind": "water_filter",
+    "name": "Water filters",
+    "query": "water filter",
+    "drawing": ""
+   },
+   {
+    "kind": "water_filter_cartridge",
+    "name": "Water filter cartridges",
+    "query": "water filter cartridge",
+    "drawing": ""
    }
   ],
   "tools": [
@@ -723,7 +1119,7 @@
    {
     "kind": "jigsaw",
     "name": "Jigsaws",
-    "query": "jigsaw",
+    "query": "jig saw",
     "drawing": ""
    },
    {
@@ -760,6 +1156,12 @@
     "kind": "nail_gun",
     "name": "Nail guns",
     "query": "nail gun",
+    "drawing": ""
+   },
+   {
+    "kind": "staple_gun",
+    "name": "Staple guns",
+    "query": "staple gun",
     "drawing": ""
    },
    {
@@ -817,6 +1219,12 @@
     "drawing": ""
    },
    {
+    "kind": "laser_level",
+    "name": "Laser levels",
+    "query": "laser level",
+    "drawing": ""
+   },
+   {
     "kind": "utility_knife",
     "name": "Utility knives",
     "query": "utility knife",
@@ -850,6 +1258,360 @@
     "kind": "thermometer",
     "name": "Thermometers",
     "query": "thermometer",
+    "drawing": ""
+   },
+   {
+    "kind": "impact_wrench",
+    "name": "Impact wrenches",
+    "query": "impact wrench",
+    "drawing": ""
+   },
+   {
+    "kind": "reciprocating_saw",
+    "name": "Reciprocating saws",
+    "query": "reciprocating saw",
+    "drawing": ""
+   },
+   {
+    "kind": "table_saw",
+    "name": "Table saws",
+    "query": "table saw",
+    "drawing": ""
+   },
+   {
+    "kind": "bandsaw",
+    "name": "Band saws",
+    "query": "band saw",
+    "drawing": ""
+   },
+   {
+    "kind": "scroll_saw",
+    "name": "Scroll saws",
+    "query": "scroll saw",
+    "drawing": ""
+   },
+   {
+    "kind": "cut_off_saw",
+    "name": "Cut-off saws",
+    "query": "cut off saw",
+    "drawing": ""
+   },
+   {
+    "kind": "tile_cutter",
+    "name": "Tile cutters",
+    "query": "tile cutter",
+    "drawing": ""
+   },
+   {
+    "kind": "planer",
+    "name": "Planers",
+    "query": "planer",
+    "drawing": ""
+   },
+   {
+    "kind": "wood_router",
+    "name": "Wood routers",
+    "query": "wood router",
+    "drawing": ""
+   },
+   {
+    "kind": "polisher",
+    "name": "Polishers",
+    "query": "car polisher",
+    "drawing": ""
+   },
+   {
+    "kind": "bench_grinder",
+    "name": "Bench grinders",
+    "query": "bench grinder",
+    "drawing": ""
+   },
+   {
+    "kind": "die_grinder",
+    "name": "Die grinders",
+    "query": "die grinder",
+    "drawing": ""
+   },
+   {
+    "kind": "lathe",
+    "name": "Lathes",
+    "query": "lathe",
+    "drawing": ""
+   },
+   {
+    "kind": "shot_blaster",
+    "name": "Shot blasters",
+    "query": "shot blaster",
+    "drawing": ""
+   },
+   {
+    "kind": "paint_sprayer",
+    "name": "Paint sprayers",
+    "query": "paint sprayer",
+    "drawing": ""
+   },
+   {
+    "kind": "paddle_mixer",
+    "name": "Paddle mixers",
+    "query": "paddle mixer",
+    "drawing": ""
+   },
+   {
+    "kind": "generator",
+    "name": "Generators",
+    "query": "generator",
+    "drawing": ""
+   },
+   {
+    "kind": "ratchet",
+    "name": "Ratchets",
+    "query": "ratchet",
+    "drawing": ""
+   },
+   {
+    "kind": "breaker_bar",
+    "name": "Breaker bars",
+    "query": "breaker bar",
+    "drawing": ""
+   },
+   {
+    "kind": "pry_bar",
+    "name": "Pry bars",
+    "query": "pry bar",
+    "drawing": ""
+   },
+   {
+    "kind": "tap_and_die",
+    "name": "Taps & dies",
+    "query": "tap and die set",
+    "drawing": ""
+   },
+   {
+    "kind": "grease_gun",
+    "name": "Grease guns",
+    "query": "grease gun",
+    "drawing": ""
+   },
+   {
+    "kind": "pipe_cutter",
+    "name": "Pipe cutters",
+    "query": "pipe cutter",
+    "drawing": ""
+   },
+   {
+    "kind": "bolt_cutters",
+    "name": "Bolt cutters",
+    "query": "bolt cutters",
+    "drawing": ""
+   },
+   {
+    "kind": "wire_cutters",
+    "name": "Wire cutters",
+    "query": "wire cutters",
+    "drawing": ""
+   },
+   {
+    "kind": "wire_strippers",
+    "name": "Wire strippers",
+    "query": "wire strippers",
+    "drawing": ""
+   },
+   {
+    "kind": "tin_snips",
+    "name": "Tin snips",
+    "query": "tin snips",
+    "drawing": ""
+   },
+   {
+    "kind": "calipers",
+    "name": "Calipers",
+    "query": "calipers",
+    "drawing": ""
+   },
+   {
+    "kind": "chisel",
+    "name": "Chisels",
+    "query": "chisel",
+    "drawing": ""
+   },
+   {
+    "kind": "reamer",
+    "name": "Reamers",
+    "query": "reamer",
+    "drawing": ""
+   },
+   {
+    "kind": "riveter",
+    "name": "Riveters",
+    "query": "riveter",
+    "drawing": ""
+   },
+   {
+    "kind": "pin_punch",
+    "name": "Punches",
+    "query": "pin punch",
+    "drawing": ""
+   },
+   {
+    "kind": "gear_puller",
+    "name": "Pullers",
+    "query": "gear puller",
+    "drawing": ""
+   },
+   {
+    "kind": "hand_file",
+    "name": "Files",
+    "query": "hand file",
+    "drawing": ""
+   },
+   {
+    "kind": "hand_plane",
+    "name": "Hand planes",
+    "query": "hand plane",
+    "drawing": ""
+   },
+   {
+    "kind": "clamp",
+    "name": "Clamps",
+    "query": "clamp",
+    "drawing": ""
+   },
+   {
+    "kind": "bench_vice",
+    "name": "Vices",
+    "query": "bench vice",
+    "drawing": ""
+   },
+   {
+    "kind": "trowel",
+    "name": "Trowels",
+    "query": "trowel",
+    "drawing": ""
+   },
+   {
+    "kind": "sharpener",
+    "name": "Sharpeners",
+    "query": "sharpener",
+    "drawing": ""
+   },
+   {
+    "kind": "caulking_gun",
+    "name": "Sealant guns",
+    "query": "caulking gun",
+    "drawing": ""
+   },
+   {
+    "kind": "allen_keys",
+    "name": "Allen keys",
+    "query": "allen keys",
+    "drawing": ""
+   },
+   {
+    "kind": "paint_brush",
+    "name": "Paint brushes",
+    "query": "paint brush",
+    "drawing": ""
+   },
+   {
+    "kind": "paint_roller",
+    "name": "Paint rollers",
+    "query": "paint roller",
+    "drawing": ""
+   },
+   {
+    "kind": "torch",
+    "name": "Torches",
+    "query": "torch",
+    "drawing": ""
+   },
+   {
+    "kind": "head_torch",
+    "name": "Head torches",
+    "query": "head torch",
+    "drawing": ""
+   },
+   {
+    "kind": "work_light",
+    "name": "Work lights",
+    "query": "work light",
+    "drawing": ""
+   },
+   {
+    "kind": "laser_measure",
+    "name": "Laser measures",
+    "query": "laser measure",
+    "drawing": ""
+   },
+   {
+    "kind": "measuring_wheel",
+    "name": "Measuring wheels",
+    "query": "measuring wheel",
+    "drawing": ""
+   },
+   {
+    "kind": "steel_rule",
+    "name": "Steel rules",
+    "query": "steel rule",
+    "drawing": ""
+   },
+   {
+    "kind": "try_square",
+    "name": "Squares",
+    "query": "try square",
+    "drawing": ""
+   },
+   {
+    "kind": "stud_finder",
+    "name": "Stud finders",
+    "query": "stud finder",
+    "drawing": ""
+   },
+   {
+    "kind": "circuit_tester",
+    "name": "Circuit testers",
+    "query": "circuit tester",
+    "drawing": ""
+   },
+   {
+    "kind": "inspection_camera",
+    "name": "Inspection cameras",
+    "query": "inspection camera",
+    "drawing": ""
+   },
+   {
+    "kind": "tool_chest",
+    "name": "Tool chests",
+    "query": "tool chest",
+    "drawing": ""
+   },
+   {
+    "kind": "tool_bag",
+    "name": "Tool bags",
+    "query": "tool bag",
+    "drawing": ""
+   },
+   {
+    "kind": "sack_truck",
+    "name": "Sack trucks & dollies",
+    "query": "sack truck",
+    "drawing": ""
+   },
+   {
+    "kind": "work_platform",
+    "name": "Work platforms",
+    "query": "work platform",
+    "drawing": ""
+   },
+   {
+    "kind": "scaffold_tower",
+    "name": "Scaffold towers",
+    "query": "scaffold tower",
+    "drawing": ""
+   },
+   {
+    "kind": "axe",
+    "name": "Axes",
+    "query": "axe",
     "drawing": ""
    }
   ],
@@ -931,6 +1693,132 @@
     "name": "Garden furniture",
     "query": "garden furniture",
     "drawing": ""
+   },
+   {
+    "kind": "sideboard",
+    "name": "Sideboards",
+    "query": "sideboard",
+    "drawing": ""
+   },
+   {
+    "kind": "chest_of_drawers",
+    "name": "Chests of drawers",
+    "query": "chest of drawers",
+    "drawing": ""
+   },
+   {
+    "kind": "tv_stand",
+    "name": "TV stands",
+    "query": "tv stand",
+    "drawing": ""
+   },
+   {
+    "kind": "storage_cabinet",
+    "name": "Storage cabinets",
+    "query": "storage cabinet",
+    "drawing": ""
+   },
+   {
+    "kind": "display_cabinet",
+    "name": "Display cabinets",
+    "query": "display cabinet",
+    "drawing": ""
+   },
+   {
+    "kind": "filing_cabinet",
+    "name": "Filing cabinets",
+    "query": "filing cabinet",
+    "drawing": ""
+   },
+   {
+    "kind": "bathroom_cabinet",
+    "name": "Bathroom cabinets",
+    "query": "bathroom cabinet",
+    "drawing": ""
+   },
+   {
+    "kind": "kitchen_unit",
+    "name": "Kitchen units",
+    "query": "kitchen unit",
+    "drawing": ""
+   },
+   {
+    "kind": "shoe_storage",
+    "name": "Shoe storage",
+    "query": "shoe storage",
+    "drawing": ""
+   },
+   {
+    "kind": "coat_stand",
+    "name": "Coat stands",
+    "query": "coat stand",
+    "drawing": ""
+   },
+   {
+    "kind": "bench",
+    "name": "Benches",
+    "query": "bench",
+    "drawing": ""
+   },
+   {
+    "kind": "stool",
+    "name": "Stools",
+    "query": "stool",
+    "drawing": ""
+   },
+   {
+    "kind": "footstool",
+    "name": "Footstools",
+    "query": "footstool",
+    "drawing": ""
+   },
+   {
+    "kind": "bean_bag",
+    "name": "Bean bags",
+    "query": "bean bag",
+    "drawing": ""
+   },
+   {
+    "kind": "headboard",
+    "name": "Headboards",
+    "query": "headboard",
+    "drawing": ""
+   },
+   {
+    "kind": "mattress_topper",
+    "name": "Mattress toppers",
+    "query": "mattress topper",
+    "drawing": ""
+   },
+   {
+    "kind": "sofa_cover",
+    "name": "Sofa covers",
+    "query": "sofa cover",
+    "drawing": ""
+   },
+   {
+    "kind": "blanket_box",
+    "name": "Blanket boxes",
+    "query": "blanket box",
+    "drawing": ""
+   },
+   {
+    "kind": "bedroom_set",
+    "name": "Bedroom furniture sets",
+    "query": "bedroom furniture set",
+    "drawing": ""
+   },
+   {
+    "kind": "drinks_trolley",
+    "name": "Drinks trolleys",
+    "query": "drinks trolley",
+    "drawing": ""
+   },
+   {
+    "kind": "room_divider",
+    "name": "Room dividers",
+    "query": "room divider",
+    "drawing": ""
    }
   ],
   "jewellery-watches": [
@@ -968,6 +1856,48 @@
     "kind": "earrings",
     "name": "Earrings",
     "query": "earrings",
+    "drawing": ""
+   },
+   {
+    "kind": "jewellery_set",
+    "name": "Jewellery sets",
+    "query": "jewellery set",
+    "drawing": ""
+   },
+   {
+    "kind": "charm",
+    "name": "Charms",
+    "query": "charms",
+    "drawing": ""
+   },
+   {
+    "kind": "cufflinks",
+    "name": "Cufflinks",
+    "query": "cufflinks",
+    "drawing": ""
+   },
+   {
+    "kind": "brooch",
+    "name": "Brooches",
+    "query": "brooch",
+    "drawing": ""
+   },
+   {
+    "kind": "pin_badge",
+    "name": "Pin badges",
+    "query": "pin badge",
+    "drawing": ""
+   },
+   {
+    "kind": "body_jewellery",
+    "name": "Body jewellery",
+    "query": "body jewellery",
+    "drawing": ""
+   },
+   {
+    "kind": "jewellery_box",
+    "name": "Jewellery boxes",
+    "query": "jewellery box",
     "drawing": ""
    }
   ],
@@ -1021,6 +1951,24 @@
     "drawing": ""
    },
    {
+    "kind": "ceiling_fan",
+    "name": "Ceiling fans",
+    "query": "ceiling fan",
+    "drawing": ""
+   },
+   {
+    "kind": "extractor_fan",
+    "name": "Extractor fans",
+    "query": "extractor fan",
+    "drawing": ""
+   },
+   {
+    "kind": "ventilation_fan",
+    "name": "Duct & ventilation fans",
+    "query": "ventilation fan",
+    "drawing": ""
+   },
+   {
     "kind": "heat_pump",
     "name": "Heat pumps",
     "query": "heat pump",
@@ -1054,6 +2002,84 @@
     "kind": "iron",
     "name": "Irons",
     "query": "iron",
+    "drawing": ""
+   },
+   {
+    "kind": "radiator",
+    "name": "Radiators",
+    "query": "radiator",
+    "drawing": ""
+   },
+   {
+    "kind": "humidifier",
+    "name": "Humidifiers",
+    "query": "humidifier",
+    "drawing": ""
+   },
+   {
+    "kind": "carpet_cleaner",
+    "name": "Carpet cleaners",
+    "query": "carpet cleaner",
+    "drawing": ""
+   },
+   {
+    "kind": "ventilation_unit",
+    "name": "Ventilation units",
+    "query": "ventilation unit",
+    "drawing": ""
+   },
+   {
+    "kind": "air_curtain",
+    "name": "Air curtains",
+    "query": "air curtain",
+    "drawing": ""
+   },
+   {
+    "kind": "cooker_hood",
+    "name": "Cooker hoods",
+    "query": "cooker hood",
+    "drawing": ""
+   },
+   {
+    "kind": "clothes_airer",
+    "name": "Clothes airers",
+    "query": "clothes airer",
+    "drawing": ""
+   },
+   {
+    "kind": "safe",
+    "name": "Safes",
+    "query": "safe",
+    "drawing": ""
+   },
+   {
+    "kind": "key_safe",
+    "name": "Key safes",
+    "query": "key safe",
+    "drawing": ""
+   },
+   {
+    "kind": "door_lock",
+    "name": "Door locks",
+    "query": "door lock",
+    "drawing": ""
+   },
+   {
+    "kind": "smart_lock",
+    "name": "Smart locks",
+    "query": "smart lock",
+    "drawing": ""
+   },
+   {
+    "kind": "burglar_alarm",
+    "name": "Burglar alarms",
+    "query": "burglar alarm",
+    "drawing": ""
+   },
+   {
+    "kind": "motion_sensor",
+    "name": "Motion sensors",
+    "query": "motion sensor",
     "drawing": ""
    }
   ],
@@ -1129,6 +2155,102 @@
     "name": "Greenhouses",
     "query": "greenhouse",
     "drawing": ""
+   },
+   {
+    "kind": "garden_shed",
+    "name": "Garden sheds",
+    "query": "garden shed",
+    "drawing": ""
+   },
+   {
+    "kind": "gazebo",
+    "name": "Gazebos",
+    "query": "gazebo",
+    "drawing": ""
+   },
+   {
+    "kind": "pergola",
+    "name": "Pergolas",
+    "query": "pergola",
+    "drawing": ""
+   },
+   {
+    "kind": "awning",
+    "name": "Awnings",
+    "query": "awning",
+    "drawing": ""
+   },
+   {
+    "kind": "garden_swing",
+    "name": "Garden swings",
+    "query": "garden swing",
+    "drawing": ""
+   },
+   {
+    "kind": "hammock",
+    "name": "Hammocks",
+    "query": "hammock",
+    "drawing": ""
+   },
+   {
+    "kind": "garden_arch",
+    "name": "Garden arches",
+    "query": "garden arch",
+    "drawing": ""
+   },
+   {
+    "kind": "parasol_base",
+    "name": "Parasol bases",
+    "query": "parasol base",
+    "drawing": ""
+   },
+   {
+    "kind": "grow_tent",
+    "name": "Grow tents",
+    "query": "grow tent",
+    "drawing": ""
+   },
+   {
+    "kind": "grow_light",
+    "name": "Grow lights",
+    "query": "grow light",
+    "drawing": ""
+   },
+   {
+    "kind": "hydroponic_system",
+    "name": "Hydroponic systems",
+    "query": "hydroponic system",
+    "drawing": ""
+   },
+   {
+    "kind": "propagator",
+    "name": "Propagators",
+    "query": "propagator",
+    "drawing": ""
+   },
+   {
+    "kind": "fertiliser",
+    "name": "Plant food",
+    "query": "plant food",
+    "drawing": ""
+   },
+   {
+    "kind": "compost",
+    "name": "Compost & growing media",
+    "query": "compost",
+    "drawing": ""
+   },
+   {
+    "kind": "composter",
+    "name": "Compost bins",
+    "query": "compost bin",
+    "drawing": ""
+   },
+   {
+    "kind": "log_splitter",
+    "name": "Log splitters",
+    "query": "log splitter",
+    "drawing": ""
    }
   ],
   "lighting": [
@@ -1145,6 +2267,12 @@
     "name": "Toys",
     "query": "toy",
     "drawing": "toy_blocks"
+   },
+   {
+    "kind": "soft_toy",
+    "name": "Soft toys",
+    "query": "soft toy",
+    "drawing": ""
    },
    {
     "kind": "play_tent",
@@ -1174,6 +2302,72 @@
     "kind": "doll",
     "name": "Dolls",
     "query": "doll",
+    "drawing": ""
+   },
+   {
+    "kind": "jigsaw_puzzle",
+    "name": "Jigsaw puzzles",
+    "query": "jigsaw puzzle",
+    "drawing": ""
+   },
+   {
+    "kind": "card_game",
+    "name": "Card games",
+    "query": "card game",
+    "drawing": ""
+   },
+   {
+    "kind": "building_blocks",
+    "name": "Building blocks",
+    "query": "building blocks",
+    "drawing": ""
+   },
+   {
+    "kind": "playset",
+    "name": "Slides, swings & climbing frames",
+    "query": "swing and slide",
+    "drawing": ""
+   },
+   {
+    "kind": "playhouse",
+    "name": "Playhouses",
+    "query": "playhouse",
+    "drawing": ""
+   },
+   {
+    "kind": "sandpit",
+    "name": "Sandpits",
+    "query": "sandpit",
+    "drawing": ""
+   },
+   {
+    "kind": "ride_on_car",
+    "name": "Ride-on cars",
+    "query": "ride on car",
+    "drawing": ""
+   },
+   {
+    "kind": "chess_set",
+    "name": "Chess sets",
+    "query": "chess set",
+    "drawing": ""
+   },
+   {
+    "kind": "dice",
+    "name": "Dice",
+    "query": "dice",
+    "drawing": ""
+   },
+   {
+    "kind": "dice_tray",
+    "name": "Dice trays & towers",
+    "query": "dice tray",
+    "drawing": ""
+   },
+   {
+    "kind": "dartboard",
+    "name": "Dartboards",
+    "query": "dartboard",
     "drawing": ""
    }
   ],
@@ -1290,6 +2484,264 @@
     "kind": "game_table",
     "name": "Games tables",
     "query": "games table",
+    "drawing": ""
+   },
+   {
+    "kind": "golf_set",
+    "name": "Golf club sets",
+    "query": "golf club set",
+    "drawing": ""
+   },
+   {
+    "kind": "golf_driver",
+    "name": "Golf drivers",
+    "query": "golf driver",
+    "drawing": ""
+   },
+   {
+    "kind": "fairway_wood",
+    "name": "Fairway woods",
+    "query": "fairway wood",
+    "drawing": ""
+   },
+   {
+    "kind": "golf_hybrid",
+    "name": "Golf hybrids",
+    "query": "golf hybrid",
+    "drawing": ""
+   },
+   {
+    "kind": "golf_irons",
+    "name": "Golf irons",
+    "query": "golf irons",
+    "drawing": ""
+   },
+   {
+    "kind": "golf_wedge",
+    "name": "Golf wedges",
+    "query": "golf wedge",
+    "drawing": ""
+   },
+   {
+    "kind": "putter",
+    "name": "Putters",
+    "query": "putter",
+    "drawing": ""
+   },
+   {
+    "kind": "golf_balls",
+    "name": "Golf balls",
+    "query": "golf balls",
+    "drawing": ""
+   },
+   {
+    "kind": "golf_bag",
+    "name": "Golf bags",
+    "query": "golf bag",
+    "drawing": ""
+   },
+   {
+    "kind": "golf_trolley",
+    "name": "Golf trolleys",
+    "query": "golf trolley",
+    "drawing": ""
+   },
+   {
+    "kind": "golf_glove",
+    "name": "Golf gloves",
+    "query": "golf gloves",
+    "drawing": ""
+   },
+   {
+    "kind": "golf_headcover",
+    "name": "Golf headcovers",
+    "query": "golf headcover",
+    "drawing": ""
+   },
+   {
+    "kind": "golf_grip",
+    "name": "Golf grips",
+    "query": "golf grip",
+    "drawing": ""
+   },
+   {
+    "kind": "golf_travel_cover",
+    "name": "Golf travel covers",
+    "query": "golf travel cover",
+    "drawing": ""
+   },
+   {
+    "kind": "golf_rangefinder",
+    "name": "Golf rangefinders",
+    "query": "golf rangefinder",
+    "drawing": ""
+   },
+   {
+    "kind": "golf_launch_monitor",
+    "name": "Golf launch monitors",
+    "query": "golf launch monitor",
+    "drawing": ""
+   },
+   {
+    "kind": "golf_training_aid",
+    "name": "Golf training aids",
+    "query": "golf training aid",
+    "drawing": ""
+   },
+   {
+    "kind": "golf_net",
+    "name": "Golf nets",
+    "query": "golf net",
+    "drawing": ""
+   },
+   {
+    "kind": "golf_mat",
+    "name": "Golf mats",
+    "query": "golf mat",
+    "drawing": ""
+   },
+   {
+    "kind": "weight_plates",
+    "name": "Weight plates",
+    "query": "weight plates",
+    "drawing": ""
+   },
+   {
+    "kind": "power_rack",
+    "name": "Power racks",
+    "query": "power rack",
+    "drawing": ""
+   },
+   {
+    "kind": "multi_gym",
+    "name": "Multi gyms",
+    "query": "multi gym",
+    "drawing": ""
+   },
+   {
+    "kind": "pull_up_bar",
+    "name": "Pull up bars",
+    "query": "pull up bar",
+    "drawing": ""
+   },
+   {
+    "kind": "elliptical_trainer",
+    "name": "Cross trainers",
+    "query": "cross trainer",
+    "drawing": ""
+   },
+   {
+    "kind": "rowing_machine",
+    "name": "Rowing machines",
+    "query": "rowing machine",
+    "drawing": ""
+   },
+   {
+    "kind": "resistance_band",
+    "name": "Resistance bands",
+    "query": "resistance band",
+    "drawing": ""
+   },
+   {
+    "kind": "medicine_ball",
+    "name": "Medicine balls",
+    "query": "medicine ball",
+    "drawing": ""
+   },
+   {
+    "kind": "gym_ball",
+    "name": "Gym balls",
+    "query": "gym ball",
+    "drawing": ""
+   },
+   {
+    "kind": "foam_roller",
+    "name": "Foam rollers",
+    "query": "foam roller",
+    "drawing": ""
+   },
+   {
+    "kind": "skipping_rope",
+    "name": "Skipping ropes",
+    "query": "skipping rope",
+    "drawing": ""
+   },
+   {
+    "kind": "weightlifting_belt",
+    "name": "Weightlifting belts",
+    "query": "weightlifting belt",
+    "drawing": ""
+   },
+   {
+    "kind": "hand_grips",
+    "name": "Hand grips",
+    "query": "hand grips",
+    "drawing": ""
+   },
+   {
+    "kind": "aerobic_step",
+    "name": "Aerobic steps",
+    "query": "aerobic step",
+    "drawing": ""
+   },
+   {
+    "kind": "joint_support",
+    "name": "Supports & braces",
+    "query": "knee support",
+    "drawing": ""
+   },
+   {
+    "kind": "trampoline",
+    "name": "Trampolines",
+    "query": "trampoline",
+    "drawing": ""
+   },
+   {
+    "kind": "basketball",
+    "name": "Basketballs",
+    "query": "basketball",
+    "drawing": ""
+   },
+   {
+    "kind": "basketball_hoop",
+    "name": "Basketball hoops",
+    "query": "basketball hoop",
+    "drawing": ""
+   },
+   {
+    "kind": "football_goal",
+    "name": "Football goals",
+    "query": "football goal",
+    "drawing": ""
+   },
+   {
+    "kind": "tennis_racket",
+    "name": "Tennis rackets",
+    "query": "tennis racket",
+    "drawing": ""
+   },
+   {
+    "kind": "squash_racket",
+    "name": "Squash rackets",
+    "query": "squash racket",
+    "drawing": ""
+   },
+   {
+    "kind": "paddle_board",
+    "name": "Paddle boards",
+    "query": "paddle board",
+    "drawing": ""
+   },
+   {
+    "kind": "kayak",
+    "name": "Kayaks",
+    "query": "kayak",
+    "drawing": ""
+   },
+   {
+    "kind": "compass",
+    "name": "Compasses",
+    "query": "compass",
     "drawing": ""
    }
   ],

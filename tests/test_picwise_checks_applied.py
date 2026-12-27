@@ -196,10 +196,10 @@ class Rules55TheCategoryTests(unittest.TestCase):
         both = frozenset({row_key(products[0]), row_key(products[1])})
         applied.apply_checks(products, decisions=_decisions(returning=returning), switch=True)
         # As built, the switch off: both kept as the night before, the one not asked yet too.
-        self.assertFalse(applied.returning_needs_category())
-        self.assertEqual(applied.returning_row_keys(products, row_key), both)
-        self.assertEqual(applied.last_checks_note()["returning"],
-                         {"back": 2, "without_a_category": 1, "held_for_it": 0, "switch": False})
+        with mock.patch.object(applied, "returning_needs_category", lambda: False):
+            self.assertEqual(applied.returning_row_keys(products, row_key), both)
+            self.assertEqual(applied.last_checks_note()["returning"],
+                             {"back": 2, "without_a_category": 1, "held_for_it": 0, "switch": False})
         # On: the one the AI has not answered waits at the cap's gate, as a new one does.
         with mock.patch.object(applied, "returning_needs_category", lambda: True):
             self.assertEqual(applied.returning_row_keys(products, row_key), frozenset({row_key(products[1])}))
@@ -213,7 +213,7 @@ class Rules55TheCategoryTests(unittest.TestCase):
             self.assertEqual(applied.last_checks_note()["returning"]["held_for_it"], 0)
 
     def test_question_7_its_word_in_the_checks_switch(self) -> None:
-        self.assertFalse(applied.returning_needs_category())
+        self.assertTrue(applied.returning_needs_category())  # on from 2026-12-27 (off as built)
         word = self.folder / "checks_switch.json"
         word.write_text(json.dumps({"cut": True, "returning_needs_category": True}), encoding="utf-8")
         self.assertTrue(applied.returning_needs_category(word))

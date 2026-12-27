@@ -18,6 +18,7 @@ from picwise_providers.decision_labels import (
 )
 from picwise_search import LiveSearchResolution
 from picwise_search.live_search_resolver import MAX_SHOWN_PRODUCTS
+from .browse_links import browse_html
 from .browser_lists import (
     BROWSER_LISTS_SCRIPT,
     BROWSER_LISTS_STYLES,
@@ -55,7 +56,8 @@ from .trends import TRENDS_SCRIPT, TRENDS_STYLES, load_trends_panel, render_tren
 # no product cards until intent confidence and provider availability are both verified."
 # Now it says what a buyer needs, and gives two searches to try.
 _NO_PRODUCTS_FOUND = "No products found for \u201c{query}\u201d."
-_NO_PRODUCTS_EXAMPLES = ("washing machine", "laptop")
+# Two that the shops have (a washing machine none of them had on 27 December 2026).
+_NO_PRODUCTS_EXAMPLES = ("wardrobe", "laptop")
 
 
 def _no_products_try_html(try_first: str = "") -> str:
@@ -1576,6 +1578,8 @@ def render_picwise_reference_surface(
             f"{''.join(card_html)}"
             "</section>"
             f"{more_nav_html}"
+            # All of them, and the kinds within, on the pages of the category (`browse_links`).
+            f"{browse_html(display_query, resolution.understood_concept_id or '') if price_first_page and card_specs and resolution is not None else ''}"
         )
     )
 

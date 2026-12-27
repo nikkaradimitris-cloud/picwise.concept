@@ -171,6 +171,19 @@ selection gate and for the card disclosure, `picwise_providers.product_condition
   nothing else count there; "used" and "renewed" are read from a condition column but
   not from marketing copy.
 
+When the two disagree, a title that says the product is not new is believed over a column
+that says "new" (2026-12-27): the column is often the same on every row of a shop, the
+title is written for the product. Measured on the site's catalogue that night: 23 products
+Back to the Office grades in their titles ("(Grade B - Average)", "Grade A1 (Open box)")
+stood among the new ones with a column saying "new". The type and the category are still
+read only when the column is silent.
+
+So does what the description declares as a field, a line or a sentence of its own
+(2026-12-27): "Refurbished Yes" of a data sheet, "Item Condition: Refurbished (Open Box)",
+"this is a pre-owned item" (`product_condition.declared_condition`). It is written in the
+row's condition column as the row is read in. The prose around it is not read. Measured the
+same night: four refurbished laptops, two pieces of furniture and a game more.
+
 The buyer asks for it in their own words, in Greek, greeklish or English
 ("μεταχειρισμένο", "ανακατασκευασμένο", "ανακαινισμένο", "metaxirismeno",
 "refurbished", "refurb", "reconditioned", "used", "second hand", "pre-owned",
@@ -681,6 +694,191 @@ supplement tablets among their first twelve, of 131; the server's kind report co
    προτείνει την επόμενη συμπλήρωση λέξεις ...εκεί λοιπόν γίνεται η διόρθωση κατά τη χρήση
    του χρήστη.. δεν χρειάζεται να το παιδεύουμε άλλο».
 
+## The words shoppers type, 2026-12-26
+
+Within the owner's «φτιάξε ό,τι θεωρείς μετά από δική σου έρευνα ότι στέκει και είναι σωστό» (26/12). A look of 366
+searches as shoppers in the UK write them, on the server's catalogue, then 1,515 before and after (the pages' own among
+them): 248 answers change, the other 1,267 are the same product for product. Everything here is read in a search; a
+shop's title or type gains only the names that can say nothing else.
+
+1. **A screen is asked for in whole inches and sold in tenths.** A laptop, a tablet and a phone go by the whole number
+   they start with ("15 inch laptop" is 15.6", "17 inch" 17.3"), a monitor and a television by the nearest ("24 inch
+   monitor" is 23.8", "27 inch" 26.5" too). A size typed with its tenths is that size. "15 inch laptop" found 2, now 44;
+   "32 inch monitor" 30, now 63; "24 inch monitor" the 57 of 23.8" beside those of 24".
+2. **A name typed in two words is the name**: "book case" was a phone's case, "head phones" and "ear phones" basic mobile
+   phones, "dish washer" a washing machine for dishes. Two words that are together a kind's name are joined, unless they
+   stand side by side in a longer name ("breakfast bar stool").
+3. **One set, sold as the table or the bed**: "dining table and chairs" is a table that comes with chairs, "dining table
+   and 4 chairs" with four, whatever their colour; "bed and mattress" a bed with its mattress, and one titled "No
+   Mattress" is none. "Dining set" is such a table. A garden's sets keep their own names.
+4. **A maker says which of two kinds is meant**: "samsung phone", "google pixel phone" and "sim free phone" ask for a
+   smartphone, "samsung watch" for a smartwatch. "Phone" and "mobile phone" by themselves show the basic phones, as the
+   owner ruled on 2026-10-16.
+5. **Other names of the same thing**: "home phone" is a cordless phone, "drawers" a chest of drawers, "computer table" a
+   desk, "tv bench" a TV stand, "running machine" a treadmill, "hand weights" dumbbells, "aftershave" a perfume for men,
+   "chaise longue" a chair; "coat rack", "shoe cabinet", "projector screen", "gazebo", "grow tent", "display cabinet",
+   "filing cabinet" and "jigsaw puzzle" are kinds of their own, no more coats, shoes, monitors, greenhouses or saws.
+   "Lights" alone is lamps.
+6. **Whom it is for**: a necklace, a ring, a bracelet or earrings are for women unless the title says otherwise ("necklace
+   for women" found one of 827, at £8,955); a perfume says it by "Pour Femme", "Woman", "For Her" and "Pour Homme", "Man",
+   "For Him" too ("womens perfume" 88, now 217; "mens perfume" 119, now 294).
+7. **Words that say nothing a shop would** are set aside: "new laptop" is every laptop, "new balance trainers" stays the
+   maker's. Words of an occasion or a season ("wedding guest dress", "winter coat") describe and are dropped, said so,
+   where no product carries them; they no longer empty the answer.
+8. **A shop's word for another trade**: a florist's bouquets, typed "Flowers" and shelved by the shop under vacuum
+   cleaners and dinnerware, are neither.
+
+Pinned by `tests/test_picwise_shoppers_words.py`. A price written in a search: "The price bar" below.
+
+## Golf and tools, 2026-12-28
+
+The first shop that pays and sells golf (Discount Golf Store) and the first that pays and sells tools (My Tool Shed) came in on
+the night of 27/12, and no kind read 3,090 of the 3,388 products of the one and 1,082 of the 4,474 of the other: on the live site
+"putter", "golf balls", "golf clubs", "golf trolley", "tape measure", "trampoline" and "paint brush" found nothing, and "wood
+router" the networks' routers.
+
+1. **A word on its own aisle.** Golf's words name other things everywhere else (a driver, irons, a wedge, woods), and so do a
+   fitter's tap, a joiner's router, a file, a plane. They are read as golf's only on Google's shelves of golf or under a shop's
+   type "Golf", the last of golf's nouns in the title being the product ("Hybrid 14 Golf Stand Bag" is a bag, "Driver Headcover" a
+   headcover) and what goes with it being none of it ("Golf Trolley Steering Knob"); as a tool's only on that tool's shelf
+   (`picwise_nlu/aisle_words.py`).
+2. **In a search**, beside the word "golf", the name of a maker of golf's ("taylormade driver", "ping irons") or what only a club
+   has ("stiff shaft driver"); "bosch router" and "plunge router" are a joiner's. "Irons" alone presses clothes. A car called
+   Golf is no golf.
+3. **"Golf" and "golf clubs" alone** ask which, as every general word does, and so does a golf maker's name alone ("callaway",
+   "titleist golf"): it asks for the kinds that maker has in the catalogue. A child's club ("Junior", "Kids", a U.S Kids Golf set)
+   answers only a search that says a child, a woman's one that says ladies or whom it is not said for. A sand, lob, gap or
+   pitching wedge is the wedge of that loft (54 to 58, 59 to 64, 49 to 53, 44 to 48 degrees), whether its title says the name or
+   the number.
+4. **Kinds of their own** for the tools, the sports goods and the things of a home that the shops sell and the vocabulary had no
+   name for: ratchets, riveters, grease guns, planers, table saws, torches, work lights, impact wrenches (no more spanners), safes,
+   trampolines, sheds, resistance bands, mugs, storage cabinets, mattress toppers, basketball hoops, football goals, dressing
+   gowns, scarves, brooches. A cabinet that says which it is stays that one ("Sideboard Storage Cabinet" is a sideboard, "Shoe
+   Storage Cabinet" shoes'), and a key safe or a gun cabinet is no plain safe search's first answer. A shop's department ("Hand
+   Tools", "Tennis") says no kind; nor does the AI's line when it is a department alone ("Hardware", for a torque wrench): it says
+   nothing against a kind that stands in that department.
+5. **A word spelt right is not corrected** by a doubled letter either: a "2026 planner" is no planer. A name of several words typed
+   as one ("pillowcase") is that name, and a plural asks for what its singular asks ("whisky glasses"). "Cast iron" presses no
+   clothes.
+6. A ball "refinished" is not new.
+
+Pinned by `tests/test_picwise_golf_and_tools.py`.
+
+## Video games, 2026-12-28
+
+ShopTo.Net, which pays, sells games, consoles and what goes with them: 2,899 products a card can show. Its types are machines ("PS5",
+"XBOX DIGITAL"), and "ps5 games", "nintendo switch games" and "xbox" were understood as nothing.
+
+1. **A game is for a machine.** On Google's shelf of video games a product is a game of the machine its title names, else its type:
+   PS5, PS4, Xbox (Series and One apart), Switch, Switch 2 or PC. Its name may hold any word ("Iron Harvest", "Watch Dogs"), so no
+   other kind is read from it, and it is shown with its machine ("Elden Ring (PS5)").
+2. **What is added to a game is no game**: season passes, points, coins, upgrades, memberships and gift cards answer no search of
+   games.
+3. **A search names the machine by either name** ("playstation 5", "ps5") and a game by its own ("mario kart", "fc 26"). A
+   machine alone ("ps5", "xbox") shows the console, or its games when no shop has one, and links to the rest. "Games" alone asks which
+   kind.
+4. A console's shelf holds consoles, and its accessories' shelf cases and controllers, each read as itself. The shop's own third
+   shelf is kept beside its type ("PS5 > controllers").
+
+`picwise_nlu/game_words.py`; pinned by `tests/test_picwise_video_games.py`.
+
+## Everyday words, 2026-12-28
+
+Of the 82,096 products on the site 7,600 were read as no kind or in doubt, and no search of a kind showed them. On the live site
+"body jewellery" and "moisturiser" found nothing, "fairy lights", "blazer", "fleece" and "knee support" ended in a question the page
+could not ask well, "vitamins" showed perfume, and "quilt cover" and "car cover" phone cases.
+
+1. **A second reading.** Only for a product left without a kind or in doubt: where Google's shelf and the noun of the title agree, that
+   is its kind, whatever the shop's own type says (`picwise_nlu/everyday_words.py`): jeans typed "Suits" are jeans, "Empire 4Lt
+   Flush" on the shelf of lights is a light, "Dual-Ply Knee Sleeves" a support. A product read already is not asked about again; an
+   accessory only among clothes, where none stands. The rules are written by shelf, from the titles that stood there.
+2. **A set is a set**, whatever single piece its title names: "Matching Top & Shorts Set" on the shelf of outfits, "Necklace & Ring Set"
+   on that of jewellery.
+3. **Kinds of their own** for what the shops sell and the vocabulary had no name for: tops, blouses, bras, quarter zips, tights,
+   sets of clothes, string lights, pieces for piercings, sets of jewellery, charms, plant food, compost, humidifiers, supports, body
+   mists, soaps, serums, sofa covers, drinks trolleys, garden swings, parasol bases, TV brackets, monitor arms, chisels, lathes and more.
+   EDT and EDP in a title or a search are eau de toilette and eau de parfum.
+4. **A word spelt right is no slip**: over 1,000 of the 40,000 most used English words were read as a product ("leopard" a bodysuit, "hamper" a
+   hammer, "tiger" a tiller, "collagen" perfume). They are listed in `picwise_nlu/common_words.py`; the words the British do type for
+   a product stay corrected ("hover", "chester draws", "lawn mover", "gold earnings", "beside table").
+5. **A case or a cover is a phone's** only when nothing says of what else: "iphone 16 case", not "pencil case".
+6. **What a thing is made of or is for describes it**, though the word now names a kind too: with no denim jacket on the site "denim
+   jacket" shows jackets and says that none is denim, as before, and does not ask which product is meant.
+7. **What no shop has is said so.** Of 2,201 everyday searches some were answered with another product that has one of their words:
+   "reading glasses" with a floor lamp, "tea bags" with handbags, "bird table" with 1,152 tables, "coffee beans" with a bracelet,
+   "3d printer" with printers. Some fifty such things are kinds of their own now, most with no product tonight, and their searches
+   say "No products found".
+8. **A search is read the British way**: "electric fire" is an electric fireplace, "hall table" a hallway table, "love seat" a sofa of two
+   seats, "gold chain" a necklace, "1000 piece jigsaw" a puzzle, "electrolyte tablets" pills and no tablet; "jigsaw" and "slide" alone ask
+   which is meant.
+9. **Two things with one name are two kinds**: a laser level is no spirit level (one at £75 was the Recommended of "spirit level"), a
+   carport no gazebo, a coffee machine sold with a grinder no coffee grinder. A tower fan and a desk fan are narrower kinds of fan: with
+   none in the shops their searches say so, and do not show 968 ceiling and duct fans. Ceiling
+   fans are a narrower kind too ("ceiling fan" held wall and ceiling extractors), and so are ventilation fans (duct, axial, roof and
+   wall fans of the ventilation shelf) with extractor fans among them. "Fan" alone asks for what cools a person: a ventilation fan
+   (620 of its 970 answers, up to £8,226) answers its own names, a maker's and a word that no other fan carries, and is offered
+   among the kinds to choose from (`search_selection._NOT_MEANT_BY`). Where a shop's type lists several kinds ("Fans &
+   Heaters") a title's narrower kind of one of them chooses it: an oil filled radiator is a heater and no fan.
+10. **What is made for riding a motorcycle, or for a child, answers who asks for it.** 256 of the 429 answers to "jacket", 46 of the 80
+   to "boots" and 75 of the 381 to "trousers" were one motorcycle shop's armoured ones. Clothes, shoes, gloves and hats for riding
+   (their shop's type, their shelf or their own name says so) answer "motorcycle jacket", "motorbike boots", "biker gloves"; a child's
+   ("Kids", "Children's", "Youth", "Boys Jeans") answer "kids hat", "boys jeans". Both also answer when nothing else does: no other
+   product of the kind, of the maker the search names, or with all of its words. "Kids" is read as children's, junior, youth and
+   toddler in a title. As with dogs' beds and camping beds since 16 October.
+11. **A maker's name says no colour of what it makes.** "Red jacket" answered with Red Run's in navy, green and black, "green
+    jacket" with Galvin Green's, "white jacket" with Off-White's black ones, "black drill" with Black & Decker's. A colour is read
+    in the title and the shop's type, without the maker's name; a search that names the maker ("galvin green jacket", "black and
+    decker drill") finds it by its name. Gold and silver are metals too and are read as before; "Black Friday" says no colour.
+    Of clothes, shoes, hats and gloves a colour is the first that the title names ("Cream White / Core Black" is no black trainer, and
+    half of "red shoes" were white, brown or grey ones), unless the search says two colours or none has it first; a lamp in
+    "black/gold" is of both (`title_colours`).
+12. **"Top" is worn.** Alone, or after a garment's words ("black top", "lace top", "girls top", "running top"), it asks for a top;
+    "football top" for a football shirt. "Table top", "work top" and "roof top tent" are read as before.
+13. **A thing of its own is no kind of another**, whatever its last word: "key rings" and "curtain rings" had answered with rings for a
+    finger, "cable ties" with neckties, "bin bags" with handbags, "mixing desk" with desks, "doorbells" with dumbbells. And a thing
+    nobody sells is not answered with a product that has its word: "throw" showed projectors, "cushions" diamonds of that cut,
+    "whisky" an eau de toilette, "glasses" dining tables of glass. Some sixty of them are kinds of their own (27 December 2026, every
+    name of Google's shelves asked on the night's catalogue). Where such a name is trusted in a search alone (`~`) and no product is
+    of the kind, those of no kind, or read as an accessory, that their shop calls so are shown: by Google's shelf and the title both
+    for the name alone ("Personalised Keyring" on "Keychains", no "Sound Machine with Clock" for "clock", no pergola on "Trellises,
+    Arbors & Pergolas" for "trellis"), by the title for a search whose every word it has ("door wedge", "moses basket";
+    `search_selection._called_so_by_their_shop`). Drinks are of a category that his list closes: "wine" puts nothing in their place.
+14. **General words of the tools are asked apart**: "hand tools" with spanners first and no drill, "power tools", "tool kit", "saw",
+    "garden tools"; "glasses" and "chest" ask which are meant, "heating" offers heaters and radiators. A sport by its name alone
+    ("tennis", "squash", "padel", "yoga") shows what it is played with first: its cheapest is a grip.
+15. **A dining table sold with its chairs seats as many**: "6 seater dining set" is answered by "Dining Table + 6 Chairs". A golf
+    club is asked for by its number as its shop writes it ("3 wood": "Loft:3Wood 15*").
+16. **The first cards of what is typed most were read by eye** (27 December 2026, 606 searches), and what stood wrong is apart now:
+    pads from racing wheels and flight sticks ("controller" shows no stick; they answer their own names), staple guns from nail guns,
+    soft toys from sweaters and squeezed ones, a dog's toys from miniatures with a dog, a belt for lifting weights from one for
+    trousers, a parasol from the table with a hole for it. "Double wardrobe" is one of two doors. What no shop has ("lampshade",
+    "vinyl", "cctv", "headphone stand", "swimming", "fishing") says so, and shows nothing that only says the word.
+17. **The Recommended is an ordinary one of its kind**: where the middle one by price is a set of two things ("Kettle & Toaster Set")
+    or a piece of its year ("1997 Vintage ..."), it is the nearest that is neither, if at least one in three is not.
+18. **An obscene joke answers who asks for one** (`plain_words.for_the_search`): 1,444 of the 2,776 T-shirts, jumpers and hoodies of
+    a shop of slogans say one, and "Christmas jumper", "T-shirt" and "fishing" showed them. "Stag do T-shirt", "rude T-shirt" and a
+    search that says such a word itself show them; no page of the categories does. Only the coarse words count, each as no other
+    product says it: a "bastard" file and a door's "knob" stay.
+19. **What the law lets nobody advertise is not shown at all** (`eligibility.title_not_shown`): a supplement, a tincture or a ring
+    whose title says that it treats an illness, and what says of itself that it is a knock-off.
+
+20. **Whom it is for, never the other** (`search_selection._for_whom_asked`, looks 120 to 122): a title that says it is for men is no
+    answer to a search for women's, nor the other way about, whatever else no product has ("womens winter coat" showed a man's puffer
+    coat, "mens gilet" a lady's); one that says nobody may stand, and the page still says "not womens". What a child wears says so:
+    "kids jacket" with none for a child is none, not the grown-ups'; "kids" takes in what is marked a boy's or a girl's, "boys" and
+    "girls" what is for children and is not said to be the other's.
+21. **What is not so is not its opposite**: "non dimmable downlights" is answered by those that say so, or by those that do not say
+    "dimmable"; it showed the dimmable ones.
+22. **A toy for a child under three says so**: "toys for 1 year old" shows what says a baby's, a toddler's or an age that fits, and none
+    of the 1,257 others, miniatures first among them.
+23. **January's words** (look 121, 475 searches read by eye): wellingtons, ski wear, ski boots and gloves, pillowcases, formal shoes,
+    mules, kneeling and nursing chairs, lockets, waist bags, bike lights, wall plugs, heart rate monitors and baby clothes are kinds of
+    their own; with none, the search says so. "Heart rate monitor" had shown 407 computer screens, "baby clothes" the 239 lamps
+    whose shop types them so, "mules" two Moscow Mule mugs, "oxford shoes" a maker's motorcycle boots, "bike lights" an exercise bike.
+
+Pinned by `tests/test_picwise_everyday_words.py`, `tests/test_picwise_first_cards.py`, `tests/test_picwise_whom_it_is_for.py` and
+`tests/test_picwise_strict_kind_reading.py`.
+
 ## Offers first, decided by the owner, 2026-11-01
 
 **Rules 1 and 2 changed on 2026-11-15** ("The price after offers" below): the products on
@@ -1082,6 +1280,38 @@ price", from 2026-11-19; from 2026-11-15 to 2026-11-19 they were read after offe
   says so: "Nothing up to £100 today. The cheapest here is £218." (`price_bar.price_not_met_note`).
 - Pinned by `tests/test_picwise_price_words.py`.
 
+## The UK price check, 2026-12-28
+
+1. `/uk-price-check` tells what the prices PicWise reads did in the last 30 nights: how many came down and how many went up,
+   how many of the falls only bring back a price the product already had in the same 30 nights, each department's figures, and
+   the largest falls tonight. It answers "is the sale price real?" with figures no shop gives.
+2. Every figure is counted by code from the night's catalogue and price notes, by the cards' rule: tonight's price against the
+   last one its shop kept for 7 nights or more, £1 and 1% at least, in pounds. The page says the day, how it counts, and that
+   the shops are those PicWise reads. When three shops made 40% of the falls or more it names them, because one shop's sale
+   moves a department's figures; for the rises it gives the part and no name.
+3. The falls it lists are the categories' own (`category_facts`), so each is a product the site shows, once and in one of its
+   sizes; at most 3 of a shop and 2 of a kind, none under £10, none over 70%, none that only brings a price back. A commission
+   changes nothing in it. Each leads to its shop with the site's marked link and to its kind's page.
+4. Below 200 changes there is no page, no line of it in the sitemap and no link to it: they come and go together.
+5. "Was Black Friday cheaper?" tells one count of the memory of prices, kept in `data/black_friday_2026.json` with how it was made:
+   22,471 products of 78 shops, each once whatever its sizes, their lowest price from Black Friday to Cyber Monday against a week
+   before, and what they cost since. It says what it leaves out: sales begun before 20 November (the shops' sale prices are read since
+   the 19th), codes typed at the till, the largest chains.
+6. A search for a sale and nothing else ("january sales", "deals", "boxing day sale") leads here: its words had found a shop's sofas
+   named "BF Sale". "Sofa sale" stays a search.
+7. Pinned by `tests/test_picwise_price_check.py`.
+
+## From a search to the page of its kind, and what a shared link shows, 2026-12-28
+
+- Under a search's results, after "More", stand links to the page of the same products ("All grey sofas"), to the page
+  above it ("All sofas") and to its five largest parts (`picwise_surface/browse_links.py`). The page is found by the
+  search's words, whatever their order and number, else by the kind the search was read as; only pages open and with
+  enough products tonight are linked. The four cards, their order and the Recommended are as they were. Pinned by
+  `tests/test_picwise_browse_links.py`.
+- A link to a page of the site shows, where it is shared, a picture of its department, 1200 x 630, in place of the
+  site's small icon (`seo._share_picture_html`; `assets/picwise/share/`, drawn with the site's own drawings by
+  `templates/share.py` of `claude/social-posts-files`). Pinned by `tests/test_picwise_share_picture.py`.
+
 ## A photo at the size it is shown, 2026-12-27
 
 Google's Lighthouse, run on seven live pages as a phone on 26 December 2026, gave them 100 for accessibility and for SEO
@@ -1119,6 +1349,9 @@ kinds. Until then the page said so in a sentence, with nothing to press and no p
   "What are you looking for?";
 - a name made of the word before the search's own is offered only when it is a kind ("coffee machine") or eight products
   have it ("kvm switch"): "hd computer" and "silent bathroom" are not offered.
+- a thing of its own, by the last words of Google's list of products ("umbrella", "guitar") or by the vocabulary ("usb c
+  hub"), is not answered with what has a place for one (a garden table with an umbrella hole), unless a shelf of eight or
+  more is sold by that word ("pearl" earrings): the page says that no product was found.
 
 Pinned by `tests/test_picwise_several_kinds.py`.
 
@@ -1221,7 +1454,9 @@ a sketch of each answer, the owner chose:
    from two brands' names or more, from a known word too, or from a kind the reading would
    correct it into, it is not guessed: when nothing else answers the search, the page asks
    "Did you mean ...?" with the searches it could be. The page names a brand without an
-   ending of a company's name ("Workwear Nation Ltd" is "Workwear Nation").
+   ending of a company's name ("Workwear Nation Ltd" is "Workwear Nation"). Since 27
+   December 2026 nor is a search corrected when four products or more carry every word of
+   it: "linear pendant light" is no slip of the brand Linea Light.
 5. **A brand with a kind, decided by the owner, 2026-11-20** («Μόνο της Canon», asked after
    the measure found "canon ink cartridge" opening with other brands' compatibles naming
    Canon, cheaper): a search for a kind that names a brand's whole name before the kind

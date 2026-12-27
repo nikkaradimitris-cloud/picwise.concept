@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import logging
+import time
 from dataclasses import dataclass, field, replace
 from collections.abc import Callable, Iterable
 from typing import Any
@@ -43,10 +45,13 @@ from picwise_providers.state import (
     search_kind_choices,
 )
 
-from .general_words import general_search
+from .general_words import general_search, one_name_of_each
+from .plain_words import for_the_search
 from .index_resolver_adapter import get_cached_offline_search_index, resolve_query_with_search_index
-from .several_kinds import gift_searches, largest_kind_first, names_of, searches_of_kinds
+from .several_kinds import asks_between, gift_searches, largest_kind_first, searches_of_kinds
 
+
+logger = logging.getLogger(__name__)
 
 # Categories served by a manually connected provider instead of the provider feed.
 # Amazon is no longer part of the product, so this is empty: every purchase-intent
@@ -452,6 +457,18 @@ def resolve_live_search(
     general word ("furniture") are answered with the first kind's products and the others to choose from
     (`several_kinds`, `general_words`)."""
 
+    with for_the_search(str(query or "")):
+        return _resolve_live_search(query, shown=shown, min_price=min_price, max_price=max_price, fitting_for=fitting_for)
+
+
+def _resolve_live_search(
+    query: str,
+    *,
+    shown: int,
+    min_price: float | None,
+    max_price: float | None,
+    fitting_for: Callable[[str], Iterable[str] | None] | None,
+) -> LiveSearchResolution:
     raw_query = str(query or "")
 
     def resolve(text: str, reading: Callable[[str], Iterable[str] | None] | None = None) -> LiveSearchResolution:
@@ -481,10 +498,32 @@ def resolve_live_search(
         return largest
     # Of a general word the kinds its letters matched say nothing: "pet supplies" had asked between office and power
     # supplies. The page says that no product was found, and what PicWise covers.
+    if resolution is None:
+        found = resolve(raw_query, fitting_for)
+        if general is not None and found.provider_feed_selected_products:
+            # The shops have nothing of what is meant, and the word's letters found what only says it: "swimming" a pair
+            # of cufflinks, "cricket" a lapel's pin.
+            found = replace(
+                found,
+                provider_feed_selected_products=(),
+                provider_feed_more_products=(),
+                provider_feed_selected_count=0,
+                provider_feed_matched_count=0,
+                provider_feed_total_count=0,
+                provider_feed_recommended_product_id=None,
+                provider_feed_cheapest_product_ids=(),
+                provider_feed_selection_status="insufficient_relevant_products",
+                provider_feed_unmatched_query_terms=(),
+            )
+        return replace(found, provider_feed_ambiguous_product_families=())
     return replace(
-        resolution if resolution is not None else resolve(raw_query, fitting_for),
-        provider_feed_ambiguous_product_families=names_of(families),
+        resolution,
+        provider_feed_ambiguous_product_families=asks_between(raw_query, families, resolution.provider_feed_unmatched_query_terms),
     )
+
+
+# So many products that carry every word of a search say that none of them is a slip of a brand's name.
+_NO_SLIP_FROM = 4
 
 
 def _resolve_one_search(
@@ -512,6 +551,22 @@ def _resolve_one_search(
     # search answered as if so typed and the page saying so.
     brand_search = search_brands().read(raw_query)
     if brand_search.corrected and not _brand_read:
+        # A word the products carry is no slip: once the lamps of "Linea Light" came in, "linear pendant light" showed two
+        # of them and none of the linear pendants (27 December 2026).
+        as_typed = _resolve_one_search(
+            raw_query,
+            shown=shown,
+            min_price=min_price,
+            max_price=max_price,
+            fitting_for=fitting_for,
+            _brand_read=True,
+        )
+        if (
+            as_typed.provider_feed_selected_products
+            and not as_typed.provider_feed_unmatched_query_terms
+            and int(as_typed.provider_feed_total_count or 0) >= _NO_SLIP_FROM
+        ):
+            return as_typed
         corrected = _resolve_one_search(
             brand_search.corrected,
             shown=shown,
@@ -1059,3 +1114,29 @@ def _resolve_one_search(
         provider_feed_fitting_product_ids=provider_feed_fitting_product_ids,
         provider_feed_recommended_among_fitting=provider_feed_recommended_among_fitting,
     )
+
+
+# ---- the general words, kept ready ----
+_GIFTS = ("gift for her", "gift for him", "gift for kids", "gifts")
+_READY: dict[str, Any] = {"when": None}
+
+
+def keep_general_words_ready(*, pause: float = 0.05) -> int:
+    """Ask once of each catalogue, in the background, what the general words and the gifts are answered with, so that the
+    first visitor of the day who types "furniture" does not wait for six searches; how many were asked. It stops when the
+    catalogue changes meanwhile: the next look starts again with the new one."""
+    when = loaded_prepared_at()
+    if when is None or _READY["when"] == when:
+        return 0
+    asked = 0
+    for words in (*one_name_of_each(), *_GIFTS):
+        if loaded_prepared_at() != when:
+            return asked
+        try:
+            resolve_live_search(words, shown=4)
+            asked += 1
+        except Exception:  # one that fails is worked out when a visitor asks for it
+            logger.exception("the general word %r could not be kept ready", words)
+        time.sleep(pause)
+    _READY["when"] = when
+    return asked

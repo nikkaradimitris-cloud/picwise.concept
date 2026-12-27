@@ -43,6 +43,19 @@ class ReadableTitleTests(unittest.TestCase):
         for name in ("Tools from B&Q", "Fixturon T-shirt by h&m", "Fixturon Mug R&D", "Fixturon Set 5&10", "Fixturon b&q"):
             self.assertEqual(readable_title(name), name)
 
+    def test_how_the_shop_packs_it_is_no_part_of_its_name(self) -> None:
+        # Each title of ANCHOR & CREW ends so, one row wrapped and one not (2026-12-26).
+        for written, read in (
+            ("Fixturon Silver Necklace Pendant L - 55cm/No Gift Wrapping", "Fixturon Silver Necklace Pendant L - 55cm"),
+            ("Fixturon Rope Bracelet M - 21cm (Most Popular)/Gift Wrapped (Paper &amp; Bow) +£1.50", "Fixturon Rope Bracelet M - 21cm"),
+            ("Fixturon Leather Bracelet No Gift Wrapping", "Fixturon Leather Bracelet"),
+            ("Fixturon Leather Bracelet Gift Wrapped (Paper & Bow) +£1.50", "Fixturon Leather Bracelet"),
+            # Wrapping that is the product stays.
+            ("Fixturon Gift Wrapping Paper", "Fixturon Gift Wrapping Paper"), ("Gift Wrapped Soap", "Gift Wrapped Soap"),
+            ("Fixturon Most Popular Hits", "Fixturon Most Popular Hits"),
+        ):
+            self.assertEqual(readable_title(written), read)
+
     def test_a_row_s_title_is_readable_and_an_id_from_the_title_does_not_move(self) -> None:
         row = {"product_name": "Fixturon Monitor 22&quot;",
                "aw_deep_link": "https://fixture.example.invalid/out/m1"}

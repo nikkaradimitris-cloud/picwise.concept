@@ -58,6 +58,10 @@ from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
 
+from .aisle_words import GOES_WITH, golf_kind, is_golfs, search_on_its_aisle, title_on_its_shelf
+from .common_words import SPELT_RIGHT
+from .everyday_words import kind_of_a_set, search_in_everyday_words, second_kind
+from .game_words import game_kinds, search_for_a_game
 from .english_number import english_other_number, english_word_in_other_number
 from .misspelling_variants import english_layout_text_to_greek
 from .product_concepts import (
@@ -398,8 +402,11 @@ _COMMON_WORDS = frozenset(
     wine beer food pizza recipe hotel hotels flight flights ticket tickets news weather
     job jobs salary rent school doctor movie movies song songs football
     horse horses cow cows sheep goat goats bird birds house houses
+    close closed closer closes closest teddy sheer telephoto tiltable propagation
+    planner planners potter pottery planet planets planned champ champs cramp cramps mullet hardcover homespace
+    tale tales scar scars ruled rudder safer shred vibe vibes vince brother brothers taper tapers trooper troopers scare scared larder larders roses robber robbers rooke
     """.split()
-)
+) | SPELT_RIGHT
 
 # The products PicWise sells and the buyer would call their spec by a unit.
 _UNIT_ALIASES = {
@@ -480,8 +487,8 @@ class _Lexicon:
                 self._add(_Form(concept.concept_id, identities, weak), words)
                 kinds = {kind for kind, _ in identities}
                 if len(identities) > 1 and len(kinds) == 1:
-                    # The same name typed without spaces: "πλυντηριορουχων".
-                    joined = (identities[0][0], "".join(key for _, key in identities))
+                    # The same name typed without spaces: "πλυντηριορουχων", "harddisk" (keyed as the one word it is).
+                    joined = ("en", english_key("".join(tokens))) if kinds == {"en"} else ("el", "".join(key for _, key in identities))
                     self._add(_Form(concept.concept_id, (joined,), weak), words)
         # Owner, 2026-11-07 (the debugging: «ζητάω μία μεγάλη γενική απασφαλμάτωση»):
         # every English name is read in both numbers, one rule for all, so "drill bit" is
@@ -523,6 +530,10 @@ class _Lexicon:
             for token in normalize_understanding_text(text).split()
             if not is_greek_word(token)
         } | other_number_tokens
+        # A name of several words typed as one ("pillowcase", "sofabed") is spelt right too.
+        spellings |= {
+            "".join(normalize_understanding_text(text).split()) for concept in get_product_concepts() for text in concept.english
+        }
         # Each in its other number too: "iphones" is spelt right as "iphone" is.
         spellings |= {other for token in spellings for other in [english_word_in_other_number(token)] if other}
         self.english_spellings = frozenset(spellings)
@@ -750,13 +761,15 @@ def _token_candidates(token: str, *, fuzzy: bool = True) -> dict[tuple[str, str]
         # English words written in Greek letters: "λαπτοπ", "πρίντερ".
         offer("en", greek_key(token), 0.2)
     else:
-        # Sharing a key without sharing the spelling is a correction, not a match.
-        offer(
-            "en",
-            english_key(token),
-            0.0,
-            exact_key_cost=0.0 if token in lexicon.english_spellings else 0.5,
-        )
+        # Sharing a key without sharing the spelling is a correction, not a match; so a word that is spelt right
+        # is not corrected by it either: a "2026 planner" is no planer (27 December 2026).
+        if fuzzy or token in lexicon.english_spellings:
+            offer(
+                "en",
+                english_key(token),
+                0.0,
+                exact_key_cost=0.0 if token in lexicon.english_spellings else 0.5,
+            )
         if fuzzy and len(token) >= 4 and token.startswith("p") and not token.startswith("ph"):
             # "pones" for "phones": "ph" is keyed as "f", so a dropped h changes the first
             # letter the index keeps; the h is one mistake.
@@ -918,6 +931,16 @@ _CAPACITY_RE = re.compile(r"^\d+(?:[.,]\d+)?(?:gb|tb)$")
 # meant: "elitebook 16gb ram" is the laptops.
 _WORDS_OF_A_MEMORY_RE = re.compile(
     r"^(?:ddr\d?l?|ecc|[rul]r?dimm|registered|unbuffered|buffered|rgb|kit|mhz|\d+(?:mhz|mts?|pin)|cl\d+|pc\d\w*|\d+)$"
+)
+
+
+# A case or a cover alone is a phone's, and so is one of a phone's maker, model or make.
+_A_CASE_OR_COVER = frozenset({("case",), ("cases",), ("cover",), ("covers",)})
+_WORDS_OF_A_PHONE_RE = re.compile(
+    r"(?:samsung|galaxy|apple|iphone|google|pixel|motorola|moto|oneplus|xiaomi|redmi|poco|oppo|realme|honor|huawei|sony|xperia|nokia|nothing|"
+    r"android|5g|[a-z]{0,2}\d+[a-z]{0,2}|pro|max|plus|mini|ultra|note|fold|flip|edge|lite|se|xr|xs|magsafe|magnetic|clear|transparent|silicone|"
+    r"leather|tpu|gel|shockproof|rugged|tough|wallet|slim|bumper|protective|hard|soft|back|book|glitter|cute|designer|mobile|cell|smart|"
+    r"ipad|tablet|tab|airpods?|kindle|air)\Z"
 )
 
 
@@ -1203,7 +1226,8 @@ def known_english_words() -> frozenset[str]:
 @lru_cache(maxsize=4096)
 def _understand_product_query(query: str, greek: bool) -> ConceptReading:
     # `greek` keys the cache: the reading differs with the switch.
-    tokens = tuple(_search_with_tyre_size(normalize_understanding_text(_M2_RE.sub("m2", str(query or "")))).split())
+    typed = _BESIDE_AN_AMPERSAND_RE.sub(r"\1 and ", _M2_RE.sub("m2", str(query or "")))
+    tokens = tuple(_search_with_tyre_size(_search_as_the_kinds_say_it(normalize_understanding_text(typed))).split())
     if not tokens:
         return ConceptReading(query=str(query or ""), tokens=tokens)
 
@@ -1235,6 +1259,10 @@ def _understand_product_query(query: str, greek: bool) -> ConceptReading:
             span
             for span in _find_spans(tokens, candidates, query=True)
             if not _names_what_follows(span, tokens, spec_positions)
+            # "Microwave safe bowl": said of the bowl, no safe.
+            and not (span.concept_id == "safe" and span.start > 0 and tokens[span.start - 1] in _SAFE_FOR_WORDS)
+            # A "cast iron radiator" presses no clothes.
+            and not (span.concept_id == "iron" and span.start > 0 and tokens[span.start - 1] in {"cast", "wrought"})
         ],
         later=True,
     )
@@ -1254,7 +1282,7 @@ def _understand_product_query(query: str, greek: bool) -> ConceptReading:
             non_retail=bool(non_retail_positions),
         )
 
-    concept = get_product_concepts_by_id()[head.concept_id]
+    concept = get_product_concepts_by_id()[_kind_its_maker_says(head.concept_id, tokens)]
     spec_fields = spec_fields_for_mega_category(concept.mega_category_id)
     head_positions = set(range(head.start, head.end))
     purpose_at = next(
@@ -1272,7 +1300,7 @@ def _understand_product_query(query: str, greek: bool) -> ConceptReading:
 
     # A name that says which of the kind is meant ("chandelier", "step ladder") asks for its own
     # words, as a word typed beside the kind's name does.
-    name_words = narrower_name_words(concept.concept_id, " ".join(tokens[head.start:head.end])) if head.kind != "el" else ()
+    name_words = narrower_name_words(head.concept_id, " ".join(tokens[head.start:head.end])) if head.kind != "el" else ()
 
     index = 0
     while index < len(tokens):
@@ -1296,7 +1324,7 @@ def _understand_product_query(query: str, greek: bool) -> ConceptReading:
         index += 1
         if token in CONNECTIVE_WORDS or len(token) < 2 and not token.isdigit():
             continue
-        if token in _lexicon().english_judgements:
+        if token in _lexicon().english_judgements and not (token == "new" and index < len(tokens) and tokens[index] in _MAKERS_NEW):
             # "best", "cheap", "deals", "uk": no feed text confirms them and price first
             # already lists the cheapest first, so they are read and set aside, and the
             # page does not say it "could not match" them (owner, 2026-11-07).
@@ -1339,6 +1367,12 @@ def _understand_product_query(query: str, greek: bool) -> ConceptReading:
         and word not in {tokens[place] for place in brand_positions}
         for word in unknown_words
     ):
+        return ConceptReading(query=str(query or ""), tokens=tokens, condition_request=condition.words)
+
+    if head.concept_id == "phone_case" and tokens[head.start:head.end] in _A_CASE_OR_COVER and any(
+        not _WORDS_OF_A_PHONE_RE.match(word) for word in unknown_words
+    ):
+        # "Pencil case", "quilt cover", "car cover": of a phone only when nothing says of what else.
         return ConceptReading(query=str(query or ""), tokens=tokens, condition_request=condition.words)
 
     fallback = concept.broader[0] if concept.broader else None
@@ -1481,6 +1515,24 @@ def _concepts_in_text(text: str) -> list[_Span]:
     return list(_read_concepts_in_text(text))
 
 
+def _a_letter_short(span: _Span, tokens: tuple[str, ...]) -> bool:
+    """A word of a feed's text read as a kind's name only because doubled letters are read as one: the "TE" of "Einhell
+    TE-AG 115 Angle Grinder" is no "tee", and a "Side Table Brass" no pair of "bras". A longer word that is no word of
+    English is still read so ("Trainners")."""
+    word = tokens[span.start]
+    if span.end - span.start != 1 or span.kind != "en" or word in _names_as_one_word(span.concept_id):
+        return False
+    return len(word) <= 2 or is_known_english_word(word)
+
+
+@lru_cache(maxsize=None)
+def _names_as_one_word(concept_id: str) -> frozenset[str]:
+    """A kind's own names, each written as one word: "sofabed", "trackpant"."""
+    concept = get_product_concepts_by_id()[concept_id]
+    names = (normalize_understanding_text(name) for name in concept.english + concept.weak + concept.greek)
+    return frozenset(name.replace(" ", "") for name in names)
+
+
 # Reading a feed reads the same text many times over: a product's title by several
 # rules, and a shop's category path and product type for each of its products.
 @lru_cache(maxsize=131072)
@@ -1489,7 +1541,7 @@ def _read_concepts_in_text(text: str) -> tuple[_Span, ...]:
     if not tokens:
         return tuple()
     candidates = [_exact_candidates(token) for token in tokens]
-    spans = [span for span in _find_spans(tokens, candidates) if not span.weak]
+    spans = [span for span in _find_spans(tokens, candidates) if not span.weak and not _a_letter_short(span, tokens)]
     spans = _choose_spans(spans)
     # The product in a title is named before what it is for: "charger for iphone".
     cut = next((i for i, token in enumerate(tokens) if token in _PURPOSE_WORDS), len(tokens))
@@ -1522,7 +1574,38 @@ def _category_heads(category: str, title: str) -> tuple[list[str], bool]:
 
 # Google's shelves whose own name, not their aisle's, says what stands on them: "Chairs > Table & Bar
 # Stools" holds stools, a dressing table's among them, and "bar stool" answered with a fifth of them (2026-12-26).
-_SHELVES_OF_THEIR_OWN = {"table & bar stools": "Bar Stools"}
+# "Projector Accessories > Projection Screens" holds screens, which are bought by themselves.
+_SHELVES_OF_THEIR_OWN = {
+    "table & bar stools": "Bar Stools",
+    "projection screens": "Projector Screens",
+    # Google's names of tools and of sports where the shops and their buyers say another (27 December 2026).
+    "taps & dies": "Taps and Dies",
+    "routing tools": "Wood Routers",
+    "tool files": "Hand Files",
+    "planes": "Hand Planes",
+    "planers": "Electric Planers",
+    "rulers": "Steel Rules",
+    "flashlights": "Hand Torches",
+    "headlamps": "Head Torches",
+    "nippers": "Wire Cutters",
+    "masonry trowels": "Trowels",
+    "security safes": "Security Safes",
+    "exercise equipment mats": "Exercise Mats",
+    "punching & training bags": "Punching Bags",
+    "ping pong tables": "Table Tennis Tables",
+    "table tennis tables": "Table Tennis Tables",
+    "mattress pads": "Mattress Toppers",
+    "storage cabinets & lockers": "Storage Cabinets",
+    "robes": "Dressing Gowns",
+    "desktop computer & server cases": "PC Cases",
+    "room dividers": "Room Dividers",
+    "swing sets & playsets": "Swing Sets",
+    "playhouses": "Playhouses",
+    "range hoods": "Cooker Hoods",
+    # A shop files one piece there too ("Necklace x Wrap Bracelet"): the title says whether it is a set.
+    "jewelry sets": "Jewellery",
+    "jewellery sets": "Jewellery",
+}
 
 
 def _breadcrumb_heads(category: str, title: str) -> tuple[list[str], bool]:
@@ -1746,6 +1829,22 @@ _MAKERS_NAMES = (
     (re.compile(r"(?<!\w)ice[\s-]guard(?!\w)", flags=re.IGNORECASE), "Iceguard"),
     # York Barbell makes weight plates and dumbbells too.
     (re.compile(r"(?<!\w)york\s+barbell(?!\w)(?=.*\w)", flags=re.IGNORECASE), "York"),
+    # How a ceiling light is fixed, no mount: "Dimmable LED Ceiling Light Flush Mount in 3 Sizes".
+    (re.compile(r"(?<!\w)((?:semi[\s-]*)?flush)[\s-]+mount(?:ed)?(?!\w)", flags=re.IGNORECASE), r"\1"),
+    # A fraction, a dash joined to one side of a word, the wrapping a shop asks about, and a mouse of the cartoons.
+    (re.compile(r"(?<![\w/])(?:1\s?/\s?4|\u00bc)[\s-]*(?:length[\s-]*)?zip(?!\w)", flags=re.IGNORECASE), "Quarter Zip"),
+    (re.compile(r"(?<![\w/])(?:1\s?/\s?2|\u00bd)[\s-]*zip(?!\w)", flags=re.IGNORECASE), "Half Zip"),
+    (re.compile(r"(?<!\w)EDT(?!\w)"), "Eau de Toilette"),
+    (re.compile(r"(?<!\w)EDP(?!\w)"), "Eau de Parfum"),
+    (re.compile(r"(?<=[a-z])-(?=\s)"), " -"),
+    (re.compile(r"(?<=\s)-(?=[A-Z][a-z])"), "- "),
+    (re.compile(r"\s*(?:-\s*|/\s*)?(?:no\s+gift\s+wrapping|gift\s+wrapped)(?!\w).*\Z", flags=re.IGNORECASE), ""),
+    (re.compile(r"(?<!\w)(minnie|mickey)\s+mouse(?!\w)", flags=re.IGNORECASE), r"\1"),
+    (re.compile(r"\s+as\s+seen\s+on\b.*?(?=\s-\s|\Z)", flags=re.IGNORECASE), ""),
+    (re.compile(r"(?<!\w)(?:pj|pyjama|pajama)s?\s+(?:sleep\s+set|pants?|bottoms?|trousers?|shirt|shorts?|top)(?!\w)", flags=re.IGNORECASE), "Pyjamas"),
+    (re.compile(r"(?<!\w)nike\s+blazers?(?!\w)", flags=re.IGNORECASE), "Nike"),
+    # What a weight plate, a pan or a stove is made of, no iron.
+    (re.compile(r"(?<!\w)(cast|wrought)[\s-]+iron(?!\w)", flags=re.IGNORECASE), r"\1iron"),
 )
 # What a title names with a kind's own word and is another thing. (Console and serial servers stay servers: the
 # owner took them as such, 2026-10-26.)
@@ -1753,15 +1852,35 @@ _NAMED_ALIKE = {
     # A warranty's code names the tablet it covers; a box for a garden set's cushions names the set.
     "tablet": re.compile(r"(?<!\w)ext(?:ended)?[\s-]*war(?:ranty)?(?!\w)", flags=re.IGNORECASE),
     "garden_furniture": re.compile(r"(?<!\w)cushions?\s+(?:storage\s+)?(?:box|bag)(?:es|s)?(?!\w)", flags=re.IGNORECASE),
+    "golf_balls": re.compile(r"(?<!\w)golf\s+balls?\s+dispensers?(?!\w)", flags=re.IGNORECASE),
+    # What a mechanic lies on under a car, filed with the mirrors he looks in.
+    "inspection_mirror": re.compile(r"(?<!\w)creepers?(?!\w)", flags=re.IGNORECASE),
     # A laptop's own screen sold as a part ("Lenovo HD IPS disply uni for"), its shop's spelling.
     "monitor": re.compile(r"(?<!\w)disply\s+(?:uni|for)", flags=re.IGNORECASE),
+    # A top that makes a table for it of another; a gear stick, a rim or pedals for a racing wheel one has.
+    "game_table": re.compile(r"(?<!\w)conversion\s+top(?!\w)", flags=re.IGNORECASE),
+    "game_controller": re.compile(r"(?<!\w)(?:add-?\s?on|shifter|handbrake)(?!\w)|\A(?!.*(?<!\w)wheel(?!\w)).*(?<!\w)pedals(?!\w)", flags=re.IGNORECASE),
     # A laptop's or a till's screen filed under televisions, the cheapest "TV" of all.
     "television": re.compile(r"\A(?!.*(?<!\w)(?:tvs?|televisions?|smart)(?!\w)).*(?<!\w)(?:led|lcd)\s+disp\w*", flags=re.IGNORECASE),
 }
+# A tent for bikes that its shop calls an arch, and files with the arches roses climb.
+_A_STORAGE_ARCH_RE = re.compile(r"(?<!\w)(?:storage arch|(?:bike|storage) tent)(?!\w)", flags=re.IGNORECASE)
 # A motorcycle's tyre a shop files with the cars': "M/C", "Scooter" and a cross-ply size ("100/90 D19") say so,
 # and two of the three cheapest "19 inch tyres" were such (2026-12-26).
 _A_MOTORCYCLE_S_TYRE_RE = re.compile(r"(?<!\w)(?:m/c|scooter|\d{2,3}/\d{2,3}\s?d\s?\d{2})(?!\w)", flags=re.IGNORECASE)
 # A stool a shop files with the chairs, named so before what it has or is for, no chair in its title.
+# What stands beside a parasol, has a hole for one, or hangs from one: a table, a lounge set, a heater.
+_BESIDE_A_PARASOL_RE = re.compile(
+    r"(?<!\w)(?:parasol|umbrella) (?:hole|patio heater|heater|lights?|base|stand|cover)(?!\w)|(?<!\w)(?:set|table|sofa|lounge)(?!\w).*(?<!\w)parasol(?!\w)",
+    flags=re.IGNORECASE,
+)
+# Squeezed and stretched in the hand, whatever its shop's shelf of soft toys says.
+_SQUEEZED_RE = re.compile(r"(?<!\w)(?:squish\w*|squash\w*|stress ball|stretchy?|fidget|sensory|scrunchems)(?!\w)", flags=re.IGNORECASE)
+_DRAWN_WITH_BEARS_RE = re.compile(r"(?<!\w)(?:teddy(?: bears?)?|bears?) (?:design|print|pattern|graphic|theme)(?!\w)|(?<!\w)tea set(?!\w)", flags=re.IGNORECASE)
+_A_PET_S_RE = re.compile(r"(?<!\w)(?:for (?:cats?|dogs?|pets?|pupp(?:y|ies)|kittens?)|(?:dog|cat|pet|puppy|kitten) (?:chew )?toys?)(?!\w)", flags=re.IGNORECASE)
+_NAILS_AND_STAPLES_RE = re.compile(r"(?<!\w)(?:nail(?:er)?s?(?: gun)? (?:and|&|/) staple(?:r|s)?|staple(?:r|s)?(?: gun)? (?:and|&|/) (?:\w+ ){0,3}nail(?:er|s)?)(?!\w)", flags=re.IGNORECASE)
+# A scent says so of itself, on any shelf: MoreThisWay files an eau de parfum with the blenders.
+_AN_EAU_RE = re.compile(r"(?<!\w)eau de (?:(parfum)|(toilette)|cologne)(?!\w)", flags=re.IGNORECASE)
 _A_STOOL_RE = re.compile(
     r"\A(?!.*(?<!\w)(?:arm)?chairs?(?!\w))(?:(?!(?<!\w)(?:with|and|for)(?!\w)|[&+]).)*(?<!\w)stools?(?!\w)", flags=re.IGNORECASE
 )
@@ -1786,6 +1905,14 @@ def _without_light_of_a_colour(title: str) -> str:
 
     text = str(title or "")
     return _LIGHT_OF_A_COLOUR_RE.sub(kept, text) if "light" in text.lower() else text
+
+
+# A shop's own word for things no kind of the lexicon is, whatever shelf of Google's it put them on: a florist's "Spray
+# Cascade Luxe", typed "Flowers", stood on "Household Appliances > Vacuums" and answered "vacuum cleaner" second (26
+# December 2026). Such a product is doubtful.
+_TYPES_OF_ANOTHER_TRADE = frozenset(
+    {"flowers", "flower", "bouquets", "plants", "house plants", "wine", "hampers", "chocolates", "gift cards"}
+)
 
 
 @lru_cache(maxsize=262144)
@@ -1813,15 +1940,68 @@ def annotate_product_concepts(product_type: str, category: str, title: str) -> f
     products carry a context marker (`PET_MARKER`, `CAMPING_MARKER`) that the search
     reads against the buyer's words: a dog bed answers "dog bed", not "bed".
     """
-    title = _title_to_read(title)
-    kinds = _annotate_kinds(product_type, category, title)
+    games = _games_kinds(product_type, category, title)
+    if games is not None:
+        return games
+    as_written, title = title, _title_to_read(title)
+    if _A_MOTORCYCLES_RE.search(title) and is_golfs(product_type, category):
+        # A motorcycle's gloves filed with golf's: the shelf says nothing of them.
+        category = ""
+    golfs = _golfs_kinds(product_type, category, title)
+    if golfs is not None:
+        return golfs
+    set_of_many = kind_of_a_set(category, title)
+    kinds = frozenset(broader_concepts(set_of_many)) if set_of_many else _annotate_kinds(product_type, category, title)
+    if "parasol" in kinds and _BESIDE_A_PARASOL_RE.search(title):
+        kinds = frozenset({UNCERTAIN_MARKER})
+    if not kinds or kinds == {UNCERTAIN_MARKER} or kinds == {ACCESSORY_MARKER}:
+        # Left without a kind or in doubt: Google's shelf and the title's own noun, where the two agree (`everyday_words`).
+        second = second_kind(product_type, category, title, an_accessory=kinds == {ACCESSORY_MARKER})
+        if second is not None:
+            kinds = frozenset(broader_concepts(second))
     if any(kind in kinds and named.search(title) for kind, named in _NAMED_ALIKE.items()):
         return frozenset({ACCESSORY_MARKER})
+    if "garden_arch" in kinds and _A_STORAGE_ARCH_RE.search(title):
+        return frozenset({UNCERTAIN_MARKER})
     if "tyres" in kinds and "motorcycle_tyres" not in kinds and _A_MOTORCYCLE_S_TYRE_RE.search(title):
         kinds = kinds - {"tyres"} | {"motorcycle_tyres"}
     if kinds == {"chair"} and _A_STOOL_RE.match(title):
         kinds = frozenset({"stool"})
-    return _with_context_markers(kinds, category, title)
+    return _with_context_markers(_as_its_title_says(kinds, as_written), category, title, product_type)
+
+
+_A_SET_OF_THINGS_RE = re.compile(r"(?<!\w)(?:set|bundle|combo)(?!\w)", flags=re.IGNORECASE)
+_JOINED_RE = re.compile(r"\s(?:&|\+|and|with)\s|,\s", flags=re.IGNORECASE)
+
+
+@lru_cache(maxsize=4096)
+def sold_with_another(title: str) -> bool:
+    """Does a title sell two things of different kinds as one: "Kettle & Four-Slice Toaster Set"?"""
+    if not _A_SET_OF_THINGS_RE.search(str(title or "")):
+        return False
+    named = [head for part in _JOINED_RE.split(title) for head in [_head_of_text(part)] if head not in (None, ACCESSORY_MARKER, UNCERTAIN_MARKER)]
+    return any(not _related(first, second) for at, first in enumerate(named) for second in named[at + 1 :])
+
+
+def _as_its_title_says(kinds: frozenset[str], title: str) -> frozenset[str]:
+    """The kinds of a product whose shelf holds two things that its title tells apart."""
+    if "toy" in kinds and _A_PET_S_RE.search(title):
+        return frozenset({"pet_toy"})
+    if "athletic_shoes" in kinds and re.search(r"(?<!\w)(?:hiking|walking) (?:trainers?|shoes?)(?!\w)", title, flags=re.IGNORECASE):
+        return kinds | {"hiking_shoes"}
+    if "game_controller" in kinds and re.search(r"(?<!\w)hotas(?!\w)", title, flags=re.IGNORECASE):
+        # A stick and a throttle, by the name flight simulators' makers give them.
+        return (kinds - {"game_controller"}) | {"flight_stick"}
+    if "soft_toy" in kinds and (_SQUEEZED_RE.search(title) or _DRAWN_WITH_BEARS_RE.search(title)):
+        return kinds - {"soft_toy"}
+    if "welder" in kinds and re.search(r"(?<!\w)plastic weld", title, flags=re.IGNORECASE):
+        return frozenset({UNCERTAIN_MARKER})
+    if kinds & {"nail_gun", "staple_gun"} and _NAILS_AND_STAPLES_RE.search(title):
+        return frozenset({"nail_gun", "staple_gun"})
+    scent = _AN_EAU_RE.search(title) if kinds and not kinds & {ACCESSORY_MARKER, "perfume", "body_mist", "candle", "reed_diffuser"} else None
+    if scent:
+        return frozenset({"perfume", *(("eau_de_parfum",) if scent[1] else ("eau_de_toilette",) if scent[2] else ())})
+    return kinds
 
 
 def kinds_before_the_aisle_rule(product_type: str, category: str, title: str) -> frozenset[str]:
@@ -1829,20 +2009,79 @@ def kinds_before_the_aisle_rule(product_type: str, category: str, title: str) ->
     its aisle's departments (`_aisle_may_hold`, owner, 2026-10-25), and a type's or
     shelf's kind too (owner, 2026-11-05), so the build's note can say which products that
     rule made doubtful. Measured only: no search reads it."""
+    games = _games_kinds(product_type, category, title)
+    if games is not None:
+        return games
+    golfs = _golfs_kinds(product_type, category, title)
+    if golfs is not None:
+        return golfs
     return _with_context_markers(
-        _annotate_kinds(product_type, category, title, aisle_rule=False), category, title
+        _annotate_kinds(product_type, category, title, aisle_rule=False), category, title, product_type
     )
 
 
-def _with_context_markers(kinds: frozenset[str], category: str, title: str) -> frozenset[str]:
+def _games_kinds(product_type: str, category: str, title: str) -> frozenset[str] | None:
+    """The kinds of a video game or a console by the machine it is for (`game_words.game_kinds`); None for anything else."""
+    kinds = game_kinds(product_type, category, title)
+    if kinds is None:
+        return None
+    return frozenset(kinds) if kinds else frozenset({ACCESSORY_MARKER})
+
+
+_A_MOTORCYCLES_RE = re.compile(r"(?<!\w)(?:motorcycles?|motorbikes?)(?!\w)", flags=re.IGNORECASE)
+_GOLFS_LEAD_RE = re.compile(r"[(\[,;:|]|\s[-\u2013\u2014]\s")
+
+
+def _golfs_kinds(product_type: str, category: str, title: str) -> frozenset[str] | None:
+    """The kinds of golf's a title names on golf's own aisle, whose words name other things elsewhere (a driver, irons, a
+    wedge); None anywhere else, and for what stands there and is none of them (`aisle_words.golf_kind`)."""
+    if not is_golfs(product_type, category):
+        return None
+    # A golf club's own name has a "+" ("Opus SP+ Golf Wedge"); one between two spaces adds what comes with it.
+    lead = _GOLFS_LEAD_RE.split(str(title or ""), maxsplit=1)[0].replace(" + ", " and ")
+    words = normalize_understanding_text(lead).split()
+    lead = " ".join(words[: next((at for at, word in enumerate(words) if word in _PURPOSE_WORDS), len(words))])
+    kind = golf_kind(
+        product_type,
+        category,
+        lead,
+        lambda text: any(not span.concept_id.startswith(("golf_", "putter", "fairway")) for span in _concepts_in_text(text)),
+    )
+    if kind is None:
+        return None
+    if kind == GOES_WITH:
+        return frozenset({ACCESSORY_MARKER})
+    juniors = {JUNIOR_MARKER} if _FOR_JUNIORS_RE.search(title) else set()
+    return frozenset({*broader_concepts(kind), *juniors})
+
+
+def _with_context_markers(kinds: frozenset[str], category: str, title: str, product_type: str = "") -> frozenset[str]:
     if not kinds or kinds & {ACCESSORY_MARKER, UNCERTAIN_MARKER}:
         return kinds
+    if not kinds.isdisjoint(kinds_worn()):
+        name = str(title or "").split(" | ", 1)[0]
+        if _A_RIDERS_TYPE_RE.fullmatch(str(product_type or "")) or _FOR_RIDING_RE.search(f"{product_type} | {category} | {name}"):
+            kinds = kinds | {RIDING_MARKER}
+        if _FOR_CHILDREN_RE.search(name):
+            kinds = kinds | {JUNIOR_MARKER}
     return kinds | _product_context_markers(category, title)
+
+
+@lru_cache(maxsize=1)
+def kinds_worn() -> frozenset[str]:
+    """Clothes, shoes, gloves and hats, but for what is a motorcyclist's by its own name."""
+    worn = {kind for kind, concept in get_product_concepts_by_id().items() if concept.mega_category_id in _WORN_CATEGORIES}
+    return frozenset(kind for kind in worn | {"gloves", "hat", "scarf"} if "motorcycle" not in kind)
 
 
 def _annotate_kinds(product_type: str, category: str, title: str, *, aisle_rule: bool = True) -> frozenset[str]:
     # A shop's own path of shelves is read at its narrowest shelf (`_shop_path_type`).
     product_type = _shop_path_type(product_type)
+    if normalize_understanding_text(product_type) == "table tennis":
+        # The sport, not something for a table: fifteen tables were read as accessories of one.
+        product_type = ""
+    # A fitter's tap and a joiner's router, on their own shelves (`aisle_words.title_on_its_shelf`).
+    title = title_on_its_shelf(title, category)
     # What follows a spaced "+" in a type comes with the product, as in a title:
     # Pro-Camera's "... > Canon EOS R5 + EF-EOS R mount adapter" is the camera (owner's
     # file, 2026-10-23: 63 cameras were read as adapters).
@@ -1894,6 +2133,8 @@ def _annotate_kinds(product_type: str, category: str, title: str, *, aisle_rule:
         ):
             bases = []
     from_category = not bases
+    if not bases and normalize_understanding_text(product_type) in _TYPES_OF_ANOTHER_TRADE:
+        return frozenset({UNCERTAIN_MARKER})
     if not bases:
         bases, category_says_accessory = _category_heads(category, title)
         if category_says_accessory:
@@ -1925,7 +2166,8 @@ def _annotate_kinds(product_type: str, category: str, title: str, *, aisle_rule:
         if apart is not None:
             bases = list(dict.fromkeys(apart if base == "printer" else base for base in bases))
     if not bases:
-        if _type_is_informative(product_type) and not _is_a_shop_of_jewellery(product_type):
+        informative = _type_is_informative(product_type) and not _is_a_shop_of_jewellery(product_type)
+        if informative or normalize_understanding_text(product_type) in _DEPARTMENTS_OF_TOOLS:
             # The type is the authority, and it names no kind PicWise knows. Reading the
             # kind off the title instead turned "Temperature & Humidity Sensors" into
             # monitors and "Computer Cooling Systems" into fans. The title is still
@@ -1939,6 +2181,7 @@ def _annotate_kinds(product_type: str, category: str, title: str, *, aisle_rule:
                 and not _type_ends_in_another_products_word(product_type, lead_head)
             ):
                 return frozenset(broader_concepts(lead_head))
+        if informative:
             # Natkina types its rings "Jewellery > Rings" on Google's "Jewelry > Rings": the type
             # names the kind Google's shelf names by the same weak form (`_type_names_the_weak_kind`).
             weak = _weak_kind_of_the_shelf(category)
@@ -1975,6 +2218,9 @@ def _annotate_kinds(product_type: str, category: str, title: str, *, aisle_rule:
             lead_head = _head_of_text(_title_lead(title), first_phrase=True)
             if lead_head in bases:
                 bases = [lead_head]
+            elif lead_head is not None and lead_head is not ACCESSORY_MARKER:
+                # Or the title says a narrower kind of one of them: an oil filled radiator is a heater and no fan.
+                bases = [base for base in bases if base in broader_concepts(lead_head)] or bases
         if aisle_rule:
             # Owner, 2026-11-05: «Εντάξει, προχώρα με το βήμα 2». A kind the type or the
             # shelf names is read against the aisle as a title's is: "Toners & Astringents"
@@ -2130,6 +2376,36 @@ UNCERTAIN_MARKER = "__uncertain_kind__"
 # a bed for a tent. The search answers "bed" without them and "dog bed" with them.
 PET_MARKER = "__pet__"
 CAMPING_MARKER = "__camping__"
+# A child's golf club, a third of the length: the cheapest "golf driver" was one of U.S. Kids' for a five-year-old
+# (27 December 2026). "Junior golf set" and "kids golf clubs" ask for them.
+JUNIOR_MARKER = "__junior__"
+_FOR_JUNIORS_RE = re.compile(r"(?<!\w)(?:kids?|juniors?|youths?|children'?s?)(?!\w)", flags=re.IGNORECASE)
+_JUNIOR_WORDS = frozenset(
+    "kid kids kid's junior juniors junior's child child's children childrens children's youth youths boy boys boy's girl girls girl's "
+    "toddler toddlers son daughter grandson granddaughter school baby babies infant infants".split()
+)
+# Clothes, shoes and hats for children: a boys' cap or a child's tweed suit was among the cheapest of "hat" and of "suit".
+# "Boys Lie" makes clothes for women, and a "baby tee" is a cut.
+_FOR_CHILDREN_RE = re.compile(
+    r"(?<!\w)(?:kid'?s|kids'|children'?s|childrens|toddlers?(?:'s)?|youth|juniors?)(?!\w)|^(?:boys|girls)'?(?! (?:lie|rule|just|will|night|who|like|of|in)(?!\w))(?!\w)|"
+    r"(?<!\w)(?:boys|girls)'? (?:jeans|trousers|shorts|leggings|shirts?|t-?shirts?|tees?|tops?|hoodies?|sweatshirts?|jumpers?|jackets?|"
+    r"coats?|dress(?:es)?|skirts?|suits?|shoes|trainers|boots|sandals|slippers|snapback|caps?|hats?|beanies?|gloves|pyjamas|swim\w*|school)(?!\w)",
+    flags=re.IGNORECASE,
+)
+
+# What is worn on a motorcycle: 253 of the 429 answers to "jacket" and 70 of the 80 to "boots" were Webbs's armoured ones
+# (27 December 2026). "Motorcycle jacket" and "biker boots" ask for them, and so does a word that no other jacket carries
+# (`search_selection._select_products_for_concept`).
+RIDING_MARKER = "__riding__"
+_FOR_RIDING_RE = re.compile(r"(?<!\w)(?:motorcycles?|motorbikes?|motorcyclists?|motocross|moto-?x)(?!\w)", flags=re.IGNORECASE)
+# Webbs files its riding gear under a type of its own, "Motorsport", and a maker's ordinary clothes elsewhere, with
+# "| Triumph Motorcycle Clothing" at the end of the title: what follows a bar is read for no use.
+_A_RIDERS_TYPE_RE = re.compile(r"\s*motorsports?\s*", flags=re.IGNORECASE)
+_RIDING_WORDS = frozenset(
+    "motorcycle motorcycles motorcyclist motorcyclists motorbike motorbikes motocross moto motox scooter bike bikes biker bikers "
+    "biking riding rider riders armoured armored".split()
+)
+_WORN_CATEGORIES = frozenset({"clothing_apparel_workwear", "footwear_shoes_sneakers_boots"})
 
 _PET_WORDS = frozenset(
     normalize_understanding_text(word)
@@ -2210,8 +2486,14 @@ def _shop_path_type(product_type: str) -> str:
     return segments[-1]
 
 
+_DEPARTMENTS_OF_TOOLS = frozenset({"hand tools", "power tools", "garden tools"})
 _UNINFORMATIVE_TYPES = frozenset(
     {
+        # A tool shop's departments and a sports shop's: My Tool Shed types its tape measures "Hand Tools" and Workout For
+        # Less its rackets "Tennis", so all 56 of the one and 12 of the other were doubtful (27 December 2026).
+        *_DEPARTMENTS_OF_TOOLS, "tennis", "squash", "badminton", "other sports",
+        # A shop of games' own shelf of lamps, clocks and boards (ShopTo.Net).
+        "merchandise", "novelty gifts",
         "", "not categorized", "uncategorized", "other", "others", "general", "misc",
         "miscellaneous", "n/a", "na", "none", "default", "product", "products", "all",
     }
@@ -2745,6 +3027,9 @@ def _lead_tail_kind(lead: str, category: str, first: str | None) -> str | None:
     if not spans:
         return None
     tokens = normalize_understanding_text(lead).split()
+    if "free" in tokens[: spans[-1].start] and any(span.end == tokens.index("free") for span in _concepts_in_text(lead)):
+        # "... Motorised Treadmill Free Fitness Watch & Water Bottle": what comes with it.
+        return None
     before = tokens[spans[-1].start - 1] if spans[-1].start > 0 else ""
     if before and (any(ch.isdigit() for ch in before) or _MEASUREMENT_RE.match(before)):
         return None
@@ -2994,6 +3279,8 @@ _AISLE_HOLDS = {
 # filed among them.
 _SUB_AISLE_HOLDS = {
     ("apparel & accessories", "jewelry"): "JW",
+    # "Jewelry Cleaning & Care > Jewelry Holders": jewellery boxes.
+    ("health & beauty", "jewelry cleaning & care"): "JW",
     # Riding clothing, in Google's newer and older names, and its accessories: riding
     # gloves are gloves (owner, 2026-11-05: «Εντάξει, προχώρα με το βήμα 2»; read from
     # the shelf too since then).
@@ -3002,6 +3289,10 @@ _SUB_AISLE_HOLDS = {
     # What goes on or with a tool is not the tool.
     ("hardware", "tool accessories"): "",
     ("hardware", "hardware accessories", "hardware fasteners"): "",
+    # A gift may be anything ("Legend Slate Coaster" of a shop of gifts): its title says what.
+    ("arts & entertainment", "party & celebration", "gift giving"): " ".join(sorted(_DEPARTMENT_BY_CODE)),
+    # A bag to give it in is no bag.
+    ("arts & entertainment", "party & celebration", "gift giving", "gift wrapping"): "",
 }
 # A shop's own shelf in Google's British or older names.
 _BRITISH_SHELF_NAMES = {"sweets & chocolate": "candy & chocolate", "jewellery": "jewelry"}
@@ -3279,6 +3570,9 @@ def _is_product_noun_of_another_kind(
     word = tokens[index]
     if word not in _product_nouns() or _is_descriptor_word(word):
         return False
+    if word in {"level", "grade", "stage"} and tokens[index + 1 : index + 2] and tokens[index + 1].isdigit():
+        # "Power Tube Level 1": which of them it is, no spirit level.
+        return False
     if index > 0 and _MEASUREMENT_RE.match(tokens[index - 1]):
         # "7-Fin", "4-Seater", "2 Slice": a count of the noun is a spec of the product.
         return False
@@ -3475,6 +3769,9 @@ def read_kind_word(product_type: str, title: str, word_forms: tuple[str, ...]) -
     forms.discard("")
     if not forms:
         return KindWordReading()
+    if not forms.isdisjoint(("light", "lights")):
+        # "Christmas Lighting" is the shelf of Christmas lights: "christmas tree lights" had found none of 32.
+        forms.add("lighting")
     last_crumb = str(product_type or "").split(">")[-1]
     type_tokens = normalize_understanding_text(last_crumb).split()
     type_says_something = bool(type_tokens) and not (
@@ -3548,6 +3845,10 @@ def _kinds_named_before_purpose(title: str) -> list[str]:
     return [span.concept_id for span in _concepts_in_text(text) if span.start < cut]
 
 
+# Google's shelf of teddy bears.
+_STUFFED_ANIMALS_RE = re.compile(r"(?<!\w)stuffed animals(?!\w)", flags=re.IGNORECASE)
+
+
 def _product_context_markers(category: str, title: str) -> frozenset[str]:
     markers: set[str] = set()
     category_words = set(normalize_understanding_text(category).split())
@@ -3555,7 +3856,7 @@ def _product_context_markers(category: str, title: str) -> frozenset[str]:
     lead_tokens = tuple(normalize_understanding_text(lead).split())
     head = _pick_head(_concepts_in_text(lead), lead_tokens)
     before_head = lead_tokens[head.start - 1] if head is not None and head.start > 0 else ""
-    if category_words & _PET_AISLE_WORDS or before_head in _PET_WORDS:
+    if category_words & _PET_AISLE_WORDS and not _STUFFED_ANIMALS_RE.search(category) or before_head in _PET_WORDS:
         markers.add(PET_MARKER)
     if category_words & _CAMPING_WORDS or set(lead_tokens) & _CAMPING_WORDS:
         markers.add(CAMPING_MARKER)
@@ -3569,6 +3870,10 @@ def query_allows_context(tokens: tuple[str, ...], marker: str) -> bool:
         return bool(words & _PET_WORDS)
     if marker == CAMPING_MARKER:
         return bool(words & _CAMPING_WORDS)
+    if marker == JUNIOR_MARKER:
+        return bool(words & _JUNIOR_WORDS)
+    if marker == RIDING_MARKER:
+        return bool(words & _RIDING_WORDS)
     return True
 
 
@@ -3581,6 +3886,7 @@ _DESCRIPTOR_TAIL_WORDS = frozenset(
     """
     color colour colours colors version edition set sets pack packs pcs piece pieces
     plus pro max mini lite air ultra uk eu us plug size type new
+    metric imperial unc unf bsp whitworth collection assorted
     """.split()
 )
 # Metals right after a product's name describe it, as "gold" and "silver" do: "... Diamond
@@ -3603,6 +3909,10 @@ _COLOUR_TAIL_WORDS = frozenset(
 )
 # "natural" since the daily task of 2026-12-23: ANCHOR & CREW's "... Cotton Blend Hoodie Natural/S"
 # were doubtful in four sizes of five (its "Natural/2XL" read as a hoodie already).
+
+
+# A wood right after the name, with nothing after it or a word that describes too: "Windsor Display Cabinet Walnut".
+_WOOD_TAIL_WORDS = frozenset("walnut oak pine mahogany teak acacia beech birch".split())
 
 
 @lru_cache(maxsize=4096)
@@ -3767,6 +4077,11 @@ def _head_of_text(
             return ACCESSORY_MARKER
         if head.kind == "el" and index < head.start:
             return ACCESSORY_MARKER
+    tail = head.end
+    while head.kind == "en" and tail < cut and tokens[tail] in _WOOD_TAIL_WORDS:
+        tail += 1
+    if tail > head.end and (tail == cut or _is_descriptor_word(tokens[tail]) or tokens[tail] in _COLOUR_TAIL_WORDS):
+        return head.concept_id
     if (
         strict_tail
         and head.kind == "en"
@@ -3841,6 +4156,8 @@ _TYRE_SIZE_RE = re.compile(
 )
 _TWO_LOADS_RE = re.compile(r"(?<![\w/])\d{2,3}/\d{2,3}\s?[a-z](?!\w)", flags=re.IGNORECASE)
 # The disk "M.2", whose dot would part it ("m", "2").
+# "Table & chairs": an ampersand is no word, and the chairs would stand beside the table as its use.
+_BESIDE_AN_AMPERSAND_RE = re.compile(r"(?<!\w)(tables?|desks?|beds?)\s*(?:&|\+)\s*(?=\w)", flags=re.IGNORECASE)
 _M2_RE = re.compile(r"(?<!\w)m\s?\.\s?2(?!\w)", flags=re.IGNORECASE)
 _TYRE_WORDS = frozenset({"tyre", "tyres", "tire", "tires"})
 _MOTORCYCLE_WORDS = frozenset({"motorcycle", "motorcycles", "motorbike", "motorbikes", "moto", "scooter", "scooters", "bike"})
@@ -3886,6 +4203,112 @@ def with_tyre_size(title: str) -> str:
         of_a_van = match.group("van") or _TWO_LOADS_RE.search(title, match.end())
         return f"{title} {size}{f' {size}c' if of_a_van else ''} r{rim} {rim}inch"
     return title
+
+
+# Names written as one word that shoppers part: "book case" was read as a phone's case, "head phones" and "ear phones" as
+# basic mobile phones, "dish washer" as a washing machine for dishes, "arm chair" as chairs with an arm (26 December 2026,
+# some 350 searches typed as shoppers type them). Each pair of words that is together a kind's name is that name.
+_NOT_ONE_WORD = frozenset({("car", "pet"), ("set", "tee")})
+
+
+@lru_cache(maxsize=1)
+def _names_in_one_word() -> tuple[frozenset[str], frozenset[tuple[str, str]]]:
+    """The kinds' names of one word, and the pairs of words side by side in a name of several ("bar stool" of the
+    "breakfast bar stool"): those are read as they are typed."""
+    names = {normalize_understanding_text(name) for concept in get_product_concepts() for name in (*concept.english, *concept.weak)}
+    pairs = {pair for name in names for pair in zip(name.split(), name.split()[1:])}
+    return frozenset(name for name in names if len(name) >= 6 and name.isascii() and name.isalpha()), frozenset(pairs)
+
+
+def _parted_names_joined(query: str) -> str:
+    words, joined = query.split(), []
+    names, pairs = _names_in_one_word()
+    while words:
+        first = words.pop(0)
+        if words and len(first) >= 3 and len(words[0]) >= 3 and first + words[0] in names:
+            if (first, words[0]) not in pairs and (first, words[0]) not in _NOT_ONE_WORD:
+                first += words.pop(0)
+        joined.append(first)
+    return " ".join(joined)
+
+
+# A table with its chairs, a bed with its mattress: one set, sold and searched as the table and the bed. "Dining table and
+# chairs" was read as chairs (the last thing named) that no table was found with. A garden's have their own names.
+_SET_OF_TWO_RE = re.compile(
+    r"(?<!\w)(?P<main>tables?|desks?|beds?) (?:and |plus |n )(?:(?P<many>\d{1,2}|two|four|six|eight) )?"
+    r"(?P<beside>chairs?|stools?|bench(?:es)?|mattress(?:es)?)(?!\w)"
+)
+_OF_A_GARDEN = frozenset({"garden", "patio", "outdoor", "bistro", "rattan"})
+_COUNTED = {"two": "2", "four": "4", "six": "6", "eight": "8"}
+_SIM_FREE_PHONE_RE = re.compile(r"(?<!\w)(?:sim free (?:mobile )?(?:phones?|mobiles?|handsets?)|(?:mobile )?phones? sim free)(?!\w)")
+_PHONE_WORDS = frozenset({"phone", "phones", "mobile", "smartphone", "smartphones", "iphone", "galaxy", "pixel"})
+_LIGHTS_OF_A_ROOM_RE = re.compile(
+    r"(?<!\w)(?:lights?|lighting) for (?:the |my |a )?(bedroom|living room|dining room|kitchen|bathroom|hallway|garden)s?$"
+)
+_SAID_IN_OTHER_WORDS = tuple(
+    (re.compile(rf"(?<!\w){typed}(?!\w)"), said)
+    for typed, said in (
+        ("touch screen", "touchscreen"),
+        # A "dining room table" is what the shops call a dining table; the room's lights keep their name.
+        (r"dining room (tables?|chairs?|sets?|furniture)", r"dining \1"),
+        (r"desk drawers$", "desk with drawers"),
+        # As the British type them: "chester draws", "dinning table", "sandles".
+        (r"chest(?:er|s)?(?: of)? draw(?:er)?s?", "chest of drawers"),
+        ("dinning", "dining"),
+        (r"sandles?", "sandals"),
+    )
+)
+# What a whole search says in another word than its kind's name; in a longer one the word may say anything ("light grey").
+_WHOLE_SEARCHES = {"light": "lamp", "lights": "lamps", "lighting": "lamps", "weights": "dumbbells", "free weights": "dumbbells"}
+
+
+# "New balance trainers", "new era cap": a maker's name, where "new laptop" says nothing a shop would.
+_MAKERS_NEW = frozenset({"balance", "era", "look", "rock"})
+
+
+def _search_as_the_kinds_say_it(query: str) -> str:
+    """A normalised search in the words the kinds are named by, before its product is looked for."""
+    query = search_for_a_game(search_on_its_aisle(_parted_names_joined(search_in_everyday_words(query))))
+    for typed, said in _SAID_IN_OTHER_WORDS:
+        query = typed.sub(said, query)
+    query = _SIM_FREE_PHONE_RE.sub("smartphone", query)
+    if "sim free" in query and _PHONE_WORDS & set(query.split()):
+        query = " ".join(query.replace("sim free", " ").split())
+
+    set_of_two = _SET_OF_TWO_RE.search(query)
+    if set_of_two is not None:
+        main, beside = set_of_two.group("main"), set_of_two.group("beside")
+        many = _COUNTED.get(set_of_two.group("many") or "", set_of_two.group("many") or "")
+        before, after = query[: set_of_two.start()], query[set_of_two.end() :]
+        if _OF_A_GARDEN & set(before.split()):
+            query = f"{many + ' seater ' if many else ''}{before}{main} and {beside}{after}"
+        else:
+            query = " ".join(f"{before}{main} with {many} {beside}{after}".split())
+    query = _LIGHTS_OF_A_ROOM_RE.sub(r"\1 lights", query)
+    asked = " ".join(word for word in query.split() if word not in _lexicon().english_judgements)
+    return _WHOLE_SEARCHES.get(asked, query)
+
+
+# The makers and words of smartphones: "samsung phone" asks for one, though "phone" by itself shows the basic ones (the
+# owner's rule of 2026-10-16, which stands; `_title_says_smartphone`). It had answered with flip phones, "not samsung".
+_SAID_OF_SMARTPHONES = frozenset(
+    "samsung galaxy apple iphone google pixel motorola moto oneplus xiaomi redmi poco oppo realme honor huawei tcl sony "
+    "xperia android 5g unlocked foldable".split()
+)
+
+
+# Those whose watches are smartwatches: "samsung watch" had answered with 1,685 watches, "not samsung".
+# Garmin is not among them: the one Garmin in the shops is a golfer's watch, and "garmin watch" shows it.
+_SAID_OF_SMARTWATCHES = frozenset("samsung galaxy apple google pixel fitbit huawei xiaomi amazfit gps bluetooth".split())
+
+
+def _kind_its_maker_says(concept_id: str, tokens: tuple[str, ...]) -> str:
+    """The kind a search asks for, where its maker says which of two it is."""
+    if concept_id == "mobile_phone" and not _SAID_OF_SMARTPHONES.isdisjoint(tokens):
+        return "smartphone"
+    if concept_id == "watch" and not _SAID_OF_SMARTWATCHES.isdisjoint(tokens):
+        return "smartwatch"
+    return concept_id
 
 
 def _search_with_tyre_size(query: str) -> str:

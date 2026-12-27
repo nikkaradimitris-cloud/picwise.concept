@@ -4,7 +4,7 @@
  "model": "claude-haiku-5-5",
  "taxonomy": "data/taxonomy_sources/google/taxonomy.en-US.txt",
  "cost_usd": 0.2096,
- "about": "kinds: each kind's lines, chosen by the AI from Google's taxonomy (run 44782688770), each with the lines under it; exact: the lines the scan gave the products the site reads as the kind, judged by the AI to be the kind itself (the check of the same run: the 15 lines a kind with the most products, judged by the line and 5 titles), each alone, without the tree's first five lines (the scan's slips, read as no answer) and without a department alone. A wider check (run 44787284618: 40 lines a kind, judged by the titles alone) was not kept: it said yes to lines such as Mattresses for beds and Mobile Phone Cases for chargers. Read by picwise_providers.ai_shelves (rule 2).",
+ "about": "kinds: each kind's lines, chosen by the AI from Google's taxonomy (run 44782688770), each with the lines under it; exact: the lines the scan gave the products the site reads as the kind, judged by the AI to be the kind itself (the check of the same run: the 15 lines a kind with the most products, judged by the line and 5 titles), each alone, without the tree's first five lines (the scan's slips, read as no answer) and without a department alone. A wider check (run 44787284618: 40 lines a kind, judged by the titles alone) was not kept: it said yes to lines such as Mattresses for beds and Mobile Phone Cases for chargers. Read by picwise_providers.ai_shelves (rule 2). Added by hand on 2026-12-27, read from the products that stand there (Simply LED's): Google's shelves of floodlights, garden, picture, track, cabinet, night and security lights, for lamps. And the same day, from what stands there: ceiling fans with a light on Google's shelves of ceiling lights; shorts, trousers, t-shirts, shirts and jumpers for sport on Activewear; bracelets on Clothing Accessories and on Watches. And drinks, whose line his list of categories closes: a search for wine or whisky puts nothing in their place. And the same day: a console's pad on Google's shelf of a console's accessories (five PS5 DualSense had been left out of \"PS5 controller\").",
  "kinds": {
   "washing_machine": [
    "Home & Garden > Household Appliances > Laundry Appliances > Washing Machines"
@@ -356,7 +356,8 @@
    "Electronics > Video Game Consoles"
   ],
   "game_controller": [
-   "Electronics > Electronics Accessories > Computer Components > Input Devices > Game Controllers"
+   "Electronics > Electronics Accessories > Computer Components > Input Devices > Game Controllers",
+   "Electronics > Video Game Console Accessories"
   ],
   "video_game": [
    "Software > Video Game Software"
@@ -1226,6 +1227,9 @@
    "Business & Industrial > Work Safety Protective Gear > Protective Masks",
    "Health & Beauty > Personal Care > Cosmetics > Skin Care > Skin Care Masks & Peels",
    "Health & Beauty > Personal Care > Cosmetics > Skin Care > Compressed Skin Care Mask Sheets"
+  ],
+  "drinks": [
+   "Food, Beverages & Tobacco > Beverages > Alcoholic Beverages"
   ]
  },
  "exact": {
@@ -1266,7 +1270,10 @@
   ],
   "fan": [
    "Home & Garden > Household Appliances > Climate Control Appliances > Air Conditioners",
-   "Vehicles & Parts > Vehicle Parts & Accessories > Vehicle Storage & Cargo > Motor Vehicle Carrying Racks > Vehicle Ski & Snowboard Racks"
+   "Vehicles & Parts > Vehicle Parts & Accessories > Vehicle Storage & Cargo > Motor Vehicle Carrying Racks > Vehicle Ski & Snowboard Racks",
+   "Home & Garden > Lighting > Lighting Fixtures > Ceiling Light Fixtures",
+   "Home & Garden > Lighting > Lighting Fixtures",
+   "Home & Garden > Lighting"
   ],
   "heat_pump": [
    "Home & Garden > Kitchen & Dining > Kitchen Appliances > Frozen Drink Makers",
@@ -1438,7 +1445,16 @@
    "Hardware > Tools > Work Lights",
    "Home & Garden > Lighting > Lighting Fixtures",
    "Home & Garden > Lighting",
-   "Home & Garden > Lighting > Light Bulbs"
+   "Home & Garden > Lighting > Light Bulbs",
+   "Home & Garden > Lighting > Flood & Spot Lights",
+   "Home & Garden > Lighting > In-Ground Lights",
+   "Home & Garden > Lighting > Landscape Pathway Lighting",
+   "Home & Garden > Lighting > Night Lights & Ambient Lighting",
+   "Home & Garden > Lighting > Picture Lights",
+   "Home & Garden > Lighting > Track Lighting",
+   "Home & Garden > Lighting > Track Lighting > Track Lighting Fixtures",
+   "Home & Garden > Lighting > Lighting Fixtures > Cabinet Light Fixtures",
+   "Home & Garden > Business & Home Security > Security Lights"
   ],
   "light_bulb": [
    "Electronics > Electronics Accessories > Power > Battery Accessories",
@@ -2116,7 +2132,10 @@
    "Apparel & Accessories > Clothing > One-Pieces > Overalls",
    "Food, Beverages & Tobacco > Food Items > Meat, Seafood & Eggs",
    "Sporting Goods > Athletics > American Football",
-   "Toys & Games > Games > Battle Top Accessories"
+   "Toys & Games > Games > Battle Top Accessories",
+   "Apparel & Accessories > Clothing > Activewear",
+   "Apparel & Accessories > Clothing > Sleepwear & Loungewear > Loungewear",
+   "Apparel & Accessories > Clothing"
   ],
   "work_trousers": [
    "Apparel & Accessories > Clothing > Pants",
@@ -2149,7 +2168,8 @@
    "Toys & Games > Toys",
    "Toys & Games > Toys > Riding Toys > Push & Pedal Riding Vehicles",
    "Electronics > Electronics Accessories > Computer Components",
-   "Animals & Pet Supplies > Pet Supplies > Dog Supplies > Dog Apparel"
+   "Animals & Pet Supplies > Pet Supplies > Dog Supplies > Dog Apparel",
+   "Apparel & Accessories > Clothing > Activewear"
   ],
   "shirt": [
    "Apparel & Accessories > Clothing > Activewear > Motorcycle Protective Clothing",
@@ -2160,7 +2180,8 @@
    "Apparel & Accessories > Clothing > Outfit Sets",
    "Health & Beauty > Personal Care > Feminine Sanitary Supplies > Feminine Douches & Creams",
    "Apparel & Accessories > Clothing > Activewear > Motorcycle Protective Clothing > Motorcycle Jackets",
-   "Vehicles & Parts > Vehicle Parts & Accessories > Vehicle Maintenance, Care & Decor > Vehicle Fluids > Vehicle Transmission Fluid"
+   "Vehicles & Parts > Vehicle Parts & Accessories > Vehicle Maintenance, Care & Decor > Vehicle Fluids > Vehicle Transmission Fluid",
+   "Apparel & Accessories > Clothing > Activewear"
   ],
   "hoodie": [
    "Apparel & Accessories > Clothing > Outerwear > Coats & Jackets",
@@ -2185,7 +2206,8 @@
    "Apparel & Accessories > Clothing > One-Pieces",
    "Apparel & Accessories > Clothing > Underwear & Socks > Socks",
    "Sporting Goods > Outdoor Recreation > Cycling > Bicycle Accessories",
-   "Apparel & Accessories > Clothing > Traditional & Ceremonial Clothing > Japanese Black Formal Wear"
+   "Apparel & Accessories > Clothing > Traditional & Ceremonial Clothing > Japanese Black Formal Wear",
+   "Apparel & Accessories > Clothing > Activewear"
   ],
   "dress": [
    "Apparel & Accessories > Clothing > Shirts & Tops",
@@ -2208,7 +2230,9 @@
    "Apparel & Accessories > Clothing > Shirts & Tops",
    "Apparel & Accessories > Clothing > Swimwear",
    "Apparel & Accessories > Clothing > Sleepwear & Loungewear",
-   "Sporting Goods > Athletics > Rugby > Rugby Training Aids"
+   "Sporting Goods > Athletics > Rugby > Rugby Training Aids",
+   "Apparel & Accessories > Clothing > Activewear",
+   "Apparel & Accessories > Clothing"
   ],
   "leggings": [
    "Apparel & Accessories > Clothing > Underwear & Socks > Long Johns",
@@ -2314,7 +2338,9 @@
    "Apparel & Accessories > Jewelry > Earrings",
    "Apparel & Accessories > Costumes & Accessories > Costume Accessories > Pretend Jewelry",
    "Apparel & Accessories > Clothing Accessories > Belts",
-   "Home & Garden > Kitchen & Dining > Kitchen Appliance Accessories > Cooktop, Oven & Range Accessories"
+   "Home & Garden > Kitchen & Dining > Kitchen Appliance Accessories > Cooktop, Oven & Range Accessories",
+   "Apparel & Accessories > Jewelry > Watches",
+   "Apparel & Accessories > Clothing Accessories"
   ],
   "earrings": [
    "Apparel & Accessories > Jewelry > Necklaces",

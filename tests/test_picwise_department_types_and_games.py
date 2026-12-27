@@ -15,8 +15,10 @@ Light 12W" and "... Small Wall Light" were doubtful (most of the 1,779 of 2,649 
 Pinned here: a type ending in "Equipment" or "Lighting" is no kind label, so the title decides (the aisle
 rule as for any title); a type ending in a plural still is one ("Temperature & Humidity
 Sensors"); Google's "Video Game Software" names video games, a title naming another product
-still deciding against it (a LEGO game doubtful, a charging stand an accessory). The titles
-are written in the shops' shape; the categories are Google's.
+still deciding against it (a charging stand an accessory). The titles are written in the shops'
+shape; the categories are Google's. Since 2026-12-27 a game says its machine too, and one that
+does is a game whatever its name holds: a LEGO game was doubtful (`game_words`,
+`test_picwise_video_games.py`).
 """
 from __future__ import annotations
 
@@ -75,16 +77,17 @@ class DepartmentTypeTests(unittest.TestCase):
 
 class VideoGamesTests(unittest.TestCase):
     def test_a_game_on_googles_video_game_line_is_a_video_game(self) -> None:
-        for product_type, title in (
-            ("Video Gaming", "Guitar Hero 5 - Game Only (Xbox 360)"),
-            ("Video Gaming", "Hades (Xbox Series X - Xbox One)"),
-            ("", "King's Bounty 2 | Day One Edition (Xbox One)"),
+        for product_type, title, machines in (
+            ("Video Gaming", "Guitar Hero 5 - Game Only (Xbox 360)", set()),
+            ("Video Gaming", "Hades (Xbox Series X - Xbox One)", {"xbox_game", "xbox_series_game", "xbox_one_game"}),
+            ("", "King's Bounty 2 | Day One Edition (Xbox One)", {"xbox_game", "xbox_one_game"}),
+            ("", "A Game That Says No Machine", set()),
         ):
             with self.subTest(title=title):
-                self.assertEqual(_kinds(product_type, GAMES, title), {"video_game"})
+                self.assertEqual(_kinds(product_type, GAMES, title), {"video_game", *machines})
 
     def test_a_title_naming_another_product_still_decides(self) -> None:
-        self.assertEqual(_kinds("Video Gaming", GAMES, "LEGO Harry Potter Collection (Xbox One)"), {UNCERTAIN_MARKER})
+        self.assertEqual(_kinds("Video Gaming", GAMES, "LEGO Harry Potter Castle"), {UNCERTAIN_MARKER})
         self.assertEqual(_kinds("", GAMES, "Xbox Series X Controller Charging Stand"), {ACCESSORY_MARKER})
 
     def test_a_search_for_video_games_reads_them(self) -> None:

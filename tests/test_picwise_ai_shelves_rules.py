@@ -221,6 +221,18 @@ class BothLinksTests(_WithAnswers):
             frozenset({"laptop"}),
         )
 
+    def test_a_line_that_says_only_a_department_says_nothing_against_a_kind_in_it(self) -> None:
+        # The AI wrote "Hardware" for 35 torque wrenches and socket sets of the two tool shops, and all were doubtful.
+        lists = {"spanner": ((("hardware", "tools", "wrenches"), False), (("hardware", "tools", "socket drivers"), True))}
+        raw = {ai_shelves.AI_KEY_COLUMN: "k"}
+        for line, kept in (("Hardware", True), ("Hardware > Tools > Hammers", False), ("Furniture", False)):
+            with self.subTest(line=line):
+                self.assertEqual(
+                    ai_shelves.checked_kinds(frozenset({"spanner"}), title="x", brand="", raw=raw, table={"k": line}, lists=lists)
+                    == frozenset({"spanner"}),
+                    kept,
+                )
+
     def test_a_line_the_model_gave_when_it_slipped_is_no_answer(self) -> None:
         self.assertTrue(ai_shelves.is_slip("Animals & Pet Supplies"))
         self.assertTrue(ai_shelves.is_slip(" animals & pet supplies >  Pet Supplies > Bird Supplies "))

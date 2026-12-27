@@ -18,9 +18,10 @@ for path in (ROOT, ROOT / "src", ROOT / "tests"):
     if str(path) not in sys.path:
         sys.path.insert(0, str(path))
 
+from picwise_search import general_words, live_search_resolver  # noqa: E402
 from picwise_search.general_words import general_search  # noqa: E402
 from picwise_search.live_search_resolver import LiveSearchResolution, resolve_live_search  # noqa: E402
-from picwise_search.several_kinds import gift_searches, largest_kind_first, searches_of_kinds  # noqa: E402
+from picwise_search.several_kinds import _is_offered, asks_between, gift_searches, largest_kind_first, searches_of_kinds  # noqa: E402
 from test_picwise_design_2026_10_31 import _FeedMixin, _call, _cards, _ean13, _text  # noqa: E402
 
 
@@ -77,6 +78,27 @@ class SeveralKindsTests(_FeedMixin, unittest.TestCase):
             hub, model = resolve_live_search("usb hub"), resolve_live_search("zetta 5070")
         self.assertEqual((hub.provider_feed_selected_products, hub.provider_feed_ambiguous_product_families), ((), ()))
         self.assertEqual(model.understood_concept_name, "zetta 5070 laptop")
+
+    def test_a_thing_of_its_own_is_not_what_has_a_place_for_one(self) -> None:
+        table = replace(resolve_live_search("zetta 5070 laptop"), provider_feed_total_count=1)
+        many = replace(table, provider_feed_total_count=120)
+        self.assertFalse(_is_offered("umbrella garden furniture", "umbrella", table))
+        self.assertFalse(_is_offered("guitar video game", "guitar", table))
+        self.assertTrue(_is_offered("pearl earrings", "pearl", many))
+        for text, query in (("samsung galaxy tablet", "samsung galaxy"), ("dior bracelet", "dior"), ("christmas toy", "christmas")):
+            with self.subTest(query=query):
+                self.assertTrue(_is_offered(text, query, table))
+
+    def test_what_the_page_asks_between_when_it_offers_none(self) -> None:
+        self.assertEqual(asks_between("rack", ("grill rack", "storage rack"), ()), ("grill rack", "storage rack"))
+        # A word no product has; a thing of its own.
+        self.assertEqual(asks_between("roof box", ("ec box", "f box"), ("roof",)), ())
+        self.assertEqual(asks_between("umbrella", ("garden furniture", "lamp"), ()), ())
+        self.assertEqual(asks_between("samsung galaxy", ("tablet",), ()), ("tablet",))
+        between = replace(resolve_live_search("nothing of this name"), provider_feed_ambiguous_product_families=("garden furniture", "lamp"),
+                          reason_codes=(), provider_feed_unmatched_query_terms=())
+        with patch("picwise_search.live_search_resolver._resolve_one_search", return_value=between):
+            self.assertEqual(resolve_live_search("umbrella").provider_feed_ambiguous_product_families, ())
 
     def test_a_choice_s_search_is_answered(self) -> None:
         for choice, word in (("zetta 5070 laptop", "Laptop"), ("zetta 5070 desktop pc", "Desktop PC")):
@@ -161,6 +183,37 @@ class SeveralKindsTests(_FeedMixin, unittest.TestCase):
         self.assertEqual(asked, ["bed", "sofa", "lamp"])
         answer(None)
         self.assertEqual(asked, ["bed", "sofa", "lamp"])
+
+    def test_another_name_of_a_general_word_finds_what_is_kept(self) -> None:
+        asked: list[str] = []
+
+        def resolve(text: str) -> LiveSearchResolution:
+            asked.append(text)
+            return resolve_live_search("zetta 5070 laptop")
+
+        for name in ("indoor things", "household things"):
+            asked.clear()
+            answer = largest_kind_first(name, resolve, searches=("sofa", "lamp"), meant=True, catalogue="28 December")
+            self.assertEqual((answer.raw_query, answer.kind_choices), (name, ("sofa", "lamp")))
+        self.assertEqual(asked, ["sofa"])
+
+    def test_the_general_words_are_kept_ready_once_for_each_catalogue(self) -> None:
+        asked: list[str] = []
+        when = ["27 December"]
+        with patch.dict(live_search_resolver._READY, {"when": None}), patch.object(
+            live_search_resolver, "loaded_prepared_at", side_effect=lambda: when[0]
+        ), patch.object(live_search_resolver, "resolve_live_search", side_effect=lambda words, **_more: asked.append(words)):
+            count = live_search_resolver.keep_general_words_ready(pause=0)
+            self.assertEqual(count, len(asked))
+            for words in ("furniture", "clothes", "gift for her"):
+                self.assertIn(words, asked)
+            self.assertEqual(live_search_resolver.keep_general_words_ready(pause=0), 0)
+            when[0] = "28 December"
+            self.assertEqual(live_search_resolver.keep_general_words_ready(pause=0), count)
+            when[0] = None
+            self.assertEqual(live_search_resolver.keep_general_words_ready(pause=0), 0)
+        for words in general_words.one_name_of_each():
+            self.assertIsNotNone(general_search(words), words)
 
     def test_only_a_whole_search_is_a_general_word(self) -> None:
         for query in ("furniture", "Clothes", "men's clothes", "home & garden", "living  room"):

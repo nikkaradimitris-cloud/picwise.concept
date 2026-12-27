@@ -36,7 +36,8 @@ class NetworkSwitchNamesTests(unittest.TestCase):
     def test_other_switches_are_not_network_switches(self) -> None:
         self.assertNotIn("network_switch", _kinds("Electronics > Computers > Computer Accessories",
                                                   "Aten 2-Port USB DVI KVM Desktop Switch"))
-        self.assertEqual(_kinds("Electronics > Video Game Consoles", "Nintendo Switch OLED Console"), {"game_console"})
+        self.assertEqual(_kinds("Electronics > Video Game Consoles", "Nintendo Switch OLED Console"),
+                         {"game_console", "switch_console"})
 
 
 if __name__ == "__main__":

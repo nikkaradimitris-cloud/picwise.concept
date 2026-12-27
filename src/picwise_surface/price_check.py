@@ -1,0 +1,460 @@
+"""The price check: what the prices of UK shops did in the last 30 nights, at `/uk-price-check` (28 December 2026).
+
+PicWise reads some 72,000 prices every night and keeps the last 30 of each (`price_history`), which no one else publishes:
+how many came down and how many went up, by department; how many of the falls only bring back a price the product already
+had in the same 30 nights; the largest real ones tonight. It is the page the posts of the price check lead to, for a
+shopper before a sale and for whoever writes of one.
+
+Every figure is counted by code from the catalogue this process answers from and its price notes, by the cards' own rule:
+tonight's price against the last one its shop kept for 7 nights or more, £1 and 1% at least. The falls it names are the
+categories' own (`category_facts`), so each is a product the site shows, one of its sizes. It is worked out once for each
+catalogue, in the background after the pages' facts, and the page says the day. Fewer than `_ENOUGH` changes and there is
+no page: figures of a few nights say nothing.
+"""
+from __future__ import annotations
+
+import json
+import statistics
+from collections.abc import Iterable, Mapping
+from dataclasses import dataclass
+from datetime import date, datetime
+from functools import lru_cache
+from html import escape
+from pathlib import Path
+from typing import Any
+from urllib.parse import quote
+
+from picwise_providers.normalization import extract_merchant_name
+from picwise_providers.price_history import DOWN, UP, PriceNote, notes_for_catalogue
+
+from . import home_store as hs
+from .category_facts import Listed, known_facts
+from .category_pages import CategoryPage, department_href_of, open_pages, page_path, path_to
+from .photo_sizes import at_width
+from .seo import PRICE_CHECK_PATH, canonical_url, declares_to_google, icon_links_html, indexable_head_html
+from .shop_names import shop_display_name
+
+_ENOUGH = 200
+# A department stands in the table with so many products followed; a typical change is told of so many changes.
+_OF_A_DEPARTMENT, _TYPICAL = 200, 10
+_FALLS, _OF_A_SHOP, _OF_A_KIND = 24, 3, 2
+_LEAST_POUNDS, _LEAST_PERCENT = 10.0, 5.0
+# Shops named for the falls when so few made so large a part of them.
+_FEW_SHOPS, _LARGE_PART = 3, 0.4
+# A fall this large is as likely a shop's mistake as its sale: not named until its shop keeps it.
+_TOO_GOOD = 70.0
+_DEPARTMENTS = Path(__file__).resolve().parents[2] / "data" / "home_departments.json"
+_NAMES = Path(__file__).resolve().parents[2] / "data" / "home_store.json"
+# Black Friday's figures, counted once from the memory of prices and kept: the file says how.
+_BLACK_FRIDAY = Path(__file__).resolve().parents[2] / "data" / "black_friday_2026.json"
+
+
+@dataclass(frozen=True)
+class Movement:
+    """What the prices of one department did. `fall` and `rise`: the middle change in percent, None of too few."""
+
+    name: str
+    products: int
+    down: int
+    up: int
+    fall: float | None = None
+    rise: float | None = None
+    href: str = ""
+
+
+@dataclass(frozen=True)
+class Fall:
+    """A product that costs less, and the category's page it was found on."""
+
+    item: Listed
+    percent: float
+    page: CategoryPage | None = None
+
+
+@dataclass(frozen=True)
+class PriceCheck:
+    prepared_at: datetime
+    night: date
+    products: int
+    shops: int
+    down: int
+    up: int
+    # Falls that only bring back a price the product had earlier in the same 30 nights.
+    back: int
+    departments: tuple[Movement, ...] = ()
+    falls: tuple[Fall, ...] = ()
+    # The shops most of the falls are of, with how many, when a few made a large part; and what part a few made of the rises.
+    down_shops: tuple[tuple[str, int], ...] = ()
+    up_part: float = 0.0
+
+
+def _departments() -> tuple[dict[str, str], dict[str, str]]:
+    """Each kind's department, and each department's name, as the home page has them."""
+    kinds = json.loads(_DEPARTMENTS.read_text(encoding="utf-8"))["kinds"]
+    names = json.loads(_NAMES.read_text(encoding="utf-8"))["departments"]
+    return (
+        {str(kind["kind"]): slug for slug, listed in kinds.items() for kind in listed},
+        {str(item["slug"]): str(item["name"]) for item in names},
+    )
+
+
+def _pounds(pence: int) -> str:
+    return f"£{pence / 100:,.2f}"
+
+
+def _percent(note: PriceNote) -> float:
+    now = note.runs[-1].pence
+    before = now + note.change_pence if note.kind == DOWN else now - note.change_pence
+    return 100 * note.change_pence / before if before > 0 else 0.0
+
+
+def _brings_back(note: PriceNote) -> bool:
+    """Whether a fallen price is one the product already had, or less, before it rose."""
+    now = note.runs[-1].pence
+    return any(run.pence <= now for run in note.runs[:-1])
+
+
+def _of_a_few(shops: Mapping[str, int], whole: int) -> tuple[tuple[tuple[str, int], ...], float]:
+    """The `_FEW_SHOPS` shops with the most changes, and their part of them all."""
+    first = tuple(sorted(shops.items(), key=lambda pair: (-pair[1], pair[0].casefold()))[:_FEW_SHOPS])
+    return first, (sum(count for _shop, count in first) / whole if whole else 0.0)
+
+
+def _chosen(found: Iterable[tuple[CategoryPage, Listed]], brought_back: frozenset[str]) -> tuple[Fall, ...]:
+    """The largest falls of the categories' own: a few of a shop and of a kind, none that only brings a price back."""
+    rows = sorted(
+        ((100 * item.fall_pence / (item.fall_pence + 100 * item.amount), page, item) for page, item in found if item.fall_pence > 0),
+        key=lambda row: (-row[0], row[2].amount, row[2].product_id),
+    )
+    of_shop: dict[str, int] = {}
+    of_kind: dict[str, int] = {}
+    seen: set[str] = set()
+    falls: list[Fall] = []
+    for percent, page, item in rows:
+        kind = path_to(page)[:2][-1]
+        if (
+            item.product_id in seen
+            or item.product_id in brought_back
+            or item.currency != "GBP"
+            or item.amount < _LEAST_POUNDS
+            or not _LEAST_PERCENT <= percent <= _TOO_GOOD
+            or of_shop.get(item.shop, 0) >= _OF_A_SHOP
+            or of_kind.get(kind.slug, 0) >= _OF_A_KIND
+        ):
+            continue
+        seen.add(item.product_id)
+        of_shop[item.shop], of_kind[kind.slug] = of_shop.get(item.shop, 0) + 1, of_kind.get(kind.slug, 0) + 1
+        falls.append(Fall(item, percent, kind))
+        if len(falls) == _FALLS:
+            break
+    return tuple(falls)
+
+
+def work_out(
+    products: Iterable[tuple[Any, frozenset[str]]],
+    notes: Any,
+    *,
+    prepared_at: datetime,
+    found: Iterable[tuple[CategoryPage, Listed]] = (),
+) -> PriceCheck | None:
+    """The night's price check of `products`, each with its kinds, and of the falls `found` on the categories' pages; None when
+    too few prices moved."""
+    department_of, names = _departments()
+    counted: dict[str, list[int]] = {}
+    changes: dict[tuple[str, str], list[float]] = {}
+    shops: set[str] = set()
+    by_shop: dict[str, dict[str, int]] = {DOWN: {}, UP: {}}
+    brought_back: set[str] = set()
+    followed = down = up = back = 0
+    for product, kinds in products:
+        shop = str(extract_merchant_name(product.raw) or "").strip()
+        note = notes.note(shop, product.provider_product_id, currency=str(product.currency or ""))
+        if note is None or str(product.currency or "GBP") != "GBP":
+            continue
+        followed += 1
+        shops.add(shop)
+        department = department_of.get(min((kind for kind in kinds if kind in department_of), default=""), "")
+        line = counted.setdefault(department, [0, 0, 0])
+        line[0] += 1
+        if note.kind not in (DOWN, UP) or not note.runs:
+            continue
+        changes.setdefault((department, note.kind), []).append(_percent(note))
+        name = shop_display_name(shop)
+        by_shop[note.kind][name] = by_shop[note.kind].get(name, 0) + 1
+        if note.kind == UP:
+            up += 1
+            line[2] += 1
+            continue
+        down += 1
+        line[1] += 1
+        if _brings_back(note):
+            back += 1
+            brought_back.add(str(product.provider_product_id))
+    if down + up < _ENOUGH:
+        return None
+
+    def typical(department: str, way: str) -> float | None:
+        moved = changes.get((department, way), [])
+        return statistics.median(moved) if len(moved) >= _TYPICAL else None
+
+    departments = tuple(
+        Movement(names[slug], *line, typical(slug, DOWN), typical(slug, UP), department_href_of(slug) or "")
+        for slug, line in sorted(counted.items(), key=lambda item: -item[1][0])
+        if slug in names and line[0] >= _OF_A_DEPARTMENT
+    )
+    first, part = _of_a_few(by_shop[DOWN], down)
+    return PriceCheck(
+        prepared_at=prepared_at, night=notes.night, products=followed, shops=len(shops), down=down, up=up, back=back,
+        departments=departments, falls=_chosen(found, frozenset(brought_back)),
+        down_shops=first if part >= _LARGE_PART else (), up_part=_of_a_few(by_shop[UP], up)[1],
+    )
+
+
+# ---- tonight's, kept for the catalogue this process answers from ----
+_KEPT: dict[str, Any] = {"when": None, "pages": 0, "check": None}
+
+
+def _found() -> tuple[tuple[CategoryPage, Listed], ...]:
+    """The falls of the categories' pages worked out so far, each with its page."""
+    return tuple((page, item) for page in open_pages() if (facts := known_facts(page.slug)) is not None for item in facts.falls)
+
+
+def refresh_price_check() -> None:
+    """Work out the price check of the loaded catalogue, unless it is there; run after the pages' facts, and again when a
+    visitor asked for it before they were all worked out."""
+    from picwise_providers.product_photos import gone_photos, photo_is_gone
+    from picwise_providers.state import _PREPARED_STATE, _is_fresh
+
+    prepared = _PREPARED_STATE.get("prepared")
+    if prepared is None or not _is_fresh(prepared):
+        return
+    found = _found()
+    if _KEPT["when"] == prepared.prepared_at and _KEPT["pages"] >= len(found):
+        return
+    notes = notes_for_catalogue(prepared.prepared_at)
+    if notes is None:
+        # The night's notes come after its catalogue: the next look finds them.
+        return
+    gone = gone_photos()
+    shown = (
+        (product, kinds)
+        for product, kinds, used in zip(prepared.products, prepared.kinds, prepared.non_new)
+        if not used and not photo_is_gone(product, gone)
+    )
+    _KEPT.update(when=prepared.prepared_at, pages=len(found), check=work_out(shown, notes, prepared_at=prepared.prepared_at, found=found))
+
+
+def current_price_check() -> PriceCheck | None:
+    """Tonight's, or None while it is not worked out: what the footer and the sitemap ask before they name it."""
+    from picwise_providers.state import loaded_prepared_at
+
+    return _KEPT["check"] if _KEPT["when"] is not None and _KEPT["when"] == loaded_prepared_at() else None
+
+
+def price_check_now() -> PriceCheck | None:
+    """Tonight's for a visitor who asks before the background has worked it out: a second, once."""
+    if current_price_check() is None:
+        refresh_price_check()
+    return current_price_check()
+
+
+# A search for a sale and nothing else: the words found a shop's sofas named "BF Sale" (27 December 2026), and what fell
+# is counted here. "Sale sofas" is a search for sofas.
+_A_SALE = frozenset(
+    f"{when}{what}"
+    for when in ("", "january ", "new year ", "new years ", "boxing day ", "winter ", "christmas ", "black friday ", "today's ", "todays ", "best ")
+    for what in ("sale", "sales", "deal", "deals", "offers", "discounts", "bargains")
+) | {"clearance", "clearance sale", "special offers", "price drops", "price drop", "reduced", "reductions", "black friday", "boxing day", "cyber monday",
+     "january sales uk", "uk sales", "uk deals", "on sale", "on offer"}
+
+
+def asks_for_a_sale(query: str) -> bool:
+    return " ".join(str(query or "").lower().replace("\u2019", "'").split()) in _A_SALE
+
+
+# ---- the page ----
+_TITLE = "UK price check: what shops\u2019 prices did in 30 nights"
+
+
+def _share(part: int, whole: int) -> str:
+    return f"{100 * part / whole:.0f}%" if whole else "0%"
+
+
+def _bars_html(check: PriceCheck) -> str:
+    most = max(check.down, check.up, 1)
+    rows = "".join(
+        f'<div class="pw-pc-bar"><b>{count:,}</b> <span>{words}</span>'
+        f'<i class="pw-pc-{way}" style="width:{100 * count / most:.1f}%"></i></div>'
+        for way, count, words in sorted((("down", check.down, "came down"), ("up", check.up, "went up")), key=lambda row: -row[1])
+    )
+    return f'<div class="pw-pc-bars">{rows}</div>'
+
+
+def _few_shops_html(check: PriceCheck) -> str:
+    """How much of the night a few shops made: a sale of one shop moves a whole department's figures."""
+    if not check.down_shops:
+        return ""
+    named = [f"{shop} ({count:,})" for shop, count in check.down_shops]
+    words = named[0] if len(named) == 1 else f"{', '.join(named[:-1])} and {named[-1]}"
+    part = sum(count for _shop, count in check.down_shops) / check.down
+    more = f" Three shops made {check.up_part:.0%} of the rises too." if check.up_part >= _LARGE_PART else ""
+    return (
+        f'<p class="pw-gp-small">A few shops move these figures: {part:.0%} of the falls are at {escape(words)}.{more} '
+        "Most prices did not move at all.</p>"
+    )
+
+
+@lru_cache(maxsize=1)
+def _black_friday() -> Mapping[str, Any] | None:
+    try:
+        return json.loads(_BLACK_FRIDAY.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+
+
+def _black_friday_html(figures: Mapping[str, Any] | None) -> str:
+    """What the same prices did over Black Friday: figures of one count, told with their days and what they leave out."""
+    if not figures or not figures.get("products"):
+        return ""
+    whole, cheaper, dearer = int(figures["products"]), int(figures["cheaper"]), int(figures["dearer"])
+    same = whole - cheaper - dearer
+
+    def day(name: str) -> str:
+        told = date.fromisoformat(str(figures[name]))
+        return f"{told.day} {told:%B}"
+
+    parts = (("down", cheaper, "cost less"), ("same", same, "the same"), ("up", dearer, "cost more"))
+    bar = "".join(f'<i class="pw-pc-{way}" style="flex:{count} 1 0"></i>' for way, count, _words in parts)
+    said = "".join(f'<li><i class="pw-pc-{way}"></i>{_share(count, whole)} {words}</li>' for way, count, words in parts)
+    lead = "For most things, no." if same > whole / 2 else "For some things."
+    return (
+        '<section class="pw-gp-sec" aria-labelledby="pw-pc-friday"><h2 class="pw-hs-h2" id="pw-pc-friday">Was Black Friday cheaper?</h2>'
+        f"<p>{lead} We followed {whole:,} products in {figures['shops']:,} shops from {day('before')}. At its lowest price from Black Friday to "
+        f"Cyber Monday, {_share(cheaper, whole)} cost less than a week earlier and {_share(dearer, whole)} cost more. The rest did not change. "
+        f"The typical cut was {figures['typical_fall']:.0f}%, and {figures['shops_cheaper']:,} of the {figures['shops']:,} shops made one.</p>"
+        f'<div class="pw-pc-split" aria-hidden="true">{bar}</div><ul class="pw-pc-key">{said}</ul>'
+        f"<p>Waiting cost little. On {day('now')}, {_share(int(figures['kept']), cheaper)} of the products that were cut still cost that or less, and "
+        f"{_share(int(figures['now_same']), whole)} of all the products cost what they had on Black Friday.</p>"
+        f'<p class="pw-gp-small">Products listed on all those days, each counted once whatever its sizes. Sales that began before {day("before")} and '
+        "codes typed at the till are not in it. The largest chains are not among the shops PicWise reads.</p></section>"
+    )
+
+
+def _table_html(check: PriceCheck) -> str:
+    def change(percent: float | None) -> str:
+        return f"{percent:.0f}%" if percent is not None else "\u2013"
+
+    def name(row: Movement) -> str:
+        return f'<a href="{escape(row.href, quote=True)}">{escape(row.name)}</a>' if row.href else escape(row.name)
+
+    rows = "".join(
+        f"<tr><th scope=\"row\">{name(row)}</th><td>{row.products:,}</td><td>{row.down:,}</td><td>{change(row.fall)}</td>"
+        f"<td>{row.up:,}</td><td>{change(row.rise)}</td></tr>"
+        for row in check.departments
+    )
+    if not rows:
+        return ""
+    return (
+        '<section class="pw-gp-sec" aria-labelledby="pw-pc-where"><h2 class="pw-hs-h2" id="pw-pc-where">Where prices moved</h2>'
+        '<table class="pw-gp-table pw-pc-table"><thead><tr><th scope="col">Department</th><th scope="col">Followed</th>'
+        '<th scope="col">Came down</th><th scope="col">Typical fall</th><th scope="col">Went up</th><th scope="col">Typical rise</th>'
+        f"</tr></thead><tbody>{rows}</tbody></table>{_few_shops_html(check)}</section>"
+    )
+
+
+def _fall_html(fall: Fall) -> str:
+    item = fall.item
+    href = f"/out/feed?pid={quote(item.product_id, safe='')}&q={quote(item.title[:60], safe='')}&src=landing&rec=0"
+    since = f" since {item.since.day} {item.since:%B}" if item.since is not None else ""
+    before = _pounds(round(100 * item.amount) + item.fall_pence)
+    more = f'<a class="pw-pc-more" href="{escape(page_path(fall.page), quote=True)}">All {escape(fall.page.say)}</a>' if fall.page is not None else ""
+    return (
+        f'<li class="pw-gp-item"><a href="{escape(href, quote=True)}" rel="nofollow sponsored noopener">'
+        f'<span class="pw-gp-pic"><img src="{escape(at_width(item.image, 240), quote=True)}" alt="" width="80" height="80" loading="lazy" decoding="async"></span>'
+        f"<h3>{escape(item.title)}</h3>"
+        f'<span class="pw-gp-line"><b>{escape(item.price)}</b><span>at {escape(item.shop)}</span>'
+        f'<span class="pw-gp-fall">was {escape(before)}, {fall.percent:.0f}% less{escape(since)}</span></span></a>{more}</li>'
+    )
+
+
+def render_price_check(check: PriceCheck) -> str:
+    """The page, of tonight's price check."""
+    day = f"{check.night.day} {check.night:%B %Y}"
+    lead = (
+        f"Every night PicWise reads the prices of UK shops. Tonight {check.down:,} of the {check.products:,} products it follows in "
+        f"{check.shops:,} shops cost less than the last price their shop kept for a week or more. {check.up:,} cost more."
+    )
+    falls = "".join(_fall_html(fall) for fall in check.falls)
+    more = "more prices went up than came down" if check.up > check.down else "more prices came down than went up"
+    description = f"{check.down:,} prices came down and {check.up:,} went up among {check.products:,} products in {check.shops:,} UK shops, {day}. Counted every night."
+    main = (
+        '<div class="pw-gp"><nav class="pw-gp-crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li>'
+        '<li aria-current="page">UK price check</li></ol></nav>'
+        '<header class="pw-gp-head"><h1 class="pw-hs-h1">UK price check: the last 30 nights</h1>'
+        f'<p class="pw-gp-facts">{escape(lead)}</p><p class="pw-gp-note">Updated {escape(day)}. In short, {more}.</p></header>'
+        f"{_bars_html(check)}"
+        '<section class="pw-gp-sec" aria-labelledby="pw-pc-real"><h2 class="pw-hs-h2" id="pw-pc-real">Is the fall real?</h2>'
+        f"<p>{check.back:,} of the {check.down:,} falls ({_share(check.back, check.down)}) only bring back a price the product already had "
+        "earlier in the same 30 nights: it went up first, then came down. Before you trust a sale tag, look at the weeks before it. "
+        "On PicWise each product\u2019s card shows its own last 30 nights.</p></section>"
+        f"{_table_html(check)}{_black_friday_html(_black_friday())}"
+        + (
+            '<section class="pw-gp-sec" aria-labelledby="pw-pc-falls"><h2 class="pw-hs-h2" id="pw-pc-falls">The largest falls tonight</h2>'
+            "<p>To a price the product did not have before in these 30 nights.</p>"
+            f'<ul class="pw-gp-list">{falls}</ul>'
+            '<p class="pw-gp-small">Prices and stock are as the shops list them; check them on the shop\u2019s site before you buy. PicWise earns '
+            "a commission from some shops. It does not change what is counted or listed here.</p></section>"
+            if falls
+            else ""
+        )
+        + '<section class="pw-gp-sec" aria-labelledby="pw-pc-how"><h2 class="pw-hs-h2" id="pw-pc-how">How this is counted</h2><ul class="pw-pc-how">'
+        "<li>Tonight\u2019s price against the last one its shop kept for 7 nights or more, so a price raised for a night or two and "
+        "brought back does not count as a fall.</li>"
+        "<li>Changes of at least £1 and 1%, in the last 30 nights.</li>"
+        f"<li>\u201cTypical\u201d is the middle change of its department. In the list, no more than {_OF_A_SHOP} products of a shop and {_OF_A_KIND} of a "
+        f"kind, none under £10, and no fall over {_TOO_GOOD:.0f}%: one that large is as likely a mistake as a sale.</li>"
+        "<li>The shops are the ones PicWise reads, not every shop in the UK.</li></ul>"
+        f"<p>You may quote these figures with a link to this page, as \u201cPicWise UK price check, {escape(day)}\u201d. They change every night.</p></section></div>"
+    )
+    data = json.dumps(
+        {"@context": "https://schema.org", "@type": "WebPage", "name": _TITLE, "url": canonical_url(PRICE_CHECK_PATH),
+         "description": description, "dateModified": check.prepared_at.isoformat(), "inLanguage": "en-GB"},
+        ensure_ascii=False, separators=(",", ":"),
+    ).replace("<", "\\u003c")
+    head = (
+        f"<title>{escape(_TITLE)} — PicWise</title>"
+        f'<meta name="description" content="{escape(description, quote=True)}">'
+        f"{icon_links_html()}{indexable_head_html(PRICE_CHECK_PATH, title=_TITLE, description=description)}"
+        f'<script type="application/ld+json">{data}</script>'
+        if declares_to_google()
+        else ""
+    )
+    return hs.render_store_page(title=f"{_TITLE} — PicWise", main_html=main, styles=_styles(), nav_row=True, head=head)
+
+
+def _styles() -> str:
+    from .category_view import CATEGORY_STYLES
+    from .store_pages import STORE_PAGES_STYLES
+
+    return STORE_PAGES_STYLES + CATEGORY_STYLES + PRICE_CHECK_STYLES
+
+
+PRICE_CHECK_STYLES = (
+    ".pw-pc-bars{margin:18px 0 8px;display:grid;gap:14px;max-width:760px;}"
+    ".pw-pc-bar{font-size:16px;color:var(--hs-ink);}"
+    ".pw-pc-bar b{font-size:30px;font-weight:800;letter-spacing:-.02em;margin-right:6px;}"
+    ".pw-pc-bar i{display:block;height:18px;margin-top:6px;border-radius:0 6px 6px 0;}"
+    ".pw-pc-down{background:#1d8a4e;}.pw-pc-up{background:#d98a00;}.pw-pc-same{background:#c3ccd8;}"
+    ".pw-pc-split{display:flex;gap:2px;height:18px;margin:14px 0 8px;max-width:760px;}.pw-pc-split i{min-width:3px;}"
+    ".pw-pc-split i:first-child{border-radius:6px 0 0 6px;}.pw-pc-split i:last-child{border-radius:0 6px 6px 0;}"
+    ".pw-pc-key{list-style:none;display:flex;flex-wrap:wrap;gap:4px 18px;margin:0 0 14px;padding:0;font-size:14px;color:var(--hs-ink);}"
+    ".pw-pc-key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;}"
+    ".pw-pc-table tbody th{height:48px;padding:0;border-top:1px solid var(--hs-line);font-size:14px;font-weight:600;color:var(--hs-ink);vertical-align:middle;}"
+    ".pw-pc-table th+td,.pw-pc-table th+th{text-align:right;padding-left:8px;font-variant-numeric:tabular-nums;}"
+    ".pw-pc-table thead th{white-space:normal;vertical-align:bottom;}"
+    "@media (max-width:699px){.pw-pc-bars{margin-left:14px;margin-right:14px;}.pw-pc-table{font-size:13px;}.pw-pc-table thead th{font-size:11px;}}"
+    ".pw-pc-table a{color:inherit;}"
+    ".pw-gp-item a.pw-pc-more{display:block;border:0;padding:0;margin:-6px 0 12px 92px;min-height:0;font-size:14px;line-height:24px;color:var(--hs-acc);}"
+    ".pw-gp-item a.pw-pc-more:hover{text-decoration:underline;}"
+    ".pw-pc-how{padding-left:20px;line-height:1.55;}.pw-pc-how li{margin:6px 0;}"
+)

@@ -490,11 +490,17 @@ def keep_home_facts_current(*, every_seconds: float = 20.0) -> threading.Event |
                 if home_store_on():
                     refresh_home_facts()
                     refresh_kind_facts()
+                    from picwise_search.live_search_resolver import keep_general_words_ready
+
+                    keep_general_words_ready()
                     # The categories' pages last: a page asked for before its turn is worked out
                     # then (`category_facts.facts_of`).
                     from .category_facts import refresh_category_facts
 
                     refresh_category_facts()
+                    from .price_check import refresh_price_check
+
+                    refresh_price_check()
             except Exception:  # the next look tries again; the page leaves out what it needs
                 logger.exception("the home page's facts could not be worked out")
             stop.wait(every_seconds)

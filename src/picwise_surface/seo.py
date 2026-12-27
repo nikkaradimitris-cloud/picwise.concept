@@ -44,6 +44,8 @@ INDEXABLE_PATHS = ("/", "/about", "/terms", "/privacy", "/cookies", "/affiliate-
 # "How PicWise works", "How we choose the Recommended", "Our checks", "Our shops": what Google's
 # guide asks a site to say of itself (who, how and why), read on 2026-12-26.
 METHOD_PATHS = ("/how-picwise-works", "/how-we-choose", "/our-checks", "/our-shops")
+# What the prices of UK shops did in 30 nights (`price_check`): in the sitemap and the footer on the nights it is there.
+PRICE_CHECK_PATH = "/uk-price-check"
 # Whether the site declares itself to Google: the sitemap of the pages Google may index
 # (`/sitemap.xml`), its line in `robots.txt`, and the home page's structured data. It was off on
 # the owner's word of 2026-11-12 («Δεν θέλω να δηλωθεί τίποτα στην google ακόμα») until his word of
@@ -55,6 +57,9 @@ DECLARE_TO_GOOGLE = True
 # account, and reads again from time to time (his word of 2026-12-26, 14:12, of the sitemap to be given there:
 # «Άνοιξε το εσύ με το chrome»). Its name is no secret. Without it his account loses the site there.
 GOOGLE_PROOF_PATH = "/google3a978441923837e0.html"
+# The same for Pinterest, in the home page's head: with it the account picwiseuk may say the site is its own (Settings, claimed
+# websites), so that a pin of our pages carries its name and is counted for it. The tag alone declares nothing (27 December 2026).
+PINTEREST_PROOF_HTML = '<meta name="p:domain_verify" content="1080a18de92104e29174c5994d0d16cd">'
 # The same for the engines that are told of new pages by IndexNow (Bing, and by it DuckDuckGo and Yahoo): the file they
 # read at the site's root to know that the one who tells them holds the site (indexnow.org/documentation, read on
 # 2026-12-26). No account and no secret: the protocol has it open to everyone. `.github/scripts/indexnow.py` tells
@@ -111,9 +116,37 @@ def icon_links_html() -> str:
     )
 
 
-def indexable_head_html(path: str, *, title: str, description: str) -> str:
+# What a link to the site shows where it is shared (WhatsApp, Facebook, X, Pinterest): one picture for the site and one
+# for each department with pages of its own, 1200 x 630, drawn with the site's own drawings. Until 27 December 2026 it was
+# the site's small icon.
+_SHARE_PATH = "/assets/picwise/share/"
+_SHARE_WORDS = {
+    "furniture": "Furniture",
+    "lighting": "Lighting",
+    "car-tyres": "Car tyres",
+    "computers": "Computers & tech",
+    "jewellery-watches": "Jewellery & watches",
+    "perfume": "Perfume",
+    "sports": "Sports",
+}
+
+
+def _share_picture_html(department: str) -> str:
+    named = _SHARE_WORDS.get(department, "")
+    address = canonical_url(f"{_SHARE_PATH}{department if named else 'site'}.png")
+    words = f"PicWise: {named}, in stock at UK shops, cheapest first" if named else "PicWise: four choices from UK shops, one of them Recommended"
+    return (
+        f'<meta property="og:image" content="{escape(address, quote=True)}">'
+        '<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">'
+        f'<meta property="og:image:alt" content="{escape(words, quote=True)}">'
+        '<meta name="twitter:card" content="summary_large_image">'
+    )
+
+
+def indexable_head_html(path: str, *, title: str, description: str, department: str = "") -> str:
     """What a page Google may index adds to its head: its one address, and how a link to
-    it is shown where it is shared. `title` and `description` are the page's own."""
+    it is shown where it is shared. `title` and `description` are the page's own;
+    `department` the one it belongs to, for its picture."""
     address = escape(canonical_url(path), quote=True)
     return (
         f'<link rel="canonical" href="{address}">'
@@ -123,8 +156,8 @@ def indexable_head_html(path: str, *, title: str, description: str) -> str:
         f'<meta property="og:title" content="{escape(title, quote=True)}">'
         f'<meta property="og:description" content="{escape(description, quote=True)}">'
         f'<meta property="og:url" content="{address}">'
-        f'<meta property="og:image" content="{escape(canonical_url(LARGE_ICON_PATH), quote=True)}">'
-        '<meta name="twitter:card" content="summary">'
+        f"{_share_picture_html(department)}"
+        f"{PINTEREST_PROOF_HTML if path == '/' else ''}"
     )
 
 

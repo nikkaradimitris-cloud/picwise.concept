@@ -46,11 +46,13 @@ from picwise_nlu.concept_understanding import (  # noqa: E402
 )
 from picwise_nlu.product_concepts import get_product_concepts  # noqa: E402
 from picwise_providers.awin_adapter import clear_awin_feed_parse_cache  # noqa: E402
+from picwise_providers.normalization import normalize_feed_row_to_provider_product  # noqa: E402
 from picwise_providers.product_condition import (  # noqa: E402
     _GREEK_NON_NEW_STEMS,
     _NON_NEW_TEXT_PHRASES,
     non_new_condition,
 )
+from picwise_providers.search_selection import product_non_new_condition  # noqa: E402
 from picwise_providers.state import clear_provider_feed_pipeline_cache  # noqa: E402
 from fixture_support import fixture_description  # noqa: E402
 
@@ -205,9 +207,61 @@ class FeedConditionReadingTests(unittest.TestCase):
                 with self.subTest(word=word):
                     self.assertEqual(non_new_condition(text=f"Βραστήρας {word}"), word)
 
-    def test_the_column_wins_over_the_product_text(self) -> None:
+    def test_a_column_that_says_new_outweighs_the_type_and_the_category(self) -> None:
         self.assertEqual(
-            non_new_condition(condition="new", text="Fixturon Refurbished Kettle"), ""
+            non_new_condition(condition="new", text="Fixturon Kettle Refurbished Kettles"), ""
+        )
+
+    def test_a_title_that_says_not_new_is_believed_over_a_column_that_says_new(self) -> None:
+        # A shop's tool writes "new" on every row; the grade is written by hand, for that product.
+        for title, expected in (
+            ("Fixturon 32\" Monitor 60Hz HDMI (Grade B - Average)", "Grade B - Average"),
+            ("Fixturon Phone 128GB White \u2013 Grade A1 (Open box)", "Open box"),
+            ("Fixturon Processor (Grade A1 - Customer Return)", "Grade A1 - Customer Return"),
+            ("Fixturon Phone 128GB Pink (Renewed)", "(Renewed)"),
+            ("Fixturon Book 14 Refurbished Laptop", "Refurbished"),
+        ):
+            for column in ("new", "New", "A-stock"):
+                with self.subTest(title=title, column=column):
+                    self.assertEqual(non_new_condition(condition=column, title=title), expected)
+        for title in ("Fixturon Safe Grade 1 Certified", "Fixturon Hoodie Preloved Purple", "Fixturon Cream, renewed formula",
+                      "Fixturon Figure [Damaged Box]", "Fixturon Military Grade Rugged Case"):
+            with self.subTest(title=title):
+                self.assertEqual(non_new_condition(condition="new", title=title), "")
+
+    def test_what_a_description_declares_outweighs_a_column_that_says_new(self) -> None:
+        def condition(description: str, **more: str) -> str:
+            row = {"id": "1", "title": "Fixturon Book 14 Laptop", "link": "https://shop.example.invalid/1", "price": "300.00 GBP",
+                   "condition": "new", "description": description, **more}
+            return product_non_new_condition(normalize_feed_row_to_provider_product(row, provider_key="awin"))
+
+        for description, expected in (
+            ("Product colour Silver Form factor Clamshell Refurbished Yes Display Display diagonal 35.6 cm", "refurbished"),
+            ("Form factor. Clamshell. Refurbished. Yes. Display.", "refurbished"),
+            ("Headboard | Sprung SlatsItem Condition: Refurbished (Open Box)Condition Details:Packaging may be marked", "Refurbished (Open Box)"),
+            ("Condition: Used - Very Good. Boxed.", "Used"),
+            ("As this is a pre-owned item, we cannot guarantee the code.", "pre-owned"),
+        ):
+            with self.subTest(description=description):
+                self.assertEqual(condition(description), expected)
+        for description in (
+            "Design Refurbished No Product colour Black",
+            "No Refurbished or Re-used Parts. Yes, new cells.",
+            "Fits PIXMA iP2600 Refurbished, PIXMA MP210",
+            "Condition: New. For new build and refurbished homes.",
+            "Skin condition: used for dry skin",
+            "This is a used-by-professionals kettle",
+            "It can be renewed at lunchtime with one spray",
+        ):
+            with self.subTest(description=description):
+                self.assertEqual(condition(description), "")
+        # A column that says so itself keeps its own words.
+        self.assertEqual(condition("Refurbished Yes", condition="Refurbished Grade A"), "Refurbished Grade A")
+        self.assertEqual(condition("Refurbished Yes", condition=""), "refurbished")
+
+    def test_a_column_that_says_not_new_is_told_in_its_own_words(self) -> None:
+        self.assertEqual(
+            non_new_condition(condition="Refurbished Grade A", title="Fixturon Kettle (Open box)"), "Refurbished Grade A"
         )
 
 

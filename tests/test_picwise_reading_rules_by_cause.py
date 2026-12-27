@@ -91,7 +91,7 @@ class WordsSpeltRightTests(unittest.TestCase):
         rubber = understand_product_query("rubber gloves")
         self.assertEqual((rubber.concept_id, rubber.filters), ("gloves", ("rubber",)))
         self.assertEqual(_kind("snow chains"), "snow_chains")
-        self.assertEqual(_kind("laser level"), "spirit_level")
+        self.assertEqual(_kind("laser level"), "laser_level")
         self.assertEqual(_kind("screen protector"), "screen_protector")
         for word in ("rubber", "boxes", "chains", "iphone", "iphones", "pulse", "receiver"):
             self.assertTrue(is_known_english_word(word), word)

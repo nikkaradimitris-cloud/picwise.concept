@@ -13,11 +13,14 @@ from typing import Any
 from urllib.parse import urlparse
 
 from picwise_nlu import normalize_query
+from picwise_nlu.game_words import GAMES_KINDS, with_both_names
 from picwise_nlu.concept_understanding import (
     ACCESSORY_MARKER,
     CAMPING_MARKER,
     CATEGORY_FIELD_SEPARATOR,
+    JUNIOR_MARKER,
     PET_MARKER,
+    RIDING_MARKER,
     UNCERTAIN_MARKER,
     ConceptReading,
     annotate_product_concepts,
@@ -31,9 +34,11 @@ from picwise_nlu.concept_understanding import (
     kinds_named_by_word,
     query_allows_context,
     read_condition_request,
+    sold_with_another,
     strip_accents_if_needed,
     suggest_product_names,
     title_past_its_brand,
+    kinds_worn,
     understand_product_query,
     words_after_product_name,
 )
@@ -61,7 +66,6 @@ from .product_variants import (
 )
 from .variant_families import families_of
 from .variant_names import (
-    PRICE_FROM,
     TITLES_READ,
     merged_variants,
     names_a_colour,
@@ -70,6 +74,7 @@ from .variant_names import (
     variant_values,
 )
 from .product_identity import same_product_key
+from .title_colours import COLOURS, first_colours, maker_with_a_colour
 from .product_condition import (
     non_new_condition,
     product_text_for_condition,
@@ -622,9 +627,9 @@ def product_non_new_condition(product: ProviderProduct) -> str:
     raw = product.raw if isinstance(product.raw, dict) else {}
     stated = _feed_condition(raw)
     if stated:
-        # The column spoke; the product's own text is not read, and not even built:
-        # this runs once per product of the feed on every search.
-        return non_new_condition(condition=stated)
+        # The column spoke; of the product's own text only the title is read, for the one its
+        # shop grades there; the rest is not even built: this runs once per product.
+        return non_new_condition(condition=stated, title=str(product.title or ""))
     return non_new_condition(
         text=product_text_for_condition(
             (product.title, raw.get("product_type"), product.category_text)
@@ -852,6 +857,7 @@ def _product_search_fields(product: ProviderProduct) -> dict[str, str]:
     category = strip_accents_if_needed(_build_secondary_category_text(raw, product))
     if names_a_tyre(product_type, category):
         title = with_tyre_size(title)
+    title = with_both_names(title)
     return {
         "title": title,
         "product_type": strip_accents_if_needed(product_type.lower()),
@@ -1519,6 +1525,15 @@ def _kind_member_places(index: _KindIndex, concept_id: str, feed_terms: tuple[st
 
 
 _FURNITURE_MEGA_CATEGORY = "furniture_living_storage_smart_home"
+# Markers of whom or what use a product is made for, which a search asks for by its words.
+_FOR_WHOM_MARKERS = frozenset({RIDING_MARKER, JUNIOR_MARKER})
+# Narrower kinds that the plain name of their broader one does not mean: "fan" asks for what cools a person, and 620 of its 970
+# answers moved a building's air out, for up to £8,226. They answer their own name, a maker's and a word of theirs alone.
+# "Controller" and "PS5 controller" opened with a flight stick at £170.
+_NOT_MEANT_BY: dict[str, frozenset[str]] = {
+    "fan": frozenset({"ventilation_fan"}),
+    "game_controller": frozenset({"racing_wheel", "flight_stick"}),
+}
 
 
 def _context_allows_member(
@@ -1529,8 +1544,11 @@ def _context_allows_member(
     A pet product answers a search that names a pet ("dog bed") or a kind that is for
     pets ("cat litter"), never a plain "bed" or "sofa" or "toy". A camping product
     answers furniture searches only when the buyer says camping: "bed" is not answered
-    with a camping cot. Owner rule of 2026-10-16: the kind asked for, and only that.
+    with a camping cot. A child's golf club answers a search that says a child, and a jacket for riding a motorcycle
+    one that says so. Owner rule of 2026-10-16: the kind asked for, and only that.
     """
+    if not concepts.isdisjoint(_NOT_MEANT_BY.get(concept_id, frozenset())):
+        return False
     if PET_MARKER in concepts:
         pet_kind = bool({"pet", "dog", "cat"} & set(concept_id.split("_")))
         if not pet_kind and not query_allows_context(query_tokens, PET_MARKER):
@@ -1543,7 +1561,9 @@ def _context_allows_member(
             and not query_allows_context(query_tokens, CAMPING_MARKER)
         ):
             return False
-    return True
+    if RIDING_MARKER in concepts and not query_allows_context(query_tokens, RIDING_MARKER):
+        return False
+    return JUNIOR_MARKER not in concepts or query_allows_context(query_tokens, JUNIOR_MARKER)
 
 
 # --------------------------------------------------------------------------------------
@@ -1591,6 +1611,9 @@ _FILTER_WORD_ALIASES = {
     "4k": ("uhd", "ultra hd"),
     "uhd": ("4k", "ultra hd"),
     "touchscreen": ("touch screen", "touch-screen", "touch"),
+    "motorbike": ("motorcycle",),
+    "motorcycle": ("motorbike",),
+    "hdd": ("hard drive", "hard disk"),
     "ultrawide": ("ultra-wide", "ultra wide"),
     "gray": ("grey",),
     "grey": ("gray",),
@@ -1600,6 +1623,9 @@ _FILTER_WORD_ALIASES = {
     # The 160 x 200 cm bed is an "EU king" in a search and a "European King" in the titles.
     "eu": ("european",),
     "euro": ("european",),
+    # A child's things by the other names the shops give a child ("boys" and "girls" are a maker's and a song's too).
+    "kids": ("childrens", "children's", "children", "child's", "kid's", "junior", "juniors", "youth", "toddler", "toddlers"),
+    "childrens": ("children's", "children", "child's", "kids", "kid's", "junior", "juniors", "youth", "toddler", "toddlers"),
 } | {typed: (said,) for typed, said in (pair.split() for pair in ("colour color", "color colour"))}
 # Whom a thing is made for, as a buyer types it and as the titles say it: "mens watch" missed "Men's
 # Watch" and "Gents Watch" and answered with every watch, a ladies' one second (found on 2026-12-26 with
@@ -1608,29 +1634,54 @@ _FILTER_WORD_ALIASES = {
 _AUDIENCES = (
     ("men mens men's man mans man's gents gent's gent gentlemen gentlemens gentlemen's male", "men mens gents gentlemen gentleman male unisex"),
     ("women womens women's woman womans woman's ladies ladys lady lady's female", "women womens ladies female unisex"),
-    ("kids kid kid's children childrens children's child childs child's", "kids kid children childrens"),
+    ("kids kid kid's children childrens children's child childs child's", "kids kid children childrens junior juniors"),
+    ("junior juniors junior's youth youths", "junior juniors youth youths kids kid children childrens"),
     ("boys boy boy's", "boys boy"),
     ("girls girl girl's", "girls girl"),
+    ("toddler toddlers toddler's infant infants", "toddler toddlers infant infants"),
 )
 _AUDIENCE_FORMS = {typed: tuple(said.split()) for typing, said in _AUDIENCES for typed in typing.split()}
+# The words that ask for a child's: of what is worn, only what says it is a child's answers them (`_for_whom_asked`).
+_ASK_FOR_A_CHILDS = frozenset(typed for typing, _said in _AUDIENCES[2:] for typed in typing.split())
 # The kinds made for women or for men unless a title says otherwise: "womens dress" is every dress that
 # is no girl's, though one title in twenty says so.
 _KINDS_FOR = {
-    "women": frozenset({"dress", "skirt", "handbag", "leggings", "jumpsuit", "makeup", "nail_polish", "epilator"}),
-    "men": frozenset({"suit", "waistcoat", "cufflinks", "electric_shaver"}),
+    "women": frozenset({"dress", "skirt", "handbag", "leggings", "jumpsuit", "makeup", "nail_polish", "epilator",
+                        "necklace", "earrings", "ring", "bracelet"}),
+    # A golf club says "Women's", "Ladies" or "Junior", and nothing when it is a man's.
+    "men": frozenset({"suit", "waistcoat", "cufflinks", "electric_shaver", "golf_club", "golf_driver", "fairway_wood", "golf_hybrid",
+                      "golf_irons", "golf_wedge", "golf_chipper", "putter", "golf_set", "golf_glove"}),
 }
-_A_CHILD = r"boys?|girls?|kids?|children|childrens|baby(?!\s+(?:blue|pink|blades?))|toddlers?|infants?|dolls?|dogs?|pets?"
+_A_CHILD = r"boys?|girls?|kids?|juniors?|children|childrens|baby(?!\s+(?:blue|pink|blades?))|toddlers?|infants?|dolls?|dogs?|pets?"
 _SAYS_ANOTHER = {
-    "women": rf"men|mens|gents|gentlemen|male|{_A_CHILD}",
-    "men": rf"women|womens|ladies|female|{_A_CHILD}",
+    # What only the other wears says it too: "mens swimwear" had a bikini second.
+    "women": rf"men|mens|gents|gentlemen|male|homme|uomo|swim\s?(?:shorts?|trunks?)|{_A_CHILD}",
+    "men": rf"women|womens|ladies|female|femme|donna|bikinis?|tankinis?|swimsuits?|camis?|camisoles?|bras?|bralettes?|night(?:ie|dress|gown)s?|{_A_CHILD}",
+    "boys": r"girls?",
+    "girls": r"boys?",
+}
+# A perfume says it in words of its own, "Pour Femme", "Hugo Man", "Potion For Him": of 3,120 perfumes 56 said women or
+# ladies, some 190 more a word that says the same (the catalogue of 26 December 2026).
+_PERFUMES = frozenset({"perfume", "eau_de_parfum", "eau_de_toilette"})
+_PERFUME_IS_FOR = {
+    "women": r"femme|woman|donna|lady|miss|girl|for\s+her",
+    "men": r"homme|man|uomo|for\s+him|mr\.?\s+burberry|aftershaves?|after[\s-]shaves?",
 }
 
 
 def _made_for(word: str, kind: str) -> str:
-    """The rest of an audience word's pattern for a kind made for it: a text that says no other."""
+    """The rest of an audience word's pattern for a kind made for it: a text that says no other; and
+    for a perfume, the words a perfume says it by."""
+    for audience, said in _PERFUME_IS_FOR.items():
+        if kind in _PERFUMES and audience in _AUDIENCE_FORMS.get(word, ()):
+            return rf"|(?<!\w)(?:{said})(?!\w)"
     for audience, kinds in _KINDS_FOR.items():
         if kind in kinds and audience in _AUDIENCE_FORMS.get(word, ()):
             return rf"|\A(?!.*(?<!\w)(?:{_SAYS_ANOTHER[audience]})(?!\w))"
+    for child, other in (("boys", "girls?"), ("girls", "boys?")):
+        if child in _AUDIENCE_FORMS.get(word, ()):
+            # What is for children is for a boy, unless its title says a girl's alone.
+            return rf"|\A(?!.*(?<!\w){other}(?!\w)).*(?<!\w)(?:kids?|child|children|childrens|juniors?|youths?)(?!\w)"
     return ""
 # Two words that say one thing together, read side by side: "small double" is a size of its own
 # (4 ft), "rose gold" a metal, "semi flush" a way to hang a light.
@@ -1675,12 +1726,30 @@ _GARDEN_SET_NAMES = (
     r"(?:dining|bistro|patio|furniture|table|seater|piece)\s+(?:[\w-]+\s+){0,2}sets?(?!\w)|"
     r"tables?\s*(?:and|&|\+)\s*(?:\d+\s+)?(?:[\w-]+\s+)?chairs?|chairs?\s*(?:and|&|\+)\s*tables?"
 )
+# A dining set is a dining, kitchen or bar table sold with what one sits on: "Dining Table & 4 Black Chairs", "Compact
+# Folding Dining Set"; a "Coffee Table Set" is none.
+_DINING_SET_NAMES = (
+    r"\A(?!.*(?<!\w)(?:coffee|dressing|side|lamp|nest|console)(?!\w))(?=.*(?<!\w)(?:dining|kitchen|breakfast|bar)(?!\w))"
+    r".*(?:(?<!\w)(?:dining|kitchen|breakfast)\s+(?:[\w-]+\s+){0,2}sets?(?!\w)"
+    r"|tables?\s*(?:and|&|\+|with)\s*(?:\d+\s+)?(?:[\w-]+\s+){0,3}(?:chairs?|stools?|bench(?:es)?)(?!\w))"
+)
 _LINES_OF_A_KIND = {
+    # A wedge by its loft, which every title says and only a child's by its name ("Loft:56.10, S-Grind").
+    ("golf_wedge", "sand"): r"(?<!\w)sand(?!\w)|loft\W{0,3}5[4-8](?!\d)",
+    ("golf_wedge", "lob"): r"(?<!\w)lob(?!\w)|loft\W{0,3}(?:59|6\d)(?!\d)",
+    ("golf_wedge", "gap"): r"(?<!\w)(?:gap|approach)(?!\w)|loft\W{0,3}(?:49|5[0-3])(?!\d)",
+    ("golf_wedge", "pitching"): r"(?<!\w)pitching(?!\w)|loft\W{0,3}4[4-8](?!\d)",
+    ("table", "dining-set"): _DINING_SET_NAMES,
     ("garden_furniture", "table-and-chairs"): _GARDEN_SET_NAMES,
     ("garden_furniture", "table"): (
-        r"\A(?!.*(?<!\w)(?:sets?|bistro)(?!\w))(?:(?!(?<!\w)(?:with|for)(?!\w)).)*(?<!\w)tables?(?!\w)"
+        # "Garden Table with Parasol Hole - Only 2Pcs Black Chairs" is the two chairs.
+        r"\A(?!.*(?<!\w)(?:sets?|bistro|only \d+ ?pcs)(?!\w))(?:(?!(?<!\w)(?:with|for)(?!\w)).)*(?<!\w)tables?(?!\w)"
     ),
     ("garden_furniture", "bistro"): r"bistro\s+(?:[\w-]+\s+)?(?:sets?|tables?|chairs?)(?!\w)",
+    # A wardrobe is single, double or triple by its doors, which is how its shops write it.
+    ("wardrobe", "single"): r"(?<!\w)(?:single(?!\w)|(?:1|one)[\s-]?doors?(?!\w))",
+    ("wardrobe", "double"): r"(?<!\w)(?:double(?!\w)|(?:2|two)[\s-]?doors?(?!\w))",
+    ("wardrobe", "triple"): r"(?<!\w)(?:triple(?!\w)|(?:3|three)[\s-]?doors?(?!\w))",
     ("tyres", "winter"): _WINTER_LINES,
     ("tyres", "all-season"): _ALL_SEASON_LINES,
     ("tyres", "all-weather"): _ALL_SEASON_LINES,
@@ -1705,6 +1774,7 @@ _WORD_PAIRS = frozenset(
     small double|small single|super king|semi flush|rose gold|white gold|yellow gold|antique brass|stainless steel
     |faux leather|memory foam|reflex foam|open coil|solid wood|solid oak|stained glass|smoked glass|high back
     |dark grey|light grey|high sleeper|mid sleeper|medium firm|extra firm|living room|dining room
+    |new balance|new era|new look|new rock
     |european king|european double|european single|euro king|euro double|euro single|eu king|eu double|eu single
     """.replace("\n", "").split("|")
     if len(pair.split()) == 2
@@ -1741,6 +1811,7 @@ _NOT_THEN: dict[str, tuple[str, frozenset[str]]] = {
     "short": ("sleeves?|sleeved", frozenset({"dress", "skirt", "jumpsuit", "coat"})),
     "soft": ("quilted|cool|touch|finish|covers?|knit|sprung", frozenset({"mattress"})),
     "medium": ("firm|soft", frozenset({"mattress"})),
+    "black": ("friday", frozenset()),
 }
 # Where a search's words are looked for: the fields that name this one product. The
 # keywords and description are marketing text each merchant writes its own way, and a
@@ -1754,10 +1825,12 @@ _FILTER_FIELDS = ("title", "product_type", "brand")
 _KIND_PHRASE_FIELDS = ("title", "product_type")
 # Where what a product is not is read (`_FilterUnit.unless`): its own title.
 _TITLE_ALONE = ("title",)
-_SCOPES = (_FILTER_FIELDS, _KIND_PHRASE_FIELDS, _TITLE_ALONE)
+_BRAND_ALONE = ("brand",)
+_SCOPES = (_FILTER_FIELDS, _KIND_PHRASE_FIELDS, _TITLE_ALONE, _BRAND_ALONE)
 # The kinds whose titles say a model and a size, hardly ever their own name: a word typed before the name
-# is one of the title's ("suv tyres", "studded tyres"), never the name of a part of the kind.
-_NAMED_BY_A_MODEL = frozenset({"tyres", "motorcycle_tyres"})
+# is one of the title's ("suv tyres", "studded tyres"), never the name of a part of the kind. So with games, whose
+# titles are their names ("dark souls ps5", "call of duty xbox").
+_NAMED_BY_A_MODEL = frozenset({"tyres", "motorcycle_tyres", *GAMES_KINDS})
 
 
 @dataclass(frozen=True)
@@ -1788,6 +1861,11 @@ class _FilterUnit:
     # The word beside the kind's name, in the product's title or its shop's type ("Floor Lamps"): a
     # product that says it so carries it too.
     beside: re.Pattern[str] | None = None
+    # For a colour (`title_colours.COLOURS`), all the words of the search: a maker's name says no colour of what it makes, unless
+    # the search names the maker.
+    a_colour_among: frozenset[str] = frozenset()
+    # Of what is worn, the first colour a title names (`title_colours.first_colours`).
+    first_colour: bool = False
 
 
 # Words that say what a product has or is made of, never which kind of it it is: they
@@ -1870,6 +1948,28 @@ def _word_forms(word: str) -> tuple[str, ...]:
     return tuple(sorted(forms, key=lambda form: (-len(form), form)))
 
 
+# A screen is asked for in whole inches and sold in tenths: "15 inch laptop" found 2 laptops of the 37 with 15.6", "24 inch
+# monitor" none of the 57 with 23.8" (26 December 2026). A laptop's, a tablet's and a phone's go by the whole number they
+# start with ("17 inch" is 17.3"), a monitor's and a television's by the nearest (26.5" is sold as 27"). A size typed with
+# its tenths is that size.
+_WHOLE_INCHES_RE = re.compile(r"^(\d{1,3})inch$")
+_SCREENS_BY_WHOLE_INCHES = frozenset({"laptop", "tablet", "smartphone", "mobile_phone", "e_reader"})
+_SCREENS_BY_NEAREST_INCH = frozenset({"monitor", "television"})
+
+
+def _screen_of(word: str, kind: str) -> str:
+    """The sizes a title may give for a screen of so many inches, as a pattern, or ""."""
+    size = _WHOLE_INCHES_RE.match(word)
+    if size is None:
+        return ""
+    inches = int(size.group(1))
+    if kind in _SCREENS_BY_WHOLE_INCHES:
+        return rf"{inches}(?:\.\d+)?-?inch"
+    if kind in _SCREENS_BY_NEAREST_INCH:
+        return rf"(?:{inches}(?:\.[0-4]\d*)?|{inches - 1}\.[5-9]\d*)-?inch"
+    return ""
+
+
 def _kind_name_pattern(concept_id: str) -> str:
     """The names of a kind as one alternation, each with its plural."""
     concept = get_product_concepts_by_id().get(concept_id)
@@ -1936,6 +2036,9 @@ def _line_of_a_kind(kind: str, word: str, following: str) -> tuple[str, int]:
 
 
 _PACK_WORDS = frozenset({"set", "sets", "pack", "packs"})
+_COUNTED_WITH_ITS_COLOUR = frozenset({"chair", "chairs", "stool", "stools", "bench", "benches"})
+_SEATS = frozenset({"seater", "seaters", "seat", "seats", "person"})
+_SEAT_SETS = frozenset({"table", "garden_furniture"})
 
 
 def _pack_pattern(number: str, kind_names: str) -> re.Pattern[str]:
@@ -1949,6 +2052,52 @@ def _pack_pattern(number: str, kind_names: str) -> re.Pattern[str]:
     )
 
 
+# "Non" and "not" before a word of the search say that the product is not so.
+_NOT_SO = frozenset({"non", "not"})
+# A child under three, as a search says it and as a title does: what is small is not for it (a miniature stood first for "toys for
+# 1 year old", look 121 of 27 December 2026), so only a toy that says it is for the smallest answers.
+_UNDER_THREE_ASKED_RE = re.compile(
+    r"(?<!\w)(?:(?:1|2|one|two) years?|\d{1,2} months?|toddlers?|infants?|newborns?|bab(?:y|ies))(?!\w)", flags=re.IGNORECASE
+)
+_FOR_THE_SMALLEST_RE = re.compile(
+    r"(?<!\w)(?:for (?:a |your |the )?bab(?:y|ies)|baby'?s? (?:toys?|rattles?|gym|walkers?|teethers?|sensory|activity|comforters?|play)|toddlers?|"
+    r"infants?|newborns?|nursery|my first|(?:0|3|6|9|10|12|18|24)\s*(?:m|months?)\+?|(?:1|2|one|two)\s*\+?\s*years?|ages?\s*[012]\+?)(?!\w)",
+    flags=re.IGNORECASE,
+)
+
+
+def _for_whom_asked(
+    units: tuple[_FilterUnit, ...],
+    members: list[tuple[ProviderProduct, dict[str, str]]],
+    haystacks: list[dict[tuple[str, ...], str]],
+    concept_id: str,
+    tokens: tuple[str, ...],
+) -> tuple[list[tuple[ProviderProduct, dict[str, str]]], list[dict[tuple[str, ...], str]]]:
+    """The products of a search without those whose title says they are for somebody else, or the opposite of what is asked.
+
+    "Womens winter coat" had shown a man's puffer coat and "mens gilet" a lady's, none having every word: a title that says the other
+    is never the answer, one that says nobody may be. What a child wears says so: "kids jacket" with none for a child is none, not
+    the grown-ups'; and a toy for a child under three says so too."""
+    concept = get_product_concepts_by_id().get(concept_id)
+    worn = concept_id == "belt" or concept_id in kinds_worn()
+    tests: list[Callable[[dict[tuple[str, ...], str]], bool]] = []
+    for unit in units:
+        word = unit.terms[0]
+        if worn and word in _ASK_FOR_A_CHILDS and len(unit.terms) == 1:
+            tests.append(lambda haystack, unit=unit: _carries(unit, haystack))
+        elif unit.unless is not None and (word in _AUDIENCE_FORMS or word in _NOT_SO):
+            tests.append(
+                lambda haystack, unit=unit: not unit.unless.search(haystack.get(_TITLE_ALONE, ""))
+                or bool(unit.pattern.search(haystack.get(_TITLE_ALONE, "")))
+            )
+    if concept is not None and "toy" in (concept_id, *concept.broader) and _UNDER_THREE_ASKED_RE.search(" ".join(tokens)):
+        tests.append(lambda haystack: bool(_FOR_THE_SMALLEST_RE.search(haystack.get(_TITLE_ALONE, ""))))
+    if not tests:
+        return members, haystacks
+    kept = [(row, haystack) for row, haystack in zip(members, haystacks) if all(test(haystack) for test in tests)]
+    return [row for row, _haystack_kept in kept], [haystack for _row, haystack in kept]
+
+
 def _filter_units(
     filters: tuple[str, ...],
     sources: dict[str, str],
@@ -1959,6 +2108,7 @@ def _filter_units(
     name_words: tuple[str, ...] = (),
     apart: frozenset[tuple[str, str]] = frozenset(),
     kind: str = "",
+    colours_in_turn: bool = False,
 ) -> tuple[_FilterUnit, ...]:
     """The search's filters as whole words, each found in a product's text or not.
 
@@ -1976,7 +2126,8 @@ def _filter_units(
       the shops' "Gucci Bloom Eau de Parfum", "B650 AMD Socket AM5 ATX" and "Chronograph Men's Watch";
     - "set" followed by "of" is the size of a pack: "set of 4 dining chairs" (its "of" is no
       filter) are the chairs sold four together, however the title says it;
-    - two words that say one thing (`_WORD_PAIRS`) are read side by side, but for those in `apart`.
+    - two words that say one thing (`_WORD_PAIRS`) are read side by side, but for those in `apart`;
+    - with `colours_in_turn`, a colour is the first of those the title names.
     """
     units: list[_FilterUnit] = []
     index = 0
@@ -2009,6 +2160,22 @@ def _filter_units(
                 )
             )
             index += taken
+            continue
+        if word in _NOT_SO and following.isalpha() and len(following) > 2:
+            # "non dimmable downlights", "not dimmable": a title says it of itself; the word alone is its opposite.
+            said = "|".join(re.escape(form) for form in _word_forms(following))
+            units.append(
+                _FilterUnit(
+                    display=f"{sources.get(word, word)} {sources.get(following, following)}",
+                    terms=(word, following),
+                    pattern=re.compile(rf"(?<!\w)(?:non|not|no)[\s-]*(?:{said})(?!\w)", flags=re.IGNORECASE),
+                    known=True,
+                    fields=_TITLE_ALONE,
+                    unless=re.compile(rf"(?<!\w)(?<!\bnon[\s-])(?<!\bnot\s)(?<!\bno\s)(?:{said})(?!\w)", flags=re.IGNORECASE),
+                    by_words=False,
+                )
+            )
+            index += 2
             continue
         if word == "wifi" and _WIFI_RE.match(following):
             # "wifi 6 router": the standard, "Wi-Fi 6 (802.11ax)" and "WiFi 6E" in a title.
@@ -2071,19 +2238,29 @@ def _filter_units(
             continue
         if _BARE_NUMBER_RE.match(word) and following.isalpha():
             noun = "|".join(re.escape(form) for form in _word_forms(following))
+            # What comes with a table is counted with its colour and cloth: "& 4 Velvet Grey Chairs".
+            between = r"[\s-]+(?:[a-z]+[\s-]+){0,3}" if following in _COUNTED_WITH_ITS_COLOUR else r"[\s-]*"
+            # A table for six is sold "+ 6 Chairs" too.
+            seats = rf"|(?<!\w){word}\s+(?:[a-z-]+\s+){{0,3}}(?:chairs|stools)(?!\w)" if following in _SEATS and kind in _SEAT_SETS else ""
             units.append(
                 _FilterUnit(
                     display=f"{sources.get(word, word)} {sources.get(following, following)}",
                     terms=(word, following),
-                    pattern=re.compile(rf"(?<!\w){_NO_DECIMALS_TAIL}{word}(?:\s*\+\s*\d+)?[\s-]*(?:{noun})(?!\w)"),
+                    pattern=re.compile(
+                        rf"(?<!\w){_NO_DECIMALS_TAIL}{word}(?:\s*\+\s*\d+)?{between}(?:{noun})(?!\w){seats}", flags=re.IGNORECASE
+                    ),
                     known=True,
+                    by_words=not seats,
                 )
             )
             index += 2
             continue
-        forms = "|".join(re.escape(form) for form in _word_forms(word))
-        # A "non-modular" power supply is no modular one, unless the search says "non" itself.
+        forms = _screen_of(word, kind) or "|".join(re.escape(form) for form in _word_forms(word))
+        # A "non-modular" power supply is no modular one, unless the search says "non" itself; nor does a
+        # "Double Bed | No Mattress" come with one ("double bed and mattress"), nor is a downlight "not dimmable" a dimmable one.
         not_non = "" if "non" in filters else r"(?<!\bnon[\s-])"
+        if not {"no", "not", "without"} & set(filters):
+            not_non += r"(?<!\bno\s)(?<!\bnot\s)(?<!\bwithout\s)(?<!\bexcluding\s)"
         # "Emerald cut", "long sleeve": another thing, unless the search says them together.
         then, of_kinds = _NOT_THEN.get(word, ("", frozenset()))
         if then and (re.fullmatch(then, following) or (of_kinds and kind not in of_kinds)):
@@ -2131,6 +2308,11 @@ def _filter_units(
                 known=word in spec_values or word in name_words or word in _qualifier_feed_words(),
                 names=word in name_words,
                 unless=_unless(word),
+                # A shop's "Boys' Clothes" hold grown-ups' caps too: of what is worn, the title says that it is a child's.
+                fields=_TITLE_ALONE if word in _ASK_FOR_A_CHILDS and kind in kinds_worn()
+                else _KIND_PHRASE_FIELDS if word in COLOURS else _FILTER_FIELDS,
+                a_colour_among=frozenset(filters) if word in COLOURS else frozenset(),
+                first_colour=colours_in_turn and word in COLOURS,
             )
         )
         index += 1
@@ -2138,7 +2320,17 @@ def _filter_units(
 
 
 def _carries(unit: _FilterUnit, texts: dict[str, str]) -> bool:
-    if not unit.pattern.search(texts.get(unit.fields, "")):
+    text = texts.get(unit.fields, "")
+    if unit.a_colour_among:
+        maker = maker_with_a_colour(texts.get(_BRAND_ALONE, ""))
+        if maker is not None:
+            words, name = maker
+            if words <= unit.a_colour_among:
+                return bool(unit.pattern.search(texts.get(_FILTER_FIELDS, "")))
+            text = name.sub(" ", text)
+        if unit.first_colour:
+            text = first_colours(text)
+    if not unit.pattern.search(text):
         return unit.beside is not None and bool(unit.beside.search(texts.get(_KIND_PHRASE_FIELDS, "")))
     if unit.unless is None:
         return True
@@ -2777,6 +2969,8 @@ def _median_recommendation(ordered: list[_PricedProduct]) -> tuple[int | None, s
     - it must carry an EAN/GTIN, so that "not cheaper elsewhere on PicWise" can be
       known. If the middle product has none, the product nearest to it in price that
       has one; of two equally near, the cheaper;
+    - a set of two things ("Kettle & Four-Slice Toaster Set") or a vintage piece of its year gives its place to the
+      nearest product that is neither, where at least one in three is not (`_stands_apart`, 27 December 2026);
     - with no product carrying one, there is no Recommended, and the cheapest are shown.
 
     The card says "Mid-priced for this category", so the nearest product with a code
@@ -2803,7 +2997,26 @@ def _median_recommendation(ordered: list[_PricedProduct]) -> tuple[int | None, s
             best = (rank, index)
     if best is None:
         return None, "no_product_code"
+    if _stands_apart(ordered[best[1]].product.title):
+        may_be = [
+            (abs(entry.price - middle_price), entry.price, index)
+            for index, entry in enumerate(ordered[:counted])
+            if entry.key.startswith("gtin:") and lowest < entry.price < highest
+        ]
+        ordinary = [rank for rank in may_be if not _stands_apart(ordered[rank[2]].product.title)]
+        if ordinary and 3 * len(ordinary) >= len(may_be):
+            return min(ordinary)[2], "recommended"
     return best[1], "recommended"
+
+
+# "1997 Vintage Chanel Logo Clip-On Earrings", "2007 Chanel Logo Belt": worn before, as their shop says by the year.
+_OF_ITS_YEAR_RE = re.compile(r"\A\W*(?:19[3-9]\d|20[01]\d)s?\s", flags=re.IGNORECASE)
+
+
+def _stands_apart(title: str) -> bool:
+    """Is a product no first example of its kind: two things sold as one ("toaster" had a kettle and toaster set for its
+    Recommended), or a piece of 1997 ("earrings", £975)?"""
+    return bool(_OF_ITS_YEAR_RE.match(str(title or ""))) or sold_with_another(str(title or ""))
 
 
 # How a product made for another brand's says so ("Compatible ... Canon", "Replacement
@@ -2886,6 +3099,57 @@ def _none_of_the_narrower_kind(
     return replace(empty, try_first=str(broader.primary_english or "") if broader is not None else "")
 
 
+# Where a title stops naming its product: "Wicker Moses Basket with Stand", "Velvet Cushion - Red", "Cushions/Covers".
+_TITLE_NAMES_UNTIL_RE = re.compile(r"\s(?:with|for|in|by|from)\s|\s[-\u2013\u2014|]\s|[,(|/]", flags=re.IGNORECASE)
+
+
+def _called_so_by_their_shop(
+    reading: ConceptReading, eligible: tuple[ProviderProduct, ...], eligible_fields: tuple[dict[str, str], ...]
+) -> list[tuple[ProviderProduct, dict[str, str]]]:
+    """Where no product is of a kind that the search calls by a name no title is trusted with ("keyring", "door", "throw"):
+    those no kind was read for, or that were read as something's accessory ("Leather Watch Box"), whose shop calls them so.
+
+    The name alone: Google's shelf and the title are both of the kind's names ("Personalised Keyring" on "Keychains"; no "CO2
+    Generator" among a gardener's things for "generator", no pergola on "Trellises, Arbors & Pergolas" for "trellis"). A name of
+    two words that the title ends with ("Leather Watch Box for Men"), or other words of the search, all of them in the title, say
+    which thing is meant: "door wedge", "moses basket", "leather watch strap"."""
+    concept = get_product_concepts_by_id().get(str(reading.concept_id))
+    words = list(reading.concept_words)
+    if concept is None or not words or " ".join(words) not in concept.weak:
+        return []
+    of_the_name = {form for word in (*words, *reading.name_words) for form in _word_forms(word)}
+    others = [
+        re.compile(rf"(?<!\w)(?:{'|'.join(map(re.escape, _word_forms(term)))})(?!\w)", flags=re.IGNORECASE)
+        for term in reading.filters
+        if term not in _CONNECTIVE_TOKENS and term not in of_the_name
+    ]
+    typed = r"[\s-]+".join([*map(re.escape, words[:-1]), rf"(?:{'|'.join(map(re.escape, _word_forms(words[-1])))})"])
+    typed_anywhere = re.compile(rf"(?<!\w)(?:{typed})(?!\w)", flags=re.IGNORECASE)
+    any_name = _kind_name_pattern(concept.concept_id)
+    a_shelf, in_a_title = re.compile(any_name, flags=re.IGNORECASE), re.compile(rf"(?<!\w)(?:{any_name})(?!\w)", flags=re.IGNORECASE)
+    named_last = re.compile(
+        rf"(?<!\w)(?:{any_name})(?:\s+(?:\S*\d\S*|single|double|king|super|size|small|medium|large|set|pack))*\Z", flags=re.IGNORECASE
+    )
+    typed_last = re.compile(rf"(?<!\w)(?:{typed})(?:\s+(?:\S*\d\S*|set|pack))*\Z", flags=re.IGNORECASE)
+    index = _kind_index(eligible, eligible_fields)
+    places = []
+    for held, an_accessory in ((index.no_kind, False), (index.by_kind.get(ACCESSORY_MARKER) or (), True)):
+        for place in held:
+            product = eligible[place]
+            title = " ".join(str(product.title or "").split())
+            if not all(word.search(title) for word in others):
+                continue
+            what_it_is = _TITLE_NAMES_UNTIL_RE.split(title, maxsplit=1)[0]
+            called = (bool(others) and typed_anywhere.search(title)) or (len(words) > 1 and typed_last.search(what_it_is))
+            if not called and in_a_title.search(title):
+                shelf = [part.strip() for part in re.split(r"[&,]|\sand\s", str(product.category_text or "").rsplit(">", 1)[-1]) if part.strip()]
+                # "Wine & Liquor Cabinets" are cabinets, "Tile & Shingle Cutters" cutters: a name in the singular is the last one's.
+                called = any(a_shelf.fullmatch(part) for part in shelf if part is shelf[-1] or part.endswith("s") or " " not in shelf[-1])
+            if called and (not an_accessory or named_last.search(what_it_is)):
+                places.append(place)
+    return [(eligible[place], eligible_fields[place]) for place in sorted(places)]
+
+
 def _select_products_for_concept(
     reading: ConceptReading,
     eligible: tuple[ProviderProduct, ...],
@@ -2916,8 +3180,14 @@ def _select_products_for_concept(
     holds, a multiple of `safe_max`.
     """
 
+    # What is for riding a motorcycle or for a child, or of a narrower kind that its name does not mean (`_NOT_MEANT_BY`), which the
+    # search does not ask for. It answers only when nothing else does:
+    # no other product of the kind, of the maker it names, or with all of its words ("ridewell jacket", "leather trousers").
+    set_apart: list[tuple[ProviderProduct, dict[str, str]]] = []
+
     def members_for(concept_id: str) -> list[tuple[ProviderProduct, dict[str, str]]]:
         rows = []
+        set_apart.clear()
         # Only the products that may be members are read (`_kind_index`), each judged
         # as when every product was.
         index = _kind_index(eligible, eligible_fields)
@@ -2927,6 +3197,8 @@ def _select_products_for_concept(
             if concept_id in concepts:
                 if _context_allows_member(concepts, concept_id, reading.tokens):
                     rows.append((product, fields))
+                elif _context_allows_member(concepts - _FOR_WHOM_MARKERS - _NOT_MEANT_BY.get(concept_id, frozenset()), concept_id, reading.tokens):
+                    set_apart.append((product, fields))
             elif not concepts and _unannotated_product_names_concept(
                 fields, reading.feed_terms, concept_id
             ):
@@ -2942,13 +3214,15 @@ def _select_products_for_concept(
     # products (`category_scope.settle_kinds`), and no other product is put in its place, none
     # of its broader kind ("backpack" is no search for bags) and none found by its words.
     closed = category_scope.kind_closed(concept_id)
-    members = members_for(concept_id)
+    members = members_for(concept_id) or list(set_apart)
+    if not members and not closed:
+        members = _called_so_by_their_shop(reading, eligible, eligible_fields)
     if (not members and reading.fallback_concept_id and not closed
             and not category_scope.kind_closed(reading.fallback_concept_id)):
         # None of the narrower kind ("σκούπα ρομπότ"): answer with the broader kind it
         # belongs to and say which word of the name could not be honoured. One product
         # of the narrower kind is answer enough: fewer and right (owner, 2026-10-16).
-        broader_members = members_for(reading.fallback_concept_id)
+        broader_members = members_for(reading.fallback_concept_id) or list(set_apart)
         if broader_members and narrower_none.shows_none(concept_id):
             # With its switch on, none of it either, as a kind with none shows; its broader
             # kind is the first search the page offers to try (question (8) of 2026-12-25,
@@ -2982,7 +3256,12 @@ def _select_products_for_concept(
             condition_unmatched = (condition_request[0],)
 
     if brand is not None and brand_words:
-        own = _brand_members(brand, brand_words, members, eligible, eligible_fields)
+        # "Vent axia fan" asks for the maker's fans, which move a building's air.
+        not_meant = _NOT_MEANT_BY.get(concept_id, frozenset())
+        range_of = [*members, *(row for row in set_apart if not not_meant.isdisjoint(_product_concepts(*row)))] if not_meant else members
+        own = _brand_members(brand, brand_words, range_of, eligible, eligible_fields)
+        if own is None and set_apart:
+            own = _brand_members(brand, brand_words, set_apart, eligible, eligible_fields)
         if own is not None:
             members = own
             named = set(brand_words)
@@ -2992,7 +3271,10 @@ def _select_products_for_concept(
     )
     modifier, kind_names = _kind_modifier(reading, brand_words), _kind_name_pattern(concept_id)
 
-    def units_of(apart: frozenset[tuple[str, str]] = frozenset()) -> tuple[_FilterUnit, ...]:
+    # What is worn is of the first colour its title names, where the search says one colour.
+    in_turn = concept_id in kinds_worn() and len(COLOURS.intersection(filters)) == 1
+
+    def units_of(apart: frozenset[tuple[str, str]] = frozenset(), *, in_turn: bool = in_turn) -> tuple[_FilterUnit, ...]:
         return _filter_units(
             filters,
             reading.filter_sources,
@@ -3003,23 +3285,39 @@ def _select_products_for_concept(
             name_words=tuple(reading.name_words),
             apart=apart,
             kind=concept_id,
+            colours_in_turn=in_turn,
         )
 
     units = units_of()
-    haystacks = [
-        {
-            scope: " ".join(fields[name] for name in scope if fields.get(name))
-            for scope in _SCOPES
-        }
-        for _product, fields in members
-    ]
+    haystacks = [_haystack(fields) for _product, fields in members]
+    if not _ASK_FOR_A_CHILDS.isdisjoint(filters):
+        # What the night's reading marked as a child's says so, in whatever words of its own: "Boys Blue Baseball Cap" is a "kids hat".
+        haystacks = [
+            {**haystack, **{scope: f"{haystack.get(scope, '')} kids" for scope in (_FILTER_FIELDS, _TITLE_ALONE)}}
+            if JUNIOR_MARKER in _product_concepts(*row) else haystack
+            for row, haystack in zip(members, haystacks)
+        ]
+    if in_turn and not any(all(_carries(unit, haystack) for unit in units) for haystack in haystacks):
+        # None with every word has the colour first: those that have it second, where they answer more.
+        anywhere = units_of(in_turn=False)
+        if any(all(_carries(unit, haystack) for unit in anywhere) for haystack in haystacks) or not any(
+            _carries(unit, haystack) for unit in units if unit.first_colour for haystack in haystacks
+        ):
+            in_turn, units = False, anywhere
+    if set_apart and units and not any(all(_carries(unit, haystack) for unit in units) for haystack in haystacks):
+        held = {id(product) for product, _fields in members}
+        for row in set_apart:
+            haystack = _haystack(row[1])
+            if id(row[0]) not in held and all(_carries(unit, haystack) for unit in units):
+                members, haystacks = [*members, row], [*haystacks, haystack]
+    members, haystacks = _for_whom_asked(units, members, haystacks, concept_id, tuple(reading.tokens))
     nowhere = frozenset(
         unit.terms
         for unit in units
         if unit.terms in _PAIRS_READ_APART and not any(_carries(unit, haystack) for haystack in haystacks)
     )
     if nowhere:
-        units = units_of(nowhere)
+        units = units_of(nowhere, in_turn=in_turn)
     # Owner, 2026-11-07: a word the kind cannot explain ("laptop bgs", "tv stand") means
     # the search is not for the kind: never its products (`_unexplained_words`).
     unexplained = _unexplained_words(reading, concept_id, units, haystacks, eligible_fields)
@@ -3106,6 +3404,11 @@ _DESCRIBING_WORDS = frozenset(
     professional heavy duty lightweight light strong powerful fast silent quiet soft hard
     warm round square rectangular oval folding foldable adjustable portable outdoor indoor
     new latest set
+    wedding guest party prom evening cocktail everyday occasion casual formal smart summer winter spring autumn
+    cosy cozy comfy comfortable stylish elegant trendy cute pretty beautiful fancy fashionable designer
+    denim fleece knitted thermal zip cropped sleeveless scented rose slate dark plain satin lace striped padded quilted lined
+    stretch gym yoga running training workout sport sports ladies womens mens childrens boys girls toddler christmas xmas vertical
+    hybrid wedge bundle off musical magnetic bubble picnic laundry breakfast acoustic artificial
     """.split()
 )
 # Words of a size or a count: "shoes size 9", "batteries pack of 4".
@@ -3149,6 +3452,9 @@ def _unexplained_words(
       close to another kind's name ("gme table" for game table, "pant pot" for plant
       pot): a word the vocabulary does not hold is not taken for a slip on its own.
     """
+    if concept_id in GAMES_KINDS:
+        # What stands before "ps5 games" is a game's name or what it is about, and may be any word: "football games ps5".
+        return ()
     after = set(reading.words_after_name)
     needs = set(reading.need_words)
     named = set(reading.product_words)
@@ -3299,10 +3605,7 @@ def _doubtful_products_by_words(
     members: list[tuple[ProviderProduct, dict[str, str]]] = []
     haystacks: list[dict[tuple[str, ...], str]] = []
     for product, fields in rows:
-        haystack = {
-            scope: " ".join(fields[name] for name in scope if fields.get(name))
-            for scope in _SCOPES
-        }
+        haystack = _haystack(fields)
         if all(_carries(unit, haystack) for unit in units):
             members.append((product, fields))
             haystacks.append(haystack)
@@ -3346,7 +3649,7 @@ def _price_first_answer(
     page_size: int,
 ) -> tuple[tuple[_FilterUnit, ...], tuple[_FilterUnit, ...], list[_PricedProduct]]:
     """The words the answer requires and drops, and its products cheapest first."""
-    from picwise_search.plain_words import answering_a_page, not_for_a_page
+    from picwise_search.plain_words import answering_a_page, hidden_unless_asked, not_for_a_page
 
     kept, dropped = _honoured_filter_units(units, haystacks, page_size=page_size)
     carrying = [
@@ -3354,7 +3657,9 @@ def _price_first_answer(
         for (product, _fields), haystack in zip(members, haystacks)
         if all(_carries(unit, haystack) for unit in kept)
     ]
-    if answering_a_page():
+    if not answering_a_page():
+        carrying = [product for product in carrying if not hidden_unless_asked(product.title)]
+    else:
         # A page given to Google is of its search's answer without jokes in coarse words.
         carrying = [
             product for product in carrying
@@ -3654,7 +3959,7 @@ _PURPOSE_TOKENS = frozenset({"for", "with", "without", "gia", "me", "xoris", "ch
 # known kind for the search to be answered as that kind: "lenovo thinkpad 16gb ram"
 # names no kind PicWise knows, and the 59 products carrying its words are laptops.
 _DOMINANT_KIND_SHARE = 2 / 3
-_KIND_MARKERS = frozenset({ACCESSORY_MARKER, UNCERTAIN_MARKER, PET_MARKER, CAMPING_MARKER})
+_KIND_MARKERS = frozenset({ACCESSORY_MARKER, UNCERTAIN_MARKER, PET_MARKER, CAMPING_MARKER, JUNIOR_MARKER, RIDING_MARKER})
 # A second kind holding this share of the answer to a one-word search makes it name
 # several kinds (`_head_names_several_kinds`).
 _AMBIGUOUS_FAMILY_SHARE = 0.1
@@ -3719,7 +4024,12 @@ def _dominant_known_kind(rows: list[tuple[ProviderProduct, dict[str, str]]]) -> 
     # A broader kind counts every product of its narrower ones; of equal counts the
     # narrower kind is the reading ("laptop" before "computer").
     best = max(counts, key=lambda concept_id: (counts[concept_id], len(broader_concepts(concept_id)), concept_id))
-    return best if counts[best] >= _DOMINANT_KIND_SHARE * len(rows) else ""
+    if counts[best] >= _DOMINANT_KIND_SHARE * len(rows):
+        return best
+    # A game's name is on its lamp, its case and its passes too: "mario kart" asks for the game, where half of what a
+    # card could show under that name is one.
+    known = sum(1 for product, fields in rows if any(not kind.startswith("__") for kind in _product_concepts(product, fields)))
+    return "video_game" if counts.get("video_game", 0) * 2 >= max(known, 1) else ""
 
 
 def _families_of(rows: list[tuple[ProviderProduct, dict[str, str]]]) -> tuple[str, ...]:
@@ -3908,15 +4218,16 @@ def _select_products_by_words(
                 readings[i] = kind_reading
         if not any(kind_reading.as_noun for kind_reading in readings.values()):
             readings = {}
-    chosen = sorted(readings)
     understood_concept = ""
+    carrying_all = (
+        [members[i] for i in may_carry(units) if all(_carries(unit, haystack_at(i)) for unit in units)] if units else []
+    )
+    concept_id = _dominant_known_kind(carrying_all)
+    if concept_id == "video_game":
+        # "WWE 2K26": the word a game's name begins with is no kind of product, whatever shelf its shop keeps it on.
+        readings = {}
+    chosen = sorted(readings)
     if not chosen:
-        carrying_all = (
-            [members[i] for i in may_carry(units) if all(_carries(unit, haystack_at(i)) for unit in units)]
-            if units
-            else []
-        )
-        concept_id = _dominant_known_kind(carrying_all)
         if not concept_id:
             families = _families_of(carrying_all)
             if len(families) > 1:
@@ -3928,7 +4239,7 @@ def _select_products_by_words(
                 for i, (product, fields) in enumerate(members)
                 if concept_id in (concepts := _product_concepts(product, fields))
                 and not concepts & {ACCESSORY_MARKER, UNCERTAIN_MARKER}
-                and _context_allows_member(concepts, concept_id, tokens)
+                and _context_allows_member(concepts - _NOT_MEANT_BY.get(concept_id, frozenset()), concept_id, tokens)
             ]
     answer_members = [members[i] for i in chosen]
     answer_haystacks = [haystack_at(i) for i in chosen]

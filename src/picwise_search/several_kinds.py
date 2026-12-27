@@ -16,7 +16,9 @@ from __future__ import annotations
 import re
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import replace
+from functools import lru_cache
 from html import unescape
+from pathlib import Path
 from typing import Any
 
 from picwise_nlu.concept_understanding import understand_product_query
@@ -84,18 +86,43 @@ def searches_of_kinds(query: str, families: Iterable[str]) -> tuple[str, ...]:
 # A name made of the word before the search's own that the search reads as no kind needs so many products to be offered:
 # "kvm switch", 76 of them, is one; "silent bathroom", three extractor fans, is not.
 _ENOUGH = 8
+_GOOGLE_S_LIST = Path(__file__).resolve().parents[2] / "data" / "taxonomy_sources" / "google" / "taxonomy.en-US.txt"
+
+
+@lru_cache(maxsize=1)
+def _product_nouns() -> frozenset[str]:
+    """The words things are named by, the last of each name in Google's list of products: "umbrella", "hub", "guitar";
+    no "galaxy", "rtx", "dior" or "christmas"."""
+    try:
+        lines = _GOOGLE_S_LIST.read_text(encoding="utf-8").splitlines()
+    except OSError:
+        return frozenset()
+    parts = (part for line in lines if line[:1] != "#" for part in re.split(r"\s*(?:&|,|/)\s*", line.rsplit(" > ", 1)[-1]))
+    return frozenset(words[-1] for words in map(_words, parts) if words)
 
 
 def _is_offered(text: str, query: str, answer: Any) -> bool:
     """Whether a choice names something to look for: a kind ("coffee machine"), a part of the kind asked ("pendant light"
-    of "light"), the search's own words with a kind's ("rtx 5070 laptop"), or a name enough products have."""
+    of "light"), the search's own words with a kind's ("rtx 5070 laptop"), or a name enough products have. "Umbrella" is a
+    thing of its own: a garden table with a hole for one is no umbrella, unless a shelf of them is sold by that word."""
     asked = " ".join(str(query or "").lower().split())
+    enough = int(getattr(answer, "provider_feed_total_count", 0) or 0) >= _ENOUGH
     if not set(_words(asked)) <= set(_words(text)) or text.lower().startswith(f"{asked} "):
-        return True
+        return enough or _words(asked)[-1:] == () or _words(asked)[-1] not in _product_nouns()
     read = understand_product_query(text)
     if read.concept_id and (not read.filters or read.concept_id == understand_product_query(asked).concept_id):
         return True
-    return not read.concept_id and int(getattr(answer, "provider_feed_total_count", 0) or 0) >= _ENOUGH
+    return not read.concept_id and enough
+
+
+def asks_between(query: str, families: Iterable[str], unmatched: Sequence[str]) -> tuple[str, ...]:
+    """The kinds the page names when it can offer none of them ("grill rack", "storage rack"); none where a word of the
+    search is in no product ("roof box": "ec box", a fan), nor for a thing of its own ("umbrella": garden furniture)."""
+    names, asked = names_of(families), _words(query)
+    of_its_name = any(set(asked) <= set(_words(name)) for name in names)
+    if unmatched or not asked or (asked[-1] in _product_nouns() and not of_its_name):
+        return ()
+    return names
 
 
 def _priced(text: str, low: float | None, high: float | None) -> str:
@@ -132,7 +159,8 @@ def largest_kind_first(
     """The answer of the first of `searches` that has products, told as the search typed, with the rest that have some to
     choose from, under `ask` or "What kind of ...?"; None when none has. `meant`: the searches are what people look for
     by a word of their own, not the names the products gave (`_is_offered`). `catalogue`: which one is asked, when known."""
-    key = (catalogue, query, tuple(searches), low, high)
+    # Searches that are meant are the same whatever name asked for them: "home furniture" finds what "furniture" kept.
+    key = (catalogue, "" if meant else query, tuple(searches), low, high)
     offered = _KEPT.get(key) if catalogue is not None else None
     first = resolve(offered[0]) if offered else None
     if offered is None or (first is not None and not _found(first)):

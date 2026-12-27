@@ -29,7 +29,7 @@ for path in (ROOT, SRC):
     if str(path) not in sys.path:
         sys.path.insert(0, str(path))
 
-from picwise_nlu.concept_understanding import annotate_product_concepts, understand_product_query  # noqa: E402
+from picwise_nlu.concept_understanding import RIDING_MARKER, annotate_product_concepts, understand_product_query  # noqa: E402
 from picwise_taxonomy.comparison_rules import comparison_rule  # noqa: E402
 
 SHOP_TOPS = "Clothing & Accessories > Clothing > Shirts & Tops"
@@ -72,7 +72,8 @@ class NewKindsTests(unittest.TestCase):
         ):
             with self.subTest(title=title):
                 self.assertEqual(_kinds("", OUTFITS, title), {"tracksuit"})
-        self.assertEqual(_kinds("", OUTFITS, "Women's Blue Monique Matching Set - XS / M"), set())
+        # Another set of clothes is a set of clothes since 2026-12-28 ("Everyday words").
+        self.assertEqual(_kinds("", OUTFITS, "Women's Blue Monique Matching Set - XS / M"), {"co_ord"})
 
     def test_a_track_top_is_a_kind_of_its_own_not_a_jacket(self) -> None:
         # Sportswear, filed by shops under jackets, sweatshirts or activewear alike: a buyer asking for a
@@ -99,7 +100,8 @@ class NewKindsTests(unittest.TestCase):
         self.assertEqual(
             _kinds("", "Apparel & Accessories > Clothing > Activewear > Motorcycle Protective Clothing > "
                    "Motorcycle Jackets", "Venti Gilet Motorcycle Jacket Black Mens"),
-            {"jacket"},
+            # For riding, so an answer to who asks for a motorcycle's (27 December 2026).
+            {"jacket", RIDING_MARKER},
         )
         self.assertEqual(
             _kinds("", "Apparel & Accessories > Clothing > Outerwear > Coats & Jackets", "Men's Quilted Jacket"),

@@ -70,7 +70,7 @@ class AnAisleOfAKindAndAnUnknownThingTests(unittest.TestCase):
         )
 
     def test_an_aisle_of_two_known_kinds_or_of_one_product_is_read_as_before(self) -> None:
-        self.assertEqual(_kinds("Fans & Heaters > Tower Fans", "Testline Tower Fan 30 inch"), {"fan"})
+        self.assertEqual(_kinds("Fans & Heaters > Tower Fans", "Testline Tower Fan 30 inch"), {"fan", "tower_fan"})
         self.assertIn(
             "coffee_machine",
             _kinds(

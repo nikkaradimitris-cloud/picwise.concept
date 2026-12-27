@@ -1,10 +1,16 @@
 from __future__ import annotations
 
+from collections import defaultdict
 from dataclasses import dataclass
 from functools import lru_cache
+from operator import itemgetter
+from weakref import ref
+
+from picwise_nlu.letter_bits import letter_bits
 
 from .index_contracts import SearchIndex, SearchIndexEntry, SearchIndexLookupResult
 from .lookup_safety import (
+    _HOMOGRAPH_NEIGHBORHOOD_DISTANCE,
     build_exact_canonical_term_index,
     consonant_skeleton,
     has_ambiguous_closest_canonical_neighborhood,
@@ -161,13 +167,82 @@ def _to_confidence(score: float) -> str:
     return "none"
 
 
+def _allowed_distance(query_length: int, variant_length: int) -> int:
+    return 4 if query_length >= 10 and variant_length >= 10 else _MAX_CANDIDATE_DISTANCE
+
+
+class _PreparedIndex:
+    """What each lookup asks of the whole index, read from it once: its entries by their variant and by its length.
+
+    A lookup looked through all the index's entries (38,216 on 2026-12-27) and counted the edits to each one near the
+    search's length: nine tenths of the time a search took. `near` leaves out only those whose letters say that they are
+    over the limit (`picwise_nlu.letter_bits`), which `_score_candidate` would have answered with nothing.
+    """
+
+    __slots__ = ("by_variant", "_by_length", "_canonical_by_length")
+
+    def __init__(self, index: SearchIndex) -> None:
+        by_variant: dict[str, list[SearchIndexEntry]] = defaultdict(list)
+        by_length: dict[int, list[tuple[int, int, SearchIndexEntry]]] = defaultdict(list)
+        for place, entry in enumerate(index.entries):
+            by_variant[entry.normalized_variant].append(entry)
+            joined = entry.normalized_variant.replace(" ", "")
+            by_length[len(joined)].append((place, letter_bits(joined), entry))
+        canonical: dict[int, list[tuple[int, int, tuple[str, str]]]] = defaultdict(list)
+        for place, row in enumerate(build_exact_canonical_term_index(index)):
+            joined = row[0].replace(" ", "")
+            canonical[len(joined)].append((place, letter_bits(joined), row))
+        self.by_variant = dict(by_variant)
+        self._by_length = dict(by_length)
+        self._canonical_by_length = dict(canonical)
+
+    def near(self, normalized_query: str) -> list[SearchIndexEntry]:
+        """The entries that may be near enough to a search to be scored, in the index's order: every one that is, and some more."""
+        joined = normalized_query.replace(" ", "")
+        length = len(joined)
+        return _within(self._by_length, joined, lambda other: _allowed_distance(length, other))
+
+    def canonical_terms_near(self, normalized_query: str) -> tuple[tuple[str, str], ...]:
+        """The canonical terms a search's neighbourhood may hold: the guards look at none further away."""
+        joined = normalized_query.replace(" ", "")
+        return tuple(_within(self._canonical_by_length, joined, lambda _other: _HOMOGRAPH_NEIGHBORHOOD_DISTANCE))
+
+
+def _within(by_length: dict[int, list[tuple]], joined: str, limit_at) -> list:
+    bits = letter_bits(joined)
+    found: list[tuple] = []
+    for length, rows in by_length.items():
+        limit = limit_at(length)
+        if abs(length - len(joined)) > limit:
+            continue
+        found += [
+            row
+            for row in rows
+            if (bits & ~row[1]).bit_count() <= limit and (row[1] & ~bits).bit_count() <= limit
+        ]
+    found.sort(key=itemgetter(0))
+    return [row[2] for row in found]
+
+
+# One for each index in use: the site's own, and those a test builds. It goes when its index does.
+_PREPARED: dict[int, tuple[ref, _PreparedIndex]] = {}
+
+
+def _prepared(index: SearchIndex) -> _PreparedIndex:
+    key = id(index)
+    kept = _PREPARED.get(key)
+    if kept is not None and kept[0]() is index:
+        return kept[1]
+    prepared = _PreparedIndex(index)
+    _PREPARED[key] = (ref(index, lambda _gone: _PREPARED.pop(key, None)), prepared)
+    return prepared
+
+
 def _score_candidate(query: str, entry: SearchIndexEntry) -> _ScoredCandidate | None:
     normalized_variant = entry.normalized_variant
     query_joined = query.replace(" ", "")
     variant_joined = normalized_variant.replace(" ", "")
-    allowed_distance = _MAX_CANDIDATE_DISTANCE
-    if len(query_joined) >= 10 and len(variant_joined) >= 10:
-        allowed_distance = 4
+    allowed_distance = _allowed_distance(len(query_joined), len(variant_joined))
     distance = _bounded_levenshtein_distance(query_joined, variant_joined, allowed_distance)
     if distance > allowed_distance and query_joined != variant_joined:
         return None
@@ -508,13 +583,13 @@ def lookup_offline_search_index(query: str, index: SearchIndex) -> SearchIndexLo
     if is_meta_only_query(normalized_query):
         return _no_match(query, normalized_query, ("meta_or_taxonomy_query",))
 
-    canonical_term_index = build_exact_canonical_term_index(index)
-
     single_token_guarded, single_token_guard_reason = _single_token_query_gate(normalized_query)
     if single_token_guarded:
         return _no_match(query, normalized_query, (single_token_guard_reason,))
 
-    by_exact = [entry for entry in index.entries if entry.normalized_variant == normalized_query]
+    prepared = _prepared(index)
+    canonical_term_index = prepared.canonical_terms_near(normalized_query)
+    by_exact = list(prepared.by_variant.get(normalized_query, ()))
     if by_exact and has_dense_cross_category_neighborhood(
         normalized_query,
         canonical_term_index=canonical_term_index,
@@ -579,7 +654,7 @@ def lookup_offline_search_index(query: str, index: SearchIndex) -> SearchIndexLo
         )
 
     candidates: list[_ScoredCandidate] = []
-    for entry in index.entries:
+    for entry in prepared.near(normalized_query):
         candidate = _score_candidate(normalized_query, entry)
         if candidate is not None:
             candidates.append(candidate)

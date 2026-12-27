@@ -59,10 +59,13 @@ _OWN_NAMES = {
 # - The National Bed Federation's list of its members names Extreme Comfort, Starlight Beds and The Foam People as
 #   brands of The Sleep People (bedadvice.co.uk/nbf-members/the-sleep-people; The Sleep People says the same of itself
 #   on OnBuy): one maker of mattresses in Ossett, in four shops of ours.
+# - Tooled Up and My Tool Shed answer from one address, 78 Suez Road, Enfield (Tooled Up Limited's at Companies House,
+#   05110647; My Tool Shed's on Trustpilot, where buyers call the two sister companies). Read on 2026-12-27.
 _COMPANIES = {
     "tyres.net": "Delticom", "tirendo uk": "Delticom", "tirendo": "Delticom",
     "the sleep people": "The Sleep People", "starlight beds": "The Sleep People",
     "the foam people": "The Sleep People", "extreme comfort": "The Sleep People",
+    "tooled up": "Tooled Up", "my tool shed": "Tooled Up",
 }
 
 

@@ -57,7 +57,6 @@ class ATitlesKindOnAnotherDepartmentsAisleTests(unittest.TestCase):
             (_SWEETS, "Voice Tablets - 225g Sweet Pouch"),
             (_BOOKS, "Colleen Hoover 6 Book Collection Set - Heart Bones, Ugly Love & More"),
             (_BOOKS, "Make Your Bed: Little Things That Can Change Your Life"),
-            (_BODY_JEWELLERY, "G23 Titanium Gold Anodised Circular Barbell with Ball - 6mm"),
             ("Health & Beauty > Healthcare > Incontinence Aids", "Nundies Youth Pants 8-15 Years - Pack of 12"),
             (
                 "Arts & Entertainment > Hobbies & Creative Arts > Model Making",
@@ -66,6 +65,10 @@ class ATitlesKindOnAnotherDepartmentsAisleTests(unittest.TestCase):
         ):
             with self.subTest(category=category, title=title):
                 self.assertEqual(_kinds(category, title), {UNCERTAIN_MARKER})
+
+    def test_what_a_piercing_wears_is_no_weight(self) -> None:
+        # In doubt until 27 December 2026, when body jewellery became a kind of its own.
+        self.assertEqual(_kinds(_BODY_JEWELLERY, "G23 Titanium Gold Anodised Circular Barbell with Ball - 6mm"), {"body_jewellery"})
 
     def test_a_kind_of_the_aisles_department_is_kept(self) -> None:
         for category, title, kind in (
@@ -115,7 +118,7 @@ class ATitlesKindOnAnotherDepartmentsAisleTests(unittest.TestCase):
         # Accessories, where no barbell is: until then the title decided.
         self.assertEqual(
             _kinds("Body Jewellery", "G23 Titanium Gold Anodised Circular Barbell with Ball - 6mm"),
-            {UNCERTAIN_MARKER},
+            {"body_jewellery"},
         )
 
     def test_no_aisle_and_no_shelf_of_googles_leaves_the_title_to_decide(self) -> None:

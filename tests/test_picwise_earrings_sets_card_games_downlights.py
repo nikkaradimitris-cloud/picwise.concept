@@ -55,7 +55,8 @@ class EarringsTests(unittest.TestCase):
         self.assertEqual(
             _kinds(EARRINGS, "Fixturon Silicone Earring Backs (100 Pairs)", "Earrings"), {"__accessory__"}
         )
-        self.assertEqual(_kinds(BODY, "925 Sterling Silver Snowflake Cartilage Ear Stud"), set())
+        # A piece for a piercing since 2026-12-28 ("Everyday words"), and still no pair of earrings.
+        self.assertEqual(_kinds(BODY, "925 Sterling Silver Snowflake Cartilage Ear Stud"), {"body_jewellery"})
 
     def test_a_piercing_named_otherwise_is_no_earring(self) -> None:
         self.assertNotIn(
@@ -85,13 +86,14 @@ class JewellerySetsAndCardGamesTests(unittest.TestCase):
     def test_a_card_game_is_chosen_by_taste(self) -> None:
         self.assertEqual(comparison_rule("card_game").comparison_class, "fit")
 
-    def test_a_jewellery_set_is_no_kind_yet(self) -> None:
+    def test_a_necklace_worn_as_a_bracelet_is_no_set(self) -> None:
         # Tried on 16/12 and taken back: Google's "Jewelry Sets" line, naming the kind, made ANCHOR &
         # CREW's "... SKINNY Necklace x Wrap Bracelet" (one piece its shop files there) ten of the
-        # first twelve cards of "jewellery set" (run 49679004153). Found by its words, as before.
+        # first twelve cards of "jewellery set" (run 49679004153). From 2026-12-28 a set is one that says so.
         kinds = _kinds("Apparel & Accessories > Jewelry > Jewelry Sets",
                        "Grey Jasper Luke Silver, Stone and Cotton Voile SKINNY Necklace x Wrap Bracelet")
-        self.assertEqual({kind for kind in kinds if not kind.startswith("__")}, set())
+        self.assertEqual({kind for kind in kinds if not kind.startswith("__")}, {"necklace"})
+        self.assertEqual(_kinds("Apparel & Accessories > Jewelry > Jewelry Sets", "Sampleworks Pearl Necklace & Earrings Set"), {"jewellery_set"})
 
 
 class DownlightsTests(unittest.TestCase):

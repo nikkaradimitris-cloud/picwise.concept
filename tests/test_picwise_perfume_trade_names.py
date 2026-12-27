@@ -63,8 +63,9 @@ class PerfumeShelfTests(unittest.TestCase):
                 self.assertEqual(_kinds(product_type, PERFUME_SHELF, title), {"eau_de_parfum", "perfume"})
 
     def test_the_shelf_itself_says_perfume(self) -> None:
+        # "EDP" says which perfume too (27 December 2026).
+        self.assertEqual(_kinds("", PERFUME_SHELF, "Lattafa Khamrah 100ml EDP"), {"eau_de_parfum", "perfume"})
         for title in (
-            "Lattafa Khamrah 100ml EDP",
             "Chanel No 5 Parfum 7.5ml",
             "Calvin Klein Fragrances Gift Set",
         ):

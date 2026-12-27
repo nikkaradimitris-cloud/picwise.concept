@@ -36,6 +36,7 @@ for path in (ROOT, SRC):
 
 from picwise_nlu.concept_understanding import (  # noqa: E402
     ACCESSORY_MARKER,
+    JUNIOR_MARKER,
     UNCERTAIN_MARKER,
     annotate_product_concepts,
     understand_product_query,
@@ -57,7 +58,8 @@ class ClothesIsADepartmentTests(unittest.TestCase):
             with self.subTest(product_type=product_type):
                 self.assertEqual(
                     _kinds(product_type, GOOGLE_TOPS, 'WWE William Regal "Keep Calm" Special Edition Youth T-Shirt'),
-                    {"t_shirt"},
+                    # A child's by its name, so an answer to who asks for one (27 December 2026).
+                    {"t_shirt", JUNIOR_MARKER},
                 )
 
     def test_the_shelf_and_title_then_decide_whatever_the_department(self) -> None:
@@ -68,7 +70,9 @@ class ClothesIsADepartmentTests(unittest.TestCase):
         self.assertEqual(_kinds("Clothes Airers", "", "3-Tier Indoor Foldable Heated Clothes Airer"), {"clothes_airer"})
 
     def test_a_type_that_goes_on_past_the_department_still_names_something(self) -> None:
-        self.assertEqual(_kinds("Thermal Clothes", GOOGLE_TOPS, "Thermal Base Layer Top"), {UNCERTAIN_MARKER})
+        self.assertEqual(_kinds("Thermal Clothes", GOOGLE_TOPS, "Thermal Neck Warmer"), {UNCERTAIN_MARKER})
+        # A base layer since 2026-12-28 ("Everyday words"): the shelf and the title agree.
+        self.assertEqual(_kinds("Thermal Clothes", GOOGLE_TOPS, "Thermal Base Layer Top"), {"base_layer"})
 
 
 class ATopsShelfHoldsJumpersTests(unittest.TestCase):
@@ -99,10 +103,20 @@ class ATopsShelfHoldsJumpersTests(unittest.TestCase):
         self.assertEqual(
             _kinds(
                 "",
+                "garden & outdoor > garden buildings > garden bridges",
+                "Sampleworks 8 ft Wooden Garden Bridge, Waterproof Bike Tent w/ Zipper Door",
+            ),
+            {UNCERTAIN_MARKER},
+        )
+
+    def test_the_shed_of_a_sheds_shelf_is_a_shed_whatever_its_title_adds(self) -> None:
+        self.assertEqual(
+            _kinds(
+                "",
                 "garden & outdoor > garden buildings > garden sheds",
                 "Sampleworks 8 x 6.5 ft Outdoor Garden Storage Shed, Waterproof Bike Tent w/ Zipper Door",
             ),
-            {UNCERTAIN_MARKER},
+            {"garden_shed"},
         )
 
 
@@ -131,7 +145,7 @@ class BandsAreRingsTests(unittest.TestCase):
             _kinds("", "Apparel & Accessories > Jewelry > Watch Accessories > Watch Bands", "Leather Watch Band 20mm Brown"),
             {ACCESSORY_MARKER},
         )
-        self.assertEqual(_kinds("", "", "Fitness Resistance Band"), set())
+        self.assertEqual(_kinds("", "", "Fitness Resistance Band"), {"resistance_band"})
 
 
 
@@ -183,8 +197,9 @@ class NamesTheLexiconLackedTests(unittest.TestCase):
         )
 
     def test_a_tank_top_or_vest_top_is_a_kind_of_its_own(self) -> None:
-        self.assertEqual(_kinds("", self.ACTIVEWEAR, "White Marleen Tennis Tank Top - S"), {"tank_top"})
-        self.assertEqual(_kinds("", GOOGLE_TOPS, "Ladies Vest Top White Cotton"), {"tank_top"})
+        # And a top, its broader kind since 2026-12-28.
+        self.assertEqual(_kinds("", self.ACTIVEWEAR, "White Marleen Tennis Tank Top - S"), {"tank_top", "top"})
+        self.assertEqual(_kinds("", GOOGLE_TOPS, "Ladies Vest Top White Cotton"), {"tank_top", "top"})
         self.assertEqual(understand_product_query("tank tops").concept_id, "tank_top")
 
     def test_a_tanks_top_is_no_tank_top(self) -> None:

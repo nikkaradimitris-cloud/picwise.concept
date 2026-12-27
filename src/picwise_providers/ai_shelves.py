@@ -367,6 +367,10 @@ def checked_kinds(
         return kinds
     lists = kind_lists() if lists is None else lists
     left = {kind for kind in real if kind in lists and not on_list(line, lists[kind])}
+    department = _levels(line)
+    if len(department) == 1:
+        # A department alone ("Hardware", for a torque wrench) says nothing against a kind that stands in it.
+        left = {kind for kind in left if all(part[0] != department[0] for part, _alone in lists[kind])}
     if not left:
         return kinds
     if left == real:

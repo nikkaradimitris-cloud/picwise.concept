@@ -111,6 +111,9 @@ _ROWS = (
     # A brand with few of its own, many compatibles naming it as such: its own only.
     ("Tonexa", "Tonexa TX-200 Black Toner {n}", TONERS, 3, 40.0),
     ("DataMax", "DataMax Tonexa TX-200 Black Toner Compatible {n}", TONERS, 7, 9.0),
+    # A brand of two words, one of them a letter from an ordinary word that other lamps carry.
+    ("Halvarden", "Halvarden Linear Pendant Light {n}", LAMPS, 5, 50.0),
+    ("Linea Light", "Linea Light Pendant Light {n}", LAMPS, 3, 60.0),
 )
 
 
@@ -439,6 +442,15 @@ class BrandSearchOnThePageTests(unittest.TestCase):
         self.assertIn("Understood as: Fixturon", page)
         titles = self._titles(page)
         self.assertTrue(titles and all("Smart TV" in title for title in titles), titles)
+
+    def test_a_word_the_products_carry_is_no_slip_of_a_brand(self) -> None:
+        # 27 December 2026: once the lamps of "Linea Light" came in, "linear pendant light" showed two of them alone.
+        page = self._get("linear%20pendant%20light")
+        self.assertNotIn("Understood as: Linea Light", page)
+        titles = self._titles(page)
+        self.assertTrue(titles and all("Linear" in title for title in titles), titles)
+        page = self._get("lineaa%20light%20pendant")
+        self.assertIn("Understood as: Linea Light", page)
 
     def test_a_slip_of_two_brands_is_asked_about(self) -> None:
         page = self._get("brandox")

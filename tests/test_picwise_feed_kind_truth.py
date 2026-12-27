@@ -91,12 +91,13 @@ class ModifierTailTests(unittest.TestCase):
         for title, product_type in (
             ("Fixturon Red Plaid Valentine Table Runner", ""),
             ("Fixturon Christmas Set of 4 Placemats Table Mats", ""),
-            ("Testline Cable Ties 100 pack", "Cable Ties"),
             ("Sampleworks Speaker Stands pair", "Speaker Stands"),
             ("Fixturon Man Stuff Shoe Restore Kit", ""),
         ):
             with self.subTest(title=title):
                 self.assertEqual(_kinds(product_type, "", title), {ACCESSORY_MARKER})
+        # Things of their own since 27 December 2026, and no cable.
+        self.assertEqual(_kinds("Cable Ties", "", "Testline Cable Ties 100 pack"), {"cable_ties"})
 
     def test_an_accessory_word_counts_even_when_it_is_also_a_product_name(self) -> None:
         # "cover" is one of the names of a phone case, which used to make it invisible

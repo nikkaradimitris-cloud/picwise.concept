@@ -56,6 +56,9 @@ def main(argv: list[str]) -> int:
             status = answer.status
     except urllib.error.HTTPError as error:
         status = error.code
+        # Its reason, a word of its own ("SiteVerificationNotCompleted": the key is still to be read, told again later).
+        reason = re.search(r'"(?:errorCode|code)"\s*:\s*"(\w+)"', error.read(2000).decode("utf-8", "replace"))
+        print(f"its reason: {reason.group(1) if reason else 'none given'}")
     said = {200: "received", 202: "received, the key still to be read", 400: "a bad form", 403: "the key not accepted",
             422: "addresses not of the site", 429: "told too often"}.get(status, "an answer not known")
     print(f"IndexNow answered {status}: {said}")

@@ -17,7 +17,7 @@ for path in (ROOT, ROOT / "src", ROOT / "tests"):
     if str(path) not in sys.path:
         sys.path.insert(0, str(path))
 
-from picwise_surface.shop_names import shop_display_name  # noqa: E402
+from picwise_surface.shop_names import company_of, shop_display_name  # noqa: E402
 from test_picwise_design_2026_10_31 import _FeedMixin, _call, _cards, _ean13, _text  # noqa: E402
 
 # The 75 shops of the night of 12/11 (`prepared.json`, `balance.by_shop`).
@@ -70,6 +70,14 @@ class ShopNameTests(unittest.TestCase):
         for name, own in (("Tyres UK", "Tyres.net"), ("  tyres  uk ", "Tyres.net"), ("Shopping Ads: Google &amp; Bing", "Bennimarceau"),
                           ("Happy Days Factory Flowers", "Happy Days Factory"), ("Tirendo UK", "Tirendo UK"), ("Tyres UK Direct", "Tyres UK Direct")):
             self.assertEqual(shop_display_name(name), own, name)
+
+    def test_shops_of_one_company_are_known(self) -> None:
+        for names in (("Tyres.net", "Tirendo UK"), ("Starlight Beds", "The Foam People"), ("Tooled Up", "My Tool Shed")):
+            with self.subTest(names=names):
+                companies = {company_of(name) for name in names}
+                self.assertEqual(len(companies), 1)
+                self.assertTrue(companies.pop())
+        self.assertEqual(company_of("Webbs Motorcycles"), "")
 
     def test_nothing_is_added_and_a_name_is_never_emptied(self) -> None:
         for name in _LIVE_SHOPS:

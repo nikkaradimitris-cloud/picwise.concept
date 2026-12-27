@@ -138,9 +138,9 @@ class WordsToLearnTests(unittest.TestCase):
         _Feed(
             self,
             [
-                _row("b1", "Fixturon Silver Brooch"),
-                _row("b2", "Fixturon Gold Brooch"),
-                _row("b3", "Fixturon Pearl Brooch"),
+                _row("b1", "Fixturon Silver Paperweight"),
+                _row("b2", "Fixturon Gold Paperweight"),
+                _row("b3", "Fixturon Pearl Paperweight"),
                 _row("d1", "Fixturon Designer Thing"),
                 _row("d2", "Fixturon Designer Other"),
                 _row("o1", "Fixturon One Off"),
@@ -149,9 +149,9 @@ class WordsToLearnTests(unittest.TestCase):
             ],
             _catalogues(
                 {
-                    "b1": ["Brooches", 1, today, []],
-                    "b2": ["Brooches", 1, today, []],
-                    "b3": ["Brooches", 1, today, []],
+                    "b1": ["Paperweights", 1, today, []],
+                    "b2": ["Paperweights", 1, today, []],
+                    "b3": ["Paperweights", 1, today, []],
                     "d1": ["Designer", 1, today, []],
                     "d2": ["Designer", 1, today, []],
                     "o1": ["Odd Type", 1, today, []],
@@ -167,8 +167,8 @@ class WordsToLearnTests(unittest.TestCase):
         self.assertEqual(
             note["words_to_learn"],
             [
-                {"shop": SHOP, "type": "Brooches", "rows": 3,
-                 "titles": ["Fixturon Silver Brooch", "Fixturon Gold Brooch"],
+                {"shop": SHOP, "type": "Paperweights", "rows": 3,
+                 "titles": ["Fixturon Silver Paperweight", "Fixturon Gold Paperweight"],
                  "title_reads": [{"kind": "none", "rows": 3}]},
                 {"shop": SHOP, "type": "Designer", "rows": 2,
                  "titles": ["Fixturon Designer Thing", "Fixturon Designer Other"],
@@ -182,7 +182,7 @@ class WordsToLearnTests(unittest.TestCase):
             check=True,
         ).stdout
         self.assertIn(
-            f"  to review: Brooches ({SHOP}) 3: Fixturon Silver Brooch | Fixturon Gold Brooch; titles read: none 3", report
+            f"  to review: Paperweights ({SHOP}) 3: Fixturon Silver Paperweight | Fixturon Gold Paperweight; titles read: none 3", report
         )
 
     def test_each_type_to_review_says_what_its_titles_read_as(self) -> None:

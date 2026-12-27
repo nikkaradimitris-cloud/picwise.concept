@@ -167,10 +167,11 @@ class PrintConfusionsTests(unittest.TestCase):
                       " shelf named one 3 (the title may have corrected it); from the title alone, neither naming"
                       " one, 22: on an aisle that may hold the kind 9, on one that may not 12, the aisle not known 1",
                       out)
-        self.assertIn("with this checkout's rules (the main kind only): 13 products of a kind; the type or the shelf"
-                      " named one 3 (the title may have corrected it); from the title alone, neither naming one, 10:"
-                      " on an aisle that may hold the kind 9, on one that may not 0, the aisle not known 1; of no"
-                      " kind: doubtful 12", out)
+        # The six supplements among the pills are vitamins since 27 December 2026; the other pills are doubtful.
+        self.assertIn("with this checkout's rules (the main kind only): 19 products of a kind; the type or the shelf"
+                      " named one 3 (the title may have corrected it); from the title alone, neither naming one, 16:"
+                      " on an aisle that may hold the kind 15, on one that may not 0, the aisle not known 1; of no"
+                      " kind: doubtful 6", out)
         # 2: per kind, by the aisle's verdict and the shop's shelf, with the cheapest.
         self.assertIn("  tablet: 17 products (6 with this checkout's rules); from the title alone 17: may hold 5,"
                       " may not 11, not known 1", out)
@@ -184,23 +185,23 @@ class PrintConfusionsTests(unittest.TestCase):
                       " gadgets galore", out)
         # 3: what the rule takes away: the pills and the mouse filed under Health & Beauty,
         # and no real tablet.
-        self.assertIn("12 products lose their kind or change it, in 2 kinds; 0 gain one", out)
+        self.assertIn("12 products lose their kind or change it, in 2 kinds; 6 gain one", out)
         self.assertIn("  mouse: 1 -> (doubtful) 1 | shelves: mouse (health & beauty) 1", out)
-        self.assertIn("  tablet: 11 -> (doubtful) 11 | shelves: vitamins & supplements (health & beauty) 6", out)
+        self.assertIn("  tablet: 11 -> vitamins 6, (doubtful) 5 | shelves: vitamins & supplements (health & beauty) 6", out)
         self.assertNotIn("Android Tablet", out.split("== 3.")[1].split("== 4.")[0])
         # 4: a kind from a shelf on an aisle that may not hold it: none left, the rule reads
         # a shelf's kind too since 2026-11-05.
         self.assertIn("== 4. Products whose type or shelf named a kind", out)
         self.assertIn("\n0 products in 0 kinds\n", out)
         # 5: the words, the owner's first, and in short.
-        self.assertIn("  tablet (dishwasher_tablets, tablet): 17 titles; read as its kind 17 -> 6; of those on an aisle"
+        self.assertIn("  tablet (dishwasher_tablets, tablet, vitamins): 17 titles; read as its kind 17 -> 12; of those on an aisle"
                       " that may not hold it 11 -> 0, from the title alone where no aisle is known 1 -> 1", out)
         self.assertIn("  bank (power_bank): 5 titles; read as its kind 3 -> 3", out)
         self.assertIn("e.g. not its kind ((no kind)), animals & pet supplies / ar...:       6.00 GBP | Fictional Gifts"
                       " | Testline Ceramic Piggy Bank Pink | money boxes", out)
         self.assertIn("      e.g. as mouse on another aisle:       9.00 GBP | Fictional Store Two | Fixturon Wireless"
                       " Mouse Silent", out)
-        self.assertIn("  tablet: of 17 -> 6 read as its kind, another aisle 11 -> 0, no aisle known 1 -> 1", out)
+        self.assertIn("  tablet: of 17 -> 12 read as its kind, another aisle 11 -> 0, no aisle known 1 -> 1", out)
         self.assertIn("  this checkout's rule changes the kind of 12 products of 27", out)
         # 6: the searches on the copy, with both sets of kinds.
         tablet_line = next(line for line in out.splitlines() if line.startswith("  tablet: deployed"))
@@ -218,13 +219,12 @@ class PrintConfusionsTests(unittest.TestCase):
         self.assertIn("  pad: deployed: 1 products, by their words, of the kinds tablet 1", out)
         # In short.
         # The searches by a product's own name: as deployed, the pills are tablets; "vitamin
-        # tablets" finds the vitamin by its title, with either rules, and "kids tablet", whose
-        # word no product carries, lists the tablets.
-        self.assertIn("  deployed: 7 of 9 searches of a kind: electrolyte tablets 11, kids tablet 11, tablet 11,"
-                      " tablets 11, mouse 1, sugar mice 1, vitamin tablets 1", out)
-        self.assertIn("  this checkout: 0 of 8 searches of a kind: \n", out)
-        self.assertIn("  vitamin tablets: deployed: 1 (tablet) S 1/1 (1 in the first 4) U 0 | this checkout: 1"
-                      " products, by their words, of the kinds (doubtful) 1", out)
+        # tablets" is a search for vitamins, which only this checkout reads among the pills, and
+        # "kids tablet", whose word no product carries, lists the tablets.
+        self.assertIn("  deployed: 5 of 7 searches of a kind: kids tablet 11, tablet 11, tablets 11, mouse 1, sugar mice 1", out)
+        self.assertIn("  this checkout: 0 of 9 searches of a kind: \n", out)
+        self.assertIn("  vitamin tablets: deployed: 0 products, no card (no products) | this checkout: 1 (vitamins)"
+                      " S 0/1 (0 in the first 4) U 0", out)
         self.assertNotIn("shop.invalid", out)
         self.assertNotIn("== 7.", out)
 
@@ -278,8 +278,8 @@ class PrintConfusionsTests(unittest.TestCase):
         # The owner's words, the searches by a product's own name and the first kinds': the
         # site answers from the stored kinds, where the pills are still tablets.
         self.assertRegex(out, r"  45 pages read; 45 show the copy's cards, card for card")
-        self.assertIn("  7 of 45 pages read (45 the copy's cards, card for card): electrolyte tablets 11, kids tablet 11,"
-                      " tablet 11, tablets 11, mouse 1, sugar mice 1, vitamin tablets 1", out)
+        self.assertIn("  5 of 45 pages read (45 the copy's cards, card for card): kids tablet 11, tablet 11, tablets 11,"
+                      " mouse 1, sugar mice 1", out)
         self.assertNotIn("== 6.", out)
 
     def test_an_unreadable_file_says_so(self) -> None:

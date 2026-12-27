@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import re
+
 from .contracts import PROVIDER_ELIGIBILITY_STATUSES, ProviderEligibilityResult, ProviderProduct
 from .normalization import derive_stable_provider_product_id, extract_merchant_name, is_valid_http_url
 
@@ -15,9 +17,39 @@ from .normalization import derive_stable_provider_product_id, extract_merchant_n
 # £219.75, their pages said £28.14 and £183.13; the 27 products it and Back to the Office
 # both had, by their codes, stood at 0.81 of the other's price in the middle. No price of it is
 # one a buyer pays (the general manager's work, owner, 2026-12-26, 14:45 Athens: «φτιάξε ό,τι
-# θεωρείς μετά από δική σου έρευνα ότι στέκει και είναι σωστό»). So Divine and PCHUB.UK back only on
-# his word; GamingKit once its own pages say the price its basket charges.
-LEFT_OUT_SHOPS = frozenset({"so divine", "pchub.uk", "gamingkit"})
+# θεωρείς μετά από δική σου έρευνα ότι στέκει και είναι σωστό»). 8wines sells wine alone, which the
+# owner's list of categories closes ("Food, Beverages & Tobacco", off), and its feed files bottles on
+# shelves of every kind ("... > Badminton > Shuttlecocks", "... > Flash Memory Cards"), so some stood
+# among the pans and the puzzles (2026-12-27). So Divine and PCHUB.UK back only on his word;
+# GamingKit once its own pages say the price its basket charges; 8wines if the owner opens drinks.
+LEFT_OUT_SHOPS = frozenset({"so divine", "pchub.uk", "gamingkit", "8wines uk"})
+
+# A supplement, a tincture or a ring that says it treats an illness: no shop may advertise one so in Britain, nor may a page
+# that links to it.
+_AN_ILLNESS_RE = re.compile(
+    r"(?<!\w)(?:arthritis|rheumati\w+|respiratory disorders?|migraines?|diabet(?:es|ic)|hypertension|cancer|tumou?rs?|asthma|epilepsy|depression|"
+    r"alzheimer\w*|impotence|infertility)(?!\w)",
+    flags=re.IGNORECASE,
+)
+_SOLD_FOR_HEALTH_RE = re.compile(r"(?<!\w)(?:vitamins? & supplements|sleeping aids|snoring|magnetic|tincture|supplements?|herbal|homeopath\w*)(?!\w)", flags=re.IGNORECASE)
+_TESTS_FOR_IT_RE = re.compile(r"(?<!\w)(?:test(?:s|ing|er)?|monitors?|meters?|kit|strips?|socks|book)(?!\w)", flags=re.IGNORECASE)
+
+
+# A wrestler's figure whose shop calls it "Bootleg / Knockoff": a copy of a trade mark's goods. Bootleg jeans are a cut.
+_A_COPY_RE = re.compile(r"(?<!\w)(?:bootleg\s*/\s*knock-?\s?off|counterfeit)(?!\w)", flags=re.IGNORECASE)
+
+
+def title_not_shown(title: str, category: str) -> bool:
+    """Does a product's title say of a supplement that it treats an illness, or of itself that it is a copy?"""
+    title, category = str(title or ""), str(category or "")
+    if _A_COPY_RE.search(title):
+        return True
+    return bool(
+        "health & beauty" in category.lower()
+        and _AN_ILLNESS_RE.search(title)
+        and _SOLD_FOR_HEALTH_RE.search(f"{title} {category}")
+        and not _TESTS_FOR_IT_RE.search(title)
+    )
 
 
 def shop_key(raw: object) -> str:
@@ -53,6 +85,8 @@ def evaluate_provider_product_eligibility(product: ProviderProduct) -> ProviderE
         reason_codes.append("missing_provider_product_id")
     if shop_key(product.raw) in LEFT_OUT_SHOPS:
         reason_codes.append("shop_left_out")
+    if title_not_shown(product.title, product.category_text):
+        reason_codes.append("title_not_shown")
 
     category_state, category_reasons = _category_mapping_state(product.category_text)
     reason_codes.extend(category_reasons)
@@ -71,6 +105,7 @@ def evaluate_provider_product_eligibility(product: ProviderProduct) -> ProviderE
         "invalid_product_url",
         "missing_provider_product_id",
         "shop_left_out",
+        "title_not_shown",
     }
     if any(code in blocking_codes for code in reason_codes):
         status = "blocked"

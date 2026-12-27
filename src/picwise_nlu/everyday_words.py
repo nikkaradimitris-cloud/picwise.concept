@@ -1,0 +1,493 @@
+"""The ordinary words of clothes, lights, jewellery, beauty and the garden, read on the shelf they stand on (27 December 2026).
+
+Of the 82,096 products on the site 7,600 were read as no kind, so that no search of a kind showed them: Fila's "Knit Short",
+Homespace Direct's "Empire 4Lt Flush", 631 pieces of body jewellery, 477 plant foods. On the live site "body jewellery" and
+"moisturiser" found nothing, "fairy lights", "blazer" and "knee support" ended in "PicWise is not sure which product you mean", and
+"vitamins" showed perfume.
+
+`second_kind` is asked only about a product that the rules of `concept_understanding` left without a kind or in doubt. It gives one
+when two of what a shop says agree: Google's shelf, and the title's own noun. The shop's type by itself does not stand in the way:
+Santoro Milan types its jeans "Suits".
+"""
+from __future__ import annotations
+
+import re
+from functools import lru_cache
+
+# The colours a title ends with, and the words that go before them: "Hoodie Bottle Green", "Jumper Sky Blue".
+_COLOUR = (
+    r"(?:black|white|gr[ea]y|blue|navy|green|red|pink|purple|yellow|orange|brown|beige|cream|gold|silver|khaki|olive|teal|turquoise|"
+    r"burgundy|maroon|lilac|mauve|coral|mustard|rust|charcoal|stone|sand|tan|camel|ivory|ecru|multi|multicolou?r|wine|tobacco|mint|"
+    r"nude|natural|heather|marl|melange|denim|indigo|rose|berry|plum|peach|aqua|emerald|sage|chocolate|mocha|dust)"
+)
+_SHADE = (
+    r"(?:sky|navy|bottle|burnt|cocktail|racing|forest|royal|dark|light|pale|deep|bright|hot|baby|dusty|rose|army|heather|sport|powder|"
+    r"ice|steel|slate|ash|jet|off|washed|vintage|desert|moss|midnight|electric|neon|soft|true|cool|warm|french|petrol|optic|tibetan)"
+)
+_ENDS_WITH_A_COLOUR_RE = re.compile(
+    rf"\s+(?:in\s+)?(?:{_SHADE}\s+){{0,2}}{_COLOUR}(?:\s*(?:&|/|and)\s*(?:{_SHADE}\s+)?{_COLOUR})*\s*\Z", flags=re.IGNORECASE
+)
+_SIZE_RE = re.compile(r"\s*(?:/\s*(?:\d?x{0,4}[sml]|\d{1,2}|one size|uk \w+)|-(?:\d?x{0,3}[sml]|sml|med|lge|lrg))\s*\Z", flags=re.IGNORECASE)
+# Where the name of the product stops: a mark, a spaced dash, or a dash joined to one side of a word ("Table Lamp- Chrome").
+_NAME_STOPS_RE = re.compile(r"[(\[,;:|]|\s[-\u2013\u2014]|[-\u2013\u2014]\s")
+
+
+def name_of(title: str) -> str:
+    """A title's own name, before its first mark, without the size and the colour it ends with."""
+    name = " ".join(_NAME_STOPS_RE.split(str(title or ""), maxsplit=1)[0].split())
+    name = _SIZE_RE.sub("", name)
+    return _ENDS_WITH_A_COLOUR_RE.sub("", name) or name
+
+
+def _rules(*pairs: tuple[str, str]) -> tuple[tuple[re.Pattern[str], str], ...]:
+    return tuple((re.compile(words, flags=re.IGNORECASE), kind) for words, kind in pairs)
+
+
+# What a garment's title ends with. The first that fits says the kind.
+_PYJAMAS = (r"(?<!\w)(?:pj|pyjama|pajama)s?(?: \w+)? (?:pants?|bottoms?|trousers?|shirt|shorts?|top|set)\Z", "pyjamas")
+_ZIP = r"(?:quarter|half|1/4|1/2|\u00bc)[ -]zip(?:[ -]up)?"
+_TOPS = (
+    (rf"(?<![\w/]){_ZIP}(?: \w+)?(?: (?:top|pullover|jumper|sweatshirt|fleece))?\Z", "quarter_zip"),
+    (r"(?<!\w)(?:full[ -]zip|zip[ -]up|zip)(?: \w+)? top\Z|(?<!\w)track top\Z", "track_top"),
+    (r"(?<!\w)(?:base ?layer|baselayer|compression)(?: \w+)?(?: top)?\Z", "base_layer"),
+    (r"(?<!\w)(?:sports?|gym|long line|yoga|running)?\s*bra(?: top)?\Z", "sports_bra"),
+    (r"(?<!\w)crop(?:ped)?(?: \w+)? top\Z|(?<!\w)crop\Z", "crop_top"),
+    (r"(?<!\w)(?:tank|vest|cami|camisole|halter)(?: top)?\Z", "tank_top"),
+    (r"(?<!\w)blouse\Z", "blouse"),
+    (r"(?<!\w)(?:t[ -]?shirt|tee)\Z", "t_shirt"),
+    (r"(?<!\w)polo(?: shirt)?\Z", "polo_shirt"),
+    (r"(?<!\w)hood(?:ie|y)\Z", "hoodie"),
+    (r"(?<!\w)knit(?:ted)? (?:\w+ )?(?:crew(?:[ -]?neck)?|vest)\Z|(?<!\w)(?:jumper|sweater|pullover|cardigan|(?:roll|polo|turtle|mock) ?neck)\Z", "sweater"),
+    (r"(?<!\w)(?:sweatshirt|crew sweat|sweat|crew ?neck|crew)\Z", "sweatshirt"),
+    (r"(?<!\w)(?:over)?shirt\Z", "shirt"),
+    (r"(?<!\w)(?:bodysuit|unitard|leotard)\Z", "bodysuit"),
+    (r"(?<!\w)jersey\Z", "jersey"),
+    (r"(?<!\w)(?:top|tunic)\Z", "top"),
+    (rf"(?<![\w/]){_ZIP}(?!\w)", "quarter_zip"),
+    # "Midlayer Fleece", "Zip Through Fleece", "Essentials Crew Fleece": what is worn as one, not what is made of it.
+    (r"(?<!\w)fleece(?: (?:pullover|crew|top))?\Z", "fleece"),
+)
+_BOTTOMS = (
+    (r"(?<!\w)(?:sweatpants?|sweats|track (?:pants?|bottoms?)|joggers?|jogging bottoms)\Z", "joggers"),
+    (r"(?<!\w)jeans\Z", "jeans"),
+    (r"(?<!\w)skorts?\Z", "skort"),
+    (r"(?<!\w)skirt\Z", "skirt"),
+    (r"(?<!\w)leggings?\Z", "leggings"),
+    (r"(?<!\w)tights\Z", "tights"),
+    (r"(?<!\w)shorts?\Z", "shorts"),
+    (r"(?<!\w)(?:dungarees?|overalls)\Z", "dungarees"),
+    (r"(?<!\w)(?:trousers?|chinos?|pants?)\Z", "trousers"),
+)
+_OUTER = (
+    (r"(?<!\w)waistcoat\Z", "waistcoat"),
+    (r"(?<!\w)(?:gilet|bodywarmer|body warmer|fleece vest)(?: (?:ladies|mens|women'?s|men'?s))?\Z", "gilet"),
+    (r"(?<!\w)blazer\Z", "blazer"),
+    (r"(?<!\w)(?:jacket|coat|parka|windbreaker)\Z", "jacket"),
+)
+_CLOTHES = _rules(_PYJAMAS, (r"(?<!\w)bikini(?!\w)", "swimwear"), *_OUTER, *_TOPS, *_BOTTOMS)
+# A shop that types its slogans by the garment they are printed on: Chargrilled's "Suits Suck classic fit.", a "Novelty T-Shirts".
+_TYPED_BY_GARMENT = _rules((r"(?<!\w)t-?\s?shirts?\Z", "t_shirt"), (r"(?<!\w)hoodies?\Z", "hoodie"), (r"(?<!\w)jumpers?\Z", "sweater"))
+# A slogan's "for", "with" and "like" stand before the garment ("Run for the Oceans"), so nothing is read past them.
+_A_SLOGAN_RE = re.compile(r"(?<!\w)(?:for|with|without|like|if|when|don'?t|it'?s|i'?m|you|your)(?!\w)", flags=re.IGNORECASE)
+
+_A_SET_RE = re.compile(r"(?<!\w)set\Z", flags=re.IGNORECASE)
+_TRACKSUIT_RE = re.compile(r"(?<!\w)tracksuit(?!\w)", flags=re.IGNORECASE)
+
+# A light named by how it hangs: "Empire 4Lt Flush", "Louisiana Pendant", "Alex 183cm Outdoor Post".
+_A_LIGHT_RE = re.compile(
+    r"(?<!\w)(?:(?:semi[ -]*)?flush|pendants?|multi[ -]*drop|posts?|lanterns?|bollards?|bulkheads?|chandeliers?|spotlights?|downlights?|"
+    r"floodlights?|uplighters?|high bay|light bar|(?:garden |ground |pond )?spike|(?:wall|ceiling|table|floor|track|picture|mirror|shaver|post|deck|"
+    r"ground|stake|path|step|spike|night|led|outdoor|shelf|hanging) (?:light|lamp|lighting)s?|(?:led )?(?:floor|table)(?= \d+(?:\.\d+)?w\b))(?!\w)",
+    flags=re.IGNORECASE,
+)
+# What goes on, in or beside a light, and what lights something else.
+_OF_A_LIGHT_RE = re.compile(
+    r"(?<!\w)(?:shades?|lampshades?|bulbs?|reflectors?|connectors?|drivers?|transformers?|dimmer switch|cord sets?|rails?|circuit track|"
+    r"base only|brackets?|ceiling mount|end caps?|live ends?|joiners?|couplers?|adapt[eo]rs?|strips?|hub|(?<!track light )(?<!track lighting )kits?|packs?|solid|shampoo|figurine|sensors? \d+)(?!\w)",
+    flags=re.IGNORECASE,
+)
+_STRING_LIGHTS_RE = re.compile(
+    r"(?<!\w)(?:string|fairy|festoon|cluster|compact|curtain|icicle|net|rope|christmas(?: tree)?(?: [\w-]+)?|glow[ -]worm|twinkle|party)"
+    r" lights?(?!\w)",
+    flags=re.IGNORECASE,
+)
+# A shop's own type that holds them: "Christmas Lighting".
+_TYPED_STRING_LIGHTS_RE = re.compile(r"(?<!\w)(?:christmas|xmas|fairy|festoon|string|party) (?:lighting|lights?)\s*\Z", flags=re.IGNORECASE)
+_CEILING_FAN_RE = re.compile(r"(?<!\w)(?:ceiling )?fan(?: with)? light(?!\w)|(?<!\w)ceiling fan(?!\w)", flags=re.IGNORECASE)
+_SHELVES_OF_LIGHTS = frozenset(
+    {
+        "lighting", "lighting fixtures", "ceiling light fixtures", "wall light fixtures", "chandeliers", "lamps", "picture lights",
+        "landscape pathway lighting", "in-ground lights", "flood & spot lights", "track lighting fixtures", "track lighting",
+        "night lights & ambient lighting", "cabinet light fixtures", "security lights",
+    }
+)
+
+# What keeps, cleans or sizes a jewel, whatever the shelf: a "Ring Box Velvet", a "Ring Sizer Tool".
+_OF_A_JEWEL_RE = re.compile(
+    r"(?<!\w)(?:rings?|earrings?|necklaces?|bracelets?|bangles?|jewell?e?ry|chains?|watch(?:es)?|cufflinks?) (?:\w+ )?"
+    r"(?:box(?:es)?|clean(?:er|ing)|siz(?:er|ing)|holder|stand|dish|tray|display|pouch|guard|adjusters?|organi[sz]er|extenders?|mandrel|"
+    r"tool|repair|making|polish(?:ing)?|cloth)(?!\w)",
+    flags=re.IGNORECASE,
+)
+_JEWELLERY = _rules(
+    # One piece worn both ways, filed by its shop with the sets: ANCHOR & CREW's "SKINNY Necklace x Wrap Bracelet".
+    (r"(?<!\w)necklace x wrap(?!\w)", "necklace"),
+    (r"(?<!\w)jewell?e?ry set|(?<!\w)set jewell?e?ry|(?<!\w)(?:necklaces?|bracelets?|earrings?|rings?)\b.{0,40}(?:&|,| and )\s?.{0,40}"
+     r"(?:necklaces?|bracelets?|earrings?|rings?)\b.{0,20}(?:set|bundle)", "jewellery_set"),
+    (r"(?<!\w)(?:bracelets?|bangles?)(?!\w)", "bracelet"),
+    (r"(?<!\w)(?:earrings?|ear ?studs?|ear cuffs?|hoops|huggies)(?!\w)", "earrings"),
+    (r"(?<!\w)(?:necklaces?|pendants?|choker|collar|(?:\w+ )?chain)(?!\w)", "necklace"),
+    (r"(?<!\w)rings?(?!\w)|(?<!\w)band\Z", "ring"),
+    (r"(?<!\w)(?:cufflinks?|cuff links?)(?!\w)", "cufflinks"),
+)
+_CHARMS = _rules((r"(?<!\w)(?:pendants?|necklaces?)(?!\w)", "necklace"), (r"(?<!\w)charms?(?!\w)", "charm"))
+_BEAUTY = _rules(
+    (r"(?<!\w)(?:body|fragrance|hair)(?: & body)? (?:mists?|sprays?)(?!\w)|(?<!\w)mist \d+ ?ml", "body_mist"),
+    (r"(?<!\w)(?:body ?wash|shower gel)", "body_wash"),
+    (r"(?<!\w)(?:soaps?|bath bar|soap bar)(?!\w)", "soap"),
+    (r"(?<!\w)(?:face wash|cleanser|facial wash)(?!\w)", "face_wash"),
+    (r"(?<!\w)serums?(?!\w)", "serum"),
+    (r"(?<!\w)conditioners?(?!\w)", "conditioner"),
+    (r"(?<!\w)shampoos?(?!\w)", "shampoo"),
+    (r"(?<!\w)(?:body|hand|foot) ?(?:lotion|cream|butter)|(?<!\w)(?<!shave )(?<!aftershave )lotions?(?!\w)", "body_lotion"),
+    # What lightens the skin is another thing, and no first answer to "moisturiser".
+    (r"\A(?!.*(?<!\w)(?:lightening|whitening|bleaching|fairness)(?!\w)).*(?<!\w)(?:cream|moisturi[sz]er|creme|cr\u00e8me)(?!\w)", "face_cream"),
+)
+_A_PERFUME = _rules(
+    (r"(?<!\w)(?:eau de parfum|edp)(?!\w)", "eau_de_parfum"),
+    (r"(?<!\w)(?:eau de toilette|edt)(?!\w)", "eau_de_toilette"),
+    (r"(?<!\w)(?:parfums?|perfume|cologne|extrait|aftershave|eau de cologne)(?!\w)(?! (?:\w+ )?(?:balm|cream|gel|moisturi[sz]er))", "perfume"),
+)
+_GLASSES_RE = r"(?<!\w)(?:wine|cocktail|gin|whisk(?:e)?y|pint|hi(?:gh)? ?ball|martini|champagne|drinking|balloon|beer|shot|tall|stemmed)(?: \w+)? (?:glass(?:es)?|goblets?|tumblers?)(?!\w)"
+
+# Google's shelf, by its last step, and what a product's name says on it.
+_ON_THE_SHELF: dict[str, tuple[tuple[re.Pattern[str], str], ...]] = {
+    "charms & pendants": _CHARMS,
+    "necklaces": _JEWELLERY,
+    "earrings": _JEWELLERY,
+    "bracelets": _JEWELLERY,
+    "rings": _JEWELLERY,
+    "jewellery sets": _JEWELLERY + _rules((r"(?<!\w)set(?!\w)", "jewellery_set")),
+    "jewelry sets": _JEWELLERY + _rules((r"(?<!\w)set(?!\w)", "jewellery_set")),
+    "jewelry": _JEWELLERY,
+    "watches": _rules((r"(?<!\w)watch(?!\w)", "watch")) + _JEWELLERY,
+    "clothing accessories": _JEWELLERY,
+    "body jewellery": _rules((r"\A(?!.*(?<!\w)(?:aftercare|spray|oil|cleaner|tool|pliers|needles?|gauge|display)(?!\w))", "body_jewellery")),
+    "jewellery holders": _rules((r"(?<!\w)jewell?e?ry (?:travel )?(?:case|box|organiser|holder|stand|roll)", "jewellery_box")),
+    "fertilizers": _rules((r"", "fertiliser")),
+    "soil": _rules((r"\A(?!.*(?<!\w)kit(?!\w)).*(?<!\w)(?:plugs?|cubes?|mix|soil|coco|pellets|clay|pebbles|compost|rockwool)(?!\w)", "compost")),
+    "sands & soils": _rules((r"(?<!\w)(?:mix|soil|coco|pellets|clay|pebbles|compost)(?!\w)", "compost")),
+    "gardening": _rules((r"(?<!\w)(?:alien (?:rain|aero|rdwc)|autopot system|easyfeed)(?!\w)", "hydroponic_system"),
+                        (r"(?<!\w)(?:rockwool|cultilene)(?!\w)", "compost"), (r"(?<!\w)propagator(?!\w)", "propagator")),
+    "watering & irrigation": _rules((r"(?<!\w)(?:easyfeed|flood (?:&|and) drain system|autopot system)(?!\w)(?!.*(?<!\w)remote(?!\w))", "hydroponic_system")),
+    "water filters": _rules((r"(?<!\w)flood (?:&|and) drain system", "hydroponic_system")),
+    "humidifiers": _rules((r"(?<!\w)humid(?:i)?fi?er(?!\w)", "humidifier")),
+    "supports & braces": _rules((r"(?<!\w)shin (?:guard|pad)s?(?!\w)", "shin_guards"),
+                                (r"(?<!\w)(?:sleeves?|supports?|braces?|wraps?|straps?)(?!\w)", "joint_support")),
+    # A house's washer of carpets that its shop files with a car's cleaners: it says its watts.
+    "vehicle carpet & upholstery cleaners": _rules((r"(?<!\w)carpet (?:washer|cleaner)(?!\w).*(?<!\w)\d{3,4} ?w(?!\w)", "carpet_cleaner")),
+    "vitamins & supplements": _rules((r"", "vitamins")),
+    "perfume & cologne": _rules((r"(?<!\w)(?:body|hair|fragrance|perfume)(?: hair)? (?:mists?|sprays?)(?!\w)", "body_mist")) + _A_PERFUME,
+    "bath & body gift baskets": _A_PERFUME,
+    "bath & body": _A_PERFUME[:2] + _BEAUTY + _A_PERFUME[2:],
+    "skincare": _BEAUTY,
+    "lotions & moisturisers": _BEAUTY,
+    "body wash": _BEAUTY,
+    "bar soap": _BEAUTY,
+    "conditioner": _BEAUTY,
+    "shampoo": _BEAUTY,
+    "haircare": _BEAUTY,
+    "hair-loss treatments": _BEAUTY,
+    "toners": _BEAUTY,
+    "facial cleansers": _BEAUTY,
+    "motion sensors": _rules((r"(?<!\w)(?:sensor|detector)(?!\w)", "motion_sensor")),
+    "stemware": _rules((_GLASSES_RE, "glassware")),
+    "tumblers": _rules((_GLASSES_RE, "glassware")),
+    "beer glasses": _rules((_GLASSES_RE, "glassware")),
+    "playing cards": _rules((r"(?<!\w)cards(?!\w)", "card_game")),
+    "card games": _rules((r"(?<!\w)(?:playing cards|card game|cards)(?!\w)", "card_game")),
+    "board games": _rules((r"(?<!\w)(?:board )?game(?!\w)", "board_game")),
+    "jigsaw puzzles": _rules((r"(?<!\w)(?:puzzle(?! (?:cube|box|ball|ring|lock)(?!\w))|jigsaw)(?!\w)|(?<!\w)\d{2,4} (?:piece|pcs|pc)(?!\w)", "jigsaw_puzzle")),
+    "dice sets & games": _rules((r"(?<!\w)dice (?:\w+ )?(?:tower|tray|box|bag|vault|holder)|(?<!\w)(?:tower|tray)(?!\w)", "dice_tray"), (r"(?<!\w)(?:dice|d20|d6)(?!\w)", "dice")),
+    "intercoms": _rules((r"(?<!\w)intercom(?!\w)", "intercom")),
+    "navigational compasses": _rules((r"(?<!\w)compass(?!\w)", "compass")),
+    "hand exercisers": _rules((r"(?<!\w)(?:hand )?grip(?:s|per|pers)?(?!\w)", "hand_grips")),
+    "aerobic steps": _rules((r"(?<!\w)step(?!\w)", "aerobic_step")),
+    "weight lifting machines & racks": _rules((r"(?<!\w)multi ?gym(?!\w)", "multi_gym"), (r"(?<!\w)(?:rack|stands?)(?!\w)", "power_rack")),
+    "exercise benches": _rules((r"(?<!\w)bench(?!\w)", "weight_bench")),
+    "free weights": _rules((r"(?<!\w)(?:weight )?plates?(?!\w)", "weight_plates"), (r"(?<!\w)dumbbells?(?!\w)", "dumbbells"), (r"(?<!\w)kettlebells?(?!\w)", "kettlebell")),
+    "ping pong tables": _rules((r"(?<!\w)table(?!\w)", "game_table")),
+    "basketball hoops": _rules((r"(?<!\w)(?:hoop|stand|net)(?!\w)", "basketball_hoop")),
+    "beds & bed frames": _rules((r"\A(?!.*(?<!\w)(?:mattress only|headboard only)(?!\w)).*(?<!\w)(?:day ?bed|bed|underbed|bedframe|bunk)(?!\w)", "bed")),
+    "headboards & footboards": _rules((r"(?<!\w)headboard(?!\w)", "headboard")),
+    "mattresses": _rules((r"\A(?!.*(?<!\w)(?:topper|protector|cover)(?!\w)).*(?<!\w)mattress(?!\w)", "mattress")),
+    "china cabinets & hutches": _rules((r"(?<!\w)(?:cabinet|display unit|hutch|dresser)(?!\w)", "display_cabinet")),
+    "cabinets & storage": _rules(
+        (r"(?<!\w)sideboard(?!\w)", "sideboard"), (r"(?<!\w)display (?:unit|cabinet)(?!\w)", "display_cabinet"),
+        (r"(?<!\w)(?:blanket|ottoman) box(?!\w)", "blanket_box"), (r"(?<!\w)(?:cabinet|cupboard)(?!\w)", "storage_cabinet"),
+    ),
+    "storage chests": _rules((r"(?<!\w)(?:blanket|ottoman|storage) (?:box|chest)(?!\w)", "blanket_box")),
+    "filing cabinets": _rules((r"(?<!\w)filing cabinet(?!\w)", "filing_cabinet")),
+    "furniture": _rules((r"(?<!\w)day ?bed(?!\w)", "bed"), (r"(?<!\w)sideboard(?!\w)", "sideboard")),
+    "tables": _rules((r"\A(?!.*(?<!\w)(?:tennis|ping pong|pool|snooker|football|poker|massage)(?!\w)).*(?<!\w)tables?(?!\w)", "table")),
+    "sofa tables": _rules((r"(?<!\w)(?:console|table)(?!\w)", "table")),
+    "accent tables": _rules((r"(?<!\w)(?:console|table)(?!\w)", "table")),
+    "kitchen & dining room tables": _rules((r"(?<!\w)(?:console|table)(?!\w)", "table")),
+    "slipcovers": _rules((r"(?<!\w)covers?(?!\w)", "sofa_cover")),
+    "coasters": _rules((r"(?<!\w)coasters?(?!\w)", "coaster")),
+    "hats": _rules((r"(?<!\w)(?:caps?|hats?|beanies?|visor)(?!\w)", "hat")),
+    "gloves & mittens": _rules((r"(?<!\w)(?:gloves?|mitts?|mittens?)(?!\w)", "gloves")),
+    "cosmetic & toiletry bags": _rules((r"(?<!\w)(?:bag|pouch|case)(?!\w)", "makeup_bag")),
+    # A florist's titles are its bouquets' names: "Pretty Scented Roses & Freesias".
+    "fresh cut flowers": _rules((r"", "flowers")),
+    "vases": _rules((r"(?<!\w)vases?(?!\w)", "vase")),
+    "axes": _rules((r"(?<!\w)(?:axes?|hatchets?|mauls?)(?!\w)", "axe")),
+    "umbrellas": _rules((r"(?<!\w)umbrellas?(?!\w)", "umbrella")),
+    "ties": _rules((r"(?<!\w)ties?(?!\w)", "tie")),
+    "power generators": _rules((r"(?<!\w)generators?(?!\w)", "generator")),
+    "posters, prints & visual artwork": _rules((r"(?<!\w)(?:posters?|prints?|wall art|canvas|paintings?|portraits?)(?!\w)", "wall_art")),
+    "posters, prints, & visual artwork": _rules((r"(?<!\w)(?:posters?|prints?|wall art|canvas|paintings?|portraits?)(?!\w)", "wall_art")),
+    "kitchen appliances": _rules((r"(?<!\w)(?:hot ?plate|induction cooker)(?!\w)", "hob")),
+    "cooktops": _rules((r"(?<!\w)(?:hot ?plate|cooker|stove)(?!\w)", "hob")),
+    "electric riding vehicles": _rules((r"(?<!\w)ride[ -]on(?!\w)|(?<!\w)electric(?!\w)", "ride_on_car")),
+    "riding toys": _rules((r"(?<!\w)ride[ -]on(?!\w)|(?<!\w)electric(?!\w)", "ride_on_car")),
+    "mugs": _rules((r"(?<!\w)(?:mug|cup)(?!\w)", "mug")),
+    "golf training aids": _rules((r"", "golf_training_aid")),
+    "golf gloves": _rules((r"(?<!\w)mitts?(?!\w)|thermamitts", "golf_glove")),
+    "practice nets & screens": _rules((r"(?<!\w)net(?!\w)", "golf_net")),
+    # Rooms and gardens.
+    "office & desk chairs": _rules((r"(?<!\w)chair(?!\w)", "office_chair")),
+    "armchairs, recliners & sleeper chairs": _rules((r"(?<!\w)(?:chair|armchair|recliner|rocker)(?!\w)", "chair")),
+    "chairs": _rules((r"(?<!\w)swing chairs?(?!\w)", "garden_swing"), (r"(?<!\w)bar cabinet(?!\w)", "storage_cabinet")),
+    "outdoor chairs": _rules((r"(?<!\w)swing chairs?(?!\w)", "garden_swing"), (r"(?<!\w)(?:chair|bench|seat)s?(?!\w)", "garden_furniture")),
+    "rocking chairs": _rules((r"(?<!\w)(?:chair|rocker)(?!\w)", "chair")),
+    "benches": _rules((r"(?<!\w)stool(?!\w)", "stool"), (r"(?<!\w)bench(?!\w)", "bench")),
+    "table & bar stools": _rules((r"(?<!\w)(?:bar)?stool(?!\w)", "stool")),
+    "foot rests": _rules((r"(?<!\w)(?:footstool|ottoman|pouffe|stool)(?!\w)", "footstool")),
+    "ottomans": _rules((r"(?<!\w)(?:footstool|ottoman|pouffe|stool)(?!\w)", "footstool")),
+    "kitchen & dining furniture sets": _rules((r"(?<!\w)(?:dining|table)(?!\w)", "table")),
+    "bedroom furniture sets": _rules((r"(?<!\w)(?:set|package|piece)(?!\w)", "bedroom_set")),
+    "dressers": _rules((r"(?<!\w)(?:chest of drawers?|drawers? chest|chest|dresser)(?!\w)", "chest_of_drawers")),
+    "mattress foundations": _rules((r"(?<!\w)bed (?:base|frame)", "bed")),
+    "entertainment centers & tv stands": _rules((r"(?<!\w)(?:tv (?:stand|unit|bench|cabinet)|media unit)(?!\w)", "tv_stand")),
+    "tv & monitor mounts": _rules((r"(?<!\w)tv stand(?!\w)", "tv_stand"), (r"(?<!\w)monitor(?!\w)", "monitor_arm"), (r"(?<!\w)tv(?!\w)", "tv_bracket")),
+    "bathroom vanity units": _rules((r"(?<!\w)(?:unit|cabinet|vanity)(?!\w)", "bathroom_cabinet")),
+    "wine & liquor cabinets": _rules((r"(?<!\w)cabinet(?!\w)", "storage_cabinet")),
+    "wine & spirit cabinets": _rules((r"(?<!\w)cabinet(?!\w)", "storage_cabinet")),
+    "cabinet doors": _rules((r"(?<!\w)cabinet(?! doors?)(?!\w)", "storage_cabinet")),
+    "media storage cabinets & racks": _rules((r"(?<!\w)cabinet(?!\w)", "storage_cabinet")),
+    "carts & islands": _rules((r"(?<!\w)(?:trolley|cart)(?!\w)", "drinks_trolley")),
+    "kitchen & dining carts": _rules((r"(?<!\w)(?:trolley|cart)(?!\w)", "drinks_trolley")),
+    "kitchen & dining trolleys": _rules((r"(?<!\w)(?:trolley|cart)(?!\w)", "drinks_trolley")),
+    "sheds, garages & carports": _rules((r"(?<!\w)shed(?!\w)", "garden_shed")),
+    "canopies & gazebos": _rules((r"(?<!\w)pergola(?!\w)", "pergola"), (r"(?<!\w)(?:gazebo|party tent|marquee)(?!\w)", "gazebo")),
+    "garden arches, trellises, arbours & pergolas": _rules((r"(?<!\w)pergola(?!\w)", "pergola"), (r"(?<!\w)arch(?!\w)", "garden_arch")),
+    "outdoor furniture sets": _rules((r"(?<!\w)(?:set|sofa|lounge|dining|bistro)(?!\w)", "garden_furniture")),
+    "outdoor tables": _rules((r"(?<!\w)table(?!\w)", "garden_furniture")),
+    "sunloungers": _rules((r"(?<!\w)(?:chair|lounger|recliner)(?!\w)", "garden_furniture")),
+    "outdoor umbrella bases": _rules((r"(?<!\w)(?:base|stand)(?!\w)", "parasol_base")),
+    "porch swings": _rules((r"(?<!\w)swing(?!\w)", "garden_swing")),
+    "hammocks": _rules((r"(?<!\w)hammock(?!\w)", "hammock")),
+    "play swings": _rules((r"(?<!\w)swing(?!\w)", "playset")),
+    "slides": _rules((r"(?<!\w)(?:slide|climber)(?!\w)", "playset")),
+    "outdoor play equipment": _rules((r"(?<!\w)(?:swing|slide|climber|playset)(?!\w)", "playset")),
+    "sandboxes": _rules((r"(?<!\w)sand(?!\w)", "sandpit")),
+    "billiards tables": _rules((r"(?<!\w)table(?!\w)", "game_table")),
+    "outdoor grills": _rules((r"(?<!\w)(?:barbecue|bbq|grill)(?!\w)", "grill")),
+    "outdoor grill carts": _rules((r"(?<!\w)(?:barbecue|bbq|grill)(?!\w)", "grill")),
+    "heating radiators": _rules((r"(?<!\w)radiator(?!\w)", "radiator")),
+    "fireplaces": _rules((r"(?<!\w)fireplaces? tv|(?<!\w)tv (?:stand|cabinet)", "tv_stand"), (r"(?<!\w)fireplaces?(?!\w)", "heater")),
+    "ceiling fans": _rules((r"(?<!\w)fan(?!\w)", "ceiling_fan")),
+    "ventilation fans": _rules((r"(?<!\w)extract(?:or|ion)?(?: \w+)? fan(?!\w)", "extractor_fan"), (r"(?<!\w)(?:fan|duct)(?!\w)", "ventilation_fan")),
+    "heating, ventilation & air conditioning": _rules(
+        (r"(?<!\w)(?:heat recovery|mvhr|kinetic|comfoair)(?!\w)", "heat_recovery_unit"), (r"(?<!\w)(?:piv|pozidry|positive input)(?!\w)", "piv_unit"),
+        (r"(?<!\w)(?:extract(?: ventilation)? unit|ventilation unit|multivent)(?!\w)", "ventilation_unit"), (r"(?<!\w)air curtain(?!\w)", "air_curtain"),
+        (r"(?<!\w)extract(?:or|ion)?(?: \w+)? fan(?!\w)", "extractor_fan"), (r"(?<!\w)fan(?!\w)", "ventilation_fan"),
+    ),
+    "in-line water filters": _rules((r"(?<!\w)system(?!\w)", "water_filter")),
+    "portable water filters & purifiers": _rules((r"(?<!\w)system(?!\w)", "water_filter")),
+    "water filter cartridges": _rules((r"(?<!\w)(?:ultra|ceramic|cartridge|candle|sterasyl|biotect)(?!\w)", "water_filter_cartridge")),
+    "food mixers & blenders": _rules((r"(?<!\w)(?:mixer grinder|wet (?:and|&) dry)(?!\w)", "mixer_grinder"), (r"(?<!\w)blender(?!\w)", "blender")),
+    # A desk's machines, whose titles say their maker's line alone: "Epson WorkForce WF-7830DTWF".
+    "printers, photocopiers & fax machines": _rules((r"(?<!\w)(?:pixma|workforce|ecotank|expression|laserjet|officejet|deskjet|envy|maxify|i-sensys|versalink|ecosys|(?:mfc|dcp|hl)-\w+)(?!\w)", "printer")),
+    "graphics cards & video adaptors": _rules((r"(?<!\w)(?:radeon|geforce|rtx|gtx|quadro)(?!\w)", "graphics_card")),
+    "tablet computers": _rules((r"(?<!\w)(?:galaxy tab|ipad|tablet|surface pro)(?!\w)", "tablet")),
+    "desktop computer & server cases": _rules((r"(?<!\w)(?:case|tower)(?!\w)", "pc_case")),
+    "computer system cooling parts": _rules((r"(?<!\w)cooler(?!\w)", "pc_cooling")),
+    "network cards & adaptors": _rules((r"(?<!\w)(?:adapter|card)(?!\w)", "network_card")),
+    "mice & trackballs": _rules((r"(?<!\w)(?:mouse|trackball)(?!\w)", "mouse")),
+    "general purpose battery chargers": _rules((r"(?<!\w)safe(?!\w)", "safe")),
+    "security safe accessories": _rules((r"(?<!\w)safe body(?!\w)", "safe")),
+    # Tools.
+    "tool sets": _rules((r"(?<!\w)(?:socket|ratchet)(?!\w).*(?<!\w)set(?!\w)", "socket_set"), (r"(?<!\w)screwdriver(?!\w).*(?<!\w)set(?!\w)", "screwdriver_set")),
+    "hand tool sets": _rules((r"(?<!\w)(?:socket|ratchet)(?!\w).*(?<!\w)set(?!\w)", "socket_set"), (r"(?<!\w)screwdriver(?!\w).*(?<!\w)set(?!\w)", "screwdriver_set"),
+                             (r"(?<!\w)pliers set(?!\w)", "pliers")),
+    "handheld power drills": _rules((r"(?<!\w)screwdriver(?!\w)", "screwdriver")),
+    "screwdrivers": _rules((r"(?<!\w)screwdriver(?!\w).*(?<!\w)set(?!\w)", "screwdriver_set"), (r"(?<!\w)screwdriver(?!\w)", "screwdriver")),
+    "wrenches": _rules((r"(?<!\w)(?:spanner|wrench)(?!\w)", "spanner")),
+    "hardware": _rules((r"(?<!\w)(?:spanner|wrench)(?!\w)", "spanner")),
+    "wire & cable hand tools": _rules((r"(?<!\w)(?:spanner|wrench)(?!\w)", "spanner")),
+    "sanders": _rules((r"(?<!\w)(?:sander|sanding roller)(?!\w)", "sander")),
+    "grinders": _rules((r"(?<!\w)die grinder(?!\w)", "die_grinder"), (r"(?<!\w)bench grinder(?!\w)", "bench_grinder"), (r"(?<!\w)grinder(?!\w)", "angle_grinder")),
+    "polishers & buffers": _rules((r"(?<!\w)polisher(?!\w)", "polisher")),
+    "compressors": _rules((r"(?<!\w)compressor(?!\w)", "air_compressor"), (r"(?<!\w)wrench(?!\w)", "impact_wrench")),
+    "nailers & staplers": _rules((r"(?<!\w)(?:tacker|stapler)(?!\w)", "staple_gun"), (r"(?<!\w)nailer(?!\w)", "nail_gun")),
+    "laser levels": _rules((r"(?<!\w)laser(?!\w)(?!.*(?<!\w)tripod(?!\w))", "laser_level")),
+    "bubble levels": _rules((r"(?<!\w)level(?!\w)", "spirit_level")),
+    "calipers": _rules((r"(?<!\w)calipers?(?!\w)", "calipers")),
+    "lathes": _rules((r"(?<!\w)lathe(?!\w)", "lathe")),
+    "plungers": _rules((r"(?<!\w)plunger(?!\w)", "plunger")),
+    "measuring wheels": _rules((r"(?<!\w)wheel(?!\w)", "measuring_wheel")),
+    "straight edges": _rules((r"(?<!\w)edge(?!\w)", "steel_rule")),
+    "glass cutters": _rules((r"(?<!\w)cutter(?!\w)", "glass_cutter")),
+    "abrasive blasters": _rules((r"(?<!\w)blast(?:er|ing)(?!\w)", "shot_blaster")),
+    "handheld metal shears & nibblers": _rules((r"(?<!\w)(?:snips|shears|nibbler)(?!\w)", "tin_snips")),
+    "construction lines": _rules((r"(?<!\w)(?:line|chalk)(?!\w)", "chalk_line")),
+    "floats": _rules((r"(?<!\w)float(?!\w)", "plastering_float")),
+    "masonry tools": _rules((r"(?<!\w)hawk(?!\w)", "plastering_float")),
+    "brick tools": _rules((r"(?<!\w)(?:chisel|bolster)(?!\w)", "chisel")),
+    "electrical testing tools": _rules((r"(?<!\w)clamp meter(?!\w)", "multimeter"), (r"(?<!\w)tester(?!\w)", "circuit_tester")),
+    "soldering irons": _rules((r"(?<!\w)solder(?:ing)?(?!\w)", "soldering_iron")),
+    "reamers": _rules((r"(?<!\w)reamer(?!\w)", "reamer")),
+    "inspection mirrors": _rules((r"\A(?!.*(?<!\w)(?:with|creeper)(?!\w)).*(?<!\w)inspection mirror(?!\w)", "inspection_mirror")),
+    "log splitters": _rules((r"(?<!\w)splitter(?!\w)", "log_splitter")),
+    "weight bars": _rules((r"(?<!\w)(?:barbell|curl bar|bar set)(?!\w)", "barbell")),
+    "push up & pull up bars": _rules((r"(?<!\w)push[ -]?up(?!\w)", "pull_up_bar")),
+    "drying racks & hangers": _rules((r"(?<!\w)airer(?!\w)", "clothes_airer")),
+    "puzzles": _rules((r"(?<!\w)puzzle(?!\w)(?! (?:cube|box|ball|ring|lock)(?!\w))", "jigsaw_puzzle")),
+    "wooden & pegged puzzles": _rules((r"(?<!\w)puzzle(?!\w)(?! (?:cube|box|ball|ring|lock)(?!\w))", "jigsaw_puzzle")),
+    "lawn & garden sprayers": _rules((r"(?<!\w)spray(?:er| bottle)(?!\w)", "garden_sprayer")),
+    "shoes": _rules((r"(?<!\w)(?:trainers?|sneakers?)(?!\w)", "athletic_shoes"),
+                    (r"\A(?:unisex |mens |womens )?(?:nike|adidas|converse|new balance|jordan|vans|puma|asics|reebok|salomon|on)(?!\w)", "shoes"),
+                    (r"(?<!\w)(?:pump|plimsoll|loafer|shoe|clog|slide|mule)s?(?!\w)", "shoes")),
+    "suits": _rules((r"(?<!\w)(?:suit|tuxedo)(?!\w)", "suit")) + _CLOTHES,
+    "tuxedos": _rules((r"(?<!\w)tuxedo(?!\w)", "suit")),
+}
+_SHELVES_OF_JEWELS = frozenset(
+    {"charms & pendants", "necklaces", "earrings", "bracelets", "rings", "jewellery sets", "jewelry sets", "jewelry", "watches", "clothing accessories"}
+)
+_CLOTHES_SHELVES = frozenset(
+    {
+        "clothing", "shirts & tops", "activewear", "shorts", "pants", "trousers & jeans", "trousers", "outerwear", "vests", "gilets", "coats & jackets",
+        "loungewear", "pyjamas", "nightwear & loungewear", "swimwear", "bodysuits & unitards", "sweatshirts", "hoodies", "jeans", "skirts",
+        "apparel & accessories",
+    }
+)
+
+
+# What stands there and is read as an accessory of another thing is asked about again.
+_SHELVES_WITH_NO_ACCESSORIES = _CLOTHES_SHELVES | {"vehicle carpet & upholstery cleaners"}
+
+
+def _shelf_of(category: str) -> str:
+    return " ".join(str(category or "").split(" || ")[0].split(">")[-1].lower().split())
+
+
+# Several things sold as one, whose title names each of them: "Matching Top & Shorts Set", "Necklace & Ring Set".
+_SOLD_TOGETHER_RE = re.compile(r"(?<!\w)(?:set|sets|bundle)(?!\w)", flags=re.IGNORECASE)
+
+
+def kind_of_a_set(category: str, title: str) -> str | None:
+    """What a set on Google's shelves of sets is, whatever single piece its title names: outfits and jewellery."""
+    shelf = _shelf_of(category)
+    if shelf not in {"outfit sets", "jewellery sets", "jewelry sets"} or not _SOLD_TOGETHER_RE.search(str(title or "")):
+        return None
+    if shelf != "outfit sets":
+        return "jewellery_set"
+    return "tracksuit" if _TRACKSUIT_RE.search(title) else "co_ord"
+
+
+@lru_cache(maxsize=65536)
+def second_kind(product_type: str, category: str, title: str, *, an_accessory: bool = False) -> str | None:
+    """The kind that a title's own noun and the shelf of Google's it stands on both say, or None. A product read as an
+    accessory is asked about on the shelves of clothes alone, which hold none: a "Shirt & Tie" there is a slogan."""
+    shelf = _shelf_of(category)
+    text = " ".join(str(title or "").split())
+    an_accessory = an_accessory and shelf not in _SHELVES_WITH_NO_ACCESSORIES
+    if _TYPED_STRING_LIGHTS_RE.search(str(product_type or "")) and _STRING_LIGHTS_RE.search(text):
+        return "string_lights"
+    if not shelf or an_accessory:
+        return None
+    if shelf in _CLOTHES_SHELVES:
+        typed = next((kind for words, kind in _TYPED_BY_GARMENT if words.search(" ".join(str(product_type or "").split()))), None)
+        if typed is not None:
+            # "Water Polo - Drowning Horses Since 1874 male t-shirt.": the end of the whole title may say another garment.
+            return next((kind for words, kind in _TYPED_BY_GARMENT if words.search(text.rstrip(" ."))), typed)
+        name = name_of(text)
+        return None if _A_SLOGAN_RE.search(name) else next((kind for words, kind in _CLOTHES if words.search(name)), None)
+    if shelf in _SHELVES_OF_LIGHTS or shelf == "light ropes & strings":
+        if _CEILING_FAN_RE.search(text):
+            return "ceiling_fan"
+        if _STRING_LIGHTS_RE.search(text) and (shelf in {"light ropes & strings", "lighting"}):
+            return "string_lights"
+        said = _A_LIGHT_RE.search(text)
+        return "lamp" if said and not _OF_A_LIGHT_RE.search(text[: said.end() + 12]) else None
+    if shelf in _SHELVES_OF_JEWELS and _OF_A_JEWEL_RE.search(text):
+        return None
+    return next((kind for words, kind in _ON_THE_SHELF.get(shelf, ()) if words.search(text)), None)
+
+
+# --- A search -------------------------------------------------------------------------------------------------------------
+
+_OF_A_TOP = (
+    "black|white|grey|gray|red|blue|green|yellow|orange|pink|purple|brown|beige|cream|navy|teal|ivory|khaki|olive|burgundy|lilac|mint|coral|gold|silver|"
+    "nude|neon|womens|women's|ladies|mens|men's|girls|boys|kids|maternity|plus size|petite|lace|satin|silk|cotton|linen|mesh|crochet|sequin|velvet|"
+    "chiffon|ribbed|denim|leather|halter|halterneck|bardot|corset|wrap|peplum|cami|strappy|asymmetric|backless|sheer|see through|off (?:the )?shoulder|one shoulder|"
+    "cold shoulder|long sleeved?|short sleeved?|sleeveless|cropped|oversized|fitted|loose|summer|winter|autumn|spring|party|evening|festival|christmas|"
+    "halloween|sparkly|glitter|floral|striped|stripe|leopard print|animal print|polka dot|frill|ruffle|puff sleeve|button up|smart|casual|dressy|"
+    "(?:v|square|high|roll|boat|cowl|scoop|crew|round|plunge|funnel|turtle) ?neck|running|cycling|swim|ski|yoga|sports?|training|workout|pilates|dance"
+)
+_SEARCH_SAYS = _rules(
+    (r"(?<![\w/])(?:1/4|\u00bc)[ -]?zip(?!\w)", "quarter zip"),
+    (r"(?<![\w/])(?:1/2|\u00bd)[ -]?zip(?!\w)", "half zip"),
+    (r"(?<!\w)nike blazers?(?! (?:trainer|shoe|mid|low|sneaker))(?!\w)", "nike blazer trainers"),
+    (r"(?<!\w)co-?ords?(?: sets?)?(?!\w)|(?<!\w)co ords?(?: sets?)?(?!\w)", "co ord set"),
+    # Pills, not the tablets of a desk.
+    (r"(?<!\w)(vitamin \w+|vitamins?|multivitamins?|magnesium|zinc|iron|calcium|collagen|electrolyte|turmeric|glucosamine|ginseng|garlic|"
+     r"cod liver oil|herbal|effervescent|biotin|folic acid|melatonin|ashwagandha|probiotics?|creatine|slimming|sea moss) tablets?(?!\w)",
+     r"\1 supplement tablets"),
+    # The computer that comes after says what sort of thing it is, not that a desktop is meant.
+    (r"(?<!\w)(?:laptop|notebook) (?:laptops?|computers?|pcs?)(?!\w)", "laptop"),
+    (r"(?<!\w)tablet (?:computers?|pcs?)(?!\w)", "tablet"),
+    # A hundred pieces of anything are a puzzle's; the jigsaw alone is a tool's name too.
+    (r"(?<!\w)(\d{2,5} (?:piece|pc|pcs)) jigsaws?(?! puzzles?)(?!\w)", r"\1 jigsaw puzzle"),
+    (r"(?<!\w)ping pong(?= tables?(?!\w))", "table tennis"),
+    (r"(?<!\w)concrete mixer(s?)(?!\w)", r"cement mixer\1"),
+    # Records; dumbbells, floors and Funko's figures say what is made of it.
+    (r"\Avinyls?\Z", "vinyl records"),
+    (r"(?<!\w)love ?seats?(?!\w)", "2 seater sofa"),
+    (r"(?<!\w)electric fires?(?!\w)", "electric fireplace"),
+    (r"(?<!\w)hall (tables?|consoles?)(?!\w)", r"hallway \1"),
+    # A "biker jacket" is a cut of jacket; boots, gloves and trousers of bikers are for the motorcycle.
+    (r"(?<!\w)bikers? (boots?|gloves?|trousers|pants|jeans|suits?|helmets?)(?!\w)", r"motorcycle \1"),
+    (r"(?<!\w)(football|rugby) tops?(?!\w)", r"\1 shirt"),
+    # A top is worn, where nothing before it is another thing's ("table top", "work top", "roof top tent").
+    (rf"\A((?:(?:{_OF_A_TOP}) )*)top\Z", r"\1tops"),
+    (r"(?<!\w)swim(?:ming)? trunks(?!\w)", "swim shorts"),
+    # The plate alone is eaten from; a hot plate, a number plate and a weight's plate are other things.
+    (r"\Aplate\Z", "plates"),
+    # "Gold studs", "diamond studs": a jewel's words before them, or nothing. A football boot's have others.
+    (r"\A((?:(?:mens|womens|ladies|kids|baby|small|tiny|round|square|star|heart|flower|gold|silver|platinum|titanium|diamond|pearl|sapphire|"
+     r"ruby|emerald|opal|crystal|moissanite|turquoise|amethyst|topaz|white|yellow|rose|black|blue|green|pink|red|sterling|real|solid|cz|\d+ct|"
+     r"\d+k|\d+) )*)studs\Z", r"\1stud earrings"),
+    (r"(?<!\w)edt(?!\w)", "eau de toilette"),
+    (r"(?<!\w)edp(?!\w)", "eau de parfum"),
+    # Every golf watch is one, so that few titles say it; "GPS" alone is a smartwatch's.
+    (r"(?<!\w)(?:golf gps|gps golf) (watch(?:es)?)(?!\w)", r"golf \1"),
+    (r"(?<!\w)fleece vest(s?)(?!\w)", r"fleece gilet\1"),
+    # The machines as people type them, and their controllers: Microsoft's own plays on an Xbox One and on a Series X or S.
+    (r"(?<!\w)ps ([345])(?!\w)", r"ps\1"),
+    (r"(?<!\w)(?<!\d )x box(?! (?:files?|frames?))(?!\w)", "xbox"),
+    (r"(?<!\w)(xbox(?: one| series [xs])?|ps[345]|play ?station(?: [345])?|control|game) pads?(?!\w)|(?<!\w)joy ?pads?(?!\w)",
+     lambda found: f"{'' if found.group(1) in (None, 'control', 'game') else found.group(1) + ' '}controller"),
+    (r"(?<!\w)xbox (?:one(?: [xs])?|series [xs](?:[ /|&]+(?:and |or )?[xs])?) (?=(?:(?:wireless|wired|elite) )?controllers?(?!\w))", "xbox "),
+    # Few titles are of pedals alone; most come with their wheel.
+    (r"(?<!\w)(?:gaming|driving|(?:sim )?racing|sim) pedals?(?!\w)", "racing wheel and pedals"),
+)
+
+
+def search_in_everyday_words(query: str) -> str:
+    """A search with its fractions and joined words written as the vocabulary names them."""
+    for words, said in _SEARCH_SAYS:
+        query = words.sub(said, query)
+    return query

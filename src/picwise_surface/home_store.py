@@ -60,6 +60,7 @@ from .reference import (
 )
 from .search_script import _SEARCH_SCRIPT
 from .seo import (
+    PRICE_CHECK_PATH,
     NOINDEX_META,
     SITE_LANGUAGE,
     declares_to_google,
@@ -1284,6 +1285,10 @@ def footer_links(parts: frozenset[str]) -> tuple[tuple[str, tuple[tuple[str, str
             ("Our checks", PART_ADDRESSES["our_checks"]),
             ("Our shops", PART_ADDRESSES["our_shops"]),
         ]
+    from .price_check import current_price_check
+
+    if current_price_check() is not None:
+        picwise.append(("UK price check", PRICE_CHECK_PATH))
     help_links = (
         ("Contact", "/contact"),
         ("Terms", "/terms"),
