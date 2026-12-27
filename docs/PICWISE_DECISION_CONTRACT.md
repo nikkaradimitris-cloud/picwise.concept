@@ -770,7 +770,7 @@ could not ask well, "vitamins" showed perfume, and "quilt cover" and "car cover"
    sets of clothes, string lights, pieces for piercings, sets of jewellery, charms, plant food, compost, humidifiers, supports, body
    mists, soaps, serums, sofa covers, drinks trolleys, garden swings, parasol bases, TV brackets, monitor arms, chisels, lathes and more.
    EDT and EDP in a title or a search are eau de toilette and eau de parfum.
-4. **A word spelt right is no slip**: over 900 of the 40,000 most used English words were read as a product ("leopard" a bodysuit, "hamper" a
+4. **A word spelt right is no slip**: over 1,000 of the 40,000 most used English words were read as a product ("leopard" a bodysuit, "hamper" a
    hammer, "tiger" a tiller, "collagen" perfume). They are listed in `picwise_nlu/common_words.py`; the words the British do type for
    a product stay corrected ("hover", "chester draws", "lawn mover", "gold earnings", "beside table").
 5. **A case or a cover is a phone's** only when nothing says of what else: "iphone 16 case", not "pencil case".
@@ -806,6 +806,17 @@ could not ask well, "vitamins" showed perfume, and "quilt cover" and "car cover"
     "black/gold" is of both (`title_colours`).
 12. **"Top" is worn.** Alone, or after a garment's words ("black top", "lace top", "girls top", "running top"), it asks for a top;
     "football top" for a football shirt. "Table top", "work top" and "roof top tent" are read as before.
+13. **A thing of its own is no kind of another**, whatever its last word: "key rings" and "curtain rings" had answered with rings for a
+    finger, "cable ties" with neckties, "bin bags" with handbags, "mixing desk" with desks, "doorbells" with dumbbells. And a thing
+    nobody sells is not answered with a product that has its word: "throw" showed projectors, "cushions" diamonds of that cut,
+    "whisky" an eau de toilette, "glasses" dining tables of glass. Some sixty of them are kinds of their own (27 December 2026, every
+    name of Google's shelves asked on the night's catalogue). Where such a name is trusted in a search alone (`~`) and no product is
+    of the kind, those of no kind, or read as an accessory, that their shop calls so are shown: by Google's shelf and the title both
+    for the name alone ("Personalised Keyring" on "Keychains", no "Sound Machine with Clock" for "clock", no pergola on "Trellises,
+    Arbors & Pergolas" for "trellis"), by the title for a search whose every word it has ("door wedge", "moses basket";
+    `search_selection._called_so_by_their_shop`). Drinks are of a category that his list closes: "wine" puts nothing in their place.
+14. **General words of the tools are asked apart**: "hand tools" with spanners first and no drill, "power tools", "tool kit", "saw",
+    "garden tools"; "glasses" and "chest" ask which are meant, "heating" offers heaters and radiators.
 
 Pinned by `tests/test_picwise_everyday_words.py` and `tests/test_picwise_strict_kind_reading.py`.
 

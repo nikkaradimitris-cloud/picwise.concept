@@ -47,6 +47,12 @@ def _ends_with_a_colour(piece: str) -> bool:
     return bool(words) and words[-1] in _SHADES
 
 
+def _says_a_colour(piece: str) -> bool:
+    """" Track Red-Fossil", after "Coconut Milk": a colour's name with a colour in it, wherever it stands."""
+    words = re.findall(r"[^\W\d_]+", piece)
+    return not words or (len(words) <= 5 and any(word in _SHADES for word in words))
+
+
 def _is_a_size(piece: str) -> bool:
     """A size, a fit, a code or whom it is for, which stands before a colour: "36.5", "one size", "dd1391-004", "petite"."""
     words = piece.split()
@@ -58,7 +64,7 @@ def _first_of(part: str, *, after_the_name: bool) -> str:
     product's name a list begins with the colour's own name, whatever it is: "36 / starfish / black / white" is no black shoe."""
     pieces, kept, found = part.split("/"), [], False
     for piece in pieces:
-        if found and (_names_a_colour(piece, most=5) or not re.search(r"[^\W\d_]", piece)):
+        if found and (_names_a_colour(piece, most=5) or _says_a_colour(piece)):
             # Another of its colours; a size or a code is dropped with them, no search asks a colour of it.
             continue
         if not found:

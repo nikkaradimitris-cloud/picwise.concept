@@ -229,7 +229,7 @@ class ASearchTests(unittest.TestCase):
             ("impact driver", "impact_driver"),
             ("drill driver", "drill"),
             ("led driver", ""),
-            ("door wedge", ""),
+            ("door wedge", "door"),
             ("wilson football", "football"),
             ("ping pong table", "game_table"),
             ("vw golf mk7 mats", ""),

@@ -111,6 +111,11 @@ lookup dominates multi-word queries — 6 ms for `laptop`, 675 ms for `laptop fo
 exceed the PROJECT_RULES section 9 render target for reasons that predate this change.
 That is the next performance target, not something this change introduced.
 
+**Closed, 2026-12-27:** the lookup reads the index once and leaves out, by their letters alone
+(`src/picwise_nlu/letter_bits.py`), the entries that are over the limit of edits, before any edit is
+counted; the category's reading does the same with its words. 9,744 searches answered the same, byte
+for byte, in 2 ms each instead of 74 (`tests/test_picwise_letter_bits.py`).
+
 ## Still open
 
 - **`tv` synonym.** `tv` is still not recognised as `television`; see
