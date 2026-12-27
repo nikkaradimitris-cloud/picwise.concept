@@ -11,3 +11,6 @@ January's two, which carry no price and no day's count: how to read a tyre, the 
 comes to a batch's folder only once the owner has seen it.
 - `2027-01-black-friday`: was Black Friday cheaper? 4 in 100 products cost less, 3 more, the rest the same (22,471 products of 78 shops; the
   page of the price check tells the same count). For 6 January, not yet shown to the owner; `templates/build_bf.py`.
+- `2027-01-reels`: every post of January as a video of 14 to 17 seconds, 1080 x 1920, with our own sound; no price, no shop, no product of
+  anyone (`templates/reels.py`, `reels2.py`, `reels3.py`; `python3 reels2.py friday tv`). Instagram shows the videos to people who do not
+  follow the account, its pictures almost only to followers (0 to 1 people saw each of ours). Pinterest keeps the pictures. Not yet shown to the owner.
