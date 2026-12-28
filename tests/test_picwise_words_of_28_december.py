@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import sys
 import unittest
+from dataclasses import replace
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
@@ -12,17 +13,18 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import test_picwise_whom_it_is_for as whom  # noqa: E402
 from picwise_nlu.concept_understanding import annotate_product_concepts, set_brand_names, understand_product_query  # noqa: E402
-from picwise_nlu.everyday_words import makers_in_full  # noqa: E402
+from picwise_nlu.everyday_words import makers_in_full, search_in_everyday_words  # noqa: E402
 from picwise_providers.ai_shelves import AI_KEY_COLUMN, key_of  # noqa: E402
-from picwise_providers.brand_list import BrandReader  # noqa: E402
+from picwise_providers.brand_list import BrandReader, build_brand_list  # noqa: E402
 from picwise_providers.eligibility import title_not_shown  # noqa: E402
 from picwise_providers.normalization import normalize_feed_row_to_provider_product, without_sale_words  # noqa: E402
 from picwise_providers.own_words import own_words  # noqa: E402
-from picwise_providers.search_selection import select_provider_products_for_query  # noqa: E402
+from picwise_providers.search_selection import select_provider_products_for_brand, select_provider_products_for_query  # noqa: E402
 
 KNITS = "Apparel & Accessories > Clothing > Shirts & Tops > Sweaters"
 HATS = "Apparel & Accessories > Clothing Accessories > Hats"
 SOFAS = "Furniture > Sofas"
+PERFUMES = "Health & Beauty > Personal Care > Cosmetics > Perfume & Cologne"
 
 
 class WordsOf28DecemberTests(unittest.TestCase):
@@ -155,6 +157,42 @@ class WordsOf28DecemberTests(unittest.TestCase):
                 # The answers asked for it stay under the brand the shop wrote.
                 self.assertEqual(key_of(product.title, product.brand, product.raw), key_of(title, brand, row(title, brand)))
 
+    def test_skiing_things_are_ski_things(self) -> None:
+        for query, kind in (("skiing gloves", "ski_gloves"), ("mens skiing jacket", "ski_jacket"), ("skiing trousers", "ski_trousers"), ("skiing boots", "ski_boots"), ("ski gloves", "ski_gloves")):
+            with self.subTest(query=query):
+                self.assertEqual(understand_product_query(query).concept_id, kind)
+
+    def test_for_him_and_for_her_of_what_is_worn(self) -> None:
+        for typed, read in (
+            ("watch for him", "watch for men"), ("Slippers for Dad", "Slippers for men"), ("necklace for my girlfriend", "necklace for women"), ("perfume gift set for her", "perfume gift set for women"),
+            ("gold watch for my wife", "gold watch for women"), ("t-shirt for boyfriend", "t-shirt for men"),
+            # What says "dad" on it, a gift with no thing named and a scent's own name stay.
+            ("mug for dad", "mug for dad"), ("gifts for her", "gifts for her"), ("burberry brit for her", "burberry brit for her"), ("rings for herbs", "rings for herbs"),
+        ):
+            with self.subTest(typed=typed):
+                self.assertEqual(search_in_everyday_words(typed), read)
+        watches = "Apparel & Accessories > Jewellery > Watches"
+        rows = (("Fixturon Mens Chronograph Watch Black", watches), ("Fixturon Ladies Watch Rose Gold", watches), ("Fixturon Womens Bracelet Watch", watches))
+        self.assertEqual(self.asked("watch for him", *rows), ({rows[0][0]}, ()))
+        self.assertEqual(self.asked("watch for my wife", *rows), ({rows[1][0], rows[2][0]}, ()))
+
+    def test_a_house_of_scents_alone_shows_all_its_scents(self) -> None:
+        titles = ("Azzaro Chrome Eau de Toilette 100ml", "Azzaro Wanted Eau de Toilette 50ml", "Azzaro Duo Women Eau de Toilette 30ml", "Azzaro Mademoiselle Eau de Parfum 50ml", "Azzaro The Most Eau de Parfum 100ml")
+        held = tuple(replace(product, brand="Azzaro") for product in whom.products(*[(title, PERFUMES) for title in titles]))
+        kinds = [annotate_product_concepts("", PERFUMES, title) for title in titles]
+        reader = BrandReader(build_brand_list(held, kinds))
+        found = select_provider_products_for_brand(reader.read("azzaro").alone, held, max_products=8, shown=24)
+        self.assertEqual({product.title for product in found.selected_products}, set(titles))
+        self.assertEqual(found.understood_concept, "perfume")
+
+    def test_a_scent_for_the_other_is_never_the_answer(self) -> None:
+        titles = ("Ted Baker Original Woman Eau de Toilette 100ml", "Ted Baker Cu Eau de Toilette 100ml", "Ted Baker X20 for Women Eau de Toilette 100ml", "Ted Baker Tonic For Him Eau de Toilette 75ml")
+        rows = tuple((title, PERFUMES) for title in titles)
+        self.assertEqual(self.asked("ted baker aftershave", *rows), ({titles[3]}, ()))
+        self.assertEqual(self.asked("ted baker aftershave", *rows[:3]), ({titles[1]}, ("men",)))
+        self.assertEqual(self.asked("womens ted baker perfume", *rows), ({titles[0], titles[2]}, ()))
+        self.assertEqual(self.asked("womens ted baker perfume", rows[1], rows[3]), ({titles[1]}, ("womens",)))
+
     def test_a_word_of_our_own_titles_is_read_as_written(self) -> None:
         necklaces, cookers, armchairs = ("Apparel & Accessories > Jewellery > Necklaces", "Home & Garden > Kitchen & Dining > Kitchen Appliances > Cookers", "Furniture > Chairs")
         held = whom.products(*[(f"Fixturon Choker Silver {size}cm", necklaces) for size in (30, 35, 40)], *[(f"Fixturon Gas Cooker {size}cm", cookers) for size in (50, 60, 90)],
@@ -190,8 +228,7 @@ class WordsOf28DecemberTests(unittest.TestCase):
         ):
             with self.subTest(typed=typed):
                 self.assertEqual(makers_in_full(typed), full)
-        perfumes = "Health & Beauty > Personal Care > Cosmetics > Perfume & Cologne"
-        rows = tuple((title, perfumes) for title in ("Yves Saint Laurent Libre Eau de Parfum 50ml", "Paco Rabanne 1 Million Eau de Toilette 50ml", "Paco Rabanne Lady Million Eau de Parfum 30ml", "Viktor & Rolf Flowerbomb Eau de Parfum 50ml"))
+        rows = tuple((title, PERFUMES) for title in ("Yves Saint Laurent Libre Eau de Parfum 50ml", "Paco Rabanne 1 Million Eau de Toilette 50ml", "Paco Rabanne Lady Million Eau de Parfum 30ml", "Viktor & Rolf Flowerbomb Eau de Parfum 50ml"))
         for query, title in (("ysl perfume", rows[0][0]), ("one million perfume", rows[1][0]), ("flowerbomb", rows[3][0]), ("flowerbomb perfume", rows[3][0])):
             with self.subTest(query=query):
                 self.assertEqual(self.asked(query, *rows), ({title}, ()))

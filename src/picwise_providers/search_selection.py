@@ -1665,7 +1665,7 @@ _SAYS_ANOTHER = {
 _PERFUMES = frozenset({"perfume", "eau_de_parfum", "eau_de_toilette"})
 _PERFUME_IS_FOR = {
     "women": r"femme|woman|donna|lady|miss|girl|for\s+her",
-    "men": r"homme|man|uomo|for\s+him|mr\.?\s+burberry|aftershaves?|after[\s-]shaves?",
+    "men": r"homme|man|uomo|for\s+him|bad\s+boy|mr\.?\s+burberry|aftershaves?|after[\s-]shaves?",
 }
 
 
@@ -2016,9 +2016,12 @@ def _kind_modifier(reading: ConceptReading, brand_words: frozenset[str]) -> str:
     return word
 
 
-def _unless(word: str) -> re.Pattern[str] | None:
+def _unless(word: str, kind: str = "") -> re.Pattern[str] | None:
     for audience, said in _SAYS_ANOTHER.items():
         if audience in _AUDIENCE_FORMS.get(word, ()):
+            # "Ted Baker aftershave" had "Original Woman" in it: a perfume says whose it is in words of its own.
+            if kind in _PERFUMES and audience in _PERFUME_IS_FOR:
+                said = f"{said}|{_PERFUME_IS_FOR['men' if audience == 'women' else 'women']}"
             # A shop's "Womens Shorts" shelf holds "Mens Black Training Shorts" too: the title decides.
             return re.compile(rf"(?<!\w)(?:{said})(?!\w)", flags=re.IGNORECASE)
     if word not in _NOT_AFTER:
@@ -2341,7 +2344,7 @@ def _filter_units(
                 by_words=not made_for,
                 known=word in spec_values or word in name_words or word in _qualifier_feed_words(),
                 names=word in name_words,
-                unless=_unless(word),
+                unless=_unless(word, kind),
                 # A shop's "Boys' Clothes" hold grown-ups' caps too: of what is worn, the title says that it is a child's.
                 fields=_TITLE_ALONE if word in _ASK_FOR_A_CHILDS and kind in kinds_worn()
                 else _KIND_PHRASE_FIELDS if word in COLOURS else _FILTER_FIELDS,
@@ -4535,8 +4538,11 @@ def select_provider_products_for_brand(
     eligible, eligible_fields = catalogue.new_products, catalogue.new_fields
     places = _brand_places(eligible, eligible_fields)
     own = {kind for kind, _count in answer.own_kinds}
+    # With the other kinds of the same broader one: "azzaro" is its two eaux de parfum too, beside its three eaux de toilette.
+    wide = {broader for kind in own for broader in broader_concepts(kind)}
     every: list[tuple[ProviderProduct, dict[str, str]]] = []
     of_own_kinds: list[tuple[ProviderProduct, dict[str, str]]] = []
+    narrowest: set[str] = set()
     for key in answer.keys:
         for place in places.get(key, ()):
             product, fields = eligible[place], eligible_fields[place]
@@ -4546,10 +4552,16 @@ def select_provider_products_for_brand(
             concepts = _product_concepts(product, fields)
             if concepts & {ACCESSORY_MARKER, UNCERTAIN_MARKER}:
                 continue
-            if _narrowest_kind(concepts) in own:
+            if not wide.isdisjoint(concepts):
                 of_own_kinds.append((product, fields))
+                narrowest.add(_narrowest_kind(concepts))
     members = of_own_kinds if own else every
-    one_kind = next(iter(own)) if len(own) == 1 else ""
+    broadest = {broader_concepts(kind)[-1] for kind in own}
+    if len(own) == 1 and narrowest <= own:
+        one_kind = next(iter(own))
+    else:
+        # A house of scents sells one kind, whatever the strength on its bottles.
+        one_kind = next(iter(broadest)) if len(own) == 1 or broadest == {"perfume"} else ""
     return _price_first_result(
         _price_first_products([product for product, _fields in members]),
         tuple(),

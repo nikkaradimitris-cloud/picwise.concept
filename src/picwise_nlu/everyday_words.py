@@ -450,11 +450,23 @@ _OF_A_LAMP = (
     "moroccan|traditional|classic|luxury|designer|statement|unusual|quirky|decorative|dimmable|large|big|small|mini|home|house|"
     "kids|childrens|children's|nursery|boys|girls|stair|stairs|stairwell|staircase|loft|conservatory|lounge|office"
 )
+# What people wear, or wear on them, and so give: "watch for him", "slippers for dad" and "necklace for girlfriend" are for men and for women,
+# where a "mug for dad" is one that says so.
+_GIVEN_TO_WEAR = (
+    r"perfumes?|aftershaves?|fragrances?|colognes?|watch(?:es)?|necklaces?|bracelets?|earrings|rings?|jewellery|pendants?|jumpers?|sweaters?|cardigans?|"
+    r"hoodies?|sweatshirts?|t[- ]?shirts?|shirts?|polos?|coats?|jackets?|gilets?|fleeces?|scar(?:f|ves)|hats?|beanies?|caps?|gloves|socks|slippers|"
+    r"dressing gowns?|robes?|pyjamas|pjs|trainers|shoes|boots|sandals|wellies|wallets?|purses?|handbags?|bags?|belts?|sunglasses|trousers|jeans|shorts|"
+    r"leggings|dress(?:es)?|skirts?|tops?|joggers|tracksuits?|golf \w+"
+)
 _SEARCH_SAYS = _rules(
+    (rf"(?<!\w)((?:{_GIVEN_TO_WEAR})(?: \w+){{0,3}}?) for (?:my |a |the )?(?:him|dads?|father|husband|boyfriend|grandad|granddad|grandpa|uncle)(?!\w)", r"\1 for men"),
+    (rf"(?<!\w)((?:{_GIVEN_TO_WEAR})(?: \w+){{0,3}}?) for (?:my |a |the )?(?:her|mums?|mother|wife|girlfriend|nana?|gran|grandma|auntie)(?!\w)", r"\1 for women"),
     # What people call big the shops call large. "Big Max", "Big Bertha" and a "Big Green Egg" are names, and stand before none of these.
     (r"\Abig ((?:\w+ )*(?:sofas?|rugs?|mirrors?|lamps?|lights?|clocks?|pots?|planters?|vases?|cushions?|umbrellas?|parasols?|chandeliers?|bowls?|"
      r"baskets?|candles?|lanterns?|armchairs?|tables?))\Z", r"large \1"),
     (r"(?<!\w)z[- ]?bed(s?)(?!\w)", r"folding bed\1"),
+    # "Skiing gloves" listed gloves for the gym: no shop here sells ski gloves.
+    (r"(?<!\w)skiing (?=(?:gloves?|mitts|mittens|jackets?|coats?|trousers|pants|salopettes|boots?|helmets?|goggles|socks|suits?)(?!\w))", "ski "),
     # A lamp is a "light" to most: "table light" listed tables of light oak.
     (r"(?<!\w)(table|floor|standing|bedside table) light(s?)(?!\w)(?! (?:oak|wood|grey|gray|brown|blue|green|pink))", r"\1 lamp\2"),
     (rf"\A((?:(?:{_OF_A_LAMP}) (?:and )?)+)light(s?)\Z", r"\1lamp\2"),
