@@ -38,6 +38,19 @@ def as_this_code_names(products, fields):
             products[place] = product = dataclasses.replace(product, title=title, brand=brand)
             fields[place] = _product_search_fields(product)
             places.append(place)
+    # Whom a shop sells to, where its titles leave it out: a field the prepared file in place may not hold yet (28/12/2026).
+    try:
+        from picwise_providers.search_selection import extract_merchant_name
+        from picwise_providers.shops_for import for_whom
+    except ImportError:
+        return products, fields, places
+    told = 0
+    for place, product in enumerate(products):
+        whom = for_whom(extract_merchant_name(product.raw), product.title)
+        if whom and fields[place].get("for_whom") != whom:
+            fields[place] = {**fields[place], "for_whom": whom}
+            told += 1
+    print(f"{told} products told whom they are for by their shop")
     return products, fields, places
 
 
