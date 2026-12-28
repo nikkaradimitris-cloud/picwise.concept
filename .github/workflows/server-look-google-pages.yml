@@ -13,7 +13,7 @@
 # The repository is public and so is this log: secrets and links never printed; counts, kinds, words of
 # titles and shops' names only.
 #
-# Run: look 138, whom the shown products are for, by shop, and the searches that say whom
+# Run: look 139, searches that find products and draw none
 name: The pages for Google, counted (read-only)
 on:
   push:
@@ -59,7 +59,7 @@ on:
       - 'deployment/server/look_quality_week.py'
       - 'deployment/server/quality_week.json'
       - 'deployment/server/look_why_kinds.py'
-      - 'deployment/server/look_whom_by_shop.py'
+      - 'deployment/server/look_not_drawn.py'
       - 'deployment/server/look_first_cards.py'
 permissions:
   contents: read
@@ -173,13 +173,7 @@ jobs:
           PICWISE_LOOK_GROUPS: "500"
         run: |
           kinds=deployment/server/look_kinds_changed.py; look=deployment/server/look_page_candidates.py; at="$RUNNER_TEMP/look"
-          for side in live new; do python3 $kinds read "$PWD/$side" "$at/kinds-$side.json" & done
-          wait
-          (cd new && python3 ../$kinds changes "$at/kinds-live.json" "$at/kinds-new.json" "$at/changed-new.json" > "$at/changes-new.txt")
-          export PICWISE_LOOK_FIRST=6 PICWISE_LOOK_PRINT=5
-          PICWISE_LOOK_KINDS="$at/changed-new.json" python3 $look ask "$PWD/new" deployment/server/quality_week.json "$at/new.json"
-          python3 deployment/server/look_first_cards.py "$at/new.json" deployment/server/quality_week.json --all --none
-          (cd new && python3 ../deployment/server/look_whom_by_shop.py)
+          python3 deployment/server/look_not_drawn.py live deployment/server/quality_week.json deployment/server/gifts_and_scents.json deployment/server/searches_before_after.json
 
       - name: Remove the copies
         if: always()
