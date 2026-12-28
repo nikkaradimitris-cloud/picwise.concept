@@ -52,6 +52,7 @@ ROWS = (
     ("Fixturon W73H IP phone Black 2 lines TFT", "Fixturon", "IP Phones", "Electronics > Communications > Telephony > Corded Phones", 88.99, "Fixture Office"),
     ("Sampleworks Hattie table lamp, beige", "Sampleworks", "", "Home & Garden > Lighting > Lamps", 28.9, "Fixture Lights"),
     ("Sampleworks 20W Slimline LED Floodlight in Black", "Sampleworks", "", "Home & Garden > Lighting > Flood & Spot Lights", 10.17, "Fixture Lights"),
+    ("Fixturon 1.7L Cordless Glass Kettle", "Fixturon", "Kettles", "Home & Garden > Kitchen & Dining > Kitchen Appliances > Electric Kettles", 24.99, "Fixture Home"),
 )
 
 
@@ -117,6 +118,10 @@ class ASearchTests(unittest.TestCase):
         self.assertEqual(self.titles("network card"), wireless)
         self.assertEqual(self.titles("usb bluetooth adapter"), ["Fixturon Bluetooth 5.0 Nano USB Adapter"])
 
+    def test_a_word_of_a_new_kinds_name_only_describes_another(self) -> None:
+        # "Stovetop" came in with "stovetop espresso maker", and "stovetop kettles" lost its 46 kettles.
+        self.assertEqual(self.titles("stovetop kettles"), ["Fixturon 1.7L Cordless Glass Kettle"])
+
     def test_a_phone_has_a_handset_and_a_lamp_stands(self) -> None:
         self.assertEqual(self.titles("office phone"), ["Fixturon W73H IP phone Black 2 lines TFT"])
         self.assertEqual(self.titles("speakerphone"), ["Fixturon Sync 40 USB-A USB-C Speakerphone"])
@@ -172,6 +177,10 @@ class AProductTests(unittest.TestCase):
             ("Fixturon Rove Dual Cell DECT B2 Base Station", "IP Phones", "IP Phones", {UNCERTAIN_MARKER}),
             ("Fixturon Theo Aquarium Water Heaters", "Home & Garden > Household Appliances > Water Heaters", "", {UNCERTAIN_MARKER}),
             ("Kolbolds Miniature Set | Dungeons and Dragons", "Toys & Games > Toys", "Toy Models", {"tabletop_miniature"}),
+            ("Kids Fixture Wall Mounted Bookcase Grey Childrens Bedroom Storage", "Furniture > Shelving > Bookcases & Standing Shelves", "",
+             {"bookcase", "shelving", "wall_shelf"}),
+            ("Fixture Maya Shelf White Nursery Childrens Room Wall Storage Organiser", "Furniture > Shelving > Wall Shelves & Ledges", "",
+             {"shelving", "wall_shelf"}),
         ):
             with self.subTest(title=title):
                 self.assertEqual(kinds(title, shelf, product_type), read)

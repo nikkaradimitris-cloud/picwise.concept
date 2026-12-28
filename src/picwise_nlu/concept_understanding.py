@@ -1992,7 +1992,8 @@ def _told_apart(*rows: tuple[str, str, str]) -> tuple[tuple[str, re.Pattern[str]
     return tuple((among, re.compile(words, flags=re.IGNORECASE), kind) for among, words, kind in rows)
 
 
-# Two things on one shelf that a title tells apart: the kind it was read as, the words, and what it is ("" where no kind here is it).
+# Two things on one shelf that a title tells apart: the kind it was read as, the words, and what it is ("" where no kind here is it;
+# with "+", what it is besides).
 # From the quality meter's wrong cards of the week to 28 December 2026.
 _TOLD_APART = _told_apart(
     # "Bell Birthstone Pendant Charm", 24 of them among the cheapest of "necklace"; "Bow Hoop Earrings - Charms Only (No Hoops)".
@@ -2006,7 +2007,8 @@ _TOLD_APART = _told_apart(
     # A decorator's scraper with ten uses.
     ("multi_tool", r"(?<!\w)\d+[- ]?in[- ]?1(?!\w)", ""),
     ("power_rack", r"(?<!\w)(?:plates?|dumbbells?|kettlebells?|storage) (?:\w+ )?racks?(?!\w)", "weight_rack"),
-    ("shelving", r"(?<!\w)(?:floating shel(?:f|ves)|picture (?:rail|ledge|shelf)|wall[- ]mounted (?:\w+ )?shelf)(?!\w)", "wall_shelf"),
+    ("bookcase", r"(?<!\w)wall[- ]mounted (?:\w+ )?book(?:case|shel(?:f|ves))(?!\w)", "wall_shelf+"),
+    ("shelving", r"(?<!\w)(?:floating shel(?:f|ves)|picture (?:rail|ledge|shelf)|wall[- ]mounted (?:\w+ )?shel(?:f|ves|ving)|shel(?:f|ves) (?:\w+ )*wall storage)(?!\w)", "wall_shelf"),
     ("caulking_gun", r"(?<!\w)foam gun(?!\w)", "foam_gun"),
     ("hand_plane", r"(?<!\w)spokeshaves?(?!\w)", ""),
     ("boots", r"(?<!\w)(?:indoor|football|astro(?: ?turf)?|firm ground) boots?(?!\w)", "football_boots"),
@@ -2033,9 +2035,10 @@ def _as_its_title_says(kinds: frozenset[str], title: str) -> frozenset[str]:
     if "game_controller" in kinds and re.search(r"(?<!\w)hotas(?!\w)", title, flags=re.IGNORECASE):
         # A stick and a throttle, by the name flight simulators' makers give them.
         return (kinds - {"game_controller"}) | {"flight_stick"}
-    said = next((frozenset(broader_concepts(kind)) if kind else frozenset({UNCERTAIN_MARKER}) for among, words, kind in _TOLD_APART if among in kinds and words.search(title)), None)
+    said = next((kind for among, words, kind in _TOLD_APART if among in kinds and words.search(title)), None)
     if said is not None:
-        return said
+        told = frozenset(broader_concepts(said.rstrip("+"))) if said else frozenset({UNCERTAIN_MARKER})
+        return kinds | told if said.endswith("+") else told
     if "jacket" in kinds and re.search(r"(?<!\w)crew(?:[- ]?neck)? fleece(?!\w)", title, flags=re.IGNORECASE):
         # Pulled over the head: a fleece, and no jacket.
         return kinds - {"jacket"} | {"fleece", "sweatshirt"}

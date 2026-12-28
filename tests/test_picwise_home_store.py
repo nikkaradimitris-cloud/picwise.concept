@@ -381,7 +381,7 @@ class TheSectionsTests(unittest.TestCase):
         self.assertEqual(len(banners) - banners.count(" pw-hs-phone"), 4)
         self.assertEqual(len(banners) - banners.count(" pw-hs-pc"), 7)
         # A department of one kind leads to that kind's search (7.1).
-        self.assertIn("/search?q=lamp", links)
+        self.assertIn("/search?q=light%20fitting", links)
         self.assertNotIn("/department/lighting", links)
         self.assertNotIn("/department/perfume", links)
         self.assertIn('class="pw-hs-banner pw-hs-banner-gold" href="/offers"', page)

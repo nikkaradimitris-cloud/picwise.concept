@@ -250,7 +250,7 @@
         {"name": "Beds", "query": "bed", "drawing": "bed"},
         {"name": "Desks", "query": "desk", "drawing": "desk"},
         {"name": "Office chairs", "query": "office chair", "drawing": "office_chair"},
-        {"name": "Lamps", "query": "lamp", "drawing": "lamp"}
+        {"name": "Lamps", "query": "light fitting", "drawing": "lamp"}
       ]
     },
     {

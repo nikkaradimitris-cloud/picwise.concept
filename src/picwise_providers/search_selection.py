@@ -3467,6 +3467,7 @@ _DESCRIBING_WORDS = frozenset(
     denim fleece knitted thermal zip cropped sleeveless scented rose slate dark plain satin lace striped padded quilted lined
     stretch gym yoga running training workout sport sports ladies womens mens childrens boys girls toddler christmas xmas vertical
     hybrid wedge bundle off musical magnetic bubble picnic laundry breakfast acoustic artificial school
+    stovetop tabletop floating rotary foam
     """.split()
 )
 # Words of a size or a count: "shoes size 9", "batteries pack of 4".

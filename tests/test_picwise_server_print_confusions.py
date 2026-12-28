@@ -196,7 +196,7 @@ class PrintConfusionsTests(unittest.TestCase):
         # 5: the words, the owner's first, and in short.
         self.assertIn("  tablet (dishwasher_tablets, tablet, vitamins): 17 titles; read as its kind 17 -> 12; of those on an aisle"
                       " that may not hold it 11 -> 0, from the title alone where no aisle is known 1 -> 1", out)
-        self.assertIn("  bank (power_bank): 5 titles; read as its kind 3 -> 3", out)
+        self.assertIn("  bank (jump_starter, power_bank): 5 titles; read as its kind 3 -> 3", out)
         self.assertIn("e.g. not its kind ((no kind)), animals & pet supplies / ar...:       6.00 GBP | Fictional Gifts"
                       " | Testline Ceramic Piggy Bank Pink | money boxes", out)
         self.assertIn("      e.g. as mouse on another aisle:       9.00 GBP | Fictional Store Two | Fixturon Wireless"
