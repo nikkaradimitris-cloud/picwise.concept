@@ -13,7 +13,7 @@
 # The repository is public and so is this log: secrets and links never printed; counts, kinds, words of
 # titles and shops' names only.
 #
-# Run: look 145, the downlights and the lights named for the way they shine, with the next release
+# Run: look 146, the downlights' mend (claude/downlights-2912) against the next release, every search and page
 name: The pages for Google, counted (read-only)
 on:
   push:
@@ -154,37 +154,43 @@ jobs:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
-          ref: ccr-1361f1a7-dcpo60
+          ref: claude/release-3112
           path: old
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
-          ref: claude/release-3112
+          ref: claude/downlights-2912
           path: new
-      - name: The downlights and the lights named for the way they shine, with the next release
+      - name: The searches and the pages before and after the downlights' mend, on tonight's catalogue
         env:
           PICWISE_PREPARED_CATALOGUE_FILE: ${{ runner.temp }}/look/catalogue.json.gz
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
-          kinds=deployment/server/look_kinds_changed.py; look=deployment/server/look_page_candidates.py; at="$RUNNER_TEMP/look"
-          python3 $kinds read "$PWD/old" "$at/kinds-old.json" &
-          python3 $kinds read "$PWD/new" "$at/kinds-new.json" &
+          look=deployment/server/look_page_candidates.py; at="$RUNNER_TEMP/look"
+          echo "old $(git -C old rev-parse --short HEAD), new $(git -C new rev-parse --short HEAD)"
+          python3 - "$at/list.json" <<'PY2'
+          import json, sys
+          searches = [query for half in (0, 1) for query in json.load(open(f"deployment/server/all_searches_{half}.json"))]
+          pages = [page["query"] for page in json.load(open("new/data/category_pages.json"))["pages"] if page.get("query")]
+          json.dump(list(dict.fromkeys(searches + pages + ["downlight", "black downlight", "white downlight", "led downlight", "outdoor downlight", "fire rated downlight", "wall light", "outdoor wall light", "table lamp", "lantern"])), open(sys.argv[1], "w"))
+          PY2
+          for half in a b; do
+            python3 -c "import json,sys; d=json.load(open(sys.argv[1])); h=len(d)//2; json.dump(d[:h] if sys.argv[2]=='a' else d[h:], open(sys.argv[3],'w'))" "$at/list.json" $half "$at/list-$half.json"
+          done
+          for side in old new; do for half in a b; do python3 $look ask "$PWD/$side" "$at/list-$half.json" "$at/$side-$half.json" & done; done
           wait
-          (cd new && python3 ../$kinds changes "$at/kinds-old.json" "$at/kinds-new.json" "$at/kinds-changed.json" > /dev/null)
-          python3 -c "import json,sys; json.dump(sys.argv[2:], open(sys.argv[1], 'w'))" "$at/list.json" \
-            "downlight" "black downlight" "white downlight" "led downlight" "spotlight" "wall spotlight" "ceiling spotlight" \
-            "led spotlight" "black spotlight" "uplighter" "wall light" "outdoor wall light" "outdoor light" "lantern"
-          PICWISE_LOOK_KINDS="$at/kinds-changed.json" python3 $look ask "$PWD/new" "$at/list.json" "$at/new.json"
+          for side in old new; do python3 -c "import json,sys; json.dump({**json.load(open(sys.argv[1])),**json.load(open(sys.argv[2]))},open(sys.argv[3],'w'))" "$at/$side-a.json" "$at/$side-b.json" "$at/$side.json"; done
+          echo "== the searches the mend answers differently"
+          python3 $look changes "$at/old.json" "$at/new.json"
+          echo "== the pages of every batch it answers differently, or that fail a page's rule"
+          (cd new && python3 ../$look standing "$at/old.json" "$at/new.json") | grep -v '^N|' | grep -i 'downlight\|pages asked'
           python3 - "$at/new.json" <<'PY2'
-          import json, re, sys
+          import json, sys
           answers = json.load(open(sys.argv[1]))
-          other = re.compile(r"(?i)wall ?light|lantern|uplight|\bup ?(?:and|&|/|-) ?down|bulkhead|post light|pillar|step light|flood ?light|wall lamp|table lamp|floor lamp|pendant|ceiling light|track")
-          for query, row in answers.items():
-              titles = row.get("titles") or []
-              hits = [title for title in titles if other.search(title)]
-              print(f"Q|{query}|{row.get('total', 0)}|named so with another kind's or a direction's word: {len(hits)}|first four: " + " ¦ ".join((row.get("first") or [])[:4]))
-              for title in hits[:40]:
-                  print(f"  H|{query}|{title}")
+          for query in ("downlight", "black downlight", "white downlight", "led downlight", "outdoor downlight"):
+              row = answers.get(query) or {}
+              shops = row.get("shops") or []
+              print(f"F|{query}|{row.get('total', 0)}|{len(shops)}|" + (f"{100 * shops[0][1] // max(1, len(row.get('ids') or []))}% {shops[0][0]}" if shops else "") + "|" + " ¦ ".join((row.get("first") or [])[:4]))
           PY2
 
       - name: Remove the copies
