@@ -13,7 +13,7 @@
 # The repository is public and so is this log: secrets and links never printed; counts, kinds, words of
 # titles and shops' names only.
 #
-# Run: look 144, the open pages and batch 3's on the catalogue of 28/12 23:00 UTC, the live code against the next release
+# Run: look 145, the downlights and the lights named for the way they shine, with the next release
 name: The pages for Google, counted (read-only)
 on:
   push:
@@ -161,47 +161,30 @@ jobs:
           persist-credentials: false
           ref: claude/release-3112
           path: new
-      - name: The open pages and batch 3's on tonight's catalogue, the live code against the next release
+      - name: The downlights and the lights named for the way they shine, with the next release
         env:
           PICWISE_PREPARED_CATALOGUE_FILE: ${{ runner.temp }}/look/catalogue.json.gz
           PYTHONDONTWRITEBYTECODE: "1"
-          PICWISE_LOOK_GROUPS: "120"
         run: |
           kinds=deployment/server/look_kinds_changed.py; look=deployment/server/look_page_candidates.py; at="$RUNNER_TEMP/look"
-          echo "the catalogue: $(python3 -c "import json; d = json.load(open('$at/prepared.json')); print(d.get('prepared_at'), d.get('products'), 'products,', d.get('shops'), 'shops')")"
-          echo "old $(git -C old rev-parse --short HEAD), new $(git -C new rev-parse --short HEAD)"
           python3 $kinds read "$PWD/old" "$at/kinds-old.json" &
           python3 $kinds read "$PWD/new" "$at/kinds-new.json" &
           wait
-          (cd new && python3 ../$kinds changes "$at/kinds-old.json" "$at/kinds-new.json" "$at/kinds-changed.json" > "$at/kinds-changes.txt")
-          tail -n 3 "$at/kinds-changes.txt"
-          python3 - "$at/pages.json" <<'PY2'
-          import json, sys
-          pages = [page["query"] for page in json.load(open("new/data/category_pages.json"))["pages"] if page.get("query") and page["batch"] <= 3]
-          json.dump(list(dict.fromkeys(pages)), open(sys.argv[1], "w"))
-          print(len(pages), "pages of batches 1 to 3 asked")
-          PY2
-          python3 $look ask "$PWD/old" "$at/pages.json" "$at/old-pages.json" &
-          PICWISE_LOOK_KINDS="$at/kinds-changed.json" python3 $look ask "$PWD/new" "$at/pages.json" "$at/new-pages.json" &
-          wait
-          echo "== the pages two versions answer differently, or that fail a page's rule (S|batch|slug|before->after|+came -went)"
-          (cd new && python3 ../$look standing "$at/old-pages.json" "$at/new-pages.json") | grep -v '^N|'
-          echo "== batch 3's pages with the next release, their first four (B3|slug|products|shops|the biggest shop|lowest middle highest|first four)"
-          python3 - "$at/new-pages.json" <<'PY2'
-          import json, sys
+          (cd new && python3 ../$kinds changes "$at/kinds-old.json" "$at/kinds-new.json" "$at/kinds-changed.json" > /dev/null)
+          python3 -c "import json,sys; json.dump(sys.argv[2:], open(sys.argv[1], 'w'))" "$at/list.json" \
+            "downlight" "black downlight" "white downlight" "led downlight" "spotlight" "wall spotlight" "ceiling spotlight" \
+            "led spotlight" "black spotlight" "uplighter" "wall light" "outdoor wall light" "outdoor light" "lantern"
+          PICWISE_LOOK_KINDS="$at/kinds-changed.json" python3 $look ask "$PWD/new" "$at/list.json" "$at/new.json"
+          python3 - "$at/new.json" <<'PY2'
+          import json, re, sys
           answers = json.load(open(sys.argv[1]))
-          listed = json.load(open("new/data/category_pages.json"))["pages"]
-          short = 0
-          for page in listed:
-              if page["batch"] != 3 or not page.get("query"):
-                  continue
-              row = answers.get(page["query"]) or {}
-              shops = row.get("shops") or []
-              top = shops[0] if shops else ("", 0)
-              share = 100 * top[1] // max(1, len(row.get("ids") or []))
-              short += (row.get("total") or 0) < 8
-              print(f"B3|{page['slug']}|{row.get('total', 0)}|{len(shops)}|{share}% {top[0]}|£{row.get('low', 0):,.0f} £{row.get('middle', 0):,.0f} £{row.get('high', 0):,.0f}|" + " ¦ ".join((row.get("first") or [])[:4]))
-          print(f"batch 3: {sum(1 for page in listed if page['batch'] == 3)} pages, {short} under 8 products")
+          other = re.compile(r"(?i)wall ?light|lantern|uplight|\bup ?(?:and|&|/|-) ?down|bulkhead|post light|pillar|step light|flood ?light|wall lamp|table lamp|floor lamp|pendant|ceiling light|track")
+          for query, row in answers.items():
+              titles = row.get("titles") or []
+              hits = [title for title in titles if other.search(title)]
+              print(f"Q|{query}|{row.get('total', 0)}|named so with another kind's or a direction's word: {len(hits)}|first four: " + " ¦ ".join((row.get("first") or [])[:4]))
+              for title in hits[:40]:
+                  print(f"  H|{query}|{title}")
           PY2
 
       - name: Remove the copies
