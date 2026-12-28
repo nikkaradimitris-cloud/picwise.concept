@@ -1830,6 +1830,18 @@ _NOT_THEN: dict[str, tuple[str, frozenset[str]]] = {
     # "Boys Lie" is a women's label: its cap was the Recommended of "boys hat" (the live site, 28 December 2026).
     **{word: ("lie", frozenset()) for word in _ASK_FOR_A_CHILDS},
 }
+# A name of a kind that a title may say of another of the kind, for the way it shines: an "Uplight/Downlight Wall
+# Light", a "Downlight Lantern", a "table lamp, black, downlight" is a wall light, a lantern, a table lamp, never a downlight.
+# Of the 222 answers of "downlight" 20 were so, three of the first four of "black downlight" (look 145, 29 December 2026). So a
+# product whose own title names one of these is none of that name, unless the search names it too ("downlight wall light"):
+# by name, what a title says, and the search's words that name one of them.
+_NAME_YIELDS_TO: dict[str, tuple[str, frozenset[str]]] = {
+    "downlight": (
+        r"wall[\s-]+(?:lights?|lamps?|lanterns?)|lanterns?|table[\s-]+lamps?|floor[\s-]+lamps?|step[\s-]+lights?|uplights?"
+        r"|up[\s-]*(?:and|&|/)?[\s-]*down[\s-]*lights?",
+        frozenset({"wall", "lantern", "lanterns", "table", "floor", "step", "uplight", "uplights", "up"}),
+    ),
+}
 # Where a search's words are looked for: the fields that name this one product. The
 # keywords and description are marketing text each merchant writes its own way, and a
 # shop's shelf is shared by many products and joins kinds together ("Floor & Table
@@ -1885,6 +1897,9 @@ class _FilterUnit:
     a_colour_among: frozenset[str] = frozenset()
     # Of what is worn, the first colour a title names (`title_colours.first_colours`).
     first_colour: bool = False
+    # Another name of the kind which, when the product's own title says it, the product is in place of this one
+    # (`_NAME_YIELDS_TO`): a "Downlight Lantern" is a lantern.
+    yields_to: re.Pattern[str] | None = None
 
 
 # Words that say what a product has or is made of, never which kind of it it is: they
@@ -2044,6 +2059,15 @@ def _unless(word: str, kind: str = "") -> re.Pattern[str] | None:
     if word not in _NOT_AFTER:
         return None
     return re.compile(rf"(?<!\w)(?:{'|'.join(_NOT_AFTER[word])})[\s-]+{word}(?!\w)", flags=re.IGNORECASE)
+
+
+def _yields_to(word: str, filters: tuple[str, ...]) -> re.Pattern[str] | None:
+    """The other names of the kind a product's title may say, by which it is not one of `word` (`_NAME_YIELDS_TO`); None
+    for a word that yields to none, or when the search names one of them itself."""
+    said, named = _NAME_YIELDS_TO.get(word, ("", frozenset()))
+    if not said or named & set(filters):
+        return None
+    return re.compile(rf"(?<!\w)(?:{said})(?!\w)", flags=re.IGNORECASE)
 
 
 def _line_of_a_kind(kind: str, word: str, following: str) -> tuple[str, int]:
@@ -2344,6 +2368,7 @@ def _filter_units(
                     fields=_KIND_PHRASE_FIELDS if alone else _TITLE_ALONE,
                     beside=None if alone else beside,
                     names=word not in _DESCRIBING_WORDS,
+                    yields_to=_yields_to(word, filters),
                 )
             )
             index += 1
@@ -2367,6 +2392,7 @@ def _filter_units(
                 else _KIND_PHRASE_FIELDS if word in COLOURS else _FILTER_FIELDS,
                 a_colour_among=frozenset(filters) if word in COLOURS else frozenset(),
                 first_colour=colours_in_turn and word in COLOURS,
+                yields_to=_yields_to(word, filters),
             )
         )
         index += 1
@@ -2374,6 +2400,8 @@ def _filter_units(
 
 
 def _carries(unit: _FilterUnit, texts: dict[str, str]) -> bool:
+    if unit.yields_to is not None and unit.yields_to.search(texts.get(_TITLE_ALONE, "")):
+        return False
     text = texts.get(unit.fields, "")
     if unit.a_colour_among:
         maker = maker_with_a_colour(texts.get(_BRAND_ALONE, ""))
