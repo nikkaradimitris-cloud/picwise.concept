@@ -55,6 +55,8 @@ def main(asked: list[str]) -> int:
         if not cards:
             main_part = page[page.find('class="pw-query-line"'):] if 'class="pw-query-line"' in page else page
             print("   SAYS " + _text("<p " + main_part)[:420])
+            if "Black Friday" in words:
+                print("   BLACK FRIDAY " + words[max(0, words.find("Black Friday") - 80):][:3200])
         for card in cards[:3]:
             said = _text(card)
             price = re.search(r"(?:From )?£[\d,]+(?:\.\d\d)?", said)
