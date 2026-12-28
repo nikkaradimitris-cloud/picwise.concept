@@ -13,7 +13,7 @@
 # The repository is public and so is this log: secrets and links never printed; counts, kinds, words of
 # titles and shops' names only.
 #
-# Run: look 131, the next release against the live site: makers in place of a seller's label, the titles' own words, the scents' names
+# Run: look 132, the next release against the live site once more: every large brand alone, for him and for her, the scents
 name: The pages for Google, counted (read-only)
 on:
   push:
@@ -54,6 +54,7 @@ on:
       - 'deployment/server/look_order_options.py'
       - 'deployment/server/look_names_corrected.py'
       - 'deployment/server/look_brand_columns.py'
+      - 'deployment/server/look_brands_to_ask.py'
 permissions:
   contents: read
 concurrency:
@@ -170,6 +171,7 @@ jobs:
           wait
           for side in old new; do (cd new && python3 ../$kinds changes "$at/kinds-live.json" "$at/kinds-$side.json" "$at/changed-$side.json" > "$at/changes-$side.txt"); done
           (cd new && python3 ../$kinds changes "$at/kinds-old.json" "$at/kinds-new.json" "$at/changed-now.json")
+          python3 deployment/server/look_brands_to_ask.py "$PWD/old" deployment/server/all_searches_0.json
           for half in 0 1; do for side in old new; do
             PICWISE_LOOK_KINDS="$at/changed-$side.json" python3 $look ask "$PWD/$side" "deployment/server/all_searches_$half.json" "$at/$side-$half.json" &
           done; done
