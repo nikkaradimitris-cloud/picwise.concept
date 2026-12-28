@@ -1,5 +1,6 @@
 """What the live site's own answers showed on 28 December 2026: a colour of two words, a maker's name that says "boys", the word a
-search gives up first, and two kinds no shop here sells."""
+search gives up first, two kinds no shop here sells, a colour that turned a thing into another, lamps called lights, and a shop's
+words of its sale in a title."""
 from __future__ import annotations
 
 import sys
@@ -10,7 +11,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import test_picwise_whom_it_is_for as whom  # noqa: E402
-from picwise_nlu.concept_understanding import understand_product_query  # noqa: E402
+from picwise_nlu.concept_understanding import annotate_product_concepts, understand_product_query  # noqa: E402
+from picwise_providers.ai_shelves import AI_KEY_COLUMN, key_of  # noqa: E402
+from picwise_providers.normalization import normalize_feed_row_to_provider_product, without_sale_words  # noqa: E402
 from picwise_providers.search_selection import select_provider_products_for_query  # noqa: E402
 
 KNITS = "Apparel & Accessories > Clothing > Shirts & Tops > Sweaters"
@@ -60,6 +63,53 @@ class WordsOf28DecemberTests(unittest.TestCase):
         bed = ("Fixturon Metal Day Bed with Under Bed Storage", "Furniture > Beds & Accessories > Beds & Bed Frames")
         self.assertEqual(self.asked("under bed storage", bed)[0], set())
         self.assertEqual(self.asked("day bed with under bed storage", bed)[0], {bed[0]})
+        # A drawer sold for under a bed is that, and no bed; a school's word says whose a bag is.
+        frames = "Furniture > Beds & Accessories > Beds & Bed Frames"
+        self.assertEqual(annotate_product_concepts("Kids Beds", frames, "Novara Kids Trundle Under Bed Storage Drawer Add On Pine"), {"underbed_storage"})
+        for title in ("Ottoman Bed Frame with 4 Under Bed Storage Drawers", "Fixturon Bed with Underbed Storage Drawer White"):
+            self.assertEqual(annotate_product_concepts("Beds", frames, title), {"bed"}, title)
+        bags = (("Fixturon Kids Backpack Black", "Luggage & Bags > Backpacks"), ("Fixturon Canvas Tote Bag", "Apparel & Accessories > Handbags, Wallets & Cases > Handbags"))
+        self.assertEqual(self.asked("school bag", *bags), ({title for title, _shelf in bags}, ("school",)))
+
+    def test_a_colour_turns_no_thing_into_another(self) -> None:
+        for query, kind, word in (
+            ("navy bag", "bag", "navy"), ("teal towels", "towels", "teal"), ("copper bag", "bag", "copper"), ("pine cabinet", "storage_cabinet", "pine"),
+            ("slim ring", "ring", "slim"), ("slim shorts", "shorts", "slim"), ("teen bag", "bag", "teen"), ("sturdy table", "table", "sturdy"),
+            ("teak pot", "cookware", "teak"), ("rotating tray", "serving_tray", "rotating"), ("charcoal top", "top", "charcoal"), ("mustard top", "top", "mustard"),
+        ):
+            with self.subTest(query=query):
+                reading = understand_product_query(query)
+                self.assertEqual((reading.concept_id, reading.filters), (kind, (word,)))
+        # What is typed for the thing itself is still read as it.
+        for query, kind in (("message gun", "massager"), ("chief knife", "knife_set"), ("alley wheels", "alloy_wheels"), ("table top", "table")):
+            with self.subTest(query=query):
+                self.assertEqual(understand_product_query(query).concept_id, kind)
+
+    def test_a_lamp_is_a_light_to_most(self) -> None:
+        for query, word in (("table light", "table"), ("floor lights", "floor"), ("gold lights", "gold"), ("kids lights", "kids"), ("large light", "large"), ("modern lights", "modern")):
+            with self.subTest(query=query):
+                reading = understand_product_query(query)
+                self.assertEqual((reading.concept_id, reading.filters), ("lamp", (word,)))
+        for query, kind in (("light oak table", "table"), ("table light oak", "table"), ("string lights", "string_lights"), ("light grey sofa", "sofa"), ("grow light", "grow_light")):
+            with self.subTest(query=query):
+                self.assertEqual(understand_product_query(query).concept_id, kind)
+
+    def test_a_shops_words_of_its_sale_are_no_name(self) -> None:
+        for written, named in (
+            ("Fixturon Sofa Bed with Storage Space - Special Deal / 225CM", "Fixturon Sofa Bed with Storage Space - 225CM"),
+            ("Fixturon Corduroy Lounge - In Stock / Dark Green / 2 Units", "Fixturon Corduroy Lounge - Dark Green / 2 Units"),
+            ("Fixturon Wardrobe in Dark Oak Effect Free Delivery", "Fixturon Wardrobe in Dark Oak Effect"), ("Fixturon Bed Frame | Free UK Delivery", "Fixturon Bed Frame"),
+            ("Fixturon Spin Bike BLACK FRIDAY OFFER", "Fixturon Spin Bike"), ("Fixturon TreadmillSPECIAL OFFER", "Fixturon Treadmill"),
+            ("Clearance - Fixturon Diamond Ring", "Fixturon Diamond Ring"), ("Fixturon Headcover And Tees Bundle Deal", "Fixturon Headcover And Tees Bundle Deal"),
+            ("Free Delivery", "Free Delivery"),
+        ):
+            with self.subTest(written=written):
+                self.assertEqual(without_sale_words(written), named)
+        row = {"product_name": "Fixturon Wardrobe Oak Free Delivery", "search_price": "99.00", "aw_deep_link": "https://fixture.example.invalid/out/1", "aw_product_id": "1"}
+        product = normalize_feed_row_to_provider_product(row, provider_key="local_test_fixture")
+        self.assertEqual(product.title, "Fixturon Wardrobe Oak")
+        # The answers asked for it stay under the name the shop wrote.
+        self.assertEqual(product.raw[AI_KEY_COLUMN], key_of("Fixturon Wardrobe Oak Free Delivery", product.brand, row))
 
 
 if __name__ == "__main__":

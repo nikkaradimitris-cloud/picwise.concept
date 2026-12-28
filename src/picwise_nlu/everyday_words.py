@@ -218,7 +218,8 @@ _ON_THE_SHELF: dict[str, tuple[tuple[re.Pattern[str], str], ...]] = {
     "free weights": _rules((r"(?<!\w)(?:weight )?plates?(?!\w)", "weight_plates"), (r"(?<!\w)dumbbells?(?!\w)", "dumbbells"), (r"(?<!\w)kettlebells?(?!\w)", "kettlebell")),
     "ping pong tables": _rules((r"(?<!\w)table(?!\w)", "game_table")),
     "basketball hoops": _rules((r"(?<!\w)(?:hoop|stand|net)(?!\w)", "basketball_hoop")),
-    "beds & bed frames": _rules((r"\A(?!.*(?<!\w)(?:mattress only|headboard only)(?!\w)).*(?<!\w)(?:day ?bed|bed|underbed|bedframe|bunk)(?!\w)", "bed")),
+    "beds & bed frames": _rules((r"\A(?!.*(?<!\w)(?:with|and|bed|beds|day ?bed|bunk)(?!\w).*(?<!\w)under ?bed).*(?<!\w)under ?bed storage drawers?(?!\w)", "underbed_storage"),
+                                (r"\A(?!.*(?<!\w)(?:mattress only|headboard only)(?!\w)).*(?<!\w)(?:day ?bed|bed|underbed|bedframe|bunk)(?!\w)", "bed")),
     "headboards & footboards": _rules((r"(?<!\w)headboard(?!\w)", "headboard")),
     "mattresses": _rules((r"\A(?!.*(?<!\w)(?:topper|protector|cover)(?!\w)).*(?<!\w)mattress(?!\w)", "mattress")),
     "china cabinets & hutches": _rules((r"(?<!\w)(?:cabinet|display unit|hutch|dresser)(?!\w)", "display_cabinet")),
@@ -432,12 +433,25 @@ def second_kind(product_type: str, category: str, title: str, *, an_accessory: b
 _OF_A_TOP = (
     "black|white|grey|gray|red|blue|green|yellow|orange|pink|purple|brown|beige|cream|navy|teal|ivory|khaki|olive|burgundy|lilac|mint|coral|gold|silver|"
     "nude|neon|womens|women's|ladies|mens|men's|girls|boys|kids|maternity|plus size|petite|lace|satin|silk|cotton|linen|mesh|crochet|sequin|velvet|"
+    "charcoal|mustard|rust|tan|camel|sage|plum|emerald|turquoise|maroon|mauve|peach|aqua|lavender|fuchsia|chocolate|mocha|blush|taupe|ecru|wool|cashmere|"
+    "jersey|fleece|leopard|zebra|tartan|gingham|paisley|checked|embroidered|beaded|embellished|fluffy|plain|basic|pretty|cute|nice|holiday|beach|"
     "chiffon|ribbed|denim|leather|halter|halterneck|bardot|corset|wrap|peplum|cami|strappy|asymmetric|backless|sheer|see through|off (?:the )?shoulder|one shoulder|"
     "cold shoulder|long sleeved?|short sleeved?|sleeveless|cropped|oversized|fitted|loose|summer|winter|autumn|spring|party|evening|festival|christmas|"
     "halloween|sparkly|glitter|floral|striped|stripe|leopard print|animal print|polka dot|frill|ruffle|puff sleeve|button up|smart|casual|dressy|"
     "(?:v|square|high|roll|boat|cowl|scoop|crew|round|plunge|funnel|turtle) ?neck|running|cycling|swim|ski|yoga|sports?|training|workout|pilates|dance"
 )
+# What people put before "light" and "lights" when they mean a lamp of any sort: a colour, a material, a look, a size, a room.
+_OF_A_LAMP = (
+    "black|white|grey|gray|gold|golden|silver|brass|bronze|copper|chrome|nickel|pewter|cream|beige|brown|pink|green|navy|antique|aged|brushed|polished|"
+    "satin|matt|matte|smoked|clear|glass|crystal|rattan|wicker|bamboo|wood|wooden|oak|metal|steel|marble|alabaster|concrete|ceramic|fabric|linen|"
+    "velvet|woven|seagrass|modern|contemporary|industrial|vintage|retro|rustic|farmhouse|coastal|nautical|art deco|scandi|scandinavian|boho|tiffany|"
+    "moroccan|traditional|classic|luxury|designer|statement|unusual|quirky|decorative|dimmable|large|big|small|mini|indoor|interior|home|house|"
+    "kids|childrens|children's|nursery|boys|girls|stair|stairs|stairwell|staircase|loft|conservatory|lounge|office"
+)
 _SEARCH_SAYS = _rules(
+    # A lamp is a "light" to most: "table light" listed tables of light oak.
+    (r"(?<!\w)(table|floor|standing|bedside table) light(s?)(?!\w)(?! (?:oak|wood|grey|gray|brown|blue|green|pink))", r"\1 lamp\2"),
+    (rf"\A((?:(?:{_OF_A_LAMP}) (?:and )?)+)light(s?)\Z", r"\1lamp\2"),
     (r"(?<![\w/])(?:1/4|\u00bc)[ -]?zip(?!\w)", "quarter zip"),
     (r"(?<![\w/])(?:1/2|\u00bd)[ -]?zip(?!\w)", "half zip"),
     (r"(?<!\w)nike blazers?(?! (?:trainer|shoe|mid|low|sneaker))(?!\w)", "nike blazer trainers"),

@@ -6,6 +6,11 @@ of this list is read as it is, and where it names nothing the search looks for i
 
 Five makers' names stand among them (Dior, Doro, Dr Martens, Red Wing, Spode): one letter from a door, a spade or wine.
 
+Since 28 December the colours, the woods and the plain describing words that stood before a thing and turned it into another are here
+too: "navy bag" was a nappy bag, "teal towels" tea towels, "pine cabinet" a filing cabinet, "copper bag" a cooler bag, "slim shorts" swim
+shorts, "sturdy table" a study's desk. Each stands in the titles of the shops, counted (look 125). Not "short", which is shorts to some, nor
+what is typed for the thing itself: "strong lights", "metre saw", "chief knife", "alley wheels", "alan key", "silicon gun".
+
 Left out are the words people type for a product: "hover" (hoover), "earnings" (earrings), "beside table" (bedside table),
 "lawn mover", "slow coker", "sweeter" (sweater), "trouser". When kinds are added to the lexicon, `tools/common_words_read_as_kinds.py` finds the new ones.
 """
@@ -13,6 +18,7 @@ from __future__ import annotations
 
 SPELT_RIGHT = frozenset(
     """
+    navy teal copper gray pine slim ruby teen teens pale teak terra sage sturdy rotating charming five ford baggy
     aired airports amplified antiviral aquarius armoured asses babel bachmann backdoor backseat bangla bangs barbed
     barber barbers barclays barra barrington baseless bassett battered battering battersea bears beats beattie beech
     begging being bella belle bello benched bending bends benning bering berks bernie besides bettering betting

@@ -166,6 +166,24 @@ def readable_title(value: Any) -> str:
     return named if len(named.split()) >= 2 else text
 
 
+# What a shop writes into a title of its sale, its delivery or its stock: "... Sofa Bed - Special Deal / 225CM", "... Dark Oak Effect
+# Free Delivery", "TreadmillSPECIAL OFFER", "Clearance - Diamond Ring" (450 titles on 28/12/2026). It is no part of the product's name,
+# and on a card it reads as PicWise's own word for the price.
+_SALE_WORDS_RE = re.compile(
+    r"(?<=\s-\s)(?:in stock|special deal)\s*/\s*"
+    r"|\s+-\s+(?:in stock|special deal)\s*$"
+    r"|^clearance\s+-\s+"
+    r"|(?:\s*[|(-]\s*)?\s*(?:black friday (?:offer|deal|sale)|special offer|free (?:uk )?(?:delivery|shipping|postage))\)?\s*$",
+    re.IGNORECASE,
+)
+
+
+def without_sale_words(title: str) -> str:
+    """The title without its shop's words of a sale, a delivery or a stock."""
+    named = _normalize_text(_SALE_WORDS_RE.sub("", title))
+    return named if len(named.split()) >= 2 else title
+
+
 def _split_currency(price_text: str) -> tuple[str, str]:
     """A price and the currency code written with it: "39.99 GBP" is ("39.99", "GBP"); a
     price without one stays as the feed wrote it, with ""."""
@@ -382,7 +400,7 @@ def normalize_feed_row_to_provider_product(
         raw=payload,
     )
     title, brand = readable_title(title_as_written), _first_non_empty(payload, _BRAND_KEYS)
-    mended = with_letters_mended(title)
+    mended = with_letters_mended(without_sale_words(title))
     if mended != title:
         from .ai_shelves import AI_KEY_COLUMN, key_of
 
