@@ -319,19 +319,26 @@ def _black_friday_html(figures: Mapping[str, Any] | None) -> str:
     whole, cheaper, dearer = int(figures["products"]), int(figures["cheaper"]), int(figures["dearer"])
     same = whole - cheaper - dearer
 
-    def day(name: str) -> str:
-        told = date.fromisoformat(str(figures[name]))
+    def day(name: str, held: Mapping[str, Any] = figures) -> str:
+        told = date.fromisoformat(str(held[name]))
         return f"{told.day} {told:%B}"
 
     parts = (("down", cheaper, "cost less"), ("same", same, "the same"), ("up", dearer, "cost more"))
     bar = "".join(f'<i class="pw-pc-{way}" style="flex:{count} 1 0"></i>' for way, count, _words in parts)
     said = "".join(f'<li><i class="pw-pc-{way}"></i>{_share(count, whole)} {words}</li>' for way, count, words in parts)
     lead = "For most things, no." if same > whole / 2 else "For some things."
+    # One shop's new price list is not what the market did; and a week before is late for the shops that began sooner.
+    of_one = f", {int(figures['dearer_first_shop']):,} of those {dearer:,} at one shop" if 2 * int(figures.get("dearer_first_shop") or 0) > dearer else ""
+    sooner = figures.get("sooner") or {}
+    began = (
+        f" Some had begun sooner: of the {int(sooner['shops']):,} shops followed since {day('from', sooner)}, {int(sooner['shops_cheaper']):,} had cut a price by Cyber Monday."
+        if sooner else ""
+    )
     return (
         '<section class="pw-gp-sec" aria-labelledby="pw-pc-friday"><h2 class="pw-hs-h2" id="pw-pc-friday">Was Black Friday cheaper?</h2>'
-        f"<p>{lead} We followed {whole:,} products in {figures['shops']:,} shops from {day('before')}. At its lowest price from Black Friday to "
-        f"Cyber Monday, {_share(cheaper, whole)} cost less than a week earlier and {_share(dearer, whole)} cost more. The rest did not change. "
-        f"The typical cut was {figures['typical_fall']:.0f}%, and {figures['shops_cheaper']:,} of the {figures['shops']:,} shops made one.</p>"
+        f"<p>{lead} We followed {whole:,} products in {figures['shops']:,} shops from {day('before')}. At their lowest price from Black Friday to "
+        f"Cyber Monday, {_share(cheaper, whole)} cost less than a week earlier and {_share(dearer, whole)} cost more{of_one}. The rest did not change. "
+        f"The typical cut was {figures['typical_fall']:.0f}%, and {figures['shops_cheaper']:,} of the {figures['shops']:,} shops made one.{began}</p>"
         f'<div class="pw-pc-split" aria-hidden="true">{bar}</div><ul class="pw-pc-key">{said}</ul>'
         f"<p>Waiting cost little. On {day('now')}, {_share(int(figures['kept']), cheaper)} of the products that were cut still cost that or less, and "
         f"{_share(int(figures['now_same']), whole)} of all the products cost what they had on Black Friday.</p>"
