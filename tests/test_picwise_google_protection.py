@@ -123,6 +123,11 @@ class DeploymentRoutesTests(_NoFeedMixin, unittest.TestCase):
             [
                 "Disallow: /cron/",
                 "Disallow: /out/",
+                # What a price band or a "More" makes of a search, and the page's own report of one (28 December 2026).
+                "Disallow: /search?*max=",
+                "Disallow: /search?*min=",
+                "Disallow: /search?*shown=",
+                "Disallow: /searched",
                 "Disallow: /subby-proof",
                 "Sitemap: https://picwise.subby.cloud/sitemap.xml",
             ],

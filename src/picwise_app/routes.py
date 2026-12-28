@@ -257,8 +257,11 @@ def answer(environ: dict[str, object], start_response: StartResponse, local_app:
     if path == SEARCH_LOG_PATH:
         # The search page's script reporting a search once the page has loaded in a
         # browser: its words are kept where the server keeps searches (owner,
-        # 2026-11-07; `picwise_app.search_log`), and nowhere else.
-        record_search(parse_qs(str(environ.get("QUERY_STRING", ""))).get("q", [""])[0])
+        # 2026-11-07; `picwise_app.search_log`), and nowhere else. A robot that runs a page's
+        # scripts, as Google's does, is no visitor (28 December 2026: its readings of our own
+        # links stood among the visitors' searches).
+        if not says_it_is_a_robot(environ.get("HTTP_USER_AGENT")):
+            record_search(parse_qs(str(environ.get("QUERY_STRING", ""))).get("q", [""])[0])
         return _response(
             "204 No Content", "application/json; charset=utf-8", b"", start_response, cache_control="no-store"
         )
