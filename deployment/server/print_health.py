@@ -14,6 +14,8 @@ anyway; never a secret, a link or a visitor's search.
 The last lines say which limit was passed, each "over the limit: ...", or "within every
 limit". The daily report tells only those (docs/PICWISE_DAILY_WORK.md):
 - the site's service is not active;
+- the site's own watch has not looked for ten minutes, or it started the site or its front door
+  again since the morning before (the owner reads of it in his message of the day);
 - the night's preparation failed, or the catalogue the site answers from was prepared more
   than `MAX_AGE_HOURS` ago (the site stops showing products at 30 hours), or a shop was
   lost or shrank to less than half;
@@ -53,6 +55,10 @@ PREPARED_NOTE = SHARED / "public" / "prepared.json"
 OFFERS_FILE = SHARED / "offers" / "offers.json"
 PHOTOS_FILE = SHARED / "photos" / "gone.json"
 SPEND_DIR = Path("/srv/picwise/assist/spend")
+# What the site's own watch remembers, and what it started again (`watch_site.py`); told for a day and a little more.
+WATCH_STATE = Path("/run/picwise-watch/state.json")
+WATCH_STARTS = SHARED / "watch" / "starts.jsonl"
+WATCH_HOURS = 26
 CHECKS_NOTE = SHARED / "checks" / "note.json"
 # The catalogue's memory, written by the night's preparation (`picwise-prepare.service`, `--memory`): each
 # shop's rows, products a card can show and products kept, night by night (`shop_nights`).
@@ -216,6 +222,40 @@ def look_at_site(check: Health, runner: Run) -> None:
     release = os.path.basename(os.path.realpath("/srv/picwise/current"))
     check.say(f"site: {active}, since {since or 'unknown'}; release {release}")
     check.limit(active != "active", f"the site's service is {active}")
+
+
+def look_at_watch(check: Health, state: Path | None = None, starts: Path | None = None) -> None:
+    """The site's own watch (`watch_site.py`, every minute since 29 December 2026): that it looks, and what it started again
+    since the morning before. A site that was down and came back is told (the owner's message of the day)."""
+    held = read_json(state or WATCH_STATE)
+    if held is None:
+        check.say("the site's watch: not running on this release")
+        return
+    try:
+        ago = (check.now.timestamp() - float(held.get("at") or 0)) / 60
+    except (TypeError, ValueError):
+        ago = float("inf")
+    told = []
+    try:
+        lines = (starts or WATCH_STARTS).read_text(encoding="utf-8").splitlines()
+    except OSError:
+        lines = []
+    for line in lines:
+        try:
+            entry = json.loads(line)
+        except ValueError:
+            continue
+        hours = hours_since(entry.get("at"), check.now) if isinstance(entry, dict) else None
+        if hours is None or hours > WATCH_HOURS:
+            continue
+        at = str(entry["at"])[11:16]
+        if entry.get("up"):
+            told.append(f"{at} UTC it answered again, after {entry.get('minutes')} minutes")
+        else:
+            told.append(f"{at} UTC the {entry.get('started')} started again")
+    check.say(f"the site's watch: last look {ago:.0f} min ago; " + ("; ".join(told) if told else f"nothing started again in {WATCH_HOURS} h"))
+    check.limit(ago > 10, "the site's watch does not look")
+    check.limit(bool(told), "the site did not answer and its watch started it again")
 
 
 def look_at_preparation(check: Health, runner: Run) -> float | None:
@@ -909,6 +949,7 @@ def look_at_ai(check: Health) -> None:
 def main(*, now: datetime | None = None, runner: Run = run) -> int:
     check = Health((now or datetime.now(timezone.utc)).astimezone(timezone.utc))
     look_at_site(check, runner)
+    look_at_watch(check)
     peak_gb = look_at_preparation(check, runner)
     look_at_shops_kept(check)
     look_at_offers(check, runner)

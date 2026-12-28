@@ -227,8 +227,8 @@ class DeployStepTests(unittest.TestCase):
         # AI's category of the products not asked yet (22/11, the checks' rules 5.5), and the
         # AI's answer to "is it the kind itself" and the quality meter (22/11,
         # docs/PICWISE_KIND_ITSELF_RULES.md 8.2 and 9); the checks' clones and their night's
-        # recording (25/11, the checks' rules 22).
-        self.assertEqual(len(installed), 25)
+        # recording (25/11, the checks' rules 22); the site's own watch (28/12, watch_site.py).
+        self.assertEqual(len(installed), 27)
         self.assertEqual(put_back, installed)
 
     def test_the_step_comes_after_the_preparation_and_before_the_site_restarts(self) -> None:

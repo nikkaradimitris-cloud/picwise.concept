@@ -1,0 +1,12 @@
+# Every minute, from three minutes after the server starts. Installed by deployment/server/deploy.sh.
+[Unit]
+Description=PicWise: look every minute that the site answers
+
+[Timer]
+OnBootSec=3min
+OnActiveSec=1min
+OnUnitInactiveSec=1min
+AccuracySec=5s
+
+[Install]
+WantedBy=timers.target

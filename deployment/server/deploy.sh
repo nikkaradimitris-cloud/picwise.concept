@@ -171,6 +171,11 @@ print(clones, ",".join(map(str, bots)) or "-", "all" if len(bots) == clones else
 ' "$RELEASE/data/checks_clones.json" 2> /dev/null || echo "8 - no") || true
 BOTS_ON=$(echo "${BOTS:--}" | tr ',' ' ' | sed 's/^-$//')
 echo "the checks' bots: ${BOTS_ON:-none} on, of ${CLONES:-8}"
+# The site's own watch, every minute (owner, 2026-12-28: «Όταν πέσει το site δεν θα με ρωτήσεις να το ανεβάσεις
+# θα λύσεις το πρόβλημα αμέσως»); started below, once this release answers.
+for unit in picwise-watch.service picwise-watch.timer; do
+  install -m 644 "$RELEASE/deployment/server/$unit" /etc/systemd/system/
+done
 # The AI layer's services, started below only with its key.
 install -m 644 "$RELEASE/deployment/server/picwise-assist.service" /etc/systemd/system/
 for unit in picwise-families.service picwise-family-jobs.service picwise-family-jobs.timer \
@@ -251,7 +256,8 @@ case "$STATE" in
       picwise-assist.service picwise-families.service picwise-family-jobs.service picwise-family-jobs.timer
       picwise-checks.service picwise-checks.timer picwise-checks@.service picwise-checks@.timer
       picwise-checks-record.service picwise-checks-record.timer picwise-shelves.service picwise-shelves.timer
-      picwise-itself.service picwise-itself.timer picwise-meter.service picwise-meter.timer picwisebots.slice"
+      picwise-itself.service picwise-itself.timer picwise-meter.service picwise-meter.timer picwisebots.slice
+      picwise-watch.service picwise-watch.timer"
     if [ -n "$PREVIOUS" ] && [ -d "$APP/$PREVIOUS" ] && [ "$(readlink -f "$APP/$PREVIOUS")" != "$RELEASE" ]; then
       ln -sfn "$PREVIOUS" "$APP/current.new"
       mv -T "$APP/current.new" "$APP/current"
@@ -328,6 +334,7 @@ if [ "$healthy" != yes ]; then
 fi
 curl -fsS -m 5 "$HEALTH_URL"
 echo
+systemctl enable --now picwise-watch.timer
 # The checks' round goes on (it asks nothing between 03:05 and 05:30 UTC, nor on a night
 # recorded already); started in the background, a round already running is left as it is. Each
 # bot started past its five starts of four hours is let start again (23: systemd's count).
