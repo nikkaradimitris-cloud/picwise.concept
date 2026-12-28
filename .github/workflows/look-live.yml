@@ -18,4 +18,4 @@ jobs:
         with:
           persist-credentials: false
       - run: >-
-          python3 deployment/server/look_live.py "/uk-price-check" "/uk-price-check" "/uk-price-check" "/" "sofa" "/uk/tyres/" "black friday deals"
+          python3 deployment/server/look_live.py "gold lights" "black lights" "brass lights" "glass lights" "grey light" "large lights" "kids lights" "crystal lights" "modern lights" "rattan light" "gold light" "navy bag" "navy bags" "teal towels" "pine cabinet" "slim ring" "copper bag" "teal bag" "slim shorts" "navy blue jumper" "mustard top" "charcoal top" "wool top" "marble top" "strong lights" "cute bag" "pine bowl" "teen bag" "school shoes" "/robots.txt" "/uk/ceiling-lights/"
