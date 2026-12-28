@@ -57,12 +57,11 @@ def read(root: Path, out: Path) -> None:
 
     prepared, began = _prepared(), time.monotonic()
     products, all_fields = prepared.products, prepared.search_fields
-    if (root / "deployment" / "server" / "look_names.py").exists():
-        sys.path.insert(0, str(root / "deployment" / "server"))
-        from look_names import as_this_code_names
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from look_names import as_this_code_names
 
-        products, all_fields, places = as_this_code_names(products, all_fields)
-        print(f"{len(places)} tyres named as this code names them, such as: " + "; ".join(products[place].title for place in places[:6]))
+    products, all_fields, places = as_this_code_names(products, all_fields)
+    print(f"{root.name}: {len(places)} products named as this code names them, such as: " + "; ".join(f"{products[place].title[:50]} [{products[place].brand}]" for place in places[-6:]))
     kinds = [
         sorted(annotate_product_concepts(*product_kind_key(product, fields)))
         for product, fields in zip(products, all_fields)

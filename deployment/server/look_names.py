@@ -25,4 +25,33 @@ def as_this_code_names(products, fields):
         products[place] = product
         fields[place] = _product_search_fields(product)
         places.append(place)
+    try:
+        from picwise_providers.normalization import without_sale_words
+        from picwise_providers.sellers_labels import maker_not_seller
+    except ImportError:
+        return products, fields, places
+    # A shop's words of its sale out of the title, and the maker in place of a seller's label (28/12/2026).
+    for place, product in enumerate(products):
+        title = without_sale_words(product.title)
+        brand = maker_not_seller(title, product.brand)
+        if title != product.title or brand != product.brand:
+            products[place] = product = dataclasses.replace(product, title=title, brand=brand)
+            fields[place] = _product_search_fields(product)
+            places.append(place)
     return products, fields, places
+
+
+def as_this_code_prepares(products, kinds, non_new):
+    """The brands, and the titles' own words, as this code would work them out of these products."""
+    from picwise_providers.brand_list import build_brand_list
+
+    new = [(product, held) for product, held, condition in zip(products, kinds, non_new) if not condition]
+    new_products, new_kinds = [product for product, _held in new], [held for _product, held in new]
+    made = {"brands": build_brand_list(new_products, new_kinds)}
+    try:
+        from picwise_providers.own_words import own_words
+    except ImportError:
+        return made
+    made["own_words"] = own_words(new_products, new_kinds)
+    print(f"{len(made['own_words'])} words of its own titles are read as written: {' '.join(made['own_words'])}")
+    return made

@@ -50,12 +50,12 @@ def ask(root: Path, searches: Path, out: Path) -> None:
             prepared = as_prepared(*args, **kwargs)
             kinds = [changed.get(place, held) for place, held in enumerate(prepared.kinds)]
             sys.path.insert(0, str(Path(__file__).resolve().parent))
-            from look_names import as_this_code_names
+            from look_names import as_this_code_names, as_this_code_prepares
 
             products, fields, _places = as_this_code_names(prepared.products, prepared.search_fields)
             return dataclasses.replace(
                 prepared, kinds=type(prepared.kinds)(kinds), products=type(prepared.products)(products),
-                search_fields=type(prepared.search_fields)(fields),
+                search_fields=type(prepared.search_fields)(fields), **as_this_code_prepares(products, kinds, prepared.non_new),
             )
 
         prepared_catalogue._catalogue_from_payload = with_changes
