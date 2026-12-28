@@ -831,6 +831,44 @@ class CountVisitsTests(unittest.TestCase):
         for words in ("private", "wall-lights", "iphone", "127.0.0.1"):
             self.assertNotIn(words, text.casefold())
 
+    def test_a_press_on_the_page_our_link_led_to_counts_for_that_link(self) -> None:
+        person = '"Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X)"'
+        text = self.printed([
+            f'127.0.0.1 - - [21/Nov/2026:10:00:00 +0000] "GET /uk/laptops/?s=pin HTTP/1.1" 200 5000 "https://www.pinterest.com/" {person}',
+            f'127.0.0.1 - - [21/Nov/2026:10:00:09 +0000] "GET /out/feed?pid=7&q=laptop HTTP/1.1" 302 0 '
+            f'"https://picwise.subby.cloud/uk/laptops/?s=pin" {person}',
+            f'127.0.0.1 - - [21/Nov/2026:10:00:19 +0000] "GET /out/feed?pid=8&q=laptop HTTP/1.1" 302 0 '
+            f'"https://picwise.subby.cloud/uk/laptops/?s=PIN&page=2" {person}',
+            # Moved on to another page of the site: the word is not carried, the press counts for none.
+            f'127.0.0.1 - - [21/Nov/2026:10:01:00 +0000] "GET /out/feed?pid=9&q=my+private+words HTTP/1.1" 302 0 '
+            f'"https://picwise.subby.cloud/search?q=my+private+words" {person}',
+            # A word of no channel, and another site's page that carries a word: neither is a link of ours.
+            f'127.0.0.1 - - [21/Nov/2026:10:02:00 +0000] "GET /out/feed?pid=10 HTTP/1.1" 302 0 '
+            f'"https://picwise.subby.cloud/?s=07700900123" {person}',
+            f'127.0.0.1 - - [21/Nov/2026:10:03:00 +0000] "GET /out/feed?pid=11 HTTP/1.1" 302 0 '
+            f'"https://example.invalid/?s=pin" {person}',
+            # A press that found nothing to send to, and a robot's: not presses of a visitor.
+            f'127.0.0.1 - - [21/Nov/2026:10:04:00 +0000] "GET /out/feed?pid=12 HTTP/1.1" 403 0 '
+            f'"https://picwise.subby.cloud/uk/laptops/?s=pin" "Mozilla/5.0 (compatible; Googlebot/2.1)"',
+        ])
+        self.assertIn(
+            "visits, yesterday (2026-11-21): 1 pages asked by browsers (0 of them searches), 1 arrivals from outside "
+            "(our link pin 1); the shops' buttons pressed 5 (on pages reached by our link pin 2, our link, another word 1); "
+            "asked by robots and tools that say so 1\n",
+            text,
+        )
+        for words in ("private", "laptop", "07700", "iphone", "example", "page=2"):
+            self.assertNotIn(words, text.casefold())
+
+    def test_the_word_of_the_page_a_button_was_pressed_on(self) -> None:
+        self.assertEqual(count_searches.page_word("https://picwise.subby.cloud/uk/laptops/?s=pin"), "our link pin")
+        self.assertEqual(count_searches.page_word("https://picwise.subby.cloud/?s=Ig&x=1"), "our link ig")
+        self.assertEqual(count_searches.page_word("https://picwise.subby.cloud/?s=blog"), "our link, another word")
+        self.assertEqual(count_searches.page_word("https://picwise.subby.cloud/uk/laptops/"), "")
+        self.assertEqual(count_searches.page_word("https://www.pinterest.com/?s=pin"), "")
+        self.assertEqual(count_searches.page_word("-"), "")
+        self.assertEqual(count_searches.page_word(""), "")
+
     def test_a_log_that_cannot_be_read_is_said_and_nothing_else(self) -> None:
         text = self.printed(None)
         self.assertIn("visits: not read (the site's access log could not be read)\n", text)
