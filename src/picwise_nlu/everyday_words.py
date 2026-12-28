@@ -506,8 +506,30 @@ _SEARCH_SAYS = _rules(
 )
 
 
+# Makers by the short names people type, which no title carries: "ysl perfume" listed 2,453 perfumes and "one million" none (the live
+# site, 28 December 2026). A search is read so before anything else is made of it (`resolve_live_search`).
+_MAKERS = _rules(
+    (r"(?<!\w)ysl(?!\w)", "yves saint laurent"),
+    (r"(?<!\w)jpg(?= (?:le|la|scandal|classique|divine|perfume|aftershave|for)(?!\w)|\s*\Z)", "jean paul gaultier"),
+    (r"(?<!\w)d ?(?:&|and) ?g(?= (?:perfume|aftershave|light|the one|k|devotion|intenso|q|pour|for|sunglasses|watch|bag|belt)(?!\w)|\s*\Z)", "dolce gabbana"),
+    (r"(?<!\w)ck(?= (?:perfume|aftershave|watch|bag|jeans|boxers|underwear|t ?shirt|eternity|euphoria|obsession)(?!\w))", "calvin klein"),
+    (r"(?<!\w)tnf(?!\w)", "the north face"),
+    # The bottle says "1 Million"; a "1" alone is dropped from a search, and Lady Million is another perfume.
+    (r"\A((?:paco )?(?:rabanne )?)(?:1|one) million\s*\Z", r"\g<1>1 million perfume"),
+    (r"(?<!\w)one million(?!\w)", "1 million"),
+)
+
+
+def makers_in_full(query: str) -> str:
+    """A search with the makers' short names written out: "ysl libre" as "yves saint laurent libre"."""
+    for words, said in _MAKERS:
+        query = words.sub(said, query)
+    return query
+
+
 def search_in_everyday_words(query: str) -> str:
     """A search with its fractions and joined words written as the vocabulary names them."""
+    query = makers_in_full(query)
     for words, said in _SEARCH_SAYS:
         query = words.sub(said, query)
     return query

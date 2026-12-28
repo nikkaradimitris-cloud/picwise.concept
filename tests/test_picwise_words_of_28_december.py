@@ -12,6 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import test_picwise_whom_it_is_for as whom  # noqa: E402
 from picwise_nlu.concept_understanding import annotate_product_concepts, understand_product_query  # noqa: E402
+from picwise_nlu.everyday_words import makers_in_full  # noqa: E402
 from picwise_providers.ai_shelves import AI_KEY_COLUMN, key_of  # noqa: E402
 from picwise_providers.eligibility import title_not_shown  # noqa: E402
 from picwise_providers.normalization import normalize_feed_row_to_provider_product, without_sale_words  # noqa: E402
@@ -134,6 +135,22 @@ class WordsOf28DecemberTests(unittest.TestCase):
             with self.subTest(query=query):
                 self.assertEqual(self.asked(query, *rows), ({title for title, _shelf in shown}, ()))
         self.assertEqual(select_provider_products_for_query("bed", whom.products(*rows), shown=24).matched_count, 5)
+
+    def test_makers_by_their_short_names(self) -> None:
+        for typed, full in (
+            ("ysl perfume", "yves saint laurent perfume"), ("YSL", "yves saint laurent"), ("jpg le male", "jean paul gaultier le male"), ("jpg", "jean paul gaultier"),
+            ("d&g perfume", "dolce gabbana perfume"), ("D & G", "dolce gabbana"), ("ck perfume", "calvin klein perfume"), ("tnf jacket", "the north face jacket"),
+            ("one million", "1 million perfume"), ("paco rabanne one million", "paco rabanne 1 million perfume"), ("one million perfume", "1 million perfume"),
+            # A file's format, a perfume's own name and a word that only begins so stay.
+            ("convert jpg to png", "convert jpg to png"), ("ck one", "ck one"), ("lady million", "lady million"), ("dg7", "dg7"), ("d & d dice", "d & d dice"),
+        ):
+            with self.subTest(typed=typed):
+                self.assertEqual(makers_in_full(typed), full)
+        perfumes = "Health & Beauty > Personal Care > Cosmetics > Perfume & Cologne"
+        rows = tuple((title, perfumes) for title in ("Yves Saint Laurent Libre Eau de Parfum 50ml", "Paco Rabanne 1 Million Eau de Toilette 50ml", "Paco Rabanne Lady Million Eau de Parfum 30ml", "Viktor & Rolf Flowerbomb Eau de Parfum 50ml"))
+        for query, title in (("ysl perfume", rows[0][0]), ("one million perfume", rows[1][0]), ("flowerbomb", rows[3][0]), ("flowerbomb perfume", rows[3][0])):
+            with self.subTest(query=query):
+                self.assertEqual(self.asked(query, *rows), ({title}, ()))
 
     def test_big_is_large_to_a_shop(self) -> None:
         for query, kind in (("big sofa", "sofa"), ("big wall clock", "wall_clock"), ("big lights", "lamp")):

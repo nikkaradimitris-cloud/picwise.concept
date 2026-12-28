@@ -20,6 +20,7 @@ from picwise_nlu.concept_understanding import (
     suggest_product_names,
     understand_product_query,
 )
+from picwise_nlu.everyday_words import makers_in_full
 from picwise_nlu.product_concepts import get_product_concepts_by_id
 from picwise_search_memory.canonical_registry import get_cached_canonical_vocabulary_registry
 from picwise_search_memory.broad_query_suggestions import (
@@ -457,8 +458,12 @@ def resolve_live_search(
     general word ("furniture") are answered with the first kind's products and the others to choose from
     (`several_kinds`, `general_words`)."""
 
-    with for_the_search(str(query or "")):
-        return _resolve_live_search(query, shown=shown, min_price=min_price, max_price=max_price, fitting_for=fitting_for)
+    asked = str(query or "")
+    full = makers_in_full(asked)
+    with for_the_search(full):
+        found = _resolve_live_search(full, shown=shown, min_price=min_price, max_price=max_price, fitting_for=fitting_for)
+    # The page quotes what was typed: "ysl perfume", never the maker's name written out.
+    return found if full == asked else replace(found, raw_query=asked, display_query=asked if found.display_query == full else found.display_query)
 
 
 def _resolve_live_search(

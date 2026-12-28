@@ -18,7 +18,7 @@ from __future__ import annotations
 
 SPELT_RIGHT = frozenset(
     """
-    navy teal copper gray pine slim ruby teen teens pale teak terra sage sturdy rotating charming five ford baggy
+    navy teal copper gray pine slim ruby teen teens pale teak terra sage sturdy rotating charming five ford baggy flowerbomb spicebomb
     aired airports amplified antiviral aquarius armoured asses babel bachmann backdoor backseat bangla bangs barbed
     barber barbers barclays barra barrington baseless bassett battered battering battersea bears beats beattie beech
     begging being bella belle bello benched bending bends benning bering berks bernie besides bettering betting
