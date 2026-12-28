@@ -1,0 +1,119 @@
+# The trial of the line of Google's taxonomy the AI names for The Happy Puzzle Company's products from their titles
+# alone (the general manager's order, step 1): a joined shop that pays, whose rows carry a title, prices and links and
+# nothing else (look 52190693275), so that only the AI's line from the title could be the category the contract asks
+# of every card: a change of the contract, the owner's; this gives him the numbers first. The server gives the rows'
+# titles and prices (deployment/server/shop_rows_titles.py, read-only), kept in a file on the runner, never printed;
+# GitHub's runner asks Claude Haiku as the night's shelves ask (.github/scripts/trial_titles_lines.py), each answer
+# checked against the taxonomy, then held against his categories' list; the calls stop before the budget below. The
+# SDK is installed from deployment/server/requirements-ai.txt, every package checked against its hash; the key is
+# ANTHROPIC_API_KEY, never printed. Nothing on the server or the site changes.
+#
+# On a push of its own branch that changes the scripts or this file. The repository is public and so is this log: the
+# server's names are masked; the trial prints counts, lines, titles and prices only.
+#
+# Run: 2026-12-28 02:30 Athens, the budget $0.40 (to run again, change this line and push).
+name: Trial, a shop's lines from its titles (read-only, measured only)
+on:
+  push:
+    branches: [claude/trial-puzzle-lines]
+    paths:
+      - '.github/workflows/trial-puzzle-lines.yml'
+      - '.github/scripts/trial_titles_lines.py'
+      - 'deployment/server/shop_rows_titles.py'
+permissions:
+  contents: read
+# Shared with server-setup.yml and server-deploy.yml: never while the server is set up or
+# a release deployed.
+concurrency:
+  group: server-setup
+  cancel-in-progress: false
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Connect with the key, check the server's identity, mask its names
+        id: connect
+        env:
+          SERVER_HOST: ${{ secrets.SERVER_HOST }}
+          SERVER_SSH_KEY: ${{ secrets.SERVER_SSH_KEY }}
+        run: |
+          install -m 700 -d ~/.ssh
+          # A key pasted on Windows may carry carriage returns, which ssh refuses.
+          printf '%s\n' "$SERVER_SSH_KEY" | tr -d '\r' > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          # As server-deploy.yml: the server must show a login the host key pinned in
+          # .github/server-host-key.pin, and every connection below accepts that key only.
+          seen="$RUNNER_TEMP/seen"
+          : > "$seen"
+          ssh -F /dev/null -o BatchMode=yes -o ConnectTimeout=15 -o HostKeyAlgorithms=ssh-ed25519 \
+            -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile="$seen" -o GlobalKnownHostsFile=/dev/null \
+            -o PubkeyAuthentication=no -o PasswordAuthentication=no -o KbdInteractiveAuthentication=no \
+            -o HostbasedAuthentication=no -o GSSAPIAuthentication=no -o LogLevel=QUIET \
+            "ubuntu@$SERVER_HOST" true 2>/dev/null || true
+          host_key=$(awk 'NF >= 3 {print $2, $3; exit}' "$seen")
+          rm -f "$seen"
+          [ -n "$host_key" ] || { echo "the server showed a login no host key"; exit 1; }
+          pin=$(HOST_KEY="$host_key" python3 .github/scripts/host_key_pin.py)
+          expected=$( (grep -v '^#' .github/server-host-key.pin || true) | tr -d '[:space:]')
+          if [ "$pin" != "$expected" ]; then
+            echo "the server does NOT match the pin (reinstalled, or not our server); its pin: $pin"
+            exit 1
+          fi
+          echo "the server matches the pin"
+          echo "picwise-server $host_key" > ~/.ssh/known_hosts_picwise
+          cat > ~/.ssh/config <<EOF
+          Host picwise
+            HostName $SERVER_HOST
+            HostKeyAlias picwise-server
+            UserKnownHostsFile ~/.ssh/known_hosts_picwise
+            StrictHostKeyChecking yes
+            User ubuntu
+            IdentityFile ~/.ssh/deploy_key
+            IdentitiesOnly yes
+            BatchMode yes
+            ConnectTimeout 15
+            ServerAliveInterval 15
+            ServerAliveCountMax 8
+            LogLevel ERROR
+          EOF
+          chmod 600 ~/.ssh/config
+          # The host name resolves to the address, so it is masked like the address.
+          names=$(ssh -n picwise 'hostname; hostname -f; hostname -I')
+          for name in $names; do echo "::add-mask::$name"; done
+          echo "connected"
+      - name: The shop's titles and prices from the server, into a file on the runner
+        id: copy
+        if: steps.connect.outcome == 'success'
+        run: |
+          ssh picwise "sudo systemd-run --quiet --wait --pipe --collect \
+            -p User=picwise -p Group=picwise -p WorkingDirectory=/srv/picwise/current \
+            -p Environment=PYTHONDONTWRITEBYTECODE=1 \
+            -p Nice=10 -p MemoryHigh=1G -p MemoryMax=2G -p RuntimeMaxSec=20min \
+            -p NoNewPrivileges=yes -p ProtectSystem=strict -p ProtectHome=yes -p PrivateTmp=yes \
+            /usr/bin/python3 - 'The Happy Puzzle Company'" < deployment/server/shop_rows_titles.py > "$RUNNER_TEMP/rows.jsonl"
+          echo "rows: $(wc -l < "$RUNNER_TEMP/rows.jsonl")"
+      # The server's Python (Ubuntu 24.04), for which requirements-ai.txt is compiled.
+      - uses: actions/setup-python@v5
+        if: always() && steps.copy.outcome == 'success'
+        with:
+          python-version: '3.12'
+      - name: Install the SDK, every package checked against its hash
+        if: always() && steps.copy.outcome == 'success'
+        run: |
+          python -m venv "$RUNNER_TEMP/ai"
+          "$RUNNER_TEMP/ai/bin/pip" install -q --disable-pip-version-check --no-cache-dir --require-hashes \
+            -r deployment/server/requirements-ai.txt
+          "$RUNNER_TEMP/ai/bin/python" -c "import anthropic, sys; print('anthropic', anthropic.__version__, 'on Python', sys.version.split()[0])"
+      - name: The line the AI names for each title, held against the owner's list
+        if: always() && steps.copy.outcome == 'success'
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          "$RUNNER_TEMP/ai/bin/python" .github/scripts/trial_titles_lines.py "$RUNNER_TEMP/rows.jsonl" --budget 0.40
+      - name: Remove the key and the copies from the runner
+        if: always()
+        run: rm -f ~/.ssh/deploy_key ~/.ssh/config "$RUNNER_TEMP/rows.jsonl"
