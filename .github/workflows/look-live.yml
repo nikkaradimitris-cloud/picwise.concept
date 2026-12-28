@@ -18,4 +18,4 @@ jobs:
         with:
           persist-credentials: false
       - run: >-
-          python3 deployment/server/look_live.py "kids bed" "trundle bed" "kids trundle bed" "novara" "novara under bed storage drawer" "under bed storage" "kids beds" "table light" "floor light" "table lights" "floor lights" "school bag" "ford bag" "sturdy table" "rotating tray" "five drawer cabinet" "charming bag" "pale cream sofa" "eco safe" "terra pot" "/uk/kids-beds/"
+          python3 deployment/server/look_live.py "dog bed" "cat bed" "massage bed" "camp bed" "chair bed" "futon" "mid sleeper" "high sleeper" "car bed" "cot bed" "toddler bed" "z bed" "folding bed" "sofa bed" "big sofa" "big rug" "big mirror" "large mirror" "underbed drawers" "single underbed" "trundle" "garden bed" "raised bed" "truck bed" "led bed" "tv bed"
