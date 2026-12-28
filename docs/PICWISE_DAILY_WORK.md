@@ -31,6 +31,56 @@ ones together, each a line or two with what is proposed; a question keeps its nu
 as it stands is in the handoff («THE OPEN QUESTIONS TO HIM»): every session puts that list, never one of its own,
 and takes a question off it, with his words, the moment he answers.
 
+**ONE MESSAGE A DAY, AND WORK WITHOUT HIM: his words, 28/12, 19:48 and 20:00 Athens**, in his PicWise Project:
+«εργασίες είναι πολλές η κάθε μία τρέχει σε διαφορετική ώρα μου έρχονται διάφορα φορές αναφορές που είναι
+μακροσκελής και έπρεπε να τις διαβάζω πολύ ώρα θα ήθελα κάτι πιο τακτοποιημένο πιο συγκεντρωτικό ... έτσι ώστε
+να μπορώ να εστιάζω σε ένα μήνυμα»; then, shown how it would look: «Όταν πέσει το site δεν θα με ρωτήσεις να το
+ανεβάσεις θα λύσεις το πρόβλημα αμέσως.. ... με δύο λόγια θέλω να δουλεύεις για μένα και σε κάποια σημεία χωρίς
+εμένα». From 29/12:
+
+- **He gets one short message a day, just before 12:00 Athens**, for PicWise and Taxi Hub together, from the
+  scheduled task «Μήνυμα ημέρας: PicWise και Taxi Hub» (`trig_01YDZCy1YGvHGjHG3iVHnoUN`, 11:36; it was Taxi Hub's
+  daily check, which it still does). He answers there, by number; its session does what he said and writes his words
+  in the handoff.
+- **PicWise's part is `docs/MESSAGE_TODAY.md`**, written anew by the day's work (`trig_01N5nhMgVRtua7mUYxzvEG4v`,
+  now «PicWise: δουλειά ημέρας (παρασκήνιο)») by 11:20, its form in the file itself; its receipt in
+  `docs/DAILY_REPORT_SENT.md` as before. The day's work sends him nothing itself: no report, no notification. Its
+  hours: the night and the server 08:00, the posts 10:00, the emails and this file 10:45 to 11:20, the day's work
+  around them to 14:00. Where this document says "the report", from 29/12 it is this file, and the rest goes in the
+  records.
+- **Every other session puts what it has for him on the list «FOR HIS NEXT MESSAGE» below**, never in a message of
+  its own; the day's work carries at most two lines of it a day, the most useful first.
+- **A notification outside the message only for what only he can do and cannot wait:** a payment that failed, a
+  service about to be cut off, a Google sign-in he may not have made, the site still down after 30 minutes of mending.
+- The watchdog («Φύλακας (παρασκήνιο)», `trig_01E5haCx97w1hZoYmGXZWFTL`, 16:00) looks that the message came and that
+  the site answers; it starts the message again, or mends the site, and writes to him only when neither helped.
+
+**FOR HIS NEXT MESSAGE** (a line stays until he answers or it is overtaken; seven days without an answer, the general
+manager decides, unless it is money, an account or a legal text):
+
+1. The search "phone": to show smartphones first, as most people mean, in place of the home's phones (asked 27/12;
+   nothing changed until he answers).
+2. A nightly copy of the price history outside OVHcloud, in a private repository of his GitHub: a new repository and a
+   new secret, his to allow (proposed 27/12, measured 28/12, below).
+
+**IF THE SITE IS DOWN** (his word above). Whoever sees it, the day's work, the day's message, the watchdog or any
+session, mends it at once, before anything else, without asking; he reads of it in the next message, one line.
+
+0. It is down when `https://picwise.subby.cloud/health` fails twice, a minute apart (WebFetch, or the health run).
+1. A release under way (`gh run list --workflow server-deploy.yml --limit 3`)? One that does not answer puts the
+   release before back by itself: wait for its end.
+2. Read what the server says: `gh workflow run server-health.yml --ref ccr-1361f1a7-dcpo60`, and its log.
+3. The server answers and the site does not: run the last green deployment again (`gh run rerun <its id>`): it
+   restarts the site on the same code, prepares nothing, takes minutes.
+4. It fell after a release and a restart does not bring it back: the site's commit before that release goes back on
+   `ccr-1361f1a7-dcpo60` (`git push --force-with-lease`), its run followed to the end.
+5. The server does not answer at all (the health run cannot connect): the account's email and OVHcloud's status page.
+   A payment or a suspension, as on 25/12: only he can pay, so a notification at once, one line, what to press. A
+   failure of theirs: look every 15 minutes; when it lasts past six hours, the domain goes to the backup on Vercel, if
+   the backup answers (its records are kept at Vercel), and comes back the moment the server does.
+6. Up again: every page read from outside (the health run), the cause and the mend in PROGRESS.md and the handoff, and
+   one line in `docs/MESSAGE_TODAY.md` («το site έπεσε 10:12 με 10:20, το σήκωσα»).
+
 **A mend goes on the site without asking when every one of these holds:**
 
 - it corrects what a rule already says (a wrong kind, a wrong card, a page or a check that fails), or
@@ -211,8 +261,8 @@ one that changed does not go out as approved, it is drawn again and shown to him
   both, because it says a price and a count ("24 office chairs in stock", £58.99 at Living and Home);
   it is made to publish only that morning, when the chair is still the Recommended, in stock, at that
   price, and the count is still 24. Look at 10:00 on each of the three days (updateScheduledPost,
-  `draft`; everything else sent back as getScheduledPosts gives it). The session of his Project that
-  made them wakes for the same look at 10:20: whoever finds it done leaves it.
+  `draft`; everything else sent back as getScheduledPosts gives it). From 29/12 the day's work alone does it:
+  the session of his Project that made them no longer wakes for it.
   The laptops' pin leads to `/uk/laptops/?s=pin` since 26/12 (the same four choices; Metricool's id changed
   with it: read it afresh); the chair's goes to `/uk/office-chairs/?s=pin` at its morning's look.
 - **Batch 2:** six posts for 4/1 to 15/1, Monday, Wednesday, Friday, drawn by 2/1, of the shops that pay
@@ -236,6 +286,7 @@ Every day at about 12:00 Greek time a scheduled task starts a new session of Cla
 on this repository. That session follows this file. Its last message is sent to the owner
 by email and to their phone. The owner answers in that session, once a day.
 
+(From 29/12 its hours, its name and what reaches him: «ONE MESSAGE A DAY» above; what follows is how it was.)
 **From 27/11 the day runs as one scheduled task, «PicWise — Ημερήσια αναφορά»** (owner,
 26/11: «Μπορούν όλες οι εργασίες να μαζεύονται σε μία αναφορά?», «Όλα σε 1
 νοικοκυρεμένα», «Ναι φτιάχτο»; his hours: «Στρογγυλή ώρα είναι 8 9 10»). It does the work
