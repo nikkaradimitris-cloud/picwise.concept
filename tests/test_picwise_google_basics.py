@@ -188,8 +188,21 @@ class SitemapTests(_NoCategoriesMixin, _NoFeedMixin, unittest.TestCase):
         _status, _headers, body = _call_wsgi("/robots.txt")
         self.assertIn(f"Sitemap: {_ORIGIN}/sitemap.xml\n", body)
         self.assertNotIn("Disallow: /sitemap", body)
-        self.assertNotIn("Disallow: /search", body)
+        self.assertNotIn("Disallow: /search\n", body)
         self.assertNotIn("Disallow: /uk", body)
+
+    def test_robots_txt_keeps_google_off_the_price_bands_and_on_the_pages(self) -> None:
+        # A price band's or a "More"'s address is the same products cut again; what a search or a page is stays open.
+        _status, _headers, body = _call_wsgi("/robots.txt")
+        rules = [line.split(": ", 1)[1] for line in body.splitlines() if line.startswith("Disallow: ")]
+
+        def kept_off(address: str) -> bool:
+            return any(re.match(re.escape(rule).replace(r"\*", ".*"), address) for rule in rules)
+
+        for address in ("/search?q=sofa&min=100", "/search?q=sofa&max=99.99", "/search?q=sofa&min=100&max=199.99", "/search?q=hoodie&shown=8", "/searched?q=sofa", "/out/feed?id=1"):
+            self.assertTrue(kept_off(address), address)
+        for address in ("/", "/search?q=sofa", "/search?q=mini%20fridge", "/search?q=max%20factor", "/uk/sofas/", "/uk/sofas/?page=2", "/uk-price-check", "/sitemap.xml", "/about"):
+            self.assertFalse(kept_off(address), address)
 
 
 class IconTests(_NoFeedMixin, unittest.TestCase):

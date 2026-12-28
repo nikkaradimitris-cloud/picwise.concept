@@ -68,15 +68,28 @@ INDEXNOW_KEY = "edda8b0182de82ec33ac6e99518bd69a"
 INDEXNOW_PATH = f"/{INDEXNOW_KEY}.txt"
 # Crawlers stay off the redirect to the shops, which records a click, and off the two
 # routes that act when called. The search is not blocked: its pages carry `noindex`,
-# which Google reads only on a page it may fetch (the spec, section 2).
-_ROBOTS_RULES = ("User-agent: *", "Disallow: /out/", "Disallow: /subby-proof", "Disallow: /cron/")
+# which Google reads only on a page it may fetch (the spec, section 2). But for what a
+# price band or a "More" makes of it (`min`, `max`, `shown`): the same products cut
+# again, without end, which Google had begun to read in place of new pages (62 of the 250
+# pages it asked on 28 December 2026, `nofollow` or not). "Use robots.txt to disallow
+# crawling of faceted navigation URLs" (developers.google.com/crawling/docs/faceted-navigation).
+_ROBOTS_RULES = (
+    "User-agent: *",
+    "Disallow: /out/",
+    "Disallow: /subby-proof",
+    "Disallow: /cron/",
+    "Disallow: /search?*min=",
+    "Disallow: /search?*max=",
+    "Disallow: /search?*shown=",
+    "Disallow: /searched",
+)
 # What a robot, a link's preview or a tool says it is, in the line where a browser names itself. Not every
 # robot listens to `robots.txt`: on 2026-12-26, hours after the categories' pages opened, one asked 1,750 of the
 # shops' buttons, and a shop's network counts whoever follows them as a visitor's click. "Cubot" is a phone.
 _ROBOT = re.compile(
     r"(?<!cu)bot\b|crawl|spider|slurp|external(?:hit|agent|fetcher)|headless|lighthouse|^whatsapp/|scrapy|"
     r"\bcurl/|\bwget/|python-|python/|aiohttp|httpx|libwww|go-http-client|okhttp|java/|axios|node-fetch|"
-    r"claude|anthropic|perplexity",
+    r"claude|anthropic|perplexity|googleother|\bgoogle-[a-z]",
     re.IGNORECASE,
 )
 
