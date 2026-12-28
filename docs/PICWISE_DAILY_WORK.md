@@ -183,7 +183,10 @@ limit, 91 pages answered).
    own device (the browser asks one public list of the night's lower prices and compares its own
    favourites; none of them is sent, as the privacy page promises); its words and look, and one
    sentence of the privacy page, are his. A notice that brings the visitor back (a browser's push, an
-   email) keeps personal data: his, once the first shows use.
+   email) keeps personal data: his, once the first shows use. **The first built 28/12 behind
+   `data/price_drops_switch.json`, off, on `claude/price-drops`** (the list `/price-drops.json`, 5,585
+   products and 43 KB on the catalogue of 27/12; the browser's script of its own; the panel's "▼ … now"):
+   put to him with a picture and the privacy page's sentence on a day he is written to anyway.
 7. **The next round of applications at Awin,** when step 1 is on the site and step 3 counts 200
    visits a week: his yes is given (25/12). Of the 67 answers to the first, 54 were no, and by his
    rule of 21/11 a shop that says no leaves the site: so not before.
