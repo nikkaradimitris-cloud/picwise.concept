@@ -18,4 +18,4 @@ jobs:
         with:
           persist-credentials: false
       - run: >-
-          python3 deployment/server/look_live.py "black friday deals" "january sales" "deals" "black friday deals" "sales" "boxing day sale" "black friday" "/uk/winter-tyres/" "/uk/chests-of-drawers/" "/uk/boxing-gloves/" "/uk/kettlebells/" "/uk/ram/" "/uk/memory-cards/" "/uk/bracelets/" "/uk-price-check"
+          python3 deployment/server/look_live.py "/uk-price-check" "/uk-price-check" "/uk-price-check" "/" "sofa" "/uk/tyres/" "black friday deals"
