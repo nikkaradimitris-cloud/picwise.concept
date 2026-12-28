@@ -254,7 +254,7 @@ function isFavourite(id){return favourites().some(function(item){return item.id=
    nothing. */
 var favouritesButton=document.getElementById("pw-favourites-button");
 var dropsAt=favouritesButton?clean(favouritesButton.getAttribute("data-drops"),100):"";
-/* A card's price as a favourite keeps it ("89.99 GBP", "\u00a31,299.00"): pounds only. */
+/* A card's price as a favourite keeps it, a number with its currency: pounds only. */
 function pence(text){
   var words=String(text||"");
   if(!/\u00a3|\bGBP\b/i.test(words)){return null;}
