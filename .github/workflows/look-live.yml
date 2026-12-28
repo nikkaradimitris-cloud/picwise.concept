@@ -18,4 +18,4 @@ jobs:
         with:
           persist-credentials: false
       - run: >-
-          python3 deployment/server/look_live.py "dog bed" "cat bed" "massage bed" "camp bed" "chair bed" "futon" "mid sleeper" "high sleeper" "car bed" "cot bed" "toddler bed" "z bed" "folding bed" "sofa bed" "big sofa" "big rug" "big mirror" "large mirror" "underbed drawers" "single underbed" "trundle" "garden bed" "raised bed" "truck bed" "led bed" "tv bed"
+          python3 deployment/server/look_live.py "one million perfume" "one million" "1 million" "ysl perfume" "yves saint laurent" "black opium" "dior sauvage" "sauvage" "aventus" "good girl perfume" "jpg le male" "jean paul gaultier" "ck one" "boss bottled" "la vie est belle" "miss dior" "baccarat rouge" "flowerbomb" "daisy perfume" "invictus" "versace eros" "armani code" "acqua di gio" "tom ford perfume" "jo malone" "lancome" "burberry her" "chanel no 5" "coco mademoiselle" "d&g perfume" "dolce and gabbana" "light blue perfume" "aftershave" "mens aftershave" "perfume gift set" "polo ralph lauren perfume" "jimmy choo perfume" "lynx africa"
