@@ -39,6 +39,7 @@ from picwise_search.price_words import asked  # noqa: E402
 from picwise_surface.category_pages import PREFIX, department_href_of, indexed_paths, open_page  # noqa: E402
 from picwise_surface.category_view import render_category_page  # noqa: E402
 from picwise_surface.price_check import asks_for_a_sale, current_price_check, price_check_now, render_price_check  # noqa: E402
+from picwise_surface import price_drops  # noqa: E402
 from picwise_surface.seo import (  # noqa: E402
     GOOGLE_PROOF_PATH,
     INDEXABLE_PATHS,
@@ -317,6 +318,16 @@ def answer(environ: dict[str, object], start_response: StartResponse, local_app:
         )
         body = html.encode("utf-8")
         return _response("200 OK", "text/html; charset=utf-8", body, start_response)
+
+    if path == price_drops.PATH and price_drops.price_drops_on():
+        # The night's lower prices for the visitor's own browser to compare its favourites with, behind its switch, off
+        # (`picwise_surface.price_drops`; the general manager's order, step 6): while off, an address like any unknown one.
+        drops_body = price_drops.tonights_body()
+        if drops_body is None:
+            return _response("503 Service Unavailable", "application/json; charset=utf-8", b'{"drops":null}',
+                             start_response, cache_control="no-store")
+        return _response("200 OK", "application/json; charset=utf-8", drops_body, start_response,
+                         cache_control=price_drops.CACHE_CONTROL)
 
     if path == "/out/feed":
         if says_it_is_a_robot(environ.get("HTTP_USER_AGENT")):
