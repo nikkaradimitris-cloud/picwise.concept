@@ -91,6 +91,7 @@ def ask(root: Path, searches: Path, out: Path) -> None:
             "unmatched": [str(term) for term in (answer.provider_feed_unmatched_query_terms or ())],
             "partial": [[str(term), int(count)] for term, count in (answer.provider_feed_partially_matched_terms or ())],
             "recommended": str(answer.provider_feed_decision_status or ""),
+            "rank": (sum(1 for price in prices if price < (parse_price_amount(str(products[0].get("price_text") or "")) or 0.0)) / max(1, len(prices) - 1)) if products else 0,
             "ms": round(1000 * took),
             "first": [f"{str(product.get('title') or '')[:64]} [{product.get('price_text')} {str(product.get('merchant_name') or '')[:12]}]" for product in products[:int(os.environ.get("PICWISE_LOOK_FIRST", "6"))]],
         }

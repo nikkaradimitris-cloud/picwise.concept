@@ -13,7 +13,7 @@
 # The repository is public and so is this log: secrets and links never printed; counts, kinds, words of
 # titles and shops' names only.
 #
-# Run: look 142, how far the Recommended stands from the middle price
+# Run: look 143, the Recommended from the middle half of the prices, without and with a barcode
 name: The pages for Google, counted (read-only)
 on:
   push:
@@ -176,12 +176,15 @@ jobs:
           for side in live new; do python3 $kinds read "$PWD/$side" "$at/kinds-$side.json" & done
           wait
           (cd new && python3 ../$kinds changes "$at/kinds-live.json" "$at/kinds-new.json" "$at/changed-new.json" > "$at/changes-new.txt")
-          for half in 0 1; do
-            PICWISE_LOOK_KINDS="$at/changed-new.json" python3 $look ask "$PWD/new" "deployment/server/all_searches_$half.json" "$at/new-$half.json" &
-          done
+          for way in off on; do for half in 0 1; do
+            PICWISE_RECOMMENDED_WITHOUT_CODE=$way PICWISE_LOOK_KINDS="$at/changed-new.json" python3 $look ask "$PWD/new" "deployment/server/all_searches_$half.json" "$at/$way-$half.json" &
+          done; done
           wait
-          python3 -c "import json,sys; a,b,o=sys.argv[1:]; json.dump({**json.load(open(a)),**json.load(open(b))},open(o,'w'))" "$at/new-0.json" "$at/new-1.json" "$at/new.json"
-          python3 deployment/server/look_recommended_far.py "$at/new.json" 160
+          for way in off on; do
+            python3 -c "import json,sys; a,b,o=sys.argv[1:]; json.dump({**json.load(open(a)),**json.load(open(b))},open(o,'w'))" "$at/$way-0.json" "$at/$way-1.json" "$at/$way.json"
+            echo "== a Recommended without a barcode: $way"
+            python3 deployment/server/look_recommended_far.py "$at/$way.json" 70
+          done
 
       - name: Remove the copies
         if: always()

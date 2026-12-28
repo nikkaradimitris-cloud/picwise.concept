@@ -35,9 +35,15 @@ def main(argv: list[str]) -> int:
     told.sort(key=lambda entry: -entry[0])
     for limit in (1.25, 1.5, 2, 3):
         print(f"R|over {limit} times from the middle|{sum(1 for entry in told if entry[0] > limit)} of {count} different answers with a Recommended")
+    outside = [entry for entry in told if not 0.25 <= entry[3].get("rank", 0.5) <= 0.75]
+    print(f"R|outside the middle half of its answer's prices|{len(outside)} of {count}")
+    none = [(query, row) for query, row in answers.items() if row.get("total", 0) >= 4 and row.get("recommended") != "recommended"]
+    print(f"R|answers of four or more with no Recommended|{len(none)} of {sum(1 for row in answers.values() if row.get('total', 0) >= 4)} searches")
+    for query, row in sorted(none, key=lambda entry: -entry[1]["total"])[:shown]:
+        print(f"R0|{query}|{row['total']}|middle £{row['middle']:,.0f}|{row['first'][0] if row.get('first') else ''}")
     for far, ratio, query, row in sorted(told, key=lambda entry: -entry[3]["total"] if entry[0] > 1.5 else 1)[:shown]:
         if far > 1.5:
-            print(f"R|{query}|{row['total']}|middle £{row['middle']:,.0f}, the Recommended {ratio:.2f} of it|{row['first'][0]}")
+            print(f"R|{query}|{row['total']}|middle £{row['middle']:,.0f}, the Recommended {ratio:.2f} of it, dearer than {100 * row.get('rank', 0):.0f}%|{row['first'][0]}")
     return 0
 
 
