@@ -13,7 +13,7 @@
 # The repository is public and so is this log: secrets and links never printed; counts, kinds, words of
 # titles and shops' names only.
 #
-# Run: look 129, the names in our own titles that a search corrects into another thing, and makers' names
+# Run: look 130, the brand columns that name no maker, and the names once more without the things that change behind any word
 name: The pages for Google, counted (read-only)
 on:
   push:
@@ -53,6 +53,7 @@ on:
       - 'deployment/server/look_preorders.py'
       - 'deployment/server/look_order_options.py'
       - 'deployment/server/look_names_corrected.py'
+      - 'deployment/server/look_brand_columns.py'
 permissions:
   contents: read
 concurrency:
@@ -164,7 +165,8 @@ jobs:
           PYTHONDONTWRITEBYTECODE: "1"
           PICWISE_LOOK_GROUPS: "500"
         run: |
-          (cd new && python3 ../deployment/server/look_names_corrected.py)
+          (cd new && python3 ../deployment/server/look_brand_columns.py)
+          (cd new && python3 ../deployment/server/look_names_corrected.py | grep -E '^NAMES|^B\|')
 
       - name: Remove the copies
         if: always()

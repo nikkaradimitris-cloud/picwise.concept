@@ -15,8 +15,8 @@ from pathlib import Path
 
 sys.path[:0] = [str(Path.cwd()), str(Path.cwd() / "src")]
 BEHIND = (
-    "bag bags light lights lamp table chair sofa bed shoes boots trainers dress top jacket coat hat scarf jumper shirt shorts jeans watch ring necklace "
-    "perfume aftershave tv laptop monitor phone case set knife pot pan box cabinet shelf desk mirror rug towel curtains cushion toy game console "
+    "bag bags lamp lamps table chair sofa bed shoes boots trainers dress jacket coat hat scarf jumper shirt shorts jeans watch ring necklace "
+    "perfume aftershave tv laptop monitor phone set knife pot pan box cabinet shelf desk mirror rug towel curtains cushion toy game console "
     "controller headphones speaker camera drill saw tool ladder bike helmet gloves socks wallet belt tyres golf putter driver ball clubs trolley"
 ).split()
 
@@ -90,7 +90,7 @@ def main() -> int:
         print(f"P|{phrase}|{len(titles)}|{Count(kind for _title, kinds in titles for kind in kinds or ()).most_common(4)}|{titles[0][0][:70] if titles else ''}")
     for word, number, kind, kinds in alone[:330]:
         print(f"A|{word}|{number}|{kind}|{kinds}")
-    for word, number, changed in behind[:330]:
+    for word, number, changed in behind[:600]:
         print(f"B|{word}|{number}|{len(changed)}|{' '.join(changed[:6])}")
     return 0
 
