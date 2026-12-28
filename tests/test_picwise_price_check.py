@@ -179,9 +179,15 @@ class PageTests(unittest.TestCase):
                    "cheaper": 40, "dearer": 30, "shops_cheaper": 9, "shops_dearer": 5, "typical_fall": 6.6, "kept": 30,
                    "now_cheaper": 60, "now_same": 910, "now_dearer": 30}
         words = " ".join(unescape(re.sub(r"<[^>]+>", " ", price_check._black_friday_html(figures))).split())
-        self.assertIn("We followed 1,000 products in 40 shops from 20 November. At its lowest price from Black Friday to Cyber Monday, 4% cost less "
+        self.assertIn("We followed 1,000 products in 40 shops from 20 November. At their lowest price from Black Friday to Cyber Monday, 4% cost less "
                       "than a week earlier and 3% cost more.", words)
         self.assertIn("The typical cut was 7%, and 9 of the 40 shops made one.", words)
+        self.assertNotIn("at one shop", words)
+        # One shop's new price list is not told as what the market did, nor a week before as the day every sale began.
+        figures.update(dearer_first_shop=25, sooner={"from": "2026-11-13", "shops": 30, "shops_cheaper": 14})
+        words = " ".join(unescape(re.sub(r"<[^>]+>", " ", price_check._black_friday_html(figures))).split())
+        self.assertIn("4% cost less than a week earlier and 3% cost more, 25 of those 30 at one shop. The rest did not change.", words)
+        self.assertIn("Some had begun sooner: of the 30 shops followed since 13 November, 14 had cut a price by Cyber Monday.", words)
         self.assertIn("4% cost less 93% the same 3% cost more", words)
         self.assertIn("On 27 December, 75% of the products that were cut still cost that or less, and 91% of all the products cost what they had on Black Friday.", words)
         self.assertIn("The largest chains are not among the shops PicWise reads.", words)
@@ -192,6 +198,8 @@ class PageTests(unittest.TestCase):
         self.assertEqual(kept["now_cheaper"] + kept["now_same"] + kept["now_dearer"], kept["products"])
         self.assertLessEqual(kept["kept"], kept["cheaper"])
         self.assertLessEqual(kept["shops_cheaper"], kept["shops"])
+        self.assertLessEqual(kept["dearer_first_shop"], kept["dearer"])
+        self.assertLessEqual(kept["sooner"]["shops_cheaper"], kept["sooner"]["shops"])
 
     def test_it_promises_nothing(self) -> None:
         for word in ("best", "cheapest in the uk", "hurry", "deal", "comparison"):
@@ -235,6 +243,17 @@ class AddressTests(unittest.TestCase):
                 leads = there and check is not None
                 self.assertEqual(said[0][0], "302 Found" if leads else "200 OK", query)
                 self.assertEqual(said[0][1].get("Location"), "/uk-price-check" if leads else None, query)
+
+    def test_a_worker_that_has_not_come_to_it_works_it_out_for_the_search(self) -> None:
+        said: list[tuple[str, dict[str, str]]] = []
+        kept = {"when": None, "pages": 0, "check": None}
+        with patch.dict(price_check._KEPT, kept), patch("picwise_providers.state.loaded_prepared_at", return_value=WHEN), patch(
+            "picwise_app.routes.home_store_on", return_value=True
+        ), patch.object(price_check, "refresh_price_check", side_effect=lambda: price_check._KEPT.update(when=WHEN, pages=0, check=_check())) as work:
+            b"".join(app({"REQUEST_METHOD": "GET", "PATH_INFO": "/search", "QUERY_STRING": "q=black+friday+deals", "wsgi.url_scheme": "https",
+                          "SERVER_NAME": "localhost", "SERVER_PORT": "443", "wsgi.input": io.BytesIO(b"")},
+                         lambda status, headers: said.append((status, dict(headers)))))
+        self.assertEqual((said[0][0], said[0][1].get("Location"), work.call_count), ("302 Found", "/uk-price-check", 1))
 
     def test_a_night_without_them(self) -> None:
         site = self._site(None)

@@ -11,6 +11,7 @@ from .broken_letters import with_letters_mended
 from .contracts import ProviderProduct
 from .decision_labels import parse_price_amount
 from .product_condition import settled_condition
+from .sellers_labels import maker_not_seller
 
 _HTTP_URL_RE = re.compile(r"^https?://[a-z0-9.-]+\.[a-z]{2,}(?:[/?#].*)?$", flags=re.IGNORECASE)
 
@@ -164,6 +165,24 @@ def readable_title(value: Any) -> str:
     text = _normalize_text(_CUT_CODE_RE.sub("", _CUT_INCHES_RE.sub('"', text.rstrip())))
     named = _MOST_POPULAR_RE.sub("", _WRAPPING_END_RE.sub("", text)).rstrip()
     return named if len(named.split()) >= 2 else text
+
+
+# What a shop writes into a title of its sale, its delivery or its stock: "... Sofa Bed - In Stock / 225CM", "... Dark Oak Effect
+# Free Delivery", "TreadmillSPECIAL OFFER", "Clearance - Diamond Ring" (240 titles on 28/12/2026). It is no part of the product's name,
+# and on a card it reads as PicWise's own word for the price. "First 5 Orders" and "BF Sale" stay: they say what its price is.
+_SALE_WORDS_RE = re.compile(
+    r"(?<=\s-\s)in stock\s*/\s*"
+    r"|\s+-\s+in stock\s*$"
+    r"|^clearance\s+-\s+"
+    r"|(?:\s*[|(-]\s*)?\s*(?:black friday (?:offer|deal|sale)|special offer|free (?:uk )?(?:delivery|shipping|postage))\)?\s*$",
+    re.IGNORECASE,
+)
+
+
+def without_sale_words(title: str) -> str:
+    """The title without its shop's words of a sale, a delivery or a stock."""
+    named = _normalize_text(_SALE_WORDS_RE.sub("", title))
+    return named if len(named.split()) >= 2 else title
 
 
 def _split_currency(price_text: str) -> tuple[str, str]:
@@ -382,13 +401,14 @@ def normalize_feed_row_to_provider_product(
         raw=payload,
     )
     title, brand = readable_title(title_as_written), _first_non_empty(payload, _BRAND_KEYS)
-    mended = with_letters_mended(title)
-    if mended != title:
+    mended = with_letters_mended(without_sale_words(title))
+    maker = maker_not_seller(mended, brand)
+    if mended != title or maker != brand:
         from .ai_shelves import AI_KEY_COLUMN, key_of
 
-        # The answers given for it stay under the name the shop wrote.
+        # The answers given for it stay under the name and the brand the shop wrote.
         payload[AI_KEY_COLUMN] = key_of(title, brand, payload)
-        title = mended
+        title, brand = mended, maker
     price_text, currency = _price_and_currency(payload)
     # A description that says "Refurbished Yes" beside a column that says "new" on every row of its shop.
     condition = settled_condition(payload)

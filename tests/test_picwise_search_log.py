@@ -130,10 +130,11 @@ class KeepingTests(unittest.TestCase):
             self.assertEqual(read_search_log(folder, date(2026, 11, 7)), ["fridge"])
 
 
-def _wsgi(path: str, query_string: str) -> tuple[str, dict[str, str], bytes]:
+def _wsgi(path: str, query_string: str, agent: str = "") -> tuple[str, dict[str, str], bytes]:
     from api.index import app
 
     environ = {
+        "HTTP_USER_AGENT": agent,
         "REQUEST_METHOD": "GET",
         "PATH_INFO": path,
         "QUERY_STRING": query_string,
@@ -163,6 +164,16 @@ class EndpointTests(unittest.TestCase):
             today = datetime.now(timezone.utc).date()
             self.assertEqual(read_search_log(folder, today), ["air fryer"])
 
+    def test_a_robot_that_runs_the_pages_scripts_is_no_visitor(self) -> None:
+        # Google's readers run a page's scripts: their readings of our own links stood among the visitors' searches.
+        phone = "Mozilla/5.0 (Linux; Android 6.0.1; Nexus 5X Build/MMB29P) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36"
+        with _Folder() as folder:
+            for robot in (f"{phone} (compatible; Googlebot/2.1; +http://www.google.com/bot.html)", f"{phone} (compatible; GoogleOther)",
+                          f"{phone} (compatible; Google-InspectionTool/1.0;)", "Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)"):
+                self.assertEqual(_wsgi(SEARCH_LOG_PATH, "q=sofa", robot)[0], "204 No Content", robot)
+            self.assertEqual(_wsgi(SEARCH_LOG_PATH, "q=kettle", phone)[0], "204 No Content")
+            self.assertEqual(read_search_log(folder, datetime.now(timezone.utc).date()), ["kettle"])
+
     def test_without_a_folder_it_answers_the_same_and_keeps_nothing(self) -> None:
         previous = os.environ.pop(SEARCH_LOG_DIR_ENV, None)
         try:
@@ -182,7 +193,9 @@ class EndpointTests(unittest.TestCase):
         try:
             with _Folder() as folder:
                 url = f"http://127.0.0.1:{server.server_address[1]}{SEARCH_LOG_PATH}?q=kettle"
-                with urllib.request.urlopen(url, timeout=10) as answer:
+                # Asked as a browser names itself: a tool that says it is one is no visitor.
+                asked = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/140.0.0.0 Safari/537.36"})
+                with urllib.request.urlopen(asked, timeout=10) as answer:
                     self.assertEqual(answer.status, 204)
                     self.assertEqual(answer.headers["Cache-Control"], "no-store")
                 self.assertEqual(read_search_log(folder, datetime.now(timezone.utc).date()), ["kettle"])

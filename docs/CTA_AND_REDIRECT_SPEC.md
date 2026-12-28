@@ -56,4 +56,11 @@ At minimum, system must track:
 
 - Redirect fallback policy for provider downtime: TODO
 - Retry behavior and timeout values: TODO
-- URL signing/attribution parameter strategy: TODO
+- Attribution parameter (the general manager's order, step 3, its second half, 2026-12-28): a
+  button pressed on the page one of PicWise's own links led to (`?s=pin`, `?s=ig`) passes that
+  link's word on to Awin as the click's reference (`clickref=pin`), so that a commission says which
+  channel brought it; only a page of PicWise's own and only a word of its channels count, read from
+  the page the browser names as the one it leaves; nothing of the visitor, no cookie, nothing kept;
+  the destination stays Awin's own address. Behind its switch, off until the owner's «ανέβασε»
+  (`data/channel_word_switch.json`; `picwise_app.channel_word`).
+- URL signing: TODO

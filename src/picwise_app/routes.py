@@ -26,6 +26,7 @@ from .app import (  # noqa: E402
     NOINDEX_HEADER,
     SECURITY_HEADERS,
 )
+from . import channel_word  # noqa: E402
 from .buying_routes import render_best_slug_html, render_buying_sitemap_xml  # noqa: E402
 from .prepared_renewal import RENEWAL_PATH, request_prepared_feed_renewal  # noqa: E402
 from .search_log import SEARCH_LOG_PATH, record_search  # noqa: E402
@@ -38,6 +39,7 @@ from picwise_search.price_words import asked  # noqa: E402
 from picwise_surface.category_pages import PREFIX, department_href_of, indexed_paths, open_page  # noqa: E402
 from picwise_surface.category_view import render_category_page  # noqa: E402
 from picwise_surface.price_check import asks_for_a_sale, current_price_check, price_check_now, render_price_check  # noqa: E402
+from picwise_surface import price_drops  # noqa: E402
 from picwise_surface.seo import (  # noqa: E402
     GOOGLE_PROOF_PATH,
     INDEXABLE_PATHS,
@@ -256,8 +258,11 @@ def answer(environ: dict[str, object], start_response: StartResponse, local_app:
     if path == SEARCH_LOG_PATH:
         # The search page's script reporting a search once the page has loaded in a
         # browser: its words are kept where the server keeps searches (owner,
-        # 2026-11-07; `picwise_app.search_log`), and nowhere else.
-        record_search(parse_qs(str(environ.get("QUERY_STRING", ""))).get("q", [""])[0])
+        # 2026-11-07; `picwise_app.search_log`), and nowhere else. A robot that runs a page's
+        # scripts, as Google's does, is no visitor (28 December 2026: its readings of our own
+        # links stood among the visitors' searches).
+        if not says_it_is_a_robot(environ.get("HTTP_USER_AGENT")):
+            record_search(parse_qs(str(environ.get("QUERY_STRING", ""))).get("q", [""])[0])
         return _response(
             "204 No Content", "application/json; charset=utf-8", b"", start_response, cache_control="no-store"
         )
@@ -279,8 +284,9 @@ def answer(environ: dict[str, object], start_response: StartResponse, local_app:
         params = parse_qs(query_string)
         query = params.get("q", [""])[0]
         source_page = "results" if path == "/results" else "search"
-        if asks_for_a_sale(query) and home_store_on() and current_price_check() is not None:
-            # "January sales": what fell in price tonight, counted, in place of what a shop calls a sale.
+        if asks_for_a_sale(query) and home_store_on() and price_check_now() is not None:
+            # "January sales": what fell in price tonight, counted, in place of what a shop calls a sale. Worked out here by a
+            # worker that has not come to it yet: after a release two of the three said "No products found" for minutes.
             start_response("302 Found", [("Location", PRICE_CHECK_PATH), ("Content-Length", "0"), ("Cache-Control", "no-store"), *SECURITY_HEADERS])
             return [b""]
         offer_id = params.get("offer", [""])[0].strip()
@@ -312,6 +318,16 @@ def answer(environ: dict[str, object], start_response: StartResponse, local_app:
         )
         body = html.encode("utf-8")
         return _response("200 OK", "text/html; charset=utf-8", body, start_response)
+
+    if path == price_drops.PATH and price_drops.price_drops_on():
+        # The night's lower prices for the visitor's own browser to compare its favourites with, behind its switch, off
+        # (`picwise_surface.price_drops`; the general manager's order, step 6): while off, an address like any unknown one.
+        drops_body = price_drops.tonights_body()
+        if drops_body is None:
+            return _response("503 Service Unavailable", "application/json; charset=utf-8", b'{"drops":null}',
+                             start_response, cache_control="no-store")
+        return _response("200 OK", "application/json; charset=utf-8", drops_body, start_response,
+                         cache_control=price_drops.CACHE_CONTROL)
 
     if path == "/out/feed":
         if says_it_is_a_robot(environ.get("HTTP_USER_AGENT")):
@@ -407,12 +423,15 @@ def answer(environ: dict[str, object], start_response: StartResponse, local_app:
             redirect_url=resolved["redirect_url"],
             event_name="redirect_success",
         )
+        # The word of our link the page was reached by, as Awin's click reference, behind its switch, off
+        # (`channel_word`; the general manager's order, step 3): the shop's address as it is while off.
+        location = channel_word.passed_on(resolved["redirect_url"], environ.get("HTTP_REFERER"), host)
         start_response(
             "302 Found",
             [
                 ("Content-Type", "text/plain; charset=utf-8"),
                 ("Content-Length", "0"),
-                ("Location", resolved["redirect_url"]),
+                ("Location", location),
                 # A click is never answered from a browser's or a cache's memory.
                 ("Cache-Control", "no-store"),
                 *SECURITY_HEADERS,

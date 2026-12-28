@@ -1652,7 +1652,7 @@ _KINDS_FOR = {
     "men": frozenset({"suit", "waistcoat", "cufflinks", "electric_shaver", "golf_club", "golf_driver", "fairway_wood", "golf_hybrid",
                       "golf_irons", "golf_wedge", "golf_chipper", "putter", "golf_set", "golf_glove"}),
 }
-_A_CHILD = r"boys?|girls?|kids?|juniors?|children|childrens|baby(?!\s+(?:blue|pink|blades?))|toddlers?|infants?|dolls?|dogs?|pets?"
+_A_CHILD = r"boys?(?!\s+lie\b)|girls?|kids?|juniors?|children|childrens|baby(?!\s+(?:blue|pink|blades?))|toddlers?|infants?|dolls?|dogs?|pets?"
 _SAYS_ANOTHER = {
     # What only the other wears says it too: "mens swimwear" had a bikini second.
     "women": rf"men|mens|gents|gentlemen|male|homme|uomo|swim\s?(?:shorts?|trunks?)|{_A_CHILD}",
@@ -1665,7 +1665,7 @@ _SAYS_ANOTHER = {
 _PERFUMES = frozenset({"perfume", "eau_de_parfum", "eau_de_toilette"})
 _PERFUME_IS_FOR = {
     "women": r"femme|woman|donna|lady|miss|girl|for\s+her",
-    "men": r"homme|man|uomo|for\s+him|mr\.?\s+burberry|aftershaves?|after[\s-]shaves?",
+    "men": r"homme|man|uomo|for\s+him|bad\s+boy|mr\.?\s+burberry|aftershaves?|after[\s-]shaves?",
 }
 
 
@@ -1812,6 +1812,8 @@ _NOT_THEN: dict[str, tuple[str, frozenset[str]]] = {
     "soft": ("quilted|cool|touch|finish|covers?|knit|sprung", frozenset({"mattress"})),
     "medium": ("firm|soft", frozenset({"mattress"})),
     "black": ("friday", frozenset()),
+    # "Boys Lie" is a women's label: its cap was the Recommended of "boys hat" (the live site, 28 December 2026).
+    **{word: ("lie", frozenset()) for word in _ASK_FOR_A_CHILDS},
 }
 # Where a search's words are looked for: the fields that name this one product. The
 # keywords and description are marketing text each merchant writes its own way, and a
@@ -2014,9 +2016,12 @@ def _kind_modifier(reading: ConceptReading, brand_words: frozenset[str]) -> str:
     return word
 
 
-def _unless(word: str) -> re.Pattern[str] | None:
+def _unless(word: str, kind: str = "") -> re.Pattern[str] | None:
     for audience, said in _SAYS_ANOTHER.items():
         if audience in _AUDIENCE_FORMS.get(word, ()):
+            # "Ted Baker aftershave" had "Original Woman" in it: a perfume says whose it is in words of its own.
+            if kind in _PERFUMES and audience in _PERFUME_IS_FOR:
+                said = f"{said}|{_PERFUME_IS_FOR['men' if audience == 'women' else 'women']}"
             # A shop's "Womens Shorts" shelf holds "Mens Black Training Shorts" too: the title decides.
             return re.compile(rf"(?<!\w)(?:{said})(?!\w)", flags=re.IGNORECASE)
     if word not in _NOT_AFTER:
@@ -2098,6 +2103,37 @@ def _for_whom_asked(
     return [row for row, _haystack_kept in kept], [haystack for _row, haystack in kept]
 
 
+# A colour that is one by itself, and the family people type after it: "navy blue jumper" is "Jumper - Navy" in a shop's title,
+# "olive green" is olive (the live site, 28 December 2026: "could not match: blue", under 28 navy jumpers).
+_OF_THE_FAMILY = {
+    "navy": frozenset({"blue"}),
+    "teal": frozenset({"blue", "green"}),
+    "turquoise": frozenset({"blue", "green"}),
+    "charcoal": frozenset({"grey", "gray", "black"}),
+    "anthracite": frozenset({"grey", "gray", "black"}),
+    "olive": frozenset({"green"}),
+    "khaki": frozenset({"green"}),
+    "mint": frozenset({"green"}),
+    "burgundy": frozenset({"red"}),
+    "mustard": frozenset({"yellow"}),
+    "lilac": frozenset({"purple"}),
+    "ivory": frozenset({"white"}),
+    "cream": frozenset({"white"}),
+}
+
+
+def _one_colour(filters: tuple[str, ...], sources: dict[str, str]) -> tuple[tuple[str, ...], dict[str, str]]:
+    """The filters without the family typed after a colour of its own name, which the page then quotes with it: "navy blue"."""
+    kept: list[str] = []
+    said = sources
+    for word in filters:
+        if kept and word in _OF_THE_FAMILY.get(kept[-1], ()):
+            said = {**said, kept[-1]: f"{said.get(kept[-1], kept[-1])} {said.get(word, word)}"}
+            continue
+        kept.append(word)
+    return (tuple(kept), said) if len(kept) < len(filters) else (filters, sources)
+
+
 def _filter_units(
     filters: tuple[str, ...],
     sources: dict[str, str],
@@ -2126,9 +2162,10 @@ def _filter_units(
       the shops' "Gucci Bloom Eau de Parfum", "B650 AMD Socket AM5 ATX" and "Chronograph Men's Watch";
     - "set" followed by "of" is the size of a pack: "set of 4 dining chairs" (its "of" is no
       filter) are the chairs sold four together, however the title says it;
-    - two words that say one thing (`_WORD_PAIRS`) are read side by side, but for those in `apart`;
+    - two words that say one thing (`_WORD_PAIRS`) are read side by side, but for those in `apart`; and "navy blue" is navy;
     - with `colours_in_turn`, a colour is the first of those the title names.
     """
+    filters, sources = _one_colour(filters, sources)
     units: list[_FilterUnit] = []
     index = 0
     while index < len(filters):
@@ -2307,7 +2344,7 @@ def _filter_units(
                 by_words=not made_for,
                 known=word in spec_values or word in name_words or word in _qualifier_feed_words(),
                 names=word in name_words,
-                unless=_unless(word),
+                unless=_unless(word, kind),
                 # A shop's "Boys' Clothes" hold grown-ups' caps too: of what is worn, the title says that it is a child's.
                 fields=_TITLE_ALONE if word in _ASK_FOR_A_CHILDS and kind in kinds_worn()
                 else _KIND_PHRASE_FIELDS if word in COLOURS else _FILTER_FIELDS,
@@ -2509,6 +2546,12 @@ def _honoured_filter_units(
         return relaxable, beyond
     enough = max(1, min(page_size, len(haystacks)))
     known_mask = sum(1 << index for index, unit in enumerate(relaxable) if unit.known)
+    # Whom a grown-up's thing is for is given up before what it is: no product here says it is the other's (`_for_whom_asked`), so
+    # "mens christmas jumper" is fifty Christmas jumpers that say nobody's, not two of a man's of any season (look 116).
+    whom_mask = sum(
+        1 << index for index, unit in enumerate(relaxable)
+        if unit.unless is not None and unit.terms[0] in _AUDIENCE_FORMS and unit.terms[0] not in _ASK_FOR_A_CHILDS
+    )
     names_mask = sum(1 << index for index, unit in enumerate(relaxable) if unit.names)
     best: tuple[tuple[int, ...], int] | None = None
     for subset in range(full, 0, -1):
@@ -2524,8 +2567,9 @@ def _honoured_filter_units(
         )
         rank = (
             bin(subset & names_mask).count("1"),
-            bin(subset & known_mask).count("1"),
-            bin(subset).count("1"),
+            bin(subset & known_mask & ~whom_mask).count("1"),
+            bin(subset & ~whom_mask).count("1"),
+            bin(subset & whom_mask).count("1"),
             support,
             typed_first,
         )
@@ -3272,7 +3316,7 @@ def _select_products_for_concept(
     modifier, kind_names = _kind_modifier(reading, brand_words), _kind_name_pattern(concept_id)
 
     # What is worn is of the first colour its title names, where the search says one colour.
-    in_turn = concept_id in kinds_worn() and len(COLOURS.intersection(filters)) == 1
+    in_turn = concept_id in kinds_worn() and len(COLOURS.intersection(_one_colour(filters, {})[0])) == 1
 
     def units_of(apart: frozenset[tuple[str, str]] = frozenset(), *, in_turn: bool = in_turn) -> tuple[_FilterUnit, ...]:
         return _filter_units(
@@ -3408,7 +3452,7 @@ _DESCRIBING_WORDS = frozenset(
     cosy cozy comfy comfortable stylish elegant trendy cute pretty beautiful fancy fashionable designer
     denim fleece knitted thermal zip cropped sleeveless scented rose slate dark plain satin lace striped padded quilted lined
     stretch gym yoga running training workout sport sports ladies womens mens childrens boys girls toddler christmas xmas vertical
-    hybrid wedge bundle off musical magnetic bubble picnic laundry breakfast acoustic artificial
+    hybrid wedge bundle off musical magnetic bubble picnic laundry breakfast acoustic artificial school
     """.split()
 )
 # Words of a size or a count: "shoes size 9", "batteries pack of 4".
@@ -4494,8 +4538,11 @@ def select_provider_products_for_brand(
     eligible, eligible_fields = catalogue.new_products, catalogue.new_fields
     places = _brand_places(eligible, eligible_fields)
     own = {kind for kind, _count in answer.own_kinds}
+    # With the other kinds of the same broader one: "azzaro" is its two eaux de parfum too, beside its three eaux de toilette.
+    wide = {broader for kind in own for broader in broader_concepts(kind)}
     every: list[tuple[ProviderProduct, dict[str, str]]] = []
     of_own_kinds: list[tuple[ProviderProduct, dict[str, str]]] = []
+    narrowest: set[str] = set()
     for key in answer.keys:
         for place in places.get(key, ()):
             product, fields = eligible[place], eligible_fields[place]
@@ -4505,10 +4552,16 @@ def select_provider_products_for_brand(
             concepts = _product_concepts(product, fields)
             if concepts & {ACCESSORY_MARKER, UNCERTAIN_MARKER}:
                 continue
-            if _narrowest_kind(concepts) in own:
+            if not wide.isdisjoint(concepts):
                 of_own_kinds.append((product, fields))
+                narrowest.add(_narrowest_kind(concepts))
     members = of_own_kinds if own else every
-    one_kind = next(iter(own)) if len(own) == 1 else ""
+    broadest = {broader_concepts(kind)[-1] for kind in own}
+    if len(own) == 1 and narrowest <= own:
+        one_kind = next(iter(own))
+    else:
+        # A house of scents sells one kind, whatever the strength on its bottles.
+        one_kind = next(iter(broadest)) if len(own) == 1 or broadest == {"perfume"} else ""
     return _price_first_result(
         _price_first_products([product for product, _fields in members]),
         tuple(),

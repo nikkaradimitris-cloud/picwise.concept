@@ -1,0 +1,5 @@
+{
+  "_about": "The switch of the price-drop notice on the visitor's own device (picwise_surface.price_drops; docs/PICWISE_PRICE_DROP_NOTICE_SPEC.md; docs/PICWISE_DAILY_WORK.md, \"The general manager's order\", step 6). on true: /price-drops.json gives everyone the same list of the products whose price, the shop's own as the card shows it, stands lower tonight than on some night of the last 30 (id, price now, nights since), and the pages' script compares the visitor's favourites with it in the browser, none of them sent to PicWise. on false: the address answers not found and no page asks for it. Not frozen with the catalogue: turning it prepares nothing again. Turned on only on the owner's word, with the notice's words and look shown to him first, and the sentence of the privacy page his.",
+  "on": false,
+  "built": "2026-12-28, the daily task, behind the switch, off: the list (picwise_surface.price_drops) and the browser's part (browser_lists.PRICE_DROPS_SCRIPT, in a page only while on; the Favourites panel's line and the button's count)"
+}

@@ -643,6 +643,8 @@ class _Span:
     cost: float
     kind: str
     weak: bool = False
+    # How many of its words were typed as the name writes them.
+    exact_words: int = 0
 
 
 @dataclass(frozen=True)
@@ -846,7 +848,7 @@ def _find_spans(
                     if safe_only and cost >= 0.5 and not _fuzzy_span_is_safe(tokens[start:end], exact_words):
                         continue
                     spans.append(
-                        _Span(start, end, form.concept_id, cost, identity[0], form.weak)
+                        _Span(start, end, form.concept_id, cost, identity[0], form.weak, exact_words)
                     )
     return spans
 
@@ -1473,6 +1475,9 @@ def suggest_product_names(query: str, *, limit: int = 3, covering: tuple[str, ..
                 and span.cost >= 0.5
                 and is_known_english_word(tokens[span.start])
             )
+            # Nor a name none of whose words was typed, by words all spelt right: a "dog bed" is no doorbell,
+            # a "cat tree" no car tyre.
+            and not (span.exact_words == 0 and all(is_known_english_word(token) for token in tokens[span.start:span.end]))
             and (not covered or any(token in covered for token in tokens[span.start:span.end]))
         ),
         key=lambda span: (span.cost, -(span.end - span.start), span.concept_id),

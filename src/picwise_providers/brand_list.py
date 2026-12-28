@@ -381,8 +381,10 @@ def _says_how(word: str) -> bool:
 class BrandReader:
     """The list as a search reads it (module docstring)."""
 
-    def __init__(self, brands: Iterable[CatalogueBrand]) -> None:
+    def __init__(self, brands: Iterable[CatalogueBrand], own_words: Iterable[str] = ()) -> None:
         self.brands = {brand.key: brand for brand in brands}
+        # The titles' own words that a search would take for another thing (`own_words`): read as written too.
+        self.own_words = frozenset(own_words)
         self._spoken = {key: spoken(brand.name) for key, brand in self.brands.items()}
         by_first: dict[str, list[str]] = defaultdict(list)
         for key, name in self._spoken.items():
@@ -561,6 +563,7 @@ class BrandReader:
                 or is_judgement_word(word)
                 or word in self.single_words
                 or word in self._words_of_several
+                or word in self.own_words
                 or is_known_english_word(word)
             ):
                 continue
@@ -599,5 +602,5 @@ class BrandReader:
 
     def reading_names(self) -> tuple[frozenset[str], tuple[tuple[str, ...], ...]]:
         """The names a search's reading never corrects (`concept_understanding.set_brand_names`):
-        those of one word, and those of several as their words."""
-        return self.single_words, self.several_words
+        those of one word, with the titles' own words, and those of several as their words."""
+        return self.single_words | self.own_words, self.several_words
