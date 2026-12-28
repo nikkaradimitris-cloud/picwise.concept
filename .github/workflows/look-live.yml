@@ -1,7 +1,7 @@
 # What a visitor reads on the live site, asked from GitHub's runner: before and after a release. Read-only; no key, no
 # server, no shop's link. Run again: change the "Run" line and push claude/look-live.
 #
-# Run: 2026-12-28, gifts of the coming weeks and clothes for men and women
+# Run: 2026-12-28, what the shops here have to give
 name: The live site, as a visitor reads it (read-only)
 on:
   push:
@@ -18,4 +18,4 @@ jobs:
         with:
           persist-credentials: false
       - run: >-
-          python3 deployment/server/look_live.py "mens jumper" "womens jumper" "jumper" "mens coat" "womens coat" "mens hoodie" "mens slippers" "valentines gifts for her" "valentines gift for him" "valentines day gifts" "valentines" "galentines gift" "mothers day gifts" "pancake pan" "world book day costume" "easter gifts" "anniversary gift for wife" "wedding gift" "new baby gift" "housewarming gift" "leaving gift" "birthday present for mum" "18th birthday gift" "engagement ring" "promise ring" "personalised gift" "jewellery gifts for her" "gift for girlfriend" "gift ideas for men" "something for dad" "best man gift" "bridesmaid gift" "teacher gift" "secret santa gift" "christening gift" "retirement gift" "jumpers" "january sale" "sale" "winter sale"
+          python3 deployment/server/look_live.py "vase" "scented candle" "candle" "candle holder" "photo frame" "cushion" "wall clock" "mug" "soft toys" "baby comforter" "baby toy" "baby clothes" "notebook" "wine glasses" "whisky glasses" "throw" "hip flask" "cufflinks" "personalised mug" "chocolates" "hamper" "jewellery box" "dressing gown" "pen" "travel mug" "picture frame" "decanter" "chopping board" "coffee machine" "gifts for couples" "jewellery for her" "jewellery for women" "jewellery for him" "perfume for girlfriend" "necklace for girlfriend"
