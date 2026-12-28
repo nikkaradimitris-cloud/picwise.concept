@@ -1,7 +1,7 @@
 # What a visitor reads on the live site, asked from GitHub's runner: before and after a release. Read-only; no key, no
 # server, no shop's link. Run again: change the "Run" line and push claude/look-live.
 #
-# Run: 2026-12-28 20:00, searches whose cards may not be drawn, and those the next release mends
+# Run: 2026-12-29 01:10, after the release of the night: scents and their makers, gifts, colours, the pages
 name: The live site, as a visitor reads it (read-only)
 on:
   push:
@@ -18,4 +18,4 @@ jobs:
         with:
           persist-credentials: false
       - run: >-
-          python3 deployment/server/look_live.py "dungeons and dragons" "usb bluetooth adapter" "stovetop espresso maker" "bluetooth adapter" "wifi adapter" "lego" "shoes" "boots" "lamp" "mens coat" "womens coat" "office phone" "warhammer"
+          python3 deployment/server/look_live.py "lancome" "ysl perfume" "one million" "burberry" "something for dad" "male shoes" "valentines" "navy bag" "choker" "jewellery for her" "office chair" "shelves" "bookshelf" "laptop" "kettle" "tyres" /uk-price-check /uk/perfume/ /uk/office-chairs/ /uk/shelving/ /uk/laptops/ /
