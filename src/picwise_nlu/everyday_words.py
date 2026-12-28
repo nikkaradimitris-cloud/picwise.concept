@@ -220,6 +220,8 @@ _ON_THE_SHELF: dict[str, tuple[tuple[re.Pattern[str], str], ...]] = {
     "basketball hoops": _rules((r"(?<!\w)(?:hoop|stand|net)(?!\w)", "basketball_hoop")),
     "beds & bed frames": _rules((r"\A(?!.*(?<!\w)(?:with|and|bed|beds|day ?bed|bunk)(?!\w).*(?<!\w)under ?bed).*(?<!\w)under ?bed storage drawers?(?!\w)", "underbed_storage"),
                                 (r"\A(?!.*(?<!\w)(?:mattress only|headboard only)(?!\w)).*(?<!\w)(?:day ?bed|bed|underbed|bedframe|bunk)(?!\w)", "bed")),
+    # Beside slats and feet, which stay accessories, the drawers sold for under any bed.
+    "bed & bed frame accessories": _rules((r"(?<!\w)under ?bed (?:storage )?(?:drawers?|box(?:es)?)(?!\w)", "underbed_storage")),
     "headboards & footboards": _rules((r"(?<!\w)headboard(?!\w)", "headboard")),
     "mattresses": _rules((r"\A(?!.*(?<!\w)(?:topper|protector|cover)(?!\w)).*(?<!\w)mattress(?!\w)", "mattress")),
     "china cabinets & hutches": _rules((r"(?<!\w)(?:cabinet|display unit|hutch|dresser)(?!\w)", "display_cabinet")),
@@ -377,7 +379,7 @@ _CLOTHES_SHELVES = frozenset(
 
 
 # What stands there and is read as an accessory of another thing is asked about again.
-_SHELVES_WITH_NO_ACCESSORIES = _CLOTHES_SHELVES | {"vehicle carpet & upholstery cleaners"}
+_SHELVES_WITH_NO_ACCESSORIES = _CLOTHES_SHELVES | {"vehicle carpet & upholstery cleaners", "bed & bed frame accessories"}
 
 
 def _shelf_of(category: str) -> str:
@@ -443,12 +445,16 @@ _OF_A_TOP = (
 # What people put before "light" and "lights" when they mean a lamp of any sort: a colour, a material, a look, a size, a room.
 _OF_A_LAMP = (
     "black|white|grey|gray|gold|golden|silver|brass|bronze|copper|chrome|nickel|pewter|cream|beige|brown|pink|green|navy|antique|aged|brushed|polished|"
-    "satin|matt|matte|smoked|clear|glass|crystal|rattan|wicker|bamboo|wood|wooden|oak|metal|steel|marble|alabaster|concrete|ceramic|fabric|linen|"
+    "satin|matt|matte|smoked|glass|crystal|rattan|wicker|bamboo|wood|wooden|oak|metal|steel|marble|alabaster|concrete|ceramic|fabric|linen|"
     "velvet|woven|seagrass|modern|contemporary|industrial|vintage|retro|rustic|farmhouse|coastal|nautical|art deco|scandi|scandinavian|boho|tiffany|"
-    "moroccan|traditional|classic|luxury|designer|statement|unusual|quirky|decorative|dimmable|large|big|small|mini|indoor|interior|home|house|"
+    "moroccan|traditional|classic|luxury|designer|statement|unusual|quirky|decorative|dimmable|large|big|small|mini|home|house|"
     "kids|childrens|children's|nursery|boys|girls|stair|stairs|stairwell|staircase|loft|conservatory|lounge|office"
 )
 _SEARCH_SAYS = _rules(
+    # What people call big the shops call large. "Big Max", "Big Bertha" and a "Big Green Egg" are names, and stand before none of these.
+    (r"\Abig ((?:\w+ )*(?:sofas?|rugs?|mirrors?|lamps?|lights?|clocks?|pots?|planters?|vases?|cushions?|umbrellas?|parasols?|chandeliers?|bowls?|"
+     r"baskets?|candles?|lanterns?|armchairs?|tables?))\Z", r"large \1"),
+    (r"(?<!\w)z[- ]?bed(s?)(?!\w)", r"folding bed\1"),
     # A lamp is a "light" to most: "table light" listed tables of light oak.
     (r"(?<!\w)(table|floor|standing|bedside table) light(s?)(?!\w)(?! (?:oak|wood|grey|gray|brown|blue|green|pink))", r"\1 lamp\2"),
     (rf"\A((?:(?:{_OF_A_LAMP}) (?:and )?)+)light(s?)\Z", r"\1lamp\2"),

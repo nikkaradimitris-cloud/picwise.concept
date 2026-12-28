@@ -13,6 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import test_picwise_whom_it_is_for as whom  # noqa: E402
 from picwise_nlu.concept_understanding import annotate_product_concepts, understand_product_query  # noqa: E402
 from picwise_providers.ai_shelves import AI_KEY_COLUMN, key_of  # noqa: E402
+from picwise_providers.eligibility import title_not_shown  # noqa: E402
 from picwise_providers.normalization import normalize_feed_row_to_provider_product, without_sale_words  # noqa: E402
 from picwise_providers.search_selection import select_provider_products_for_query  # noqa: E402
 
@@ -96,8 +97,10 @@ class WordsOf28DecemberTests(unittest.TestCase):
 
     def test_a_shops_words_of_its_sale_are_no_name(self) -> None:
         for written, named in (
-            ("Fixturon Sofa Bed with Storage Space - Special Deal / 225CM", "Fixturon Sofa Bed with Storage Space - 225CM"),
             ("Fixturon Corduroy Lounge - In Stock / Dark Green / 2 Units", "Fixturon Corduroy Lounge - Dark Green / 2 Units"),
+            ("Fixturon Ring Pendant Light - In Stock", "Fixturon Ring Pendant Light"),
+            # What says how its price is had stays.
+            ("Fixturon Tiffany Lamp - First 5 Orders / Blue", "Fixturon Tiffany Lamp - First 5 Orders / Blue"),
             ("Fixturon Wardrobe in Dark Oak Effect Free Delivery", "Fixturon Wardrobe in Dark Oak Effect"), ("Fixturon Bed Frame | Free UK Delivery", "Fixturon Bed Frame"),
             ("Fixturon Spin Bike BLACK FRIDAY OFFER", "Fixturon Spin Bike"), ("Fixturon TreadmillSPECIAL OFFER", "Fixturon Treadmill"),
             ("Clearance - Fixturon Diamond Ring", "Fixturon Diamond Ring"), ("Fixturon Headcover And Tees Bundle Deal", "Fixturon Headcover And Tees Bundle Deal"),
@@ -110,6 +113,33 @@ class WordsOf28DecemberTests(unittest.TestCase):
         self.assertEqual(product.title, "Fixturon Wardrobe Oak")
         # The answers asked for it stay under the name the shop wrote.
         self.assertEqual(product.raw[AI_KEY_COLUMN], key_of("Fixturon Wardrobe Oak Free Delivery", product.brand, row))
+
+    def test_a_price_that_asks_for_a_review_is_not_shown(self) -> None:
+        for title in ("Fixturon Pendant Light - Special Deal", "Fixturon Tiffany Lamp - Special Deal / Dragonfly - Blue", "Fixturon Lamp - 40cm / Special Deal"):
+            self.assertTrue(title_not_shown(title, "Home & Garden > Lighting"), title)
+        for title in ("Fixturon Pendant Light - In Stock", "Fixturon Lamp - First 5 Orders / Blue", "Fixturon Special Deal Golf Set", "Fixturon Headcover And Tees Bundle Deal"):
+            self.assertFalse(title_not_shown(title, "Home & Garden > Lighting"), title)
+
+    def test_beds_as_people_name_them(self) -> None:
+        frames, parts = ("Furniture > Beds & Accessories > Beds & Bed Frames", "Furniture > Beds & Accessories > Bed & Bed Frame Accessories")
+        rows = (
+            ("Fixturon Midsleeper with Drawers - Nordic Wood", frames), ("Fixturon Mid Sleeper White Desk Childrens Bedroom", frames),
+            ("Fixturon High Sleeper with Desk Black", frames), ("Fixturon Single Bed Frame Pine", frames), ("Fixturon Compact Folding Bed Single", frames),
+            ("Fixturon Underbed Drawers (Set Of 2)", parts), ("Fixturon Replacement Bed Slats", parts),
+        )
+        for query, shown in (
+            ("mid sleeper", rows[:2]), ("mid sleeper bed", rows[:2]), ("high sleeper", rows[2:3]), ("high sleeper with desk", rows[2:3]),
+            ("z bed", rows[4:5]), ("folding bed", rows[4:5]), ("under bed drawers", rows[5:6]), ("underbed storage", rows[5:6]), ("dog bed", ()),
+        ):
+            with self.subTest(query=query):
+                self.assertEqual(self.asked(query, *rows), ({title for title, _shelf in shown}, ()))
+        self.assertEqual(select_provider_products_for_query("bed", whom.products(*rows), shown=24).matched_count, 5)
+
+    def test_big_is_large_to_a_shop(self) -> None:
+        for query, kind in (("big sofa", "sofa"), ("big wall clock", "wall_clock"), ("big lights", "lamp")):
+            reading = understand_product_query(query)
+            self.assertEqual((reading.concept_id, reading.filters), (kind, ("large",)), query)
+        self.assertEqual(understand_product_query("big max golf trolley").filters, ("big", "max"))
 
 
 if __name__ == "__main__":

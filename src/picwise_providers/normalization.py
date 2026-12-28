@@ -166,12 +166,12 @@ def readable_title(value: Any) -> str:
     return named if len(named.split()) >= 2 else text
 
 
-# What a shop writes into a title of its sale, its delivery or its stock: "... Sofa Bed - Special Deal / 225CM", "... Dark Oak Effect
-# Free Delivery", "TreadmillSPECIAL OFFER", "Clearance - Diamond Ring" (450 titles on 28/12/2026). It is no part of the product's name,
-# and on a card it reads as PicWise's own word for the price.
+# What a shop writes into a title of its sale, its delivery or its stock: "... Sofa Bed - In Stock / 225CM", "... Dark Oak Effect
+# Free Delivery", "TreadmillSPECIAL OFFER", "Clearance - Diamond Ring" (240 titles on 28/12/2026). It is no part of the product's name,
+# and on a card it reads as PicWise's own word for the price. "First 5 Orders" and "BF Sale" stay: they say what its price is.
 _SALE_WORDS_RE = re.compile(
-    r"(?<=\s-\s)(?:in stock|special deal)\s*/\s*"
-    r"|\s+-\s+(?:in stock|special deal)\s*$"
+    r"(?<=\s-\s)in stock\s*/\s*"
+    r"|\s+-\s+in stock\s*$"
     r"|^clearance\s+-\s+"
     r"|(?:\s*[|(-]\s*)?\s*(?:black friday (?:offer|deal|sale)|special offer|free (?:uk )?(?:delivery|shipping|postage))\)?\s*$",
     re.IGNORECASE,

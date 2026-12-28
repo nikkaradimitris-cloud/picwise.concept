@@ -145,6 +145,8 @@ sofa|FU||sofa,sofas,couch,settee|καναπές,καναπέδες
 sofa_bed|FU|sofa|sofa bed,sofa beds|καναπές κρεβάτι,καναπέδες κρεβάτι
 sofa_cover|FU||sofa cover,sofa covers,sofa slipcover,sofa slipcovers,slipcover,slipcovers,couch cover,couch covers,settee cover,settee covers,armchair cover,armchair covers,chair cover,chair covers,dining chair cover,dining chair covers|κάλυμμα καναπέ,καλύμματα καναπέ
 bed|FU||bed,beds,bed frame,bed frames,divan,divans,divan bed,divan beds,divan base,divan bases,bedstead,bedsteads,bed base,bed bases,day bed,day beds,daybed,daybeds|κρεβάτι,κρεβάτια
+mid_sleeper|FU|bed|mid sleeper,mid sleepers,midsleeper,midsleepers,mid sleeper bed,mid sleeper beds,midsleeper bed,midsleeper beds|υπερυψωμένο κρεβάτι
+high_sleeper|FU|bed|high sleeper,high sleepers,highsleeper,highsleepers,high sleeper bed,high sleeper beds,highsleeper bed,highsleeper beds|κρεβάτι σοφίτα
 mattress|FU||mattress,mattresses|στρώμα,στρώματα
 mattress_topper|FU||mattress topper,mattress toppers,foam topper,foam toppers,memory foam topper,memory foam toppers,bed topper,bed toppers|ανώστρωμα,ανωστρώματα
 wardrobe|FU||wardrobe,wardrobes,armoire,armoires,~closet,~closets,wardrobe cabinet,wardrobe cabinets,wardrobe storage cabinet,wardrobe storage cabinets|ντουλάπα,ντουλάπες
@@ -445,6 +447,7 @@ baby_clothes|CL||~baby clothes,~baby clothing,~baby wear,~babywear,~baby grow,~b
 toy|BK||toy,toys|παιχνίδι,παιχνίδια
 soft_toy|BK|toy|soft toy,soft toys,plush toy,plush toys,plushie,plushies,teddy bear,teddy bears,~teddy,~teddies,cuddly toy,cuddly toys,stuffed toy,stuffed toys,stuffed animal,stuffed animals|λούτρινο,λούτρινα,λούτρινο παιχνίδι,λούτρινα παιχνίδια
 pet_toy|BK||dog toy,dog toys,cat toy,cat toys,pet toy,pet toys,puppy toy,puppy toys,kitten toy,kitten toys|παιχνίδι σκύλου,παιχνίδια σκύλου,παιχνίδι γάτας,παιχνίδια γάτας
+pet_bed|BK||pet bed,pet beds,dog bed,dog beds,cat bed,cat beds,puppy bed,puppy beds,dog basket,dog baskets|κρεβάτι σκύλου,κρεβάτι γάτας
 punching_bag|BK||punching bag,punching bags,punch bag,punch bags,punchbag,punchbags,boxing bag,boxing bags|σάκος πυγμαχίας,σάκοι πυγμαχίας
 dog_food|BK||dog food|τροφή σκύλου,τροφή για σκύλους
 cat_food|BK||cat food|τροφή γάτας,τροφή για γάτες
