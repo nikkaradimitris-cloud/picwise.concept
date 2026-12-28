@@ -99,7 +99,7 @@ limit, 91 pages answered).
    8 shops come in, 7 with products, at most 19,207 of them, so about 31% of the catalogue would pay
    in place of 15.6%. Their products show only once the checks passed them on their own sites, so they
    come over the days after. Left out for now: The Happy Puzzle Company, whose 1,813 rows carry no
-   category words (run 51792522224; the AI could name them from their titles); Direnza, McIntosh UK and
+   category words (run 51792522224; the AI could name them from their titles; measured 28/12, trial 52192692452: its rows carry a title, prices and links alone, most titles a name in capitals, so a line would be a guess and a search would not find them: not proposed until its feed carries a category or a description); Direnza, McIntosh UK and
    Tech Trade, feeds not imported for a week and more; Geekbuying and GL Technologies, joined of old,
    whose feeds are for the United States and date from May. To read each morning: the health's line "checks, the joined shops in
    neither link", the shops new in the night, the AI's cost, what the checks say of each new shop, and
