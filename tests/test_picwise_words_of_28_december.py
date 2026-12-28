@@ -11,11 +11,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import test_picwise_whom_it_is_for as whom  # noqa: E402
-from picwise_nlu.concept_understanding import annotate_product_concepts, understand_product_query  # noqa: E402
+from picwise_nlu.concept_understanding import annotate_product_concepts, set_brand_names, understand_product_query  # noqa: E402
 from picwise_nlu.everyday_words import makers_in_full  # noqa: E402
 from picwise_providers.ai_shelves import AI_KEY_COLUMN, key_of  # noqa: E402
+from picwise_providers.brand_list import BrandReader  # noqa: E402
 from picwise_providers.eligibility import title_not_shown  # noqa: E402
 from picwise_providers.normalization import normalize_feed_row_to_provider_product, without_sale_words  # noqa: E402
+from picwise_providers.own_words import own_words  # noqa: E402
 from picwise_providers.search_selection import select_provider_products_for_query  # noqa: E402
 
 KNITS = "Apparel & Accessories > Clothing > Shirts & Tops > Sweaters"
@@ -136,9 +138,51 @@ class WordsOf28DecemberTests(unittest.TestCase):
                 self.assertEqual(self.asked(query, *rows), ({title for title, _shelf in shown}, ()))
         self.assertEqual(select_provider_products_for_query("bed", whom.products(*rows), shown=24).matched_count, 5)
 
+    def test_a_sellers_label_is_no_maker(self) -> None:
+        def row(title: str, brand: str):
+            return {"product_name": title, "brand_name": brand, "search_price": "60.00", "aw_deep_link": "https://fixture.example.invalid/out/1", "aw_product_id": "1"}
+
+        for title, brand, maker in (
+            ("Lancôme Idôle Eau de Parfum 25ml Spray", "Perfume Shop S", "Lancôme"), ("Dolce & Gabbana Light Blue 50ml", "Perfume Shop S", "Dolce & Gabbana"),
+            ("Giorgio Beverly Hills Red 90ml", "Perfume Shop S", "Giorgio Beverly Hills"), ("Thierry Mugler Alien 30ml", "Perfume Shop S", "Mugler"),
+            ("Fixturon Scent 50ml", "Perfume Shop S", ""), ("Fixturon Funny Sweatshirt", "Printify", ""),
+            # What a shop gives as the maker stays, a maker's own name with it.
+            ("Lancôme Idôle Eau de Parfum 25ml Spray", "Fixturon", "Fixturon"), ("Fixturon Scent 50ml", "Lancome", "Lancome"), ("Lancôme Idôle 25ml", "", ""),
+        ):
+            with self.subTest(title=title, brand=brand):
+                product = normalize_feed_row_to_provider_product(row(title, brand), provider_key="local_test_fixture")
+                self.assertEqual(product.brand, maker)
+                # The answers asked for it stay under the brand the shop wrote.
+                self.assertEqual(key_of(product.title, product.brand, product.raw), key_of(title, brand, row(title, brand)))
+
+    def test_a_word_of_our_own_titles_is_read_as_written(self) -> None:
+        necklaces, cookers, armchairs = ("Apparel & Accessories > Jewellery > Necklaces", "Home & Garden > Kitchen & Dining > Kitchen Appliances > Cookers", "Furniture > Chairs")
+        held = whom.products(*[(f"Fixturon Choker Silver {size}cm", necklaces) for size in (30, 35, 40)], *[(f"Fixturon Gas Cooker {size}cm", cookers) for size in (50, 60, 90)],
+                             *[(f"Fixturon Armchiar Grey {size}cm", "") for size in (70, 80, 90)])
+        kinds = [frozenset({"necklace"})] * 3 + [frozenset({"cooker"})] * 3 + [frozenset({"__uncertain_kind__"})] * 3
+        self.assertEqual(understand_product_query("choker").concept_id, "cooker")
+        self.assertEqual(own_words(held, kinds), ("choker",))
+        # In two titles only, or on cookers, it is a slip.
+        self.assertEqual(own_words(held[1:], kinds[1:]), ())
+        self.assertEqual(own_words(held, [frozenset({"cooker"})] * 6 + kinds[6:]), ())
+        reader = BrandReader((), ("choker",))
+        try:
+            set_brand_names(*reader.reading_names())
+            self.assertIsNone(understand_product_query("choker").concept_id)
+            self.assertEqual(understand_product_query("choker necklace").concept_id, "necklace")
+            self.assertEqual(understand_product_query("gas coker").concept_id, "cooker")
+        finally:
+            set_brand_names((), ())
+
+    def test_a_word_spelt_right_is_no_slip_of_another(self) -> None:
+        for query, kind in (("male shoes", "shoes"), ("bloom lamp", "lamp"), ("two tone bag", "bag"), ("kenneth cole bag", "bag"), ("ed hardy hat", "hat"), ("poppy toy", "toy")):
+            with self.subTest(query=query):
+                self.assertEqual(understand_product_query(query).concept_id, kind)
+
     def test_makers_by_their_short_names(self) -> None:
         for typed, full in (
             ("ysl perfume", "yves saint laurent perfume"), ("YSL", "yves saint laurent"), ("jpg le male", "jean paul gaultier le male"), ("jpg", "jean paul gaultier"),
+            ("le male", "jean paul gaultier le male"), ("jean paul gaultier le male", "jean paul gaultier le male"), ("le male perfume", "jean paul gaultier le male perfume"),
             ("d&g perfume", "dolce gabbana perfume"), ("D & G", "dolce gabbana"), ("ck perfume", "calvin klein perfume"), ("tnf jacket", "the north face jacket"),
             ("one million", "1 million perfume"), ("paco rabanne one million", "paco rabanne 1 million perfume"), ("one million perfume", "1 million perfume"),
             # A file's format, a perfume's own name and a word that only begins so stay.

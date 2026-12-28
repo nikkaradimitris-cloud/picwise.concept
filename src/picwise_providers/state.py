@@ -31,6 +31,7 @@ from .contracts import (
     SearchProviderFeedMetadata,
 )
 from .brand_list import BrandAnswer, BrandReader, CatalogueBrand, build_brand_list
+from .own_words import own_words
 from .eligibility import evaluate_provider_product_eligibility
 from .feed_intake import measure_feed_intake
 from .graph_projection import project_provider_products_to_graph
@@ -674,6 +675,7 @@ def _prepare_feed_catalogue(
         search_fields=catalogue.fields,
         choices=choices,
         brands=brands,
+        own_words=own_words(catalogue.new_products, _new_kinds(catalogue, kinds)),
     )
 
 
@@ -856,6 +858,7 @@ def _prepared_light(packaged: Any, light: _LightKeeper, *, cap: Any, measure_int
         search_fields=catalogue.fields,
         choices=choices,
         brands=brands,
+        own_words=own_words(catalogue.new_products, _new_kinds(catalogue, kinds)),
     )
 
 
@@ -1352,7 +1355,7 @@ def _prepared_brand_reader(prepared: PreparedCatalogue) -> BrandReader:
             if not condition
         ]
         brands = build_brand_list([product for product, _kinds in new], [kinds for _product, kinds in new])
-    return BrandReader(brands)
+    return BrandReader(brands, prepared.own_words)
 
 
 # The brands' reader whose names the reading of a search was last given

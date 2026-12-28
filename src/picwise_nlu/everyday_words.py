@@ -511,6 +511,8 @@ _SEARCH_SAYS = _rules(
 _MAKERS = _rules(
     (r"(?<!\w)ysl(?!\w)", "yves saint laurent"),
     (r"(?<!\w)jpg(?= (?:le|la|scandal|classique|divine|perfume|aftershave|for)(?!\w)|\s*\Z)", "jean paul gaultier"),
+    # "Le Male" alone was read as what is for men.
+    (r"(?<!\w)(?<!gaultier )le male(?!\w)", "jean paul gaultier le male"),
     (r"(?<!\w)d ?(?:&|and) ?g(?= (?:perfume|aftershave|light|the one|k|devotion|intenso|q|pour|for|sunglasses|watch|bag|belt)(?!\w)|\s*\Z)", "dolce gabbana"),
     (r"(?<!\w)ck(?= (?:perfume|aftershave|watch|bag|jeans|boxers|underwear|t ?shirt|eternity|euphoria|obsession)(?!\w))", "calvin klein"),
     (r"(?<!\w)tnf(?!\w)", "the north face"),

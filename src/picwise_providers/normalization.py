@@ -11,6 +11,7 @@ from .broken_letters import with_letters_mended
 from .contracts import ProviderProduct
 from .decision_labels import parse_price_amount
 from .product_condition import settled_condition
+from .sellers_labels import maker_not_seller
 
 _HTTP_URL_RE = re.compile(r"^https?://[a-z0-9.-]+\.[a-z]{2,}(?:[/?#].*)?$", flags=re.IGNORECASE)
 
@@ -401,12 +402,13 @@ def normalize_feed_row_to_provider_product(
     )
     title, brand = readable_title(title_as_written), _first_non_empty(payload, _BRAND_KEYS)
     mended = with_letters_mended(without_sale_words(title))
-    if mended != title:
+    maker = maker_not_seller(mended, brand)
+    if mended != title or maker != brand:
         from .ai_shelves import AI_KEY_COLUMN, key_of
 
-        # The answers given for it stay under the name the shop wrote.
+        # The answers given for it stay under the name and the brand the shop wrote.
         payload[AI_KEY_COLUMN] = key_of(title, brand, payload)
-        title = mended
+        title, brand = mended, maker
     price_text, currency = _price_and_currency(payload)
     # A description that says "Refurbished Yes" beside a column that says "new" on every row of its shop.
     condition = settled_condition(payload)

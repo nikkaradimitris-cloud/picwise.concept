@@ -134,6 +134,8 @@ class PreparedCatalogue:
     # The catalogue's brands, the largest first (`brand_list.build_brand_list`); empty in a
     # file written before them (2026-11-20), and then worked out where the file is read.
     brands: tuple[CatalogueBrand, ...] = ()
+    # The words of its titles that a search would take for another thing (`own_words`).
+    own_words: tuple[str, ...] = ()
 
 
 def _without_answer_only(source: bytes) -> bytes:
@@ -317,6 +319,7 @@ def write_prepared_catalogue(prepared: PreparedCatalogue, path: Path) -> int:
             [brand.key, brand.name, brand.products, [[kind, count] for kind, count in brand.kinds]]
             for brand in prepared.brands
         ],
+        "own_words": list(prepared.own_words),
         "strings": list(table),
         "search_fields": list(field_names),
         "raw_columns": [list(keys) for keys in columns],
@@ -497,4 +500,5 @@ def _catalogue_from_payload(payload: dict[str, Any], prepared_at: datetime) -> P
             )
             for key, name, products, kinds in (payload.get("brands") or ())
         ),
+        own_words=tuple(str(word) for word in payload.get("own_words") or ()),
     )
