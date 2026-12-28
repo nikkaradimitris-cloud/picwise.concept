@@ -165,6 +165,7 @@ never one wording. The wording of those files changes only on the owner's yes.
 | The redirect to the shop, and routes that act when called | `/out/...`, `/subby-proof`, `/cron/...` | `Disallow` in `robots.txt` |
 | JSON routes | `/health`, `/suggest.json`, `/private-beta-readiness` | `X-Robots-Tag: noindex` |
 | Sorted or filtered variants | none exist on these pages | — |
+| A search cut by a price band or a "More" | `/search?q=...&min=`, `&max=`, `&shown=` | `Disallow` in `robots.txt` (28 December 2026: Google had begun to read them in place of new pages, `nofollow` or not) |
 | An open page with no products tonight | the same address | answers with what it knows, `noindex`, out of the sitemap, until they are back |
 | An address of no page | — | 404 |
 
