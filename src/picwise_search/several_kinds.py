@@ -34,31 +34,61 @@ _FOR_HER = frozenset(
 )
 _FOR_HIM = frozenset("him men mens man gents dad dads father fathers husband boyfriend brother grandad granddad son uncle groomsmen".split())
 _FOR_A_CHILD = frozenset("kids kid children childrens child boys boy girls girl toddler toddlers teenager teenagers teenage teen teens".split())
+_FOR_A_BABY = frozenset("baby babies newborn newborns christening baptism".split())
+# A day that is a day of gifts, asked for alone too: "valentines", "mothers day", "galentines ideas".
+_FOR_A_LOVE = frozenset("valentine valentines anniversary romantic couple couples".split())
+_FOR_A_HOME = frozenset("housewarming home wedding".split())
+_FOR_SOMEBODY = frozenset("teacher teachers leaving thank friend friends colleague colleagues coworker boss host hostess".split())
 # What else a search for a gift says, and says nothing of what the gift is.
 _OF_AN_OCCASION = frozenset(
     "a an the my for to of and or in uk best good great nice perfect unusual unique cool cheap luxury small little ideas idea "
-    "birthday christmas xmas valentine valentines anniversary day secret santa stocking filler fillers wedding engagement "
-    "new year mothers fathers easter thank you leaving housewarming present presents".split()
+    "birthday christmas xmas day secret santa stocking filler fillers engagement galentine galentines shower retirement graduation "
+    "new year mothers fathers easter you present presents family parents someone everyone anyone everything who has have last minute special lovely".split()
 )
 _GIVEN = {
     "her": ("perfume gift set for women", "necklace for women", "womens watch", "earrings for women", "womens bracelet", "handbag"),
     "him": ("aftershave gift set", "mens watch", "wallet", "mens bracelet", "mens necklace", "mens hoodie"),
     "child": ("toys", "board games", "jigsaw puzzles", "lego"),
+    "baby": ("baby comforter", "soft toys", "baby clothes", "baby blanket"),
+    "love": ("perfume gift set", "necklace for women", "mens watch", "womens watch", "earrings for women", "wallet"),
+    "home": ("table lamp", "wine glasses", "coffee machine", "mirror", "rug", "mug"),
+    "somebody": ("mug", "hip flask", "jewellery box", "jigsaw puzzles", "board games", "soft toys"),
     "anyone": ("perfume gift set", "necklace", "watch", "board games", "jigsaw puzzles", "wallet"),
 }
+_WHOM = (("her", _FOR_HER), ("him", _FOR_HIM), ("child", _FOR_A_CHILD))
+_WHAT_FOR = (("baby", _FOR_A_BABY), ("home", _FOR_A_HOME), ("love", _FOR_A_LOVE), ("somebody", _FOR_SOMEBODY))
+_SAID_OF_A_GIFT = _GIFT | _FOR_HER | _FOR_HIM | _FOR_A_CHILD | _FOR_A_BABY | _FOR_A_LOVE | _FOR_A_HOME | _FOR_SOMEBODY | _OF_AN_OCCASION
+
+
+def _asks_for_a_gift(said: set[str]) -> bool:
+    """Does the search say that it is for a gift: by the word, by a day of gifts alone, or by "something for dad"?"""
+    if said & _GIFT:
+        return True
+    if "something" in said:
+        return bool(said & (_FOR_HER | _FOR_HIM | _FOR_A_CHILD))
+    return bool(said & {"valentine", "valentines", "galentine", "galentines"}) or ("day" in said and bool(said & {"mothers", "fathers"}))
 
 
 def gift_searches(query: str) -> tuple[str, ...]:
     """What a search for a gift may mean, as searches; none for a search that says what the gift is ("golf gifts",
     "personalised gift for dad"), which is answered by its own words."""
-    words = re.findall(r"[a-z]+", str(query or "").lower().replace("'", "").replace("\u2019", ""))
-    if not _GIFT & set(words) or not set(words) <= _GIFT | _FOR_HER | _FOR_HIM | _FOR_A_CHILD | _OF_AN_OCCASION:
+    # An "18th birthday gift" is a birthday's.
+    text = re.sub(r"(?<!\w)\d{1,3}(?:st|nd|rd|th)(?!\w)", " ", str(query or "").lower())
+    said = set(re.findall(r"[a-z]+", text.replace("'", "").replace("\u2019", "")))
+    if not _asks_for_a_gift(said) or not said <= _SAID_OF_A_GIFT | {"something"}:
         return ()
-    said = set(words)
-    if said & {"mothers", "fathers"} and "day" in said:
-        said -= {"day"}
-    whom = [whom for whom, names in (("her", _FOR_HER), ("him", _FOR_HIM), ("child", _FOR_A_CHILD)) if said & names]
-    return _GIVEN[whom[0] if len(whom) == 1 else "anyone"]
+    whom = [whom for whom, names in _WHOM if said & names]
+    if said & {"galentine", "galentines"}:
+        whom = ["her"]
+    if len(whom) == 1 and not said & _FOR_A_BABY:
+        return _GIVEN[whom[0]]
+    return _GIVEN[next((what for what, names in _WHAT_FOR if said & names), "anyone") if len(whom) != 2 else "anyone"]
+
+
+def asked_for_a_gift(query: str) -> str:
+    """What the page asks above a gift's choices: "What kind of gifts for men?" (""); of "valentines" or "something for dad",
+    which are no kind, what is looked for."""
+    return "" if _GIFT & set(re.findall(r"[a-z]+", str(query or "").lower())) else "What are you looking for?"
 
 
 def _words(text: str) -> tuple[str, ...]:
