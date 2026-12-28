@@ -13,7 +13,7 @@
 # The repository is public and so is this log: secrets and links never printed; counts, kinds, words of
 # titles and shops' names only.
 #
-# Run: look 125, the words a search corrects into another kind's name, counted in the titles
+# Run: look 126, the next release's words against the live site (colours, lights, tops, sale words), and the pre-orders
 name: The pages for Google, counted (read-only)
 on:
   push:
@@ -50,6 +50,7 @@ on:
       - 'deployment/server/look_sale_signs.py'
       - 'deployment/server/look_words_in_titles.py'
       - 'deployment/server/words_to_count.json'
+      - 'deployment/server/look_preorders.py'
 permissions:
   contents: read
 concurrency:
@@ -161,7 +162,20 @@ jobs:
           PYTHONDONTWRITEBYTECODE: "1"
           PICWISE_LOOK_GROUPS: "500"
         run: |
-          (cd live && python3 ../deployment/server/look_words_in_titles.py ../deployment/server/words_to_count.json)
+          kinds=deployment/server/look_kinds_changed.py; look=deployment/server/look_page_candidates.py; at="$RUNNER_TEMP/look"
+          (cd new && python3 ../deployment/server/look_preorders.py)
+          for side in live old new; do python3 $kinds read "$PWD/$side" "$at/kinds-$side.json" & done
+          wait
+          for side in old new; do (cd new && python3 ../$kinds changes "$at/kinds-live.json" "$at/kinds-$side.json" "$at/changed-$side.json" > "$at/changes-$side.txt"); done
+          (cd new && python3 ../$kinds changes "$at/kinds-old.json" "$at/kinds-new.json" "$at/changed-now.json")
+          for half in 0 1; do for side in old new; do
+            PICWISE_LOOK_KINDS="$at/changed-$side.json" python3 $look ask "$PWD/$side" "deployment/server/all_searches_$half.json" "$at/$side-$half.json" &
+          done; done
+          wait
+          for side in old new; do python3 -c "import json,sys; a,b,o=sys.argv[1:]; json.dump({**json.load(open(a)),**json.load(open(b))},open(o,'w'))" "$at/$side-0.json" "$at/$side-1.json" "$at/$side.json"; done
+          python3 $look changes "$at/old.json" "$at/new.json"
+          (cd new && python3 ../$look standing "$at/old.json" "$at/new.json" | grep -v "^N|" )
+          python3 deployment/server/look_first_cards.py "$at/new.json" deployment/server/january_searches.json --all --none | grep "|not \|^N|"
 
       - name: Remove the copies
         if: always()
