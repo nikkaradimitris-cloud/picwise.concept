@@ -1,0 +1,24 @@
+# A read-only look at what a few live pages say of their count, from outside, as a visitor's browser receives them
+# (the posts' look of the day, docs/PICWISE_DAILY_WORK.md, "The posts in batches"). Each page asked once under a name the
+# site's count of visitors leaves out; never a shop's link. The work is .github/scripts/look_page_count.py.
+#
+# Run: 2026-12-28 10:05 Athens, the laptops' post (to run again, change this line and push).
+name: Look at a few live pages' counts (read-only)
+on:
+  push:
+    branches: [claude/look-laptops-count]
+    paths:
+      - '.github/workflows/look-page-count.yml'
+      - '.github/scripts/look_page_count.py'
+permissions:
+  contents: read
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: The pages, once
+        run: python3 .github/scripts/look_page_count.py /uk/laptops/ '/search?q=laptop'
