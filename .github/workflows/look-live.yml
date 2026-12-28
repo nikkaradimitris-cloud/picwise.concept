@@ -1,7 +1,7 @@
 # What a visitor reads on the live site, asked from GitHub's runner: before and after a release. Read-only; no key, no
 # server, no shop's link. Run again: change the "Run" line and push claude/look-live.
 #
-# Run: 2026-12-28, pets' things and perfumes by their names
+# Run: 2026-12-28, gifts of the coming weeks and clothes for men and women
 name: The live site, as a visitor reads it (read-only)
 on:
   push:
@@ -18,4 +18,4 @@ jobs:
         with:
           persist-credentials: false
       - run: >-
-          python3 deployment/server/look_live.py "dog bed" "cat bed" "pet bed" "dog crate" "cat tree" "dog coat" "cat litter" "dog food" "dog lead" "rabbit hutch" "chicken coop" "fish tank" "bird feeder" "hamster cage" "dog ramp" "pet carrier" "dog kennel" "cat scratching post" "lancome perfume" "lancome la vie est belle" "la vie est belle" "idole" "hypnotic poison" "my way" "si perfume" "olympea" "alien perfume" "angel perfume" "eternity" "euphoria" "obsession" "joop" "fahrenheit" "le male" "scandal" "good girl" "212 vip" "bad boy" "libre" "mon paris" "black orchid" "light blue" "the one" "nautica voyage"
+          python3 deployment/server/look_live.py "mens jumper" "womens jumper" "jumper" "mens coat" "womens coat" "mens hoodie" "mens slippers" "valentines gifts for her" "valentines gift for him" "valentines day gifts" "valentines" "galentines gift" "mothers day gifts" "pancake pan" "world book day costume" "easter gifts" "anniversary gift for wife" "wedding gift" "new baby gift" "housewarming gift" "leaving gift" "birthday present for mum" "18th birthday gift" "engagement ring" "promise ring" "personalised gift" "jewellery gifts for her" "gift for girlfriend" "gift ideas for men" "something for dad" "best man gift" "bridesmaid gift" "teacher gift" "secret santa gift" "christening gift" "retirement gift" "jumpers" "january sale" "sale" "winter sale"
