@@ -58,9 +58,14 @@ and takes a question off it, with his words, the moment he answers.
 **FOR HIS NEXT MESSAGE** (a line stays until he answers or it is overtaken; seven days without an answer, the general
 manager decides, unless it is money, an account or a legal text):
 
-1. The search "phone": to show smartphones first, as most people mean, in place of the home's phones (asked 27/12;
+1. The Recommended without a barcode, his own rule of 16/10 (rule 7 of the contract): of 4,488 different searches with four
+   products or more 649 have no Recommended (1 in 7), because no product in the middle half of their prices carries a
+   barcode; without the rule 236 (1 in 19). For the message: «Σε 1 στις 7 αναζητήσεις δεν βγαίνει προτεινόμενο, γιατί κανένα
+   προϊόν μεσαίας τιμής δεν έχει barcode. Να προτείνω το μεσαίο, κι ας μην έχει;» A «ναι» is `"on": true` in
+   `data/recommended_switch.json` (in `claude/release-3112`, look 143; it prepares nothing).
+2. The search "phone": to show smartphones first, as most people mean, in place of the home's phones (asked 27/12;
    nothing changed until he answers).
-2. A nightly copy of the price history outside OVHcloud, in a private repository of his GitHub: a new repository and a
+3. A nightly copy of the price history outside OVHcloud, in a private repository of his GitHub: a new repository and a
    new secret, his to allow (proposed 27/12, measured 28/12, below).
 
 **IF THE SITE IS DOWN** (his word above). Whoever sees it, the day's work, the day's message, the watchdog or any
