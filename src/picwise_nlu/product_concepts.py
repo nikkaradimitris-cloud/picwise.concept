@@ -447,7 +447,6 @@ baby_clothes|CL||~baby clothes,~baby clothing,~baby wear,~babywear,~baby grow,~b
 toy|BK||toy,toys|παιχνίδι,παιχνίδια
 soft_toy|BK|toy|soft toy,soft toys,plush toy,plush toys,plushie,plushies,teddy bear,teddy bears,~teddy,~teddies,cuddly toy,cuddly toys,stuffed toy,stuffed toys,stuffed animal,stuffed animals|λούτρινο,λούτρινα,λούτρινο παιχνίδι,λούτρινα παιχνίδια
 pet_toy|BK||dog toy,dog toys,cat toy,cat toys,pet toy,pet toys,puppy toy,puppy toys,kitten toy,kitten toys|παιχνίδι σκύλου,παιχνίδια σκύλου,παιχνίδι γάτας,παιχνίδια γάτας
-pet_bed|BK||pet bed,pet beds,dog bed,dog beds,cat bed,cat beds,puppy bed,puppy beds,dog basket,dog baskets|κρεβάτι σκύλου,κρεβάτι γάτας
 punching_bag|BK||punching bag,punching bags,punch bag,punch bags,punchbag,punchbags,boxing bag,boxing bags|σάκος πυγμαχίας,σάκοι πυγμαχίας
 dog_food|BK||dog food|τροφή σκύλου,τροφή για σκύλους
 cat_food|BK||cat food|τροφή γάτας,τροφή για γάτες

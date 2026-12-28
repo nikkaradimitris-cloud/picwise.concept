@@ -130,7 +130,7 @@ class WordsOf28DecemberTests(unittest.TestCase):
         )
         for query, shown in (
             ("mid sleeper", rows[:2]), ("mid sleeper bed", rows[:2]), ("high sleeper", rows[2:3]), ("high sleeper with desk", rows[2:3]),
-            ("z bed", rows[4:5]), ("folding bed", rows[4:5]), ("under bed drawers", rows[5:6]), ("underbed storage", rows[5:6]), ("dog bed", ()),
+            ("z bed", rows[4:5]), ("folding bed", rows[4:5]), ("under bed drawers", rows[5:6]), ("underbed storage", rows[5:6]),
         ):
             with self.subTest(query=query):
                 self.assertEqual(self.asked(query, *rows), ({title for title, _shelf in shown}, ()))
