@@ -13,7 +13,7 @@
 # The repository is public and so is this log: secrets and links never printed; counts, kinds, words of
 # titles and shops' names only.
 #
-# Run: look 135, the searches whose cards the quality meter called wrong this week, in the next release
+# Run: look 136, why products stand in the kinds they stand in, and a hundred searches more in the next release
 name: The pages for Google, counted (read-only)
 on:
   push:
@@ -58,6 +58,7 @@ on:
       - 'deployment/server/gifts_and_scents.json'
       - 'deployment/server/look_quality_week.py'
       - 'deployment/server/quality_week.json'
+      - 'deployment/server/look_why_kinds.py'
       - 'deployment/server/look_first_cards.py'
 permissions:
   contents: read
@@ -177,6 +178,7 @@ jobs:
           export PICWISE_LOOK_FIRST=12 PICWISE_LOOK_PRINT=12
           PICWISE_LOOK_KINDS="$at/changed-new.json" python3 $look ask "$PWD/new" deployment/server/quality_week.json "$at/new.json"
           python3 deployment/server/look_first_cards.py "$at/new.json" deployment/server/quality_week.json --all --none
+          (cd new && python3 ../deployment/server/look_why_kinds.py)
 
       - name: Remove the copies
         if: always()
