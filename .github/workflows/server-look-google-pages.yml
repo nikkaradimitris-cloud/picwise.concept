@@ -13,7 +13,7 @@
 # The repository is public and so is this log: secrets and links never printed; counts, kinds, words of
 # titles and shops' names only.
 #
-# Run: look 123, whom a thing is for, by the titles alone
+# Run: look 124, the words of 28 December against the live site, and the signs of a sale in titles
 name: The pages for Google, counted (read-only)
 on:
   push:
@@ -47,6 +47,7 @@ on:
       - 'deployment/server/look_dead_ends.py'
       - 'deployment/server/look_departments.py'
       - 'deployment/server/look_words_of_a_kind.py'
+      - 'deployment/server/look_sale_signs.py'
 permissions:
   contents: read
 concurrency:
@@ -145,12 +146,12 @@ jobs:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
-          ref: claude/release-2812f
+          ref: ccr-1361f1a7-dcpo60
           path: old
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
-          ref: claude/release-2912
+          ref: claude/release-3012
           path: new
       - name: The searches before and after, and the pages that stand
         env:
@@ -159,6 +160,7 @@ jobs:
           PICWISE_LOOK_GROUPS: "500"
         run: |
           kinds=deployment/server/look_kinds_changed.py; look=deployment/server/look_page_candidates.py; at="$RUNNER_TEMP/look"
+          (cd live && python3 ../deployment/server/look_sale_signs.py)
           for side in live old new; do python3 $kinds read "$PWD/$side" "$at/kinds-$side.json" & done
           wait
           for side in old new; do (cd new && python3 ../$kinds changes "$at/kinds-live.json" "$at/kinds-$side.json" "$at/changed-$side.json" > "$at/changes-$side.txt"); done
