@@ -92,7 +92,7 @@ def ask(root: Path, searches: Path, out: Path) -> None:
             "partial": [[str(term), int(count)] for term, count in (answer.provider_feed_partially_matched_terms or ())],
             "recommended": str(answer.provider_feed_decision_status or ""),
             "ms": round(1000 * took),
-            "first": [f"{str(product.get('title') or '')[:64]} [{product.get('price_text')} {str(product.get('merchant_name') or '')[:12]}]" for product in products[:6]],
+            "first": [f"{str(product.get('title') or '')[:64]} [{product.get('price_text')} {str(product.get('merchant_name') or '')[:12]}]" for product in products[:int(os.environ.get("PICWISE_LOOK_FIRST", "6"))]],
         }
     out.write_text(json.dumps(found, ensure_ascii=False), encoding="utf-8")
     took_all.sort()

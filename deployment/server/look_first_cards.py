@@ -10,6 +10,7 @@ Titles, prices and shops' names as the site shows them; never a link or an id. A
 from __future__ import annotations
 
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -33,7 +34,7 @@ def main(argv: list[str]) -> int:
             if "--none" in argv:
                 print(f"N|{query}|{','.join(row.get('unmatched') or [])}|{row.get('state', '')}")
             continue
-        first = row["first"][:4]
+        first = row["first"][:int(os.environ.get("PICWISE_LOOK_PRINT", "4"))]
         prices = [float(found.group(1).replace(",", "")) for card in first if (found := re.search(r"\[\D*([\d,]+(?:\.\d+)?)", card))]
         cheap = bool(prices) and row["middle"] >= 15 and min(prices) < row["middle"] / 8
         asked = set(re.findall(r"\w+", query.lower()))
