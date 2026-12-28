@@ -270,7 +270,7 @@
   {"slug": "bar-stools", "name": "Bar stools", "query": "bar stool", "under": "stools", "by": "type", "batch": 1},
   {"slug": "grey-bar-stools", "name": "Grey bar stools", "query": "grey bar stool", "under": "bar-stools", "by": "colour", "batch": 1},
   {"slug": "velvet-stools", "name": "Velvet stools", "query": "velvet stool", "under": "stools", "by": "material", "batch": 1},
-  {"slug": "lighting", "name": "Lighting", "query": "lamp", "batch": 1, "say": "lights and lamps", "mass": true, "department": "lighting"},
+  {"slug": "lighting", "name": "Lighting", "query": "light fitting", "batch": 1, "say": "lights and lamps", "mass": true, "department": "lighting"},
   {"slug": "ceiling-lights", "name": "Ceiling lights", "query": "ceiling light", "under": "lighting", "by": "type", "batch": 1},
   {"slug": "flush-ceiling-lights", "name": "Flush ceiling lights", "query": "flush ceiling light", "under": "ceiling-lights", "by": "type", "batch": 1},
   {"slug": "semi-flush-ceiling-lights", "name": "Semi flush ceiling lights", "query": "semi flush ceiling light", "under": "ceiling-lights", "by": "type", "batch": 1},

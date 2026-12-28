@@ -13,11 +13,12 @@ from typing import Any
 from urllib.parse import urlparse
 
 from picwise_nlu import normalize_query
-from picwise_nlu.game_words import GAMES_KINDS, with_both_names
+from picwise_nlu.game_words import GAMES_KINDS, on_the_toys_shelf, with_both_names
 from picwise_nlu.concept_understanding import (
     ACCESSORY_MARKER,
     CAMPING_MARKER,
     CATEGORY_FIELD_SEPARATOR,
+    GOLF_MARKER,
     JUNIOR_MARKER,
     PET_MARKER,
     RIDING_MARKER,
@@ -49,6 +50,7 @@ from .answer_only import answer_only
 from . import narrower_none
 from .ai_shelves import checked_kinds, key_of
 from .shop_words import learned_kind
+from .shops_for import for_whom
 from .brand_list import OWN_SHARE, SEVERAL_KINDS, BrandAnswer, brand_key, is_placeholder, mend_letters, plain, spoken
 from .catalogue_balance import _narrowest_kind
 from .contracts import FeedAvailabilityContext, OfferHealth, ProviderProduct
@@ -865,6 +867,8 @@ def _product_search_fields(product: ProviderProduct) -> dict[str, str]:
         "brand": strip_accents_if_needed(str(product.brand or "").strip().lower()),
         "keywords": normalize_spec_text(strip_accents_if_needed(str(raw.get("keywords") or "").strip().lower())),
         "description": strip_accents_if_needed(description.lower()),
+        # Whom its shop sells to, where the title says nobody (`shops_for`).
+        "for_whom": for_whom(extract_merchant_name(raw), title),
     }
 
 
@@ -1337,6 +1341,9 @@ def kinds_read(product: ProviderProduct, fields: dict[str, str]) -> tuple[frozen
         return kinds, kinds, ""
     title, brand = str(product.title or ""), str(product.brand or "")
     key = key_of(title, brand, raw)
+    if kinds <= GAMES_KINDS and on_the_toys_shelf(*product_kind_key(product, fields)):
+        # "LEGO Worlds - PlayStation 4" was the Recommended of "lego": the machine it ends with says more than the AI's shelf of toys.
+        return kinds, kinds, key
     return kinds, checked_kinds(kinds, title=title, brand=brand, raw=raw, key=key), key
 
 
@@ -1526,13 +1533,17 @@ def _kind_member_places(index: _KindIndex, concept_id: str, feed_terms: tuple[st
 
 _FURNITURE_MEGA_CATEGORY = "furniture_living_storage_smart_home"
 # Markers of whom or what use a product is made for, which a search asks for by its words.
-_FOR_WHOM_MARKERS = frozenset({RIDING_MARKER, JUNIOR_MARKER})
+_FOR_WHOM_MARKERS = frozenset({RIDING_MARKER, JUNIOR_MARKER, GOLF_MARKER})
 # Narrower kinds that the plain name of their broader one does not mean: "fan" asks for what cools a person, and 620 of its 970
 # answers moved a building's air out, for up to £8,226. They answer their own name, a maker's and a word of theirs alone.
 # "Controller" and "PS5 controller" opened with a flight stick at £170.
 _NOT_MEANT_BY: dict[str, frozenset[str]] = {
     "fan": frozenset({"ventilation_fan"}),
     "game_controller": frozenset({"racing_wheel", "flight_stick"}),
+    # What is talked to across a table, and a single board on a wall: "office phone" recommended the one, "shelving unit" opened with the other.
+    "desk_phone": frozenset({"speakerphone"}),
+    "shelving": frozenset({"wall_shelf"}),
+    "multi_tool": frozenset({"rotary_tool"}),
 }
 
 
@@ -1561,7 +1572,7 @@ def _context_allows_member(
             and not query_allows_context(query_tokens, CAMPING_MARKER)
         ):
             return False
-    if RIDING_MARKER in concepts and not query_allows_context(query_tokens, RIDING_MARKER):
+    if any(marker in concepts and not query_allows_context(query_tokens, marker) for marker in (RIDING_MARKER, GOLF_MARKER)):
         return False
     return JUNIOR_MARKER not in concepts or query_allows_context(query_tokens, JUNIOR_MARKER)
 
@@ -1750,6 +1761,7 @@ _LINES_OF_A_KIND = {
     ("wardrobe", "single"): r"(?<!\w)(?:single(?!\w)|(?:1|one)[\s-]?doors?(?!\w))",
     ("wardrobe", "double"): r"(?<!\w)(?:double(?!\w)|(?:2|two)[\s-]?doors?(?!\w))",
     ("wardrobe", "triple"): r"(?<!\w)(?:triple(?!\w)|(?:3|three)[\s-]?doors?(?!\w))",
+    ("network_card", "wifi"): r"(?<!\w)wi[\s-]?fi(?!\w)|wlan|wireless|802\.11",
     ("tyres", "winter"): _WINTER_LINES,
     ("tyres", "all-season"): _ALL_SEASON_LINES,
     ("tyres", "all-weather"): _ALL_SEASON_LINES,
@@ -1822,13 +1834,15 @@ _NOT_THEN: dict[str, tuple[str, frozenset[str]]] = {
 # (2026-10-16), "floor lamp" listed table lamps from that shelf, "dining table" bar
 # tables, and "rattan garden furniture set" single chairs. The kind itself is still
 # read from the shelf; only the search's further words are not.
-_FILTER_FIELDS = ("title", "product_type", "brand")
+_FILTER_FIELDS = ("title", "product_type", "brand", "for_whom")
 # Where the word naming a sub-kind is read with the name it qualifies ("floor lamp").
 _KIND_PHRASE_FIELDS = ("title", "product_type")
 # Where what a product is not is read (`_FilterUnit.unless`): its own title.
 _TITLE_ALONE = ("title",)
 _BRAND_ALONE = ("brand",)
-_SCOPES = (_FILTER_FIELDS, _KIND_PHRASE_FIELDS, _TITLE_ALONE, _BRAND_ALONE)
+# Whom the shop sells to, where the title says nobody (`shops_for`).
+_ITS_SHOP_S = ("for_whom",)
+_SCOPES = (_FILTER_FIELDS, _KIND_PHRASE_FIELDS, _TITLE_ALONE, _BRAND_ALONE, _ITS_SHOP_S)
 # The kinds whose titles say a model and a size, hardly ever their own name: a word typed before the name
 # is one of the title's ("suv tyres", "studded tyres"), never the name of a part of the kind. So with games, whose
 # titles are their names ("dark souls ps5", "call of duty xbox").
@@ -2092,7 +2106,7 @@ def _for_whom_asked(
             tests.append(lambda haystack, unit=unit: _carries(unit, haystack))
         elif unit.unless is not None and (word in _AUDIENCE_FORMS or word in _NOT_SO):
             tests.append(
-                lambda haystack, unit=unit: not unit.unless.search(haystack.get(_TITLE_ALONE, ""))
+                lambda haystack, unit=unit: not unit.unless.search(f"{haystack.get(_TITLE_ALONE, '')} {haystack.get(_ITS_SHOP_S, '')}")
                 or bool(unit.pattern.search(haystack.get(_TITLE_ALONE, "")))
             )
     if concept is not None and "toy" in (concept_id, *concept.broader) and _UNDER_THREE_ASKED_RE.search(" ".join(tokens)):
@@ -4003,7 +4017,7 @@ _PURPOSE_TOKENS = frozenset({"for", "with", "without", "gia", "me", "xoris", "ch
 # known kind for the search to be answered as that kind: "lenovo thinkpad 16gb ram"
 # names no kind PicWise knows, and the 59 products carrying its words are laptops.
 _DOMINANT_KIND_SHARE = 2 / 3
-_KIND_MARKERS = frozenset({ACCESSORY_MARKER, UNCERTAIN_MARKER, PET_MARKER, CAMPING_MARKER, JUNIOR_MARKER, RIDING_MARKER})
+_KIND_MARKERS = frozenset({ACCESSORY_MARKER, UNCERTAIN_MARKER, PET_MARKER, CAMPING_MARKER, JUNIOR_MARKER, RIDING_MARKER, GOLF_MARKER})
 # A second kind holding this share of the answer to a one-word search makes it name
 # several kinds (`_head_names_several_kinds`).
 _AMBIGUOUS_FAMILY_SHARE = 0.1

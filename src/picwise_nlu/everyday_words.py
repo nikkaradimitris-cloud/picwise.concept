@@ -509,6 +509,14 @@ _SEARCH_SAYS = _FOR_WHOM + _rules(
     # Every golf watch is one, so that few titles say it; "GPS" alone is a smartwatch's.
     (r"(?<!\w)(?:golf gps|gps golf) (watch(?:es)?)(?!\w)", r"golf \1"),
     (r"(?<!\w)fleece vest(s?)(?!\w)", r"fleece gilet\1"),
+    # The game is played with miniatures, and few titles of the 84 a shop here sells are the game's name.
+    (r"\A(?:dungeons (?:&|and) dragons|dnd|d ?& ?d)(?: (?:toys?|figures?|minis?|miniatures?|stuff|gifts?))?\Z", "tabletop miniatures"),
+    (r"\Alego (?:video ?)?games?\Z", "lego video games"),
+    (r"\Aair ?con(?:ditioning)?(?: units?)?\Z", "air conditioner"),
+    # What joins a computer to the wireless network, by any of its names: "wifi adapter" found one of fifteen, the rest calling
+    # themselves "WLAN 600 Mbit/s", "Wireless Dual Band USB" or a network card.
+    (r"(?<!\w)(?:usb |pc |pcie |laptop |desktop )?(?:wi-?fi|wireless)(?: (?:usb|network|internet|pc|pcie|lan))* (?:adapt[eo]rs?|dongles?|cards?|receivers?)(?!\w)"
+     r"(?! (?:headset|headphones?|keyboard|mouse|charg\w*|hdmi|display|carplay|android))", "wifi network card"),
     # The machines as people type them, and their controllers: Microsoft's own plays on an Xbox One and on a Series X or S.
     (r"(?<!\w)ps ([345])(?!\w)", r"ps\1"),
     (r"(?<!\w)(?<!\d )x box(?! (?:files?|frames?))(?!\w)", "xbox"),

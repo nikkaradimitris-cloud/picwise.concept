@@ -113,6 +113,7 @@ steam_mop|HA||steam mop,steam cleaner,steam cleaners|ατμοκαθαριστή�
 carpet_cleaner|HA||carpet cleaner,carpet cleaners,carpet washer,carpet washers,carpet shampooer,carpet shampooers|καθαριστής χαλιών
 iron|HA||iron,steam iron,clothes iron,steam generator iron|σίδερο,σίδερα,σίδερο ατμού,σύστημα σιδερώματος
 coffee_machine|KI||coffee machine,coffee machines,coffee maker,coffee makers,espresso machine,espresso machines,coffee machine coffee grinder,coffee machine burr coffee grinder,coffee machine and coffee grinder,coffee machine and burr coffee grinder|καφετιέρα,καφετιέρες,μηχανή καφέ,μηχανές καφέ,μηχανή εσπρέσο,καφετιέρα φίλτρου
+moka_pot|KI||moka pot,moka pots,stovetop espresso maker,stovetop espresso makers,stove top espresso maker,stove top espresso makers,stovetop coffee maker,stovetop coffee makers,coffee percolator,coffee percolators,~percolator,~percolators,espresso pot,espresso pots|μπρίκι εσπρέσο,καφετιέρα μόκα
 cafetiere|KI||cafetiere,cafetieres,french press,french presses|καφετιέρα french press,καφετιέρες french press
 microwave|KI||microwave,microwaves,microwave oven,microwave ovens|φούρνος μικροκυμάτων,φούρνοι μικροκυμάτων,μικροκύματα
 oven|KI||oven,ovens,built in oven|φούρνος,φούρνοι,εντοιχιζόμενος φούρνος
@@ -151,6 +152,7 @@ mattress|FU||mattress,mattresses|στρώμα,στρώματα
 mattress_topper|FU||mattress topper,mattress toppers,foam topper,foam toppers,memory foam topper,memory foam toppers,bed topper,bed toppers|ανώστρωμα,ανωστρώματα
 wardrobe|FU||wardrobe,wardrobes,armoire,armoires,~closet,~closets,wardrobe cabinet,wardrobe cabinets,wardrobe storage cabinet,wardrobe storage cabinets|ντουλάπα,ντουλάπες
 shelving|FU||shelving unit,shelving units,shelf,shelves,shelving|ραφιέρα,ραφιέρες,ράφι,ράφια
+wall_shelf|FU|shelving|wall shelf,wall shelves,floating shelf,floating shelves,picture ledge,picture ledges,wall mounted shelf,wall mounted shelves|ράφι τοίχου,ράφια τοίχου
 bookcase|FU|shelving|bookcase,bookcases,~bookshelf,~bookshelves,bookcase cabinet,bookcase cabinets,bookcase storage cabinet,bookcase storage cabinets|βιβλιοθήκη,βιβλιοθήκες
 table|FU||table,tables,vanity desk,vanity desks,vanity table,vanity tables,makeup table,makeup tables,make up table,make up tables,makeup desk,makeup desks,make up desk,make up desks,dining set,dining sets,dining table set,dining table sets,dining room set,dining room sets|τραπέζι,τραπέζια,τραπεζάκι,τραπεζαρία
 bedside_table|FU||bedside table,bedside drawer,bedside drawers,bedside tables,bed side table,bed side tables,bedside cabinet,bedside cabinets,bed side cabinet,bed side cabinets,bedside chest,bedside chests,bedside,bedsides,nightstand,nightstands,night stand,night stands,bedside storage cabinet,bedside storage cabinets|κομοδίνο,κομοδίνα
@@ -182,6 +184,7 @@ mobile_phone|PH||mobile phone,mobile phones,cell phone,cell phones,phone,phones,
 desk_phone|PH||conference phone,conference phones,desk phone,desk phones,office phone,office phones,landline phone,landline phones|σταθερό τηλέφωνο,σταθερά τηλέφωνα,τηλέφωνο γραφείου
 ip_phone|PH|desk_phone|ip phone,ip phones,voip phone,voip phones,sip phone,sip phones|τηλέφωνο ip,τηλέφωνα ip
 cordless_phone|PH|desk_phone|cordless phone,cordless phones,cordless telephone,cordless telephones,dect phone,dect phones,dect telephone,dect telephones,~home phone,~home phones,~house phone,~house phones,~home telephone,~home telephones,~house telephone,~house telephones,~landline,~landlines,~telephone,~telephones|ασύρματο τηλέφωνο,ασύρματα τηλέφωνα
+speakerphone|PH|desk_phone|speakerphone,speakerphones,speaker phone,speaker phones,conference speaker,conference speakers,conference speakerphone,conference speakerphones|ηχείο συνδιάσκεψης
 power_bank|PH||power bank,power banks,powerbank,portable charger,external battery|εξωτερική μπαταρία,εξωτερικές μπαταρίες,φορητή μπαταρία,φορητός φορτιστής,πάουερ μπανκ
 phone_charger|PH||charger,chargers,phone charger,wall charger,usb charger,power adapter,power adapters,ac adapter,ac adapters|φορτιστής,φορτιστές,φορτιστής κινητού
 wireless_charger|PH|phone_charger|wireless charger,wireless chargers,charging pad|ασύρματος φορτιστής,ασύρματοι φορτιστές
@@ -216,6 +219,7 @@ folder|CO||folder,folders,ring binder,ring binders,lever arch file,lever arch fi
 network_switch|CO||network switch,network switches,ethernet switch,ethernet switches,gigabit switch,gigabit switches,poe switch,poe switches,managed switch,managed switches,unmanaged switch,unmanaged switches|μεταγωγέας δικτύου,μεταγωγείς δικτύου,switch δικτύου
 media_converter|CO||media converter,media converters,fibre media converter,fibre media converters,fiber media converter,fiber media converters|μετατροπέας μέσων,μετατροπείς μέσων
 network_card|CO||network card,network cards,network interface card,network interface cards|κάρτα δικτύου,κάρτες δικτύου
+bluetooth_adapter|CO||bluetooth adapter,bluetooth adapters,bluetooth dongle,bluetooth dongles,usb bluetooth adapter,usb bluetooth adapters,usb bluetooth dongle,usb bluetooth dongles,bluetooth usb adapter,bluetooth usb adapters|αντάπτορας bluetooth
 transceiver_module|CO||transceiver module,transceiver modules,network transceiver,network transceivers,sfp module,sfp modules,sfp transceiver,sfp transceivers,optical transceiver,optical transceivers,~transceiver|πομποδέκτης δικτύου,πομποδέκτες δικτύου,πομποδέκτης sfp
 mobile_hotspot|CO||mobile hotspot,mobile hotspots,mobile wifi hotspot,mobile wifi hotspots,portable hotspot,portable hotspots,4g hotspot,4g hotspots,5g hotspot,5g hotspots,mifi|φορητό hotspot,φορητά hotspot
 network_bridge|CO||network bridge,network bridges,wireless bridge,wireless bridges|γέφυρα δικτύου,γέφυρες δικτύου,ασύρματη γέφυρα,ασύρματες γέφυρες
@@ -265,6 +269,7 @@ oil_filter|CP||oil filter,oil filters|φίλτρο λαδιού,φίλτρα λ�
 air_filter|CP||engine air filter,air filter,air filters|φίλτρο αέρα,φίλτρα αέρα
 cabin_filter|CP||cabin filter,cabin filters,pollen filter|φίλτρο καμπίνας,φίλτρα καμπίνας
 car_battery|CP||car battery,car batteries,vehicle battery|μπαταρία αυτοκινήτου,μπαταρίες αυτοκινήτου
+jump_starter|CP||jump starter,jump starters,car jump starter,car jump starters,jump starter power bank,jump starter power banks,battery booster pack,battery booster packs|εκκινητής μπαταρίας
 brake_pads|CP||brake pads,brake pad,brake discs,brake disc|τακάκια,τακάκια φρένων,δισκόπλακες,δισκόπλακα
 wiper_blades|CP||wiper blades,wiper blade,wipers|υαλοκαθαριστήρες,υαλοκαθαριστήρας,μάκτρα
 coolant|CP||coolant,antifreeze|αντιψυκτικό,ψυκτικό υγρό
@@ -313,6 +318,7 @@ sander|PT||sander,sanders,orbital sander,belt sander|τριβείο,τριβεί
 heat_gun|PT||heat gun,heat guns|πιστόλι θερμού αέρα
 air_compressor|PT||air compressor,air compressors,compressor|αεροσυμπιεστής,αεροσυμπιεστές,κομπρεσέρ
 multi_tool|PT||oscillating multi tool,multi tool,multitool|πολυεργαλείο
+rotary_tool|PT|multi_tool|rotary tool,rotary tools,rotary multi tool,rotary multi tools,rotary multitool,rotary multitools|περιστροφικό πολυεργαλείο
 nail_gun|PT||nail gun,nailer,nail guns,nailers|καρφωτικό,καρφωτικά
 staple_gun|PT||staple gun,staple guns,hand tacker,hand tackers,multi tacker,multi tackers|συρραπτικό χειρός,πιστόλι συρραφής
 welder|PT||welder,welding machine|ηλεκτροκόλληση,ηλεκτροκολλήσεις
@@ -352,12 +358,13 @@ bench_vice|HT||bench vice,bench vices,engineers vice,engineers vices,woodworking
 trowel|HT||trowel,trowels|μυστρί,μυστριά
 sanding_block|HT||sanding block,sanding blocks,hand sanding block,hand sanding blocks,hand sander,hand sanders,hand sanding pad,hand sanding pads|τάκος τριψίματος
 sharpener|HT||~sharpener,~sharpeners,knife sharpener,knife sharpeners,blade sharpener,blade sharpeners,tool sharpener,tool sharpeners,sharpening stone,sharpening stones,sharpening steel,sharpening steels,whetstone,whetstones|ακονιστήρι,ακονιστήρια
-caulking_gun|HT||caulking gun,caulking guns,caulk gun,caulk guns,sealant gun,sealant guns,mastic gun,mastic guns,silicone gun,silicone guns,foam gun,foam guns|πιστόλι σιλικόνης
+caulking_gun|HT||caulking gun,caulking guns,caulk gun,caulk guns,sealant gun,sealant guns,mastic gun,mastic guns,silicone gun,silicone guns|πιστόλι σιλικόνης
+foam_gun|HT||foam gun,foam guns,expanding foam gun,expanding foam guns|πιστόλι αφρού
 allen_keys|HT||allen keys,allen key,allen key set,allen key sets,hex keys,hex key,hex key set,hex key sets,hexagon key,hexagon keys,torx key,torx keys,hexagon allen key,hexagon allen keys|κλειδιά άλεν,κλειδί άλεν
 paint_brush|HT||paint brush,paint brushes,paintbrush,paintbrushes,paint brush set,paint brush sets,decorating brush,decorating brushes|πινέλο,πινέλα
 paint_roller|HT||paint roller,paint rollers,paint roller set,paint roller sets|ρολό βαψίματος,ρολά βαψίματος
 torch|HT||~torch,~torches,led torch,led torches,hand torch,hand torches,flashlight,flashlights,pocket torch,pocket torches,rechargeable torch,rechargeable torches,pen torch,pen torches,inspection torch,inspection torches|φακός,φακοί
-head_torch|HT|torch|head torch,head torches,headtorch,headtorches,headband torch|φακός κεφαλής,φακοί κεφαλής
+head_torch|HT|torch|head torch,head torches,headtorch,headtorches,headband torch,~headlamp,~headlamps,~head lamp,~head lamps|φακός κεφαλής,φακοί κεφαλής
 blow_torch|HT||blow torch,blow torches,blowtorch,blowtorches,blow lamp,blow lamps,plumbers torch,plumbers torches,plumbers blow torch,gas torch,gas torches|φλόγιστρο
 work_light|HT||work light,work lights,worklight,worklights,inspection light,inspection lights,inspection lamp,inspection lamps,site light,site lights,work lamp,work lamps|φως εργασίας,προβολέας εργασίας
 sack_truck|HT||sack truck,sack trucks,hand truck,hand trucks,sack barrow,sack barrows,platform trolley,platform trolleys|καρότσι μεταφοράς
@@ -445,6 +452,7 @@ cot|BK||cot,cots,crib,travel cot|κούνια μωρού,κούνια,παρκο
 nappies|BK||nappies,diapers|πάνες,πάνες μωρού
 baby_clothes|CL||~baby clothes,~baby clothing,~baby wear,~babywear,~baby grow,~baby grows,~babygrow,~babygrows,~baby bodysuit,~baby bodysuits,~baby vest,~baby vests,~baby sleepsuit,~baby sleepsuits,~sleepsuit,~sleepsuits,~newborn clothes,~baby outfit,~baby outfits,~baby dress,~baby dresses|βρεφικά ρούχα,μωρουδιακά
 toy|BK||toy,toys|παιχνίδι,παιχνίδια
+tabletop_miniature|BK||tabletop miniature,tabletop miniatures,dungeons and dragons miniature,dungeons and dragons miniatures,rpg miniature,rpg miniatures,wargaming miniature,wargaming miniatures,fantasy miniature,fantasy miniatures,~miniature,~miniatures|μινιατούρα επιτραπέζιου,μινιατούρες επιτραπέζιων
 soft_toy|BK|toy|soft toy,soft toys,plush toy,plush toys,plushie,plushies,teddy bear,teddy bears,~teddy,~teddies,cuddly toy,cuddly toys,stuffed toy,stuffed toys,stuffed animal,stuffed animals|λούτρινο,λούτρινα,λούτρινο παιχνίδι,λούτρινα παιχνίδια
 pet_toy|BK||dog toy,dog toys,cat toy,cat toys,pet toy,pet toys,puppy toy,puppy toys,kitten toy,kitten toys|παιχνίδι σκύλου,παιχνίδια σκύλου,παιχνίδι γάτας,παιχνίδια γάτας
 punching_bag|BK||punching bag,punching bags,punch bag,punch bags,punchbag,punchbags,boxing bag,boxing bags|σάκος πυγμαχίας,σάκοι πυγμαχίας
@@ -513,6 +521,7 @@ shoes|FO||shoes,shoe,~loafer,~loafers|παπούτσια,παπούτσι
 athletic_shoes|FO|shoes|athletic shoes,sneakers,sneaker,trainers,sports shoes|αθλητικά παπούτσια,αθλητικά
 running_shoes|FO|athletic_shoes|running shoes,running shoe,running trainers,running trainer|παπούτσια τρεξίματος,παπούτσια για τρέξιμο,αθλητικά παπούτσια για τρέξιμο
 boots|FO|shoes|boots,ankle boots|μπότες,μποτάκια
+football_boots|FO||football boots,football boot,astro turf boots,astro turf boot,astro boots,indoor football boots,indoor football shoes,football shoes|ποδοσφαιρικά παπούτσια
 wellingtons|FO|boots|wellington boots,wellington boot,wellies,~welly,~wellingtons,welly boots,welly boot,rain boots,rain boot|γαλότσες,γαλότσα
 ski_boots|FO|boots|ski boots,ski boot,snowboard boots,snowboard boot,snowboarding boots|μπότες σκι
 school_shoes|FO|shoes|school shoes,school shoe|σχολικά παπούτσια
@@ -640,7 +649,8 @@ doll|BK||doll,dolls|κούκλα,κούκλες
 kettlebell|BK||kettlebell,kettlebells|kettlebell
 medicine_ball|BK||medicine ball,medicine balls,slam ball,slam balls|μπάλα με βάρος,μπάλες με βάρος
 weight_bench|BK||weight bench,gym bench,weights bench,weights benches|πάγκος γυμναστικής
-power_rack|BK||squat rack,squat racks,power rack,power racks,squat stand,squat stands,half rack,half racks,weight rack,weight racks,dumbbell rack,dumbbell racks,weight plate rack,weight plate racks|ορθοστάτης βαρών
+power_rack|BK||squat rack,squat racks,power rack,power racks,squat stand,squat stands,half rack,half racks|ορθοστάτης βαρών
+weight_rack|BK||weight rack,weight racks,weight plate rack,weight plate racks,plate rack for weights,dumbbell rack,dumbbell racks,kettlebell rack,kettlebell racks,weight storage rack,weight storage racks|ράφι για βάρη
 multi_gym|BK||multi gym,multi gyms,multigym,multigyms|πολυόργανο γυμναστικής
 hand_grips|BK||hand grip,hand grips,hand gripper,hand grippers,grip strengthener,grip strengtheners|όργανο λαβής
 aerobic_step|BK||aerobic step,aerobic steps,exercise step,exercise steps,aerobic stepper,aerobic steppers|σκαλοπάτι γυμναστικής
@@ -1036,6 +1046,7 @@ massager | massage gun: gun
 hair_clipper | beard trimmer: beard
 cot | travel cot: travel
 barbell | barbell set: set; curl bar: curl
+weight_rack | weight plate rack: plate; dumbbell rack: dumbbell; kettlebell rack: kettlebell
 weight_plates | olympic plate: olympic; bumper plate: bumper
 trousers | chino; cargo trousers: cargo
 jacket | coat; parka; anorak; windbreaker; windcheater: windbreaker
@@ -1044,6 +1055,7 @@ sweater | cardigan; sweater vest: vest; knitted vest: vest
 underwear | boxer; brief
 swimwear | swimsuit; swim shorts: shorts; bikini
 jumpsuit | playsuit; romper; romper suit: romper
+wall_shelf | floating shelf: floating; picture ledge: picture
 boots | ankle boot: ankle
 sandals | slider
 slippers | flip flop: flip

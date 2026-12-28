@@ -1988,6 +1988,42 @@ def sold_with_another(title: str) -> bool:
     return any(not _related(first, second) for at, first in enumerate(named) for second in named[at + 1 :])
 
 
+def _told_apart(*rows: tuple[str, str, str]) -> tuple[tuple[str, re.Pattern[str], str], ...]:
+    return tuple((among, re.compile(words, flags=re.IGNORECASE), kind) for among, words, kind in rows)
+
+
+# Two things on one shelf that a title tells apart: the kind it was read as, the words, and what it is ("" where no kind here is it).
+# From the quality meter's wrong cards of the week to 28 December 2026.
+_TOLD_APART = _told_apart(
+    # "Bell Birthstone Pendant Charm", 24 of them among the cheapest of "necklace"; "Bow Hoop Earrings - Charms Only (No Hoops)".
+    ("necklace", r"(?<!\w)pendant charms?(?! (?:necklace|bracelet))(?!\w)", "charm"),
+    ("earrings", r"(?<!\w)charms? only(?!\w)", "charm"),
+    # A Bluetooth stick joins no network.
+    ("network_card", r"\A(?!.*(?:wi-?\s?fi|wlan|802\.11|ethernet|(?<!\w)(?:ax|ac|be|n)\d{3,5}(?!\w))).*(?:bluetooth|usb-bt\d)", "bluetooth_adapter"),
+    # What stands on a hob.
+    ("coffee_machine", r"(?<!\w)(?:moka|percolators?|stove[- ]?top)(?!\w)", "moka_pot"),
+    ("multi_tool", r"(?<!\w)rotary(?!\w)", "rotary_tool"),
+    # A decorator's scraper with ten uses.
+    ("multi_tool", r"(?<!\w)\d+[- ]?in[- ]?1(?!\w)", ""),
+    ("power_rack", r"(?<!\w)(?:plates?|dumbbells?|kettlebells?|storage) (?:\w+ )?racks?(?!\w)", "weight_rack"),
+    ("shelving", r"(?<!\w)(?:floating shel(?:f|ves)|picture (?:rail|ledge|shelf)|wall[- ]mounted (?:\w+ )?shelf)(?!\w)", "wall_shelf"),
+    ("caulking_gun", r"(?<!\w)foam gun(?!\w)", "foam_gun"),
+    ("hand_plane", r"(?<!\w)spokeshaves?(?!\w)", ""),
+    ("boots", r"(?<!\w)(?:indoor|football|astro(?: ?turf)?|firm ground) boots?(?!\w)", "football_boots"),
+    ("costume", r"(?<!\w)t-?shirt(?!\w)", "t_shirt"),
+    ("costume", r"(?<!\w)baseball cap(?!\w)", "hat"),
+    ("costume", r"(?<!\w)lingerie(?!\w)", ""),
+    ("fan", r"(?<!\w)(?:diffuseair|dispenser fan)(?!\w)", ""),
+    ("water_heater", r"(?<!\w)(?:hydor|aquarium)(?!\w)", ""),
+    ("ip_phone", r"(?<!\w)base stations?(?!\w)", ""),
+    # A game's pieces, 84 of them the cheapest "toys" of all.
+    ("toy", r"\A(?!.*(?<!\w)dolls?(?!\w)).*(?<!\w)miniatures?(?!\w)", "tabletop_miniature"),
+    # On a shelf of steam cleaners by a mistake of its reading: a tool for the skin.
+    ("steam_mop", r"\A(?!.*(?:steam|mop|clean))", ""),
+)
+_A_LEGO_SET_RE = re.compile(r"\s*lego\s+(?!compatible)", flags=re.IGNORECASE)
+
+
 def _as_its_title_says(kinds: frozenset[str], title: str) -> frozenset[str]:
     """The kinds of a product whose shelf holds two things that its title tells apart."""
     if "toy" in kinds and _A_PET_S_RE.search(title):
@@ -1997,6 +2033,15 @@ def _as_its_title_says(kinds: frozenset[str], title: str) -> frozenset[str]:
     if "game_controller" in kinds and re.search(r"(?<!\w)hotas(?!\w)", title, flags=re.IGNORECASE):
         # A stick and a throttle, by the name flight simulators' makers give them.
         return (kinds - {"game_controller"}) | {"flight_stick"}
+    said = next((frozenset(broader_concepts(kind)) if kind else frozenset({UNCERTAIN_MARKER}) for among, words, kind in _TOLD_APART if among in kinds and words.search(title)), None)
+    if said is not None:
+        return said
+    if "jacket" in kinds and re.search(r"(?<!\w)crew(?:[- ]?neck)? fleece(?!\w)", title, flags=re.IGNORECASE):
+        # Pulled over the head: a fleece, and no jacket.
+        return kinds - {"jacket"} | {"fleece", "sweatshirt"}
+    if "toy" in kinds and _A_LEGO_SET_RE.match(title):
+        # "LEGO 75300 Star Wars Imperial TIE Fighter Building Toy": its last word made it any toy, and "lego" missed it.
+        return kinds | {"lego", "building_blocks"}
     if "soft_toy" in kinds and (_SQUEEZED_RE.search(title) or _DRAWN_WITH_BEARS_RE.search(title)):
         return kinds - {"soft_toy"}
     if "welder" in kinds and re.search(r"(?<!\w)plastic weld", title, flags=re.IGNORECASE):
@@ -2069,7 +2114,16 @@ def _with_context_markers(kinds: frozenset[str], category: str, title: str, prod
             kinds = kinds | {RIDING_MARKER}
         if _FOR_CHILDREN_RE.search(name):
             kinds = kinds | {JUNIOR_MARKER}
+        if _GOLFS_SHOES_RE.search(name) or not kinds.isdisjoint(_kinds_of_footwear()) and is_golfs(product_type, category):
+            kinds = kinds | {GOLF_MARKER}
     return kinds | _product_context_markers(category, title)
+
+
+@lru_cache(maxsize=1)
+def _kinds_of_footwear() -> frozenset[str]:
+    return frozenset(
+        concept_id for concept_id, concept in get_product_concepts_by_id().items() if concept.mega_category_id == "footwear_shoes_sneakers_boots"
+    )
 
 
 @lru_cache(maxsize=1)
@@ -2410,6 +2464,11 @@ _RIDING_WORDS = frozenset(
     "motorcycle motorcycles motorcyclist motorcyclists motorbike motorbikes motocross moto motox scooter bike bikes biker bikers "
     "biking riding rider riders armoured armored".split()
 )
+# A golfer's shoes: 890 of the 1,013 answers' rows to "shoes" were Discount Golf Store's, and so were the Recommended of "shoes" and of
+# "boots" (28 December 2026). "Golf shoes" asks for them, and so does a maker or a word that no other shoes carry.
+GOLF_MARKER = "__golf__"
+_GOLFS_SHOES_RE = re.compile(r"(?<!\w)golf(?:ing)?\s+(?:shoes?|boots?|spikes|trainers?|sandals?|sliders?)(?!\w)", flags=re.IGNORECASE)
+_GOLF_WORDS = frozenset("golf golfing golfer golfers golfer's spikeless".split())
 _WORN_CATEGORIES = frozenset({"clothing_apparel_workwear", "footwear_shoes_sneakers_boots"})
 
 _PET_WORDS = frozenset(
@@ -3879,6 +3938,8 @@ def query_allows_context(tokens: tuple[str, ...], marker: str) -> bool:
         return bool(words & _JUNIOR_WORDS)
     if marker == RIDING_MARKER:
         return bool(words & _RIDING_WORDS)
+    if marker == GOLF_MARKER:
+        return bool(words & _GOLF_WORDS)
     return True
 
 

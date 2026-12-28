@@ -47,6 +47,9 @@ _BY_NAMES: tuple[tuple[str, tuple[str, ...], str], ...] = (
      ("table lamp", "mirror", "rug", "cushion", "side table", "pendant light"), _LOOKING_FOR),
     ("lighting, lights, light, home lighting, indoor lighting, light fittings, light fixtures",
      ("ceiling light", "pendant light", "table lamp", "wall light", "floor lamp", "outdoor light"), ""),
+    # A lamp stands on something: "lamp" opened with floodlights and tracks of spotlights.
+    ("lamp, lamps", ("table lamp", "floor lamp", "desk lamp", "wall light", "ceiling light"), "What kind of lamp?"),
+    ("shelf, shelves", ("shelving unit", "bookcase", "wall shelf"), "What kind of shelves?"),
     # "28mm scale" is a miniature's.
     ("scales, scale, weighing scales", ("kitchen scale", "bathroom scales", "digital scales", "luggage scale"), ""),
     ("clothes, clothing, fashion, apparel", ("jacket", "dress", "hoodie", "jeans", "t shirt", "jumper"), ""),
