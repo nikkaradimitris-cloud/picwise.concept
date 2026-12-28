@@ -162,6 +162,7 @@ room_divider|FU||room divider,room dividers,room divider screen,room divider scr
 storage_cabinet|FU||storage cabinet,storage cabinets,drinks cabinet,drinks cabinets,cocktail cabinet,cocktail cabinets,storage cupboard,storage cupboards,~cabinet,~cabinets,~cupboard,~cupboards,bar cabinet,bar cabinets,home bar cabinet,home bar cabinets,wine cabinet,wine cabinets|ντουλάπι,ντουλάπια
 drinks_trolley|FU||drinks trolley,drinks trolleys,bar cart,bar carts,serving trolley,serving trolleys,kitchen trolley,kitchen trolleys,hostess trolley,hostess trolleys|τρόλεϊ ποτών
 blanket_box|FU||blanket box,blanket boxes,ottoman box,ottoman boxes,ottoman storage box,ottoman storage boxes|μπαούλο,μπαούλα
+underbed_storage|FU||under bed storage box,under bed storage boxes,underbed storage box,underbed storage boxes,under bed box,under bed boxes,underbed box,underbed boxes,~under bed storage,~underbed storage,~under bed drawer,~under bed drawers,~underbed drawer,~underbed drawers|κουτί κάτω από το κρεβάτι
 kitchen_unit|FU||kitchen cabinet,kitchen cabinets,kitchen cupboard,kitchen cupboards,kitchen unit,kitchen units,kitchen base unit,kitchen base units,kitchen wall unit,kitchen wall units|ντουλάπι κουζίνας,ντουλάπια κουζίνας
 bathroom_cabinet|FU||bathroom cabinet,bathroom cabinets,bathroom storage cabinet,bathroom storage cabinets,vanity unit,vanity units,bathroom vanity unit,bathroom vanity units,bathroom mirror cabinet,bathroom mirror cabinets,mirror cabinet,mirror cabinets,mirrored bathroom cabinet,mirrored bathroom cabinets,medicine cabinet,medicine cabinets|ντουλάπι μπάνιου,ντουλάπια μπάνιου
 tv_stand|FU||tv stand,tv stands,tv unit,tv units,tv cabinet,tv cabinets,television stand,television stands,media unit,media units,entertainment unit,entertainment units,entertainment center,entertainment centers,tv table,tv tables,tv bench,tv benches,tv console,tv consoles,television unit,television units,television cabinet,television cabinets,entertainment stand,entertainment stands,tv corner stand,tv corner stands,corner tv stand,corner tv stands,corner tv unit,corner tv units,tv storage cabinet,tv storage cabinets,tv storage unit,tv storage units|έπιπλο τηλεόρασης,έπιπλα τηλεόρασης
@@ -512,6 +513,7 @@ running_shoes|FO|athletic_shoes|running shoes,running shoe,running trainers,runn
 boots|FO|shoes|boots,ankle boots|μπότες,μποτάκια
 wellingtons|FO|boots|wellington boots,wellington boot,wellies,~welly,~wellingtons,welly boots,welly boot,rain boots,rain boot|γαλότσες,γαλότσα
 ski_boots|FO|boots|ski boots,ski boot,snowboard boots,snowboard boot,snowboarding boots|μπότες σκι
+school_shoes|FO|shoes|school shoes,school shoe|σχολικά παπούτσια
 formal_shoes|FO|shoes|oxford shoes,oxford shoe,derby shoes,derby shoe,brogues,~brogue,brogue shoes,brogue shoe,formal shoes,formal shoe,dress shoes,dress shoe,smart shoes,smart shoe,monk strap shoes|δετά παπούτσια,επίσημα παπούτσια
 mules|FO|shoes|~mules,~mule,mule slippers,mule slipper,mule sandals,mule shoes,suede mules,leather mules,heeled mules,womens mules,mens mules|σαμπό
 hiking_boots|FO|boots|hiking boots,walking boots|ορειβατικά μποτάκια,ορειβατικά
