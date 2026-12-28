@@ -456,11 +456,13 @@ _GIVEN_TO_WEAR = (
     r"perfumes?|aftershaves?|fragrances?|colognes?|watch(?:es)?|necklaces?|bracelets?|earrings|rings?|jewellery|pendants?|jumpers?|sweaters?|cardigans?|"
     r"hoodies?|sweatshirts?|t[- ]?shirts?|shirts?|polos?|coats?|jackets?|gilets?|fleeces?|scar(?:f|ves)|hats?|beanies?|caps?|gloves|socks|slippers|"
     r"dressing gowns?|robes?|pyjamas|pjs|trainers|shoes|boots|sandals|wellies|wallets?|purses?|handbags?|bags?|belts?|sunglasses|trousers|jeans|shorts|"
-    r"leggings|dress(?:es)?|skirts?|tops?|joggers|tracksuits?|golf \w+"
+    r"leggings|dress(?:es)?|skirts?|tops?|joggers|tracksuits?|clothes|clothing|golf \w+"
 )
-_SEARCH_SAYS = _rules(
+_FOR_WHOM = _rules(
     (rf"(?<!\w)((?:{_GIVEN_TO_WEAR})(?: \w+){{0,3}}?) for (?:my |a |the )?(?:him|dads?|father|husband|boyfriend|grandad|granddad|grandpa|uncle)(?!\w)", r"\1 for men"),
     (rf"(?<!\w)((?:{_GIVEN_TO_WEAR})(?: \w+){{0,3}}?) for (?:my |a |the )?(?:her|mums?|mother|wife|girlfriend|nana?|gran|grandma|auntie)(?!\w)", r"\1 for women"),
+)
+_SEARCH_SAYS = _FOR_WHOM + _rules(
     # What people call big the shops call large. "Big Max", "Big Bertha" and a "Big Green Egg" are names, and stand before none of these.
     (r"\Abig ((?:\w+ )*(?:sofas?|rugs?|mirrors?|lamps?|lights?|clocks?|pots?|planters?|vases?|cushions?|umbrellas?|parasols?|chandeliers?|bowls?|"
      r"baskets?|candles?|lanterns?|armchairs?|tables?))\Z", r"large \1"),
@@ -537,6 +539,13 @@ _MAKERS = _rules(
 def makers_in_full(query: str) -> str:
     """A search with the makers' short names written out: "ysl libre" as "yves saint laurent libre"."""
     for words, said in _MAKERS:
+        query = words.sub(said, query)
+    return query
+
+
+def for_men_or_for_women(query: str) -> str:
+    """"Jewellery for my wife" as "jewellery for women"; what is not worn as it is ("mug for dad")."""
+    for words, said in _FOR_WHOM:
         query = words.sub(said, query)
     return query
 

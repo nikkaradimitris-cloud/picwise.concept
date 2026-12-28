@@ -49,7 +49,7 @@ from picwise_providers.state import (
 from .general_words import general_search, one_name_of_each
 from .plain_words import for_the_search
 from .index_resolver_adapter import get_cached_offline_search_index, resolve_query_with_search_index
-from .several_kinds import asks_between, gift_searches, largest_kind_first, searches_of_kinds
+from .several_kinds import asked_for_a_gift, asks_between, gift_searches, largest_kind_first, searches_of_kinds
 
 
 logger = logging.getLogger(__name__)
@@ -494,7 +494,7 @@ def _resolve_live_search(
         resolve,
         searches=meant or searches_of_kinds(raw_query, families),
         meant=bool(meant),
-        ask=general.ask if general is not None else "",
+        ask=general.ask if general is not None else asked_for_a_gift(raw_query) if meant else "",
         low=min_price,
         high=max_price,
         catalogue=loaded_prepared_at(),

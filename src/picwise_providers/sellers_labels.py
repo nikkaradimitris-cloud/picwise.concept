@@ -55,12 +55,20 @@ def _houses() -> dict[str, dict[str, str]]:
     return by_first
 
 
-@lru_cache(maxsize=4096)
-def _is_a_label(brand: str) -> bool:
+@lru_cache(maxsize=1)
+def _label_keys() -> frozenset[str]:
     # Here, not above: the list of brands reads the rows this module mends.
     from .brand_list import brand_key
 
-    return brand_key(brand) in {brand_key(name) for name in _LABELS}
+    return frozenset(brand_key(name) for name in _LABELS)
+
+
+# Asked of every row of the feeds, of tens of thousands of brands.
+@lru_cache(maxsize=65536)
+def _is_a_label(brand: str) -> bool:
+    from .brand_list import brand_key
+
+    return brand_key(brand) in _label_keys()
 
 
 def maker_not_seller(title: str, brand: str) -> str:

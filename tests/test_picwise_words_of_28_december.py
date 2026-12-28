@@ -20,6 +20,8 @@ from picwise_providers.eligibility import title_not_shown  # noqa: E402
 from picwise_providers.normalization import normalize_feed_row_to_provider_product, without_sale_words  # noqa: E402
 from picwise_providers.own_words import own_words  # noqa: E402
 from picwise_providers.search_selection import select_provider_products_for_brand, select_provider_products_for_query  # noqa: E402
+from picwise_search.general_words import general_search  # noqa: E402
+from picwise_search.several_kinds import asked_for_a_gift, gift_searches  # noqa: E402
 
 KNITS = "Apparel & Accessories > Clothing > Shirts & Tops > Sweaters"
 HATS = "Apparel & Accessories > Clothing Accessories > Hats"
@@ -175,6 +177,25 @@ class WordsOf28DecemberTests(unittest.TestCase):
         rows = (("Fixturon Mens Chronograph Watch Black", watches), ("Fixturon Ladies Watch Rose Gold", watches), ("Fixturon Womens Bracelet Watch", watches))
         self.assertEqual(self.asked("watch for him", *rows), ({rows[0][0]}, ()))
         self.assertEqual(self.asked("watch for my wife", *rows), ({rows[1][0], rows[2][0]}, ()))
+
+    def test_more_ways_to_ask_for_a_gift(self) -> None:
+        for query, first in (
+            ("valentines", "perfume gift set"), ("Valentine's Day", "perfume gift set"), ("anniversary gift", "perfume gift set"), ("galentines gift", "perfume gift set for women"),
+            ("mothers day", "perfume gift set for women"), ("father's day", "aftershave gift set"), ("something for dad", "aftershave gift set"), ("18th birthday gift", "perfume gift set"),
+            ("21st birthday present for her", "perfume gift set for women"), ("new baby gift", "baby comforter"), ("christening gift", "baby comforter"), ("housewarming gift", "table lamp"),
+            ("wedding gift", "table lamp"), ("teacher gift", "mug"), ("leaving gift", "mug"), ("gift for a man who has everything", "aftershave gift set"), ("retirement gift", "perfume gift set"),
+        ):
+            with self.subTest(query=query):
+                self.assertEqual(gift_searches(query)[:1], (first,))
+        # A search that names a thing, a maker or no gift at all is its own.
+        for query in ("wedding", "home", "baby", "friend", "christmas", "new year", "something for the weekend", "hugo boss gift", "personalised gift for dad", "golf gifts for men", "mothers ring"):
+            with self.subTest(query=query):
+                self.assertEqual(gift_searches(query), ())
+        self.assertEqual((asked_for_a_gift("gifts for men"), asked_for_a_gift("valentines"), asked_for_a_gift("something for dad")), ("", "What are you looking for?", "What are you looking for?"))
+        self.assertEqual(general_search("jewellery for my wife"), general_search("jewellery for women"))
+        self.assertEqual(general_search("jewellery gifts for him").searches, general_search("mens jewellery").searches)
+        self.assertEqual(general_search("clothes for dad"), general_search("clothes for men"))
+        self.assertIsNone(general_search("jewellery box for her"))
 
     def test_a_house_of_scents_alone_shows_all_its_scents(self) -> None:
         titles = ("Azzaro Chrome Eau de Toilette 100ml", "Azzaro Wanted Eau de Toilette 50ml", "Azzaro Duo Women Eau de Toilette 30ml", "Azzaro Mademoiselle Eau de Parfum 50ml", "Azzaro The Most Eau de Parfum 100ml")
