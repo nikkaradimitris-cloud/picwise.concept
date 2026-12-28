@@ -203,5 +203,67 @@ class TheAddressTests(unittest.TestCase):
         self.assertEqual(headers["Cache-Control"], "no-store")
 
 
+class TheBrowsersPartTests(unittest.TestCase):
+    """The favourites' side: the one script that asks for the list is in a page only while the switch is on, and asks
+    for nothing but the list; the favourites' own script still asks for nothing."""
+
+    def test_off_no_list_named_and_no_script_that_asks(self) -> None:
+        from picwise_surface import browser_lists as lists
+
+        html = lists.header_buttons_html()
+        self.assertNotIn("data-drops", html)
+        self.assertNotIn(lists.PRICE_DROPS_SCRIPT, html)
+        self.assertNotIn("<script>", html)
+
+    def test_on_the_button_names_the_list_and_its_script_follows(self) -> None:
+        from picwise_surface import browser_lists as lists
+
+        with mock.patch.object(price_drops, "price_drops_on", return_value=True):
+            html = lists.header_buttons_html()
+        self.assertIn(f'data-drops="{price_drops.PATH}"', html)
+        self.assertTrue(html.endswith(f"<script>{lists.PRICE_DROPS_SCRIPT}</script>"))
+
+    def test_the_script_asks_for_the_list_alone_naming_no_favourite(self) -> None:
+        from picwise_surface.browser_lists import FAVOURITES_STORAGE_KEY, PRICE_DROPS_SCRIPT, PRICE_DROPS_STORAGE_KEY
+
+        self.assertEqual(PRICE_DROPS_SCRIPT.count("fetch("), 1)
+        self.assertIn('window.fetch(at,{credentials:"omit"})', PRICE_DROPS_SCRIPT)
+        self.assertIn(r"if(!/^\/[a-z0-9-]+\.json$/.test(at)", PRICE_DROPS_SCRIPT)
+        for request in ("XMLHttpRequest", "sendBeacon", "WebSocket", "EventSource", "document.cookie", ".submit(",
+                        "innerHTML", "insertAdjacentHTML"):
+            self.assertNotIn(request, PRICE_DROPS_SCRIPT)
+        self.assertIn(f'"{FAVOURITES_STORAGE_KEY}"', PRICE_DROPS_SCRIPT)
+        self.assertIn(f'"{PRICE_DROPS_STORAGE_KEY}"', PRICE_DROPS_SCRIPT)
+        # Only the favourites' prices are kept of the list.
+        self.assertIn("ids.forEach(function(id){", PRICE_DROPS_SCRIPT)
+
+    def test_the_favourites_script_still_asks_for_nothing_and_draws_by_the_cards_measure(self) -> None:
+        from picwise_surface.browser_lists import BROWSER_LISTS_SCRIPT, PRICE_DROPS_STORAGE_KEY
+
+        for request in ("fetch(", "XMLHttpRequest", "sendBeacon"):
+            self.assertNotIn(request, BROWSER_LISTS_SCRIPT)
+        self.assertIn(f'"{PRICE_DROPS_STORAGE_KEY}"', BROWSER_LISTS_SCRIPT)
+        self.assertIn("return fall>=100&&fall*100>=saved?now:null;", BROWSER_LISTS_SCRIPT)
+        self.assertIn('document.addEventListener("pw-drops",refresh);', BROWSER_LISTS_SCRIPT)
+        self.assertIn("forget(DKEY);refresh();", BROWSER_LISTS_SCRIPT)
+
+    def test_both_scripts_parse(self) -> None:
+        import shutil
+        import subprocess
+        import tempfile
+
+        from picwise_surface.browser_lists import BROWSER_LISTS_SCRIPT, PRICE_DROPS_SCRIPT
+
+        node = shutil.which("node")
+        if node is None:
+            self.skipTest("node is not installed")
+        for script in (BROWSER_LISTS_SCRIPT, PRICE_DROPS_SCRIPT):
+            with tempfile.NamedTemporaryFile("w", suffix=".js", delete=False, encoding="utf-8") as handle:
+                handle.write(script)
+            done = subprocess.run([node, "--check", handle.name], capture_output=True, text=True)
+            Path(handle.name).unlink()
+            self.assertEqual(done.returncode, 0, done.stderr)
+
+
 if __name__ == "__main__":
     unittest.main()
