@@ -13,7 +13,7 @@
 # The repository is public and so is this log: secrets and links never printed; counts, kinds, words of
 # titles and shops' names only.
 #
-# Run: look 133, gifts and scents by their names, the next release against the live site
+# Run: look 134, the quality meter's wrong cards of the last seven days
 name: The pages for Google, counted (read-only)
 on:
   push:
@@ -56,6 +56,7 @@ on:
       - 'deployment/server/look_brand_columns.py'
       - 'deployment/server/look_brands_to_ask.py'
       - 'deployment/server/gifts_and_scents.json'
+      - 'deployment/server/look_quality_week.py'
 permissions:
   contents: read
 concurrency:
@@ -134,50 +135,9 @@ jobs:
           names=$(ssh -n picwise 'hostname; hostname -f; hostname -I')
           for name in $names; do echo "::add-mask::$name"; done
           echo "connected"
-      - name: Copy the server's prepared catalogue and its public note
+      - name: The quality meter's wrong cards of the last seven days
         if: steps.connect.outcome == 'success'
-        run: |
-          mkdir -p "$RUNNER_TEMP/look/run"
-          ssh -n picwise 'sudo cat /srv/picwise/shared/prepared/catalogue.json.gz' > "$RUNNER_TEMP/look/catalogue.json.gz"
-          ssh -n picwise 'sudo cat /srv/picwise/shared/public/prepared.json' > "$RUNNER_TEMP/look/prepared.json"
-          ssh -n picwise 'sudo cat /srv/picwise/shared/prepared/price_notes.json.gz' > "$RUNNER_TEMP/look/price_notes.json.gz"
-          ssh -n picwise 'sudo cat /srv/picwise/shared/checks/ledger.json.gz' > "$RUNNER_TEMP/look/ledger.json.gz"
-          echo "the catalogue: $(( $(stat -c %s "$RUNNER_TEMP/look/catalogue.json.gz") / 1048576 )) MB"
+        run: ssh picwise 'sudo python3 -' < deployment/server/look_quality_week.py
       - name: Remove the key from the runner
         if: always()
         run: rm -f ~/.ssh/deploy_key ~/.ssh/config
-      - uses: actions/checkout@v5
-        with:
-          persist-credentials: false
-          ref: ccr-1361f1a7-dcpo60
-          path: live
-      - uses: actions/checkout@v5
-        with:
-          persist-credentials: false
-          ref: ccr-1361f1a7-dcpo60
-          path: old
-      - uses: actions/checkout@v5
-        with:
-          persist-credentials: false
-          ref: claude/release-3012
-          path: new
-      - name: The searches before and after, and the pages that stand
-        env:
-          PICWISE_PREPARED_CATALOGUE_FILE: ${{ runner.temp }}/look/catalogue.json.gz
-          PYTHONDONTWRITEBYTECODE: "1"
-          PICWISE_LOOK_GROUPS: "500"
-        run: |
-          kinds=deployment/server/look_kinds_changed.py; look=deployment/server/look_page_candidates.py; at="$RUNNER_TEMP/look"
-          for side in live old new; do python3 $kinds read "$PWD/$side" "$at/kinds-$side.json" & done
-          wait
-          for side in old new; do (cd new && python3 ../$kinds changes "$at/kinds-live.json" "$at/kinds-$side.json" "$at/changed-$side.json" > "$at/changes-$side.txt"); done
-          for side in old new; do
-            PICWISE_LOOK_KINDS="$at/changed-$side.json" python3 $look ask "$PWD/$side" deployment/server/gifts_and_scents.json "$at/$side.json" &
-          done
-          wait
-          python3 $look changes "$at/old.json" "$at/new.json"
-          python3 deployment/server/look_first_cards.py "$at/new.json" deployment/server/gifts_and_scents.json --all --none
-
-      - name: Remove the copies
-        if: always()
-        run: rm -rf "$RUNNER_TEMP/look"
