@@ -334,7 +334,7 @@ if [ "$healthy" != yes ]; then
 fi
 curl -fsS -m 5 "$HEALTH_URL"
 echo
-systemctl enable --now picwise-watch.timer
+systemctl enable --now picwise-watch.timer || echo "the site's watch did not start; the site is as it was"
 # The checks' round goes on (it asks nothing between 03:05 and 05:30 UTC, nor on a night
 # recorded already); started in the background, a round already running is left as it is. Each
 # bot started past its five starts of four hours is let start again (23: systemd's count).
