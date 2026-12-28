@@ -396,6 +396,17 @@ def visits_summary(today: date, *, read: ReadLog = read_access_log, days: int = 
                 agents[(who, kind)] += 1
             if place == "uk" and found.group("status") == "200":
                 uk_times[(who, path)] += 1
+        reports: Counter = Counter()
+        for line in lines:
+            found = ACCESS_LINE.search(line)
+            if not found or not found.group("target").startswith("/searched"):
+                continue
+            agent = found.group("agent")
+            robot = re.search(r"(?<!cu)bot\b|crawl|spider|external(?:hit|agent|fetcher)|headless|lighthouse|googleother|google-|curl/|python", agent, re.IGNORECASE)
+            named = re.search(r"googleother|googlebot|google-[a-z]+|bingbot|headless|meta-externalagent", agent, re.IGNORECASE)
+            reports[(found.group("day")[:6], (named.group(0).lower() if named else "another robot") if robot else "browser")] += 1
+        for (day, kind), count in sorted(reports.items()):
+            print(f"LOOK searches reported {day} {kind} {count}")
         for (who, place, status), count in sorted(places.items(), key=lambda row: (row[0][0], -row[1])):
             print(f"LOOK {who} | {place} | {status} | {count} asked, {len(distinct[(who, place)])} different")
         for (who, day, place), count in sorted(by_day.items()):
