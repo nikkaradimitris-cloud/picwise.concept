@@ -30,6 +30,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 from urllib.parse import urlencode
 
 HERE = Path(__file__).resolve().parent
@@ -248,6 +249,24 @@ class RecommendedTests(unittest.TestCase):
             self._recommended_price([100.0, 150.0, 200.0], codes=[False, False, False]),
             (None, "no_product_code"),
         )
+
+    def test_mid_priced_is_the_middle_half_of_the_prices(self) -> None:
+        # "White desk" recommended one of £1,116, thirteen times the middle: none nearer carried a code (28 December 2026).
+        desks = [60.0, 70.0, 75.0, 80.0, 85.0, 90.0, 95.0, 400.0, 700.0, 1116.0]
+        far = [False] * 9 + [True]
+        dear = [False] * 8 + [True, False]
+        self.assertEqual(self._recommended_price(desks, codes=far), (None, "no_product_code"))
+        self.assertEqual(self._recommended_price(desks, codes=dear), (None, "no_product_code"))
+        # The nearest with a code inside that half is what it was.
+        self.assertEqual(self._recommended_price(desks, codes=[True, False, False, True] + [False] * 5 + [True]), (80.0, "recommended"))
+
+    def test_without_any_code_the_middle_one_only_on_the_owners_word(self) -> None:
+        desks, none = [60.0, 70.0, 75.0, 80.0, 85.0, 90.0, 95.0], [False] * 7
+        self.assertEqual(self._recommended_price(desks, codes=none), (None, "no_product_code"))
+        with mock.patch.dict(os.environ, {"PICWISE_RECOMMENDED_WITHOUT_CODE": "on"}):
+            self.assertEqual(self._recommended_price(desks, codes=none), (80.0, "recommended"))
+            # One with a code in the middle half still comes before one without.
+            self.assertEqual(self._recommended_price(desks, codes=[False] * 5 + [True, False]), (90.0, "recommended"))
 
     def test_two_products_have_no_middle(self) -> None:
         self.assertEqual(self._recommended_price([100.0, 150.0]), (None, "too_few_products"))

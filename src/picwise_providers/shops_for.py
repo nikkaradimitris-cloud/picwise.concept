@@ -4,9 +4,10 @@
 over its things, and Awin's column for it stands empty in every feed (look 137: of 183 shops one fills it). "Womens coat" showed the
 same shop's men's coats, since their titles say nobody.
 
-Each shop here says of itself, on its own pages or in its Awin profile, that it sells to one of the two; read on 28 December 2026. A
-shop of both that writes "Men's" on the men's things alone, as Red Run does since it began with them in 2025, is here for the rest. A
-title that says whom it is for always decides.
+Each shop here says of itself, on its own pages or in its Awin profile, that it sells to one of the two; read on 28 December 2026.
+Santoro Milan alone is here for what it sells, no page of its own that says so having been found: suits, waistcoats, brogues and
+belts, 27 of its 1,884 titles saying men and none women. A shop of both that writes "Men's" on the men's things alone, as Red Run
+does since it began with them in 2025, is here for the rest. A title that says whom it is for always decides.
 """
 from __future__ import annotations
 

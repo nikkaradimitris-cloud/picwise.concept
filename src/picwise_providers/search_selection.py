@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 import hashlib
+import json
 import math
+import os
 import re
 import threading
 from array import array
@@ -9,6 +11,7 @@ from collections.abc import Callable, Iterable, Sequence
 from collections import Counter
 from dataclasses import dataclass, field, replace
 from functools import lru_cache
+from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
 
@@ -3033,7 +3036,10 @@ def _median_recommendation(ordered: list[_PricedProduct]) -> tuple[int | None, s
 
     The card says "Mid-priced for this category", so the nearest product with a code
     must be priced between the cheapest and the dearest that count: on a short list the
-    nearest one can be the cheapest, and calling it mid-priced would be false.
+    nearest one can be the cheapest, and calling it mid-priced would be false. And it must stand in the middle half of
+    the prices (28 December 2026): "white desk" recommended one of £1,116, thirteen times the middle, because none nearer
+    carried a code. Where none in that half does, there is no Recommended, or, with `data/recommended_switch.json` on,
+    the one nearest the middle without it.
     """
     counted = _counted_products(ordered)
     if counted < _RECOMMENDED_MIN_PRODUCTS:
@@ -3043,28 +3049,43 @@ def _median_recommendation(ordered: list[_PricedProduct]) -> tuple[int | None, s
     if not lowest < middle_price < highest:
         # One price for all, or the middle at an end: no product is mid-priced.
         return None, "too_few_products"
-    best: tuple[tuple[float, float, int], int] | None = None
-    for index in range(counted):
-        candidate = ordered[index]
-        if not candidate.key.startswith("gtin:"):
-            continue
-        if not lowest < candidate.price < highest:
-            continue
-        rank = (abs(candidate.price - middle_price), candidate.price, index)
-        if best is None or rank < best[0]:
-            best = (rank, index)
-    if best is None:
+    edge = counted // 4
+    middle_half = [
+        (abs(entry.price - middle_price), entry.price, index)
+        for index, entry in enumerate(ordered[edge : counted - edge], start=edge)
+        if lowest < entry.price < highest
+    ]
+    may_be = [rank for rank in middle_half if ordered[rank[2]].key.startswith("gtin:")]
+    if not may_be and _recommended_without_code():
+        may_be = middle_half
+    if not may_be:
         return None, "no_product_code"
-    if _stands_apart(ordered[best[1]].product.title):
-        may_be = [
-            (abs(entry.price - middle_price), entry.price, index)
-            for index, entry in enumerate(ordered[:counted])
-            if entry.key.startswith("gtin:") and lowest < entry.price < highest
-        ]
+    best = min(may_be)[2]
+    if _stands_apart(ordered[best].product.title):
         ordinary = [rank for rank in may_be if not _stands_apart(ordered[rank[2]].product.title)]
         if ordinary and 3 * len(ordinary) >= len(may_be):
             return min(ordinary)[2], "recommended"
-    return best[1], "recommended"
+    return best, "recommended"
+
+
+# The owner's word on a Recommended without a barcode; read once. For a measure on a copy of the catalogue, never set on
+# the server: "on" or "off" in place of the file's `on`.
+_RECOMMENDED_SWITCH = Path(__file__).resolve().parents[2] / "data" / "recommended_switch.json"
+_RECOMMENDED_WITHOUT_CODE: list[bool] = []
+
+
+@answer_only
+def _recommended_without_code() -> bool:
+    asked = os.environ.get("PICWISE_RECOMMENDED_WITHOUT_CODE", "")
+    if asked:
+        return asked == "on"
+    if not _RECOMMENDED_WITHOUT_CODE:
+        try:
+            held = json.loads(_RECOMMENDED_SWITCH.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            held = {}
+        _RECOMMENDED_WITHOUT_CODE.append(isinstance(held, dict) and held.get("on") is True)
+    return _RECOMMENDED_WITHOUT_CODE[0]
 
 
 # "1997 Vintage Chanel Logo Clip-On Earrings", "2007 Chanel Logo Belt": worn before, as their shop says by the year.
