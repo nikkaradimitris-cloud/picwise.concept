@@ -1,0 +1,639 @@
+[
+ {
+  "slug": "hugo-boss-perfumes",
+  "name": "Hugo Boss perfumes",
+  "query": "hugo boss perfume",
+  "by": "brand",
+  "under": "perfume"
+ },
+ {
+  "slug": "dolce-gabbana-perfumes",
+  "name": "Dolce & Gabbana perfumes",
+  "query": "dolce gabbana perfume",
+  "by": "brand",
+  "under": "perfume"
+ },
+ {
+  "slug": "calvin-klein-perfumes",
+  "name": "Calvin Klein perfumes",
+  "query": "calvin klein perfume",
+  "by": "brand",
+  "under": "perfume"
+ },
+ {
+  "slug": "carolina-herrera-perfumes",
+  "name": "Carolina Herrera perfumes",
+  "query": "carolina herrera perfume",
+  "by": "brand",
+  "under": "perfume"
+ },
+ {
+  "slug": "jimmy-choo-perfumes",
+  "name": "Jimmy Choo perfumes",
+  "query": "jimmy choo perfume",
+  "by": "brand",
+  "under": "perfume"
+ },
+ {
+  "slug": "giorgio-armani-perfumes",
+  "name": "Giorgio Armani perfumes",
+  "query": "giorgio armani perfume",
+  "by": "brand",
+  "under": "perfume"
+ },
+ {
+  "slug": "police-perfumes",
+  "name": "Police perfumes",
+  "query": "police perfume",
+  "by": "brand",
+  "under": "perfume"
+ },
+ {
+  "slug": "elizabeth-arden-perfumes",
+  "name": "Elizabeth Arden perfumes",
+  "query": "elizabeth arden perfume",
+  "by": "brand",
+  "under": "perfume"
+ },
+ {
+  "slug": "jean-paul-gaultier-perfumes",
+  "name": "Jean Paul Gaultier perfumes",
+  "query": "jean paul gaultier perfume",
+  "by": "brand",
+  "under": "perfume"
+ },
+ {
+  "slug": "issey-miyake-perfumes",
+  "name": "Issey Miyake perfumes",
+  "query": "issey miyake perfume",
+  "by": "brand",
+  "under": "perfume"
+ },
+ {
+  "slug": "pepe-jeans-perfumes",
+  "name": "Pepe Jeans perfumes",
+  "query": "pepe jeans perfume",
+  "by": "brand",
+  "under": "perfume"
+ },
+ {
+  "slug": "louis-cardin-perfumes",
+  "name": "Louis Cardin perfumes",
+  "query": "louis cardin perfume",
+  "by": "brand",
+  "under": "perfume"
+ },
+ {
+  "slug": "armaf-perfumes",
+  "name": "Armaf perfumes",
+  "query": "armaf perfume",
+  "by": "brand",
+  "under": "perfume"
+ },
+ {
+  "slug": "ted-baker-perfumes",
+  "name": "Ted Baker perfumes",
+  "query": "ted baker perfume",
+  "by": "brand",
+  "under": "perfume"
+ },
+ {
+  "slug": "narciso-rodriguez-perfumes",
+  "name": "Narciso Rodriguez perfumes",
+  "query": "narciso rodriguez perfume",
+  "by": "brand",
+  "under": "perfume"
+ },
+ {
+  "slug": "viktor-rolf-perfumes",
+  "name": "Viktor & Rolf perfumes",
+  "query": "viktor rolf perfume",
+  "by": "brand",
+  "under": "perfume"
+ },
+ {
+  "slug": "ariana-grande-perfumes",
+  "name": "Ariana Grande perfumes",
+  "query": "ariana grande perfume",
+  "by": "brand",
+  "under": "perfume"
+ },
+ {
+  "slug": "antonio-banderas-perfumes",
+  "name": "Antonio Banderas perfumes",
+  "query": "antonio banderas perfume",
+  "by": "brand",
+  "under": "perfume"
+ },
+ {
+  "slug": "elie-saab-perfumes",
+  "name": "Elie Saab perfumes",
+  "query": "elie saab perfume",
+  "by": "brand",
+  "under": "perfume"
+ },
+ {
+  "slug": "karl-lagerfeld-perfumes",
+  "name": "Karl Lagerfeld perfumes",
+  "query": "karl lagerfeld perfume",
+  "by": "brand",
+  "under": "perfume"
+ },
+ {
+  "slug": "montblanc-perfumes",
+  "name": "Montblanc perfumes",
+  "query": "montblanc perfume",
+  "by": "brand",
+  "under": "perfume"
+ },
+ {
+  "slug": "britney-spears-perfumes",
+  "name": "Britney Spears perfumes",
+  "query": "britney spears perfume",
+  "by": "brand",
+  "under": "perfume"
+ },
+ {
+  "slug": "abercrombie-fitch-perfumes",
+  "name": "Abercrombie & Fitch perfumes",
+  "query": "abercrombie fitch perfume",
+  "by": "brand",
+  "under": "perfume"
+ },
+ {
+  "slug": "jenny-glow-perfumes",
+  "name": "Jenny Glow perfumes",
+  "query": "jenny glow perfume",
+  "by": "brand",
+  "under": "perfume"
+ },
+ {
+  "slug": "nina-ricci-perfumes",
+  "name": "Nina Ricci perfumes",
+  "query": "nina ricci perfume",
+  "by": "brand",
+  "under": "perfume"
+ },
+ {
+  "slug": "jeanne-arthes-perfumes",
+  "name": "Jeanne Arthes perfumes",
+  "query": "jeanne arthes perfume",
+  "by": "brand",
+  "under": "perfume"
+ },
+ {
+  "slug": "acqua-di-parma-perfumes",
+  "name": "Acqua di Parma perfumes",
+  "query": "acqua di parma perfume",
+  "by": "brand",
+  "under": "perfume"
+ },
+ {
+  "slug": "oscar-de-la-renta-perfumes",
+  "name": "Oscar de la Renta perfumes",
+  "query": "oscar de la renta perfume",
+  "by": "brand",
+  "under": "perfume"
+ },
+ {
+  "slug": "salvatore-ferragamo-perfumes",
+  "name": "Salvatore Ferragamo perfumes",
+  "query": "salvatore ferragamo perfume",
+  "by": "brand",
+  "under": "perfume"
+ },
+ {
+  "slug": "davidoff-perfumes",
+  "name": "Davidoff perfumes",
+  "query": "davidoff perfume",
+  "by": "brand",
+  "under": "perfume"
+ },
+ {
+  "slug": "roberto-cavalli-perfumes",
+  "name": "Roberto Cavalli perfumes",
+  "query": "roberto cavalli perfume",
+  "by": "brand",
+  "under": "perfume"
+ },
+ {
+  "slug": "yves-saint-laurent-perfumes",
+  "name": "Yves Saint Laurent perfumes",
+  "query": "yves saint laurent perfume",
+  "by": "brand",
+  "under": "perfume"
+ },
+ {
+  "slug": "lancome-perfumes",
+  "name": "Lancôme perfumes",
+  "query": "lancome perfume",
+  "by": "brand",
+  "under": "perfume"
+ },
+ {
+  "slug": "estee-lauder-perfumes",
+  "name": "Estée Lauder perfumes",
+  "query": "estee lauder perfume",
+  "by": "brand",
+  "under": "perfume"
+ },
+ {
+  "slug": "burberry-perfumes",
+  "name": "Burberry perfumes",
+  "query": "burberry perfume",
+  "by": "brand",
+  "under": "perfume"
+ },
+ {
+  "slug": "gucci-perfumes",
+  "name": "Gucci perfumes",
+  "query": "gucci perfume",
+  "by": "brand",
+  "under": "perfume"
+ },
+ {
+  "slug": "prada-perfumes",
+  "name": "Prada perfumes",
+  "query": "prada perfume",
+  "by": "brand",
+  "under": "perfume"
+ },
+ {
+  "slug": "valentino-perfumes",
+  "name": "Valentino perfumes",
+  "query": "valentino perfume",
+  "by": "brand",
+  "under": "perfume"
+ },
+ {
+  "slug": "givenchy-perfumes",
+  "name": "Givenchy perfumes",
+  "query": "givenchy perfume",
+  "by": "brand",
+  "under": "perfume"
+ },
+ {
+  "slug": "kenzo-perfumes",
+  "name": "Kenzo perfumes",
+  "query": "kenzo perfume",
+  "by": "brand",
+  "under": "perfume"
+ },
+ {
+  "slug": "rochas-perfumes",
+  "name": "Rochas perfumes",
+  "query": "rochas perfume",
+  "by": "brand",
+  "under": "perfume"
+ },
+ {
+  "slug": "moschino-perfumes",
+  "name": "Moschino perfumes",
+  "query": "moschino perfume",
+  "by": "brand",
+  "under": "perfume"
+ },
+ {
+  "slug": "guess-perfumes",
+  "name": "Guess perfumes",
+  "query": "guess perfume",
+  "by": "brand",
+  "under": "perfume"
+ },
+ {
+  "slug": "lacoste-perfumes",
+  "name": "Lacoste perfumes",
+  "query": "lacoste perfume",
+  "by": "brand",
+  "under": "perfume"
+ },
+ {
+  "slug": "bvlgari-perfumes",
+  "name": "Bvlgari perfumes",
+  "query": "bvlgari perfume",
+  "by": "brand",
+  "under": "perfume"
+ },
+ {
+  "slug": "hermes-perfumes",
+  "name": "Hermès perfumes",
+  "query": "hermes perfume",
+  "by": "brand",
+  "under": "perfume"
+ },
+ {
+  "slug": "lanvin-perfumes",
+  "name": "Lanvin perfumes",
+  "query": "lanvin perfume",
+  "by": "brand",
+  "under": "perfume"
+ },
+ {
+  "slug": "lalique-perfumes",
+  "name": "Lalique perfumes",
+  "query": "lalique perfume",
+  "by": "brand",
+  "under": "perfume"
+ },
+ {
+  "slug": "montale-perfumes",
+  "name": "Montale perfumes",
+  "query": "montale perfume",
+  "by": "brand",
+  "under": "perfume"
+ },
+ {
+  "slug": "mancera-perfumes",
+  "name": "Mancera perfumes",
+  "query": "mancera perfume",
+  "by": "brand",
+  "under": "perfume"
+ },
+ {
+  "slug": "xerjoff-perfumes",
+  "name": "Xerjoff perfumes",
+  "query": "xerjoff perfume",
+  "by": "brand",
+  "under": "perfume"
+ },
+ {
+  "slug": "creed-perfumes",
+  "name": "Creed perfumes",
+  "query": "creed perfume",
+  "by": "brand",
+  "under": "perfume"
+ },
+ {
+  "slug": "guerlain-perfumes",
+  "name": "Guerlain perfumes",
+  "query": "guerlain perfume",
+  "by": "brand",
+  "under": "perfume"
+ },
+ {
+  "slug": "chloe-perfumes",
+  "name": "Chloé perfumes",
+  "query": "chloe perfume",
+  "by": "brand",
+  "under": "perfume"
+ },
+ {
+  "slug": "diesel-perfumes",
+  "name": "Diesel perfumes",
+  "query": "diesel perfume",
+  "by": "brand",
+  "under": "perfume"
+ },
+ {
+  "slug": "dkny-perfumes",
+  "name": "DKNY perfumes",
+  "query": "dkny perfume",
+  "by": "brand",
+  "under": "perfume"
+ },
+ {
+  "slug": "ralph-lauren-perfumes",
+  "name": "Ralph Lauren perfumes",
+  "query": "ralph lauren perfume",
+  "by": "brand",
+  "under": "perfume"
+ },
+ {
+  "slug": "tommy-hilfiger-perfumes",
+  "name": "Tommy Hilfiger perfumes",
+  "query": "tommy hilfiger perfume",
+  "by": "brand",
+  "under": "perfume"
+ },
+ {
+  "slug": "michael-kors-perfumes",
+  "name": "Michael Kors perfumes",
+  "query": "michael kors perfume",
+  "by": "brand",
+  "under": "perfume"
+ },
+ {
+  "slug": "juicy-couture-perfumes",
+  "name": "Juicy Couture perfumes",
+  "query": "juicy couture perfume",
+  "by": "brand",
+  "under": "perfume"
+ },
+ {
+  "slug": "elizabeth-taylor-perfumes",
+  "name": "Elizabeth Taylor perfumes",
+  "query": "elizabeth taylor perfume",
+  "by": "brand",
+  "under": "perfume"
+ },
+ {
+  "slug": "sarah-jessica-parker-perfumes",
+  "name": "Sarah Jessica Parker perfumes",
+  "query": "sarah jessica parker perfume",
+  "by": "brand",
+  "under": "perfume"
+ },
+ {
+  "slug": "paul-smith-perfumes",
+  "name": "Paul Smith perfumes",
+  "query": "paul smith perfume",
+  "by": "brand",
+  "under": "perfume"
+ },
+ {
+  "slug": "joop-perfumes",
+  "name": "Joop! perfumes",
+  "query": "joop perfume",
+  "by": "brand",
+  "under": "perfume"
+ },
+ {
+  "slug": "azzaro-perfumes",
+  "name": "Azzaro perfumes",
+  "query": "azzaro perfume",
+  "by": "brand",
+  "under": "perfume"
+ },
+ {
+  "slug": "cacharel-perfumes",
+  "name": "Cacharel perfumes",
+  "query": "cacharel perfume",
+  "by": "brand",
+  "under": "perfume"
+ },
+ {
+  "slug": "boucheron-perfumes",
+  "name": "Boucheron perfumes",
+  "query": "boucheron perfume",
+  "by": "brand",
+  "under": "perfume"
+ },
+ {
+  "slug": "cerruti-perfumes",
+  "name": "Cerruti perfumes",
+  "query": "cerruti perfume",
+  "by": "brand",
+  "under": "perfume"
+ },
+ {
+  "slug": "jaguar-perfumes",
+  "name": "Jaguar perfumes",
+  "query": "jaguar perfume",
+  "by": "brand",
+  "under": "perfume"
+ },
+ {
+  "slug": "bentley-perfumes",
+  "name": "Bentley perfumes",
+  "query": "bentley perfume",
+  "by": "brand",
+  "under": "perfume"
+ },
+ {
+  "slug": "ferrari-perfumes",
+  "name": "Ferrari perfumes",
+  "query": "ferrari perfume",
+  "by": "brand",
+  "under": "perfume"
+ },
+ {
+  "slug": "swiss-arabian-perfumes",
+  "name": "Swiss Arabian perfumes",
+  "query": "swiss arabian perfume",
+  "by": "brand",
+  "under": "perfume"
+ },
+ {
+  "slug": "rasasi-perfumes",
+  "name": "Rasasi perfumes",
+  "query": "rasasi perfume",
+  "by": "brand",
+  "under": "perfume"
+ },
+ {
+  "slug": "sol-de-janeiro-perfumes",
+  "name": "Sol de Janeiro perfumes",
+  "query": "sol de janeiro perfume",
+  "by": "brand",
+  "under": "perfume"
+ },
+ {
+  "slug": "yardley-perfumes",
+  "name": "Yardley perfumes",
+  "query": "yardley perfume",
+  "by": "brand",
+  "under": "perfume"
+ },
+ {
+  "slug": "roger-gallet-perfumes",
+  "name": "Roger & Gallet perfumes",
+  "query": "roger gallet perfume",
+  "by": "brand",
+  "under": "perfume"
+ },
+ {
+  "slug": "maurer-wirtz-perfumes",
+  "name": "Maurer & Wirtz perfumes",
+  "query": "maurer wirtz perfume",
+  "by": "brand",
+  "under": "perfume"
+ },
+ {
+  "slug": "french-avenue-perfumes",
+  "name": "French Avenue perfumes",
+  "query": "french avenue perfume",
+  "by": "brand",
+  "under": "perfume"
+ },
+ {
+  "slug": "tiziana-terenzi-perfumes",
+  "name": "Tiziana Terenzi perfumes",
+  "query": "tiziana terenzi perfume",
+  "by": "brand",
+  "under": "perfume"
+ },
+ {
+  "slug": "serge-lutens-perfumes",
+  "name": "Serge Lutens perfumes",
+  "query": "serge lutens perfume",
+  "by": "brand",
+  "under": "perfume"
+ },
+ {
+  "slug": "byredo-perfumes",
+  "name": "Byredo perfumes",
+  "query": "byredo perfume",
+  "by": "brand",
+  "under": "perfume"
+ },
+ {
+  "slug": "by-kilian-perfumes",
+  "name": "By Kilian perfumes",
+  "query": "by kilian perfume",
+  "by": "brand",
+  "under": "perfume"
+ },
+ {
+  "slug": "maison-margiela-perfumes",
+  "name": "Maison Margiela perfumes",
+  "query": "maison margiela perfume",
+  "by": "brand",
+  "under": "perfume"
+ },
+ {
+  "slug": "juliette-has-a-gun-perfumes",
+  "name": "Juliette Has a Gun perfumes",
+  "query": "juliette has a gun perfume",
+  "by": "brand",
+  "under": "perfume"
+ },
+ {
+  "slug": "etat-libre-dorange-perfumes",
+  "name": "Etat Libre d'Orange perfumes",
+  "query": "etat libre dorange perfume",
+  "by": "brand",
+  "under": "perfume"
+ },
+ {
+  "slug": "zadig-voltaire-perfumes",
+  "name": "Zadig & Voltaire perfumes",
+  "query": "zadig voltaire perfume",
+  "by": "brand",
+  "under": "perfume"
+ },
+ {
+  "slug": "liu-jo-perfumes",
+  "name": "Liu Jo perfumes",
+  "query": "liu jo perfume",
+  "by": "brand",
+  "under": "perfume"
+ },
+ {
+  "slug": "moncler-perfumes",
+  "name": "Moncler perfumes",
+  "query": "moncler perfume",
+  "by": "brand",
+  "under": "perfume"
+ },
+ {
+  "slug": "lambretta-perfumes",
+  "name": "Lambretta perfumes",
+  "query": "lambretta perfume",
+  "by": "brand",
+  "under": "perfume"
+ },
+ {
+  "slug": "reebok-perfumes",
+  "name": "Reebok perfumes",
+  "query": "reebok perfume",
+  "by": "brand",
+  "under": "perfume"
+ },
+ {
+  "slug": "adidas-perfumes",
+  "name": "Adidas perfumes",
+  "query": "adidas perfume",
+  "by": "brand",
+  "under": "perfume"
+ }
+]
