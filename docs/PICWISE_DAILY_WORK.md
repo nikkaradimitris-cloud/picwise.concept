@@ -39,10 +39,10 @@ and takes a question off it, with his words, the moment he answers.
 εμένα». From 29/12:
 
 - **He gets one short message a day, just before 12:00 Athens**, for PicWise and Taxi Hub together, from the
-  scheduled task «Μήνυμα ημέρας: PicWise και Taxi Hub» (`trig_01YDZCy1YGvHGjHG3iVHnoUN`, 11:36; it was Taxi Hub's
+  scheduled task «Μήνυμα ημέρας: PicWise και Taxi Hub» (`trig_01ARjRGWY6fckEdz44pdPv6W`, 11:36; it was Taxi Hub's
   daily check, which it still does). He answers there, by number; its session does what he said and writes his words
   in the handoff.
-- **PicWise's part is `docs/MESSAGE_TODAY.md`**, written anew by the day's work (`trig_01N5nhMgVRtua7mUYxzvEG4v`,
+- **PicWise's part is `docs/MESSAGE_TODAY.md`**, written anew by the day's work (`trig_01K23tJ72F12WJsyppL24qAE`,
   now «PicWise: δουλειά ημέρας (παρασκήνιο)») by 11:20, its form in the file itself; its receipt in
   `docs/DAILY_REPORT_SENT.md` as before. The day's work sends him nothing itself: no report, no notification. Its
   hours: the night and the server 08:00, the posts 10:00, the emails and this file 10:45 to 11:20, the day's work
@@ -52,8 +52,13 @@ and takes a question off it, with his words, the moment he answers.
   its own; the day's work carries at most two lines of it a day, the most useful first.
 - **A notification outside the message only for what only he can do and cannot wait:** a payment that failed, a
   service about to be cut off, a Google sign-in he may not have made, the site still down after 30 minutes of mending.
-- The watchdog («Φύλακας (παρασκήνιο)», `trig_01E5haCx97w1hZoYmGXZWFTL`, 16:00) looks that the message came and that
+- The watchdog («Φύλακας (παρασκήνιο)», `trig_01Hxc2aTdaT8ppu9irdyw4iH`, 16:00) looks that the message came and that
   the site answers; it starts the message again, or mends the site, and writes to him only when neither helped.
+- **Since 29/12, 21:03 Athens, the three run from his Project «General manager»** (his word there, 20:53: «Φέρε τις
+  τρεις αυτόματες εργασίες μου σε αυτό το Project»): made again with the same text, name, hours and notifications, the
+  message's new id in the texts of the other two. The old ones (the message `trig_01YDZCy1YGvHGjHG3iVHnoUN`, the day's
+  work `trig_01N5nhMgVRtua7mUYxzvEG4v`, the watchdog `trig_01E5haCx97w1hZoYmGXZWFTL`) are paused, not
+  deleted: never on beside the new ones, or he gets two messages and two sessions do the same day's work.
 
 **FOR HIS NEXT MESSAGE** (a line stays until he answers or it is overtaken; seven days without an answer, the general
 manager decides, unless it is money, an account or a legal text):
