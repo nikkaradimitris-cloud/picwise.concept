@@ -18,6 +18,7 @@ from dataclasses import dataclass
 READ_ON = "26 December 2026"
 _READ_LATER = "27 December 2026"
 _READ_LAST = "28 December 2026"
+_READ_30 = "30 December 2026"
 
 
 @dataclass(frozen=True)
@@ -605,6 +606,224 @@ GUIDES: dict[str, Guide] = {
         "label for the age and the most it carries.",
         read_at="TP Toys, Dunster House, Rebo and Active Garden",
         read_on=_READ_LAST,
+    ),
+    "bedside-tables": Guide(
+        heading="How high a bedside table should be",
+        says="Measure from the floor to the top of the mattress. A table level with it, or up to 5 cm higher, is the one you reach "
+        "lying down.",
+        head=("Top of the mattress", "The table"),
+        rows=(
+            ("50 cm", "50\u201355 cm"), ("55 cm", "55\u201360 cm"), ("60 cm", "60\u201365 cm"), ("65 cm", "65\u201370 cm"),
+            ("70 cm", "70\u201375 cm"),
+        ),
+        then="Worked out from that rule. Most bedside tables are 55 to 70 cm high; a deep mattress can ask for 75 to 80 cm.",
+        read_at="Ideal Home and Feather & Black",
+        figures=True,
+        read_on=_READ_30,
+    ),
+    "coffee-tables": Guide(
+        heading="What size of coffee table suits your sofa",
+        says="Measure the sofa first: how long it is, and how high its seat stands from the floor.",
+        head=("Of the table", "How it should be"),
+        rows=(
+            ("Its height", "Level with the sofa\u2019s seat, or up to 5 cm lower"),
+            ("Its length", "Half to two thirds of the sofa\u2019s"),
+            ("From the sofa", "30 to 45 cm, so that you reach your cup"),
+            ("Round the rest of it", "60 to 75 cm, to walk past"),
+        ),
+        then="Most coffee tables are 40 to 46 cm high. Of a corner sofa take the longer side.",
+        read_at="Oak Furnitureland and OKA",
+        read_on=_READ_30,
+    ),
+    "wardrobes": Guide(
+        heading="How deep a wardrobe has to be for hangers",
+        says="An adult\u2019s hanger is 42 to 45 cm wide. With clothes on, it needs 50 to 55 cm inside, so most wardrobes are about "
+        "60 cm from front to back.",
+        head=("Depth outside", "What hangs in it"),
+        rows=(
+            ("45 to 50 cm", "A tight fit: coats may not hang straight"),
+            ("About 60 cm", "Everything, behind doors that open out"),
+            ("62 to 65 cm", "Everything, behind sliding doors: their tracks take 5 to 8 cm"),
+        ),
+        then="Doors that open out need 50 to 60 cm of clear floor in front of them.",
+        read_at="Furniture.co.uk and Houzz",
+        read_on=_READ_30,
+    ),
+    "desks": Guide(
+        heading="How high a desk should be for your height",
+        says="With your elbows bent at a right angle, the top of the desk comes just under them. The sellers of desks do not quite "
+        "agree on the centimetres, so here is what they cover.",
+        head=("You are", "Sitting", "Standing"),
+        rows=(
+            ("168 cm (5ft 6in)", "64\u201367 cm", "94\u2013103 cm"), ("173 cm (5ft 8in)", "65\u201369 cm", "99\u2013105 cm"),
+            ("178 cm (5ft 10in)", "67\u201371 cm", "104\u2013109 cm"), ("183 cm (6ft)", "69\u201373 cm", "109\u2013112 cm"),
+            ("188 cm (6ft 2in)", "71\u201375 cm", "113\u2013114 cm"), ("193 cm (6ft 4in)", "72\u201377 cm", "119 cm"),
+        ),
+        then="Most fixed desks are 71 to 76 cm high. If yours is too high for you, raise the chair and put your feet on a footrest.",
+        read_at="CMD, FlexiSpot and Fellowes",
+        figures=True,
+        read_on=_READ_30,
+    ),
+    "bunk-beds": Guide(
+        heading="Before a child sleeps in the top bunk",
+        says="What the shops of beds in the UK tell parents.",
+        head=("What", "How it should be"),
+        rows=(
+            ("Age, in the top bunk", "Six or over"),
+            ("In the top bunk", "One child at a time"),
+            ("Its mattress", "No thicker than 15 cm, so that the rails stay high enough"),
+            ("Its rails", "On both sides, 16 cm or more above the mattress"),
+            ("From the mattress to the ceiling", "60 cm at the least; 84 to 91 cm to sit up in"),
+        ),
+        then="The standard for bunk beds is BS EN 747: look for it on the shop\u2019s page, and for the weight each bunk carries.",
+        read_at="Dreams and Bensons for Beds",
+        read_on=_READ_30,
+    ),
+    "wall-lights": Guide(
+        heading="How high to put a wall light",
+        says="The top of the light goes at eye level or just above, so that the bulb does not dazzle.",
+        head=("Where", "How high"),
+        rows=(
+            ("Living room and hall", "150 to 170 cm from the floor"),
+            ("One from the next", "2.5 to 3 m apart"),
+            ("At the bed", "About as high as your shoulders when you sit up"),
+            ("Each side of a bathroom mirror", "At eye level"),
+        ),
+        then="Under a high ceiling put it two thirds of the way up the wall. Near a basin or a bath it needs an IP number for its zone.",
+        read_at="Pooky and Jim Lawrence",
+        read_on=_READ_30,
+    ),
+    "kitchen-lights": Guide(
+        heading="2,700K or 4,000K: what the K on a bulb means",
+        says="It is the colour of the light, not how strong it is. The lower the number the yellower the light, the higher the whiter "
+        "and then the bluer.",
+        head=("On the box", "Looks", "Used in"),
+        rows=(
+            ("2,700K", "Warm white, yellowish", "Living rooms and bedrooms"),
+            ("3,000K", "Warm white", "Kitchens and shower rooms"),
+            ("4,000K", "Cool white", "Worktops, desks, bathrooms"),
+            ("5,000\u20136,500K", "Daylight", "Mirrors, garages, close work"),
+        ),
+        then="A kitchen can have both, on two switches: a cool light over the worktop and a warm one for the evening.",
+        read_at="Homebuilding & Renovating and Ideal Home",
+        read_on=_READ_30,
+    ),
+    "outdoor-lights": Guide(
+        heading="Which IP number an outdoor light needs",
+        says="Its second digit says how well the light keeps out water: the more the rain reaches it, the higher it has to be. The "
+        "shops of lights do not all ask the same, so here is what they cover.",
+        head=("Where it goes", "Look for"),
+        rows=(
+            ("Under a porch or a roof", "IP23 or IP44"),
+            ("On an open wall", "IP44, or IP65 where the rain drives at it"),
+            ("Standing by a path", "IP65"),
+            ("Set in the ground or a drive", "IP65 at the least, better IP67"),
+            ("By a pond, and in it", "IP67 by it, IP68 under the water"),
+        ),
+        then="Have a registered electrician fit a light that is wired to the mains.",
+        read_at="Lights.co.uk and Simple Lighting",
+        read_on=_READ_30,
+    ),
+    "picture-lights": Guide(
+        heading="How wide a picture light should be",
+        says="Go by the picture without its frame. Half as wide is the usual rule; a third can do for a small one, and a large one "
+        "asks for up to two thirds.",
+        head=("The picture", "The light"),
+        rows=(
+            ("40 cm wide", "13\u201320 cm"), ("60 cm", "20\u201330 cm"), ("80 cm", "40 cm"), ("100 cm", "50\u201367 cm"),
+            ("120 cm", "60\u201380 cm"),
+        ),
+        then="Worked out from that rule. It goes over the middle of the picture, 15 to 17 cm above the frame.",
+        read_at="Jim Lawrence and Lyco",
+        figures=True,
+        read_on=_READ_30,
+    ),
+    "plant-pots": Guide(
+        heading="Plant pot sizes: litres in centimetres",
+        says="Nurseries name a pot by the litres it holds, shops by the centimetres across it. These are the round pots plants are "
+        "sold in.",
+        head=("Litres", "Across the top", "High"),
+        rows=(
+            ("1", "13 cm", "11 cm"), ("2", "17 cm", "13 cm"), ("3", "19 cm", "15 cm"), ("5", "22.5 cm", "18 cm"),
+            ("7", "25 cm", "20 cm"), ("10", "28 cm", "22.5 cm"), ("15", "33 cm", "30 cm"), ("20", "35.5 cm", "32.5 cm"),
+            ("30", "41 cm", "36 cm"), ("40", "50 cm", "45 cm"),
+        ),
+        then="Makers differ by a little. For a square or a long planter multiply its inside length, width and height in centimetres and "
+        "divide by 1,000: those are its litres.",
+        read_at="Jacksons Nurseries and Johnsons Nurseries",
+        figures=True,
+        read_on=_READ_30,
+    ),
+    "run-flat-tyres": Guide(
+        heading="How far a run flat tyre goes after a puncture",
+        says="Its stiff sides carry the car when the air is gone, so that you reach a garage without changing a wheel by the road.",
+        head=("What", "The rule"),
+        rows=(
+            ("How far", "50 miles at the most"),
+            ("How fast", "50 mph at the most"),
+            ("The car", "Needs a working pressure warning (TPMS): you may not feel the puncture"),
+            ("With ordinary tyres", "Not mixed: they steer and brake differently"),
+            ("After the puncture", "Most are replaced, not repaired"),
+        ),
+        then="Its maker may allow less. On its side look for Run-Flat, RFT, SSR or ROF.",
+        read_at="the RAC and Blackcircles",
+        read_on=_READ_30,
+    ),
+    "tvs": Guide(
+        heading="How far to sit from a TV",
+        says="The finer the picture, the nearer you can sit. For a 4K TV Currys gives 1 to 1.5 times the size of the screen; for an HD "
+        "one Which? gives the distance of each size.",
+        head=("Screen", "4K", "HD"),
+        rows=(
+            ("43 inch", "1.1\u20131.6 m", "2.5 m"), ("50 inch", "1.3\u20131.9 m", "2.7\u20133 m"),
+            ("55 inch", "1.4\u20132.1 m", "3.4\u20133.7 m"), ("65 inch", "1.7\u20132.5 m", "4 m"),
+            ("75 inch", "1.9\u20132.9 m", "4.6 m"),
+        ),
+        then="The distances for 4K are worked out from that rule. Measure from where your head will be, not from the front of the sofa.",
+        read_at="Currys and Which?",
+        figures=True,
+        read_on=_READ_30,
+    ),
+    "100ml-perfumes": Guide(
+        heading="How long a bottle of perfume lasts",
+        says="One spray is about a tenth of a millilitre or a little less: 10 to 15 sprays from each millilitre.",
+        head=("Bottle", "Sprays", "At 4 a day"),
+        rows=(
+            ("30 ml", "300\u2013450", "2\u00bd\u20134 months"), ("50 ml", "500\u2013750", "4\u20136 months"),
+            ("100 ml", "1,000\u20131,500", "8\u201312 months"),
+        ),
+        then="Worked out from that. Once opened, a scent usually keeps for one to three years.",
+        read_at="Marc-Antoine Barrois and Scento",
+        figures=True,
+        read_on=_READ_30,
+    ),
+    "belts": Guide(
+        heading="What size of belt you need",
+        says="Take the waist of your trousers in inches and add two: that is the size of the belt. Between two sizes take the larger.",
+        head=("Trousers", "Belt", "By letter"),
+        rows=(
+            ("W30", "32 in, 81 cm", "S"), ("W32", "34 in, 86 cm", "S or M"), ("W34", "36 in, 91 cm", "M or L"),
+            ("W36", "38 in, 97 cm", "L or XL"), ("W38", "40 in, 102 cm", "XL"), ("W40", "42 in, 107 cm", "XL"),
+        ),
+        then="Men\u2019s sizes. The letters are those of two sellers, who do not quite agree: go by the inches.",
+        read_at="Dents and ASOS",
+        figures=True,
+        read_on=_READ_30,
+    ),
+    "network-switches": Guide(
+        heading="PoE, PoE+ and PoE++: how much power each gives",
+        says="A switch with PoE feeds what is plugged into it through the same cable as the data, so that a camera or a phone needs no "
+        "socket near it.",
+        head=("Name", "From each port", "Enough for"),
+        rows=(
+            ("PoE (802.3af)", "15.4 W", "Desk phones, simple cameras"),
+            ("PoE+ (802.3at)", "30 W", "Wi-Fi access points, cameras that turn"),
+            ("PoE++ (802.3bt)", "60 or 90 W", "Wi-Fi 7 access points, large screens, tills"),
+        ),
+        then="Some of it is lost in the cable. A switch of a higher kind feeds the lower ones too. Its page also says how much it gives "
+        "in all: add up what your devices take.",
+        read_at="Omada by TP-Link and NETGEAR",
+        read_on=_READ_30,
     ),
 }
 

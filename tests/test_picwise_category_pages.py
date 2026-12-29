@@ -582,12 +582,11 @@ class PageTests(_TreeMixin, unittest.TestCase):
         self.assertEqual(_markup(page).count('id="pw-gp-guide"'), 1)
         for words in (guide.heading, "60 W 800 lumens", f"{guide.then} From the Energy Saving Trust, read on 26 December 2026."):
             self.assertIn(words, _text(page))
-        self.assertNotIn("pw-gp-guide", _markup(_call("/uk/wall-lights/")[2]))
+        self.assertNotIn("pw-gp-guide", _markup(_call("/uk/brass-wall-lights/")[2]))
         # A table of words reads from the left, one of figures from the right.
         self.assertNotIn("pw-gp-words", _markup(page))
-        with mock.patch.dict(GUIDES, {"wall-lights": GUIDES["pendant-lights"]}):
-            self.assertIn('class="pw-gp-table pw-gp-guide pw-gp-words"', _markup(_call("/uk/wall-lights/")[2]))
-            self.assertNotIn("pw-gp-guide", _markup(_call("/uk/wall-lights/", "page=2")[2]))
+        self.assertIn('class="pw-gp-table pw-gp-guide pw-gp-words"', _markup(_call("/uk/wall-lights/")[2]))
+        self.assertNotIn("pw-gp-guide", _markup(_call("/uk/wall-lights/", "page=2")[2]))
 
     def test_an_answer_that_left_out_a_word_of_the_search_is_not_the_pages(self) -> None:
         facts = category_facts.work_out_page(category_pages.open_page("rattan-wall-lights"))
@@ -826,6 +825,23 @@ class TheSitesOwnTreeTests(unittest.TestCase):
             self.assertEqual(whole, f"{int(each.split()[0]) * 12:,} W")
         for letter, around, across in GUIDES["rings"].rows:
             self.assertEqual(across, f"{float(around.split()[0]) / math.pi:.1f} mm", letter)
+        for mattress, table in GUIDES["bedside-tables"].rows:
+            top = int(mattress.split()[0])
+            self.assertEqual(table, f"{top}\u2013{top + 5} cm")
+        # A third to a half of a small picture, half of a middling one, half to two thirds of a large one.
+        for picture, light in GUIDES["picture-lights"].rows:
+            wide = int(picture.split()[0])
+            low, high = (wide / 3, wide / 2) if wide <= 60 else (wide / 2, wide / 2) if wide < 90 else (wide / 2, wide * 2 / 3)
+            self.assertEqual(light, f"{low:.0f}\u2013{high:.0f} cm" if low != high else f"{low:.0f} cm")
+        for screen, near, _hd in GUIDES["tvs"].rows:
+            metres = int(screen.split()[0]) * 0.0254
+            self.assertEqual(near, f"{metres:.1f}\u2013{1.5 * metres:.1f} m")
+        for bottle, sprays, _months in GUIDES["100ml-perfumes"].rows:
+            millilitres = int(bottle.split()[0])
+            self.assertEqual(sprays, f"{10 * millilitres:,}\u2013{15 * millilitres:,}")
+        for trousers, belt, _letter in GUIDES["belts"].rows:
+            inches = int(trousers[1:]) + 2
+            self.assertEqual(belt, f"{inches} in, {inches * 2.54:.0f} cm")
 
     def test_what_is_not_counted_by_itself_says_what_is(self) -> None:
         # "How much does 16GB RAM cost?", "38 modules of 16GB RAM"; never "How much do 16GB RAM cost?".
