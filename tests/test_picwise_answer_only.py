@@ -97,7 +97,7 @@ class FingerprintTests(unittest.TestCase):
             "_cheaper_elsewhere", "_fitting_first", "_join_variants", "_median_recommendation",
             "_none_of_the_narrower_kind", "_own_offers",
             "_price_bar", "_price_first_answer", "_price_first_products", "_price_first_result", "_price_from",
-            "_shop_options", "_variant_members", "_variant_titles", "_without_far_dearer",
+            "_recommended_without_code", "_shop_options", "_variant_members", "_variant_titles", "_without_far_dearer",
         ]))
         # A narrower kind with no product, behind its switch (question (8) of 2026-12-25).
         self.assertEqual(marked(narrower_none), ["current_switch", "shows_none"])

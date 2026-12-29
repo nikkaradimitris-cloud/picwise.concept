@@ -32,6 +32,7 @@ import unittest
 from datetime import datetime, timezone
 from pathlib import Path
 from wsgiref.simple_server import WSGIRequestHandler, make_server
+from unittest import mock
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -143,6 +144,11 @@ class _Quiet(WSGIRequestHandler):
 class PrintConfusionsTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
+        # Read with the barcode, `data/recommended_switch.json` off, as these rows carry none; the owner's
+        # «Να επιτρέψεις τα προϊόντα χωρίς barcode» (29 December 2026) is tested in test_picwise_price_first.
+        pinned = mock.patch.dict(os.environ, {"PICWISE_RECOMMENDED_WITHOUT_CODE": "off"})
+        pinned.start()
+        cls.addClassCleanup(pinned.stop)
         cls.folder = tempfile.TemporaryDirectory()
         cls.path = Path(cls.folder.name) / "catalogue.json.gz"
         _write(cls.path)
@@ -196,7 +202,7 @@ class PrintConfusionsTests(unittest.TestCase):
         # 5: the words, the owner's first, and in short.
         self.assertIn("  tablet (dishwasher_tablets, tablet, vitamins): 17 titles; read as its kind 17 -> 12; of those on an aisle"
                       " that may not hold it 11 -> 0, from the title alone where no aisle is known 1 -> 1", out)
-        self.assertIn("  bank (power_bank): 5 titles; read as its kind 3 -> 3", out)
+        self.assertIn("  bank (jump_starter, power_bank): 5 titles; read as its kind 3 -> 3", out)
         self.assertIn("e.g. not its kind ((no kind)), animals & pet supplies / ar...:       6.00 GBP | Fictional Gifts"
                       " | Testline Ceramic Piggy Bank Pink | money boxes", out)
         self.assertIn("      e.g. as mouse on another aisle:       9.00 GBP | Fictional Store Two | Fixturon Wireless"

@@ -28,6 +28,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 from urllib.parse import urlencode
 
 HERE = Path(__file__).resolve().parent
@@ -168,6 +169,13 @@ class DistinctPriceZoneTests(unittest.TestCase):
 
 
 class _FeedCase(unittest.TestCase):
+    def setUp(self) -> None:
+        # Read with the barcode, `data/recommended_switch.json` off, as these rows carry none; the owner's
+        # «Να επιτρέψεις τα προϊόντα χωρίς barcode» (29 December 2026) is tested in test_picwise_price_first.
+        pinned = mock.patch.dict(os.environ, {"PICWISE_RECOMMENDED_WITHOUT_CODE": "off"})
+        pinned.start()
+        self.addCleanup(pinned.stop)
+
     def _serve_file(self, path: Path) -> None:
         previous = os.environ.get("AWIN_FEED_FILE")
         os.environ["AWIN_FEED_FILE"] = str(path)

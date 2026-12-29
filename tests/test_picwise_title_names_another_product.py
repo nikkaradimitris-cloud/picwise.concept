@@ -128,7 +128,7 @@ class TheShelfStillDecidesTests(unittest.TestCase):
                 "Home & Garden > Kitchen & Dining > Kitchen Appliances > Coffee Makers & Espresso Machines"
                 " > Electric & Stove-Top Espresso Pots",
                 "9 Cup Stainless Steel Stove Top Percolator Espresso Pot",
-                "coffee_machine",
+                "moka_pot",
             ),
             (
                 "Home & Garden > Kitchen & Dining > Cookware & Bakeware > Cookware > Skillets & Frying Pans",

@@ -218,7 +218,10 @@ _ON_THE_SHELF: dict[str, tuple[tuple[re.Pattern[str], str], ...]] = {
     "free weights": _rules((r"(?<!\w)(?:weight )?plates?(?!\w)", "weight_plates"), (r"(?<!\w)dumbbells?(?!\w)", "dumbbells"), (r"(?<!\w)kettlebells?(?!\w)", "kettlebell")),
     "ping pong tables": _rules((r"(?<!\w)table(?!\w)", "game_table")),
     "basketball hoops": _rules((r"(?<!\w)(?:hoop|stand|net)(?!\w)", "basketball_hoop")),
-    "beds & bed frames": _rules((r"\A(?!.*(?<!\w)(?:mattress only|headboard only)(?!\w)).*(?<!\w)(?:day ?bed|bed|underbed|bedframe|bunk)(?!\w)", "bed")),
+    "beds & bed frames": _rules((r"\A(?!.*(?<!\w)(?:with|and|bed|beds|day ?bed|bunk)(?!\w).*(?<!\w)under ?bed).*(?<!\w)under ?bed storage drawers?(?!\w)", "underbed_storage"),
+                                (r"\A(?!.*(?<!\w)(?:mattress only|headboard only)(?!\w)).*(?<!\w)(?:day ?bed|bed|underbed|bedframe|bunk)(?!\w)", "bed")),
+    # Beside slats and feet, which stay accessories, the drawers sold for under any bed.
+    "bed & bed frame accessories": _rules((r"(?<!\w)under ?bed (?:storage )?(?:drawers?|box(?:es)?)(?!\w)", "underbed_storage")),
     "headboards & footboards": _rules((r"(?<!\w)headboard(?!\w)", "headboard")),
     "mattresses": _rules((r"\A(?!.*(?<!\w)(?:topper|protector|cover)(?!\w)).*(?<!\w)mattress(?!\w)", "mattress")),
     "china cabinets & hutches": _rules((r"(?<!\w)(?:cabinet|display unit|hutch|dresser)(?!\w)", "display_cabinet")),
@@ -376,7 +379,7 @@ _CLOTHES_SHELVES = frozenset(
 
 
 # What stands there and is read as an accessory of another thing is asked about again.
-_SHELVES_WITH_NO_ACCESSORIES = _CLOTHES_SHELVES | {"vehicle carpet & upholstery cleaners"}
+_SHELVES_WITH_NO_ACCESSORIES = _CLOTHES_SHELVES | {"vehicle carpet & upholstery cleaners", "bed & bed frame accessories"}
 
 
 def _shelf_of(category: str) -> str:
@@ -432,12 +435,43 @@ def second_kind(product_type: str, category: str, title: str, *, an_accessory: b
 _OF_A_TOP = (
     "black|white|grey|gray|red|blue|green|yellow|orange|pink|purple|brown|beige|cream|navy|teal|ivory|khaki|olive|burgundy|lilac|mint|coral|gold|silver|"
     "nude|neon|womens|women's|ladies|mens|men's|girls|boys|kids|maternity|plus size|petite|lace|satin|silk|cotton|linen|mesh|crochet|sequin|velvet|"
+    "charcoal|mustard|rust|tan|camel|sage|plum|emerald|turquoise|maroon|mauve|peach|aqua|lavender|fuchsia|chocolate|mocha|blush|taupe|ecru|wool|cashmere|"
+    "jersey|fleece|leopard|zebra|tartan|gingham|paisley|checked|embroidered|beaded|embellished|fluffy|plain|basic|pretty|cute|nice|holiday|beach|"
     "chiffon|ribbed|denim|leather|halter|halterneck|bardot|corset|wrap|peplum|cami|strappy|asymmetric|backless|sheer|see through|off (?:the )?shoulder|one shoulder|"
     "cold shoulder|long sleeved?|short sleeved?|sleeveless|cropped|oversized|fitted|loose|summer|winter|autumn|spring|party|evening|festival|christmas|"
     "halloween|sparkly|glitter|floral|striped|stripe|leopard print|animal print|polka dot|frill|ruffle|puff sleeve|button up|smart|casual|dressy|"
     "(?:v|square|high|roll|boat|cowl|scoop|crew|round|plunge|funnel|turtle) ?neck|running|cycling|swim|ski|yoga|sports?|training|workout|pilates|dance"
 )
-_SEARCH_SAYS = _rules(
+# What people put before "light" and "lights" when they mean a lamp of any sort: a colour, a material, a look, a size, a room.
+_OF_A_LAMP = (
+    "black|white|grey|gray|gold|golden|silver|brass|bronze|copper|chrome|nickel|pewter|cream|beige|brown|pink|green|navy|antique|aged|brushed|polished|"
+    "satin|matt|matte|smoked|glass|crystal|rattan|wicker|bamboo|wood|wooden|oak|metal|steel|marble|alabaster|concrete|ceramic|fabric|linen|"
+    "velvet|woven|seagrass|modern|contemporary|industrial|vintage|retro|rustic|farmhouse|coastal|nautical|art deco|scandi|scandinavian|boho|tiffany|"
+    "moroccan|traditional|classic|luxury|designer|statement|unusual|quirky|decorative|dimmable|large|big|small|mini|home|house|"
+    "kids|childrens|children's|nursery|boys|girls|stair|stairs|stairwell|staircase|loft|conservatory|lounge|office"
+)
+# What people wear, or wear on them, and so give: "watch for him", "slippers for dad" and "necklace for girlfriend" are for men and for women,
+# where a "mug for dad" is one that says so.
+_GIVEN_TO_WEAR = (
+    r"perfumes?|aftershaves?|fragrances?|colognes?|watch(?:es)?|necklaces?|bracelets?|earrings|rings?|jewellery|pendants?|jumpers?|sweaters?|cardigans?|"
+    r"hoodies?|sweatshirts?|t[- ]?shirts?|shirts?|polos?|coats?|jackets?|gilets?|fleeces?|scar(?:f|ves)|hats?|beanies?|caps?|gloves|socks|slippers|"
+    r"dressing gowns?|robes?|pyjamas|pjs|trainers|shoes|boots|sandals|wellies|wallets?|purses?|handbags?|bags?|belts?|sunglasses|trousers|jeans|shorts|"
+    r"leggings|dress(?:es)?|skirts?|tops?|joggers|tracksuits?|clothes|clothing|golf \w+"
+)
+_FOR_WHOM = _rules(
+    (rf"(?<!\w)((?:{_GIVEN_TO_WEAR})(?: \w+){{0,3}}?) for (?:my |a |the )?(?:him|dads?|father|husband|boyfriend|grandad|granddad|grandpa|uncle)(?!\w)", r"\1 for men"),
+    (rf"(?<!\w)((?:{_GIVEN_TO_WEAR})(?: \w+){{0,3}}?) for (?:my |a |the )?(?:her|mums?|mother|wife|girlfriend|nana?|gran|grandma|auntie)(?!\w)", r"\1 for women"),
+)
+_SEARCH_SAYS = _FOR_WHOM + _rules(
+    # What people call big the shops call large. "Big Max", "Big Bertha" and a "Big Green Egg" are names, and stand before none of these.
+    (r"\Abig ((?:\w+ )*(?:sofas?|rugs?|mirrors?|lamps?|lights?|clocks?|pots?|planters?|vases?|cushions?|umbrellas?|parasols?|chandeliers?|bowls?|"
+     r"baskets?|candles?|lanterns?|armchairs?|tables?))\Z", r"large \1"),
+    (r"(?<!\w)z[- ]?bed(s?)(?!\w)", r"folding bed\1"),
+    # "Skiing gloves" listed gloves for the gym: no shop here sells ski gloves.
+    (r"(?<!\w)skiing (?=(?:gloves?|mitts|mittens|jackets?|coats?|trousers|pants|salopettes|boots?|helmets?|goggles|socks|suits?)(?!\w))", "ski "),
+    # A lamp is a "light" to most: "table light" listed tables of light oak.
+    (r"(?<!\w)(table|floor|standing|bedside table) light(s?)(?!\w)(?! (?:oak|wood|grey|gray|brown|blue|green|pink))", r"\1 lamp\2"),
+    (rf"\A((?:(?:{_OF_A_LAMP}) (?:and )?)+)light(s?)\Z", r"\1lamp\2"),
     (r"(?<![\w/])(?:1/4|\u00bc)[ -]?zip(?!\w)", "quarter zip"),
     (r"(?<![\w/])(?:1/2|\u00bd)[ -]?zip(?!\w)", "half zip"),
     (r"(?<!\w)nike blazers?(?! (?:trainer|shoe|mid|low|sneaker))(?!\w)", "nike blazer trainers"),
@@ -475,6 +509,14 @@ _SEARCH_SAYS = _rules(
     # Every golf watch is one, so that few titles say it; "GPS" alone is a smartwatch's.
     (r"(?<!\w)(?:golf gps|gps golf) (watch(?:es)?)(?!\w)", r"golf \1"),
     (r"(?<!\w)fleece vest(s?)(?!\w)", r"fleece gilet\1"),
+    # The game is played with miniatures, and few titles of the 84 a shop here sells are the game's name.
+    (r"\A(?:dungeons (?:&|and) dragons|dnd|d ?& ?d)(?: (?:toys?|figures?|minis?|miniatures?|stuff|gifts?))?\Z", "tabletop miniatures"),
+    (r"\Alego (?:video ?)?games?\Z", "lego video games"),
+    (r"\Aair ?con(?:ditioning)?(?: units?)?\Z", "air conditioner"),
+    # What joins a computer to the wireless network, by any of its names: "wifi adapter" found one of fifteen, the rest calling
+    # themselves "WLAN 600 Mbit/s", "Wireless Dual Band USB" or a network card.
+    (r"(?<!\w)(?:usb |pc |pcie |laptop |desktop )?(?:wi-?fi|wireless)(?: (?:usb|network|internet|pc|pcie|lan))* (?:adapt[eo]rs?|dongles?|cards?|receivers?)(?!\w)"
+     r"(?! (?:headset|headphones?|keyboard|mouse|charg\w*|hdmi|display|carplay|android))", "wifi network card"),
     # The machines as people type them, and their controllers: Microsoft's own plays on an Xbox One and on a Series X or S.
     (r"(?<!\w)ps ([345])(?!\w)", r"ps\1"),
     (r"(?<!\w)(?<!\d )x box(?! (?:files?|frames?))(?!\w)", "xbox"),
@@ -486,8 +528,39 @@ _SEARCH_SAYS = _rules(
 )
 
 
+# Makers by the short names people type, which no title carries: "ysl perfume" listed 2,453 perfumes and "one million" none (the live
+# site, 28 December 2026). A search is read so before anything else is made of it (`resolve_live_search`).
+_MAKERS = _rules(
+    (r"(?<!\w)ysl(?!\w)", "yves saint laurent"),
+    (r"(?<!\w)jpg(?= (?:le|la|scandal|classique|divine|perfume|aftershave|for)(?!\w)|\s*\Z)", "jean paul gaultier"),
+    # "Le Male" alone was read as what is for men.
+    (r"(?<!\w)(?<!gaultier )le male(?!\w)", "jean paul gaultier le male"),
+    (r"(?<!\w)d ?(?:&|and) ?g(?= (?:perfume|aftershave|light|the one|k|devotion|intenso|q|pour|for|sunglasses|watch|bag|belt)(?!\w)|\s*\Z)", "dolce gabbana"),
+    (r"(?<!\w)ck(?= (?:perfume|aftershave|watch|bag|jeans|boxers|underwear|t ?shirt|eternity|euphoria|obsession)(?!\w))", "calvin klein"),
+    (r"(?<!\w)tnf(?!\w)", "the north face"),
+    # The bottle says "1 Million"; a "1" alone is dropped from a search, and Lady Million is another perfume.
+    (r"\A((?:paco )?(?:rabanne )?)(?:1|one) million\s*\Z", r"\g<1>1 million perfume"),
+    (r"(?<!\w)one million(?!\w)", "1 million"),
+)
+
+
+def makers_in_full(query: str) -> str:
+    """A search with the makers' short names written out: "ysl libre" as "yves saint laurent libre"."""
+    for words, said in _MAKERS:
+        query = words.sub(said, query)
+    return query
+
+
+def for_men_or_for_women(query: str) -> str:
+    """"Jewellery for my wife" as "jewellery for women"; what is not worn as it is ("mug for dad")."""
+    for words, said in _FOR_WHOM:
+        query = words.sub(said, query)
+    return query
+
+
 def search_in_everyday_words(query: str) -> str:
     """A search with its fractions and joined words written as the vocabulary names them."""
+    query = makers_in_full(query)
     for words, said in _SEARCH_SAYS:
         query = words.sub(said, query)
     return query

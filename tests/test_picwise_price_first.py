@@ -30,6 +30,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 from urllib.parse import urlencode
 
 HERE = Path(__file__).resolve().parent
@@ -164,7 +165,16 @@ class SameProductTests(unittest.TestCase):
 
 
 class RecommendedTests(unittest.TestCase):
-    """Rule 7: the middle product by price, with an EAN/GTIN, over the whole answer."""
+    """Rule 7: the middle product by price, with an EAN/GTIN, over the whole answer.
+
+    Read with the barcode, `data/recommended_switch.json` off, the rule as the owner made it on 16 October 2026; since
+    29 December 2026 the file holds his «Να επιτρέψεις τα προϊόντα χωρίς barcode», so each state is pinned where it is
+    tested, never taken from the file."""
+
+    def setUp(self) -> None:
+        pinned = mock.patch.dict(os.environ, {"PICWISE_RECOMMENDED_WITHOUT_CODE": "off"})
+        pinned.start()
+        self.addCleanup(pinned.stop)
 
     def _answer(self, prices, *, codes=None):
         codes = codes if codes is not None else [True] * len(prices)
@@ -248,6 +258,24 @@ class RecommendedTests(unittest.TestCase):
             self._recommended_price([100.0, 150.0, 200.0], codes=[False, False, False]),
             (None, "no_product_code"),
         )
+
+    def test_mid_priced_is_the_middle_half_of_the_prices(self) -> None:
+        # "White desk" recommended one of £1,116, thirteen times the middle: none nearer carried a code (28 December 2026).
+        desks = [60.0, 70.0, 75.0, 80.0, 85.0, 90.0, 95.0, 400.0, 700.0, 1116.0]
+        far = [False] * 9 + [True]
+        dear = [False] * 8 + [True, False]
+        self.assertEqual(self._recommended_price(desks, codes=far), (None, "no_product_code"))
+        self.assertEqual(self._recommended_price(desks, codes=dear), (None, "no_product_code"))
+        # The nearest with a code inside that half is what it was.
+        self.assertEqual(self._recommended_price(desks, codes=[True, False, False, True] + [False] * 5 + [True]), (80.0, "recommended"))
+
+    def test_without_any_code_the_middle_one_only_on_the_owners_word(self) -> None:
+        desks, none = [60.0, 70.0, 75.0, 80.0, 85.0, 90.0, 95.0], [False] * 7
+        self.assertEqual(self._recommended_price(desks, codes=none), (None, "no_product_code"))
+        with mock.patch.dict(os.environ, {"PICWISE_RECOMMENDED_WITHOUT_CODE": "on"}):
+            self.assertEqual(self._recommended_price(desks, codes=none), (80.0, "recommended"))
+            # One with a code in the middle half still comes before one without.
+            self.assertEqual(self._recommended_price(desks, codes=[False] * 5 + [True, False]), (90.0, "recommended"))
 
     def test_two_products_have_no_middle(self) -> None:
         self.assertEqual(self._recommended_price([100.0, 150.0]), (None, "too_few_products"))
@@ -524,8 +552,10 @@ class PriceFirstPageTests(_PageMixin, unittest.TestCase):
         )
 
     def test_no_barcode_on_any_product_means_the_four_cheapest_and_no_recommended(self) -> None:
-        self._serve(self._kettles([60, 20, 50, 30, 40, 70], codes=False))
-        page = self._page("kettle")
+        # The rule with the barcode, `data/recommended_switch.json` off (owner, 16 October 2026).
+        with mock.patch.dict(os.environ, {"PICWISE_RECOMMENDED_WITHOUT_CODE": "off"}):
+            self._serve(self._kettles([60, 20, 50, 30, 40, 70], codes=False))
+            page = self._page("kettle")
         cards = self._cards(page)
         self.assertEqual([card["id"] for card in cards], ["k2", "k4", "k5", "k3"])
         self.assertFalse(any(card["recommended"] or card["badge"] for card in cards))
@@ -533,6 +563,19 @@ class PriceFirstPageTests(_PageMixin, unittest.TestCase):
         self.assertEqual([card["role"] for card in cards], ["Lowest price", "", "", ""])
         self.assertIn("No Recommended here", page)
         self.assertEqual(self._counter(page), "4 of 6")
+
+    def test_on_the_owners_word_the_middle_one_is_recommended_without_a_barcode(self) -> None:
+        # «Να επιτρέψεις τα προϊόντα χωρίς barcode» (29 December 2026): the switch on, the middle kettle of nine,
+        # none with a barcode, is the Recommended, and the three cheapest follow it.
+        with mock.patch.dict(os.environ, {"PICWISE_RECOMMENDED_WITHOUT_CODE": "on"}):
+            self._serve(self._kettles([20, 30, 40, 50, 60, 70, 80, 90, 100], codes=False))
+            page = self._page("kettle")
+        cards = self._cards(page)
+        self.assertEqual([card["id"] for card in cards], ["k5", "k1", "k2", "k3"])
+        self.assertTrue(cards[0]["recommended"] and cards[0]["badge"])
+        self.assertEqual(cards[0]["role"], "Mid-priced for this category")
+        self.assertNotIn("No Recommended here", page)
+        self.assertEqual(self._counter(page), "4 of 9")
 
     def test_one_product_in_two_shops_is_one_card_at_the_cheaper_price(self) -> None:
         rows = self._kettles([20, 30, 40, 50, 60])

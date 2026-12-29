@@ -61,7 +61,7 @@ OF_24_11 = {
     "Style": ("boots", "trainers", "dress", "watch"),
     "Comfort at home": ("dehumidifier", "heater", "robot vacuum", "air purifier"),
     "Computers & office": ("laptop", "printer", "router", "headphones"),
-    "Home & furniture": ("bed", "desk", "office chair", "lamp"),
+    "Home & furniture": ("bed", "desk", "office chair", "light fitting"),
     "Tools & garden": ("drill", "mitre saw", "lawn mower", "pressure washer"),
 }
 

@@ -50,7 +50,7 @@ from .reference import _PRICE_FIRST_DISCLOSURES, _build_price_first_cards, _rend
 from .seo import NOINDEX_META, PRICE_CHECK_PATH, SITE_NAME, canonical_url, icon_links_html, indexable_head_html
 from .store_pages import STORE_PAGES_STYLES
 from .title_facts import Group
-from .page_guides import READ_ON, guide_of, joined
+from .page_guides import guide_of, joined
 from .tyre_marks import Mark
 
 # How many products a page of the list holds.
@@ -349,7 +349,7 @@ def _guide_html(page: CategoryPage) -> str:
         return ""
     head = "".join(f'<th scope="col">{escape(name)}</th>' for name in guide.head)
     rows = "".join(f"<tr>{''.join(f'<td>{escape(joined(cell))}</td>' for cell in row)}</tr>" for row in guide.rows)
-    said_by = f" From {guide.read_at}, read on {READ_ON}." if guide.read_at else ""
+    said_by = f" From {guide.read_at}, read on {guide.read_on}." if guide.read_at else ""
     return (
         '<section class="pw-gp-sec" aria-labelledby="pw-gp-guide">'
         f'<h2 class="pw-hs-h2" id="pw-gp-guide">{escape(joined(guide.heading))}</h2><p>{escape(joined(guide.says))}</p>'

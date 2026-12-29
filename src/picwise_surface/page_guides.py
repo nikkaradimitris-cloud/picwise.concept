@@ -240,6 +240,65 @@ GUIDES: dict[str, Guide] = {
         then="It lasts by the skin and by the scent too: try it on you for a day before a large bottle.",
         read_at="The Perfume Shop, FragranceX and Woman & Home",
     ),
+    "trainers": Guide(
+        heading="What a UK size is in European sizes, by maker",
+        says="The same UK size is not the same shoe everywhere. Measure your foot from the heel to the longest toe, at the end of "
+        "the day, and read along its row.",
+        head=("UK", "Your foot", "adidas", "Nike", "ASICS"),
+        rows=(
+            ("5", "23.3 cm", "38", "38", "39"), ("6", "24.1\u201324.5 cm", "39\u2153", "39 or 40", "40"),
+            ("7", "25\u201325.4 cm", "40\u2154", "41", "41.5"), ("8", "25.9\u201326.2 cm", "42", "42.5", "42.5"),
+            ("9", "26.7\u201327.1 cm", "43\u2153", "44", "44"), ("10", "27.6\u201327.9 cm", "44\u2154", "45", "45"),
+            ("11", "28.4\u201328.8 cm", "46", "46", "46.5"), ("12", "29.3\u201329.6 cm", "47\u2153", "47.5", "48"),
+        ),
+        then="Men\u2019s and unisex sizes; the foot is adidas\u2019s and Nike\u2019s. Between two sizes, Nike says to take the larger.",
+        read_at="the three makers\u2019 own charts",
+        figures=True,
+        read_on=_READ_LATER,
+    ),
+    "dresses": Guide(
+        heading="UK dress sizes in European and American ones",
+        says="Measure round the fullest part of the bust and round the natural waist. The centimetres are what Marks & Spencer and "
+        "Next give. Another maker\u2019s 12 can be a size away.",
+        head=("UK", "EU", "US", "Bust", "Waist"),
+        rows=(
+            ("8", "36", "4", "82\u201384 cm", "65\u201368 cm"), ("10", "38", "6", "87 cm", "70\u201371 cm"),
+            ("12", "40", "8", "90\u201392 cm", "74\u201375 cm"), ("14", "42", "10", "94\u201397 cm", "79\u201381 cm"),
+            ("16", "44", "12", "99\u2013103 cm", "84\u201386 cm"), ("18", "46", "14", "104\u2013108 cm", "92 cm"),
+        ),
+        then="Look at the maker\u2019s own chart on the shop\u2019s page before you buy.",
+        read_at="Marks & Spencer, Next, John Lewis and Primark",
+        figures=True,
+        read_on=_READ_LATER,
+    ),
+    "jeans": Guide(
+        heading="W26 to W34 in UK women\u2019s sizes",
+        says="Jeans go by two numbers in inches: W for the waist and L for the inside leg, so L32 is about 81 cm. These are "
+        "Levi\u2019s sizes for women; other makers can be one away.",
+        head=("Jeans", "UK size", "Waist", "Hips"),
+        rows=(
+            ("W26", "8", "69 cm", "91.5 cm"), ("W27", "8\u201310", "72 cm", "94 cm"), ("W28", "10", "74 cm", "96.5 cm"),
+            ("W29", "10\u201312", "77 cm", "99 cm"), ("W30", "12", "79 cm", "101 cm"), ("W31", "12\u201314", "83 cm", "105 cm"),
+            ("W32", "14", "87 cm", "109 cm"), ("W33", "14\u201316", "90 cm", "113 cm"), ("W34", "16", "96 cm", "118 cm"),
+        ),
+        then="A pair you already like, laid flat, tells you its leg: measure from the crotch down the inside.",
+        read_at="Levi\u2019s chart at La Redoute, and ASOS",
+        figures=True,
+        read_on=_READ_LATER,
+    ),
+    "hats": Guide(
+        heading="Hat sizes in centimetres",
+        says="Put a tape round your head where the hat will sit, about 2.5 cm above your eyebrows and ears.",
+        head=("Round the head", "Size", "UK hat size"),
+        rows=(
+            ("54\u201356 cm", "S", "6\u215d to 6\u215e"), ("57\u201358 cm", "M", "7 to 7\u215b"),
+            ("59\u201360 cm", "L", "7\u00bc to 7\u215c"), ("61\u201362 cm", "XL", "7\u00bd to 7\u215d"),
+        ),
+        then="A cap of one size with a strap is made for about 55 to 61 cm.",
+        read_at="Barbour, Lock & Co. and the University of Bristol",
+        figures=True,
+        read_on=_READ_LATER,
+    ),
     "bracelets": Guide(
         heading="What length of bracelet you need",
         says="Measure tightly round your wrist, just above the bone, and add 2 cm.",
@@ -247,6 +306,97 @@ GUIDES: dict[str, Guide] = {
         rows=(("15 cm", "17 cm"), ("16 cm", "18 cm"), ("17 cm", "19 cm"), ("18 cm", "20 cm"), ("19 cm", "21 cm"), ("20 cm", "23 cm")),
         then="19 cm is the length most people take, Pandora says. A bangle that goes over the hand has sizes of its own.",
         read_at="Pandora and H&T",
+        figures=True,
+        read_on=_READ_LATER,
+    ),
+    "gold-rings": Guide(
+        heading="What 9ct, 14ct and 18ct mean",
+        says="Pure gold is soft, so other metals are mixed into it. The carats say how much of the ring is gold, and the hallmark "
+        "says it again in thousandths.",
+        head=("Carats", "Stamped", "Gold in it"),
+        rows=(("9ct", "375", "37.5%"), ("14ct", "585", "58.5%"), ("18ct", "750", "75%"), ("22ct", "916", "91.6%")),
+        then="In the UK gold of 1 gram or more must have a hallmark to be sold as gold; platinum of half a gram, silver of 7.78 grams.",
+        read_at="gov.uk and the Birmingham Assay Office",
+        figures=True,
+        read_on=_READ_LATER,
+    ),
+    "downlights": Guide(
+        heading="How far apart to put downlights",
+        says="The usual start is half the height of the ceiling between one light and the next, and half of that from the wall. "
+        "Lights with a wide beam can be up to 2 m apart.",
+        head=("Ceiling", "Between two", "From the wall"),
+        rows=(("2.4 m", "1.2 m", "60 cm"), ("2.6 m", "1.3 m", "65 cm"), ("3 m", "1.5 m", "75 cm")),
+        then="Worked out by that rule. Mark the places on the ceiling with tape and look at them before anyone cuts a hole.",
+        read_at="Ideal Home, Lyco, ERCO and Homebuilding & Renovating",
+        figures=True,
+        read_on=_READ_LATER,
+    ),
+    "ceiling-fans": Guide(
+        heading="What size of ceiling fan suits a room",
+        says="As a rule of thumb the fan goes with the floor of the room: its length times its width, in metres. The shops of fans "
+        "do not all say the same, so here is what they cover.",
+        head=("Room", "Across the blades"),
+        rows=(("Up to 12 m\u00b2", "76\u2013122 cm"), ("12 to 23 m\u00b2", "107\u2013137 cm"), ("Over 23 m\u00b2", "127 cm or more, or two fans")),
+        then="Hang it more than 2.1 m above the floor. Anticlockwise makes a breeze in summer; clockwise moves the warm air under the "
+        "ceiling in winter.",
+        read_at="ValueLights, Lights.ie and Westinghouse",
+        figures=True,
+        read_on=_READ_LATER,
+    ),
+    "parasols": Guide(
+        heading="How heavy a parasol\u2019s base should be",
+        says="The sellers of parasols do not agree, so here is what they cover. Take the heavier end where the garden is open to the "
+        "wind, and close the parasol when it blows.",
+        head=("Parasol", "Base"),
+        rows=(
+            ("2 m", "9\u201330 kg"), ("2.5 m", "15\u201330 kg"), ("3 m", "20\u201350 kg"), ("3 m, hanging from the side", "80\u2013100 kg"),
+        ),
+        then="Through the middle of a table a lighter one will do: 15 to 25 kg.",
+        read_at="Ruma, DIY Garden, vidaXL, Lakeland Furniture, Notcutts and Dunelm",
+        figures=True,
+        read_on=_READ_LATER,
+    ),
+    "garden-sheds": Guide(
+        heading="When a shed needs planning permission",
+        says="In England most sheds need none, if they keep within these limits. Wales, Scotland and Northern Ireland have rules of "
+        "their own.",
+        head=("What", "The limit"),
+        rows=(
+            ("Where it stands", "Not in front of the house"),
+            ("Height, within 2 m of a boundary", "2.5 m"),
+            ("Height, anywhere else", "4 m with a roof of two slopes, 3 m with any other, and 2.5 m at the eaves"),
+            ("Storeys", "One"),
+            ("Ground covered", "Half the land round the house, with every other building on it"),
+        ),
+        then="A listed building needs permission always, and a national park or a conservation area has more rules. Ask your council.",
+        read_at="the Planning Portal",
+        read_on=_READ_LATER,
+    ),
+    "trampolines": Guide(
+        heading="Before a trampoline goes in the garden",
+        says="What RoSPA, the safety charity, and nidirect, Northern Ireland\u2019s official site, ask of one.",
+        head=("What", "How it should be"),
+        rows=(
+            ("Age", "Six and over"),
+            ("On it at once", "One. Six in ten injuries happen with more"),
+            ("Clear space all round", "2.5 m, with no tree, fence or washing line"),
+            ("Springs, hooks and frame", "Covered by pads"),
+            ("Net", "All the way round"),
+        ),
+        then="An adult watches every time.",
+        read_at="RoSPA and nidirect",
+        read_on=_READ_LATER,
+    ),
+    "barbells": Guide(
+        heading="Which weights fit which bar",
+        says="It is the ends of the bar that count, where the weights go on: a plate for one size does not fit the other.",
+        head=("Bar", "Ends", "Weighs", "Length"),
+        rows=(
+            ("Olympic, men\u2019s", "50 mm", "20 kg", "2.2 m"), ("Olympic, women\u2019s", "50 mm", "15 kg", "2.01 m"),
+            ("Standard", "25 mm", "5\u201320 kg", "1.2\u20131.8 m"),
+        ),
+        then="There are shorter bars with Olympic ends too. The bar\u2019s own weight counts in what you lift.",
+        read_at="Mirafit, Strength Shop and REP Fitness",
         figures=True,
         read_on=_READ_LATER,
     ),
@@ -336,6 +486,124 @@ GUIDES: dict[str, Guide] = {
         "asks for.",
         read_at="the SD Association, SanDisk and Kingston",
         figures=True,
+        read_on=_READ_LAST,
+    ),
+    "heaters": Guide(
+        heading="How many watts it takes to warm a room",
+        says="Multiply the length of the floor by its width, in metres. The makers and shops of heaters give about "
+        "100 watts for each square metre under an ordinary ceiling, less in a new home and more in an old one.",
+        head=("Floor", "New home", "Average", "Old or draughty"),
+        rows=(
+            ("8 m\u00b2", "640 W", "800 W", "1,040 W"), ("12 m\u00b2", "960 W", "1,200 W", "1,560 W"),
+            ("16 m\u00b2", "1,280 W", "1,600 W", "2,080 W"), ("20 m\u00b2", "1,600 W", "2,000 W", "2,600 W"),
+        ),
+        then="Worked out at 80, 100 and 130 watts. Plug a heater straight into the wall, never into an extension "
+        "lead, keep it a metre from curtains, beds and clothes, and turn it off when you sleep.",
+        read_at="Electric Radiator Shop, Homebuilding & Renovating and Ideal Home; the safety advice is Electrical "
+        "Safety First\u2019s",
+        figures=True,
+        read_on=_READ_LAST,
+    ),
+    "electric-radiators": Guide(
+        heading="Which rooms need more heat",
+        says="Not every room is kept as warm. These are the watts a shop of electric radiators gives for each "
+        "square metre of floor under a 2.4 m ceiling, and what they come to.",
+        head=("Room", "Each m\u00b2", "A room of 12 m\u00b2"),
+        rows=(
+            ("Bathroom", "110 W", "1,320 W"), ("Living room", "100 W", "1,200 W"), ("Bedroom", "80 W", "960 W"),
+            ("Kitchen", "60 W", "720 W"),
+        ),
+        then="Large windows and thin walls add to it. If a room falls between two sizes the larger one is the "
+        "safer: its thermostat turns it down.",
+        read_at="Appliances Direct and Electric Radiator Shop",
+        figures=True,
+        read_on=_READ_LAST,
+    ),
+    "divers-watches": Guide(
+        heading="What 30 m, 100 m and 200 m on a watch mean",
+        says="The metres are the pressure of a short test in a laboratory, not how deep you may go. This is what "
+        "the jewellers and the makers say each is good for.",
+        head=("On the watch", "Good for"),
+        rows=(
+            ("30 m or 3 ATM", "Rain and washing hands, not swimming"), ("50 m or 5 ATM", "Swimming, but no diving in"),
+            ("100 m or 10 ATM", "Swimming and snorkelling"), ("200 m or 20 ATM", "Scuba diving"),
+        ),
+        then="A true diver\u2019s watch meets the standard ISO 6425, for which every single one is tested. Seals "
+        "wear with age, so an old watch may keep out less than its number says.",
+        read_at="Goldsmiths, F.Hinds, Timex, Gear Patrol and Wikipedia",
+        read_on=_READ_LAST,
+    ),
+    "work-lights": Guide(
+        heading="How many lumens a work light needs",
+        says="Lumens say how much light comes out. Too little throws hard shadows where you work; too much, close "
+        "up, dazzles.",
+        head=("Work", "Lumens"),
+        rows=(
+            ("Looking closely: under a sink, a fuse box", "300\u2013600"), ("A room, a garage, a car", "1,000 or more"),
+            ("Outdoors, a building site", "1,000\u20133,000"),
+        ),
+        then="IP44 keeps splashes out and is usually enough indoors. For dust and rain look for IP54 at the least, "
+        "better IP65.",
+        read_at="Ledlenser, Tooled-Up and Rapid",
+        figures=True,
+        read_on=_READ_LAST,
+    ),
+    "torches": Guide(
+        heading="What IP44, IP54 and IP67 on a torch mean",
+        says="The first number is about dust, the second about water: the higher, the more it keeps out. Most LED "
+        "hand torches give 200 to 500 lumens, one for a key ring about 75.",
+        head=("Mark", "Dust", "Water"),
+        rows=(
+            ("IP44", "Keeps out larger bits only", "Splashes"), ("IP54", "Mostly kept out", "Splashes"),
+            ("IP65", "Kept out", "A jet of water"), ("IP67", "Kept out", "A short time under water"),
+            ("IP68", "Kept out", "Longer, as its maker says"),
+        ),
+        then="An X in place of a number, as in IPX8, means that part was not tested.",
+        read_at="Ledlenser and Tooled-Up",
+        read_on=_READ_LAST,
+    ),
+    "soft-toys": Guide(
+        heading="Before you give a small child a soft toy",
+        says="What the safety charities and gov.uk tell buyers to look at. Under three, everything goes in the "
+        "mouth.",
+        head=("Look at", "Because"),
+        rows=(
+            ("The UKCA or CE mark", "With it the maker says the toy meets the rules"),
+            ("The age on the label", "Under three, small parts can choke"),
+            ("Eyes, nose and seams: tug them gently", "What comes off can be swallowed"),
+            ("Fur and hair", "What sheds can choke too"), ("Ribbons and cords", "Loose or long ones are a danger"),
+        ),
+        then="The Lion Mark is on the toys of the members of the British Toy and Hobby Association, who promise to "
+        "meet the safety rules.",
+        read_at="RoSPA, the Child Accident Prevention Trust, Trading Standards and gov.uk",
+        read_on=_READ_LAST,
+    ),
+    "jigsaw-puzzles": Guide(
+        heading="How much table a jigsaw needs",
+        says="These are Ravensburger\u2019s sizes when finished. Other makers\u2019 are close, but a puzzle of 500 "
+        "large pieces can be as big as one of 1,000: the box gives its own.",
+        head=("Pieces", "Finished, about"),
+        rows=(
+            ("500", "49 \u00d7 36 cm"), ("1,000", "70 \u00d7 50 cm"), ("1,500", "80 \u00d7 60 cm"),
+            ("2,000", "98 \u00d7 75 cm"),
+        ),
+        then="Leave as much room again for the loose pieces. For a child, go by the age on the box.",
+        read_at="Ravensburger and CEWE",
+        figures=True,
+        read_on=_READ_LAST,
+    ),
+    "swing-and-slide-sets": Guide(
+        heading="Where to put a swing or a slide",
+        says="What the makers and sellers of garden play sets in the UK ask for.",
+        head=("What", "How it should be"),
+        rows=(
+            ("Clear space all round", "2 m, with no fence, wall or washing line"),
+            ("Under it", "Grass, play bark or rubber; never concrete or paving"), ("The ground", "Level"),
+            ("Its feet", "Anchored as its instructions say"),
+        ),
+        then="Only the anchors go in concrete, below the level of the ground, never the play area. Look on the "
+        "label for the age and the most it carries.",
+        read_at="TP Toys, Dunster House, Rebo and Active Garden",
         read_on=_READ_LAST,
     ),
 }

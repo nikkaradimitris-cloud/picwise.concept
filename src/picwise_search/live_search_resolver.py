@@ -20,6 +20,7 @@ from picwise_nlu.concept_understanding import (
     suggest_product_names,
     understand_product_query,
 )
+from picwise_nlu.everyday_words import makers_in_full
 from picwise_nlu.product_concepts import get_product_concepts_by_id
 from picwise_search_memory.canonical_registry import get_cached_canonical_vocabulary_registry
 from picwise_search_memory.broad_query_suggestions import (
@@ -48,7 +49,7 @@ from picwise_providers.state import (
 from .general_words import general_search, one_name_of_each
 from .plain_words import for_the_search
 from .index_resolver_adapter import get_cached_offline_search_index, resolve_query_with_search_index
-from .several_kinds import asks_between, gift_searches, largest_kind_first, searches_of_kinds
+from .several_kinds import asked_for_a_gift, asks_between, gift_searches, largest_kind_first, searches_of_kinds
 
 
 logger = logging.getLogger(__name__)
@@ -457,8 +458,12 @@ def resolve_live_search(
     general word ("furniture") are answered with the first kind's products and the others to choose from
     (`several_kinds`, `general_words`)."""
 
-    with for_the_search(str(query or "")):
-        return _resolve_live_search(query, shown=shown, min_price=min_price, max_price=max_price, fitting_for=fitting_for)
+    asked = str(query or "")
+    full = makers_in_full(asked)
+    with for_the_search(full):
+        found = _resolve_live_search(full, shown=shown, min_price=min_price, max_price=max_price, fitting_for=fitting_for)
+    # The page quotes what was typed: "ysl perfume", never the maker's name written out.
+    return found if full == asked else replace(found, raw_query=asked, display_query=asked if found.display_query == full else found.display_query)
 
 
 def _resolve_live_search(
@@ -489,7 +494,7 @@ def _resolve_live_search(
         resolve,
         searches=meant or searches_of_kinds(raw_query, families),
         meant=bool(meant),
-        ask=general.ask if general is not None else "",
+        ask=general.ask if general is not None else asked_for_a_gift(raw_query) if meant else "",
         low=min_price,
         high=max_price,
         catalogue=loaded_prepared_at(),

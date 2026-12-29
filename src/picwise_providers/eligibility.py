@@ -39,10 +39,17 @@ _TESTS_FOR_IT_RE = re.compile(r"(?<!\w)(?:test(?:s|ing|er)?|monitors?|meters?|ki
 _A_COPY_RE = re.compile(r"(?<!\w)(?:bootleg\s*/\s*knock-?\s?off|counterfeit)(?!\w)", flags=re.IGNORECASE)
 
 
+# One of a shop's choices of the same lamp or sofa, beside "In Stock" and "First 5 Orders": its lower price is for "Special Deal with
+# review on Trustpilot, Google, etc. after delivery" (Living and Home's pages, read on 2026-12-28; 216 rows). A price that asks for a
+# review is not the one a buyer pays; the same product is shown at the price of its other choices.
+_ASKS_FOR_A_REVIEW_RE = re.compile(r"(?:\s-\s|/\s*)special deal\s*(?:/|\Z)", flags=re.IGNORECASE)
+
+
 def title_not_shown(title: str, category: str) -> bool:
-    """Does a product's title say of a supplement that it treats an illness, or of itself that it is a copy?"""
+    """Does a product's title say of a supplement that it treats an illness, of itself that it is a copy, or of its price that it
+    asks for a review?"""
     title, category = str(title or ""), str(category or "")
-    if _A_COPY_RE.search(title):
+    if _A_COPY_RE.search(title) or _ASKS_FOR_A_REVIEW_RE.search(title):
         return True
     return bool(
         "health & beauty" in category.lower()

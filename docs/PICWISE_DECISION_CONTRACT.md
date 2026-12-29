@@ -542,6 +542,12 @@ sales figure between them. In their place:
    or "Sold by N shops" when one product is joined across shops (owner, 2026-10-16;
    the words "Sold by N shops" for "Lowest price of N shops" from 2026-12-06, so that no
    card reads as price comparison: «Φτιάξε το μήνυμα πρώτα sold by»)
+   **Mid-priced is the middle half of the prices** (2026-12-29, the general manager, for the line to be true): where
+   few products carry a code the nearest with one could stand far off, and "white desk" recommended one of £1,116,
+   thirteen times the middle; of 2,145 different answers 156 had theirs over half as much again as the middle, or a
+   third less. The Recommended now comes from the middle half alone. Where none there carries a code there is none,
+   as this rule says of a search with no code at all; a switch, off until the owner's word, would recommend the one
+   nearest the middle without it (`data/recommended_switch.json`)
 8. "more" gives the next four cheapest, "8 of 45", as often as asked, none of them
    recommended
 9. one general affiliate line in the site footer

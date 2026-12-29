@@ -45,6 +45,8 @@ _TYPES = {
 _GAMES_SHELF_RE = re.compile(r"(?:^|>)\s*video[ -]game software\s*(?:$|\|)", flags=re.IGNORECASE)
 _CONSOLES_SHELF_RE = re.compile(r"(?:^|>)\s*video[ -]game consoles\s*(?:$|\|)", flags=re.IGNORECASE)
 _BESIDE_A_CONSOLE_RE = re.compile(r"(?:^|>)\s*video[ -]game console accessories\s*(?:$|>|\|)", flags=re.IGNORECASE)
+_TOYS_SHELF_RE = re.compile(r"(?:^|>)\s*toys & games\s*(?:$|>|\|)", flags=re.IGNORECASE)
+_A_GAMES_TYPE_RE = re.compile(r"\s*(?:video ?gam(?:es?|ing)|gam(?:es|ing))\s*(?:$|>)", flags=re.IGNORECASE)
 _A_CASE_FOR_IT_RE = re.compile(r"(?<!\w)(?:cases?|pouch)(?!\w)")
 _HELD_IN_THE_HAND_RE = re.compile(r"(?<!\w)(?:joy ?cons?|controllers?|gamepads?|split pads?|(?:fight|fighting|arcade) sticks?)(?!\w)")
 _GOES_WITH_IT_RE = re.compile(
@@ -58,6 +60,28 @@ def _said(text: str) -> str:
     """A text as the machines' names are looked for in it: small letters, dashes, brackets and trade marks away."""
     text = re.sub(r"[\u2122\u00ae\u00a9]", " ", str(text or "").lower())
     return _SPACES_RE.sub(" ", re.sub(r"[()\[\],;:_\u2013\u2014-]", " ", text)).strip()
+
+
+def on_the_toys_shelf(product_type: str, category: str, title: str) -> bool:
+    """A game that the reading of its name put with the toys: "LEGO Worlds - PlayStation 4", "Tekken 6 Platinum (PS3)". Its shop's
+    type says a machine or games, and its title ends with the machine, or holds it in brackets."""
+    if not _TOYS_SHELF_RE.search(str(category or "")) or not (is_a_machine(product_type) or _A_GAMES_TYPE_RE.match(str(product_type or ""))):
+        return False
+    title = str(title or "")
+    ends = [part for part in re.findall(r"[(\[]([^)\]]*)[)\]]", title)]
+    ends += re.split(r"\s[-|\u2013\u2014]\s", re.sub(r"[(\[][^)\]]*[)\]]", " ", title))[1:][-1:]
+    return any(_names_a_machine_alone(end) for end in ends) and not _GOES_WITH_IT_RE.search(_said(title))
+
+
+def _names_a_machine_alone(text: str) -> bool:
+    """"PlayStation 4", "Nintendo Switch", "Xbox download": a machine, and no word of anything else beside it."""
+    said = _said(text)
+    rest = _AN_OLD_MACHINE_RE.sub(" ", said)
+    for _kind, words in _MACHINES:
+        rest = words.sub(" ", rest)
+    return rest != said and not set(rest.split()) - {
+        "nintendo", "sony", "microsoft", "download", "code", "in", "box", "game", "games", "edition", "version", "uk", "eu", "|", "/", "&", "and",
+    }
 
 
 def _the_machine(product_type: str) -> str:
@@ -122,7 +146,7 @@ def game_kinds(product_type: str, category: str, title: str) -> tuple[str, ...] 
         if _HELD_IN_THE_HAND_RE.search(said) and not _GOES_WITH_IT_RE.search(said):
             return ("game_controller",)
         return ("console_case",) if _A_CASE_FOR_IT_RE.search(said) and machines_of(title) and "protector" not in said else None
-    if not _GAMES_SHELF_RE.search(str(category or "")):
+    if not _GAMES_SHELF_RE.search(str(category or "")) and not on_the_toys_shelf(product_type, category, title):
         return None
     if _MONEY_RE.search(said):
         return ()
@@ -158,6 +182,7 @@ def with_its_machine(title: str, product_type: str, category: str) -> str:
 _BOTH_NAMES = (
     (re.compile(r"(?<!\w)play ?station ?([45])(?!\w)"), r"ps\1"),
     (re.compile(r"(?<!\w)ps ?([45])(?!\w)"), r"playstation \1"),
+    (re.compile(r"(?<!\w)play ?station ?([23])(?!\w)"), r"ps\1"),
     (re.compile(r"(?<!\w)xbx(?!\w)"), "xbox series x"),
 )
 
@@ -187,6 +212,16 @@ _SEARCHED = (
     ("pc game", re.compile(r"(?<!\w)(?:pc|steam)(?= (?:video ?)?games?(?!\w)|(?: \w+){1,2} games$)")),
     ("switch game", re.compile(r"(?<!\w)nintendo(?= games?(?!\w))")),
     ("playstation video game", re.compile(r"(?<!\w)(?:sony )?play ?station(?= (?:video ?)?games?(?!\w))")),
+    # Machines no longer sold, whose games are: six of a PS3's, five of a Wii's (the catalogue of 28 December 2026).
+    ("ps3 video game", re.compile(r"(?<!\w)(?:sony )?(?:ps ?3|play ?station ?3)(?= (?:video ?)?games?(?!\w))")),
+    ("ps2 video game", re.compile(r"(?<!\w)(?:sony )?(?:ps ?2|play ?station ?2)(?= (?:video ?)?games?(?!\w))")),
+    ("vita video game", re.compile(r"(?<!\w)(?:sony )?(?:ps ?|play ?station ?)?vita(?= (?:video ?)?games?(?!\w))")),
+    ("psp video game", re.compile(r"(?<!\w)(?:sony )?psp(?= (?:video ?)?games?(?!\w))")),
+    ("xbox 360 video game", re.compile(r"(?<!\w)(?:microsoft )?xbox 360(?= (?:video ?)?games?(?!\w))")),
+    ("3ds video game", re.compile(r"(?<!\w)(?:nintendo )?3 ?ds(?: xl)?(?= (?:video ?)?games?(?!\w))")),
+    ("ds video game", re.compile(r"(?<!\w)(?:nintendo )?ds(?: lite| xl)?(?= (?:video ?)?games?(?!\w))")),
+    ("wii u video game", re.compile(r"(?<!\w)(?:nintendo )?wii ?u(?= (?:video ?)?games?(?!\w))")),
+    ("wii video game", re.compile(r"(?<!\w)(?:nintendo )?wii(?= (?:video ?)?games?(?!\w))")),
 )
 _GAMES_WORD_RE = re.compile(r"(?<!\w)(?:video ?)?games?(?!\w)")
 # What is asked for beside a machine's name and is no game of it.

@@ -125,7 +125,7 @@ class TheDepartmentsPageTests(_On, unittest.TestCase):
         self.assertEqual(_markup(page).count('class="pw-hs-dept"'), 13)
         links = _links(page)
         self.assertIn("/department/kitchen", links)
-        self.assertIn("/search?q=lamp", links)
+        self.assertIn("/search?q=light%20fitting", links)
         self.assertIn("/search?q=perfume", links)
         self.assertIn("/search?q=tyres", links)
         self.assertNotIn("/department/car-tyres", links)

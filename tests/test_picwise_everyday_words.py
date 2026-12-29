@@ -700,7 +700,8 @@ class ThingsNoShopHasTests(unittest.TestCase):
     def test_a_fleece_is_worn_as_one(self) -> None:
         shelf = CLOTHES + "Activewear"
         self.assertEqual(kinds("Sampleworks Midlayer Fleece - Wonder Blue - Blue / L", shelf), {"fleece", "jacket"})
-        self.assertEqual(kinds("Sampleworks Essentials Crew Fleece - Purple - Purple / M", CLOTHES + "Shirts & Tops"), {"fleece", "jacket"})
+        # One with a round neck is pulled over the head: no jacket (the quality meter, 28 December 2026).
+        self.assertEqual(kinds("Sampleworks Essentials Crew Fleece - Purple - Purple / M", CLOTHES + "Shirts & Tops"), {"fleece", "sweatshirt"})
         self.assertEqual(kinds("Sampleworks Adventure Fleece Vest - Sonic Ink - Blue / S", shelf), {"gilet"})
         self.assertEqual(kinds("Sampleworks Vico Fleece Short - XL", shelf), {"shorts"})
         self.assertEqual(understand_product_query("fleece vest").concept_id, "gilet")

@@ -14,6 +14,7 @@ import re
 from dataclasses import dataclass
 
 from picwise_nlu.aisle_words import golf_makers_searches
+from picwise_nlu.everyday_words import for_men_or_for_women
 from picwise_nlu.game_words import machines_searches
 
 
@@ -46,6 +47,9 @@ _BY_NAMES: tuple[tuple[str, tuple[str, ...], str], ...] = (
      ("table lamp", "mirror", "rug", "cushion", "side table", "pendant light"), _LOOKING_FOR),
     ("lighting, lights, light, home lighting, indoor lighting, light fittings, light fixtures",
      ("ceiling light", "pendant light", "table lamp", "wall light", "floor lamp", "outdoor light"), ""),
+    # A lamp stands on something: "lamp" opened with floodlights and tracks of spotlights.
+    ("lamp, lamps", ("table lamp", "floor lamp", "desk lamp", "wall light", "ceiling light"), "What kind of lamp?"),
+    ("shelf, shelves", ("shelving unit", "bookcase", "wall shelf"), "What kind of shelves?"),
     # "28mm scale" is a miniature's.
     ("scales, scale, weighing scales", ("kitchen scale", "bathroom scales", "digital scales", "luggage scale"), ""),
     ("clothes, clothing, fashion, apparel", ("jacket", "dress", "hoodie", "jeans", "t shirt", "jumper"), ""),
@@ -57,8 +61,8 @@ _BY_NAMES: tuple[tuple[str, tuple[str, ...], str], ...] = (
     ("vest, vests, mens vest, mens vests", ("vest top", "gilet", "waistcoat", "safety vest"), "What kind of vest?"),
     ("womens vest, womens vests, ladies vest, ladies vests", ("womens vest top", "womens gilet"), "What kind of vest?"),
     ("jewellery, jewelry, jewellry, jewelery, jewels", ("necklace", "bracelet", "ring", "earrings", "watch"), ""),
-    ("mens jewellery, mens jewelry, jewellery for men", ("mens bracelet", "mens necklace", "mens ring", "cufflinks"), ""),
-    ("womens jewellery, womens jewelry, ladies jewellery, jewellery for women",
+    ("mens jewellery, mens jewelry, jewellery for men, jewellery gifts for men, jewellery gift for men", ("mens bracelet", "mens necklace", "mens ring", "cufflinks"), ""),
+    ("womens jewellery, womens jewelry, ladies jewellery, jewellery for women, jewellery gifts for women, jewellery gift for women, jewellery gifts, jewellery gift",
      ("womens bracelet", "necklace for women", "earrings for women", "ring for women"), ""),
     ("tools, tool, diy, diy tools", ("drill", "angle grinder", "circular saw", "sander", "screwdriver set", "spanner"), ""),
     ("power tools, power tool, cordless tools, electric tools", ("drill", "angle grinder", "circular saw", "sander", "impact driver", "nail gun"), ""),
@@ -121,7 +125,7 @@ def general_search(query: str) -> GeneralSearch | None:
     machines = machines_searches(query)
     if machines:
         return GeneralSearch(machines, _LOOKING_FOR)
-    words = re.findall(r"[a-z]+", str(query or "").lower().replace("&", " and ").replace("'", "").replace("\u2019", ""))
+    words = re.findall(r"[a-z]+", for_men_or_for_women(str(query or "")).lower().replace("&", " and ").replace("'", "").replace("\u2019", ""))
     if not words or re.search(r"\d", str(query)):
         return None
     said = " ".join(words)

@@ -31,6 +31,7 @@ import unittest
 from dataclasses import replace
 from datetime import datetime, timezone
 from pathlib import Path
+from unittest import mock
 from types import SimpleNamespace
 
 HERE = Path(__file__).resolve().parent
@@ -381,7 +382,7 @@ class TheSectionsTests(unittest.TestCase):
         self.assertEqual(len(banners) - banners.count(" pw-hs-phone"), 4)
         self.assertEqual(len(banners) - banners.count(" pw-hs-pc"), 7)
         # A department of one kind leads to that kind's search (7.1).
-        self.assertIn("/search?q=lamp", links)
+        self.assertIn("/search?q=light%20fitting", links)
         self.assertNotIn("/department/lighting", links)
         self.assertNotIn("/department/perfume", links)
         self.assertIn('class="pw-hs-banner pw-hs-banner-gold" href="/offers"', page)
@@ -558,6 +559,11 @@ class TheFactsTests(price_first._PageMixin, unittest.TestCase):
     )
 
     def setUp(self) -> None:
+        # Read with the barcode, `data/recommended_switch.json` off, as these rows carry none; the owner's
+        # «Να επιτρέψεις τα προϊόντα χωρίς barcode» (29 December 2026) is tested in test_picwise_price_first.
+        pinned = mock.patch.dict(os.environ, {"PICWISE_RECOMMENDED_WITHOUT_CODE": "off"})
+        pinned.start()
+        self.addCleanup(pinned.stop)
         self.addCleanup(home_store_facts.set_home_facts_for_tests, None)
 
     def test_a_kind_s_card_is_its_search_s_recommended(self) -> None:

@@ -141,6 +141,10 @@ _SHARE_WORDS = {
     "jewellery-watches": "Jewellery & watches",
     "perfume": "Perfume",
     "sports": "Sports",
+    "fashion": "Fashion & shoes",
+    "garden": "Garden",
+    "home-appliances": "Home appliances",
+    "toys-games": "Toys & games",
 }
 
 

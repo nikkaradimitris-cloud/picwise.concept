@@ -19,6 +19,18 @@ Both live in the browser's local storage, under the keys below, and nothing of t
 ever sent to PicWise: the script makes no request, and the server never reads them. Both
 need JavaScript and a browser that allows local storage; without either, their buttons
 are not shown, rather than shown doing nothing.
+
+- **The night's lower prices** (step 6 of the general manager's order,
+  `docs/PICWISE_PRICE_DROP_NOTICE_SPEC.md`), behind their switch, off
+  (`data/price_drops_switch.json`, `picwise_surface.price_drops`): with it on, a script of its
+  own (`PRICE_DROPS_SCRIPT`, in the page only then) in a browser that keeps favourites asks, at
+  most every `PRICE_DROPS_HOURS` hours, for the one public list of
+  the products whose price stands lower tonight (the same list for everyone: no favourite is
+  named in the request), keeps of it only its own favourites' prices now
+  (`PRICE_DROPS_STORAGE_KEY`), and a favourite whose price now is under the price it was saved
+  at, by £1 and 1% at least (the cards' own measure), says so in the Favourites panel and on the
+  button's count. Its words and look, and the privacy page's sentence of it, wait for the
+  owner's word before the switch is turned on.
 """
 from __future__ import annotations
 
@@ -27,8 +39,11 @@ from html import escape
 HISTORY_STORAGE_KEY = "picwise.history.v1"
 HISTORY_ON_STORAGE_KEY = "picwise.history.on"
 FAVOURITES_STORAGE_KEY = "picwise.favourites.v1"
+PRICE_DROPS_STORAGE_KEY = "picwise.price-drops.v1"
 HISTORY_MAX = 20
 FAVOURITES_MAX = 50
+# How long a browser keeps its favourites' prices from the night's list before it asks again.
+PRICE_DROPS_HOURS = 12
 
 DEVICE_ONLY_NOTE = "Kept only in this browser; PicWise never receives it."
 
@@ -95,16 +110,67 @@ HEAD_SCRIPT = (
 )
 
 
+# The one script of the site's that asks for the night's lower prices, written into a page only while their switch is on
+# (`price_drops`; step 6 of the general manager's order): read the favourites' ids here, in the browser; ask for the one
+# public list, the same for everyone, with no favourite named and no cookie; keep of it only the favourites' prices now
+# (`PRICE_DROPS_STORAGE_KEY`), at most once every `PRICE_DROPS_HOURS` hours unless a favourite was added or removed; tell
+# the page (`pw-drops`), which draws it (`BROWSER_LISTS_SCRIPT`, which asks for nothing). Nothing is ever sent but the
+# request for the list.
+PRICE_DROPS_SCRIPT = (
+    r"""
+(function(){
+"use strict";
+var button=document.getElementById("pw-favourites-button");
+var at=button?String(button.getAttribute("data-drops")||""):"";
+if(!/^\/[a-z0-9-]+\.json$/.test(at)||!window.fetch||!document.documentElement.classList.contains("pw-store")){return;}
+var FKEY="__FKEY__",DKEY="__DKEY__",DMS=__DHOURS__*3600000;
+function read(key){try{return JSON.parse(window.localStorage.getItem(key)||"null");}catch(e){return null;}}
+function write(key,value){try{window.localStorage.setItem(key,JSON.stringify(value));return true;}catch(e){return false;}}
+function forget(key){try{window.localStorage.removeItem(key);}catch(e){}}
+var kept=read(FKEY);
+var ids=(Array.isArray(kept)?kept:[]).filter(function(item){return item&&typeof item.id==="string"&&item.id;})
+  .map(function(item){return item.id;});
+if(!ids.length){forget(DKEY);return;}
+var before=read(DKEY);
+if(before&&typeof before.t==="number"&&Date.now()-before.t<DMS&&before.n===ids.length){return;}
+window.fetch(at,{credentials:"omit"}).then(function(answer){
+  return answer.ok?answer.json():null;
+}).then(function(data){
+  if(!data||!data.drops||typeof data.drops!=="object"){return;}
+  var mine={};
+  ids.forEach(function(id){
+    var drop=Object.prototype.hasOwnProperty.call(data.drops,id)?data.drops[id]:null;
+    if(Array.isArray(drop)&&typeof drop[0]==="number"){mine[id]=[drop[0],typeof drop[1]==="number"?drop[1]:0];}
+  });
+  if(write(DKEY,{t:Date.now(),n:ids.length,night:String(data.night||"").slice(0,10),mine:mine})){
+    try{document.dispatchEvent(new Event("pw-drops"));}catch(e){}
+  }
+})["catch"](function(){});
+})();
+"""
+    .replace("__FKEY__", FAVOURITES_STORAGE_KEY)
+    .replace("__DKEY__", PRICE_DROPS_STORAGE_KEY)
+    .replace("__DHOURS__", str(PRICE_DROPS_HOURS))
+)
+
+
 def header_buttons_html() -> str:
-    """The History and Favourites buttons of the page's header."""
+    """The History and Favourites buttons of the page's header. While the night's lower prices are
+    on (`price_drops`), the Favourites button names their list and the one script that asks for it
+    follows the buttons (`PRICE_DROPS_SCRIPT`); off, neither is in the page."""
+    from .price_drops import PATH as DROPS_PATH, price_drops_on
+
+    on = price_drops_on()
+    drops = f' data-drops="{DROPS_PATH}"' if on else ""
     return (
         '<button class="pw-head-btn pw-needs-store" id="pw-history-button" type="button" '
         'aria-expanded="false" aria-controls="pw-history-panel">'
         f'{_CLOCK_ICON}<span class="pw-head-txt">History</span></button>'
         '<button class="pw-head-btn pw-needs-store" id="pw-favourites-button" type="button" '
-        'aria-expanded="false" aria-controls="pw-favourites-panel">'
+        f'aria-expanded="false" aria-controls="pw-favourites-panel"{drops}>'
         f'{HEART_ICON}<span class="pw-head-txt">Favourites</span>'
         '<span class="pw-count" id="pw-favourites-count" hidden></span></button>'
+        + (f"<script>{PRICE_DROPS_SCRIPT}</script>" if on else "")
     )
 
 
@@ -149,7 +215,7 @@ BROWSER_LISTS_SCRIPT = (
 "use strict";
 var root=document.documentElement;
 if(!root.classList.contains("pw-store")){return;}
-var HKEY="__HKEY__",HON="__HON__",FKEY="__FKEY__",HMAX=__HMAX__,FMAX=__FMAX__;
+var HKEY="__HKEY__",HON="__HON__",FKEY="__FKEY__",HMAX=__HMAX__,FMAX=__FMAX__,DKEY="__DKEY__",DMS=__DHOURS__*3600000;
 function read(key){try{return JSON.parse(window.localStorage.getItem(key)||"null");}catch(e){return null;}}
 function write(key,value){try{window.localStorage.setItem(key,JSON.stringify(value));return true;}catch(e){return false;}}
 function forget(key){try{window.localStorage.removeItem(key);}catch(e){}}
@@ -183,12 +249,45 @@ remember(query);
 /* Favourites. */
 function favourites(){return list(FKEY).filter(function(item){return item&&typeof item.id==="string"&&item.id;});}
 function isFavourite(id){return favourites().some(function(item){return item.id===id;});}
+/* The night's lower prices (picwise_surface.price_drops), only while the button names their list: the favourites'
+   prices now, as the drops' script kept them from the one public list (`PRICE_DROPS_SCRIPT`); this script asks for
+   nothing. */
+var favouritesButton=document.getElementById("pw-favourites-button");
+var dropsAt=favouritesButton?clean(favouritesButton.getAttribute("data-drops"),100):"";
+/* A card's price as a favourite keeps it, a number with its currency: pounds only. */
+function pence(text){
+  var words=String(text||"");
+  if(!/\u00a3|\bGBP\b/i.test(words)){return null;}
+  var found=words.replace(/,/g,"").match(/(\d+(?:\.\d{1,2})?)/);
+  return found?Math.round(parseFloat(found[1])*100):null;
+}
+/* The price now written as the favourite's own was. */
+function asSaved(saved,value){
+  var amount=(value/100).toLocaleString("en-GB",{minimumFractionDigits:2,maximumFractionDigits:2});
+  return String(saved).replace(/\d[\d,]*(?:\.\d{1,2})?/,amount);
+}
+function lowerNow(item){
+  if(!dropsAt){return null;}
+  var kept=read(DKEY);
+  var now=kept&&kept.mine&&Array.isArray(kept.mine[item.id])?kept.mine[item.id][0]:null;
+  var saved=pence(item.price);
+  if(typeof now!=="number"||saved===null){return null;}
+  var fall=saved-now;
+  return fall>=100&&fall*100>=saved?now:null;
+}
 var count=document.getElementById("pw-favourites-count");
 function showCount(){
   if(!count){return;}
-  var n=favourites().length;
-  count.textContent=n?String(n):"";
+  var items=favourites();
+  var n=items.length;
+  var lower=items.filter(function(item){return lowerNow(item)!==null;}).length;
+  count.textContent=lower?"\u25bc"+lower:(n?String(n):"");
+  count.classList.toggle("pw-count-down",lower>0);
   count.hidden=!n;
+  if(favouritesButton){
+    if(lower){favouritesButton.setAttribute("title",lower+(lower===1?" favourite costs":" favourites cost")+" less now than when saved");}
+    else{favouritesButton.removeAttribute("title");}
+  }
 }
 function markHearts(){
   var saved={};
@@ -303,6 +402,8 @@ function drawFavourites(){
     link.href="/out/feed?pid="+encodeURIComponent(item.id)+"&q="+encodeURIComponent(item.q||"")+"&src=favourites&rec=0";
     link.rel="nofollow sponsored noopener";
     text.appendChild(link);
+    var now=lowerNow(item);
+    if(now!==null){text.appendChild(el("span","pw-panel-down","\u25bc "+asSaved(item.price,now)+" now"));}
     var facts=[];
     if(item.price){facts.push(item.price+" when saved"+(dayLabel(item.t)?", "+dayLabel(item.t):""));}
     if(item.shop){facts.push(item.shop);}
@@ -318,7 +419,7 @@ function drawFavourites(){
   });
   favouritesBody.appendChild(ul);
   var actions=el("div","pw-panel-actions");
-  actions.appendChild(action("Clear favourites",function(){write(FKEY,[]);refresh();}));
+  actions.appendChild(action("Clear favourites",function(){write(FKEY,[]);forget(DKEY);refresh();}));
   favouritesBody.appendChild(actions);
 }
 function refresh(){showCount();markHearts();drawFavourites();drawHistory();}
@@ -355,8 +456,9 @@ document.addEventListener("keydown",function(event){
   if(event.key==="Escape"){panels.forEach(function(entry){if(entry.panel&&!entry.panel.hidden){close(entry);entry.button.focus();}});}
 });
 window.addEventListener("storage",function(event){
-  if(event.key===FKEY||event.key===HKEY||event.key===HON){refresh();}
+  if(event.key===FKEY||event.key===HKEY||event.key===HON||event.key===DKEY){refresh();}
 });
+document.addEventListener("pw-drops",refresh);
 refresh();
 })();
 """
@@ -365,6 +467,8 @@ refresh();
     .replace("__FKEY__", FAVOURITES_STORAGE_KEY)
     .replace("__HMAX__", str(HISTORY_MAX))
     .replace("__FMAX__", str(FAVOURITES_MAX))
+    .replace("__DKEY__", PRICE_DROPS_STORAGE_KEY)
+    .replace("__DHOURS__", str(PRICE_DROPS_HOURS))
 )
 
 
@@ -379,6 +483,9 @@ BROWSER_LISTS_STYLES = (
     ".pw-head-btn[aria-expanded=true]{background:#eef4ff;border-color:#c9daf8;color:var(--blue);}"
     ".pw-head-btn:focus-visible,.pw-fav:focus-visible,.pw-panel-action:focus-visible,.pw-panel-close:focus-visible{outline:2px solid var(--blue-2);outline-offset:2px;}"
     ".pw-count{background:var(--blue);color:#fff;border-radius:999px;font-size:11px;line-height:16px;min-width:18px;padding:0 5px;text-align:center;}"
+    # A favourite cheaper now than when it was saved (the night's lower prices, behind their switch): the cards' green.
+    "#pw-favourites-count.pw-count-down{background:#137a39;color:#fff;}"
+    ".pw-panel-down{display:block;color:#137a39;font-weight:700;font-size:13px;}"
     ".pw-count[hidden]{display:none;}"
     ".pw-panels{position:relative;width:100%;max-width:1190px;margin:0 auto;height:0;z-index:30;}"
     ".pw-panel{position:absolute;right:22px;top:6px;width:min(380px,calc(100% - 24px));background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 16px 40px rgba(16,40,80,.16);padding:14px;text-align:left;}"

@@ -1,0 +1,24 @@
+# The site's own watch (owner, 2026-12-28: «Όταν πέσει το site δεν θα με ρωτήσεις να το ανεβάσεις θα λύσεις το
+# πρόβλημα αμέσως»): one look, every minute, by picwise-watch.timer; what it does is in watch_site.py. As root, because
+# it starts the site or its front door again. Installed by deployment/server/deploy.sh.
+[Unit]
+Description=PicWise: look that the site answers, and start it again when it does not
+After=picwise-web.service
+# A release from before the watch has no such file: nothing to run.
+ConditionPathExists=/srv/picwise/current/deployment/server/watch_site.py
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -I /srv/picwise/current/deployment/server/watch_site.py
+# Two questions of 25 seconds at most, and a start.
+TimeoutStartSec=300
+# What it remembers from one look to the next; gone with a restart of the server, as it should.
+RuntimeDirectory=picwise-watch
+RuntimeDirectoryPreserve=yes
+Environment=PYTHONDONTWRITEBYTECODE=1
+MemoryMax=100M
+OOMScoreAdjust=-800
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=full

@@ -21,6 +21,7 @@ import tempfile
 import unittest
 from datetime import datetime, timezone
 from pathlib import Path
+from unittest import mock
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -106,6 +107,13 @@ def _run(path: Path, *, greek: bool = False) -> subprocess.CompletedProcess:
 
 
 class PrintSearchChoicesTests(unittest.TestCase):
+    def setUp(self) -> None:
+        # Read with the barcode, `data/recommended_switch.json` off, as these rows carry none; the owner's
+        # «Να επιτρέψεις τα προϊόντα χωρίς barcode» (29 December 2026) is tested in test_picwise_price_first.
+        pinned = mock.patch.dict(os.environ, {"PICWISE_RECOMMENDED_WITHOUT_CODE": "off"})
+        pinned.start()
+        self.addCleanup(pinned.stop)
+
     def test_each_general_kind_as_the_buyer_would_see_it(self) -> None:
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "catalogue.json.gz"

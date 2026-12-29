@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 import hashlib
+import json
 import math
+import os
 import re
 import threading
 from array import array
@@ -9,15 +11,17 @@ from collections.abc import Callable, Iterable, Sequence
 from collections import Counter
 from dataclasses import dataclass, field, replace
 from functools import lru_cache
+from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
 
 from picwise_nlu import normalize_query
-from picwise_nlu.game_words import GAMES_KINDS, with_both_names
+from picwise_nlu.game_words import GAMES_KINDS, on_the_toys_shelf, with_both_names
 from picwise_nlu.concept_understanding import (
     ACCESSORY_MARKER,
     CAMPING_MARKER,
     CATEGORY_FIELD_SEPARATOR,
+    GOLF_MARKER,
     JUNIOR_MARKER,
     PET_MARKER,
     RIDING_MARKER,
@@ -49,6 +53,7 @@ from .answer_only import answer_only
 from . import narrower_none
 from .ai_shelves import checked_kinds, key_of
 from .shop_words import learned_kind
+from .shops_for import for_whom
 from .brand_list import OWN_SHARE, SEVERAL_KINDS, BrandAnswer, brand_key, is_placeholder, mend_letters, plain, spoken
 from .catalogue_balance import _narrowest_kind
 from .contracts import FeedAvailabilityContext, OfferHealth, ProviderProduct
@@ -865,6 +870,8 @@ def _product_search_fields(product: ProviderProduct) -> dict[str, str]:
         "brand": strip_accents_if_needed(str(product.brand or "").strip().lower()),
         "keywords": normalize_spec_text(strip_accents_if_needed(str(raw.get("keywords") or "").strip().lower())),
         "description": strip_accents_if_needed(description.lower()),
+        # Whom its shop sells to, where the title says nobody (`shops_for`).
+        "for_whom": for_whom(extract_merchant_name(raw), title),
     }
 
 
@@ -1337,6 +1344,9 @@ def kinds_read(product: ProviderProduct, fields: dict[str, str]) -> tuple[frozen
         return kinds, kinds, ""
     title, brand = str(product.title or ""), str(product.brand or "")
     key = key_of(title, brand, raw)
+    if kinds <= GAMES_KINDS and on_the_toys_shelf(*product_kind_key(product, fields)):
+        # "LEGO Worlds - PlayStation 4" was the Recommended of "lego": the machine it ends with says more than the AI's shelf of toys.
+        return kinds, kinds, key
     return kinds, checked_kinds(kinds, title=title, brand=brand, raw=raw, key=key), key
 
 
@@ -1526,13 +1536,17 @@ def _kind_member_places(index: _KindIndex, concept_id: str, feed_terms: tuple[st
 
 _FURNITURE_MEGA_CATEGORY = "furniture_living_storage_smart_home"
 # Markers of whom or what use a product is made for, which a search asks for by its words.
-_FOR_WHOM_MARKERS = frozenset({RIDING_MARKER, JUNIOR_MARKER})
+_FOR_WHOM_MARKERS = frozenset({RIDING_MARKER, JUNIOR_MARKER, GOLF_MARKER})
 # Narrower kinds that the plain name of their broader one does not mean: "fan" asks for what cools a person, and 620 of its 970
 # answers moved a building's air out, for up to £8,226. They answer their own name, a maker's and a word of theirs alone.
 # "Controller" and "PS5 controller" opened with a flight stick at £170.
 _NOT_MEANT_BY: dict[str, frozenset[str]] = {
     "fan": frozenset({"ventilation_fan"}),
     "game_controller": frozenset({"racing_wheel", "flight_stick"}),
+    # What is talked to across a table, and a single board on a wall: "office phone" recommended the one, "shelving unit" opened with the other.
+    "desk_phone": frozenset({"speakerphone"}),
+    "shelving": frozenset({"wall_shelf"}),
+    "multi_tool": frozenset({"rotary_tool"}),
 }
 
 
@@ -1561,7 +1575,7 @@ def _context_allows_member(
             and not query_allows_context(query_tokens, CAMPING_MARKER)
         ):
             return False
-    if RIDING_MARKER in concepts and not query_allows_context(query_tokens, RIDING_MARKER):
+    if any(marker in concepts and not query_allows_context(query_tokens, marker) for marker in (RIDING_MARKER, GOLF_MARKER)):
         return False
     return JUNIOR_MARKER not in concepts or query_allows_context(query_tokens, JUNIOR_MARKER)
 
@@ -1652,7 +1666,7 @@ _KINDS_FOR = {
     "men": frozenset({"suit", "waistcoat", "cufflinks", "electric_shaver", "golf_club", "golf_driver", "fairway_wood", "golf_hybrid",
                       "golf_irons", "golf_wedge", "golf_chipper", "putter", "golf_set", "golf_glove"}),
 }
-_A_CHILD = r"boys?|girls?|kids?|juniors?|children|childrens|baby(?!\s+(?:blue|pink|blades?))|toddlers?|infants?|dolls?|dogs?|pets?"
+_A_CHILD = r"boys?(?!\s+lie\b)|girls?|kids?|juniors?|children|childrens|baby(?!\s+(?:blue|pink|blades?))|toddlers?|infants?|dolls?|dogs?|pets?"
 _SAYS_ANOTHER = {
     # What only the other wears says it too: "mens swimwear" had a bikini second.
     "women": rf"men|mens|gents|gentlemen|male|homme|uomo|swim\s?(?:shorts?|trunks?)|{_A_CHILD}",
@@ -1665,7 +1679,7 @@ _SAYS_ANOTHER = {
 _PERFUMES = frozenset({"perfume", "eau_de_parfum", "eau_de_toilette"})
 _PERFUME_IS_FOR = {
     "women": r"femme|woman|donna|lady|miss|girl|for\s+her",
-    "men": r"homme|man|uomo|for\s+him|mr\.?\s+burberry|aftershaves?|after[\s-]shaves?",
+    "men": r"homme|man|uomo|for\s+him|bad\s+boy|mr\.?\s+burberry|aftershaves?|after[\s-]shaves?",
 }
 
 
@@ -1750,6 +1764,7 @@ _LINES_OF_A_KIND = {
     ("wardrobe", "single"): r"(?<!\w)(?:single(?!\w)|(?:1|one)[\s-]?doors?(?!\w))",
     ("wardrobe", "double"): r"(?<!\w)(?:double(?!\w)|(?:2|two)[\s-]?doors?(?!\w))",
     ("wardrobe", "triple"): r"(?<!\w)(?:triple(?!\w)|(?:3|three)[\s-]?doors?(?!\w))",
+    ("network_card", "wifi"): r"(?<!\w)wi[\s-]?fi(?!\w)|wlan|wireless|802\.11",
     ("tyres", "winter"): _WINTER_LINES,
     ("tyres", "all-season"): _ALL_SEASON_LINES,
     ("tyres", "all-weather"): _ALL_SEASON_LINES,
@@ -1812,6 +1827,20 @@ _NOT_THEN: dict[str, tuple[str, frozenset[str]]] = {
     "soft": ("quilted|cool|touch|finish|covers?|knit|sprung", frozenset({"mattress"})),
     "medium": ("firm|soft", frozenset({"mattress"})),
     "black": ("friday", frozenset()),
+    # "Boys Lie" is a women's label: its cap was the Recommended of "boys hat" (the live site, 28 December 2026).
+    **{word: ("lie", frozenset()) for word in _ASK_FOR_A_CHILDS},
+}
+# A name of a kind that a title may say of another of the kind, for the way it shines: an "Uplight/Downlight Wall
+# Light", a "Downlight Lantern", a "table lamp, black, downlight" is a wall light, a lantern, a table lamp, never a downlight.
+# Of the 222 answers of "downlight" 20 were so, three of the first four of "black downlight" (look 145, 29 December 2026). So a
+# product whose own title names one of these is none of that name, unless the search names it too ("downlight wall light"):
+# by name, what a title says, and the search's words that name one of them.
+_NAME_YIELDS_TO: dict[str, tuple[str, frozenset[str]]] = {
+    "downlight": (
+        r"wall[\s-]+(?:lights?|lamps?|lanterns?)|lanterns?|table[\s-]+lamps?|floor[\s-]+lamps?|step[\s-]+lights?|uplights?"
+        r"|up[\s-]*(?:and|&|/)?[\s-]*down[\s-]*lights?",
+        frozenset({"wall", "lantern", "lanterns", "table", "floor", "step", "uplight", "uplights", "up"}),
+    ),
 }
 # Where a search's words are looked for: the fields that name this one product. The
 # keywords and description are marketing text each merchant writes its own way, and a
@@ -1820,13 +1849,15 @@ _NOT_THEN: dict[str, tuple[str, frozenset[str]]] = {
 # (2026-10-16), "floor lamp" listed table lamps from that shelf, "dining table" bar
 # tables, and "rattan garden furniture set" single chairs. The kind itself is still
 # read from the shelf; only the search's further words are not.
-_FILTER_FIELDS = ("title", "product_type", "brand")
+_FILTER_FIELDS = ("title", "product_type", "brand", "for_whom")
 # Where the word naming a sub-kind is read with the name it qualifies ("floor lamp").
 _KIND_PHRASE_FIELDS = ("title", "product_type")
 # Where what a product is not is read (`_FilterUnit.unless`): its own title.
 _TITLE_ALONE = ("title",)
 _BRAND_ALONE = ("brand",)
-_SCOPES = (_FILTER_FIELDS, _KIND_PHRASE_FIELDS, _TITLE_ALONE, _BRAND_ALONE)
+# Whom the shop sells to, where the title says nobody (`shops_for`).
+_ITS_SHOP_S = ("for_whom",)
+_SCOPES = (_FILTER_FIELDS, _KIND_PHRASE_FIELDS, _TITLE_ALONE, _BRAND_ALONE, _ITS_SHOP_S)
 # The kinds whose titles say a model and a size, hardly ever their own name: a word typed before the name
 # is one of the title's ("suv tyres", "studded tyres"), never the name of a part of the kind. So with games, whose
 # titles are their names ("dark souls ps5", "call of duty xbox").
@@ -1866,6 +1897,9 @@ class _FilterUnit:
     a_colour_among: frozenset[str] = frozenset()
     # Of what is worn, the first colour a title names (`title_colours.first_colours`).
     first_colour: bool = False
+    # Another name of the kind which, when the product's own title says it, the product is in place of this one
+    # (`_NAME_YIELDS_TO`): a "Downlight Lantern" is a lantern.
+    yields_to: re.Pattern[str] | None = None
 
 
 # Words that say what a product has or is made of, never which kind of it it is: they
@@ -2014,14 +2048,26 @@ def _kind_modifier(reading: ConceptReading, brand_words: frozenset[str]) -> str:
     return word
 
 
-def _unless(word: str) -> re.Pattern[str] | None:
+def _unless(word: str, kind: str = "") -> re.Pattern[str] | None:
     for audience, said in _SAYS_ANOTHER.items():
         if audience in _AUDIENCE_FORMS.get(word, ()):
+            # "Ted Baker aftershave" had "Original Woman" in it: a perfume says whose it is in words of its own.
+            if kind in _PERFUMES and audience in _PERFUME_IS_FOR:
+                said = f"{said}|{_PERFUME_IS_FOR['men' if audience == 'women' else 'women']}"
             # A shop's "Womens Shorts" shelf holds "Mens Black Training Shorts" too: the title decides.
             return re.compile(rf"(?<!\w)(?:{said})(?!\w)", flags=re.IGNORECASE)
     if word not in _NOT_AFTER:
         return None
     return re.compile(rf"(?<!\w)(?:{'|'.join(_NOT_AFTER[word])})[\s-]+{word}(?!\w)", flags=re.IGNORECASE)
+
+
+def _yields_to(word: str, filters: tuple[str, ...]) -> re.Pattern[str] | None:
+    """The other names of the kind a product's title may say, by which it is not one of `word` (`_NAME_YIELDS_TO`); None
+    for a word that yields to none, or when the search names one of them itself."""
+    said, named = _NAME_YIELDS_TO.get(word, ("", frozenset()))
+    if not said or named & set(filters):
+        return None
+    return re.compile(rf"(?<!\w)(?:{said})(?!\w)", flags=re.IGNORECASE)
 
 
 def _line_of_a_kind(kind: str, word: str, following: str) -> tuple[str, int]:
@@ -2087,7 +2133,7 @@ def _for_whom_asked(
             tests.append(lambda haystack, unit=unit: _carries(unit, haystack))
         elif unit.unless is not None and (word in _AUDIENCE_FORMS or word in _NOT_SO):
             tests.append(
-                lambda haystack, unit=unit: not unit.unless.search(haystack.get(_TITLE_ALONE, ""))
+                lambda haystack, unit=unit: not unit.unless.search(f"{haystack.get(_TITLE_ALONE, '')} {haystack.get(_ITS_SHOP_S, '')}")
                 or bool(unit.pattern.search(haystack.get(_TITLE_ALONE, "")))
             )
     if concept is not None and "toy" in (concept_id, *concept.broader) and _UNDER_THREE_ASKED_RE.search(" ".join(tokens)):
@@ -2096,6 +2142,37 @@ def _for_whom_asked(
         return members, haystacks
     kept = [(row, haystack) for row, haystack in zip(members, haystacks) if all(test(haystack) for test in tests)]
     return [row for row, _haystack_kept in kept], [haystack for _row, haystack in kept]
+
+
+# A colour that is one by itself, and the family people type after it: "navy blue jumper" is "Jumper - Navy" in a shop's title,
+# "olive green" is olive (the live site, 28 December 2026: "could not match: blue", under 28 navy jumpers).
+_OF_THE_FAMILY = {
+    "navy": frozenset({"blue"}),
+    "teal": frozenset({"blue", "green"}),
+    "turquoise": frozenset({"blue", "green"}),
+    "charcoal": frozenset({"grey", "gray", "black"}),
+    "anthracite": frozenset({"grey", "gray", "black"}),
+    "olive": frozenset({"green"}),
+    "khaki": frozenset({"green"}),
+    "mint": frozenset({"green"}),
+    "burgundy": frozenset({"red"}),
+    "mustard": frozenset({"yellow"}),
+    "lilac": frozenset({"purple"}),
+    "ivory": frozenset({"white"}),
+    "cream": frozenset({"white"}),
+}
+
+
+def _one_colour(filters: tuple[str, ...], sources: dict[str, str]) -> tuple[tuple[str, ...], dict[str, str]]:
+    """The filters without the family typed after a colour of its own name, which the page then quotes with it: "navy blue"."""
+    kept: list[str] = []
+    said = sources
+    for word in filters:
+        if kept and word in _OF_THE_FAMILY.get(kept[-1], ()):
+            said = {**said, kept[-1]: f"{said.get(kept[-1], kept[-1])} {said.get(word, word)}"}
+            continue
+        kept.append(word)
+    return (tuple(kept), said) if len(kept) < len(filters) else (filters, sources)
 
 
 def _filter_units(
@@ -2126,9 +2203,10 @@ def _filter_units(
       the shops' "Gucci Bloom Eau de Parfum", "B650 AMD Socket AM5 ATX" and "Chronograph Men's Watch";
     - "set" followed by "of" is the size of a pack: "set of 4 dining chairs" (its "of" is no
       filter) are the chairs sold four together, however the title says it;
-    - two words that say one thing (`_WORD_PAIRS`) are read side by side, but for those in `apart`;
+    - two words that say one thing (`_WORD_PAIRS`) are read side by side, but for those in `apart`; and "navy blue" is navy;
     - with `colours_in_turn`, a colour is the first of those the title names.
     """
+    filters, sources = _one_colour(filters, sources)
     units: list[_FilterUnit] = []
     index = 0
     while index < len(filters):
@@ -2290,6 +2368,7 @@ def _filter_units(
                     fields=_KIND_PHRASE_FIELDS if alone else _TITLE_ALONE,
                     beside=None if alone else beside,
                     names=word not in _DESCRIBING_WORDS,
+                    yields_to=_yields_to(word, filters),
                 )
             )
             index += 1
@@ -2307,12 +2386,13 @@ def _filter_units(
                 by_words=not made_for,
                 known=word in spec_values or word in name_words or word in _qualifier_feed_words(),
                 names=word in name_words,
-                unless=_unless(word),
+                unless=_unless(word, kind),
                 # A shop's "Boys' Clothes" hold grown-ups' caps too: of what is worn, the title says that it is a child's.
                 fields=_TITLE_ALONE if word in _ASK_FOR_A_CHILDS and kind in kinds_worn()
                 else _KIND_PHRASE_FIELDS if word in COLOURS else _FILTER_FIELDS,
                 a_colour_among=frozenset(filters) if word in COLOURS else frozenset(),
                 first_colour=colours_in_turn and word in COLOURS,
+                yields_to=_yields_to(word, filters),
             )
         )
         index += 1
@@ -2320,6 +2400,8 @@ def _filter_units(
 
 
 def _carries(unit: _FilterUnit, texts: dict[str, str]) -> bool:
+    if unit.yields_to is not None and unit.yields_to.search(texts.get(_TITLE_ALONE, "")):
+        return False
     text = texts.get(unit.fields, "")
     if unit.a_colour_among:
         maker = maker_with_a_colour(texts.get(_BRAND_ALONE, ""))
@@ -2509,6 +2591,12 @@ def _honoured_filter_units(
         return relaxable, beyond
     enough = max(1, min(page_size, len(haystacks)))
     known_mask = sum(1 << index for index, unit in enumerate(relaxable) if unit.known)
+    # Whom a grown-up's thing is for is given up before what it is: no product here says it is the other's (`_for_whom_asked`), so
+    # "mens christmas jumper" is fifty Christmas jumpers that say nobody's, not two of a man's of any season (look 116).
+    whom_mask = sum(
+        1 << index for index, unit in enumerate(relaxable)
+        if unit.unless is not None and unit.terms[0] in _AUDIENCE_FORMS and unit.terms[0] not in _ASK_FOR_A_CHILDS
+    )
     names_mask = sum(1 << index for index, unit in enumerate(relaxable) if unit.names)
     best: tuple[tuple[int, ...], int] | None = None
     for subset in range(full, 0, -1):
@@ -2524,8 +2612,9 @@ def _honoured_filter_units(
         )
         rank = (
             bin(subset & names_mask).count("1"),
-            bin(subset & known_mask).count("1"),
-            bin(subset).count("1"),
+            bin(subset & known_mask & ~whom_mask).count("1"),
+            bin(subset & ~whom_mask).count("1"),
+            bin(subset & whom_mask).count("1"),
             support,
             typed_first,
         )
@@ -2975,7 +3064,10 @@ def _median_recommendation(ordered: list[_PricedProduct]) -> tuple[int | None, s
 
     The card says "Mid-priced for this category", so the nearest product with a code
     must be priced between the cheapest and the dearest that count: on a short list the
-    nearest one can be the cheapest, and calling it mid-priced would be false.
+    nearest one can be the cheapest, and calling it mid-priced would be false. And it must stand in the middle half of
+    the prices (28 December 2026): "white desk" recommended one of £1,116, thirteen times the middle, because none nearer
+    carried a code. Where none in that half does, there is no Recommended, or, with `data/recommended_switch.json` on,
+    the one nearest the middle without it.
     """
     counted = _counted_products(ordered)
     if counted < _RECOMMENDED_MIN_PRODUCTS:
@@ -2985,28 +3077,43 @@ def _median_recommendation(ordered: list[_PricedProduct]) -> tuple[int | None, s
     if not lowest < middle_price < highest:
         # One price for all, or the middle at an end: no product is mid-priced.
         return None, "too_few_products"
-    best: tuple[tuple[float, float, int], int] | None = None
-    for index in range(counted):
-        candidate = ordered[index]
-        if not candidate.key.startswith("gtin:"):
-            continue
-        if not lowest < candidate.price < highest:
-            continue
-        rank = (abs(candidate.price - middle_price), candidate.price, index)
-        if best is None or rank < best[0]:
-            best = (rank, index)
-    if best is None:
+    edge = counted // 4
+    middle_half = [
+        (abs(entry.price - middle_price), entry.price, index)
+        for index, entry in enumerate(ordered[edge : counted - edge], start=edge)
+        if lowest < entry.price < highest
+    ]
+    may_be = [rank for rank in middle_half if ordered[rank[2]].key.startswith("gtin:")]
+    if not may_be and _recommended_without_code():
+        may_be = middle_half
+    if not may_be:
         return None, "no_product_code"
-    if _stands_apart(ordered[best[1]].product.title):
-        may_be = [
-            (abs(entry.price - middle_price), entry.price, index)
-            for index, entry in enumerate(ordered[:counted])
-            if entry.key.startswith("gtin:") and lowest < entry.price < highest
-        ]
+    best = min(may_be)[2]
+    if _stands_apart(ordered[best].product.title):
         ordinary = [rank for rank in may_be if not _stands_apart(ordered[rank[2]].product.title)]
         if ordinary and 3 * len(ordinary) >= len(may_be):
             return min(ordinary)[2], "recommended"
-    return best[1], "recommended"
+    return best, "recommended"
+
+
+# The owner's word on a Recommended without a barcode; read once. For a measure on a copy of the catalogue, never set on
+# the server: "on" or "off" in place of the file's `on`.
+_RECOMMENDED_SWITCH = Path(__file__).resolve().parents[2] / "data" / "recommended_switch.json"
+_RECOMMENDED_WITHOUT_CODE: list[bool] = []
+
+
+@answer_only
+def _recommended_without_code() -> bool:
+    asked = os.environ.get("PICWISE_RECOMMENDED_WITHOUT_CODE", "")
+    if asked:
+        return asked == "on"
+    if not _RECOMMENDED_WITHOUT_CODE:
+        try:
+            held = json.loads(_RECOMMENDED_SWITCH.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            held = {}
+        _RECOMMENDED_WITHOUT_CODE.append(isinstance(held, dict) and held.get("on") is True)
+    return _RECOMMENDED_WITHOUT_CODE[0]
 
 
 # "1997 Vintage Chanel Logo Clip-On Earrings", "2007 Chanel Logo Belt": worn before, as their shop says by the year.
@@ -3272,7 +3379,7 @@ def _select_products_for_concept(
     modifier, kind_names = _kind_modifier(reading, brand_words), _kind_name_pattern(concept_id)
 
     # What is worn is of the first colour its title names, where the search says one colour.
-    in_turn = concept_id in kinds_worn() and len(COLOURS.intersection(filters)) == 1
+    in_turn = concept_id in kinds_worn() and len(COLOURS.intersection(_one_colour(filters, {})[0])) == 1
 
     def units_of(apart: frozenset[tuple[str, str]] = frozenset(), *, in_turn: bool = in_turn) -> tuple[_FilterUnit, ...]:
         return _filter_units(
@@ -3408,7 +3515,8 @@ _DESCRIBING_WORDS = frozenset(
     cosy cozy comfy comfortable stylish elegant trendy cute pretty beautiful fancy fashionable designer
     denim fleece knitted thermal zip cropped sleeveless scented rose slate dark plain satin lace striped padded quilted lined
     stretch gym yoga running training workout sport sports ladies womens mens childrens boys girls toddler christmas xmas vertical
-    hybrid wedge bundle off musical magnetic bubble picnic laundry breakfast acoustic artificial
+    hybrid wedge bundle off musical magnetic bubble picnic laundry breakfast acoustic artificial school
+    stovetop tabletop floating rotary foam
     """.split()
 )
 # Words of a size or a count: "shoes size 9", "batteries pack of 4".
@@ -3959,7 +4067,7 @@ _PURPOSE_TOKENS = frozenset({"for", "with", "without", "gia", "me", "xoris", "ch
 # known kind for the search to be answered as that kind: "lenovo thinkpad 16gb ram"
 # names no kind PicWise knows, and the 59 products carrying its words are laptops.
 _DOMINANT_KIND_SHARE = 2 / 3
-_KIND_MARKERS = frozenset({ACCESSORY_MARKER, UNCERTAIN_MARKER, PET_MARKER, CAMPING_MARKER, JUNIOR_MARKER, RIDING_MARKER})
+_KIND_MARKERS = frozenset({ACCESSORY_MARKER, UNCERTAIN_MARKER, PET_MARKER, CAMPING_MARKER, JUNIOR_MARKER, RIDING_MARKER, GOLF_MARKER})
 # A second kind holding this share of the answer to a one-word search makes it name
 # several kinds (`_head_names_several_kinds`).
 _AMBIGUOUS_FAMILY_SHARE = 0.1
@@ -4494,8 +4602,11 @@ def select_provider_products_for_brand(
     eligible, eligible_fields = catalogue.new_products, catalogue.new_fields
     places = _brand_places(eligible, eligible_fields)
     own = {kind for kind, _count in answer.own_kinds}
+    # With the other kinds of the same broader one: "azzaro" is its two eaux de parfum too, beside its three eaux de toilette.
+    wide = {broader for kind in own for broader in broader_concepts(kind)}
     every: list[tuple[ProviderProduct, dict[str, str]]] = []
     of_own_kinds: list[tuple[ProviderProduct, dict[str, str]]] = []
+    narrowest: set[str] = set()
     for key in answer.keys:
         for place in places.get(key, ()):
             product, fields = eligible[place], eligible_fields[place]
@@ -4505,10 +4616,16 @@ def select_provider_products_for_brand(
             concepts = _product_concepts(product, fields)
             if concepts & {ACCESSORY_MARKER, UNCERTAIN_MARKER}:
                 continue
-            if _narrowest_kind(concepts) in own:
+            if not wide.isdisjoint(concepts):
                 of_own_kinds.append((product, fields))
+                narrowest.add(_narrowest_kind(concepts))
     members = of_own_kinds if own else every
-    one_kind = next(iter(own)) if len(own) == 1 else ""
+    broadest = {broader_concepts(kind)[-1] for kind in own}
+    if len(own) == 1 and narrowest <= own:
+        one_kind = next(iter(own))
+    else:
+        # A house of scents sells one kind, whatever the strength on its bottles.
+        one_kind = next(iter(broadest)) if len(own) == 1 or broadest == {"perfume"} else ""
     return _price_first_result(
         _price_first_products([product for product, _fields in members]),
         tuple(),

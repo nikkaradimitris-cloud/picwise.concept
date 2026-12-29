@@ -26,6 +26,7 @@ from .app import (  # noqa: E402
     NOINDEX_HEADER,
     SECURITY_HEADERS,
 )
+from . import channel_word  # noqa: E402
 from .buying_routes import render_best_slug_html, render_buying_sitemap_xml  # noqa: E402
 from .prepared_renewal import RENEWAL_PATH, request_prepared_feed_renewal  # noqa: E402
 from .search_log import SEARCH_LOG_PATH, record_search  # noqa: E402
@@ -38,6 +39,7 @@ from picwise_search.price_words import asked  # noqa: E402
 from picwise_surface.category_pages import PREFIX, department_href_of, indexed_paths, open_page  # noqa: E402
 from picwise_surface.category_view import render_category_page  # noqa: E402
 from picwise_surface.price_check import asks_for_a_sale, current_price_check, price_check_now, render_price_check  # noqa: E402
+from picwise_surface import price_drops  # noqa: E402
 from picwise_surface.seo import (  # noqa: E402
     GOOGLE_PROOF_PATH,
     INDEXABLE_PATHS,
@@ -317,6 +319,16 @@ def answer(environ: dict[str, object], start_response: StartResponse, local_app:
         body = html.encode("utf-8")
         return _response("200 OK", "text/html; charset=utf-8", body, start_response)
 
+    if path == price_drops.PATH and price_drops.price_drops_on():
+        # The night's lower prices for the visitor's own browser to compare its favourites with, behind its switch, off
+        # (`picwise_surface.price_drops`; the general manager's order, step 6): while off, an address like any unknown one.
+        drops_body = price_drops.tonights_body()
+        if drops_body is None:
+            return _response("503 Service Unavailable", "application/json; charset=utf-8", b'{"drops":null}',
+                             start_response, cache_control="no-store")
+        return _response("200 OK", "application/json; charset=utf-8", drops_body, start_response,
+                         cache_control=price_drops.CACHE_CONTROL)
+
     if path == "/out/feed":
         if says_it_is_a_robot(environ.get("HTTP_USER_AGENT")):
             # `robots.txt` asks every robot to stay off the shops' buttons; one that comes all the same is given
@@ -411,12 +423,15 @@ def answer(environ: dict[str, object], start_response: StartResponse, local_app:
             redirect_url=resolved["redirect_url"],
             event_name="redirect_success",
         )
+        # The word of our link the page was reached by, as Awin's click reference, behind its switch, off
+        # (`channel_word`; the general manager's order, step 3): the shop's address as it is while off.
+        location = channel_word.passed_on(resolved["redirect_url"], environ.get("HTTP_REFERER"), host)
         start_response(
             "302 Found",
             [
                 ("Content-Type", "text/plain; charset=utf-8"),
                 ("Content-Length", "0"),
-                ("Location", resolved["redirect_url"]),
+                ("Location", location),
                 # A click is never answered from a browser's or a cache's memory.
                 ("Cache-Control", "no-store"),
                 *SECURITY_HEADERS,
