@@ -35,6 +35,10 @@ def main(slugs: list[str]) -> int:
     from picwise_surface.shop_names import company_of
 
     home_store.set_home_store_on_for_tests(True)
+    if os.environ.get("PICWISE_LOOK_OPEN"):
+        # The pages of the batches that wait too, as they would be if they were open.
+        tree_file = json.loads((Path.cwd() / "data" / "category_pages.json").read_text(encoding="utf-8"))
+        category_pages.set_tree_for_tests(category_pages.tree_from({**tree_file, "open": int(os.environ["PICWISE_LOOK_OPEN"])}))
     # The catalogue was prepared before a picture that says there is none stopped being one: its products are left
     # out here as the next preparation will leave them out.
     from picwise_providers.normalization import is_no_picture
