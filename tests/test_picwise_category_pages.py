@@ -35,7 +35,9 @@ import json
 import re
 import sys
 import unittest
+from datetime import date
 from pathlib import Path
+from types import SimpleNamespace
 from unittest import mock
 
 HERE = Path(__file__).resolve().parent
@@ -46,6 +48,7 @@ for path in (HERE, ROOT, ROOT / "src"):
 
 from api.index import app as wsgi_app  # noqa: E402
 from picwise_nlu.concept_understanding import understand_product_query  # noqa: E402
+from picwise_providers.price_history import SAME, PriceNote, PriceRun  # noqa: E402
 from picwise_surface import category_facts, category_pages, category_view, home_store, seo  # noqa: E402
 from picwise_surface.bed_sizes import said_of  # noqa: E402
 from picwise_surface.category_pages import CategoryPage, tree_from  # noqa: E402
@@ -751,6 +754,27 @@ class SitemapTests(_TreeMixin, unittest.TestCase):
             ours, [_ORIGIN + category_pages.page_path(page) for page in category_pages.open_pages()]
         )
         self.assertEqual(addresses[: len(addresses) - len(ours)], [_ORIGIN + path for path in seo.INDEXABLE_PATHS + seo.METHOD_PATHS])
+
+    def test_it_says_the_last_night_a_page_s_products_changed_where_it_knows(self) -> None:
+        # Brass wall lights: one came on 24 December, the others stand at their price since the 1st.
+        def note(_shop: object, product_id: str, *, currency: str = "") -> PriceNote:
+            start = date(2026, 12, 24 if product_id == "w5" else 1)
+            return PriceNote(SAME, date(2026, 12, 30), currency, nights=7, runs=(PriceRun(start, date(2026, 12, 30), 7, 2000, currency),))
+
+        self._prepare()
+        self._answer_from_prepared()
+        _call("/search", "q=wall+light")
+        self.assertNotIn("<lastmod>", _call("/sitemap.xml")[2])
+        with mock.patch.object(category_facts, "notes_for_catalogue", return_value=SimpleNamespace(note=note)):
+            for slug in ("brass-wall-lights", "table-lamps"):
+                self.assertEqual(_call(f"/uk/{slug}/")[0], "200 OK")
+            body = _call("/sitemap.xml")[2]
+        self.assertIn(f"<url><loc>{_ORIGIN}/uk/brass-wall-lights/</loc><lastmod>2026-12-24</lastmod></url>", body)
+        self.assertIn(f"<url><loc>{_ORIGIN}/uk/table-lamps/</loc><lastmod>2026-12-01</lastmod></url>", body)
+        # A page not worked out yet, and one that has no products of its own, say no day.
+        self.assertIn(f"<url><loc>{_ORIGIN}/uk/chrome-wall-lights/</loc></url>", body)
+        self.assertIn(f"<url><loc>{_ORIGIN}/uk/furniture/</loc></url>", body)
+        self.assertIn(f"<url><loc>{_ORIGIN}/about</loc></url>", body)
 
     def test_without_the_home_page_as_a_store_there_are_no_pages(self) -> None:
         home_store.set_home_store_on_for_tests(False)

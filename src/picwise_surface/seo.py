@@ -4,8 +4,9 @@ import json
 import os
 import re
 from dataclasses import dataclass
+from datetime import date
 from html import escape
-from typing import Iterable
+from typing import Iterable, Mapping
 
 from picwise_contracts import DecisionOutput
 
@@ -222,15 +223,21 @@ def google_proof() -> str:
     return f"google-site-verification: {GOOGLE_PROOF_PATH.lstrip('/')}"
 
 
-def sitemap_xml(more: Iterable[str] = ()) -> str:
+def sitemap_xml(more: Iterable[str] = (), changed: Mapping[str, date] | None = None) -> str:
     """`/sitemap.xml`, served only once the site declares itself to Google
     (`DECLARE_TO_GOOGLE`): the canonical address of each page Google may index, and nothing
     else (the spec, section 2: only canonical, indexable addresses; no `lastmod` where
     the day a page's content changed is not known). `more`: the categories' open pages with
-    products enough tonight (`category_pages.indexed_paths`)."""
-    rows = "".join(
-        f"<url><loc>{escape(canonical_url(path))}</loc></url>" for path in (*INDEXABLE_PATHS, *METHOD_PATHS, *more)
-    )
+    products enough tonight (`category_pages.indexed_paths`). `changed`: by address, the last night a
+    page's products or prices changed (`category_facts.last_changed`), so that a reader that comes for a
+    few pages a day takes those with something new first."""
+    known = changed or {}
+
+    def row(path: str) -> str:
+        when = f"<lastmod>{known[path].isoformat()}</lastmod>" if path in known else ""
+        return f"<url><loc>{escape(canonical_url(path))}</loc>{when}</url>"
+
+    rows = "".join(row(path) for path in (*INDEXABLE_PATHS, *METHOD_PATHS, *more))
     return (
         '<?xml version="1.0" encoding="UTF-8"?>'
         f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{rows}</urlset>'

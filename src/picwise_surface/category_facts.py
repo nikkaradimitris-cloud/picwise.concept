@@ -38,7 +38,7 @@ from picwise_providers.state import loaded_prepared_at
 from picwise_search import resolve_live_search
 from picwise_search.plain_words import for_a_page
 
-from .category_pages import CategoryPage, note_count, open_pages, path_to
+from .category_pages import CategoryPage, note_count, open_pages, page_path, path_to
 from .home_store_facts import answers_its_kind
 from .reference import (
     _display_price,
@@ -156,6 +156,8 @@ class CategoryFacts:
     owned: tuple[tuple[str, tuple[str, ...]], ...] = ()
     # Whether the night's price notes were there when this was worked out.
     with_notes: bool = False
+    # The last night one of its products came or changed its price, as far as the memory of prices knows.
+    changed: date | None = None
 
     @property
     def sellers(self) -> int:
@@ -292,6 +294,7 @@ def work_out_page(
     made: list[tuple[str, str, float]] = []
     rows: list[Listed] = []
     down = up = noted = 0
+    changed: date | None = None
     for product in tuple(answer.provider_feed_selected_products) + tuple(answer.provider_feed_more_products or ()):
         if not _feed_product_dict_complete(product) or _provider_feed_product_blocks_ui(product):
             continue
@@ -308,6 +311,9 @@ def work_out_page(
             up += note.kind == UP
             if note.kind == DOWN:
                 fall, since = int(note.change_pence), note.since
+            if note.runs:
+                # The night its price of today began: the night it came, for a product new to the shop's list.
+                changed = max(changed or note.runs[-1].start, note.runs[-1].start)
         title = str(product.get("title") or "").strip()
         said.append((title, float(amount)))
         made.append((str(product.get("brand") or ""), str(product.get("merchant_name") or ""), float(amount)))
@@ -374,6 +380,7 @@ def work_out_page(
         falls=tuple(falls[:FALLS]),
         listed=tuple(rows[:LISTED]),
         with_notes=notes is not None,
+        changed=changed,
     )
 
 
@@ -404,6 +411,13 @@ def known_facts(slug: str) -> CategoryFacts | None:
     """A page's facts of the catalogue this process answers from now, if worked out."""
     held = _FACTS.get(slug)
     return held if held is not None and held.prepared_at == loaded_prepared_at() else None
+
+
+def last_changed() -> dict[str, date]:
+    """By address, the last night the products of each page worked out so far changed: what the sitemap says as `lastmod`
+    (the spec, section 2: only where it is known)."""
+    found = ((page, known_facts(page.slug)) for page in open_pages())
+    return {page_path(page): facts.changed for page, facts in found if facts is not None and facts.changed is not None}
 
 
 def facts_of(page: CategoryPage) -> CategoryFacts:

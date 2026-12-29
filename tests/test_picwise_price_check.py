@@ -281,7 +281,7 @@ class AddressTests(unittest.TestCase):
         site = self._site(_check())
         self.assertEqual(site["/uk-price-check"][0], "200 OK")
         self.assertIn("UK price check: the last 30 nights", site["/uk-price-check"][1])
-        self.assertIn("/uk-price-check</loc>", site["/sitemap.xml"][1])
+        self.assertIn("/uk-price-check</loc><lastmod>2026-12-28</lastmod>", site["/sitemap.xml"][1])
         self.assertIn('href="/uk-price-check"', site["/uk-price-check"][1])
 
     def test_a_search_for_the_sales_leads_here(self) -> None:
