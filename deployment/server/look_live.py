@@ -57,7 +57,7 @@ def main(asked: list[str]) -> int:
             print("   SAYS " + _text("<p " + main_part)[:420])
             if "Black Friday" in words:
                 print("   BLACK FRIDAY " + words[max(0, words.find("Black Friday") - 80):][:3200])
-        for card in cards[:3]:
+        for card in cards[:4]:
             said = _text(card)
             price = re.search(r"(?:From )?£[\d,]+(?:\.\d\d)?", said)
             shop = re.search(r'class="pw-card-shop">(.*?)</p>', card, re.S)
