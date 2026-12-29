@@ -63,14 +63,17 @@ manager decides, unless it is money, an account or a legal text):
    barcode; without the rule 236 (1 in 19). For the message: «Σε 1 στις 7 αναζητήσεις δεν βγαίνει προτεινόμενο, γιατί κανένα
    προϊόν μεσαίας τιμής δεν έχει barcode. Να προτείνω το μεσαίο, κι ας μην έχει;» A «ναι» is `"on": true` in
    `data/recommended_switch.json` (in `claude/release-3112`, look 143; it prepares nothing; a change of `data/` alone
-   starts no tests: start them by hand). **In the message of 29/12.**
+   starts no tests: start them by hand). **In the message of 29/12.** His answer, 29/12 14:50, a question, not a yes:
+   «αν δεν έχει barcode πώς θα ταυτοποίηση και ξέρεις ότι δείχνει στο προϊόν?»; answered (the handoff, 29/12 14:50),
+   the switch still off until his «ναι».
 2. The search "phone": to show smartphones first, as most people mean, in place of the home's phones (asked 27/12;
    nothing changed until he answers; from 3/1, seven days, the general manager decides).
 3. A nightly copy of the price history outside OVHcloud, in a private repository of his GitHub: a new repository and a
    new secret, his to allow (proposed 27/12, measured 28/12, below; asked again from 3/1).
 4. Awin's token (made by him on 18/11, 90 days) ends about 16/02/2027; without it the offers and the joined shops' list
    stop. From 60 days before, once a week (the scheduled task's prompt, C.3): **in the message of 29/12** («λήγει σε 49
-   μέρες· να σου στείλω τα βήματα;»); next from 5/1, with the days left.
+   μέρες· να σου στείλω τα βήματα;»). His word, 29/12 14:50: «Για το 2 θύμισέ μου το ξανά πέντε μέρες πριν»: no
+   weekly line (it replaces C.3's); **asked once more in the message of 11/02/2027** (16/02 less five days), with the steps.
 5. January's posts, about two weeks a yes («The posts in batches» below): 4 to 16/1, six posts and six pins, the picture
    `2027-01-overview/2027-01-04-to-16-overview.jpg` on `claude/social-posts-files` («Εικόνα»), «6 posts και 6 καρφίτσες
    για 4 με 16/1, να βγουν;», on 3/1 as the campaign's doc says, or sooner on a day with a line free; 18 to 30/1,
