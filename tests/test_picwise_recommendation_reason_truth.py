@@ -19,6 +19,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 from urllib.parse import urlencode
 
 HERE = Path(__file__).resolve().parent
@@ -185,6 +186,11 @@ class TypeWordThroughDeployedAppTests(unittest.TestCase):
     """Through api/index.py: "Filter Coffee Machine" competes as a coffee machine."""
 
     def setUp(self) -> None:
+        # Read with the barcode, `data/recommended_switch.json` off, as these rows carry none; the owner's
+        # «Να επιτρέψεις τα προϊόντα χωρίς barcode» (29 December 2026) is tested in test_picwise_price_first.
+        pinned = mock.patch.dict(os.environ, {"PICWISE_RECOMMENDED_WITHOUT_CODE": "off"})
+        pinned.start()
+        self.addCleanup(pinned.stop)
         directory = tempfile.mkdtemp()
         path = Path(directory) / "feed.csv"
         rows = [

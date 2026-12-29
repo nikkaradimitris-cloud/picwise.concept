@@ -1,5 +1,6 @@
 {
   "_about": "Whether a product without a barcode may be the Recommended where none with one stands in the middle half of an answer's prices (picwise_providers.search_selection._median_recommendation; docs/PICWISE_DECISION_CONTRACT.md, \"Price first\", rule 7). The card says \"Mid-priced for this category\", so since 28 December 2026 the Recommended comes from the middle half of the prices alone. on false: where no product there carries a barcode there is no Recommended, by the owner's words of 2026-10-16, and the cheapest are shown. on true: the one nearest the middle is recommended without it. Not frozen with the catalogue: turning it prepares nothing again. Turned on only on the owner's word: the barcode is his rule.",
-  "on": false,
-  "built": "2026-12-29, the session of his PicWise Project, off; look 142 had found 156 of 2,145 different answers whose Recommended cost over half as much again as the middle, or a third less"
+  "on": true,
+  "built": "2026-12-29, the session of his PicWise Project, off; look 142 had found 156 of 2,145 different answers whose Recommended cost over half as much again as the middle, or a third less",
+  "turned_on": "2026-12-29, about 18:40 Athens, on the owner's word in the session of the scheduled task «PicWise: δουλειά ημέρας»: «Να επιτρέψεις τα προϊόντα χωρίς barcode», after he asked «αν δεν έχει barcode πώς θα ταυτοποίηση και ξέρεις ότι δείχνει στο προϊόν?» and was told that the nightly checks know a page's product by the shop's code, the maker's or a barcode, and that brand with maker's code also knows it in another shop"
 }
