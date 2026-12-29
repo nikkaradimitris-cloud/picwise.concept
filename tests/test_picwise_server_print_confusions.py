@@ -32,6 +32,7 @@ import unittest
 from datetime import datetime, timezone
 from pathlib import Path
 from wsgiref.simple_server import WSGIRequestHandler, make_server
+from unittest import mock
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -143,6 +144,11 @@ class _Quiet(WSGIRequestHandler):
 class PrintConfusionsTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
+        # Read with the barcode, `data/recommended_switch.json` off, as these rows carry none; the owner's
+        # «Να επιτρέψεις τα προϊόντα χωρίς barcode» (29 December 2026) is tested in test_picwise_price_first.
+        pinned = mock.patch.dict(os.environ, {"PICWISE_RECOMMENDED_WITHOUT_CODE": "off"})
+        pinned.start()
+        cls.addClassCleanup(pinned.stop)
         cls.folder = tempfile.TemporaryDirectory()
         cls.path = Path(cls.folder.name) / "catalogue.json.gz"
         _write(cls.path)

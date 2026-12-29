@@ -33,6 +33,7 @@ from contextlib import closing
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import urlencode
+from unittest import mock
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -171,6 +172,11 @@ class SalePriceTests(unittest.TestCase):
 
 class SearchAtTheShopsPricesTests(unittest.TestCase):
     def setUp(self) -> None:
+        # Read with the barcode, `data/recommended_switch.json` off, as these rows carry none; the owner's
+        # «Να επιτρέψεις τα προϊόντα χωρίς barcode» (29 December 2026) is tested in test_picwise_price_first.
+        pinned = mock.patch.dict(os.environ, {"PICWISE_RECOMMENDED_WITHOUT_CODE": "off"})
+        pinned.start()
+        self.addCleanup(pinned.stop)
         now = datetime.now(timezone.utc)
         folder = Path(tempfile.mkdtemp())
         self.feed = folder / "google.csv.gz"

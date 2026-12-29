@@ -24,6 +24,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from urllib.parse import urlencode
+from unittest import mock
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -173,6 +174,13 @@ class CardGateTests(unittest.TestCase):
 
 class DeployedSearchTests(unittest.TestCase):
     """End to end through api/index.py, the entrypoint Vercel serves."""
+
+    def setUp(self) -> None:
+        # Read with the barcode, `data/recommended_switch.json` off, as these rows carry none; the owner's
+        # «Να επιτρέψεις τα προϊόντα χωρίς barcode» (29 December 2026) is tested in test_picwise_price_first.
+        pinned = mock.patch.dict(os.environ, {"PICWISE_RECOMMENDED_WITHOUT_CODE": "off"})
+        pinned.start()
+        self.addCleanup(pinned.stop)
 
     def _serve(self, rows: list[dict[str, str]]) -> None:
         directory = tempfile.mkdtemp()
