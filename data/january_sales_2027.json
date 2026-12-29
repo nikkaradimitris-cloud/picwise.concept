@@ -1,0 +1,32 @@
+{
+ "about": "What the prices did after Black Friday 2026 and after Christmas, for the page of the price check (picwise_surface.price_check). Counted by deployment/server/look_january_sales.py of claude/look-january-sales from the memory of prices the nights keep (picwise_providers.catalogue_memory) and the night's catalogue, which says each product's department: each product seen on three nights or more from `friday` to the night after `until` and on `now`, once whatever its sizes; tonight's price against its lowest of those nights; a change is 1 pound and 1% at least, as on the cards. `products`, `shops`, `cheaper`, `dearer` and the rest leave car tyres out (`apart`): their two shops, one company's, change their prices every day; the tyres have their line among the `departments`: [the department, how many followed, how many cheaper now, how many dearer]. `first_shop` and `dearer_first_shop`: how many of the cheaper, and of the dearer, are of the one shop with the most of them, so that a shop's sale is not told as what the market did. `since_christmas`: tonight's price against the one of `before_christmas`, of the products seen on both nights, tyres apart: how many shops lowered a price and how many raised one. Counted again as January goes on.",
+ "run": "GitHub Actions run 52637342901, 30 December 2026",
+ "friday": "2026-11-27",
+ "until": "2026-11-30",
+ "before_christmas": "2026-12-18",
+ "now": "2026-12-29",
+ "apart": "car-tyres",
+ "products": 25296,
+ "shops": 82,
+ "cheaper": 1332,
+ "cheaper_first_shop": 801,
+ "dearer": 631,
+ "dearer_first_shop": 263,
+ "shops_cheaper": 23,
+ "since_christmas": {"shops": 86, "shops_cheaper": 12, "shops_dearer": 11},
+ "departments": [
+  ["fashion", 5662, 165, 9],
+  ["furniture", 5565, 614, 75],
+  ["car-tyres", 4033, 769, 1502],
+  ["lighting", 3112, 200, 8],
+  ["computers", 2181, 193, 263],
+  ["jewellery-watches", 1626, 17, 32],
+  ["toys-games", 1471, 1, 0],
+  ["tools", 1367, 1, 3],
+  ["home-appliances", 879, 20, 30],
+  ["garden", 787, 2, 11],
+  ["sports", 528, 24, 9],
+  ["kitchen", 446, 2, 94],
+  ["perfume", 301, 3, 8]
+ ]
+}

@@ -8,6 +8,7 @@ import io
 import re
 import sys
 import unittest
+from dataclasses import replace
 from datetime import date, datetime, timedelta, timezone
 from html import unescape
 from pathlib import Path
@@ -200,6 +201,59 @@ class PageTests(unittest.TestCase):
         self.assertLessEqual(kept["shops_cheaper"], kept["shops"])
         self.assertLessEqual(kept["dearer_first_shop"], kept["dearer"])
         self.assertLessEqual(kept["sooner"]["shops_cheaper"], kept["sooner"]["shops"])
+
+    def test_the_january_sales_are_one_count_told_with_its_day(self) -> None:
+        self.assertIn("Are the January sales cheaper than Black Friday?", self.words)
+        figures = {"friday": "2026-11-27", "until": "2026-11-30", "before_christmas": "2026-12-18", "now": "2026-12-29", "products": 1000, "shops": 40,
+                   "cheaper": 50, "cheaper_first_shop": 30, "dearer": 20, "dearer_first_shop": 10,
+                   "since_christmas": {"shops": 45, "shops_cheaper": 12, "shops_dearer": 7},
+                   "departments": [["furniture", 600, 45, 3], ["car-tyres", 300, 90, 120], ["fashion", 400, 1, 0], ["no-such", 9, 1, 1]]}
+        told = lambda night: " ".join(unescape(re.sub(r"<[^>]+>", " ", price_check._january_html(figures, night))).split())  # noqa: E731
+        words = told(date(2026, 12, 30))
+        self.assertIn("For most things, no. On 29 December we checked 1,000 products in 40 shops against their lowest price from Black Friday to Cyber "
+                      "Monday. 5% cost less, 30 of those 50 at one shop, and 2% cost more. The rest cost the same.", words)
+        self.assertIn("5% cost less 93% the same 2% cost more", words)
+        self.assertIn("Of the 45 shops followed since 18 December, a week before Christmas, 12 had lowered a price by then and 7 had raised one.", words)
+        # A department's own line, a share under one in two hundred said as such; no line of a department the site has not.
+        self.assertIn("Furniture 600 45 8% 3 <1% Car tyres 300 90 30% 120 40% Fashion & shoes 400 1 <1% 0 0%", words)
+        self.assertNotIn("no-such", words)
+        self.assertIn("The largest chains are not among the shops PicWise reads.".lower(), words.lower())
+        # Three weeks after they were counted last they are told as what they were.
+        self.assertTrue(told(date(2027, 1, 19)).startswith("Are the January sales cheaper"))
+        self.assertTrue(told(date(2027, 1, 20)).startswith("Were the January sales cheaper"))
+        self.assertEqual(price_check._january_html(None, date(2026, 12, 30)), "")
+
+    def test_the_title_asks_the_seasons_question_while_it_is_one(self) -> None:
+        def head(night: date) -> tuple[str, str]:
+            page = render_price_check(replace(_check(), night=night))
+            return (re.search(r"<title>(.*?)</title>", page).group(1), unescape(re.search(r'<meta name="description" content="([^"]*)"', page).group(1)))
+
+        kept = price_check._january_sales()
+        counted = date.fromisoformat(kept["now"])
+        title, says = head(counted)
+        self.assertEqual(title, "Are the January sales cheaper than Black Friday? UK price check — PicWise")
+        self.assertIn(f"of {kept['products']:,} products in {kept['shops']:,} UK shops cost less than on Black Friday", says)
+        self.assertLess(len(says), 200)
+        title, says = head(counted + timedelta(days=60))
+        self.assertEqual(title, "UK price check: what shops\u2019 prices did in 30 nights — PicWise")
+        self.assertIn("120 prices came down and 90 went up", says)
+        # What the prices did since Black Friday is told once: above, not again under Black Friday's own figures.
+        self.assertNotIn("Waiting cost little", self.words)
+
+    def test_the_kept_january_figures_add_up(self) -> None:
+        kept = price_check._january_sales()
+        self.assertLessEqual(kept["cheaper"] + kept["dearer"], kept["products"])
+        self.assertLessEqual(kept["cheaper_first_shop"], kept["cheaper"])
+        self.assertLessEqual(kept["dearer_first_shop"], kept["dearer"])
+        since = kept["since_christmas"]
+        self.assertLessEqual(max(since["shops_cheaper"], since["shops_dearer"]), since["shops"])
+        _kinds, names = price_check._departments()
+        for slug, whole, less, more in kept["departments"]:
+            self.assertIn(slug, names)
+            self.assertLessEqual(less + more, whole)
+        # The total leaves the tyres out; the products of no department are in it and in no line.
+        lines = {slug: whole for slug, whole, _less, _more in kept["departments"]}
+        self.assertLessEqual(sum(lines.values()) - lines[kept["apart"]], kept["products"])
 
     def test_it_promises_nothing(self) -> None:
         for word in ("best", "cheapest in the uk", "hurry", "deal", "comparison"):
