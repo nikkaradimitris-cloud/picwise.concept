@@ -1,4 +1,8 @@
-"""One picture of January's first two weeks of posts, for the owner's yes (the day's message, «Εικόνα»)."""
+"""One picture of two weeks of January's posts, for the owner's yes (the day's message, «Εικόνα»).
+
+    python3 build_overview.py IN_DIR OUT.jpg 1   # 4 to 16 January; 2: 18 to 30 January
+
+IN_DIR holds the reels' covers and the pins of this branch, named <folder>_<file>."""
 import sys
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
@@ -12,7 +16,7 @@ def font(path, size):
     except OSError:
         return ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", size)
 
-ITEMS = [  # day, network, file, what
+FIRST = [  # day, network, file, what
     ("Δευ 4/1", "Instagram + Pinterest", "2027-01-reels_tyre-reel-cover.jpg", "Πώς διαβάζεται ένα λάστιχο"),
     ("Τρι 5/1", "Pinterest", "2027-01-pins_rattan-over-the-table.jpg", "Φωτιστικό ρατάν"),
     ("Τετ 6/1", "Instagram + Pinterest", "2027-01-reels_friday-reel-cover.jpg", "Ήταν φθηνότερη η Black Friday;"),
@@ -27,13 +31,29 @@ ITEMS = [  # day, network, file, what
     ("Παρ 15/1", "Instagram + Pinterest", "2027-01-reels_desk-reel-cover.jpg", "Το γραφείο σε 4 ελέγχους"),
     ("Σαβ 16/1", "Pinterest", "2027-01-pins_boucle-chair.jpg", "Καρέκλα μπουκλέ"),
 ]
+SECOND = [  # day, network, file, what
+    ("Δευ 18/1", "Instagram + Pinterest", "2027-01-reels_tv-reel-cover.jpg", "Πλάτος τηλεόρασης"),
+    ("Τρι 19/1", "Pinterest", "2027-01-pins_pendant-over-an-island.jpg", "Φωτιστικό πάνω από νησίδα"),
+    ("Τετ 20/1", "Instagram + Pinterest", "2027-01-reels_pendant-reel-cover.jpg", "Σε τι ύψος κρεμάς φωτιστικό"),
+    ("Πεμ 21/1", "Pinterest", "2027-01-pins_floor-lamp.jpg", "Λάμπες: watt και lumen"),
+    ("Παρ 22/1", "Instagram + Pinterest", "2027-01-reels_ring-reel-cover.jpg", "Μεγέθη δαχτυλιδιών"),
+    ("Σαβ 23/1", "Pinterest", "2027-01-pins_crystal-chandelier.jpg", "Κρυστάλλινος πολυέλαιος"),
+    ("Δευ 25/1", "Instagram + Pinterest", "2027-01-reels_stool-reel-cover.jpg", "Τι ύψος σκαμπό χρειάζεσαι"),
+    ("Τρι 26/1", "Pinterest", "2027-01-pins_rocking-chair.jpg", "Κουνιστή πολυθρόνα"),
+    ("Τετ 27/1", "Instagram + Pinterest", "2027-01-reels_neck-reel-cover.jpg", "Μήκη κολιέ"),
+    ("Πεμ 28/1", "Pinterest", "2027-01-pins_office-chair.jpg", "Ο πρώτος έλεγχος του γραφείου"),
+    ("Σαβ 30/1", "Pinterest", "2027-01-pins_crystal-over-an-island.jpg", "Πολυέλαιος LED πάνω από νησίδα"),
+]
+HALF = sys.argv[3] if len(sys.argv) > 3 else "1"
+ITEMS = FIRST if HALF == "1" else SECOND
+TITLE = "PicWise: posts 4 ως 16 Ιανουαρίου" if HALF == "1" else "PicWise: posts 18 ως 30 Ιανουαρίου"
 W, H, GAP, COLS = 300, 450, 24, 7
 LABEL = 96
 rows = -(-len(ITEMS) // COLS)
 HEAD = 130
 sheet = Image.new("RGB", (COLS * W + (COLS + 1) * GAP, HEAD + rows * (H + LABEL) + (rows + 1) * GAP), "#f8f5ef")
 d = ImageDraw.Draw(sheet)
-d.text((GAP, 28), "PicWise: posts 4 ως 16 Ιανουαρίου", font=font(FB, 44), fill="#0f2442")
+d.text((GAP, 28), TITLE, font=font(FB, 44), fill="#0f2442")
 d.text((GAP, 84), "Instagram: βίντεο 14 ως 17 δευτερολέπτων (εδώ το εξώφυλλο) · Pinterest: εικόνα · καμία τιμή, κανένα κατάστημα", font=font(F, 24), fill="#3d4f66")
 for i, (day, net, name, what) in enumerate(ITEMS):
     col, row = i % COLS, i // COLS

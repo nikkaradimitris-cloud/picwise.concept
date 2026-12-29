@@ -14,6 +14,6 @@ comes to a batch's folder only once the owner has seen it.
 - `2027-01-reels`: every post of January as a video of 14 to 17 seconds, 1080 x 1920, with our own sound; no price, no shop, no product of
   anyone (`templates/reels.py`, `reels2.py`, `reels3.py`; `python3 reels2.py friday tv`). Instagram shows the videos to people who do not
   follow the account, its pictures almost only to followers (0 to 1 people saw each of ours). Pinterest keeps the pictures. Not yet shown to the owner.
-- `2027-01-overview`: one picture of the posts of 4 to 16 January together (the reels' covers, the pins), the one the
-  day's message shows him with its question («Εικόνα»), as the daily work's prompt asks; `templates/build_overview.py`
-  draws it from the covers and pins on this branch (`python3 build_overview.py IN_DIR OUT.jpg`).
+- `2027-01-overview`: one picture of each two weeks of January's posts (the reels' covers, the pins): 4 to 16 January,
+  18 to 30 January; the one the day's message shows him with its question («Εικόνα»), as the daily work's prompt asks.
+  `templates/build_overview.py` draws them from the covers and pins on this branch (`python3 build_overview.py IN_DIR OUT.jpg 1`, or 2).
