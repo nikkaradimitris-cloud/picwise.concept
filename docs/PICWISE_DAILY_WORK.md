@@ -62,11 +62,20 @@ manager decides, unless it is money, an account or a legal text):
    products or more 649 have no Recommended (1 in 7), because no product in the middle half of their prices carries a
    barcode; without the rule 236 (1 in 19). For the message: «Σε 1 στις 7 αναζητήσεις δεν βγαίνει προτεινόμενο, γιατί κανένα
    προϊόν μεσαίας τιμής δεν έχει barcode. Να προτείνω το μεσαίο, κι ας μην έχει;» A «ναι» is `"on": true` in
-   `data/recommended_switch.json` (in `claude/release-3112`, look 143; it prepares nothing).
+   `data/recommended_switch.json` (in `claude/release-3112`, look 143; it prepares nothing; a change of `data/` alone
+   starts no tests: start them by hand). **In the message of 29/12.**
 2. The search "phone": to show smartphones first, as most people mean, in place of the home's phones (asked 27/12;
-   nothing changed until he answers).
+   nothing changed until he answers; from 3/1, seven days, the general manager decides).
 3. A nightly copy of the price history outside OVHcloud, in a private repository of his GitHub: a new repository and a
-   new secret, his to allow (proposed 27/12, measured 28/12, below).
+   new secret, his to allow (proposed 27/12, measured 28/12, below; asked again from 3/1).
+4. Awin's token (made by him on 18/11, 90 days) ends about 16/02/2027; without it the offers and the joined shops' list
+   stop. From 60 days before, once a week (the scheduled task's prompt, C.3): **in the message of 29/12** («λήγει σε 49
+   μέρες· να σου στείλω τα βήματα;»); next from 5/1, with the days left.
+5. January's posts, about two weeks a yes («The posts in batches» below): 4 to 16/1, six posts and six pins, the picture
+   `2027-01-overview/2027-01-04-to-16-overview.jpg` on `claude/social-posts-files` («Εικόνα»), «6 posts και 6 καρφίτσες
+   για 4 με 16/1, να βγουν;», on 3/1 as the campaign's doc says, or sooner on a day with a line free; 18 to 30/1,
+   `2027-01-overview/2027-01-18-to-30-overview.jpg`, about 15/1.
+6. A free listing at AlternativeTo (an account on mysubby.cloud@gmail.com: his), proposed in the campaign's doc for 3/1.
 
 **IF THE SITE IS DOWN** (his word above). Whoever sees it, the day's work, the day's message, the watchdog or any
 session, mends it at once, before anything else, without asking; he reads of it in the next message, one line.
@@ -275,7 +284,11 @@ one that changed does not go out as approved, it is drawn again and shown to him
   `/uk/tyres/`), the UK's bed sizes to scale (8/1, to `/uk/mattresses/`); January's price check for 6/1. Their
   words: the campaign's doc; what draws them: `templates/` of the images' branch. Every link of a post ends
   with `?s=pin` or `?s=ig`. Asked on 25/12 (14:35) whether the next batches may go out without waiting for his «ναι», a day
-  after he is sent them; until he answers, they wait for it.
+  after he is sent them; until he answers, they wait for it. **Since 27/12 every post of January is a reel on Instagram
+  and a picture on Pinterest, with twelve pins on Pinterest's other days** (the campaign's doc); the pictures of each two
+  weeks together, for his yes: `2027-01-overview/` on `claude/social-posts-files` (29/12; «FOR HIS NEXT MESSAGE», 5). The
+  price check's reel of 9/1 is drawn again on 5/1 with that night's numbers (`templates/build_reel.py`); the picture
+  shows the sample of 26/12.
 
 ## Since 2026-11-07
 
