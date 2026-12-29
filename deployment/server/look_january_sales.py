@@ -189,6 +189,40 @@ def main(root: str, memory: str, last_night: str = "") -> int:
         night_of_fall[nights[at]] += 1
     print("  the night tonight's price began, of those that fell:", " ".join(f"{night[5:]}:{count}" for night, count in sorted(night_of_fall.items())))
 
+    # What the page tells (`data/january_sales_2027.json`): car tyres apart, whose two shops change their prices every day.
+    apart = names.get("car-tyres", "Car tyres")
+    slug_of = {name: slug for slug, name in names.items()}
+    whole = [row for row in followed if department.get(row[0], "") != apart]
+    less, more = [row for row in whole if way[row[0]] < 0], [row for row in whole if way[row[0]] > 0]
+    of_shop = Counter(shop_display_name(row[1]) for row in less)
+    of_shops: dict[str, Counter] = defaultdict(Counter)
+    for row in whole:
+        of_shops[row[1]]["all"] += 1
+        of_shops[row[1]]["less"] += way[row[0]] < 0
+    after = [row for row in since if department.get(row[0], "") != apart]
+    came_down, went_up = [row for row in after if change[row[0]] < 0], [row for row in after if change[row[0]] > 0]
+    lines = []
+    for name in sorted({department.get(row[0], "") for row in followed} - {""}):
+        of_it = [row for row in followed if department.get(row[0], "") == name]
+        if len(of_it) >= 200:
+            cut = [row for row in of_it if way[row[0]] < 0]
+            lines.append([slug_of[name], len(of_it), len(cut), sum(1 for row in of_it if way[row[0]] > 0), len({row[1] for row in cut})])
+    page = {
+        "friday": "2026-11-27", "until": "2026-11-30", "before_christmas": nights[christmas], "now": nights[today], "products": len(whole),
+        "shops": len({row[1] for row in whole}), "cheaper": len(less), "dearer": len(more), "shops_cheaper": len({row[1] for row in less}),
+        "shops_cheaper_tenth": sum(1 for count in of_shops.values() if count["all"] >= 5 and count["less"] >= 0.1 * count["all"]),
+        "typical_fall": middle([100 * (lowest[row[0]] - on(row, today)) / lowest[row[0]] for row in less]),
+        "first_shop": [*of_shop.most_common(1)[0]] if of_shop else [], "dearer_first_shop": [*Counter(shop_display_name(row[1]) for row in more).most_common(1)[0]] if more else [],
+        "since_christmas": {"products": len(after), "shops": len({row[1] for row in after}), "cheaper": len(came_down), "dearer": len(went_up),
+                            "shops_cheaper": len({row[1] for row in came_down}), "shops_dearer": len({row[1] for row in went_up})},
+        "departments": sorted(lines, key=lambda line: -line[1]),
+    }
+    print("\nFIGURES PAGE", json.dumps(page))
+    told("the page's cheaper now", less, len(whole))
+    told("the page's dearer now", more, len(whole))
+    told("the page's cheaper since before Christmas", came_down, len(after))
+    told("the page's dearer since before Christmas", went_up, len(after))
+
     # C. What the products a shop marks as reduced tonight cost before.
     marks = [row for key, row in rows.items() if key in reduced and on(row, today) is not None]
     for label, start in (("20 November", friday), ("the week before Christmas", christmas)):

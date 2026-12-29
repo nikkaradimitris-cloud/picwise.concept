@@ -4,7 +4,7 @@
 # removed from the runner before anything is read, the copies after. The repository is public: nothing here prints an address
 # or an id.
 #
-# Run: 1, 30/12: on the catalogue the night's release prepared
+# Run: 2, 30/12: the figures of the page, car tyres apart, on the catalogue the night's release prepared
 name: The January sales against Black Friday (read-only)
 on:
   push:
