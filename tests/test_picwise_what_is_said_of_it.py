@@ -86,7 +86,7 @@ class AsItIsSpeltTests(unittest.TestCase):
                 self.assertEqual((reading.concept_id, reading.filters), (kind, filters))
 
     def test_a_word_of_its_own_stays_one(self) -> None:
-        for typed in ("playstation", "starlight", "timberland", "understand", "homestead", "candlelight"):
+        for typed in ("playstation", "starlight", "timberland", "understand", "homestead", "candlelight", "overcoat", "nightdress"):
             with self.subTest(typed=typed):
                 self.assertEqual(understand_product_query(typed).tokens, (typed,))
 

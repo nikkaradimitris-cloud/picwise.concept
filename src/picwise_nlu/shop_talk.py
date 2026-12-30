@@ -12,7 +12,8 @@ import re
 # "I want a new kettle", but "i want a new balance shoe": a maker's name.
 _THE = r"(?: (?:a|an|the|some|my|good|new(?! (?:balance|era|look|rock)(?!\w))))*"
 _ASKED_FIRST_RE = re.compile(
-    r"\A(?:(?:hi|hello|please|can you|could you|help me"
+    # "Hi, i need a sofa"; a "hi vis vest" says none of it.
+    r"\A(?:(?:hi|hello)(?= (?:i|im|we|can|could|please|where|what|which|looking|show|do|is)(?!\w)) )?(?:(?:please|can you|could you|help me"
     r"|where (?:can|do|should|could) (?:i|we|you) (?:buy|get|find|order)|where to (?:buy|get|find)"
     r"|(?:what is|whats|what's|what are|which is|which are) (?:the )?(?:best|cheapest)|how much (?:is|are|does|do)"
     r"|(?:i|we|im|i'm)(?: am| are| m)? (?:need|want|after|looking for|searching for|would like)|need (?=(?:a|an|some|new) )|want (?=(?:a|an|some|new) )"

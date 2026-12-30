@@ -29,7 +29,7 @@ class WithoutShopTalkTests(unittest.TestCase):
             ("which drill should i buy", "drill"), ("what is the best drill", "drill"), ("where can i buy a cheap sofa", "cheap sofa"),
             ("i need a new kettle", "kettle"), ("i am looking for a desk", "desk"), ("show me grey sofas", "grey sofas"), ("how much is a washing machine", "washing machine"),
             ("tv price comparison", "tv"), ("sofa beds for sale near me", "sofa beds"), ("price of iphone 17", "iphone 17"), ("order perfume online", "perfume online"),
-            ("i want a new balance trainer", "new balance trainer"),
+            ("i want a new balance trainer", "new balance trainer"), ("hi i need a sofa", "sofa"), ("hello where can i buy a drill", "drill"),
         ):
             with self.subTest(typed=typed):
                 self.assertEqual(without_shop_talk(typed), (wanted, ()))
@@ -53,7 +53,7 @@ class WithoutShopTalkTests(unittest.TestCase):
     def test_a_things_own_words_stay(self) -> None:
         for typed in (
             "need for speed ps5", "order of the phoenix", "after eight mints", "free delivery", "clearance", "sale", "credit card holder", "what size tv do i need",
-            "christmas jumper", "summer dress", "boxing gloves", "delivery box", "new balance trainers", "finance book",
+            "christmas jumper", "summer dress", "boxing gloves", "delivery box", "new balance trainers", "finance book", "hi vis vest", "hi hats",
         ):
             with self.subTest(typed=typed):
                 self.assertEqual(without_shop_talk(typed), (typed, ()))

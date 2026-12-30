@@ -4453,7 +4453,18 @@ _BEFORE_A_LIGHT = frozenset("wall ceiling pendant outdoor garden kitchen bathroo
 _ALSO_BEFORE_A_THING = _SAID_OF_ANYTHING | frozenset({"bunk", "ottoman", "divan"})
 
 
-_NOT_TWO = frozenset({"understand", "withstand", "bandstand", "grandstand", "nightstand", "outstand"})
+# Words of their own that end as two would.
+_NOT_TWO = frozenset(
+    """
+    understand withstand bandstand grandstand nightstand kickstand flatbed seabed riverbed daybed daybeds sunbed sunbeds waterbed waterbeds airbed airbeds
+    overcoat overcoats undercoat topcoat raincoat raincoats housecoat greatcoat waistcoat waistcoats petticoat nightdress nightdresses sundress sundresses
+    headdress horseshoes snowshoes overshoes nightshirt nightshirts undershirt undershirts overshirt overshirts sweatshirt sweatshirts headlamp headlamps
+    sunlamp blowlamp handbag handbags sandbag sandbags airbag airbags teabag teabags beanbag beanbags saddlebag saddlebags timetable worktable turntable
+    turntables wheelchair wheelchairs armchair armchairs deckchair deckchairs pushchair pushchairs stopwatch wristwatch smartwatch overwatch jigsaw
+    jigsaws hacksaw hacksaws chainsaw chainsaws handsaw handsaws motorbike motorbikes superbike minibike undershorts boardshorts workbench
+    toadstool footstool footstools barstool barstools hairdryer
+    """.split()
+)
 
 
 def _joined_names_parted(query: str) -> str:
