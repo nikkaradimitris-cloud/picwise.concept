@@ -638,6 +638,32 @@ class PageTests(_TreeMixin, unittest.TestCase):
         for slug in ("wall-lights", "table-lamps", "ceramic-table-lamps"):
             self.assertIn(f'href="/uk/{slug}/"', listed)
 
+    def test_a_hub_inside_a_department_keeps_its_own_order(self) -> None:
+        # Golf inside the sports: the clubs first, however many more hats there are.
+        category_pages.set_tree_for_tests(tree_from({
+            "open": 1,
+            "pages": [
+                {"slug": "lights-and-more", "name": "Lights", "department": "lighting"},
+                {"slug": "lamps-to-carry", "name": "Lamps to carry", "under": "lights-and-more", "by": "type"},
+                {"slug": "table-lamps", "name": "Table lamps", "query": "table lamp", "under": "lamps-to-carry"},
+                {"slug": "wall-lights", "name": "Wall lights", "query": "wall light", "under": "lamps-to-carry"},
+            ],
+        }))
+        for slug in ("table-lamps", "wall-lights"):
+            _call(f"/uk/{slug}/")
+        self.assertGreater(category_pages.known_count("wall-lights"), category_pages.known_count("table-lamps"))
+        status, _headers, page = _call("/uk/lamps-to-carry/")
+        self.assertEqual(status, "200 OK")
+        self.assertIn("<title>Lamps to carry from UK shops — PicWise</title>", page)
+        self.assertEqual(_canonical(page), [f"{_ORIGIN}/uk/lamps-to-carry/"])
+        body = _markup(page).split("pw-gp-head", 1)[1]
+        listed = body[body.index("All kinds in lamps to carry"):]
+        self.assertLess(listed.index('href="/uk/table-lamps/"'), listed.index('href="/uk/wall-lights/"'))
+        description = html.unescape(re.search(r'<meta name="description" content="([^"]*)">', page).group(1))
+        self.assertIn("table lamps, wall lights and more", description)
+        # The department above it leads to it, its kinds beside it.
+        self.assertIn("/uk/lamps-to-carry/", _links(_call("/uk/lights-and-more/")[2]))
+
     def test_the_site_leads_to_the_open_pages(self) -> None:
         self.assertEqual(category_pages.page_href_of("Lamp"), "/uk/lighting/")
         self.assertEqual(category_pages.department_href_of("lighting"), "/uk/lighting/")
