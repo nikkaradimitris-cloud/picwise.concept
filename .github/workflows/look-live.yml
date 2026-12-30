@@ -1,7 +1,7 @@
 # What a visitor reads on the live site, asked from GitHub's runner: before and after a release. Read-only; no key, no
 # server, no shop's link. Run again: change the "Run" line and push claude/look-live.
 #
-# Run: 2026-12-30 13:44, the day's last look: that the site answers, its first page, a page and searches
+# Run: 2026-12-31 00:38, the pages that January's posts of 4 to 16/1 lead to, before they are scheduled
 name: The live site, as a visitor reads it (read-only)
 on:
   push:
@@ -18,4 +18,4 @@ jobs:
         with:
           persist-credentials: false
       - run: >-
-          python3 deployment/server/look_live.py /health / /uk/tyres /uk/perfume "trainers" "sofa" "michelin pilot sport"
+          python3 deployment/server/look_live.py /health /uk/tyres/ /uk/mattresses/ /uk/monitors/ /uk/lighting/ /uk/office-chairs/ /uk/rattan-pendant-lights/ /uk/velvet-chairs/ /uk/chandeliers/ /uk/storage-benches/ /uk/bar-stools/ /uk/boucle-chairs/ /uk-price-check
