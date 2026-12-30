@@ -36,6 +36,7 @@ from dataclasses import dataclass
 from functools import lru_cache
 from typing import Collection
 
+from picwise_nlu.common_words import SPELT_RIGHT
 from picwise_nlu.concept_understanding import (
     ACCESSORY_MARKER,
     UNCERTAIN_MARKER,
@@ -565,6 +566,8 @@ class BrandReader:
                 or word in self._words_of_several
                 or word in self.own_words
                 or is_known_english_word(word)
+                # Spelt right, and no slip of a maker's name either: "miffy" had become "Jiffy", a maker of peat pots (look 188).
+                or word in SPELT_RIGHT
             ):
                 continue
             close = self._close(word, present)

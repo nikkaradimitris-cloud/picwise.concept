@@ -125,7 +125,7 @@ mixer|KI||~mixer,~mixers,stand mixer,hand mixer,food mixer,~electric whisk,~elec
 hand_blender|KI||hand blender,immersion blender,stick blender|μίνι πίμερ,ραβδομπλέντερ
 blender|KI||blender,blenders,~smoothie maker,~smoothie makers|μπλέντερ
 mixer_grinder|KI||mixer grinder,mixer grinders,wet and dry grinder,wet and dry grinders,wet dry grinder,wet dry grinders|μύλος μπαχαρικών
-food_processor|KI||food processor,food processors|πολυμίξερ
+food_processor|KI||food processor,food processors,food chopper,food choppers,mini chopper,mini choppers,multi chopper,multi choppers,electric chopper,electric choppers,vegetable chopper,vegetable choppers|πολυμίξερ
 toaster|KI||toaster,toasters|φρυγανιέρα,φρυγανιέρες
 sandwich_toaster|KI||sandwich toaster,sandwich toasters,sandwich maker,sandwich makers,toastie maker,toastie makers,sandwich press,sandwich presses,panini press,panini presses|τοστιέρα,τοστιέρες
 kettle|KI||kettle,kettles,electric kettle|βραστήρας,βραστήρες
@@ -588,7 +588,7 @@ glassware|KI||glasses set,drinking glasses,wine glasses,drinking glass,wine glas
 mug|KI||mug,mugs,coffee mug,coffee mugs,travel mug,travel mugs|κούπα,κούπες
 coaster|KI||~coaster,~coasters,drinks coaster,drinks coasters,slate coaster,slate coasters,coaster set,coaster sets|σουβέρ
 hip_flask|KI||hip flask,hip flasks|φλασκί
-water_bottle|KI||water bottle,water bottles,drinks bottle,drinks bottles,vacuum flask,vacuum flasks,thermos flask,thermos flasks,insulated flask,insulated flasks|παγούρι,παγούρια
+water_bottle|KI||water bottle,water bottles,drinks bottle,drinks bottles,vacuum flask,vacuum flasks,thermos flask,thermos flasks|παγούρι,παγούρια
 hot_water_bottle|HE||hot water bottle,hot water bottles|θερμοφόρα,θερμοφόρες
 water_filter_jug|KI||water filter jug,filter jug|κανάτα φίλτρου νερού
 water_filter|KI||water filter system,water filter systems,water filtration system,water filtration systems,under sink water filter,under sink water filters,countertop water filter,countertop water filters,gravity water filter,gravity water filters,~water filter,~water filters|φίλτρο νερού
@@ -998,6 +998,7 @@ coffee_machine | espresso machine: espresso
 cooker | range cooker: range
 hob | induction hob: induction
 mixer | stand mixer: stand; hand mixer: hand; electric whisk: hand
+food_processor | food chopper: chopper; mini chopper: chopper; multi chopper: chopper; electric chopper: chopper; vegetable chopper: chopper
 cookware | saucepan; stock pot: stock; casserole dish: casserole; casserole pot: casserole; casserole set: casserole; casserole; cookware set: set
 chair | armchair; recliner; accent chair: accent; chaise longue: chaise; chaise lounge: chaise
 bed | divan; divan bed: divan; divan base: divan; day bed: day; daybed

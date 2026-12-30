@@ -641,7 +641,7 @@ _SEARCH_SAYS = _FOR_WHOM + _rules(
     (r"(?<!\w)thermos(?:es)?(?: flasks?)?(?!\w)", "vacuum flask"),
     (r"(?<!\w)walking pads?(?!\w)", "treadmill"),
     (r"(?<!\w)egg cooker(s?)(?!\w)", r"egg boiler\1"),
-    (r"(?<!\w)(?:(?:vegetable|veg|onion|food|salad|nut|garlic|electric|kitchen) )+choppers?(?!\w)", "chopper food processor"),
+    (r"(?<!\w)(?:veg|onion|salad|nut|garlic|kitchen) choppers?(?!\w)", "food chopper"),
     # Few titles are of pedals alone; most come with their wheel.
     (r"(?<!\w)(?:gaming|driving|(?:sim )?racing|sim) pedals?(?!\w)", "racing wheel and pedals"),
 )

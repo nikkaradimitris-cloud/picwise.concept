@@ -10,7 +10,7 @@ from __future__ import annotations
 
 # The word a kind is named by: the words that stand right before it, and those right after it, when it names no kind.
 _BEFORE: dict[str, frozenset[str]] = {
-    word: frozenset(before.split())
+    form: frozenset(before.split())
     for word, before in {
         "mouse": "mickey minnie mighty danger",
         "boiler": "egg",
@@ -26,6 +26,7 @@ _BEFORE: dict[str, frozenset[str]] = {
         "robe": "petite",
         "tie": "wire",
     }.items()
+    for form in (word, f"{word}s")
 }
 _AFTER: dict[str, frozenset[str]] = {
     word: frozenset(after.split())
