@@ -4592,14 +4592,14 @@ def _maker_is_said(product: ProviderProduct, tokens: tuple[str, ...]) -> bool:
     return first in said and len(first) > 1 and not is_known_english_word(first) and not first.isdigit()
 
 
-def _may_be_a_line(word: str, concept_id: str) -> bool:
-    """Whether the last word of a search may be a line's of the products that say it whole, and not the thing it asks for: "expert" and "eagle"
-    name no thing. "Glasses", "mask" and "cart" do, and lamps of blue glass, a badge of a gas mask and a cart's bag are none; "books" is what
-    the products are called themselves."""
-    if not names_a_thing(word) or (concept_id in _TOLD_BY_THEIR_LINE and not word.endswith("s")):
-        return True
-    called = {form for kind in broader_concepts(concept_id) for name in get_product_concepts_by_id()[kind].english for form in _word_forms(name.split()[-1])} if concept_id else set()
-    return not called.isdisjoint(_word_forms(word))
+def _is_of_a_line(word: str, concept_id: str) -> bool:
+    """Whether the last word of a search is surely said of the products that say it whole, though other products are named by it: a tyre's line,
+    or what the products are called themselves ("exercise equipment mats"). "Expert" and "eagle", which name no thing, may be so; "glasses",
+    "mask" and "cart" are not, and lamps of blue glass, a badge of a gas mask and a cart's bag are none."""
+    if concept_id in _TOLD_BY_THEIR_LINE:
+        return not (word.endswith("s") and names_a_thing(word))
+    names = [name for kind in broader_concepts(concept_id) for name in get_product_concepts_by_id()[kind].english] if concept_id else []
+    return not {form for name in names for form in _word_forms(name.split()[-1])}.isdisjoint(_word_forms(word))
 
 
 def _dominant_known_kind(rows: list[tuple[ProviderProduct, dict[str, str]]]) -> str:
@@ -4885,17 +4885,17 @@ def _select_products_by_words(
         # "WWE 2K26": the word a game's name begins with is no kind of product, whatever shelf its shop keeps it on; nor the one it
         # ends with, where one machine alone has it ("mario kart world").
         readings = {}
-    elif readings and len(units) > 1 and carrying_all and (
-        # "Hp smart tank", "titleist players", "arctic liquid freezer": a maker's line may end in a thing's name.
-        _may_be_a_line(head.terms[0], concept_id) or 2 * sum(_maker_is_said(product, tokens) for product, _fields in carrying_all) > len(carrying_all)
-    ):
+    elif readings and len(units) > 1 and carrying_all:
         # "Michelin pilot sport", "goodyear eagle", "yokohama ice guard": a pair of headphones called "... Sport" is what the last word
         # names, but the products that say all the words are tyres, 150 of them, and the page had said that nothing was found. "Draper
         # expert" and "stanley fatmax" showed one in seven of theirs, those whose shop gives no type: a line of tools is no thing either.
-        whole = sum(1 for i in readings if all(_carries(unit, haystack_at(i)) for unit in units))
-        enough = len(carrying_all) >= _A_LINE
-        if (concept_id and not whole and (enough or concept_id in _TOLD_BY_THEIR_LINE)) or (enough and whole * _A_LINE < len(carrying_all)):
-            readings = {}
+        # "Hp smart tank", "logitech mx master 3s": a maker's line may end in a thing's name, and be of two products.
+        sure = _is_of_a_line(head.terms[0], concept_id) or 2 * sum(_maker_is_said(product, tokens) for product, _fields in carrying_all) > len(carrying_all)
+        if sure or not names_a_thing(head.terms[0]):
+            whole = sum(1 for i in readings if all(_carries(unit, haystack_at(i)) for unit in units))
+            enough = len(carrying_all) >= _A_LINE
+            if (concept_id and not whole and (sure or enough)) or (enough and whole * _A_LINE < len(carrying_all)):
+                readings = {}
     chosen = chosen or sorted(readings)
     if not chosen and not concept_id:
         chosen = _on_one_shelf([(i, *members[i]) for i in whole_at], filters)

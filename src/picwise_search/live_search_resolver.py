@@ -501,7 +501,9 @@ def _nearest_of_the_maker_named(query: str, resolution: LiveSearchResolution) ->
         concept = get_product_concepts_by_id().get(str(reading.concept_id))
         maker = maker_named(query) if resolution.provider_feed_selection_status == "unsure_reading" else ()
         left = tuple(word for word in left_out if word not in maker)
-        return (f"{' '.join(maker)} {concept.english[0]}", left) if maker and left and concept is not None and concept.english else None
+        # Only where the maker opens the search: a "union jack t shirt" is not of the maker Jack.
+        opens = bool(maker) and " ".join(normalize_understanding_text(query).split()).startswith(" ".join(maker))
+        return (f"{' '.join(maker)} {concept.english[0]}", left) if opens and left and concept is not None and concept.english else None
     # "Wilson tennis balls" is a name of its own, and Wilson's golf balls are not of it.
     nearest = None if words_in_other_names(tuple(reading.tokens)) else nearest_of_a_maker(query)
     if nearest is None:

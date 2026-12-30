@@ -943,7 +943,7 @@ could not ask well, "vitamins" showed perfume, and "quilt cover" and "car cover"
     being called "... Sport", with 230 of these tyres in stock; "draper expert" showed one in seven of its tools. They are answered with the
     kind those products are, or with the first of their kinds and the others to choose. Only where that word names no thing ("expert", "eagle"), or
     is what the products are called, or the search says their maker ("hp smart tank"); a tyre's title is its maker, its line and its size alone. Lamps of blue glass are no "blue light glasses", a
-    badge no "gas mask", a cart's bag no "golf cart" (`picwise_nlu.product_nouns`, `_may_be_a_line`).
+    badge no "gas mask", a cart's bag no "golf cart" (`picwise_nlu.product_nouns`, `_is_of_a_line`).
 46. **Every product that says every word of a search with its maker's name is in its answer** (`_select_products_by_words`): a golf shoe is no
     answer to "shoes", and is to its own name ("footjoy premiere series" had shown 799 others). Where three or more say every word and two in three
     of these lie on one shelf of a kind the vocabulary does not know, they are the answer ("scorecard holder", "theraband flexbar"), as for a kind it

@@ -468,10 +468,11 @@ class ALineOfProductsTests(_Found):
         self.finds(jackets, "holder")
 
     def test_a_maker_s_line_may_end_in_a_thing_s_name(self) -> None:
-        # "Hp smart tank", "arctic liquid freezer": the maker is said, and what it calls so is meant; without the maker the word is the thing.
+        # "Hp smart tank", "logitech mx master 3s": the maker is said, and what it calls so is meant, two products of it too; without the maker
+        # the word is the thing.
         printers, tanks = "Electronics > Print, Copy, Scan & Fax > Printers, Copiers & Fax Machines", "Animals & Pet Supplies > Pet Supplies > Fish Supplies > Aquariums"
         shop = _shop((
-            *((f"Zorvex Smart Tank 7{i}05 Wireless All-in-One Colour Printer", printers, "Printers") for i in range(1, 5)),
+            *((f"Zorvex Smart Tank 7{i}05 Wireless All-in-One Colour Printer", printers, "Printers") for i in range(1, 3)),
             *((f"Testmark {i}0L Fish Tank", tanks, "Tanks") for i in range(1, 4)),
         ))
         self.finds(shop, "zorvex smart tank", "Smart Tank")

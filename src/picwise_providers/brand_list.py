@@ -349,7 +349,7 @@ _FIRST_NAMES = frozenset(
     "estee frank franck fred gabriel george georgia gianni giorgio giuseppe grace guy hannah harry helena helly henry hugo issey jack jacques james jane "
     "jean jennifer jenny jessica jimmy john johnny jonathan joseph juan judith julia julien justin karen karl kate katie kurt laura lauren leo leonard "
     "liz louis lucy lulu marc maria marie mario mark martin mary matthew max michael miss molly monica naomi nicole nina oscar paloma patrick paul paula "
-    "peter philip philipp pierre rachel ralph ray rebecca richard robert roberto roger ronald rosie sally sam samuel sarah scott sean simon sophia sophie "
+    "peter philip philipp pierre rachel ralph ray rebecca richard robert roberto roger ronald rosie sally sam samuel santa sarah scott sean simon sophia sophie "
     "stella steve steven ted thierry thomas tim tom tommy tony valentino vera victoria viktor vince vincent vivienne walter wilhelm william yves zadig".split()
 )
 
