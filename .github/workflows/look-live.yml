@@ -1,7 +1,7 @@
 # What a visitor reads on the live site, asked from GitHub's runner: before and after a release. Read-only; no key, no
 # server, no shop's link. Run again: change the "Run" line and push claude/look-live.
 #
-# Run: 2026-12-30, batch 4 of the pages: tools, golf, video games and safes, and the departments that lead to them
+# Run: 2026-12-30 04:50, the hourly look that the site answers
 name: The live site, as a visitor reads it (read-only)
 on:
   push:
@@ -18,4 +18,4 @@ jobs:
         with:
           persist-credentials: false
       - run: >-
-          python3 deployment/server/look_live.py "drill" "golf clubs" "ps5 games" "safe" "office chair" /uk/tools/ /uk/drills/ /uk/combi-drills/ /uk/socket-sets/ /uk/angle-grinders/ /uk/golf/ /uk/golf-drivers/ /uk/golf-putting-mats/ /uk/golf-shoes/ /uk/video-games/ /uk/ps5-games/ /uk/safes/ /uk/sports/ /uk/computers-and-tech/ /uk/home-appliances/ /department/tools /uk/desks/ /sitemap.xml /
+          python3 deployment/server/look_live.py "sofa" /health /uk/sofas/ /uk/drills/ /sitemap.xml /
