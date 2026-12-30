@@ -465,6 +465,8 @@ class ProviderProductSelectionResult:
     reason_codes: tuple[str, ...] = field(default_factory=tuple)
     unmatched_query_terms: tuple[str, ...] = field(default_factory=tuple)
     ambiguous_product_families: tuple[str, ...] = field(default_factory=tuple)
+    # The kinds of the products an ambiguous word is in, the largest first, where its families are other words' ("midnight bloom").
+    ambiguous_kinds: tuple[str, ...] = field(default_factory=tuple)
     required_query_terms: tuple[str, ...] = field(default_factory=tuple)
     # Set when the product the buyer means was understood as a concept. Every selected
     # product is then an instance of that concept, whatever words the feed uses for it.
@@ -4623,9 +4625,11 @@ def _ambiguous_selection(
     families: tuple[str, ...],
     dropped: tuple[_FilterUnit, ...],
     condition_request: tuple[str, ...],
+    kinds: tuple[str, ...] = (),
 ) -> ProviderProductSelectionResult:
     return ProviderProductSelectionResult(
         status="ambiguous_product_family",
+        ambiguous_kinds=kinds or families,
         matched_count=0,
         strong_matched_count=0,
         selected_products=tuple(),
@@ -4773,7 +4777,7 @@ def _select_products_by_words(
         index_of = {id(members[i][0]): i for i in chosen}
         families = _head_names_several_kinds(head, kept, ordered, readings, index_of, members)
         if families:
-            return _ambiguous_selection(families, dropped, condition_request)
+            return _ambiguous_selection(families, dropped, condition_request, _families_of([members[i] for i in chosen]))
     return _price_first_result(
         ordered,
         kept,

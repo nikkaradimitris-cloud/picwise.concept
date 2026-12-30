@@ -79,6 +79,23 @@ class SeveralKindsTests(_FeedMixin, unittest.TestCase):
         self.assertEqual((hub.provider_feed_selected_products, hub.provider_feed_ambiguous_product_families), ((), ()))
         self.assertEqual(model.understood_concept_name, "zetta 5070 laptop")
 
+    def test_names_that_find_nothing_give_way_to_the_kinds_the_word_is_in(self) -> None:
+        # "unicorn" asked between "denim unicorn" and "magical unicorn" on a page with nothing on it (the live site, 30 December 2026).
+        nothing, laptop = resolve_live_search("nothing of this name"), resolve_live_search("zetta 5070 laptop")
+
+        def one(text: str, **_kwargs: object) -> LiveSearchResolution:
+            if text == "zetta 5070 laptop":
+                return laptop
+            asked = text == "zetta 5070"
+            return replace(nothing, reason_codes=(), provider_feed_unmatched_query_terms=(),
+                           provider_feed_ambiguous_product_families=("denim zetta 5070", "magical zetta 5070") if asked else (),
+                           provider_feed_ambiguous_kinds=("laptop", "desktop pc") if asked else ())
+
+        with patch("picwise_search.live_search_resolver._resolve_one_search", side_effect=one):
+            found = resolve_live_search("zetta 5070")
+        self.assertEqual(found.understood_concept_name, "zetta 5070 laptop")
+        self.assertTrue(found.provider_feed_selected_products)
+
     def test_a_thing_of_its_own_is_not_what_has_a_place_for_one(self) -> None:
         table = replace(resolve_live_search("zetta 5070 laptop"), provider_feed_total_count=1)
         many = replace(table, provider_feed_total_count=120)

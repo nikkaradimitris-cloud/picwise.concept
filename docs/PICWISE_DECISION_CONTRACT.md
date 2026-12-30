@@ -919,9 +919,12 @@ could not ask well, "vitamins" showed perfume, and "quilt cover" and "car cover"
     still made "handball" a handbag, "horse" a hose, "chain" a chair and "poker" power, so that "adidas handball spezial" found nothing with
     six pairs in stock (look 177). **Shoes by the names people call them** are the maker's model (`everyday_words._MAKERS`): "gazelles",
     "jordans", "air force ones", "uggs", "doc martens".
+39. **A word of several things never ends on an empty page.** The page shows the largest kind's products and asks between the others (26
+    December). Where the names it asked between found nothing of their own ("denim unicorn", "magical unicorn"), the kinds of the
+    products the word is in are offered in their place: "bloom" shows the perfumes and asks for the earrings.
 
 Pinned by `tests/test_picwise_everyday_words.py` (37 too), `tests/test_picwise_first_cards.py`, `tests/test_picwise_whom_it_is_for.py` and
-`tests/test_picwise_strict_kind_reading.py`; 24 to 27 and 38 by `tests/test_picwise_words_of_30_december.py`, 28 to 30 by
+`tests/test_picwise_strict_kind_reading.py`; 24 to 27, 38 and 39 by `tests/test_picwise_words_of_30_december.py`, 28 to 30 by
 `tests/test_picwise_sizes_in_a_search.py`, 31, 33 and 34 by `tests/test_picwise_what_is_said_of_it.py`, 35 by `tests/test_picwise_own_names.py`, 36 by `tests/test_picwise_shoes_by_model.py`, 32 by
 `tests/test_picwise_shop_talk.py`.
 

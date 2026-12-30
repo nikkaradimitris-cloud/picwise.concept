@@ -235,6 +235,18 @@ class AWordSpeltRightTests(unittest.TestCase):
                 self.assertEqual(normalize_greeklish_and_typos(typed), meant)
 
 
+class AWordOfSeveralThingsTests(unittest.TestCase):
+    def test_the_kinds_of_the_products_it_is_in_are_told_with_their_names(self) -> None:
+        shop = _shop((
+            ("Fixturon Denim Unicorn", "Apparel & Accessories > Clothing > Outerwear > Coats & Jackets"),
+            ("Testmark Magical Unicorn", "Toys & Games > Toys > Dolls, Playsets & Toy Figures > Stuffed Animals"),
+        ))
+        answer = select_provider_products_for_query("unicorn", shop, shown=12)
+        self.assertEqual(answer.status, "ambiguous_product_family")
+        self.assertEqual(set(answer.ambiguous_product_families), {"denim unicorn", "magical unicorn"})
+        self.assertEqual(set(answer.ambiguous_kinds), {"jacket", "toy"})
+
+
 class ShoesByTheirShortNamesTests(_Found):
     SHOES = "Apparel & Accessories > Shoes"
 

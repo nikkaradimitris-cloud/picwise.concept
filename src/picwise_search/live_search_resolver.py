@@ -120,6 +120,7 @@ class LiveSearchResolution:
     provider_feed_unmatched_query_terms: tuple[str, ...] = field(default_factory=tuple)
     provider_feed_partially_matched_terms: tuple[tuple[str, int], ...] = field(default_factory=tuple)
     provider_feed_ambiguous_product_families: tuple[str, ...] = field(default_factory=tuple)
+    provider_feed_ambiguous_kinds: tuple[str, ...] = field(default_factory=tuple)
     # A narrower kind with no product, shown none with its switch on
     # (`picwise_providers.narrower_none`): its broader kind's name, the search the page
     # offers to try first ("vacuum cleaner"); "" for every other answer.
@@ -511,6 +512,13 @@ def _resolve_live_search(
         high=max_price,
         catalogue=loaded_prepared_at(),
     )
+    if largest is None and resolution is not None and not resolution.provider_feed_unmatched_query_terms:
+        # None of those names finds products of its own ("midnight bloom", "denim unicorn"): the kinds of the products the word is
+        # in, "bloom perfume" and "bloom earrings", in place of a page with nothing on it.
+        tried = searches_of_kinds(raw_query, families)
+        by_kind = tuple(text for text in searches_of_kinds(raw_query, resolution.provider_feed_ambiguous_kinds) if text not in tried)
+        if by_kind:
+            largest = largest_kind_first(raw_query, resolve, searches=by_kind, low=min_price, high=max_price, catalogue=loaded_prepared_at())
     if largest is not None:
         return largest
     # Of a general word the kinds its letters matched say nothing: "pet supplies" had asked between office and power
@@ -774,6 +782,7 @@ def _resolve_one_search(
     provider_feed_unmatched_query_terms: tuple[str, ...] = ()
     provider_feed_partially_matched_terms: tuple[tuple[str, int], ...] = ()
     provider_feed_ambiguous_product_families: tuple[str, ...] = ()
+    provider_feed_ambiguous_kinds: tuple[str, ...] = ()
     provider_feed_try_first = ""
     provider_feed_matched_count = 0
     provider_feed_selected_count = 0
@@ -900,6 +909,7 @@ def _resolve_one_search(
                     provider_feed_ambiguous_product_families = (
                         selection.ambiguous_product_families
                     )
+                    provider_feed_ambiguous_kinds = tuple(getattr(selection, "ambiguous_kinds", ()) or ())
                     provider_feed_try_first = str(getattr(selection, "try_first", "") or "")
                     provider_feed_matched_count = selection.matched_count
                     provider_feed_selected_count = len(selection.selected_products)
@@ -1103,6 +1113,7 @@ def _resolve_one_search(
         provider_feed_unmatched_query_terms=provider_feed_unmatched_query_terms,
         provider_feed_partially_matched_terms=provider_feed_partially_matched_terms,
         provider_feed_ambiguous_product_families=provider_feed_ambiguous_product_families,
+        provider_feed_ambiguous_kinds=provider_feed_ambiguous_kinds,
         provider_feed_try_first=provider_feed_try_first,
         provider_feed_matched_count=provider_feed_matched_count,
         provider_feed_selected_count=provider_feed_selected_count,
