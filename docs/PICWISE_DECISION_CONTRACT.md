@@ -545,9 +545,16 @@ sales figure between them. In their place:
    **Mid-priced is the middle half of the prices** (2026-12-29, the general manager, for the line to be true): where
    few products carry a code the nearest with one could stand far off, and "white desk" recommended one of £1,116,
    thirteen times the middle; of 2,145 different answers 156 had theirs over half as much again as the middle, or a
-   third less. The Recommended now comes from the middle half alone. Where none there carries a code there is none,
-   as this rule says of a search with no code at all; a switch, off until the owner's word, would recommend the one
-   nearest the middle without it (`data/recommended_switch.json`)
+   third less. The Recommended now comes from the middle half alone. Where none there carried a code there was none,
+   as this rule said of a search with no code at all, until the owner's word.
+   **With a barcode or without** (owner, 2026-12-29, asked whether to recommend the middle product even if it has no
+   barcode: «Να επιτρέψεις τα προϊόντα χωρίς barcode»; `data/recommended_switch.json`, on since 30/12 02:10 Athens):
+   the Recommended is the product nearest the middle price, a code or not; at the same distance and price the one
+   with a code. Between the first release of that night and the second the code still came first inside the middle
+   half, and moved the choice from the middle ("shelves", middle £130, one of £522.95; "office chair", middle £110,
+   one of £177.99): of 3,070 different answers 109 had theirs over half as much again as the middle or a third less,
+   now 45, those with nothing nearer (look 148). A set of two things or a vintage piece still gives its place to the
+   nearest that is neither ("The Recommended is an ordinary one of its kind", below)
 8. "more" gives the next four cheapest, "8 of 45", as often as asked, none of them
    recommended
 9. one general affiliate line in the site footer

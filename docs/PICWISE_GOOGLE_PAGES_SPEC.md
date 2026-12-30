@@ -62,7 +62,8 @@ search the page answers (`query`), the page above it (`under`), the heading that
 - **A bed's size** (`bed_sizes`): the page of mattresses and the page of beds say each British size in feet
   and in centimetres, linked to its own page, and the European ones apart; a size's own page begins with
   what the size is ("A king size mattress is 150 × 200 cm (5ft × 6ft 6in).").
-- **What a shopper has to know first** (`page_guides`, 15 pages since 27/12): a few lines and one table, on the page
+- **What a shopper has to know first** (`page_guides`, 15 pages since 27/12, 41 since the release of 30/12, 56 since
+  the second one of that night): a few lines and one table, on the page
   of the thing alone: ring sizes in millimetres, necklace lengths, what size of watch suits a wrist, what parfum and
   eau de toilette mean, how high a pendant light hangs, what chandelier suits a table, which lights may go where in a
   bathroom, lumens for watts, the height of a bar stool, the size of a dining table, will the sofa go through the
@@ -85,18 +86,22 @@ search the page answers (`query`), the page above it (`under`), the heading that
 - **The batches:** `open` in the file is the last batch open. A page of a later batch is nowhere: neither
   served, linked nor in the sitemap. Batch 1, 462 pages, since 26/12. Batch 2, 90, since 27/12: what the
   search's mend of 27/12 made possible (watches and jewellery by kind, metal, stone and maker, perfumes by
-  size and maker, storage beds by size). Batch 3, 253 of computers and their parts, waits: nearly all their
+  size and maker, storage beds by size). Batch 3, 226, since 30/12 (02:10 Athens): clothes and shoes, the garden,
+  home appliances, toys and games, more lights, jewellery by stone and shape, scents by whom they are for. Batch 4,
+  253 of computers and their parts, waits (it was batch 3 until 28/12): nearly all their
   products are Back to the Office's, and the few of a second shop were GamingKit's, left out on 27/12
   because its prices leave the VAT out; they open when a second shop of computers comes in whose prices are
-  the ones a buyer pays. Batch 4, 439, waits: the 422 sizes and seasons of tyres, whose two shops are one
-  company's, nine computer pages and eight kinds of mattress that are all The Sleep People's; they open
+  the ones a buyer pays. Batch 5, 443, waits: the 422 sizes and seasons of tyres, whose two shops are one
+  company's, nine computer pages, eight kinds of mattress that are all The Sleep People's, and four of batch 3 that
+  the last look before it opened found short; they open
   when a second company's products come in, or once Google has read the first ones well. Of the first batch
   102 pages are one company's alone or nearly (46 of tyres, 19 of mattresses, 37 of computers and lights):
   they stay, an address is for ever, and say whose the products are.
 - **A page of one shop** says its name in the first line ("269 laptops listed in stock by one UK shop, Back
   to the Office, from ..."); its title counts no shops.
 - **What the site declares** (`seo.DECLARE_TO_GOOGLE`, on since his word of 25/12): `/sitemap.xml` with the
-  open pages, its line in `robots.txt`, the home page's `Organization` and `WebSite` data. On his word of
+  open pages, each with the last night its products or prices changed (`lastmod`, from the memory of prices: `CategoryFacts.
+  changed`, since the second release of 30/12), its line in `robots.txt`, the home page's `Organization` and `WebSite` data. On his word of
   26/12, 14:12 («Άνοιξε το εσύ με το chrome») the site was verified in his Search Console with a file at its
   root (`seo.GOOGLE_PROOF_PATH`, which stays) and the sitemap given there: 473 pages found, no error. What
   else goes into Google's own tools still waits for his word.

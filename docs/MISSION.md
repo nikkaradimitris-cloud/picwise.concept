@@ -33,10 +33,12 @@ For every purchase-intent query, Picwise must:
 - never show a product the shop's feed says is out of stock (the feed's word is
   trusted; no shop page is checked)
 - return 4 choices first: exactly 1 Recommended (the middle product of the result in
-  price order, each product at the shop's own price, on offer or not, or the
-  nearest one to it that has an EAN/GTIN; a dearest product costing at least twice the
-  next one does not count towards the middle; owner, 2026-11-15; from 2026-11-01 to
-  2026-11-15 it was a product on offer whenever an offer covered one)
+  price order, each product at the shop's own price, on offer or not, with a barcode
+  or without (owner, 2026-12-29: «Να επιτρέψεις τα προϊόντα χωρίς barcode»; from
+  2026-10-16 it was the nearest one to it that has an EAN/GTIN); a dearest product
+  costing at least twice the next one does not count towards the middle; owner,
+  2026-11-15; from 2026-11-01 to 2026-11-15 it was a product on offer whenever an
+  offer covered one)
   and the 3 cheapest
 - show how many there are ("4 of 45")
 - after the Recommended, put every product cheapest first, each at the shop's own price,
