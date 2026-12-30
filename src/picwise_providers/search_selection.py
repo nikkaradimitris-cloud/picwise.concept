@@ -4956,7 +4956,7 @@ def select_provider_products_for_query(
             brand_words=brand_words,
         )
         noun = what_goes_with_it(reading)
-        if not noun or not any(noun in str(term).lower().split() for term in by_kind.unmatched_query_terms):
+        if not noun or not by_kind.selected_products or not any(noun in str(term).lower().split() for term in by_kind.unmatched_query_terms):
             return by_kind
         # None of the kind has the word: "ring holder" had listed nine hundred rings, "not holder". What goes with a thing is looked
         # for by its own words, and where the shops have none the page says so.
