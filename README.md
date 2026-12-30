@@ -20,3 +20,5 @@ comes to a batch's folder only once the owner has seen it.
 - `2027-01-overview`: one picture of each two weeks of January's posts (the reels' covers, the pins): 4 to 16 January,
   18 to 30 January; the one the day's message shows him with its question («Εικόνα»), as the daily work's prompt asks.
   `templates/build_overview.py` draws them from the covers and pins on this branch (`python3 build_overview.py IN_DIR OUT.jpg 1`, or 2).
+- `2027-01-04-batch-2`: the five charts of 4 to 15 January for Pinterest (tyre, bed sizes, monitors, bulb caps, desk; `templates/build_jan.py`, `build_jan2.py`),
+  approved with the rest of 4 to 16 January by the owner on 31 December, 00:32: the reels are in `2027-01-reels`, the photo pins in `2027-01-pins`.
