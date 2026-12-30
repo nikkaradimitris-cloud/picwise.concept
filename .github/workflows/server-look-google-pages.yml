@@ -13,7 +13,7 @@
 # The repository is public and so is this log: secrets and links never printed; counts, kinds, words of
 # titles and shops' names only.
 #
-# Run: look 171, the names the British type, on the site and with the release of 31/12
+# Run: look 172, the shoes that are trainers by their model's name alone
 name: The pages for Google, counted (read-only)
 on:
   push:
@@ -84,6 +84,7 @@ on:
       - 'deployment/server/searches_families.json'
       - 'deployment/server/look_fields.py'
       - 'deployment/server/names_british.json'
+      - 'deployment/server/look_trainers.py'
 permissions:
   contents: read
 concurrency:
@@ -184,23 +185,13 @@ jobs:
           persist-credentials: false
           ref: claude/search-mends-31-dec
           path: new
-      - name: The names the British type, on the site and with the release of 31/12
+      - name: The shoes that are trainers by their model's name alone
         env:
           PICWISE_PREPARED_CATALOGUE_FILE: ${{ runner.temp }}/look/catalogue.json.gz
           PICWISE_LOOK_FIRST: "1"
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
-          kinds=deployment/server/look_kinds_changed.py; at="$RUNNER_TEMP/look"
-          for side in old new; do python3 $kinds read "$PWD/$side" "$at/kinds-$side.json" & done
-          wait
-          echo "== the products another kind now"
-          (cd new && python3 ../$kinds changes "$at/kinds-old.json" "$at/kinds-new.json" "$at/changed-new.json")
-          (cd old && python3 ../deployment/server/look_states.py ../deployment/server/names_british.json > "$at/states-old.txt") || true
-          echo "== with the release of 31/12"
-          (cd new && PICWISE_LOOK_KINDS="$at/changed-new.json" python3 ../deployment/server/look_states.py ../deployment/server/names_british.json > "$at/states-new.txt") || true
-          cat "$at/states-new.txt"
-          echo "== found with nothing on the site as it is"
-          grep "^0|" "$at/states-old.txt" | cut -d'|' -f2 | tr '\n' ';' || true; echo
+          (cd old && python3 ../deployment/server/look_trainers.py) || true
 
       - name: Remove the copies
         if: always()
