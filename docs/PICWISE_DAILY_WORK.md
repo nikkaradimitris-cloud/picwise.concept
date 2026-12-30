@@ -97,7 +97,10 @@ manager decides, unless it is money, an account or a legal text):
 **IF THE SITE IS DOWN** (his word above). Whoever sees it, the day's work, the day's message, the watchdog or any
 session, mends it at once, before anything else, without asking; he reads of it in the next message, one line.
 
-0. It is down when `https://picwise.subby.cloud/health` fails twice, a minute apart (WebFetch, or the health run).
+0. It is down when `https://picwise.subby.cloud/health` fails twice, a minute apart. Every look is a LIVE one (owner,
+   2026-12-30, «Ναι θέλω»): the health run or `look-live.yml` (from GitHub, about a minute, no web call), or WebFetch
+   with a new address each time, `/health?look=<YYYYMMDD-HHMM>`: the plain address may come back as a stored copy, hours
+   old, that still says "ok". A tool that refuses is not a site that fell.
 1. A release under way (`gh run list --workflow server-deploy.yml --limit 3`)? One that does not answer puts the
    release before back by itself: wait for its end.
 2. Read what the server says: `gh workflow run server-health.yml --ref ccr-1361f1a7-dcpo60`, and its log.
