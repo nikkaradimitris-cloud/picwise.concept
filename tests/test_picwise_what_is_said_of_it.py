@@ -87,6 +87,14 @@ class OneForAnotherTests(unittest.TestCase):
                 reading = understand_product_query(typed)
                 self.assertEqual((reading.concept_id, reading.filters), (kind, filters))
 
+    def test_what_it_comes_in_says_nothing_of_it(self) -> None:
+        for typed, kind in (("a bottle of perfume", "perfume"), ("roll of tape", "tape"), ("bunch of artificial flowers", "flowers"), ("pair of trainers", "athletic_shoes")):
+            with self.subTest(typed=typed):
+                self.assertEqual(understand_product_query(typed).concept_id, kind)
+        self.assertEqual(understand_product_query("a bottle of perfume").filters, ())
+        shoes = _shop((("Fixturon Runner Trainers Black", "Apparel & Accessories > Shoes", "Trainers"), ("Sampleworks Trainers with a Spare Pair of Laces", "Apparel & Accessories > Shoes", "Trainers")))
+        _Found.finds(self, shoes, "pair of trainers", "Trainers")
+
     def test_a_thing_named_by_itself_stays(self) -> None:
         for typed, kind, filters in (
             ("keyboard for ipad", "keyboard", ("ipad",)), ("case for iphone 15", "phone_case", ("iphone", "15")), ("lamp for bedroom", "lamp", ("bedroom",)),

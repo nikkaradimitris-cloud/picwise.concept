@@ -2544,6 +2544,10 @@ def _filter_units(
             )
             index += 2
             continue
+        if word in {"pair", "pairs"} and kind in kinds_worn():
+            # "Pair of trainers": how trainers come.
+            index += 1
+            continue
         if word == "size" and index and filters[index - 1] in _BED_SIZES:
             # "King size bed": most titles say "5ft King", without the word.
             index += 1

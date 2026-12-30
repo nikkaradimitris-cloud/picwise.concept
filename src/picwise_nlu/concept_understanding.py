@@ -4561,6 +4561,8 @@ _SAID_IN_OTHER_WORDS = tuple(
         # A router told by its collet cuts wood; the network's has no inches.
         (r"((?:1/2|1/4|3/8)(?:\"| ?in(?:ch)?)?) router", r"\1 wood router"),
         (r"(?<!wood )router(?= (?:.* )?(?:1/2|1/4|3/8)(?:\"| ?in(?:ch)?)?(?!\w))", "wood router"),
+        # What it comes in says nothing of it: "a bottle of perfume", "roll of tape".
+        (r"\A(?:a |one )?(?:bottle|roll|bunch|can|tin|tube|jar|piece|sheet|length) of(?= \S)", ""),
         # A table for so many is one of so many seats.
         (
             r"((?:tables?|sofas?|sets?|couch|bench|furniture)) (?:for|that seats?|seats?)(?: up to)? (\d{1,2}|two|four|six|eight|ten)"
@@ -4586,7 +4588,7 @@ def _search_as_the_kinds_say_it(query: str) -> str:
     query = search_for_a_game(search_on_its_aisle(_parted_names_joined(search_in_everyday_words(size_as_one(query)))))
     for typed, said in _SAID_IN_OTHER_WORDS:
         query = typed.sub(said, query)
-    query = _one_for_another_named(query)
+    query = _one_for_another_named(query.strip())
     query = _SIM_FREE_PHONE_RE.sub("smartphone", query)
     if "sim free" in query and _PHONE_WORDS & set(query.split()):
         query = " ".join(query.replace("sim free", " ").split())
