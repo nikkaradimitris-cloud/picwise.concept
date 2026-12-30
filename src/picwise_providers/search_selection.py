@@ -1601,6 +1601,7 @@ AI_CANDIDATES = 30
 # The subset search over the buyer's words is exponential in their number.
 _MAX_RELAXABLE_FILTERS = 8
 _BARE_NUMBER_RE = re.compile(r"^\d+$")
+_A_SIZE_WORN_RE = re.compile(r"^\d{1,3}(?:\.5)?$")
 # Short forms a buyer types for the word a feed title writes in full.
 _FILTER_WORD_ALIASES = {
     "mic": ("microphone",),
@@ -1632,6 +1633,14 @@ _FILTER_WORD_ALIASES = {
     "ultrawide": ("ultra-wide", "ultra wide"),
     # "Left handed driver": a golf club's title says "Hand:Left", a pair of scissors "Left Hand".
     "handed": ("hand",),
+    # The letters of a label (`sizes._LETTERS_TYPED`), as the titles end with them: "Golf Polo - Size:L", "Hoodie - M", "Brown / XS".
+    "small": ("size:s", "size: s", "size s", "- s", "/ s"),
+    "medium": ("size:m", "size: m", "size m", "- m", "/ m"),
+    "large": ("size:l", "size: l", "size l", "- l", "/ l"),
+    "xs": ("x-small", "x small", "extra small", "extra-small"),
+    "xl": ("x-large", "x large", "extra large", "extra-large", "xlarge"),
+    "xxl": ("2xl", "xx-large", "xx large", "2x-large"),
+    "3xl": ("xxxl", "xxx-large", "3x-large"),
     # A neckline, asked for as one word (`concept_understanding._NECKLINES`), as the titles write it.
     "vneck": ("v neck", "v-neck", "v necked", "v-necked"),
     "crewneck": ("crew neck", "crew-neck", "round neck", "round-neck", "roundneck"),
@@ -1947,6 +1956,9 @@ _READ_BESIDE_ONLY = frozenset(
     new set short strong super table thick thin tiny warm wide xl xs xxl
     """.split()
 )
+
+
+_LETTERS_OF_A_LABEL = frozenset({"xs", "xl", "xxl"})
 
 
 @lru_cache(maxsize=1)
@@ -2455,13 +2467,13 @@ def _filter_units(
             # "King size bed": most titles say "5ft King", without the word.
             index += 1
             continue
-        if word == "size" and _BARE_NUMBER_RE.match(following):
+        if word == "size" and _A_SIZE_WORN_RE.match(following):
             # "Size 9 trainers": "- 9", "UK 9" and "Size:9 UK" are that size too, and it is asked for as a spec is.
             units.append(
                 _FilterUnit(
                     display=f"{sources.get(word, word)} {sources.get(following, following)}",
                     terms=(word, following),
-                    pattern=re.compile(rf"(?<!\w){_NO_DECIMALS_TAIL}{following}(?!\w)(?!\.\d)", flags=re.IGNORECASE),
+                    pattern=re.compile(rf"(?<!\w){_NO_DECIMALS_TAIL}{re.escape(following)}(?!\w)(?!\.\d)", flags=re.IGNORECASE),
                     known=True,
                 )
             )
@@ -2515,7 +2527,8 @@ def _filter_units(
                 rf"(?<!\w){not_non}{other_size}(?:{forms}){not_then}(?:[\s-]+\w+)?[\s-]+(?:{kind_names})(?!\w)",
                 flags=re.IGNORECASE,
             )
-            alone = word in _READ_BESIDE_ONLY
+            # An "XL hoodie" is a "Hoodie - XL": of what is worn it is its size, wherever the title says it.
+            alone = word in _READ_BESIDE_ONLY and not (word in _LETTERS_OF_A_LABEL and kind in kinds_worn())
             units.append(
                 _FilterUnit(
                     display=sources.get(word, word),

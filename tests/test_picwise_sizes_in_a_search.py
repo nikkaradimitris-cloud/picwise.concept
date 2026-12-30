@@ -16,7 +16,7 @@ for path in (ROOT, ROOT / "src"):
         sys.path.insert(0, str(path))
 
 from picwise_nlu.concept_understanding import normalize_spec_text, understand_product_query  # noqa: E402
-from picwise_nlu.sizes import feet_as_one, sides_said, size_as_one  # noqa: E402
+from picwise_nlu.sizes import lengths_as_one, sides_said, size_as_one  # noqa: E402
 from tests.test_picwise_words_of_30_december import _Found, _shop  # noqa: E402
 
 SHOES, CHAIRS = "Apparel & Accessories > Shoes", "Furniture > Chairs > Kitchen & Dining Room Chairs"
@@ -35,6 +35,7 @@ class AsOneTests(unittest.TestCase):
             ("120 x 60 x 75cm desk", "120x60x75cm desk"), ("8ft x 6ft shed", "8x6ft shed"), ("6.5 x 4ft shed", "6.5x4ft shed"),
             ("4ft 6 mattress", "4ft6 mattress"), ("4 foot 6 bed", "4ft6 bed"), ("4ft 6in mattress", "4ft6 mattress"),
             ("4'6 mattress", "4ft6 mattress"), ("5 foot mattress", "5ft mattress"), ("6 ft christmas tree", "6ft christmas tree"),
+            ("2 metre hdmi cable", "2m hdmi cable"), ("2 meter x 3 meter gazebo", "2x3m gazebo"), ("80 centimetre desk", "80cm desk"),
         ):
             with self.subTest(typed=typed):
                 self.assertEqual(size_as_one(typed), said)
@@ -48,13 +49,24 @@ class AsOneTests(unittest.TestCase):
                 self.assertEqual(size_as_one(typed), typed)
         self.assertEqual(size_as_one("160 x 230 in grey rug"), "160x230 in grey rug")
 
+    def test_the_letters_of_a_label(self) -> None:
+        for typed, said in (
+            ("size m golf polo", "medium golf polo"), ("golf polo size l", "golf polo large"), ("size s dress", "small dress"), ("size large t shirt", "large t shirt"),
+            ("extra large hoodie", "xl hoodie"), ("x large hoodie", "xl hoodie"), ("size xl hoodie", "xl hoodie"), ("2xl t shirt", "xxl t shirt"),
+            ("xxl t shirt", "xxl t shirt"), ("3 xl shirt", "3xl shirt"), ("xxxl shirt", "3xl shirt"), ("large rug", "large rug"), ("king size bed", "king size bed"),
+            ("size 10 boots", "size 10 boots"), ("l shaped desk", "l shaped desk"), ("4 x large plant pots", "4 x large plant pots"), ("3 x small tables", "3 x small tables"),
+        ):
+            with self.subTest(typed=typed):
+                self.assertEqual(size_as_one(typed), said)
+
     def test_a_title_says_its_feet_one_way(self) -> None:
         for title, said in (
             ("double 4ft 6in", "double 4ft6"), ("4'6\" double mattress", "4ft6 double mattress"), ("6 foot christmas tree", "6ft christmas tree"),
             ("6-ft tree", "6ft tree"), ("3ft 3 drawer bed", "3ft 3 drawer bed"), ("5'3\" x 7'7\"", "5ft3 x 7ft7"), ("2 foot rests", "2 foot rests"),
+            ("hdmi cable 2 metre", "hdmi cable 2m"), ("1.5-meter lead", "1.5m lead"), ("light meter", "light meter"),
         ):
             with self.subTest(title=title):
-                self.assertEqual(feet_as_one(title), said)
+                self.assertEqual(lengths_as_one(title), said)
         self.assertEqual(normalize_spec_text("V\u2011Neck Dress"), "V-Neck Dress")
 
     def test_the_sides_as_a_title_may_say_them(self) -> None:
@@ -106,7 +118,7 @@ class SidesTests(_Found):
 class NumbersTests(_Found):
     SHOP = _shop((
         ("Fixturon Court Trainers White Size 9", SHOES, "Trainers"), ("Fixturon Court Trainers Black Size 9", SHOES, "Trainers"),
-        ("Sampleworks Runner Trainers White Size 8", SHOES, "Trainers"),
+        ("Sampleworks Runner Trainers White Size 8", SHOES, "Trainers"), ("Sampleworks Runner Trainers Black UK 8.5", SHOES, "Trainers"),
         ('Fixturon 55" QLED TV Black', TVS, "TVs"), ('Fixturon 65" QLED TV Black', TVS, "TVs"), ('Sampleworks 55" LED TV White', TVS, "TVs"),
         ("Fixturon Cooker Hood 60cm Black", HOODS, "Cooker Hoods"), ("Fixturon Cooker Hood 90cm Black", HOODS, "Cooker Hoods"),
         ("Sampleworks Cooker Hood 60cm Steel", HOODS, "Cooker Hoods"),
@@ -119,8 +131,9 @@ class NumbersTests(_Found):
     ))
 
     def test_a_size_and_a_colour(self) -> None:
-        for typed in ("size 9 white trainers", "size 9 trainers white", "white trainers size 9", "mens size 9 white trainers"):
+        for typed in ("size 9 white trainers", "size 9 trainers white", "white trainers size 9", "mens size 9 white trainers", "uk 9 white trainers"):
             self.finds(self.SHOP, typed, "White Size 9")
+        self.finds(self.SHOP, "size 8.5 trainers", "UK 8.5")
         for typed in ("55 black tv", "55 tv black", "55 inch black tv"):
             self.finds(self.SHOP, typed, '55" QLED TV Black')
 
@@ -138,6 +151,25 @@ class NumbersTests(_Found):
         self.finds(self.SETS, "4 dining chairs grey", "Set of 4")
         self.finds(self.SETS, "2 white bedside tables", "Set of 2 Bedside")
         self.finds(self.SETS, "2 drawer bedside table", "2 Drawer")
+
+
+class LettersTests(_Found):
+    HOODIES = "Apparel & Accessories > Clothing > Activewear > Hoodies"
+    SHOP = _shop((
+        ("Fixturon Golf Polo Shirt - Navy - Size:L", "Apparel & Accessories > Clothing > Shirts & Tops", "Polo Shirts"),
+        ("Sampleworks Golf Polo Shirt - White - Size:M", "Apparel & Accessories > Clothing > Shirts & Tops", "Polo Shirts"),
+        ("Fixturon Plain Hoodie Black - XL", HOODIES, "Hoodies"), ("Sampleworks Zip Hoodie Black - M", HOODIES, "Hoodies"),
+        ("Fixturon Zip Hoodie Grey / 2XL", HOODIES, "Hoodies"), ("Sampleworks Plain Hoodie Green X-Large", HOODIES, "Hoodies"),
+    ))
+
+    def test_a_size_by_its_letter(self) -> None:
+        self.finds(self.SHOP, "size l golf polo", "Size:L")
+        self.finds(self.SHOP, "medium golf polo", "Size:M")
+        self.finds(self.SHOP, "medium black hoodie", "Black - M")
+        for typed in ("xl hoodie", "extra large hoodie", "size xl hoodie", "hoodie xl"):
+            self.finds(self.SHOP, typed, "- XL", "X-Large")
+        self.finds(self.SHOP, "xl black hoodie", "Black - XL")
+        self.finds(self.SHOP, "xxl hoodie", "2XL")
 
 
 if __name__ == "__main__":

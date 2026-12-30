@@ -35,6 +35,9 @@ _FEET_SAID_RE = re.compile(
     rf"(?<![\w.,])(\d{{1,3}}(?:\.\d)?)[\s-]?(?:ft|foot|feet)(?!\w)(?![\s-]{_OF_THE_FEET}s?(?!\w))", flags=re.IGNORECASE
 )
 
+# "2 metre cable" is a cable of 2m.
+_METRES_RE = re.compile(rf"(?<![\w.,/])({_NUMBER})[\s-]?(?:(centi|milli)?(?:metres?|meters?)|mtrs?)(?!\w)", flags=re.IGNORECASE)
+
 _SIDES_RE = re.compile(rf"^({_NUMBER})x({_NUMBER})(?:x({_NUMBER}))?(cm|mm|m|ft|inch)?$")
 _WRITTEN = {"feet": "ft", "foot": "ft", "'": "ft", "inches": "inch", "in": "inch", '"': "inch", "''": "inch"}
 _SAID_AS = {"cm": r"cms?", "mm": r"mm", "m": r"m|metres?|meters?", "ft": r"ft|['’′]", "inch": r"inch|in|[\"”″]|''"}
@@ -46,8 +49,29 @@ _BEDS_IN_FEET = {
 _SIDES_OF_A_BED = {feet: sides for sides, feet in _BEDS_IN_FEET.items()}
 
 
+# The letters on a label, as they are typed: "size m golf polo" had lost its "m", "extra large hoodie" asked for a large one. A title says
+# them its own way ("Size:L", "- M", "2XL"; `search_selection._FILTER_WORD_ALIASES`).
+_LETTERS_TYPED = tuple(
+    (re.compile(rf"(?<![\w.])(?:{typed})(?!\w)"), said)
+    for typed, said in (
+        (r"(?:size )?(?:xxx ?l(?:arge)?|3 ?xl(?:arge)?)", "3xl"), (r"(?:size )?(?:xx ?l(?:arge)?|2 ?xl(?:arge)?)", "xxl"),
+        # Not of "4 x large plant pots".
+        (r"(?:size )?(?:extra |(?<!\d )x )large|size xl", "xl"), (r"(?:size )?(?:extra |(?<!\d )x )small|size xs", "xs"),
+        (r"size (?:l|large)", "large"), (r"size (?:m|medium)", "medium"), (r"size (?:s|small)", "small"),
+    )
+)
+
+
+def _metres(text: str) -> str:
+    return _METRES_RE.sub(lambda match: f"{match.group(1)}{ {'centi': 'c', 'milli': 'm'}.get((match.group(2) or '').lower(), '')}m", text)
+
+
 def size_as_one(query: str) -> str:
-    """A normalised search with its size as one word: "135 x 190 cm mattress" is "135x190cm mattress", "4 foot 6 bed" "4ft6 bed"."""
+    """A normalised search with its size as one word: "135 x 190 cm mattress" is "135x190cm mattress", "4 foot 6 bed" "4ft6 bed", "size m
+    polo" "medium polo"."""
+    if "size" in query or "x" in query:
+        for typed, said in _LETTERS_TYPED:
+            query = typed.sub(said, query)
     if not any(char.isdigit() for char in query):
         return query
 
@@ -57,16 +81,16 @@ def size_as_one(query: str) -> str:
         numbers = "x".join(number.replace(",", ".") for number in (first, second, third) if number)
         return f"{numbers}{_WRITTEN.get(unit, unit)}"
 
-    query = _SIDES_TYPED_RE.sub(sides, query)
+    query = _SIDES_TYPED_RE.sub(sides, _metres(query))
     query = _FEET_AND_INCHES_TYPED_RE.sub(r"\1ft\2", query)
     return _FEET_TYPED_RE.sub(r"\1ft", query)
 
 
-def feet_as_one(title: str) -> str:
-    """A title with its feet written the same way: "4ft 6in" and 4'6" are "4ft6", "8 Foot" and "8-ft" are "8ft"."""
+def lengths_as_one(title: str) -> str:
+    """A title with its feet and metres written the same way: "4ft 6in" and 4'6" are "4ft6", "8 Foot" and "8-ft" "8ft", "2 Metre" "2m"."""
     if not any(char.isdigit() for char in title):
         return title
-    return _FEET_SAID_RE.sub(r"\1ft", _FEET_AND_INCHES_SAID_RE.sub(r"\1ft\2", title))
+    return _metres(_FEET_SAID_RE.sub(r"\1ft", _FEET_AND_INCHES_SAID_RE.sub(r"\1ft\2", title)))
 
 
 def _number_said(number: str) -> str:

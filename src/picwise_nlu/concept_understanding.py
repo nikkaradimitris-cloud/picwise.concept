@@ -64,7 +64,7 @@ from .everyday_words import kind_of_a_set, search_in_everyday_words, second_kind
 from .game_words import game_kinds, search_for_a_game
 from .english_number import english_other_number, english_word_in_other_number
 from .misspelling_variants import english_layout_text_to_greek
-from .sizes import feet_as_one, size_as_one
+from .sizes import lengths_as_one, size_as_one
 from .product_concepts import (
     broader_concepts,
     get_condition_request_words,
@@ -1376,6 +1376,14 @@ def _understand_product_query(query: str, greek: bool) -> ConceptReading:
             continue
         token = tokens[index]
         index += 1
+        if (
+            token in {"uk", "eu"} and "size" not in filters and index < len(tokens) and re.fullmatch(r"\d{1,2}(?:\.5)?", tokens[index])
+            and concept.concept_id in kinds_worn()
+        ):
+            # "UK 9 trainers": a size, as "size 9" is.
+            filters.append("size")
+            sources["size"] = token
+            continue
         if token in CONNECTIVE_WORDS or len(token) < 2 and not token.isdigit():
             continue
         if token in _lexicon().english_judgements and not (token == "new" and index < len(tokens) and tokens[index] in _MAKERS_NEW):
@@ -4500,6 +4508,6 @@ def normalize_spec_text(text: str) -> str:
         unit = match.group(2).lower()
         return f"{match.group(1).replace(',', '.')}{_CANONICAL_UNIT.get(unit, unit)}"
 
-    fused = _SPACED_SPEC_RE.sub(replace, feet_as_one(_fractions_in_figures(str(text or "")).translate(_HYPHENS)))
+    fused = _SPACED_SPEC_RE.sub(replace, lengths_as_one(_fractions_in_figures(str(text or "")).translate(_HYPHENS)))
     fused = _FUSED_INCH_RE.sub(lambda match: f"{match.group(1).replace(',', '.')}inch", fused)
     return _SQUARE_DRIVE_RE.sub(r"\1inch drive", fused)

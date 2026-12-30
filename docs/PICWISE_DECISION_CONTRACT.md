@@ -867,9 +867,19 @@ could not ask well, "vitamins" showed perfume, and "quilt cover" and "car cover"
 27. **Told apart by their titles, whatever shelf they stand on**: a box for keys from safes, a doorbell from cameras, a raincoat (a
     jacket too) from jackets. **A game is found by its name** with the word "game" after it ("f1 game"), and by a name that ends with a
     thing ("mario kart world").
+28. **The two sides of a size are one thing** (looks 161 and 162): "135x190 mattress" found none of the 1,096 mattresses that say
+    "135cm by 190cm" or "135cm x 190cm". Typed with or without spaces and the unit, "x" or "by", it finds every way a title writes them,
+    the longer side first too (not of a curtain, so wide and so long); a bed's size said in feet alone is that size ("4ft6" and 135 x 190).
+    "4 foot 6", "4ft 6in" and `4'6"` are 4ft6, "5 foot" 5ft; "2 foot stools", "6ft 2 seater sofa" and "2 x 4 seater sofas" are no sizes.
+29. **A number counts only what can be counted**: "size 9 white trainers", "55 black tv" and "55 samsung tv" were read as nine whites,
+    fifty-five blacks and fifty-five Samsungs, and lost both the size and the colour. A number and a colour, a cloth, a shape, whom the
+    thing is for, a maker, or a word on the other side of the kind's name are each read by itself. "Size 9" is one thing, which "UK 9",
+    "Size:9" and "- 9" say. A size with its unit left out is found with it ("55 tv" 55", "60 cooker hood" 60cm; of what is worn, inches
+    alone). Of what comes in sets the number says how many: "4 grey dining chairs" are a set of 4, not a chair with "4 legs".
 
 Pinned by `tests/test_picwise_everyday_words.py`, `tests/test_picwise_first_cards.py`, `tests/test_picwise_whom_it_is_for.py` and
-`tests/test_picwise_strict_kind_reading.py`; 24 to 27 by `tests/test_picwise_words_of_30_december.py`.
+`tests/test_picwise_strict_kind_reading.py`; 24 to 27 by `tests/test_picwise_words_of_30_december.py`, 28 and 29 by
+`tests/test_picwise_sizes_in_a_search.py`.
 
 ## Offers first, decided by the owner, 2026-11-01
 
