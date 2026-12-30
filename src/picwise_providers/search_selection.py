@@ -2117,29 +2117,36 @@ def _letter_said(word: str, kind: str) -> str:
 
 
 def _counts(word: str, kind: str) -> bool:
-    """Is the number how many of a kind sold in sets are asked for?"""
-    return kind in _SOLD_IN_SETS and bool(_BARE_NUMBER_RE.match(word)) and 2 <= int(word) <= _MOST_IN_A_SET
+    """Is the word how many of a kind sold in sets are asked for: a number, or a "pair" of them?"""
+    if kind not in _SOLD_IN_SETS and not (kind == "lamp" and word == "pair"):
+        return False
+    return word == "pair" or bool(_BARE_NUMBER_RE.match(word)) and 2 <= int(word) <= _MOST_IN_A_SET
+
+
+def _so_many(figure: str, kind_names: str) -> str:
+    """The ways a title says that so many come together: "Set of 4", "4 x", "4 Pack", "2 Grey Velvet Dining Chairs", "Pair of Bar Stools"."""
+    number = _in_words_too(figure)
+    many = "|".join(name for name in kind_names.split("|") if name.endswith("s"))
+    ways = [
+        rf"(?:sets?|packs?|pairs?|box|case|bundle)\s+of\s+{number}", rf"{number}\s?x", rf"x\s?{number}",
+        rf"{number}[\s-]?(?:packs?|pk|pcs?|pieces?|set)",
+    ]
+    if figure == "2":
+        ways += [r"pairs?(?:\s+of)?", r"twin\s+pack"]
+    if many:
+        ways.append(rf"{number}(?:\s+(?!drawers?|doors?|tier|way|light|seater)[a-z'-]+){{0,4}}\s+(?:{many})")
+    return "|".join(ways)
 
 
 def _number_said(word: str, kind: str, kind_names: str) -> str:
     """The ways a title may say a number typed by itself, as a pattern, or "" of one that is looked for as typed.
 
-    A set by how many it holds ("Set of 4", "4 x", "2 Grey Velvet Dining Chairs"): the 2 of a "2 Drawer Bedside Table" is no pair of
-    them. A size with the unit left out: "55 tv" is 55", "60 cooker hood" 60cm; of what is worn, inches alone (a 40mm belt is no size 40)."""
+    A set by how many it holds (`_so_many`): the 2 of a "2 Drawer Bedside Table" is no pair of them, and a "pair of" them is a set of 2. A
+    size with the unit left out: "55 tv" is 55", "60 cooker hood" 60cm; of what is worn, inches alone (a 40mm belt is no size 40)."""
+    if _counts(word, kind):
+        return _so_many("2" if word == "pair" else word, kind_names)
     if not kind or not _BARE_NUMBER_RE.match(word) or kind in _TYRES:
         return ""
-    if _counts(word, kind):
-        figure, word = word, _in_words_too(word)
-        many = "|".join(name for name in kind_names.split("|") if name.endswith("s"))
-        ways = [
-            rf"(?:sets?|packs?|pairs?|box|case|bundle)\s+of\s+{word}", rf"{word}\s?x", rf"x\s?{word}",
-            rf"{word}[\s-]?(?:packs?|pk|pcs?|pieces?|set)",
-        ]
-        if figure == "2":
-            ways += [r"pairs?(?:\s+of)?", r"twin\s+pack"]
-        if many:
-            ways.append(rf"{word}(?:\s+(?!drawers?|doors?|tier|way|light|seater)[a-z'-]+){{0,4}}\s+(?:{many})")
-        return "|".join(ways)
     screen = _screen_of(f"{word}inch", kind) if 5 <= int(word) <= 120 else ""
     if screen:
         return rf"{screen}|{word}"
@@ -2271,10 +2278,12 @@ _SEAT_SETS = frozenset({"table", "garden_furniture"})
 
 def _pack_pattern(number: str, kind_names: str) -> re.Pattern[str]:
     """How a title says that so many come together: "Set of 4", "(4 Pack)", "4 x", "x4", "4 Dining
-    Chairs", "4pcs"."""
+    Chairs", "4pcs"; and of two, "Pair of Dining Chairs"."""
+    pair = r"|pairs?\s+of(?!\w)" if number == "2" else ""
+    number = _in_words_too(number)
     many = rf"|{number}[\s-]+(?:\w+[\s-]+){{0,2}}(?:{kind_names})(?!\w)" if kind_names else ""
     return re.compile(
-        rf"(?<!\w)(?:(?:sets?|packs?|bundles?)\s+of\s+{number}(?!\w)"
+        rf"(?<!\w)(?:(?:sets?|packs?|bundles?)\s+of\s+{number}(?!\w){pair}"
         rf"|{number}[\s-]*(?:x|pcs?|pieces?|packs?|sets?)(?!\w)|x\s*{number}(?!\w){many})",
         flags=re.IGNORECASE,
     )

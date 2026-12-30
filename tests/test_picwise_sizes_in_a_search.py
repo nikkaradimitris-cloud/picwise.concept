@@ -190,8 +190,12 @@ class NumbersTests(_Found):
             self.finds(self.SETS, typed, "Set of 4", "4 Velvet")
         self.finds(self.SETS, "4 grey dining chairs", "Set of 4")
         self.finds(self.SETS, "4 dining chairs grey", "Set of 4")
-        self.finds(self.SETS, "2 white bedside tables", "Set of 2 Bedside")
+        for typed in ("2 white bedside tables", "pair of white bedside tables", "two bedside tables", "bedside tables pair"):
+            self.finds(self.SETS, typed, "Set of 2 Bedside")
         self.finds(self.SETS, "2 drawer bedside table", "2 Drawer")
+        stools = _shop((("Fixturon Bar Stool Grey / Set of 2", CHAIRS, "Bar Stools"), ("Sampleworks Pair of Velvet Bar Stools Grey", CHAIRS, "Bar Stools"), ("Fixturon Bar Stool Grey", CHAIRS, "Bar Stools")))
+        for typed in ("set of 2 bar stools", "2 bar stools", "pair of bar stools"):
+            self.finds(stools, typed, "Set of 2", "Pair of")
 
 
 class LettersTests(_Found):
