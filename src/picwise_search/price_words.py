@@ -74,6 +74,7 @@ _PLAIN = re.compile(rf"(?<![\w£])(?P<before>{_BEFORE}\s+)?{_amount('a')}(?:\s+m
 _MAY_FOLLOW = re.compile(r"\s*(?:$|[,;.!?]|(?:uk|with|for|in|and|that|which|or|please|only|max|delivered)\b)", re.I)
 _LOWEST_BARE = 20.0
 _LOWEST_BARE_SCREEN = 100.0
+_GIFTS = re.compile(r"\b(?:gifts?|presents?|stocking fillers?|secret santa)\b", re.I)
 _SCREENS = re.compile(r"\b(?:tvs?|televisions?|monitors?|laptops?|notebooks?|chromebooks?|tablets?|screens?|displays?|projectors?|ipads?)\b", re.I)
 _WEIGHED = re.compile(
     r"\b(?:dumb ?bells?|kettle ?bells?|bar ?bells?|weights?|weighted|plates?|blankets?|balls?|punch(?:ing)?|bags?|vests?)\b", re.I
@@ -110,7 +111,8 @@ def _value(found: re.Match[str], name: str) -> float:
 
 
 def _bare_is_a_price(query: str, found: re.Match[str], *values: float) -> bool:
-    lowest = _LOWEST_BARE_SCREEN if _SCREENS.search(query) else _LOWEST_BARE
+    # A gift "under 10" is of ten pounds; a drill "under 10" may be of ten volts.
+    lowest = _LOWEST_BARE_SCREEN if _SCREENS.search(query) else 5.0 if _GIFTS.search(query) else _LOWEST_BARE
     return min(values) >= lowest and bool(_MAY_FOLLOW.match(query, found.end()))
 
 

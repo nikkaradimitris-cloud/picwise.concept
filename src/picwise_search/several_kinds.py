@@ -16,12 +16,11 @@ from __future__ import annotations
 import re
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import replace
-from functools import lru_cache
 from html import unescape
-from pathlib import Path
 from typing import Any
 
 from picwise_nlu.concept_understanding import understand_product_query
+from picwise_nlu.product_nouns import product_nouns, words_of as _words
 
 # At most so many searches are tried for one page, about a tenth of a second each, and so many offered.
 _TRIED = 7
@@ -91,10 +90,6 @@ def asked_for_a_gift(query: str) -> str:
     return "" if _GIFT & set(re.findall(r"[a-z]+", str(query or "").lower())) else "What are you looking for?"
 
 
-def _words(text: str) -> tuple[str, ...]:
-    return tuple(word[:-1] if len(word) > 3 and word.endswith("s") else word for word in re.findall(r"[^\W_]+", text.lower()))
-
-
 def names_of(families: Iterable[str]) -> tuple[str, ...]:
     """The kinds' names as a page may say them: a shop's path of shelves ("home/storage/phones") is none, and one kind is
     named once ("bracelet", "bracelets")."""
@@ -116,33 +111,17 @@ def searches_of_kinds(query: str, families: Iterable[str]) -> tuple[str, ...]:
 # A name made of the word before the search's own that the search reads as no kind needs so many products to be offered:
 # "kvm switch", 76 of them, is one; "silent bathroom", three extractor fans, is not.
 _ENOUGH = 8
-_GOOGLE_S_LIST = Path(__file__).resolve().parents[2] / "data" / "taxonomy_sources" / "google" / "taxonomy.en-US.txt"
 
 
 # What a thing is made of, printed with, cut or used for, though Google's list has it as a thing of its own too: "leopard print", "acacia
 # wood", "cushion cut" and "wire stripping" had ended on an empty page with their dresses, sideboards, rings and pliers in stock (looks 192
-# and 193, 30 December 2026).
-_SAID_OF_THINGS = frozenset(
-    "print pattern wood leather golf living player cut link baking camping cleaning climbing cooking cutting cycling dancing fishing gardening "
-    "grooming hiking hunting measuring shaving skating skiing snowboarding stripping surfing swimming wrestling writing".split()
-)
+# and 193, 30 December 2026). Only beside another word: "climbing" alone is no plant's arch.
+_SAID_OF_THINGS = frozenset("print pattern wood leather living player cut link cooking cutting lifting stripping".split())
 
 
-@lru_cache(maxsize=1)
-def _product_nouns() -> frozenset[str]:
-    """The words things are named by, the last of each name in Google's list of products: "umbrella", "hub", "guitar";
-    no "galaxy", "rtx", "dior" or "christmas"."""
-    try:
-        lines = _GOOGLE_S_LIST.read_text(encoding="utf-8").splitlines()
-    except OSError:
-        return frozenset()
-    parts = (part for line in lines if line[:1] != "#" for part in re.split(r"\s*(?:&|,|/)\s*", line.rsplit(" > ", 1)[-1]))
-    return frozenset(words[-1] for words in map(_words, parts) if words) - _SAID_OF_THINGS
-
-
-def names_a_thing(text: str) -> bool:
-    """Whether a word of the text is one that things are named by: "costume", "poster", "tree"; not "xps" or "packout"."""
-    return any(word in _product_nouns() for word in _words(text))
+def _is_a_thing(asked: Sequence[str]) -> bool:
+    """Whether the last word of a search names a thing of its own ("umbrella", "usb hub"), and not what is said of one ("leopard print")."""
+    return bool(asked) and asked[-1] in product_nouns() and not (len(asked) > 1 and asked[-1] in _SAID_OF_THINGS)
 
 
 def _is_offered(text: str, query: str, answer: Any) -> bool:
@@ -152,7 +131,7 @@ def _is_offered(text: str, query: str, answer: Any) -> bool:
     asked = " ".join(str(query or "").lower().split())
     enough = int(getattr(answer, "provider_feed_total_count", 0) or 0) >= _ENOUGH
     if not set(_words(asked)) <= set(_words(text)) or text.lower().startswith(f"{asked} "):
-        return enough or _words(asked)[-1:] == () or _words(asked)[-1] not in _product_nouns()
+        return enough or not _is_a_thing(_words(asked))
     read = understand_product_query(text)
     if read.concept_id and (not read.filters or read.concept_id == understand_product_query(asked).concept_id):
         return True
@@ -164,7 +143,7 @@ def asks_between(query: str, families: Iterable[str], unmatched: Sequence[str]) 
     search is in no product ("roof box": "ec box", a fan), nor for a thing of its own ("umbrella": garden furniture)."""
     names, asked = names_of(families), _words(query)
     of_its_name = any(set(asked) <= set(_words(name)) for name in names)
-    if unmatched or not asked or (asked[-1] in _product_nouns() and not of_its_name):
+    if unmatched or not asked or (_is_a_thing(asked) and not of_its_name):
         return ()
     return names
 

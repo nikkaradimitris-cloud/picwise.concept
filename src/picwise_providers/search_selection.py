@@ -49,6 +49,7 @@ from picwise_nlu.concept_understanding import (
 )
 from picwise_nlu.names_of_others import words_in_other_names
 from picwise_nlu.product_concepts import broader_concepts, get_product_concepts_by_id, get_qualifiers
+from picwise_nlu.product_nouns import names_a_thing
 from picwise_nlu.sizes import carats_said, sides_said
 from picwise_taxonomy.comparison_rules import comparison_rule
 
@@ -4564,6 +4565,24 @@ def _known_kind_counts(rows: list[tuple[ProviderProduct, dict[str, str]]]) -> di
 
 # A search's last word names what it is for only where one in so many of the products that say every word of it is that thing.
 _A_LINE = 4
+# A tyre's title says its maker, its line and its size, and nothing else: "pilot sport", "ice guard".
+_TOLD_BY_THEIR_LINE = frozenset({"tyres", "motorcycle_tyres"})
+
+
+def _maker_is_said(product: ProviderProduct, tokens: tuple[str, ...]) -> bool:
+    """Whether a search says the product's maker: its brand's words, or the title's first word where the shop gives no brand."""
+    maker = normalize_spec_text(str(product.brand or "").lower()).split() or normalize_spec_text(str(product.title or "").lower()).split()[:1]
+    return bool(maker) and set(maker) <= set(tokens)
+
+
+def _may_be_a_line(word: str, concept_id: str) -> bool:
+    """Whether the last word of a search may be a line's of the products that say it whole, and not the thing it asks for: "expert" and "eagle"
+    name no thing. "Glasses", "mask" and "cart" do, and lamps of blue glass, a badge of a gas mask and a cart's bag are none; "books" is what
+    the products are called themselves."""
+    if concept_id in _TOLD_BY_THEIR_LINE or not names_a_thing(word):
+        return True
+    called = {form for kind in broader_concepts(concept_id) for name in get_product_concepts_by_id()[kind].english for form in _word_forms(name.split()[-1])} if concept_id else set()
+    return not called.isdisjoint(_word_forms(word))
 
 
 def _dominant_known_kind(rows: list[tuple[ProviderProduct, dict[str, str]]]) -> str:
@@ -4601,10 +4620,16 @@ def _families_of(rows: list[tuple[ProviderProduct, dict[str, str]]]) -> tuple[st
 _A_SHELF_FROM = 3
 
 
-def _on_one_shelf(rows: list[tuple[int, ProviderProduct, dict[str, str]]]) -> list[int]:
+def _on_one_shelf(rows: list[tuple[int, ProviderProduct, dict[str, str]]], words: tuple[str, ...]) -> list[int]:
     """The places of the products that say every word of a search, where most of them lie on one shelf of a kind the vocabulary does not
     know: "scorecard holder" and "theraband flexbar" name them as "lenovo thinkpad" names laptops, and had ended on "No products found".
-    Accessories and products nobody is sure of are not counted; none where the most are of a known kind, or fewer than three."""
+    Accessories and products nobody is sure of are not counted; none where the most are of a known kind, or fewer than three. Where the last
+    word names a thing, only the titles that say it right after the word before it count: a holder of scorecards, no jacket with a holder."""
+    if names_a_thing(words[-1] if words else ""):
+        if len(words) < 2:
+            return []
+        said = re.compile(rf"(?<!\w)(?:{'|'.join(map(re.escape, _word_forms(words[-2])))})[ -]+(?:{'|'.join(map(re.escape, _word_forms(words[-1])))})(?!\w)")
+        rows = [row for row in rows if said.search(normalize_spec_text(str(row[1].title or "").lower()))]
     shelves: dict[int, str] = {}
     for place, product, fields in rows:
         kinds = _product_concepts(product, fields)
@@ -4843,7 +4868,7 @@ def _select_products_by_words(
         # "WWE 2K26": the word a game's name begins with is no kind of product, whatever shelf its shop keeps it on; nor the one it
         # ends with, where one machine alone has it ("mario kart world").
         readings = {}
-    elif readings and len(units) > 1 and carrying_all:
+    elif readings and len(units) > 1 and carrying_all and _may_be_a_line(head.terms[0], concept_id):
         # "Michelin pilot sport", "goodyear eagle", "yokohama ice guard": a pair of headphones called "... Sport" is what the last word
         # names, but the products that say all the words are tyres, 150 of them, and the page had said that nothing was found. "Draper
         # expert" and "stanley fatmax" showed one in seven of theirs, those whose shop gives no type: a line of tools is no thing either.
@@ -4852,7 +4877,7 @@ def _select_products_by_words(
             readings = {}
     chosen = chosen or sorted(readings)
     if not chosen and not concept_id:
-        chosen = _on_one_shelf([(i, *members[i]) for i in whole_at])
+        chosen = _on_one_shelf([(i, *members[i]) for i in whole_at], filters)
     if not chosen:
         if not concept_id:
             families = _families_of(carrying_all)
@@ -4860,8 +4885,9 @@ def _select_products_by_words(
                 return _ambiguous_selection(families, tuple(), condition_request)
         else:
             understood_concept = concept_id
-            # A shoe for golf is no answer to "shoes", but it is to its own name: "footjoy premiere series" had shown 799 shoes, none of them one.
-            said_whole = frozenset(whole_at)
+            # A shoe for golf is no answer to "shoes", but it is to its own name with its maker's: "footjoy premiere series" had shown 799 shoes,
+            # none of them one. Without the maker what it is for still counts: a lamp with a sensor is no answer to "sensors".
+            said_whole = frozenset(i for i in whole_at if _maker_is_said(members[i][0], tokens))
             chosen = [
                 i
                 for i, (product, fields) in enumerate(members)

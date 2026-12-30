@@ -25,6 +25,7 @@ from picwise_nlu.concept_understanding import (
 from picwise_nlu.everyday_words import makers_in_full
 from picwise_nlu.names_of_others import words_in_other_names
 from picwise_nlu.product_concepts import get_product_concepts_by_id
+from picwise_nlu.product_nouns import names_a_thing
 from picwise_nlu.shop_talk import without_shop_talk
 from picwise_search_memory.canonical_registry import get_cached_canonical_vocabulary_registry
 from picwise_search_memory.broad_query_suggestions import (
@@ -56,7 +57,7 @@ from .general_words import general_search, one_name_of_each
 from .makers_elsewhere import known_for
 from .plain_words import for_the_search
 from .index_resolver_adapter import get_cached_offline_search_index, resolve_query_with_search_index
-from .several_kinds import asked_for_a_gift, asks_between, gift_searches, largest_kind_first, names_a_thing, searches_of_kinds
+from .several_kinds import asked_for_a_gift, asks_between, gift_searches, largest_kind_first, searches_of_kinds
 
 
 logger = logging.getLogger(__name__)
@@ -500,7 +501,8 @@ def _nearest_of_the_maker_named(query: str, resolution: LiveSearchResolution) ->
         maker = maker_named(query) if resolution.provider_feed_selection_status == "unsure_reading" else ()
         left = tuple(word for word in left_out if word not in maker)
         return (f"{' '.join(maker)} {concept.english[0]}", left) if maker and left and concept is not None and concept.english else None
-    nearest = nearest_of_a_maker(query)
+    # "Wilson tennis balls" is a name of its own, and Wilson's golf balls are not of it.
+    nearest = None if words_in_other_names(tuple(reading.tokens)) else nearest_of_a_maker(query)
     if nearest is None:
         return None
     text, maker, left = nearest
@@ -542,15 +544,12 @@ def _resolve_live_search(
     resolution = None if meant else resolve(raw_query, fitting_for)
     families = () if resolution is None else resolution.provider_feed_ambiguous_product_families
     if resolution is not None and (resolution.provider_feed_selected_products or not families):
-        near = of_the_maker_s_own(resolution)
-        if near is not None:
-            return near
         thing = "" if resolution.provider_feed_selected_products else known_for(raw_query)
         beside = resolve(thing) if thing else None
         if beside is not None and beside.provider_feed_selected_products:
             # "Casio", of whom the shops have nothing: the watches there are, and the note that no word of Casio was matched.
             return replace(beside, raw_query=raw_query, display_query=raw_query, provider_feed_unmatched_query_terms=(raw_query,))
-        return resolution
+        return of_the_maker_s_own(resolution) or resolution
     if resolution is not None and "index_status_matched" in resolution.reason_codes:
         # The vocabulary knows it as a product of its own ("usb c hub") and the shops have none: a monitor with a hub in
         # it is no answer, and neither is a question between the kinds that have one.

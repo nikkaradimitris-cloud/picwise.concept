@@ -459,6 +459,10 @@ class BrandReader:
                     return answer, tuple(span)
         return None
 
+    def named_whole(self, words: Sequence[str]) -> bool:
+        """Whether the words are a brand's whole name, and no word that says how a product is alone ("white")."""
+        return self.brands.get(brand_key(spoken(" ".join(words)))) is not None and not (len(words) == 1 and _says_how(words[0]))
+
     def alone(self, words: list[str], query: str) -> BrandAnswer | None:
         """The brands a search's words name alone: a brand's whole name, with the brands
         whose names begin with it; or, a name of no brand made of no word the search knows,

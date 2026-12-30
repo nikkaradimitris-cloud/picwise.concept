@@ -115,7 +115,8 @@ class SeveralKindsTests(_FeedMixin, unittest.TestCase):
 
     def test_a_maker_with_a_model_the_shops_do_not_have_shows_what_is_nearest_of_it(self) -> None:
         # "Dell xps" and "hankook kinergy 4s2" ended on an empty page with 40 and 90 of their makers' products in stock (30 December 2026).
-        self._serve([*_STOCK, *(_row(60 + i, f"Meadow Rope Bracelet {i}", "Bracelets", 12 + i) for i in range(1, 4))])
+        self._serve([*_STOCK, *(_row(60 + i, f"Meadow Rope Bracelet {i}", "Bracelets", 12 + i) for i in range(1, 4)),
+                     *({**_row(65 + i, f"Island Zorvex Bracelet {i}", "Bracelets", 12 + i), "brand": "Island Zorvex"} for i in range(1, 4))])
         page = _call("/search", {"q": "fixturon xps"})
         cards = [_text(card) for card in _cards(page)]
         self.assertEqual(len(cards), 4)
@@ -125,8 +126,9 @@ class SeveralKindsTests(_FeedMixin, unittest.TestCase):
         self.assertEqual(nearest_of_a_maker("fixturon chronograph xps"), ("fixturon chronograph", ("fixturon",), ("xps",)))
         self.assertEqual(nearest_of_a_maker("fixturon jpx 923"), ("fixturon", ("fixturon",), ("jpx", "923")))
         # A search that some product says whole, that names no maker, or that is a phrase with a maker's name in it, is answered as before; and
-        # so is one that asks for a thing of its own with a maker's name before it: "shark costume" is no vacuum cleaner.
-        for query in ("zorv xps", "fixturon chronograph", "fixturon", "fixturon ever after"):
+        # so is one that asks for a thing of its own with a maker's name before it: "shark costume" is no vacuum cleaner. The first word of a
+        # maker's name is no maker: "laura ashley" is not Laura Biagiotti.
+        for query in ("zorv xps", "fixturon chronograph", "fixturon", "fixturon ever after", "island zorv"):
             with self.subTest(query=query):
                 self.assertIsNone(nearest_of_a_maker(query))
         for query in ("meadow flower", "fixturon costume"):

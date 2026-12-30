@@ -462,17 +462,21 @@ class ALineOfProductsTests(_Found):
         self.finds(shop, "fixturon flexbar", "Flexbar")
         # Two that say the words are too few to say what it is for: "lamb for bedroom" is no cat tree with "Lamb Fleece".
         self.finds(shop, "zorvex rope")
+        # A thing named beside other words is not what a title says far from them, and a thing alone is not what only says it.
+        jackets = _shop(tuple((f"Testmark Scorecard Pocket Zorvex {i} with Pencil Holder", golf, "Golf") for i in range(1, 5)))
+        self.finds(jackets, "scorecard holder")
+        self.finds(jackets, "holder")
 
-    def test_a_maker_s_words_most_of_its_products_say_together(self) -> None:
+    def test_a_thing_s_own_word_is_no_line(self) -> None:
+        # "Blue light glasses" had shown lamps of blue glass, "gas mask" a lapel's badge, "golf cart" the bags for one, for a few hours of 30
+        # December 2026: nothing that says all the words is what the last one names.
+        lamps = "Home & Garden > Lighting > Lighting Fixtures"
         shop = _shop((
-            *((f"Testmark Kinergy Eco {i} ( 205/55 R1{i} 91V )", self.TYRES, "Car tyres") for i in range(5, 8)),
-            ("Testmark Ventus Prime ( 205/55 R16 91V )", self.TYRES, "Car tyres"), ("Fixturon Kinergy Zorv 4s2", self.TYRES, "Car tyres"),
+            *((f"Fixturon Pendant Light {i}, blue, glasses shade", lamps, "Pendant Lights") for i in range(1, 6)),
+            *((f"Testmark Reading Glasses +{i}", "Health & Beauty > Personal Care > Vision Care > Eyeglasses", "Reading Glasses") for i in range(1, 4)),
         ))
-        fields = build_search_catalogue(shop).new_fields
-        for others, kept in ((("kinergy", "4s2"), ("kinergy",)), (("zorv",), ()), (("kinergy", "eco", "zorv"), ("kinergy", "eco")), (("prime", "kinergy"), ("kinergy",))):
-            with self.subTest(others=others):
-                self.assertEqual(most_said_together(("testmark",), others, fields), kept)
-        self.assertIsNone(most_said_together(("sampleworks",), ("kinergy",), fields))
+        titles = [product.title for product in select_provider_products_for_query("blue light glasses", shop, shown=12).selected_products]
+        self.assertFalse([title for title in titles if "Fixturon" in title])
 
 
 class NamesThatAreSaidOtherwiseTests(unittest.TestCase):

@@ -941,16 +941,19 @@ could not ask well, "vitamins" showed perfume, and "quilt cover" and "car cover"
 45. **A line of products is no thing** (`_select_products_by_words`): the last word of a search names what it is for only where one in four of the products
     that say every word of it is that thing. "Michelin pilot sport 4" and "goodyear eagle f1" ended on "No products found", a pair of headphones
     being called "... Sport", with 230 of these tyres in stock; "draper expert" showed one in seven of its tools. They are answered with the
-    kind those products are, or with the first of their kinds and the others to choose.
-46. **Every product that says every word of a search is in its answer** (`_select_products_by_words`): a golf shoe is no answer to "shoes", and is to
-    its own name ("footjoy premiere series" had shown 799 others). Where three or more say them all and two in three of these lie on one shelf of a
-    kind the vocabulary does not know, they are the answer ("scorecard holder", "theraband flexbar"), as for a kind it knows; never accessories,
-    nor products nobody is sure of. What a thing is made of, printed with, cut or used for is no thing of its own: "leopard print", "acacia wood",
+    kind those products are, or with the first of their kinds and the others to choose. Only where that word names no thing ("expert", "eagle"), or
+    is what the products are called; a tyre's title is its maker, its line and its size alone. Lamps of blue glass are no "blue light glasses", a
+    badge no "gas mask", a cart's bag no "golf cart" (`picwise_nlu.product_nouns`, `_may_be_a_line`).
+46. **Every product that says every word of a search with its maker's name is in its answer** (`_select_products_by_words`): a golf shoe is no
+    answer to "shoes", and is to its own name ("footjoy premiere series" had shown 799 others). Where three or more say every word and two in three
+    of these lie on one shelf of a kind the vocabulary does not know, they are the answer ("scorecard holder", "theraband flexbar"), as for a kind it
+    knows; never accessories, nor products nobody is sure of; and where the last word names a thing, only titles that say it right after the word
+    before it. What a thing is made of, printed with, cut or used for is, beside another word, no thing of its own: "leopard print", "acacia wood",
     "cushion cut" and "wire stripping" ask which of their kinds is meant (`several_kinds._SAID_OF_THINGS`).
 47. **A search that names a maker is never answered without it** (`nearest_of_a_maker`): when it finds nothing, or only what another maker sells, it
     is answered with the maker's products that say the most of its words, and the note says which word none of them has: "dell xps", "hankook
-    kinergy 4s2", "puma suede classic", "nike blazer mid". Not when nothing but the maker's name is left and another word names a thing of its own:
-    "shark costume" is no vacuum cleaner. A word that products of several kinds say is no slip of a maker's name ("super mario", read as Marvo).
+    kinergy 4s2", "puma suede classic", "nike blazer mid". By the maker's whole name ("laura ashley" is not Laura Biagiotti), and not when nothing
+    but that name is left and another word names a thing of its own: "shark costume" is no vacuum cleaner. A word that products of several kinds say is no slip of a maker's name ("super mario", read as Marvo).
 
 Pinned by `tests/test_picwise_everyday_words.py` (37 too), `tests/test_picwise_first_cards.py`, `tests/test_picwise_whom_it_is_for.py` and
 `tests/test_picwise_strict_kind_reading.py`; 24 to 27, 38, 39, 41 to 43, 45 and 46 by `tests/test_picwise_words_of_30_december.py`, 40, 44 and 47 by `tests/test_picwise_several_kinds.py`, 28 to 30 by

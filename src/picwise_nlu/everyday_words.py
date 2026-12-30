@@ -675,6 +675,8 @@ _MAKERS = _rules(
     # The bottle says "1 Million"; a "1" alone is dropped from a search, and Lady Million is another perfume.
     (r"\A((?:paco )?(?:rabanne )?)(?:1|one) million\s*\Z", r"\g<1>1 million perfume"),
     (r"(?<!\w)one million(?!\w)", "1 million"),
+    # Perfumes people know by name: where the shops have none of them, perfumes with the note, and no pair of vintage earrings of the maker's.
+    (r"\A((?:bleu de|coco) (?:chanel|mademoiselle)|chanel (?:no\.? ?5|chance)|miss dior|dior sauvage)\Z", r"\1 perfume"),
     # Shoes by the names people call them, where a title gives the maker's model once and in the singular: "gazelles" had found gazebos,
     # "jordans", "air force ones" and "uggs" nothing (30 December 2026).
     (r"(?<!\w)(?:adidas )?gazelles(?!\w)", "adidas gazelle"),
