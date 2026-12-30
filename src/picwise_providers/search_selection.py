@@ -1640,6 +1640,8 @@ _FILTER_WORD_ALIASES = {
     "ultrawide": ("ultra-wide", "ultra wide"),
     # "Left handed driver": a golf club's title says "Hand:Left", a pair of scissors "Left Hand".
     "handed": ("hand",),
+    # An anklet is an "ankle bracelet" in a title, and the other way round.
+    "anklet": ("ankle",),
     # The shape of a letter, asked for as one word.
     **{f"{letter}shaped": (f"{letter} shaped", f"{letter}-shaped", f"{letter} shape", f"{letter}-shape") for letter in "acdhjlsuvw"},
     # The letters of a label (`sizes._LETTERS_TYPED`) as the titles write them; the single ones in `_letter_said`.

@@ -4574,6 +4574,12 @@ _SAID_IN_OTHER_WORDS = tuple(
         # a "work bench" one word (and no bench).
         (r"(?:sleeper (?:chairs?|sofas?)|(?<!sofa )bed (?:settees?|chairs?)|(?:pull|fold) out (?:sofas?|couch|settees?)(?! beds?))", "sofa bed"),
         (r"(?:swimming|bathing) suits?", "swimsuit"),
+        # "High tops" are trainers and no tops, the patio is the garden, a "three piece suite" a sofa set.
+        (r"hi(?:gh)? tops?(?: (?:trainers?|shoes?|sneakers?))?(?= |\Z)", "high top trainers"),
+        (r"patio (?:lights?|lighting)", "outdoor lights"),
+        (r"patio (tables?|chairs?|benches|bench|furniture)", r"garden \1"),
+        (r"(?:3|three) piece suites?", "sofa set"),
+        (r"cardis?", "cardigan"),
         (r"(?:board|swimming) shorts", "swim shorts"),
         (r"work bench(es)?", r"workbench\1"),
     )

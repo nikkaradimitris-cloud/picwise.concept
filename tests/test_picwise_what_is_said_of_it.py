@@ -74,6 +74,10 @@ class SaidOfItTests(_Found):
         for typed, kind in (
             ("loft bed", "high_sleeper"), ("chair bed", "sofa_bed"), ("sleeper chair", "sofa_bed"), ("pull out sofa", "sofa_bed"), ("sofa bed", "sofa_bed"),
             ("swimming costume", "swimwear"), ("board shorts", "swimwear"), ("work bench", None), ("office chair", "office_chair"), ("fancy dress costume", "costume"),
+            ("credenza", "sideboard"), ("airer", "clothes_airer"), ("clothes horse", "clothes_airer"), ("rattle gun", "impact_wrench"), ("hedge cutter", "hedge_trimmer"),
+            ("hose pipe", "garden_hose"), ("cot bed", "cot"), ("cot bed mattress", "mattress"), ("overcoat", "jacket"), ("boxer shorts", "underwear"), ("choker", "necklace"),
+            ("gas cooker", "cooker"), ("anklet", "bracelet"), ("snapback", "hat"), ("turtle neck", "sweater"), ("wine cooler", "refrigerator"), ("high tops", "athletic_shoes"),
+            ("patio lights", "lamp"), ("patio table", "garden_furniture"), ("patio door", "door"), ("three piece suite", "sofa"), ("hall stand", "coat_stand"),
         ):
             with self.subTest(typed=typed):
                 self.assertEqual(understand_product_query(typed).concept_id, kind)
