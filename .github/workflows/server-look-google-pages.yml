@@ -193,7 +193,7 @@ jobs:
       - name: Every search and page before and after
         env:
           PICWISE_PREPARED_CATALOGUE_FILE: ${{ runner.temp }}/look/catalogue.json.gz
-          PICWISE_LOOK_FIRST: "3"
+          PICWISE_LOOK_FIRST: "4"
           PICWISE_LOOK_GROUPS: "500"
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
