@@ -13,7 +13,7 @@
 # The repository is public and so is this log: secrets and links never printed; counts, kinds, words of
 # titles and shops' names only.
 #
-# Run: look 190, the titles' pairs of words again, a line of products being no thing
+# Run: look 191, 258 lines of products as people type them
 name: The pages for Google, counted (read-only)
 on:
   push:
@@ -189,12 +189,12 @@ jobs:
           persist-credentials: false
           ref: claude/search-mends-31-dec
           path: new
-      - name: The titles' own words whose search shows few of their products
+      - name: What each line of products is answered with
         env:
           PICWISE_PREPARED_CATALOGUE_FILE: ${{ runner.temp }}/look/catalogue.json.gz
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
-          (cd new && python3 ../deployment/server/look_pairs_found.py 4 900 --pairs)
+          (cd new && python3 ../deployment/server/look_phrases.py ../deployment/server/phrases_lines.json 1)
 
       - name: Remove the copies
         if: always()
