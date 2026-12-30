@@ -13,7 +13,7 @@
 # The repository is public and so is this log: secrets and links never printed; counts, kinds, words of
 # titles and shops' names only.
 #
-# Run: look 154, the search mends of 30/12 against the site's code: the typed things, every search kept, every page
+# Run: look 155, the smaller mends, and why a few searches find nothing
 name: The pages for Google, counted (read-only)
 on:
   push:
@@ -71,6 +71,7 @@ on:
       - 'deployment/server/look_stock_phrases.py'
       - 'deployment/server/stock_phrases.json'
       - 'deployment/server/searches_3112.json'
+      - 'deployment/server/look_one_search.py'
 permissions:
   contents: read
 concurrency:
@@ -190,7 +191,7 @@ jobs:
           at = sys.argv[1]
           read = lambda name: json.load(open(f"deployment/server/{name}.json"))
           pages = [page["query"] for page in json.load(open("new/data/category_pages.json"))["pages"] if page.get("query")]
-          every = list(dict.fromkeys(read("searches_3112") + pages + read("all_searches_0") + read("all_searches_1") + read("january_searches")))
+          every = list(dict.fromkeys(read("searches_3112") + pages))
           print(len(every), "searches")
           for half in (0, 1):
               json.dump(every[half::2], open(f"{at}/list-{half}.json", "w"))
@@ -204,6 +205,8 @@ jobs:
           python3 $look changes "$at/old.json" "$at/new.json"
           echo "== the pages answered differently, or that fail a page's rule"
           (cd new && python3 ../$look standing "$at/old.json" "$at/new.json" | grep -v "^N|")
+          echo "== why these find what they find, on the site's code and on the new"
+          for side in old new; do echo "-- $side"; (cd $side && python3 ../deployment/server/look_one_search.py "mario kart" "mario kart world" "f1 game" "f1 26" "mirror" "wall mirror" "divot tool" "glue gun" "wood saw" "left handed wedge" "left handed golf driver" "utensil" "shopping trolley" "visor" "waterproofs"); done
           echo "== what each typed search finds now"
           python3 - "$at/new.json" "$at/old.json" <<'PY2'
           import json, sys
