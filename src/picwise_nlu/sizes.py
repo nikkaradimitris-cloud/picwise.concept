@@ -62,6 +62,15 @@ _LETTERS_TYPED = tuple(
 )
 
 
+# A diamond's weight and gold's fineness: "0.50 Carat", "2.00 Ct", "18K White Gold" and "18 carat gold" are 0.50ct, 2.00ct and 18ct.
+_CARATS_RE = re.compile(rf"(?<![\w.,])({_NUMBER})[\s-]?(?:carats?|karats?|cts?|kts?)(?!\w)", flags=re.IGNORECASE)
+_GOLDS_CARATS_RE = re.compile(r"(?<![\w.,])(9|10|14|18|22|24) ?k(?=[\s/-](?:(?:9|10|14|18|22|24) ?k[\s/-])?(?:solid |yellow |white |rose )?gold(?!\w))", flags=re.IGNORECASE)
+
+
+def _carats(text: str) -> str:
+    return _GOLDS_CARATS_RE.sub(r"\1ct", _CARATS_RE.sub(r"\1ct", text))
+
+
 def _metres(text: str) -> str:
     return _METRES_RE.sub(lambda match: f"{match.group(1)}{ {'centi': 'c', 'milli': 'm'}.get((match.group(2) or '').lower(), '')}m", text)
 
@@ -81,16 +90,17 @@ def size_as_one(query: str) -> str:
         numbers = "x".join(number.replace(",", ".") for number in (first, second, third) if number)
         return f"{numbers}{_WRITTEN.get(unit, unit)}"
 
-    query = _SIDES_TYPED_RE.sub(sides, _metres(query))
+    query = _SIDES_TYPED_RE.sub(sides, _carats(_metres(query)))
     query = _FEET_AND_INCHES_TYPED_RE.sub(r"\1ft\2", query)
     return _FEET_TYPED_RE.sub(r"\1ft", query)
 
 
 def lengths_as_one(title: str) -> str:
-    """A title with its feet and metres written the same way: "4ft 6in" and 4'6" are "4ft6", "8 Foot" and "8-ft" "8ft", "2 Metre" "2m"."""
+    """A title with its feet, metres and carats written the same way: "4ft 6in" and 4'6" are "4ft6", "8 Foot" and "8-ft" "8ft", "2 Metre"
+    "2m", "18K Gold" "18ct gold"."""
     if not any(char.isdigit() for char in title):
         return title
-    return _metres(_FEET_SAID_RE.sub(r"\1ft", _FEET_AND_INCHES_SAID_RE.sub(r"\1ft\2", title)))
+    return _carats(_metres(_FEET_SAID_RE.sub(r"\1ft", _FEET_AND_INCHES_SAID_RE.sub(r"\1ft\2", title))))
 
 
 def _number_said(number: str) -> str:
@@ -126,3 +136,15 @@ def sides_said(word: str, *, one_way: bool = False, of_a_bed: bool = False) -> s
         # A bed told in feet alone, or by its width; where its centimetres are said they decide.
         pattern += rf"|\A(?!.*\d{{2,3}}(?:cm)?\s?(?:x|×|by)\s?\d{{3}}).*(?<![\w.])(?:{feet}|{first}cm)(?!\w)"
     return pattern
+
+
+_A_WEIGHT_RE = re.compile(r"^(\d+)(?:\.(\d+))?ct$")
+
+
+def carats_said(word: str) -> str:
+    """The ways a title may write so many carats, as a pattern, or "" of a word that is none: "1ct" is "1.00ct" too, "0.5ct" ".50ct"."""
+    match = _A_WEIGHT_RE.match(word)
+    if match is None:
+        return ""
+    whole, part = match.group(1), (match.group(2) or "").rstrip("0")
+    return rf"{'0?' if whole == '0' else whole}\.{part}0*ct" if part else rf"{whole}(?:\.0+)?ct"

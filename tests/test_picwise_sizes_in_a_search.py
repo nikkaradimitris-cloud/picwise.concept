@@ -143,10 +143,41 @@ class NumbersTests(_Found):
         self.finds(self.SHOP, "60 black cooker hood", "60cm Black")
         self.finds(self.SHOP, "24 mountain bike", '24"')
 
+    def test_a_size_with_the_side_it_is_of(self) -> None:
+        golf, trousers, rings = "Sporting Goods > Outdoor Recreation > Golf > Golf Clubs", "Apparel & Accessories > Clothing > Pants", "Apparel & Accessories > Jewelry > Rings"
+        shop = _shop((
+            ('Fixturon Tapered Golf Trousers - Navy - Waist:32"-Leg Length:34"', trousers, "Golf"), ('Fixturon Tapered Golf Trousers - Navy - Waist:34"-Leg Length:32"', trousers, "Golf"),
+            ('Sampleworks Chino Trousers - 32" / Pink', trousers, "Trousers"), ("Sampleworks Bookcase White 180cm", "Furniture > Shelving > Bookcases & Standing Shelves", "Bookcases"),
+            ("Sampleworks Bookcase White 120cm", "Furniture > Shelving > Bookcases & Standing Shelves", "Bookcases"), ("Fixturon Tour Sand Wedge - Hand:Right-Loft:56*", golf),
+            ("Fixturon Tour Sand Wedge - Hand:Right-Loft:54*", golf), ("Sampleworks Solitaire Ring 18K White Gold / 1.00 Carat", rings, "Rings"),
+            ("Sampleworks Halo Ring 9ct Yellow Gold / 0.50 Carat", rings, "Rings"),
+        ))
+        self.finds(shop, "32 waist trousers", "Waist:32", '32" / Pink')
+        self.finds(shop, "34 leg trousers", "Length:34")
+        self.finds(shop, "180 tall bookcase", "180cm")
+        self.finds(shop, "56 degree sand wedge", "Loft:56")
+        for typed in ("18 carat gold ring", "18ct gold ring", "18k gold ring"):
+            self.finds(shop, typed, "18K")
+        self.finds(shop, "1 carat ring", "1.00 Carat")
+        self.finds(shop, "0.5ct ring", "0.50 Carat")
+        self.finds(shop, "9 carat gold ring", "9ct")
+
+    def test_a_count_in_words(self) -> None:
+        sofas, watches = "Furniture > Sofas", "Apparel & Accessories > Jewelry > Watches"
+        shop = _shop((
+            ("Fixturon 2 Seater Sofa Grey", sofas, "Sofas"), ("Sampleworks Two Seater Sofa Blue", sofas, "Sofas"), ("Fixturon 3 Seater Sofa Grey", sofas, "Sofas"),
+            ("Fixturon Ladies Two-Tone Watch", watches, "Watches"), ("Fixturon Ladies Rose Gold Tone Watch", watches, "Watches"),
+        ))
+        for typed in ("two seater sofa", "2 seater sofa"):
+            self.finds(shop, typed, "2 Seater", "Two Seater")
+        for typed in ("two tone watch", "2 tone watch"):
+            self.finds(shop, typed, "Two-Tone")
+
     def test_how_many_of_what_comes_in_sets(self) -> None:
         for typed in ("4 dining chairs", "set of 4 dining chairs"):
             self.assertEqual(understand_product_query(typed).concept_id, "chair")
-        self.finds(self.SETS, "4 dining chairs", "Set of 4", "4 Velvet")
+        for typed in ("4 dining chairs", "four dining chairs"):
+            self.finds(self.SETS, typed, "Set of 4", "4 Velvet")
         self.finds(self.SETS, "4 grey dining chairs", "Set of 4")
         self.finds(self.SETS, "4 dining chairs grey", "Set of 4")
         self.finds(self.SETS, "2 white bedside tables", "Set of 2 Bedside")
@@ -160,12 +191,19 @@ class LettersTests(_Found):
         ("Sampleworks Golf Polo Shirt - White - Size:M", "Apparel & Accessories > Clothing > Shirts & Tops", "Polo Shirts"),
         ("Fixturon Plain Hoodie Black - XL", HOODIES, "Hoodies"), ("Sampleworks Zip Hoodie Black - M", HOODIES, "Hoodies"),
         ("Fixturon Zip Hoodie Grey / 2XL", HOODIES, "Hoodies"), ("Sampleworks Plain Hoodie Green X-Large", HOODIES, "Hoodies"),
+        ("Sampleworks Running Club Hoodie Sand/M", HOODIES, "Men's Tops"), ("Fixturon M Series Hoodie Sand - S", HOODIES, "Hoodies"),
     ))
 
     def test_a_size_by_its_letter(self) -> None:
         self.finds(self.SHOP, "size l golf polo", "Size:L")
         self.finds(self.SHOP, "medium golf polo", "Size:M")
         self.finds(self.SHOP, "medium black hoodie", "Black - M")
+        for typed in ("size m hoodie", "hoodie m", "m hoodie"):
+            self.finds(self.SHOP, typed, "Black - M", "Sand/M")
+        for query, filters in (("women s hoodie", ("women",)), ("levi s jeans", ("levi",)), ("h&m dress", ()), ("m&s dress", ()), ("dress m&s", ())):
+            with self.subTest(query=query):
+                self.assertEqual(understand_product_query(query).filters, filters)
+        self.finds(self.SHOP, "small hoodie", "Sand - S")
         for typed in ("xl hoodie", "extra large hoodie", "size xl hoodie", "hoodie xl"):
             self.finds(self.SHOP, typed, "- XL", "X-Large")
         self.finds(self.SHOP, "xl black hoodie", "Black - XL")

@@ -1052,6 +1052,9 @@ _NECKLINE_WORDS = {
 }
 
 
+_LETTER_SIZES = {"s": "small", "m": "medium", "l": "large"}
+
+
 def _neckline_at(tokens: tuple[str, ...], index: int) -> tuple[str, int]:
     """The neckline typed at a place of the search and how many words it takes, or ("", 0)."""
     if tokens[index] in _NECKLINE_WORDS:
@@ -1384,6 +1387,13 @@ def _understand_product_query(query: str, greek: bool) -> ConceptReading:
             filters.append("size")
             sources["size"] = token
             continue
+        if (
+            token in _LETTER_SIZES and index - 1 in (0, head.end) and concept.concept_id in kinds_worn()
+            and not (index < len(tokens) and len(tokens[index]) == 1 and tokens[index].isalpha())
+        ):
+            # "Hoodie m", "m hoodie": the letter of a label, right beside the name; not one of a maker's ("h&m dress") nor lost
+            # from a word ("women s dress").
+            token = _LETTER_SIZES[token]
         if token in CONNECTIVE_WORDS or len(token) < 2 and not token.isdigit():
             continue
         if token in _lexicon().english_judgements and not (token == "new" and index < len(tokens) and tokens[index] in _MAKERS_NEW):

@@ -47,7 +47,7 @@ from picwise_nlu.concept_understanding import (
     words_after_product_name,
 )
 from picwise_nlu.product_concepts import broader_concepts, get_product_concepts_by_id, get_qualifiers
-from picwise_nlu.sizes import sides_said
+from picwise_nlu.sizes import carats_said, sides_said
 from picwise_taxonomy.comparison_rules import comparison_rule
 
 from .answer_only import answer_only
@@ -1633,10 +1633,7 @@ _FILTER_WORD_ALIASES = {
     "ultrawide": ("ultra-wide", "ultra wide"),
     # "Left handed driver": a golf club's title says "Hand:Left", a pair of scissors "Left Hand".
     "handed": ("hand",),
-    # The letters of a label (`sizes._LETTERS_TYPED`), as the titles end with them: "Golf Polo - Size:L", "Hoodie - M", "Brown / XS".
-    "small": ("size:s", "size: s", "size s", "- s", "/ s"),
-    "medium": ("size:m", "size: m", "size m", "- m", "/ m"),
-    "large": ("size:l", "size: l", "size l", "- l", "/ l"),
+    # The letters of a label (`sizes._LETTERS_TYPED`) as the titles write them; the single ones in `_letter_said`.
     "xs": ("x-small", "x small", "extra small", "extra-small"),
     "xl": ("x-large", "x large", "extra large", "extra-large", "xlarge"),
     "xxl": ("2xl", "xx-large", "xx large", "2x-large"),
@@ -2038,7 +2035,10 @@ def _screen_of(word: str, kind: str) -> str:
 
 # The words that describe and are counted too: "3 light pendant", a "2 set".
 _DESCRIBE_AND_ARE_COUNTED = frozenset({"light", "set", "bundle", "twin", "double", "single"})
-_SAID_OF_A_SIZE = frozenset({"deep", "high", "drop", "length", "width", "height", "diameter", "waist", "collar"})
+# What a number is of, and a title seldom says: "180 tall bookcase" is one of 180cm, a "56 degree wedge" a "Loft:56*".
+_SAID_OF_A_SIZE = frozenset(
+    "deep high tall wide long drop length width height depth diameter waist leg chest collar degree degrees".split()
+)
 
 
 def _never_counted(word: str) -> bool:
@@ -2062,13 +2062,51 @@ _COUNTED_PARTS = frozenset(
     seater seaters seat seats person people man door doors drawer drawers piece pieces pack packs pcs tier tiers shelf shelves burner burners
     light lights lamp lamps way gang step steps panel panels slot slots slice slices port ports zone zones speed speeds hole holes ring rings
     string strings blade blades cup cups place places month months year years pound pounds bit bits key keys button buttons player players
-    game games set sets pair pairs hob hobs head heads arm arms leg legs plug plugs socket sockets
+    game games set sets pair pairs hob hobs head heads arm arms leg legs plug plugs socket sockets tone tones
     """.split()
 )
 _TYRES = frozenset({"tyres", "motorcycle_tyres"})
 _MOST_IN_A_SET = 24
 # The units a buyer leaves out: "60 cooker hood", "55 tv", "16 kettlebell", "sauvage 100".
 _UNITS_LEFT_OUT = "cm|mm|inch|kg|g|ml|l|ct|w|v|gb|tb|hz|tog"
+
+
+_IN_FIGURES = {
+    "two": "2", "three": "3", "four": "4", "five": "5", "six": "6", "seven": "7", "eight": "8", "nine": "9", "ten": "10", "twelve": "12",
+}
+_IN_WORDS = {figure: name for name, figure in _IN_FIGURES.items()}
+
+
+def _in_words_too(number: str) -> str:
+    """A count as a title may write it: "2 Seater" and "Two Seater"."""
+    return rf"(?:{number}|{_IN_WORDS[number]})" if number in _IN_WORDS else number
+
+
+_A_SIZE_OF_TWO_FIGURES_RE = re.compile(r"^\d{2,4}$")
+_SIDES_OF_A_BODY = {"waist": "w", "leg": "l", "chest": "c", "collar": ""}
+
+
+def _size_of_a_side(number: str, said: str) -> str:
+    """How a title gives a size typed with what it is of: "180 tall" is 180cm, whatever the title says of it; "32 waist" is the waist's
+    of `Waist:32"-Leg Length:34"`, or the one size a title gives."""
+    size = rf"(?<!\w){_NO_DECIMALS_TAIL}{number}(?:cm|mm|inch|ft|m)?(?!\w)(?!\.\d)"
+    if said not in _SIDES_OF_A_BODY:
+        return size
+    letter = rf"|(?<!\w){_SIDES_OF_A_BODY[said]}{number}(?!\w)" if _SIDES_OF_A_BODY[said] else ""
+    named = rf"(?<!\w){said}(?: length| size)?\W{{0,2}}"
+    return rf"{named}{number}(?:inch)?(?!\w){letter}|\A(?!.*{named}\d).*{size}"
+
+
+# The one letter of a label: "Size:L", "- M", "Sand/S", at the end of a title or before its next part.
+_LETTER_OF = {"small": "s", "medium": "m", "large": "l"}
+_ALSO_BY_THE_LETTER = frozenset({"motorcycle_suit", "moto_helmet", "helmet", "bicycle_helmet"})
+
+
+def _letter_said(word: str, kind: str) -> str:
+    """The ways a title of what is worn may say its size, small, medium or large, as a pattern, or "" of any other word or kind."""
+    if word not in _LETTER_OF or not (kind in kinds_worn() or kind in _ALSO_BY_THE_LETTER):
+        return ""
+    return rf"{word}|(?:size\W{{0,2}}|(?<=[-/\s])\s?){_LETTER_OF[word]}(?=\s*(?:$|[-/|,)]))"
 
 
 def _counts(word: str, kind: str) -> bool:
@@ -2084,12 +2122,13 @@ def _number_said(word: str, kind: str, kind_names: str) -> str:
     if not kind or not _BARE_NUMBER_RE.match(word) or kind in _TYRES:
         return ""
     if _counts(word, kind):
+        figure, word = word, _in_words_too(word)
         many = "|".join(name for name in kind_names.split("|") if name.endswith("s"))
         ways = [
             rf"(?:sets?|packs?|pairs?|box|case|bundle)\s+of\s+{word}", rf"{word}\s?x", rf"x\s?{word}",
             rf"{word}[\s-]?(?:packs?|pk|pcs?|pieces?|set)",
         ]
-        if word == "2":
+        if figure == "2":
             ways += [r"pairs?(?:\s+of)?", r"twin\s+pack"]
         if many:
             ways.append(rf"{word}(?:\s+(?!drawers?|doors?|tier|way|light|seater)[a-z'-]+){{0,4}}\s+(?:{many})")
@@ -2479,9 +2518,25 @@ def _filter_units(
             )
             index += 2
             continue
+        if kind and _A_SIZE_OF_TWO_FIGURES_RE.match(word) and following in _SAID_OF_A_SIZE and (word, following) not in apart:
+            units.append(
+                _FilterUnit(
+                    display=f"{sources.get(word, word)} {sources.get(following, following)}",
+                    terms=(word, following),
+                    pattern=re.compile(_size_of_a_side(word, following), flags=re.IGNORECASE | re.DOTALL),
+                    known=True,
+                    fields=_TITLE_ALONE,
+                )
+            )
+            index += 2
+            continue
+        # "Two seater sofa", "four dining chairs": how many, in figures; a title writes it either way.
+        typed = word
+        if word in _IN_FIGURES and (following in _COUNTED_PARTS or _counts(_IN_FIGURES[word], kind)):
+            word = _IN_FIGURES[word]
         if (
             _BARE_NUMBER_RE.match(word) and following.isalpha()
-            and (word, following) not in apart and not _never_counted(following)
+            and (typed, following) not in apart and not _never_counted(following)
             and (following in _COUNTED_PARTS or not _counts(word, kind))
         ):
             noun = "|".join(re.escape(form) for form in _word_forms(following))
@@ -2491,10 +2546,10 @@ def _filter_units(
             seats = rf"|(?<!\w){word}\s+(?:[a-z-]+\s+){{0,3}}(?:chairs|stools)(?!\w)" if following in _SEATS and kind in _SEAT_SETS else ""
             units.append(
                 _FilterUnit(
-                    display=f"{sources.get(word, word)} {sources.get(following, following)}",
-                    terms=(word, following),
+                    display=f"{sources.get(typed, typed)} {sources.get(following, following)}",
+                    terms=(typed, following),
                     pattern=re.compile(
-                        rf"(?<!\w){_NO_DECIMALS_TAIL}{word}(?:\s*\+\s*\d+)?{between}(?:{noun})(?!\w){seats}", flags=re.IGNORECASE
+                        rf"(?<!\w){_NO_DECIMALS_TAIL}{_in_words_too(word)}(?:\s*\+\s*\d+)?{between}(?:{noun})(?!\w){seats}", flags=re.IGNORECASE
                     ),
                     known=True,
                     by_words=not seats,
@@ -2502,7 +2557,7 @@ def _filter_units(
             )
             index += 2
             continue
-        number = _number_said(word, kind, kind_names)
+        number = _number_said(word, kind, kind_names) or carats_said(word) or _letter_said(word, kind)
         forms = _screen_of(word, kind) or number or "|".join(re.escape(form) for form in _word_forms(word))
         # A "non-modular" power supply is no modular one, unless the search says "non" itself; nor does a
         # "Double Bed | No Mattress" come with one ("double bed and mattress"), nor is a downlight "not dimmable" a dimmable one.
@@ -2561,7 +2616,7 @@ def _filter_units(
                 unless=_unless(word, kind),
                 # A shop's "Boys' Clothes" hold grown-ups' caps too: of what is worn, the title says that it is a child's. And how many come
                 # together: not "4 legs" before a shelf of "Dining Chairs".
-                fields=_TITLE_ALONE if word in _ASK_FOR_A_CHILDS and kind in kinds_worn() or _counts(word, kind)
+                fields=_TITLE_ALONE if word in _ASK_FOR_A_CHILDS and kind in kinds_worn() or _counts(word, kind) or _letter_said(word, kind)
                 else _KIND_PHRASE_FIELDS if word in COLOURS else _FILTER_FIELDS,
                 a_colour_among=frozenset(filters) if word in COLOURS else frozenset(),
                 first_colour=colours_in_turn and word in COLOURS,
