@@ -143,7 +143,7 @@ nursing_chair|FU|chair|nursing chair,nursing chairs,nursery chair,nursery chairs
 chair|FU||chair,chairs,armchair,armchairs,recliner,recliners,accent chair,accent chairs,chaise longue,chaise longues,chaise lounge,chaise lounges|καρέκλα,καρέκλες
 desk|FU||desk,desks,computer desk,office desk,computer table,computer tables,study table,study tables,writing table,writing tables,~bureau,~bureaus|γραφείο υπολογιστή,γραφεία υπολογιστή,γραφείο,γραφεία
 sofa|FU||sofa,sofas,couch,settee|καναπές,καναπέδες
-sofa_bed|FU|sofa|sofa bed,sofa beds,chair bed,chair beds,chairbed,chairbeds,futon,futons|καναπές κρεβάτι,καναπέδες κρεβάτι
+sofa_bed|FU|sofa|sofa bed,sofa beds,chair bed,chair beds,chairbed,chairbeds,~futon,~futons|καναπές κρεβάτι,καναπέδες κρεβάτι
 sofa_cover|FU||sofa cover,sofa covers,sofa slipcover,sofa slipcovers,slipcover,slipcovers,couch cover,couch covers,settee cover,settee covers,armchair cover,armchair covers,chair cover,chair covers,dining chair cover,dining chair covers|κάλυμμα καναπέ,καλύμματα καναπέ
 bed|FU||bed,beds,bed frame,bed frames,divan,divans,divan bed,divan beds,divan base,divan bases,bedstead,bedsteads,bed base,bed bases,day bed,day beds,daybed,daybeds|κρεβάτι,κρεβάτια
 mid_sleeper|FU|bed|mid sleeper,mid sleepers,midsleeper,midsleepers,mid sleeper bed,mid sleeper beds,midsleeper bed,midsleeper beds|υπερυψωμένο κρεβάτι
