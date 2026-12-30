@@ -219,10 +219,13 @@ NOT_A_PERSON = re.compile(
 # The readers of search engines, by the name they give, and the pages given to them.
 READERS = (("google", re.compile(r"googlebot|google-inspectiontool", re.IGNORECASE)), ("bing", re.compile(r"bingbot", re.IGNORECASE)))
 GIVEN = "/uk/"
+# Who asks for the site's lists beside them: the hub that is told when the feed changes, and the readers of feeds it tells (WebSub).
+LIST_READERS = (*READERS, ("the feed's hub", re.compile(r"pubsubhubbub", re.IGNORECASE)), ("a feeds' reader", re.compile(r"feedfetcher|feedburner|feedly", re.IGNORECASE)))
+A_LIST = re.compile(r"/(?:robots\.txt|sitemap(?:-\d+)?\.xml|new-pages\.xml)")
 # A line of gunicorn's access log: '127.0.0.1 - - [25/Dec/2026:22:58:20 +0000] "GET /search?q=kettle
 # HTTP/1.1" 200 51234 "referrer" "browser"'.
 ACCESS_LINE = re.compile(
-    r'\[(?P<day>\d{2}/[A-Za-z]{3}/\d{4}):[^\]]*\] "(?P<method>[A-Z]+) (?P<target>\S+) [^"]*" '
+    r'\[(?P<day>\d{2}/[A-Za-z]{3}/\d{4}):(?P<clock>\d{2}:\d{2})?[^\]]*\] "(?P<method>[A-Z]+) (?P<target>\S+) [^"]*" '
     r'(?P<status>\d{3}) \S+ "(?P<referrer>[^"]*)" "(?P<agent>[^"]*)"'
 )
 # Not pages a person reads: files, the page's own reports, the server's notes, the shops' button.
@@ -364,7 +367,26 @@ def _new_each_day(by_day: dict[date, set[str]]) -> str:
     return ", ".join(told)
 
 
-def given_pages_summary(lines: Iterable[str], since: date, today: date) -> list[str]:
+def lists_asked(lines: Iterable[str], since: date, today: date) -> str:
+    """Which of the site's lists each search engine's reader took, how many times and when last (UTC): a page that is in no list it has taken
+    is one it may not know of."""
+    taken: dict[str, dict[str, list[datetime]]] = {name: {} for name, _mark in LIST_READERS}
+    for line in lines:
+        found = ACCESS_LINE.search(line)
+        path = urllib.parse.urlsplit(found.group("target")).path if found else ""
+        if not A_LIST.fullmatch(path) or found.group("status") not in ("200", "304"):
+            continue
+        reader = next((name for name, mark in LIST_READERS if mark.search(found.group("agent"))), "")
+        when = datetime.strptime(f"{found.group('day')} {found.group('clock') or '00:00'}", "%d/%b/%Y %H:%M")
+        if reader and since <= when.date() <= today:
+            taken[reader].setdefault(path, []).append(when)
+    return "; ".join(
+        f"{name} " + ", ".join(f"{path} {len(times)} (last {max(times):%-d/%-m %H:%M})" for path, times in sorted(held.items()))
+        for name, held in taken.items() if held
+    ) or "none"
+
+
+def given_pages_summary(lines: list[str], since: date, today: date) -> list[str]:
     """Of the pages given to Google (`GIVEN`), from `since` to this moment: how many different ones the
     search engines' readers have read, and the people who came to them, by source. Numbers only."""
     read: dict[str, set[str]] = {name: set() for name, _mark in READERS}
@@ -414,6 +436,7 @@ def given_pages_summary(lines: Iterable[str], since: date, today: date) -> list[
         ),
         f"google, day by day under {GIVEN}: " + (_new_each_day(by_day) or "none") + "; what else it asked: "
         + (", ".join(f"{name} {count}" for name, count in sorted(beside.items(), key=lambda row: (-row[1], row[0]))) or "nothing"),
+        f"the site's lists taken, {told}: {lists_asked(lines, since, today)}",
         f"the pages under {GIVEN}, {told}: {people} asked by browsers, {sum(came.values())} arrivals from outside" + (f" ({sources})" if sources else ""),
     ]
 
