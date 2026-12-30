@@ -254,6 +254,10 @@ _CONNECTIVE_TOKENS = frozenset(
 )
 
 
+# Of a reading's own words, "without" is kept: what follows it is what the thing is not to have (`_NOT_SO`).
+_SAYS_NOTHING = _CONNECTIVE_TOKENS - {"without"}
+
+
 _MAX_RELAXABLE_TOKENS = 8
 
 
@@ -1633,6 +1637,8 @@ _FILTER_WORD_ALIASES = {
     "ultrawide": ("ultra-wide", "ultra wide"),
     # "Left handed driver": a golf club's title says "Hand:Left", a pair of scissors "Left Hand".
     "handed": ("hand",),
+    # The shape of a letter, asked for as one word.
+    **{f"{letter}shaped": (f"{letter} shaped", f"{letter}-shaped", f"{letter} shape", f"{letter}-shape") for letter in "acdhjlsuvw"},
     # The letters of a label (`sizes._LETTERS_TYPED`) as the titles write them; the single ones in `_letter_said`.
     "xs": ("x-small", "x small", "extra small", "extra-small"),
     "xl": ("x-large", "x large", "extra large", "extra-large", "xlarge"),
@@ -2273,8 +2279,8 @@ def _pack_pattern(number: str, kind_names: str) -> re.Pattern[str]:
     )
 
 
-# "Non" and "not" before a word of the search say that the product is not so.
-_NOT_SO = frozenset({"non", "not"})
+# "Non", "not", "no" and "without" before a word of the search say that the product is not so, or has none.
+_NOT_SO = frozenset({"non", "not", "no", "without"})
 # A child under three, as a search says it and as a title does: what is small is not for it (a miniature stood first for "toys for
 # 1 year old", look 121 of 27 December 2026), so only a toy that says it is for the smallest answers.
 _UNDER_THREE_ASKED_RE = re.compile(
@@ -2438,10 +2444,19 @@ def _filter_units(
                 _FilterUnit(
                     display=f"{sources.get(word, word)} {sources.get(following, following)}",
                     terms=(word, following),
-                    pattern=re.compile(rf"(?<!\w)(?:non|not|no)[\s-]*(?:{said})(?!\w)", flags=re.IGNORECASE),
+                    pattern=re.compile(
+                        rf"(?<!\w)(?:non|not|no|without|excluding|excl\.?)[\s-]*(?:an?\s+|the\s+)?(?:{said})(?:e?d)?(?!\w)|(?<!\w)(?:{said})[\s-]?(?:free|less)(?!\w)"
+                        rf"|(?<!\w)(?:{said})\s+(?:not\s+included|excluded|sold\s+separately)(?!\w)"
+                        # A bed that says nothing of a mattress has none; a freezer that says nothing of frost may well have it.
+                        + (rf"|\A(?!.*(?<!\w)(?:{said})(?!\w))" if word == "without" else ""),
+                        flags=re.IGNORECASE | re.DOTALL,
+                    ),
                     known=True,
                     fields=_TITLE_ALONE,
-                    unless=re.compile(rf"(?<!\w)(?<!\bnon[\s-])(?<!\bnot\s)(?<!\bno\s)(?:{said})(?!\w)", flags=re.IGNORECASE),
+                    unless=re.compile(
+                        rf"(?<!\w)(?<!\bnon[\s-])(?<!\bnot\s)(?<!\bno\s)(?<!\bwithout\s)(?<!\bexcluding\s)(?:{said})(?!\w)(?![\s-]?(?:free|less)(?!\w))",
+                        flags=re.IGNORECASE,
+                    ),
                     by_words=False,
                 )
             )
@@ -2569,8 +2584,11 @@ def _filter_units(
             noun = "|".join(re.escape(form) for form in _word_forms(following))
             # What comes with a table is counted with its colour and cloth: "& 4 Velvet Grey Chairs".
             between = r"[\s-]+(?:[a-z]+[\s-]+){0,3}" if following in _COUNTED_WITH_ITS_COLOUR else r"[\s-]*"
-            # A table for six is sold "+ 6 Chairs" too.
-            seats = rf"|(?<!\w){word}\s+(?:[a-z-]+\s+){{0,3}}(?:chairs|stools)(?!\w)" if following in _SEATS and kind in _SEAT_SETS else ""
+            # A table for six is sold "+ 6 Chairs" too, and "Seats 6".
+            seats = (
+                rf"|(?<!\w){word}\s+(?:[a-z-]+\s+){{0,3}}(?:chairs|stools)(?!\w)|(?<!\w)seats?\s+(?:up\s+to\s+)?{word}(?!\w)"
+                if following in _SEATS and kind in _SEAT_SETS else ""
+            )
             units.append(
                 _FilterUnit(
                     display=f"{sources.get(typed, typed)} {sources.get(following, following)}",
@@ -3438,7 +3456,7 @@ def _none_of_the_narrower_kind(
     """The answer to a search for a narrower kind of which the catalogue holds no product,
     with its switch on (`narrower_none`): no product, as for a kind with none, and its
     broader kind's name as the search to try first."""
-    filters = tuple(term for term in reading.filters if term not in _CONNECTIVE_TOKENS)
+    filters = tuple(term for term in reading.filters if term not in _SAYS_NOTHING)
     feed_terms = tuple(reading.feed_terms)
     empty = _price_first_result(
         [],
@@ -3600,7 +3618,7 @@ def _select_products_for_concept(
             concept_id = reading.fallback_concept_id
             unmatched_name_words = reading.fallback_unmatched
 
-    filters = tuple(term for term in reading.filters if term not in _CONNECTIVE_TOKENS)
+    filters = tuple(term for term in reading.filters if term not in _SAYS_NOTHING)
     feed_terms = tuple(reading.feed_terms)
     effective_query = " ".join(dict.fromkeys(feed_terms + filters))
 

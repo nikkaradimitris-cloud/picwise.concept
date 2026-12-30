@@ -964,15 +964,34 @@ _WORDS_OF_A_PHONE_RE = re.compile(
 )
 
 
+# What may be said of anything and is no thing: a "bathroom light black" is a light, a "black iphone case" a phone's.
+_SAID_OF_ANYTHING = frozenset(
+    """
+    black white grey gray silver gold golden red blue green yellow orange pink purple brown beige cream navy teal ivory charcoal khaki olive
+    burgundy turquoise lilac mint coral mustard multicolour multicolor chrome brass copper nickel bronze pewter matt matte gloss brushed
+    antique wooden oak walnut pine bamboo metal steel aluminium plastic ceramic marble rattan crystal modern vintage retro industrial rustic
+    contemporary traditional large small medium mini big round square solar led dimmable waterproof rechargeable wireless cordless portable
+    luxury mens womens ladies kids girls boys floral striped personalised
+    """.split()
+)
+_A_RATING_RE = re.compile(r"ip\d{2}")
+
+
 def _names_what_follows(span: _Span, tokens: tuple[str, ...], spec_positions: set[int]) -> bool:
     """Whether a name of several words that only a buyer's text is trusted with says what the word after
     it is for: an "outdoor light switch" is a switch, a "led light bulb" a bulb. English says the thing
     last and the word before it in the singular, so "outdoor lights black" are lights."""
     if not span.weak or span.end - span.start < 2 or span.end >= len(tokens) or tokens[span.end - 1].endswith("s"):
         return False
-    following = tokens[span.end]
+    place = span.end
+    while place < len(tokens) and (tokens[place] in _SAID_OF_ANYTHING or _A_RATING_RE.fullmatch(tokens[place])):
+        # "Garden light solar" ends there; a "garden light solar panel" is a panel.
+        place += 1
+    if place >= len(tokens):
+        return False
+    following = tokens[place]
     return not (
-        span.end in spec_positions
+        place in spec_positions
         or following.isdigit()
         or following in CONNECTIVE_WORDS
         or following in _PURPOSE_WORDS
@@ -1311,6 +1330,11 @@ def _understand_product_query(query: str, greek: bool) -> ConceptReading:
             if not _names_what_follows(span, tokens, spec_positions)
             # "Microwave safe bowl": said of the bowl, no safe.
             and not (span.concept_id == "safe" and span.start > 0 and tokens[span.start - 1] in _SAFE_FOR_WORDS)
+            # "A4 paper 500 sheets": counted, they make no bed.
+            and not (
+                span.concept_id == "bed_linen" and tokens[span.start:span.end] == ("sheets",) and span.start > 0
+                and tokens[span.start - 1].isdigit() and int(tokens[span.start - 1]) >= 20
+            )
             # A "cast iron radiator" presses no clothes.
             and not (span.concept_id == "iron" and span.start > 0 and tokens[span.start - 1] in {"cast", "wrought"})
         ],
@@ -1394,6 +1418,18 @@ def _understand_product_query(query: str, greek: bool) -> ConceptReading:
             # "Hoodie m", "m hoodie": the letter of a label, right beside the name; not one of a maker's ("h&m dress") nor lost
             # from a word ("women s dress").
             token = _LETTER_SIZES[token]
+        if len(token) == 1 and token.isalpha() and index < len(tokens) and tokens[index] in {"shape", "shaped"}:
+            # "L shaped sofa", "u shape": the letter says which shape.
+            if f"{token}shaped" not in filters:
+                filters.append(f"{token}shaped")
+                sources[f"{token}shaped"] = f"{token} {tokens[index]}"
+            index += 1
+            continue
+        if token == "without" and index < len(tokens) and tokens[index].isalpha() and len(tokens[index]) > 2 and "without" not in filters:
+            # "Bed without mattress": the word after it is what the thing is not to have (`search_selection._NOT_SO`).
+            filters.append(token)
+            sources[token] = token
+            continue
         if token in CONNECTIVE_WORDS or len(token) < 2 and not token.isdigit():
             continue
         if token in _lexicon().english_judgements and not (token == "new" and index < len(tokens) and tokens[index] in _MAKERS_NEW):
@@ -1442,9 +1478,11 @@ def _understand_product_query(query: str, greek: bool) -> ConceptReading:
         return ConceptReading(query=str(query or ""), tokens=tokens, condition_request=condition.words)
 
     if head.concept_id == "phone_case" and tokens[head.start:head.end] in _A_CASE_OR_COVER and any(
-        not _WORDS_OF_A_PHONE_RE.match(word) for word in unknown_words
+        not _WORDS_OF_A_PHONE_RE.match(word)
+        and not (word in _SAID_OF_ANYTHING and any(_WORDS_OF_A_PHONE_RE.match(other) for other in unknown_words))
+        for word in unknown_words
     ):
-        # "Pencil case", "quilt cover", "car cover": of a phone only when nothing says of what else.
+        # "Pencil case", "quilt cover", "car cover": of a phone only when nothing says of what else. "Black iphone case" does not.
         return ConceptReading(query=str(query or ""), tokens=tokens, condition_request=condition.words)
 
     fallback = concept.broader[0] if concept.broader else None
@@ -4402,6 +4440,11 @@ _SAID_IN_OTHER_WORDS = tuple(
         (r"sandles?", "sandals"),
         # A router told by its collet cuts wood; the network's has no inches.
         (r"((?:1/2|1/4|3/8)(?:\"| ?in(?:ch)?)?) router", r"\1 wood router"),
+        # A table for so many is one of so many seats.
+        (
+            r"((?:tables?|sofas?|sets?|couch|bench|furniture)) (?:for|that seats?|seats?)(?: up to)? (\d{1,2}|two|four|six|eight|ten)"
+            r"(?: people| persons?| adults| seats?)?(?! ?(?:years?|yrs?|months?|days?|x|in|cm|mm|inch|cars?))", r"\1 \2 seater",
+        ),
         # What a walker or a golfer calls "my waterproofs"; the one word alone describes ("waterproof speaker").
         ("waterproofs", "waterproof jacket"),
     )
