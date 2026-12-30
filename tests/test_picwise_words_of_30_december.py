@@ -148,6 +148,21 @@ class OtherNamesTests(_Found):
             with self.subTest(title=title):
                 self.assertTrue(annotate_product_concepts("", shelf, title).isdisjoint({"golf_trolley", "lamp"}))
 
+    def test_a_key_box_is_no_safe(self) -> None:
+        # The quality meter of 29 December: "safe" showed a box for keys first, the cheapest of them.
+        safes = "Home & Garden > Business & Home Security > Security Safes"
+        shop = _shop((("Fixturon Small Combination Key Box", safes, "Safes"), ("Fixturon Value Safe - Mini Black", safes, "Safes"), ("Sampleworks Fire Safe - Medium", safes, "Safes")))
+        self.finds(shop, "safe", "Value Safe", "Fire Safe")
+        self.finds(shop, "key safe", "Key Box")
+        self.finds(shop, "key box", "Key Box")
+
+    def test_a_name_of_two_parts_asks_for_both(self) -> None:
+        sets = f"{TOOLS} > Taps & Dies"
+        shop = _shop((
+            ("Fixturon 28 Piece Tap and Die Set Metric", sets), ("Sampleworks 9 Piece Split Die Set", sets), ("Sampleworks HSS Straight Flute Tap Set", sets),
+        ))
+        self.finds(shop, "tap and die set", "Tap and Die")
+
     def test_what_is_none_of_them_is_read_as_before(self) -> None:
         for query, kind in (
             ("impact driver", "impact_driver"), ("combi drill", "drill"), ("circular saw", "circular_saw"), ("saucepan", "cookware"), ("wall mirror", "mirror"),
@@ -170,6 +185,13 @@ class AGameByItsNameTests(_Found):
     def test_a_games_name_with_the_word_game_after_it(self) -> None:
         self.finds(self.SHOP, "f1 game", "F1 26", "F1 25")
         self.finds(self.SHOP, "f1 games", "F1 26", "F1 25")
+
+    def test_a_name_that_ends_with_a_thing_is_a_games_name(self) -> None:
+        shop = _shop((
+            ("Fixture Kart World - Nintendo Switch 2", self.GAMES, "Switch 2"), ("Fixture Quest - PlayStation 5", self.GAMES, "PS5"),
+            ("Sampleworks Building World", "Toys & Games > Toys > Building Toys", "Toys"),
+        ))
+        self.finds(shop, "fixture kart world", "Fixture Kart World")
 
     def test_a_game_that_calls_itself_one_is_found_as_before(self) -> None:
         self.finds(self.SHOP, "party game", "Party Board Game")

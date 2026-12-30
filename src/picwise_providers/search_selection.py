@@ -4375,8 +4375,9 @@ def _select_products_by_words(
         [members[i] for i in may_carry(units) if all(_carries(unit, haystack_at(i)) for unit in units)] if units else []
     )
     concept_id = understood_concept or _dominant_known_kind(carrying_all)
-    if concept_id == "video_game":
-        # "WWE 2K26": the word a game's name begins with is no kind of product, whatever shelf its shop keeps it on.
+    if concept_id in GAMES_KINDS:
+        # "WWE 2K26": the word a game's name begins with is no kind of product, whatever shelf its shop keeps it on; nor the one it
+        # ends with, where one machine alone has it ("mario kart world").
         readings = {}
     chosen = chosen or sorted(readings)
     if not chosen:

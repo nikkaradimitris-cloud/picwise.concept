@@ -412,6 +412,7 @@ thermometer|HE||thermometer,thermometers|θερμόμετρο,θερμόμετρ
 pulse_oximeter|HE||pulse oximeter,oximeter|οξύμετρο,παλμικό οξύμετρο
 smoke_detector|HE||smoke detector,smoke alarm,carbon monoxide detector|ανιχνευτής καπνού,ανιχνευτής μονοξειδίου
 safe|HE||~safe,~safes,home safe,home safes,security safe,security safes,office safe,office safes,underfloor safe,underfloor safes,floor safe,floor safes,wall safe,wall safes,deposit safe,deposit safes,hotel safe,hotel safes,laptop safe,laptop safes,~safe box,~safe boxes,gun safe,gun safes,gun cabinet,gun cabinets,charging safe,charging safes,battery safe,battery safes,vehicle safe,vehicle safes|χρηματοκιβώτιο,χρηματοκιβώτια
+key_safe|HE||key safe,key safes,key box,key boxes,key cabinet,key cabinets,key lock box,key lock boxes,key storage box,key storage boxes,key access|κλειδοθήκη ασφαλείας,κλειδοθήκες ασφαλείας
 key_safe|HE||key safe,key safes,key cabinet,key cabinets|κλειδοθήκη ασφαλείας,κλειδοθήκες ασφαλείας
 padlock|HE||padlock,padlocks,combination padlock,combination padlocks|λουκέτο,λουκέτα
 smart_lock|HE||smart lock,smart locks,smart door lock,smart door locks,keyless door lock,keyless door locks|έξυπνη κλειδαριά
@@ -1038,6 +1039,9 @@ sander | orbital sander: orbital; belt sander: belt
 spanner | torque wrench: torque
 laser_level | cross line laser: cross; line laser level: line; rotary laser level: rotary; rotation laser level: rotation
 hand_saw | pruning saw: pruning; hacksaw; hack saw: hacksaw
+steam_mop | steam mop: mop
+shoe_storage | shoe rack: rack
+multi_tool | oscillating multi tool: oscillating
 pliers | mole grip: locking; mole wrench: locking; vise grip: locking; locking plier: locking; crimping tool: crimping; crimping pliers: crimping; crimper: crimping
 circular_saw | plunge saw: plunge; track saw: plunge
 ladder | step ladder: step; telescopic ladder: telescopic
@@ -1183,7 +1187,7 @@ kitchen_unit | kitchen wall unit: wall; kitchen base unit: base
 sack_truck | platform trolley: platform
 steel_rule | folding rule: folding; steel rule: steel; steel ruler: steel
 sharpener | knife sharpener: knife; sharpening stone: stone; whetstone: stone; sharpening steel: steel
-tap_and_die | tap and die set: set; tap die set: set; thread tap set: set; tap and split die set: set
+tap_and_die | tap and die set: tap die set; tap die set: tap die set; tap and die: tap die; thread tap set: tap set; tap and split die set: tap die set
 pry_bar | pry bar set: set
 paint_brush | paint brush set: set
 paint_roller | paint roller set: set
