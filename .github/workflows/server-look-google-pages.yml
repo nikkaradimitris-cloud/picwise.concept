@@ -13,7 +13,7 @@
 # The repository is public and so is this log: secrets and links never printed; counts, kinds, words of
 # titles and shops' names only.
 #
-# Run: look 160, pages by maker, by what a game is and by its series, of the shops that pay
+# Run: look 161, how the shops' titles write a size, a count and a neckline, by kind
 name: The pages for Google, counted (read-only)
 on:
   push:
@@ -74,6 +74,7 @@ on:
       - 'deployment/server/look_one_search.py'
       - 'deployment/server/look_missed.py'
       - 'deployment/server/makers_and_series.json'
+      - 'deployment/server/look_sizes.py'
 permissions:
   contents: read
 concurrency:
@@ -174,17 +175,12 @@ jobs:
           persist-credentials: false
           ref: claude/search-mends-31-dec
           path: new
-      - name: Pages by maker, by what a game is and by its series
+      - name: How titles write a size, a count and a neckline
         env:
           PICWISE_PREPARED_CATALOGUE_FILE: ${{ runner.temp }}/look/catalogue.json.gz
-          PICWISE_LOOK_FIRST: "1"
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
-          kinds=deployment/server/look_kinds_changed.py; at="$RUNNER_TEMP/look"
-          for side in old new; do python3 $kinds read "$PWD/$side" "$at/kinds-$side.json" & done
-          wait
-          (cd new && python3 ../$kinds changes "$at/kinds-old.json" "$at/kinds-new.json" "$at/changed-new.json" > /dev/null)
-          (cd new && PICWISE_LOOK_KINDS="$at/changed-new.json" python3 ../deployment/server/look_next_pages.py ../deployment/server/makers_and_series.json)
+          (cd old && python3 ../deployment/server/look_sizes.py)
 
       - name: Remove the copies
         if: always()
