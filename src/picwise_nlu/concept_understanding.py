@@ -2071,6 +2071,9 @@ _TOLD_APART = _told_apart(
     ("ip_phone", r"(?<!\w)base stations?(?!\w)", ""),
     # A game's pieces, 84 of them the cheapest "toys" of all.
     ("toy", r"\A(?!.*(?<!\w)dolls?(?!\w)).*(?<!\w)miniatures?(?!\w)", "tabletop_miniature"),
+    # What a shop files with its cameras and its jackets: "video doorbell" and "rain jacket" found none of theirs (30 December 2026).
+    ("security_camera", r"(?<!\w)door ?bells?(?!\w)", "doorbell"),
+    ("jacket", r"(?<!\w)rain ?(?:coat|jacket)s?(?!\w)", "raincoat+"),
     # On a shelf of steam cleaners by a mistake of its reading: a tool for the skin.
     ("steam_mop", r"\A(?!.*(?:steam|mop|clean))", ""),
 )

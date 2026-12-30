@@ -517,7 +517,7 @@ dungarees|CL||dungarees,dungaree|σαλοπέτα,σαλοπέτες
 motorcycle_suit|CL||motorcycle suit,motorcycle suits,motorbike suit,motorbike suits,over suit,over suits,oversuit,oversuits|στολή μηχανής,στολές μηχανής
 tracksuit|CL||tracksuit,tracksuits,tracksuit set,tracksuit sets|αθλητική φόρμα,αθλητικές φόρμες,σετ φόρμας
 safety_vest|CL||hi vis vest,safety vest|γιλέκο ασφαλείας
-raincoat|CL||raincoat,rain jacket|αδιάβροχο
+raincoat|CL|jacket|raincoat,raincoats,rain coat,rain coats,rain jacket,rain jackets|αδιάβροχο
 shoes|FO||shoes,shoe,~loafer,~loafers|παπούτσια,παπούτσι
 athletic_shoes|FO|shoes|athletic shoes,sneakers,sneaker,trainers,sports shoes|αθλητικά παπούτσια,αθλητικά
 running_shoes|FO|athletic_shoes|running shoes,running shoe,running trainers,running trainer|παπούτσια τρεξίματος,παπούτσια για τρέξιμο,αθλητικά παπούτσια για τρέξιμο

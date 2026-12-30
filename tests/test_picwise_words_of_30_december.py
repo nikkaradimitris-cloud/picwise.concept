@@ -156,6 +156,18 @@ class OtherNamesTests(_Found):
         self.finds(shop, "key safe", "Key Box")
         self.finds(shop, "key box", "Key Box")
 
+    def test_a_doorbell_among_cameras_and_a_raincoat_among_jackets(self) -> None:
+        cameras, coats = "Cameras & Optics > Cameras > Surveillance Cameras", "Apparel & Accessories > Clothing > Outerwear > Coats & Jackets"
+        shop = _shop((
+            ("Fixturon Smart Video Doorbell", cameras, "Security Cameras"), ("Fixturon Outdoor Security Camera 4K", cameras, "Security Cameras"),
+            ("Sampleworks Rain Jacket - Green", coats, "Jackets"), ("Sampleworks Quilted Jacket - Navy", coats, "Jackets"),
+        ))
+        self.finds(shop, "video doorbell", "Doorbell")
+        self.finds(shop, "security camera", "Security Camera")
+        self.finds(shop, "rain jacket", "Rain Jacket")
+        self.finds(shop, "raincoat", "Rain Jacket")
+        self.finds(shop, "jacket", "Rain Jacket", "Quilted Jacket")
+
     def test_a_name_of_two_parts_asks_for_both(self) -> None:
         sets = f"{TOOLS} > Taps & Dies"
         shop = _shop((
