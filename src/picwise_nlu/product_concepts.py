@@ -505,7 +505,7 @@ skort|CL||skort,skorts|φούστα παντελόνι
 shorts|CL||shorts|σορτς,βερμούδα
 leggings|CL||leggings,legging|κολάν
 tights|CL||tights,running tights,gym tights|καλσόν
-underwear|CL||underwear,boxers,briefs,boxer shorts|εσώρουχα,μπόξερ,σλιπ
+underwear|CL||underwear,boxers,briefs,boxer shorts,~boxer|εσώρουχα,μπόξερ,σλιπ
 socks|CL||socks|κάλτσες
 swimwear|CL||swimwear,swimsuit,swim shorts,bikini,swimming costume,swimming costumes|μαγιό
 pyjamas|CL||pyjamas,pajamas,~pjs,pyjama set,pyjama sets|πιτζάμες
