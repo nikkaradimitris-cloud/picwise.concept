@@ -291,7 +291,7 @@ intercom|MO||motorcycle intercom,motorcycle intercoms,motorbike intercom,motorbi
 scooter|MO||scooter,scooters,kick scooter|πατίνι,πατίνια
 e_scooter|MO|scooter|electric scooter,electric scooters,e scooter|ηλεκτρικό πατίνι,ηλεκτρικά πατίνια
 bike_lock|MO||bike lock,bike locks,bicycle lock|κλειδαριά ποδηλάτου,λουκέτο ποδηλάτου
-drill|PT||drill,drills,power drill,power drills,drill driver,combi drill,impact drill,hammer drill,drill and impact driver,drill and impact driver set,drill and impact driver kit,combi drill and impact driver,combi drill and impact driver set,combi drill and impact driver kit,~drill impact driver,~drill impact driver set,~drill driver and impact driver,~drill driver set,~drill driver sets|δράπανο,δράπανα,δραπανοκατσάβιδο,κρουστικό δράπανο
+drill|PT||drill,drills,power drill,power drills,drill driver,combi drill,impact drill,hammer drill,~drill and impact driver,~drill and impact driver set,~drill and impact driver kit,~combi drill and impact driver,~combi drill and impact driver set,~combi drill and impact driver kit,~drill impact driver,~drill impact driver set,~drill driver and impact driver,~drill driver set,~drill driver sets|δράπανο,δράπανα,δραπανοκατσάβιδο,κρουστικό δράπανο
 rotary_hammer|PT||rotary hammer,rotary hammers,sds drill,demolition hammer|πιστολέτο,πιστολέτα,κατεδαφιστικό
 impact_driver|PT||impact driver,impact drivers|παλμικό κατσαβίδι
 angle_grinder|PT||angle grinder,angle grinders,grinder|τροχός,τροχοί,γωνιακός τροχός
@@ -326,7 +326,7 @@ screwdriver|HT||screwdriver,screwdrivers|κατσαβίδι
 screwdriver_set|HT|screwdriver|screwdriver set,screwdriver sets|σετ κατσαβίδια,σετ κατσαβιδιών,κατσαβίδια
 socket_set|HT||socket set,socket sets,ratchet set,~spark plug socket,~spark plug sockets|καρυδάκια,σετ καρυδάκια,κασετίνα καρυδάκια
 spanner|HT||spanner,spanners,wrench,wrenches,torque wrench|γερμανοπολύγωνο,γερμανοπολύγωνα,γαλλικό κλειδί,δυναμόκλειδο
-pliers|HT||pliers,~plier set,~plier sets,~mole grips,~mole grip,~mole wrench,~vise grips,~vise grip,~locking plier,crimping tool,crimping tools,crimping pliers,~crimper,~crimpers|πένσα,πένσες,μυτοτσίμπιδο
+pliers|HT||pliers,~plier,~mole grips,~mole grip,~mole wrench,~vise grips,~vise grip,~locking plier,crimping tool,crimping tools,crimping pliers,~crimper,~crimpers|πένσα,πένσες,μυτοτσίμπιδο
 hammer|HT||hammer,hammers,mallet,mallets,rubber mallet,rubber mallets,sledge hammer,sledge hammers,sledgehammer,sledgehammers,claw hammer,claw hammers,club hammer,club hammers|σφυρί,σφυριά
 ratchet|HT||~ratchet,~ratchets,ratchet handle,ratchet handles,socket ratchet,socket ratchets|καστάνια,καστάνιες
 breaker_bar|HT||breaker bar,breaker bars|μανέλα καρυδάκια
@@ -998,7 +998,7 @@ coffee_machine | espresso machine: espresso
 cooker | range cooker: range
 hob | induction hob: induction
 mixer | stand mixer: stand; hand mixer: hand
-cookware | saucepan; stock pot: stock; casserole dish: casserole; casserole pot: casserole; casserole set: casserole; casserole
+cookware | saucepan; stock pot: stock; casserole dish: casserole; casserole pot: casserole; casserole set: casserole; casserole; cookware set: set
 chair | armchair; recliner; accent chair: accent; chaise longue: chaise; chaise lounge: chaise
 bed | divan; divan bed: divan; divan base: divan; day bed: day; daybed
 lamp | desk lamp: desk; ceiling light: ceiling; pendant light: pendant; wall light: wall; chandelier; downlight; spotlight; floodlight; flood light: floodlight; uplighter; wall lantern: lantern; picture light: picture; step light: step; cabinet light: cabinet; cupboard light: cupboard; security light: security; night light: night; track light: track; outdoor light: outdoor; garden light: outdoor; exterior light: outdoor; bathroom light: bathroom; kitchen light: kitchen; bedroom light: bedroom; living room light: living room; dining room light: dining room; hallway light: hallway; solar light: solar; led light: led; hanging light: hanging; light pendant: pendant; ceiling pendant: pendant; ceiling lighting: ceiling; wall lighting: wall; pendant lighting: pendant; outdoor lighting: outdoor; garden lighting: outdoor; bathroom lighting: bathroom; kitchen lighting: kitchen; bedroom lighting: bedroom; living room lighting: living room; dining room lighting: dining room; hallway lighting: hallway; led lighting: led; desk light: desk; bedside light: bedside; reading light: reading; flush light: flush; island light: island; spot light: spotlight; strip light: strip; hall light: hall; landing light: landing; porch light: porch; cupboard lighting: cupboard; cabinet lighting: cabinet; track lighting: track; post light: post; post lantern: post lantern; deck light: deck; ground light: ground; spike light: spike; stake light: stake; bollard light: bollard; bulkhead light: bulkhead; night light: night; shaver light: shaver; recessed light: recessed; recessed lighting: recessed; pendant lighting: pendant; ceiling lighting: ceiling; wall lighting: wall; mirror light: mirror; mirror lamp: mirror
@@ -1032,13 +1032,13 @@ brake_pads | brake disc: disc
 tyres | winter tyre: winter; winter tire: winter; snow tyre: winter; summer tyre: summer; summer tire: summer; all season tyre: all-season; all season tire: all-season; all weather tyre: all-season; 4 season tyre: all-season; four season tyre: all-season; run flat tyre: run-flat; runflat tyre: run-flat; run flat: run-flat; van tyre: van
 child_car_seat | booster seat: booster
 bicycle | city bike: city; mountain bike: mountain
-drill | drill driver: driver; combi drill: combi; impact drill: impact; hammer drill: hammer; drill and impact driver: impact; drill and impact driver set: impact; drill and impact driver kit: impact; combi drill and impact driver: combi impact; combi drill and impact driver set: combi impact; combi drill and impact driver kit: combi impact; drill impact driver: impact; drill impact driver set: impact; drill driver and impact driver: impact; drill driver set: driver
+drill | drill driver: driver; combi drill: combi; impact drill: impact; hammer drill: hammer; drill and impact driver: impact driver; drill and impact driver set: impact driver; drill and impact driver kit: impact driver; combi drill and impact driver: combi impact driver; combi drill and impact driver set: combi impact driver; combi drill and impact driver kit: combi impact driver; drill impact driver: impact driver; drill impact driver set: impact driver; drill driver and impact driver: impact driver; drill driver set: driver
 rotary_hammer | sds drill: sds; demolition hammer: demolition
 sander | orbital sander: orbital; belt sander: belt
 spanner | torque wrench: torque
 laser_level | cross line laser: cross; line laser level: line; rotary laser level: rotary; rotation laser level: rotation
 hand_saw | pruning saw: pruning; hacksaw; hack saw: hacksaw
-pliers | mole grip: locking; mole wrench: locking; vise grip: locking; locking plier: locking; crimping tool: crimping; crimping plier: crimping; crimper: crimping
+pliers | mole grip: locking; mole wrench: locking; vise grip: locking; locking plier: locking; crimping tool: crimping; crimping pliers: crimping; crimper: crimping
 circular_saw | plunge saw: plunge; track saw: plunge
 ladder | step ladder: step; telescopic ladder: telescopic
 tap | mixer tap: mixer

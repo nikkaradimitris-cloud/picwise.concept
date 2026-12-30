@@ -121,6 +121,7 @@ class OtherNamesTests(_Found):
         ("Sampleworks Lado - LED mirror light 120 cm", LIGHTS, "Lighting"), ("Fixturon Ceiling Light", LIGHTS, "Lighting"),
         ("Fixturon Tour Golf Wedge - Hand:Right-Loft:56*-Bounce:10*", GOLF), ("Fixturon Tour Golf Wedge - Hand:Right-Loft:60*-Bounce:6*", GOLF),
         ("Sampleworks Max Golf Driver - Hand:Right-Loft:10.5*-Flex:Stiff", GOLF), ("Sampleworks Max Golf Driver - Hand:Right-Loft:9*-Flex:Stiff", GOLF),
+        ("Fixturon Max Golf Driver - Hand:Left-Loft:12*-Flex:Regular", GOLF), ("Fixturon Storm Impact Hammer Drill", f"{TOOLS} > Drills"),
         ("Fixturon FF Push Trolley - GunMetal", "Sporting Goods > Outdoor Recreation > Golf"),
         ("Sampleworks FX5 Electric Golf Trolley", "Sporting Goods > Outdoor Recreation > Golf"),
     ))
@@ -133,7 +134,9 @@ class OtherNamesTests(_Found):
             ("cookware", "Cookware", "Casserole", "Saucepan"), ("pots and pans", "Cookware", "Casserole", "Saucepan"), ("casserole dish", "Casserole"),
             ("mirror light", "mirror light"), ("mirror lights", "mirror light"),
             ("56 degree wedge", "Loft:56"), ("60 degree wedge", "Loft:60"), ("10.5 degree driver", "Loft:10.5"),
-            ("push trolley", "Push Trolley"),
+            ("push trolley", "Push Trolley"), ("cookware set", "Cookware Set"), ("pots and pans set", "Cookware Set"),
+            # What fits a hand is said of it: "Hand:Left".
+            ("left handed golf driver", "Hand:Left"),
         ):
             self.finds(self.SHOP, query, *words)
 
@@ -149,6 +152,24 @@ class OtherNamesTests(_Found):
         ):
             with self.subTest(query=query):
                 self.assertEqual(understand_product_query(query).concept_id, kind)
+
+
+class AGameByItsNameTests(_Found):
+    GAMES = "Electronics > Video Game Software"
+    SHOP = _shop((
+        ("F1 26 - PlayStation 5", GAMES, "PS5"), ("F1 25 - Xbox Series X", GAMES, "XBOX X"), ("Fixture Quest - PlayStation 5", GAMES, "PS5"),
+        ("Fixturon Eagle F1 Asymmetric 235/40 R18", "Vehicles & Parts > Motor Vehicle Tires", "Tyres"),
+        ("Fixture Friends Party Board Game", "Toys & Games > Games > Board Games", "Games"),
+        ("Fixture Island Board Game", "Toys & Games > Games > Board Games", "Games"),
+        ("The Party Drinking Game T-Shirt", "Apparel & Accessories > Clothing > Shirts & Tops", "T-shirts"),
+    ))
+
+    def test_a_games_name_with_the_word_game_after_it(self) -> None:
+        self.finds(self.SHOP, "f1 game", "F1 26", "F1 25")
+        self.finds(self.SHOP, "f1 games", "F1 26", "F1 25")
+
+    def test_a_game_that_calls_itself_one_is_found_as_before(self) -> None:
+        self.finds(self.SHOP, "party game", "Party Board Game")
 
 
 if __name__ == "__main__":

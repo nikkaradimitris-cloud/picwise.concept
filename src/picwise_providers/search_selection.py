@@ -1629,6 +1629,8 @@ _FILTER_WORD_ALIASES = {
     "motorcycle": ("motorbike",),
     "hdd": ("hard drive", "hard disk"),
     "ultrawide": ("ultra-wide", "ultra wide"),
+    # "Left handed driver": a golf club's title says "Hand:Left", a pair of scissors "Left Hand".
+    "handed": ("hand",),
     # A neckline, asked for as one word (`concept_understanding._NECKLINES`), as the titles write it.
     "vneck": ("v neck", "v-neck", "v necked", "v-necked"),
     "crewneck": ("crew neck", "crew-neck", "round neck", "round-neck", "roundneck"),
@@ -4354,14 +4356,29 @@ def _select_products_by_words(
         if not any(kind_reading.as_noun for kind_reading in readings.values()):
             readings = {}
     understood_concept = ""
+    chosen: list[int] = []
+    if head is not None and head.terms[0] in {"game", "games"} and len(units) > 1:
+        rest = tuple(unit for unit in units if unit is not head)
+        if not any(all(_carries(unit, haystack_at(i)) for unit in rest) for i in readings):
+            # "F1 game": no game's title calls itself one. The video games whose names hold the rest, before the question
+            # which of every game in the shops is meant.
+            chosen = [
+                i
+                for i in may_carry(rest)
+                if all(_carries(unit, haystack_at(i)) for unit in rest)
+                and _product_concepts(*members[i]) & GAMES_KINDS
+                and not _product_concepts(*members[i]) & {ACCESSORY_MARKER, UNCERTAIN_MARKER}
+            ]
+            if chosen:
+                readings, units, understood_concept = {}, rest, "video_game"
     carrying_all = (
         [members[i] for i in may_carry(units) if all(_carries(unit, haystack_at(i)) for unit in units)] if units else []
     )
-    concept_id = _dominant_known_kind(carrying_all)
+    concept_id = understood_concept or _dominant_known_kind(carrying_all)
     if concept_id == "video_game":
         # "WWE 2K26": the word a game's name begins with is no kind of product, whatever shelf its shop keeps it on.
         readings = {}
-    chosen = sorted(readings)
+    chosen = chosen or sorted(readings)
     if not chosen:
         if not concept_id:
             families = _families_of(carrying_all)
