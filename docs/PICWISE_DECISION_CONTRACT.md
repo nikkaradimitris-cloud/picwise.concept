@@ -886,10 +886,15 @@ could not ask well, "vitamins" showed perfume, and "quilt cover" and "car cover"
     switch, a "black pencil case" no phone's). "Bed without mattress" is answered by the beds that say none or say nothing of one, "bed no
     mattress" by those that say so; it asked for the beds with one. "L shaped" and "u shaped" keep their letter; a "table for 6" and one
     that "seats 6" are of 6 seats; sheets that are counted are paper.
+32. **The words of asking and of buying are none of the thing's** (`picwise_nlu.shop_talk`): "which drill should i buy", "where can i buy a
+    cheap sofa", "tv price comparison", "sofa clearance", "january sales sofa" ask for a drill, a sofa, a television. A word after the
+    name had taken it for another thing's ("sofa next day delivery" found nothing). What is asked of the buying, a delivery or a payment,
+    is said back as what could not be matched, no title telling it, and is never put to the AI.
 
 Pinned by `tests/test_picwise_everyday_words.py`, `tests/test_picwise_first_cards.py`, `tests/test_picwise_whom_it_is_for.py` and
 `tests/test_picwise_strict_kind_reading.py`; 24 to 27 by `tests/test_picwise_words_of_30_december.py`, 28 to 30 by
-`tests/test_picwise_sizes_in_a_search.py`, 31 by `tests/test_picwise_what_is_said_of_it.py`.
+`tests/test_picwise_sizes_in_a_search.py`, 31 by `tests/test_picwise_what_is_said_of_it.py`, 32 by
+`tests/test_picwise_shop_talk.py`.
 
 ## Offers first, decided by the owner, 2026-11-01
 

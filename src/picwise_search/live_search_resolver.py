@@ -22,6 +22,7 @@ from picwise_nlu.concept_understanding import (
 )
 from picwise_nlu.everyday_words import makers_in_full
 from picwise_nlu.product_concepts import get_product_concepts_by_id
+from picwise_nlu.shop_talk import without_shop_talk
 from picwise_search_memory.canonical_registry import get_cached_canonical_vocabulary_registry
 from picwise_search_memory.broad_query_suggestions import (
     BroadQuerySuggestion,
@@ -460,8 +461,17 @@ def resolve_live_search(
 
     asked = str(query or "")
     full = makers_in_full(asked)
+    as_words = normalize_understanding_text(full)
+    # "Which drill should i buy", "sofa next day delivery": the words of asking and of buying are none of the thing's.
+    wanted, asked_of_the_buying = without_shop_talk(as_words)
+    if wanted != as_words:
+        full = wanted
     with for_the_search(full):
         found = _resolve_live_search(full, shown=shown, min_price=min_price, max_price=max_price, fitting_for=fitting_for)
+    if asked_of_the_buying and found.provider_feed_selected_products:
+        found = replace(
+            found, provider_feed_unmatched_query_terms=(*found.provider_feed_unmatched_query_terms, *asked_of_the_buying)
+        )
     # The page quotes what was typed: "ysl perfume", never the maker's name written out.
     return found if full == asked else replace(found, raw_query=asked, display_query=asked if found.display_query == full else found.display_query)
 

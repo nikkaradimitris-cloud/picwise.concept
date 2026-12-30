@@ -27,6 +27,7 @@ from picwise_nlu.concept_understanding import (
     understand_product_query,
 )
 from picwise_nlu.product_concepts import get_product_concepts_by_id
+from picwise_nlu.shop_talk import asks_of_the_buying
 from picwise_providers.decision_labels import format_price_display
 from picwise_providers.search_selection import AI_CANDIDATES
 
@@ -191,7 +192,8 @@ def _words(search: str, resolution: Any) -> tuple[str, ...]:
     kept = []
     for term in _unmatched(resolution):
         parts = _key(term).split()
-        if not parts or all(part in judgements for part in parts):
+        # A delivery or a payment is asked of the shop: no product's text tells it.
+        if not parts or all(part in judgements for part in parts) or asks_of_the_buying(term):
             continue
         if _key(term) in condition or all(part in condition for part in parts):
             continue
