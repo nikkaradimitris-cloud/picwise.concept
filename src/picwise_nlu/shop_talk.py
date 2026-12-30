@@ -23,7 +23,7 @@ _ASKED_FIRST_RE = re.compile(
 _WHICH_SHOULD_I_RE = re.compile(r"\A(?:which|what)(?! size) (.+?) (?:should|do|can|could) (?:i|we) (?:buy|get|choose|need|want)\Z")
 _ASKED_LAST_RE = re.compile(
     r"(?: (?:near me|near by|nearby|for sale|to buy|should i buy|price comparison|comparisons?|compared|in stock|available now|in the uk|in uk"
-    r"|in england|in london|ideas|inspiration|buying guide|for (?:the |my )?(?:home|house)(?: use)?|for (?:domestic|personal|everyday|daily|general) use))+\Z"
+    r"|in england|in london|ideas|inspiration|buying guide|only|for (?:the |my )?(?:home|house)(?: use)?|for (?:domestic|personal|everyday|daily|general) use))+\Z"
 )
 # "Best laptop 2026", "top 10 headphones": of the list that is looked for, not of the thing.
 _OF_A_LIST_RE = re.compile(r"\Atop \d{1,3} (?=[a-z])|(?<=\w) 20[2-4]\d\Z(?<!diary 20\d\d)(?<!calendar 20\d\d)(?<!planner 20\d\d)")

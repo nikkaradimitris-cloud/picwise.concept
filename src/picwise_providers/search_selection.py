@@ -3845,7 +3845,7 @@ _A_NEED_SAID_SHORT = frozenset(
     bad back neck pain hip knee knees shoulder shoulders foot feet sensitive ears skin sleeper sleepers side front
     work working uni university college video photo photos editing drawing typing reading commuting walking hiking swimming cycling snow ski
     skiing beach holiday holidays travel travelling camping fishing sleeping concrete masonry brick induction floors carpets stairs hair pets
-    boil bagel bagels lasting
+    boil bagel bagels lasting person people
     """.split()
 )
 # Shops a search may name after the thing, whose names say nothing else: "sofa john lewis" had answered with nothing, taken for the name of
@@ -3913,6 +3913,8 @@ def _unexplained_words(
         word = unit.terms[-1]
         if word in needs or word not in named or word in _MEASURE_WORDS or word in _DESCRIBING_WORDS or word in _OTHER_SHOPS or word in _A_NEED_SAID_SHORT:
             continue
+        if word in ("pet", "dog", "cat") and "hair" in named:
+            continue  # "vacuum pet hair": what it has to pick up
         if brands is None:
             brands = _catalogue_brand_names(eligible_fields)
         if unit.display in brands or word in brands:

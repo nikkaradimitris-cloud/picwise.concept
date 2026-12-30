@@ -28,7 +28,7 @@ class WithoutShopTalkTests(unittest.TestCase):
         for typed, wanted in (
             ("which drill should i buy", "drill"), ("what is the best drill", "drill"), ("where can i buy a cheap sofa", "cheap sofa"),
             ("i need a new kettle", "kettle"), ("i am looking for a desk", "desk"), ("show me grey sofas", "grey sofas"), ("how much is a washing machine", "washing machine"),
-            ("tv price comparison", "tv"), ("sofa beds for sale near me", "sofa beds"), ("price of iphone 17", "iphone 17"), ("order perfume online", "perfume online"),
+            ("tv price comparison", "tv"), ("sofa beds for sale near me", "sofa beds"), ("price of iphone 17", "iphone 17"), ("order perfume online", "perfume online"), ("bed frame only", "bed frame"),
             ("best drill for home use", "best drill"), ("best laptop 2026", "best laptop"), ("top 10 headphones", "headphones"), ("washing machine for the home", "washing machine"),
             ("i want a new balance trainer", "new balance trainer"), ("hi i need a sofa", "sofa"), ("hello where can i buy a drill", "drill"),
         ):

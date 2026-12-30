@@ -61,7 +61,7 @@ class SaidOfItTests(_Found):
         self.finds(self.SHOP, "dining table ikea", "Dining Table")
 
     def test_a_need_with_its_for_left_out(self) -> None:
-        for typed in ("sofa small living room", "sofa bad back"):
+        for typed in ("sofa small living room", "sofa bad back", "sofa heavy person", "sofa dog hair"):
             self.finds(self.SHOP, typed, "Sofa")
         for typed in ("sofa legs", "dining table slats"):
             self.finds(self.SHOP, typed)
