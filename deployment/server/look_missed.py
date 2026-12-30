@@ -69,7 +69,7 @@ def main() -> int:
             kinds.update(held or ["-"])
             shops[str((prepared.products[place].raw or {}).get("merchant_name") or "-")[:18]] += 1
         rows.append((len(places), query, "nothing" if not total else f"{total} not {','.join(left)}", kinds, shops, sorted(places)))
-    rows.sort(key=lambda row: (row[2] != "nothing", -row[0], row[1]))
+    rows.sort(key=lambda row: (row[2] == "nothing", -row[0], row[1]))
     print(f"MISSED {len(answers)} searches, {sum(1 for row in rows if row[2] == 'nothing')} find nothing and {sum(1 for row in rows if row[2] != 'nothing')} leave a word out "
           f"while {least} titles or more hold every word")
     for count, query, answer, kinds, shops, places in rows[:420]:

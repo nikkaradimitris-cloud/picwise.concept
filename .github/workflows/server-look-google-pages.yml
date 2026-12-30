@@ -13,7 +13,7 @@
 # The repository is public and so is this log: secrets and links never printed; counts, kinds, words of
 # titles and shops' names only.
 #
-# Run: look 157, the searches that find nothing, or leave a word out, while titles in stock hold every word
+# Run: look 158, the searches that leave a word out while titles hold it; doorbells, raincoats, key boxes and the rest before and after
 name: The pages for Google, counted (read-only)
 on:
   push:
@@ -198,6 +198,18 @@ jobs:
           wait
           python3 -c "import json,sys; d={}; [d.update(json.load(open(f))) for f in sys.argv[2:]]; json.dump(d,open(sys.argv[1],'w'))" "$at/new.json" "$at/new-0.json" "$at/new-1.json" "$at/new-2.json" "$at/new-3.json"
           (cd new && python3 ../deployment/server/look_missed.py "$at/new.json" --least 3)
+          echo "== the kinds changed"
+          (cd new && python3 ../$kinds changes "$at/kinds-old.json" "$at/kinds-new.json" "$at/changed-new.json")
+          python3 -c "import json,sys; json.dump(sys.argv[2:], open(sys.argv[1], 'w'))" "$at/list-few.json" "safe" "safes" "key safe" "key box" "video doorbell" "doorbell" "rain jacket" "raincoat" "womens rain jacket" "jacket" "mens jacket" \
+            "tap and die set" "tap set" "steam mop" "steam cleaner" "shoe rack" "shoe cabinet" "shoe storage" "oscillating multi tool" "multi tool" "mario kart" "mario kart world" "security camera" "golf waterproofs" "waterproof jacket"
+          for side in old new; do k="$at/changed-new.json"; [ $side = old ] && { echo '{}' > "$at/none.json"; k="$at/none.json"; }; PICWISE_LOOK_KINDS="$k" python3 $look ask "$PWD/$side" "$at/list-few.json" "$at/few-$side.json" > /dev/null; done
+          python3 - "$at/few-old.json" "$at/few-new.json" <<'PY2'
+          import json, sys
+          old, new = (json.load(open(path)) for path in sys.argv[1:])
+          told = lambda row: f"{row.get('total', 0)}" + (f" not {','.join(row['unmatched'])}" if row.get("unmatched") else "")
+          for query, row in new.items():
+              print(f"Q|{query}|{told(old.get(query) or {})} -> {told(row)}|" + (" ¦ ".join((row.get("first") or [])[:4]) or str(row.get("state", ""))))
+          PY2
 
       - name: Remove the copies
         if: always()
