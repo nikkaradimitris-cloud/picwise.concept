@@ -123,9 +123,10 @@ class SeveralKindsTests(_FeedMixin, unittest.TestCase):
         self.assertIn("PicWise could not match: xps", _text(page))
         self.assertIn("/search?q=fixturon%20xps&amp;shown=8", page)
         self.assertEqual(nearest_of_a_maker("fixturon chronograph xps"), ("fixturon chronograph", ("fixturon",), ("xps",)))
-        # A search that some product says whole, or that names no maker, is answered as before; and so is one that asks for a thing of its own
-        # with a maker's name before it: "shark costume" is no vacuum cleaner.
-        for query in ("zorv xps", "fixturon chronograph", "fixturon"):
+        self.assertEqual(nearest_of_a_maker("fixturon jpx 923"), ("fixturon", ("fixturon",), ("jpx", "923")))
+        # A search that some product says whole, that names no maker, or that is a phrase with a maker's name in it, is answered as before; and
+        # so is one that asks for a thing of its own with a maker's name before it: "shark costume" is no vacuum cleaner.
+        for query in ("zorv xps", "fixturon chronograph", "fixturon", "fixturon ever after"):
             with self.subTest(query=query):
                 self.assertIsNone(nearest_of_a_maker(query))
         for query in ("meadow flower", "fixturon costume"):

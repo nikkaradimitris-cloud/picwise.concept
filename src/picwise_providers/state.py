@@ -1518,8 +1518,8 @@ def maker_named(query: str) -> tuple[str, ...]:
 def nearest_of_a_maker(query: str) -> tuple[str, tuple[str, ...], tuple[str, ...]] | None:
     """A search that names a maker of the catalogue with words its products do not all say, as the search of the most of them that some product
     says together, with the maker's words and those left out: "hankook kinergy 4s2" is "hankook kinergy" without "4s2", "dell xps" is "dell"
-    without "xps". None when it names no maker, when nothing is left out, and where the maker's name and all that is left out are common words
-    ("apple tree"): those name another thing."""
+    without "xps". None when it names no maker, when nothing is left out, and where none of its other words is the maker's and they are a
+    phrase, or common words as the maker's own name is ("apple tree"): those name another thing."""
     maker = maker_named(query)
     tokens = tuple(normalize_understanding_text(query).split())
     # "Best" and "new" tell no product, and neither does a digit alone, which is in every title.
@@ -1538,8 +1538,13 @@ def nearest_of_a_maker(query: str) -> tuple[str, tuple[str, ...], tuple[str, ...
     if kept is None:
         return None
     left = tuple(word for word in others if word not in kept)
-    if not left or (not kept and all(is_known_english_word(word) for word in (*maker, *left))):
+    if not left:
         return None
+    if not kept:
+        # Two words or more without a number that none of the maker's products says are a phrase, no model: "guess how much i love you".
+        a_phrase = len(left) > 1 and not any(sign.isdigit() for word in left for sign in word)
+        if a_phrase or all(is_known_english_word(word) for word in (*maker, *left)):
+            return None
     return " ".join(word for word in tokens if word in maker or word in kept), maker, left
 
 
