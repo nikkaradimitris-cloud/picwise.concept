@@ -539,6 +539,14 @@ class NamesThatAreSaidOtherwiseTests(unittest.TestCase):
             with self.subTest(query=query):
                 self.assertNotEqual(understand_product_query(query).concept_id, "cable")
         self.assertEqual([understand_product_query(query).concept_id for query in ("cushion cut", "tie neck")], [None, None])
+        # A utility knife by the names it has in Britain, in a title too; its blades are for it, and a kitchen's knife is another thing.
+        for query in ("stanley knife", "retractable knife", "trimming knife", "box cutter"):
+            with self.subTest(query=query):
+                self.assertEqual(understand_product_query(query).concept_id, "utility_knife")
+        for title, kind in (("Stanley 99E Original Retractable Blade Knife", "utility_knife"), ("Draper Retractable Trimming Knife", "utility_knife"), ("Stanley Knife Blades (Pack of 10)", None),
+                            ("Fixturon 5 Piece Kitchen Knife Set", "knife_set")):
+            with self.subTest(title=title):
+                self.assertEqual("utility_knife" in annotate_product_concepts("", "", title), kind == "utility_knife")
         self.assertEqual(understand_product_query("usb cable").concept_id, "charging_cable")
         # A lamp named by half; a coffee table and a mirror with lights in them are what they are.
         for query, kind in (("led ceiling", "lamp"), ("rechargeable table", "lamp"), ("under cabinet", "lamp"), ("solar garden", "lamp"),
