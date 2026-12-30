@@ -216,23 +216,25 @@ class WordsOf28DecemberTests(unittest.TestCase):
         self.assertEqual(self.asked("womens ted baker perfume", rows[1], rows[3]), ({titles[1]}, ("womens",)))
 
     def test_a_word_of_our_own_titles_is_read_as_written(self) -> None:
-        necklaces, cookers, armchairs = ("Apparel & Accessories > Jewellery > Necklaces", "Home & Garden > Kitchen & Dining > Kitchen Appliances > Cookers", "Furniture > Chairs")
-        held = whom.products(*[(f"Fixturon Choker Silver {size}cm", necklaces) for size in (30, 35, 40)], *[(f"Fixturon Gas Cooker {size}cm", cookers) for size in (50, 60, 90)],
+        dresses, socks = "Apparel & Accessories > Clothing > Dresses", "Apparel & Accessories > Clothing > Underwear & Socks > Socks"
+        held = whom.products(*[(f"Fixturon Smock Blue {size}", dresses) for size in (10, 12, 14)], *[(f"Fixturon Wool Socks {size}", socks) for size in (4, 6, 8)],
                              *[(f"Fixturon Armchiar Grey {size}cm", "") for size in (70, 80, 90)])
-        kinds = [frozenset({"necklace"})] * 3 + [frozenset({"cooker"})] * 3 + [frozenset({"__uncertain_kind__"})] * 3
-        self.assertEqual(understand_product_query("choker").concept_id, "cooker")
-        self.assertEqual(own_words(held, kinds), ("choker",))
-        # In two titles only, or on cookers, it is a slip.
+        kinds = [frozenset({"dress"})] * 3 + [frozenset({"socks"})] * 3 + [frozenset({"__uncertain_kind__"})] * 3
+        self.assertEqual(understand_product_query("smock").concept_id, "socks")
+        self.assertEqual(own_words(held, kinds), ("smock",))
+        # In two titles only, or on socks, it is a slip.
         self.assertEqual(own_words(held[1:], kinds[1:]), ())
-        self.assertEqual(own_words(held, [frozenset({"cooker"})] * 6 + kinds[6:]), ())
-        reader = BrandReader((), ("choker",))
+        self.assertEqual(own_words(held, [frozenset({"socks"})] * 6 + kinds[6:]), ())
+        reader = BrandReader((), ("smock",))
         try:
             set_brand_names(*reader.reading_names())
-            self.assertIsNone(understand_product_query("choker").concept_id)
-            self.assertEqual(understand_product_query("choker necklace").concept_id, "necklace")
-            self.assertEqual(understand_product_query("gas coker").concept_id, "cooker")
+            self.assertIsNone(understand_product_query("smock").concept_id)
+            self.assertEqual(understand_product_query("smock dress").concept_id, "dress")
+            self.assertEqual(understand_product_query("wool sockss").concept_id, "socks")
         finally:
             set_brand_names((), ())
+        # A choker had been the first of them, read as a cooker; it is a name since 30 December 2026.
+        self.assertEqual(understand_product_query("choker").concept_id, "necklace")
 
     def test_a_word_spelt_right_is_no_slip_of_another(self) -> None:
         for query, kind in (("male shoes", "shoes"), ("bloom lamp", "lamp"), ("two tone bag", "bag"), ("kenneth cole bag", "bag"), ("ed hardy hat", "hat"), ("poppy toy", "toy")):
