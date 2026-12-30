@@ -913,8 +913,8 @@ could not ask well, "vitamins" showed perfume, and "quilt cover" and "car cover"
     nor a model that is one (a slide, a golfer's, a footballer's). A shoe of a European size under 35 is a child's.
 37. **A slogan hides no garment** (`everyday_words._garment_of`): on the shelves of clothes "I Do It for the Ho's Funny Christmas T-Shirt" is a
     T-shirt, whatever stands before its "for", behind its maker's name or after its own ("Runner Tee Dynamic", "Track Pants Mens"); 700
-    garments had been accessories, or of no kind (look 174). Not what is for one ("Hanger for Dress Shirt") nor what comes with another
-    thing. A T-shirt that says "camping" is no camping gear.
+    garments had been accessories, or of no kind (look 174). Not what is for one ("Hanger for Dress Shirt", "Fur Trim for Parka Coat": two
+    words or more must stand between) nor what comes with another thing. A T-shirt that says "camping" is no camping gear.
 
 Pinned by `tests/test_picwise_everyday_words.py` (37 too), `tests/test_picwise_first_cards.py`, `tests/test_picwise_whom_it_is_for.py` and
 `tests/test_picwise_strict_kind_reading.py`; 24 to 27 by `tests/test_picwise_words_of_30_december.py`, 28 to 30 by

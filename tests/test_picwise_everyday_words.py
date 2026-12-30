@@ -107,7 +107,8 @@ class ClothesTests(unittest.TestCase):
             with self.subTest(title=title):
                 self.assertTrue(kinds(title, "Apparel & Accessories > Clothing").isdisjoint({"t_shirt", "hoodie"}))
         # What is for a garment, or comes with one, is not it; and a bed for camping stays apart from beds.
-        for title in ("Wooden Hanger for Dress Shirt", "Iron On Patches for a Denim Jacket", "Midi Dress with Crop Top", "Lint Roller for Jumpers"):
+        for title in ("Wooden Hanger for Dress Shirt", "Iron On Patches for a Denim Jacket", "Midi Dress with Crop Top", "Lint Roller for Jumpers",
+                      "Fur Trim for Parka Coat", "Replacement Hood for a Long Winter Coat", "Gift Set for Dad - Mug & Shirt"):
             with self.subTest(title=title):
                 self.assertTrue(kinds(title, CLOTHES + "Shirts & Tops").isdisjoint({"shirt", "jacket", "crop_top", "sweater"}))
         self.assertIn(CAMPING_MARKER, kinds("Folding Camping Bed", "Sporting Goods > Outdoor Recreation > Camping & Hiking > Camp Furniture > Camp Beds"))

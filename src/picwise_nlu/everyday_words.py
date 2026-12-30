@@ -94,10 +94,12 @@ _PARTS_RE = re.compile(r"\s+[-\u2013\u2014|]\s+")
 # What is said of a garment after its name: "Knit Vest with Tipping", "Gym Top in Imperial Two Tone Rib".
 _SAID_AFTER_IT_RE = re.compile(r"\s+(?:with|without|in)\s+.*\Z", flags=re.IGNORECASE)
 _FOR_RE = re.compile(r"(?<!\w)for(?!\w)", flags=re.IGNORECASE)
+_JOINED_TO_IT_RE = re.compile(r"(?:&|\+|(?<!\w)(?:and|or))\s*\Z", flags=re.IGNORECASE)
 # What is sold for a garment, on its shelf: "Hanger for Dress Shirt", "Patches for Denim Jacket".
 _SOLD_FOR_ONE_RE = re.compile(
     r"(?<!\w)(?:hangers?|extenders?|clips?|straps?|buttons?|zips?|zippers?|patch(?:es)?|pins?|badges?|brooch(?:es)?|belts?|braces|suspenders|bags?|covers?|cases?|"
-    r"stays|garters?|pads?|inserts?|tapes?|liners?|collars?|cufflinks?|cords?|laces|dyes?|sprays?|needles?|threads?|labels?|stickers?|transfers?|folders?|boards?)(?!\w)",
+    r"stays|garters?|pads?|inserts?|tapes?|liners?|collars?|cufflinks?|cords?|laces|dyes?|sprays?|needles?|threads?|labels?|stickers?|transfers?|folders?|boards?|"
+    r"hoods?|trims?|patterns?|templates?|stencils?|vinyl|elastic|ribbons?|replacement|spare)(?!\w)",
     flags=re.IGNORECASE,
 )
 
@@ -115,9 +117,11 @@ _MADE_LIKE_ONE_RE = re.compile(
 
 
 def _garment_of(text: str) -> str | None:
-    """The garment that the first or the second part of a title ends with, whatever its slogan says before it: "I Do It for the Ho's Funny
-    Christmas T-Shirt - Black / S". Never what a thing is for: at least one word stands between a "for" and the garment, and no hanger before it."""
-    for part in _PARTS_RE.split(text)[:2]:
+    """The garment that the first part of a title ends with, or the second after a maker's name alone, whatever its slogan says before it:
+    "I Do It for the Ho's Funny Christmas T-Shirt - Black / S". Never what a thing is for or comes with: two words or more stand between
+    a "for" and the garment, no hanger before it, and nothing is joined to it ("Mug & T-Shirt")."""
+    parts = _PARTS_RE.split(text)[:2]
+    for at, part in enumerate(parts):
         part = _SIZE_RE.sub("", part)
         whole = _FOR_WHOM_AFTER_IT_RE.sub("", _ENDS_WITH_A_COLOUR_RE.sub("", part) or part)
         for name in dict.fromkeys((whole, _SAID_AFTER_IT_RE.sub("", whole))):
@@ -125,8 +129,10 @@ def _garment_of(text: str) -> str | None:
             if found is None:
                 continue
             before = name[: found[1].start()]
+            if at and (len(parts[0].split()) > 3 or not before.strip()) or _JOINED_TO_IT_RE.search(before):
+                return None
             last_for = [said for said in _FOR_RE.finditer(before)][-1:]
-            if last_for and (not before[last_for[0].end():].strip() or _SOLD_FOR_ONE_RE.search(before[: last_for[0].start()])):
+            if last_for and (len(before[last_for[0].end():].split()) < 2 or _SOLD_FOR_ONE_RE.search(before[: last_for[0].start()])):
                 return None
             if re.search(r"(?<!\w)(?:with|without)(?!\w)", before, flags=re.IGNORECASE):
                 # "Dress with Crop Top": the garment after it comes with another thing.
