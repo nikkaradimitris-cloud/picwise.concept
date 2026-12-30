@@ -19,7 +19,7 @@ def font(path, size):
 FIRST = [  # day, network, file, what
     ("Δευ 4/1", "Instagram + Pinterest", "2027-01-reels_tyre-reel-cover.jpg", "Πώς διαβάζεται ένα λάστιχο"),
     ("Τρι 5/1", "Pinterest", "2027-01-pins_rattan-over-the-table.jpg", "Φωτιστικό ρατάν"),
-    ("Τετ 6/1", "Instagram + Pinterest", "2027-01-reels_friday-reel-cover.jpg", "Ήταν φθηνότερη η Black Friday;"),
+    ("Τετ 6/1", "Instagram + Pinterest", "2027-01-reels_january-reel-cover.jpg", "Φθηνότερες οι εκπτώσεις;"),
     ("Πεμ 7/1", "Pinterest", "2027-01-pins_velvet-armchair.jpg", "Βελούδινη πολυθρόνα"),
     ("Παρ 8/1", "Instagram + Pinterest", "2027-01-reels_bed-reel-cover.jpg", "Μεγέθη κρεβατιών"),
     ("Σαβ 9/1", "Instagram", "2027-01-reels_price-check-reel-cover.jpg", "Έλεγχος τιμών (βίντεο)"),
