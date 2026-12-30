@@ -100,6 +100,11 @@ def main(path: str) -> int:
             why.append(f"{100 * theirs // facts.count}% of the company of {company}")
         ids = ids_of(row["query"])
         twin = next((slug for slug, other in standing if ids and len(ids & other) >= 0.85 * len(ids | other)), "")
+        if row.get("alone"):
+            # A kind one company alone sells: a page when it has a real choice, 20 products, and says something of its own.
+            why = [reason for reason in why if " products" in reason]
+            if facts.sellers < 2 and facts.count < 20:
+                why.append(f"{facts.count} of 20 products of one company")
         if twin:
             why.append(f"twin of {twin}")
         elif not why:
@@ -113,6 +118,11 @@ def main(path: str) -> int:
             listed = facts.listed
             step = max(1, len(listed) // 14)
             print(f"T|{row['slug']}|" + " ¦ ".join(f"{item.title[:58]} [{item.price} {item.shop[:14]}]" for item in listed[::step][:15]))
+            if row.get("alone"):
+                # Its first products, and the titles a table could be made of.
+                print(f"H|{row['slug']}|" + " ¦ ".join(f"{item.title[:90]} [{item.price}]" for item in listed[:12]))
+                if facts.makers:
+                    print(f"M|{row['slug']}|" + " ¦ ".join(f"{group.name} {group.count} £{group.low:,.0f} £{group.middle:,.0f}" for group in facts.makers))
     return 0
 
 

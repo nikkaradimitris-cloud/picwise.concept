@@ -13,7 +13,7 @@
 # The repository is public and so is this log: secrets and links never printed; counts, kinds, words of
 # titles and shops' names only.
 #
-# Run: look 148, the Recommended at the middle product, with a barcode or without (claude/guides-3012), against the live code, every search and page
+# Run: look 149, the kinds of the shops that pay (tools, golf, games, locks) as pages of their own, on the site's code
 name: The pages for Google, counted (read-only)
 on:
   push:
@@ -66,6 +66,7 @@ on:
       - 'deployment/server/fresh_fashion.json'
       - 'deployment/server/fresh_rest.json'
       - 'deployment/server/earlier_candidates.json'
+      - 'deployment/server/paying_kinds.json'
 permissions:
   contents: read
 concurrency:
@@ -161,32 +162,13 @@ jobs:
           persist-credentials: false
           ref: ccr-1361f1a7-dcpo60
           path: old
-      - uses: actions/checkout@v5
-        with:
-          persist-credentials: false
-          ref: claude/guides-3012
-          path: new
-      - name: Whose Recommended changes, on tonight's catalogue
+      - name: The kinds of the shops that pay, on tonight's catalogue
         env:
           PICWISE_PREPARED_CATALOGUE_FILE: ${{ runner.temp }}/look/catalogue.json.gz
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
-          look=deployment/server/look_page_candidates.py; at="$RUNNER_TEMP/look"
-          echo "old $(git -C old rev-parse --short HEAD), new $(git -C new rev-parse --short HEAD)"
-          python3 - "$at/list.json" <<'PY2'
-          import json, sys
-          searches = [query for half in (0, 1) for query in json.load(open(f"deployment/server/all_searches_{half}.json"))]
-          pages = [page["query"] for page in json.load(open("new/data/category_pages.json"))["pages"] if page.get("query")]
-          json.dump(list(dict.fromkeys(pages + searches)), open(sys.argv[1], "w"))
-          PY2
-          for half in a b; do
-            python3 -c "import json,sys; d=json.load(open(sys.argv[1])); h=len(d)//2; json.dump(d[:h] if sys.argv[2]=='a' else d[h:], open(sys.argv[3],'w'))" "$at/list.json" $half "$at/list-$half.json"
-          done
-          for side in old new; do for half in a b; do python3 $look ask "$PWD/$side" "$at/list-$half.json" "$at/$side-$half.json" & done; done
-          wait
-          for side in old new; do python3 -c "import json,sys; json.dump({**json.load(open(sys.argv[1])),**json.load(open(sys.argv[2]))},open(sys.argv[3],'w'))" "$at/$side-a.json" "$at/$side-b.json" "$at/$side.json"; done
-          echo "== the products of the answers, the same or not"; python3 $look changes "$at/old.json" "$at/new.json" | tail -3
-          echo "== the Recommended"; python3 deployment/server/look_recommended_change.py "$at/old.json" "$at/new.json" new/data/category_pages.json 900
+          echo "the site's code $(git -C old rev-parse --short HEAD)"
+          cd old && echo "== paying_kinds" && python3 ../deployment/server/look_next_pages.py ../deployment/server/paying_kinds.json
 
       - name: Remove the copies
         if: always()
