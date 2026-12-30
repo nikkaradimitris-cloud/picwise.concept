@@ -255,6 +255,32 @@ class MakersAndNamesTests(unittest.TestCase):
         self.assertIsNone(understand_product_query("mouse trap").concept_id)
 
 
+KETTLES = "Home & Garden > Kitchen & Dining > Kitchen Appliances > Electric Kettles"
+
+
+class WhatGoesWithAThingTests(_Found):
+    SHOP = _shop((
+        *((f"Testmark Kettle 1.7L Model {number}", KETTLES) for number in range(4)),
+        ("Testmark Kettle Descaler Sachets", "Home & Garden > Household Supplies > Household Cleaning Supplies"),
+        ("Fixturon Gold Ring", "Apparel & Accessories > Jewelry > Rings"), ("Fixturon Silver Ring in a Gift Box", "Apparel & Accessories > Jewelry > Rings"),
+        ("Sampleworks 18V Drill with Charger", "Hardware > Tools > Drills"),
+    ))
+
+    def test_it_is_no_answer_to_a_search_for_the_other(self) -> None:
+        # "Ring holder" had listed nine hundred rings, "bike rack" bicycles and "router bits" the network's, each "not" what was asked.
+        for query in ("ring holder", "ring holders", "kettle stand", "drill stand"):
+            with self.subTest(query=query):
+                answer = select_provider_products_for_query(query, self.SHOP, shown=12)
+                self.assertEqual((answer.selected_products, answer.unmatched_query_terms), ((), ()))
+                self.assertIn("what_goes_with_it", answer.reason_codes)
+
+    def test_it_is_found_by_its_own_words_and_in_the_things_that_say_it(self) -> None:
+        self.finds(self.SHOP, "kettle descaler", "Descaler")
+        self.finds(self.SHOP, "ring box", "Gift Box")
+        self.finds(self.SHOP, "drill with charger", "Drill")
+        self.finds(self.SHOP, "gold ring", "Gold Ring")
+
+
 class AWordOfSeveralThingsTests(unittest.TestCase):
     def test_the_kinds_of_the_products_it_is_in_are_told_with_their_names(self) -> None:
         shop = _shop((

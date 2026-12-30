@@ -925,9 +925,13 @@ could not ask well, "vitamins" showed perfume, and "quilt cover" and "car cover"
 40. **Every general word has its kinds** (`general_words`): "storage", "home security", "pc parts", "gym clothes", "coats and jackets", "golf
     clothes", "motorcycle gear", "workwear" and some hundred names more are answered as "furniture" is: the first kind that has products,
     and a link to each of the others that has some. "Sportswear" had found adidas's line of that name, "pc parts" whole computers.
+41. **What goes with a thing is not the thing**, in a search as in a title: "ring holder" had listed nine hundred rings, "bike rack" bicycles,
+    "router bits" the network's, each "not" the word that mattered. Where no product of the kind has the word, it is looked for by its own
+    words ("kettle descaler" finds the descalers), and where the shops have none the page says so. A thing that says the word is shown as
+    before ("ring in a gift box", "drill with charger").
 
 Pinned by `tests/test_picwise_everyday_words.py` (37 too), `tests/test_picwise_first_cards.py`, `tests/test_picwise_whom_it_is_for.py` and
-`tests/test_picwise_strict_kind_reading.py`; 24 to 27, 38 and 39 by `tests/test_picwise_words_of_30_december.py`, 40 by `tests/test_picwise_several_kinds.py`, 28 to 30 by
+`tests/test_picwise_strict_kind_reading.py`; 24 to 27, 38, 39 and 41 by `tests/test_picwise_words_of_30_december.py`, 40 by `tests/test_picwise_several_kinds.py`, 28 to 30 by
 `tests/test_picwise_sizes_in_a_search.py`, 31, 33 and 34 by `tests/test_picwise_what_is_said_of_it.py`, 35 by `tests/test_picwise_own_names.py`, 36 by `tests/test_picwise_shoes_by_model.py`, 32 by
 `tests/test_picwise_shop_talk.py`.
 
