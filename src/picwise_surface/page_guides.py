@@ -825,6 +825,81 @@ GUIDES: dict[str, Guide] = {
         read_at="Omada by TP-Link and NETGEAR",
         read_on=_READ_30,
     ),
+    "drills": Guide(
+        heading="Which drill goes through what",
+        says="For most small jobs at home a drill driver is enough. A combi drill adds a hammer action for brick, which you turn off for "
+        "tiles and thick metal. For concrete, or many holes in hard brick, take an SDS drill: it strikes harder and can chisel too.",
+        head=("Drill", "Wood, thin metal, plasterboard", "Brick", "Concrete"),
+        rows=(
+            ("Drill driver", "Yes", "No", "No"),
+            ("Combi drill", "Yes", "Yes", "Falls short"),
+            ("SDS drill", "Not what it is for", "Yes", "Yes"),
+        ),
+        then="Of a cordless one, see on the shop\u2019s page whether its battery and charger come with it.",
+        read_at="Screwfix and Toolstation",
+        read_on=_READ_30,
+    ),
+    "socket-sets": Guide(
+        heading="Which drive of socket set you need",
+        says="The drive is the square that joins the ratchet to the socket. It is given in inches even on a metric set. The larger it "
+        "is, the harder you can pull; the smaller, the tighter the space it goes into.",
+        head=("Drive", "In mm", "What it is for"),
+        rows=(
+            ("1/4 inch", "6.4", "Small nuts and bolts, tight spaces"),
+            ("3/8 inch", "9.5", "The one in between, the most useful at home"),
+            ("1/2 inch", "12.7", "Wheel nuts and other tight ones, sockets of 8 to 32 mm"),
+            ("3/4 inch", "19.1", "Large nuts that need more force, sockets of 19 to 50 mm"),
+        ),
+        then="A socket with six points holds a tight nut firmly; one with twelve goes on more easily and rounds it sooner. An impact "
+        "wrench needs impact sockets.",
+        read_at="RS and Parkers",
+        read_on=_READ_30,
+    ),
+    "golf-drivers": Guide(
+        heading="What shaft flex suits your swing",
+        says="The faster you swing, the stiffer the shaft. One too stiff for you sends the ball too low and costs you yards. A golf "
+        "shop\u2019s launch monitor reads your speed in a few swings.",
+        head=("Speed of your driver", "Flex", "On the shaft"),
+        rows=(
+            ("Under 72 mph", "Ladies", "L"),
+            ("72 to 83 mph", "Senior", "A"),
+            ("84 to 96 mph", "Regular", "R"),
+            ("97 to 104 mph", "Stiff", "S"),
+            ("105 mph and over", "Extra stiff", "X"),
+        ),
+        then="A guide, not a rule: makers\u2019 flexes differ, so between two try both.",
+        read_at="MyGolfSpy and GOLF Magazine",
+        read_on=_READ_30,
+    ),
+    "golf-wedges": Guide(
+        heading="What loft each wedge has",
+        says="See first what your pitching wedge is: modern sets make it as strong as 43\u00b0. The next wedge fills the jump from "
+        "there to the sand wedge, so that no distance is left without a club.",
+        head=("Wedge", "Loft", "What it is for"),
+        rows=(
+            ("Pitching", "43\u00b0 to 47\u00b0", "Full shots at the green, long chips"),
+            ("Gap", "48\u00b0 to 52\u00b0", "Between the pitching and the sand wedge"),
+            ("Sand", "54\u00b0 to 58\u00b0", "Bunkers, pitches, chips"),
+            ("Lob", "58\u00b0 to 64\u00b0", "High, short shots to a near flag"),
+        ),
+        then="With a traditional set of irons, 50\u00b0 and 56\u00b0 beside the pitching wedge leave even gaps.",
+        read_at="MyGolfSpy and GOLF Magazine",
+        read_on=_READ_30,
+    ),
+    "ladders": Guide(
+        heading="What EN 131 on a ladder means",
+        says="It is the standard new ladders are made to, in two kinds. Look for the word on the label before you buy one for work.",
+        head=("What", "Professional", "Non-professional"),
+        rows=(
+            ("Where", "At work, and at home", "At home, now and then: never at work"),
+            ("Most it holds", "150 kg", "150 kg"),
+            ("Loaded in its test", "50,000 times", "10,000 times"),
+        ),
+        then="The 150 kg is you, your clothes, your tools and what you carry. A ladder of 3 m or more that leans has a wider foot. Classes 1 "
+        "and 3 are the old ones, no longer sold.",
+        read_at="the Ladder Association and Zarges",
+        read_on=_READ_30,
+    ),
 }
 
 

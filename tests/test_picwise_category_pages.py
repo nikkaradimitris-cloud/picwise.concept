@@ -720,6 +720,31 @@ class FactsUnderATitleTests(unittest.TestCase):
             ("mattress", "Fixturon Bamboo Mattress - King (200 x 150cm) / Firm", ("150 x 200 cm", "Firm")),
             ("mattress", "Fixturon | Memory Foam Mattress with a luxurious Soft Cool cover - 3ft Single (90cm x 190cm)", ("90 x 190 cm", "Memory foam")),
             ("eau_de_parfum", "Testmark Bloom Eau de Parfum 30ml Spray", ("30 ml",)),
+            # Tools, golf and games, as their shops write them.
+            ("drill", "Fixturon DHP482 18v LXT Cordless Combi Drill", ("18V",)),
+            ("drill", "Fixturon CP108VDD 10.8v Cordless Combi Drill", ("10.8V",)),
+            ("drill", "Fixturon TC-ID 650 E Hammer Drill", ()),
+            ("angle_grinder", "Testmark T18S/AG115 18v Cordless Brushless Angle Grinder 115mm", ("115mm disc", "18V")),
+            ("circular_saw", "Testmark CS1200 Circular Saw 165mm", ("165mm blade",)),
+            ("impact_wrench", 'Fixturon 18v Cordless 1/2" Drive Impact Wrench', ("1/2-inch drive", "18V")),
+            ("socket_set", 'Testmark 42 Piece 3/8" and 1/2" Drive Impact Socket Bit Set', ("42 pieces", "3/8 and 1/2-inch drive")),
+            ("socket_set", "Testmark 7 Piece Combination Drive Torx Socket Set", ("7 pieces",)),
+            ("welder", "Testmark 160Amp MMA Inverter Welder", ("160 amps",)),
+            ("air_compressor", "Testmark Oil Free Air Compressor 6 Litre", ("6 litres",)),
+            ("golf_driver", "Fixturon Elyte Golf Driver - Hand:Left-Loft:10.5*-Flex:Regular-Shaft:Testmark Black", ("10.5\u00b0 loft", "Regular flex", "Left-handed")),
+            ("fairway_wood", "Fixturon HALO Women's Golf Hy-Wood - Loft:3+Wood 17*-Flex:Ladies", ("3+ wood, 17\u00b0", "Ladies flex")),
+            ("golf_hybrid", "Fixturon CLK Golf Hybrid - Hand:Right-Loft:4Hybrid 22*-Flex:Stiff", ("4 hybrid, 22\u00b0", "Stiff flex", "Right-handed")),
+            ("golf_wedge", "Fixturon CBX Full-Face Wedge - Hand:Left-Loft:56.10-Grind:C-Grind", ("56\u00b0 loft", "Left-handed")),
+            ("golf_irons", "Fixturon Apex Golf Irons - Steel Shaft - Hand:Left-Set:5-PW", ("5-PW set", "Steel shaft", "Left-handed")),
+            ("putter", 'Fixturon X1 Golf Putter - Hand:Left-Putter Length:34"', ("34 inches long", "Left-handed")),
+            ("golf_bag", "Fixturon LTE Pencil Golf Stand Bag - Black/Blue", ("Stand bag",)),
+            ("golf_glove", "Fixturon MX Golf Glove - White - Dexterity:Left Hand (To wear on LEFT hand)", ("For the left hand",)),
+            ("video_game", "Fixturon Racing (Xbox download)", ("Xbox", "Download")),
+            ("video_game", "Fixturon Racing - Xbox Series X", ("Xbox Series X|S",)),
+            ("video_game", "Fixturon Racing - Switch 2", ("Nintendo Switch 2",)),
+            ("switch_game", "Fixturon Racing (Download Code in Box) (Switch)", ("Code in the box",)),
+            # What a shop's own letters mean is not guessed.
+            ("switch_game", "Fixturon Racing - Nintendo Switch (CIB)", ()),
             # Nothing is said that the title does not say, and nothing of a kind with no facts here.
             ("laptop", "Testmark Notebook with charger", ()),
             ("storage_drive", "Testmark hard drive 256 GB, 8 GB cache", ()),
@@ -740,6 +765,12 @@ class FactsUnderATitleTests(unittest.TestCase):
         self.assertEqual(groups_by_fact(rows[:4], "laptop"), ("", ()))
         self.assertEqual(groups_by_fact(rows + [("Fixturon Laptop", 100.0)] * 20, "laptop"), ("", ()))
         self.assertEqual(groups_by_fact(rows, "sofa"), ("", ()))
+        # A set with two drives is in neither's row.
+        sets = [(f'Fixturon 10 Piece {drive}" Drive Socket Set', price) for drive in ("1/2", "1/4") for price in (20, 30, 40, 50)]
+        name, groups = groups_by_fact(sets + [('Fixturon 80 Piece 1/4" and 1/2" Drive Socket Set', 90.0)], "socket_set")
+        self.assertEqual((name, [(group.name, group.count) for group in groups]), ("drive", [("1/4-inch", 4), ("1/2-inch", 4)]))
+        clubs = [(f"Fixturon Driver - Loft:{loft}*", price) for loft in ("9.0", "10.5", "12.0") for price in (200, 300, 400, 500)]
+        self.assertEqual([group.name for group in groups_by_fact(clubs, "golf_driver")[1]], ["9\u00b0", "10.5\u00b0", "12\u00b0"])
         beds = [(f"Mattress ({size})", price) for size in ("90cm x 190cm", "150 x 200cm", "123 x 200cm") for price in (50, 60, 70, 80)]
         self.assertEqual([group.name for group in groups_by_fact(beds, "mattress")[1]], ["Single, 90 x 190 cm", "King, 150 x 200 cm"])
 
@@ -867,6 +898,18 @@ class TheSitesOwnTreeTests(unittest.TestCase):
             inches = int(trousers[1:]) + 2
             self.assertEqual(belt, f"{inches} in, {inches * 2.54:.0f} cm")
 
+        for drive, millimetres, _what in GUIDES["socket-sets"].rows:
+            above, below = drive.split()[0].split("/")
+            self.assertAlmostEqual(float(millimetres), 25.4 * int(above) / int(below), delta=0.051)
+
+    def test_a_hub_inside_a_department_holds_its_kinds(self) -> None:
+        # Golf has no products of its own, as a department has none; its page leads to the clubs, the bags and the mats.
+        golf = self.tree.pages["golf"]
+        self.assertEqual((golf.query, golf.under, golf.department), ("", "sports", ""))
+        self.assertIn("golf-putting-mats", self.tree.children["golf"])
+        self.assertNotIn("golf-putting-mats", self.tree.children["sports"])
+        self.assertEqual({self.tree.pages[slug].batch for slug in ("tools", "golf", "video-games", "golf-putting-mats")}, {4})
+
     def test_what_is_not_counted_by_itself_says_what_is(self) -> None:
         # "How much does 16GB RAM cost?", "38 modules of 16GB RAM"; never "How much do 16GB RAM cost?".
         for page in self.tree.pages.values():
@@ -892,7 +935,8 @@ class TheSitesOwnTreeTests(unittest.TestCase):
             if not page.under:
                 self.assertTrue(page.department, page.slug)
             if not page.query:
-                self.assertTrue(page.department, page.slug)
+                # Golf, inside the sports, holds its kinds as a department does.
+                self.assertTrue(page.department or len(self.tree.children.get(page.slug, ())) >= 4, page.slug)
 
     def test_every_search_is_read_and_no_two_ask_the_same(self) -> None:
         asked: dict[tuple, str] = {}

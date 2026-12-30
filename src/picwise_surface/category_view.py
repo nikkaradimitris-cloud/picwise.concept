@@ -69,7 +69,7 @@ TILES_IN_A_ROW = 4
 # What a page's parts may be told apart by ("Wall lights by material"); any other word heads them "More
 # wall lights".
 _GROUPS = frozenset(
-    "type colour material size shape firmness room season brand stone metal power processor memory storage speed".split()
+    "type colour material size shape firmness room season brand stone metal power processor memory storage speed console".split()
 )
 
 CATEGORY_STYLES = (
