@@ -189,12 +189,12 @@ jobs:
           persist-credentials: false
           ref: claude/search-mends-31-dec
           path: new
-      - name: What the general words show
+      - name: Pairs of the titles' words read as another thing
         env:
           PICWISE_PREPARED_CATALOGUE_FILE: ${{ runner.temp }}/look/catalogue.json.gz
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
-          (cd new && python3 ../deployment/server/look_general_words.py storage)
+          (cd new && python3 ../deployment/server/look_pairs.py 4 500)
 
       - name: Remove the copies
         if: always()
