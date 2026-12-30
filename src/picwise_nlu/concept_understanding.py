@@ -76,6 +76,7 @@ from .product_concepts import (
     spec_fields_for_mega_category,
 )
 from .product_concepts import _MEGA as _DEPARTMENT_BY_CODE
+from .shoes_by_model import shoe_by_its_model
 
 # A department's short name ("CO") by its id ("computers_office_peripherals").
 _MEGA_CODES = {department: code for code, department in _DEPARTMENT_BY_CODE.items()}
@@ -2150,6 +2151,9 @@ def _as_its_title_says(kinds: frozenset[str], title: str) -> frozenset[str]:
         return frozenset({"pet_toy"})
     if "athletic_shoes" in kinds and re.search(r"(?<!\w)(?:hiking|walking) (?:trainers?|shoes?)(?!\w)", title, flags=re.IGNORECASE):
         return kinds | {"hiking_shoes"}
+    if kinds == {"shoes"}:
+        # "Nike Dunk Low - 42 / White": trainers, by their maker and model.
+        return kinds | shoe_by_its_model(title)
     if "game_controller" in kinds and re.search(r"(?<!\w)hotas(?!\w)", title, flags=re.IGNORECASE):
         # A stick and a throttle, by the name flight simulators' makers give them.
         return (kinds - {"game_controller"}) | {"flight_stick"}

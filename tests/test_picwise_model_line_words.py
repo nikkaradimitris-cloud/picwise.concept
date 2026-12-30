@@ -33,7 +33,7 @@ class ModelLineWordsTests(unittest.TestCase):
             (TABLETS, "Apple iPad Air 11-inch (M3) Wi-Fi 128GB - Blue", {"tablet"}),
             (TABLETS, "Apple iPad Air", {"tablet"}),
             ("Electronics > Computers > Laptops", "Apple MacBook Air", {"laptop"}),
-            ("Clothing & Accessories > Shoes", "Nike Air Max 90 - 39 / Summit White / Dark Teal Green", {"shoes"}),
+            ("Clothing & Accessories > Shoes", "Nike Air Max 90 - 39 / Summit White / Dark Teal Green", {"shoes", "athletic_shoes"}),
             ("Electronics > Communications > Telephony > Mobile Phones", "Samsung Galaxy S24 Ultra 256GB", {"smartphone"}),
         ):
             with self.subTest(title=title):

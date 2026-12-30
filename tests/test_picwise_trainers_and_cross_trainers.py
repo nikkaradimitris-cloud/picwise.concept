@@ -96,7 +96,7 @@ class TrainersTests(unittest.TestCase):
         for title, kinds in (
             ("Birkenstock Arizona Sandal", {"sandals", "shoes"}),
             ("Ugg Classic Mini Boot", {"boots", "shoes"}),
-            ("Havaianas Flip Flop", {"slippers", "shoes"}),
+            ("Havaianas Flip Flop", {"sandals", "shoes"}),
             ("Men's Hiking Boot", {"hiking_boots", "boots", "shoes"}),
         ):
             with self.subTest(title=title):
@@ -121,7 +121,7 @@ class TrainersTests(unittest.TestCase):
         self.assertNotIn("athletic_shoes", _kinds("", "Baby & Toddler > Baby Feeding > Baby Bottles", "Nuby Trainer Cup"))
 
     def test_a_lead_with_no_noun_of_its_own_keeps_the_shelf(self) -> None:
-        self.assertEqual(_kinds("", SHOP_SHOES, "Air Max 270 React - 35 / Black/Metallic Silver/White"), {"shoes"})
+        self.assertEqual(_kinds("", SHOP_SHOES, "Super Mario Classic - 36.5 / Blue / Multi-Colour / 212138-90H"), {"shoes"})
 
     def test_another_kinds_name_before_the_trainer_only_describes_it(self) -> None:
         # The lines still unread by the day's code (run 49690890000): a basketball's or a football's

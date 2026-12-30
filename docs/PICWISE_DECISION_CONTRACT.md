@@ -907,9 +907,14 @@ could not ask well, "vitamins" showed perfume, and "quilt cover" and "car cover"
     nor are "leather shoes" or a "leather belt", unless none of leather has the words; a plain "leather bed" asks for no more than the
     shops of furniture mean by it (20 of the 24 are faux, and their titles say so).
 
+36. **A shoe is what its maker and model say it is** (`picwise_nlu.shoes_by_model`): the sports makers' shoes are trainers though their
+    titles say the model alone ("Nike Dunk Low - 42 / White"), those made for running running shoes, UGG's minis and Dr. Martens' 2976
+    boots. "Trainers" had shown the 439 rows that say the word and none of some 4,700 that do not. Not a title that names another shoe,
+    nor a model that is one (a slide, a golfer's, a footballer's).
+
 Pinned by `tests/test_picwise_everyday_words.py`, `tests/test_picwise_first_cards.py`, `tests/test_picwise_whom_it_is_for.py` and
 `tests/test_picwise_strict_kind_reading.py`; 24 to 27 by `tests/test_picwise_words_of_30_december.py`, 28 to 30 by
-`tests/test_picwise_sizes_in_a_search.py`, 31, 33 and 34 by `tests/test_picwise_what_is_said_of_it.py`, 35 by `tests/test_picwise_own_names.py`, 32 by
+`tests/test_picwise_sizes_in_a_search.py`, 31, 33 and 34 by `tests/test_picwise_what_is_said_of_it.py`, 35 by `tests/test_picwise_own_names.py`, 36 by `tests/test_picwise_shoes_by_model.py`, 32 by
 `tests/test_picwise_shop_talk.py`.
 
 ## Offers first, decided by the owner, 2026-11-01

@@ -87,7 +87,7 @@ class ClothesTests(unittest.TestCase):
         self.assertIsNone(kind_of_a_set(CLOTHES + "Shorts", "Pack of 2 Shorts Set"))
 
     def test_shoes_called_blazer_are_shoes(self) -> None:
-        self.assertEqual(kinds("Nike Blazer Mid 77 - 42 / White", "Apparel & Accessories > Shoes"), a("shoes"))
+        self.assertEqual(kinds("Nike Blazer Mid 77 - 42 / White", "Apparel & Accessories > Shoes"), a("athletic_shoes"))
         self.assertEqual(kinds("Wool Blazer Navy", CLOTHES + "Outerwear > Coats & Jackets"), a("blazer"))
         self.assertEqual(understand_product_query("nike blazer").concept_id, "athletic_shoes")
 

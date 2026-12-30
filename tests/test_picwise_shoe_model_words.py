@@ -31,9 +31,10 @@ def _kinds(category: str, title: str) -> set[str]:
 
 class ShoeModelWordsTests(unittest.TestCase):
     def test_a_model_ending_in_such_a_word_is_the_shelf_s_kind(self) -> None:
-        self.assertEqual(_kinds(SHOES, "Adidas Gazelle Indoor - 36 / CBlack/FTWWHT/CBlack / IH2217"), {"shoes"})
-        self.assertEqual(_kinds(SHOES, "Hoka Mafate Speed 2 - 40 / MHMS / 1126851"), {"shoes"})
-        self.assertEqual(_kinds(SHOES, "Puma Slipstream Lo Beauty - 42.5 / White/Gum / 385784-01"), {"shoes"})
+        # And trainers, by their maker (30 December 2026, `shoes_by_model`).
+        self.assertEqual(_kinds(SHOES, "Adidas Gazelle Indoor - 36 / CBlack/FTWWHT/CBlack / IH2217"), {"shoes", "athletic_shoes"})
+        self.assertEqual(_kinds(SHOES, "Hoka Mafate Speed 2 - 40 / MHMS / 1126851"), {"shoes", "athletic_shoes", "running_shoes"})
+        self.assertEqual(_kinds(SHOES, "Puma Slipstream Lo Beauty - 42.5 / White/Gum / 385784-01"), {"shoes", "athletic_shoes"})
 
     def test_the_words_are_no_product_nouns_and_real_ones_stay(self) -> None:
         nouns = _product_nouns()
