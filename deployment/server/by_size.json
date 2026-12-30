@@ -1,0 +1,1649 @@
+[
+{
+"slug": "18v-drills",
+"name": "18v drills",
+"query": "18v drill",
+"under": "drills",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "18v-impact-drivers",
+"name": "18v impact drivers",
+"query": "18v impact driver",
+"under": "impact-drivers",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "18v-circular-saws",
+"name": "18v circular saws",
+"query": "18v circular saw",
+"under": "circular-saws",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "18v-jigsaws",
+"name": "18v jigsaws",
+"query": "18v jigsaw",
+"under": "jigsaws",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "18v-sanders",
+"name": "18v sanders",
+"query": "18v sander",
+"under": "sanders",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "18v-multi-tools",
+"name": "18v multi tools",
+"query": "18v multi tool",
+"under": "multi-tools",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "18v-angle-grinders",
+"name": "18v angle grinders",
+"query": "18v angle grinder",
+"under": "angle-grinders",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "18v-impact-wrenches",
+"name": "18v impact wrenches",
+"query": "18v impact wrench",
+"under": "impact-wrenches",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "18v-nail-guns",
+"name": "18v nail guns",
+"query": "18v nail gun",
+"under": "nail-guns",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "18v-reciprocating-saws",
+"name": "18v reciprocating saws",
+"query": "18v reciprocating saw",
+"under": "reciprocating-saws",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "18v-mitre-saws",
+"name": "18v mitre saws",
+"query": "18v mitre saw",
+"under": "mitre-saws",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "18v-heat-guns",
+"name": "18v heat guns",
+"query": "18v heat gun",
+"under": "heat-guns",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "18v-sds-drills",
+"name": "18v SDS drills",
+"query": "18v sds drill",
+"under": "drills",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "18v-wood-routers",
+"name": "18v wood routers",
+"query": "18v wood router",
+"under": "wood-routers",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "18v-staple-guns",
+"name": "18v staple guns",
+"query": "18v staple gun",
+"under": "staple-guns",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "12v-drills",
+"name": "12v drills",
+"query": "12v drill",
+"under": "drills",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "12v-impact-drivers",
+"name": "12v impact drivers",
+"query": "12v impact driver",
+"under": "impact-drivers",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "12v-circular-saws",
+"name": "12v circular saws",
+"query": "12v circular saw",
+"under": "circular-saws",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "12v-jigsaws",
+"name": "12v jigsaws",
+"query": "12v jigsaw",
+"under": "jigsaws",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "12v-sanders",
+"name": "12v sanders",
+"query": "12v sander",
+"under": "sanders",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "12v-multi-tools",
+"name": "12v multi tools",
+"query": "12v multi tool",
+"under": "multi-tools",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "12v-angle-grinders",
+"name": "12v angle grinders",
+"query": "12v angle grinder",
+"under": "angle-grinders",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "12v-impact-wrenches",
+"name": "12v impact wrenches",
+"query": "12v impact wrench",
+"under": "impact-wrenches",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "12v-nail-guns",
+"name": "12v nail guns",
+"query": "12v nail gun",
+"under": "nail-guns",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "12v-reciprocating-saws",
+"name": "12v reciprocating saws",
+"query": "12v reciprocating saw",
+"under": "reciprocating-saws",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "12v-mitre-saws",
+"name": "12v mitre saws",
+"query": "12v mitre saw",
+"under": "mitre-saws",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "12v-heat-guns",
+"name": "12v heat guns",
+"query": "12v heat gun",
+"under": "heat-guns",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "12v-sds-drills",
+"name": "12v SDS drills",
+"query": "12v sds drill",
+"under": "drills",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "12v-wood-routers",
+"name": "12v wood routers",
+"query": "12v wood router",
+"under": "wood-routers",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "12v-staple-guns",
+"name": "12v staple guns",
+"query": "12v staple gun",
+"under": "staple-guns",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "20v-drills",
+"name": "20v drills",
+"query": "20v drill",
+"under": "drills",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "20v-impact-drivers",
+"name": "20v impact drivers",
+"query": "20v impact driver",
+"under": "impact-drivers",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "20v-circular-saws",
+"name": "20v circular saws",
+"query": "20v circular saw",
+"under": "circular-saws",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "20v-jigsaws",
+"name": "20v jigsaws",
+"query": "20v jigsaw",
+"under": "jigsaws",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "20v-sanders",
+"name": "20v sanders",
+"query": "20v sander",
+"under": "sanders",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "20v-multi-tools",
+"name": "20v multi tools",
+"query": "20v multi tool",
+"under": "multi-tools",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "20v-angle-grinders",
+"name": "20v angle grinders",
+"query": "20v angle grinder",
+"under": "angle-grinders",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "20v-impact-wrenches",
+"name": "20v impact wrenches",
+"query": "20v impact wrench",
+"under": "impact-wrenches",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "20v-nail-guns",
+"name": "20v nail guns",
+"query": "20v nail gun",
+"under": "nail-guns",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "20v-reciprocating-saws",
+"name": "20v reciprocating saws",
+"query": "20v reciprocating saw",
+"under": "reciprocating-saws",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "20v-mitre-saws",
+"name": "20v mitre saws",
+"query": "20v mitre saw",
+"under": "mitre-saws",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "20v-heat-guns",
+"name": "20v heat guns",
+"query": "20v heat gun",
+"under": "heat-guns",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "20v-sds-drills",
+"name": "20v SDS drills",
+"query": "20v sds drill",
+"under": "drills",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "20v-wood-routers",
+"name": "20v wood routers",
+"query": "20v wood router",
+"under": "wood-routers",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "20v-staple-guns",
+"name": "20v staple guns",
+"query": "20v staple gun",
+"under": "staple-guns",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "40v-drills",
+"name": "40v drills",
+"query": "40v drill",
+"under": "drills",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "40v-impact-drivers",
+"name": "40v impact drivers",
+"query": "40v impact driver",
+"under": "impact-drivers",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "40v-circular-saws",
+"name": "40v circular saws",
+"query": "40v circular saw",
+"under": "circular-saws",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "40v-jigsaws",
+"name": "40v jigsaws",
+"query": "40v jigsaw",
+"under": "jigsaws",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "40v-sanders",
+"name": "40v sanders",
+"query": "40v sander",
+"under": "sanders",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "40v-multi-tools",
+"name": "40v multi tools",
+"query": "40v multi tool",
+"under": "multi-tools",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "40v-angle-grinders",
+"name": "40v angle grinders",
+"query": "40v angle grinder",
+"under": "angle-grinders",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "40v-impact-wrenches",
+"name": "40v impact wrenches",
+"query": "40v impact wrench",
+"under": "impact-wrenches",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "40v-nail-guns",
+"name": "40v nail guns",
+"query": "40v nail gun",
+"under": "nail-guns",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "40v-reciprocating-saws",
+"name": "40v reciprocating saws",
+"query": "40v reciprocating saw",
+"under": "reciprocating-saws",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "40v-mitre-saws",
+"name": "40v mitre saws",
+"query": "40v mitre saw",
+"under": "mitre-saws",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "40v-heat-guns",
+"name": "40v heat guns",
+"query": "40v heat gun",
+"under": "heat-guns",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "40v-sds-drills",
+"name": "40v SDS drills",
+"query": "40v sds drill",
+"under": "drills",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "40v-wood-routers",
+"name": "40v wood routers",
+"query": "40v wood router",
+"under": "wood-routers",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "40v-staple-guns",
+"name": "40v staple guns",
+"query": "40v staple gun",
+"under": "staple-guns",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "54v-drills",
+"name": "54v drills",
+"query": "54v drill",
+"under": "drills",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "54v-impact-drivers",
+"name": "54v impact drivers",
+"query": "54v impact driver",
+"under": "impact-drivers",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "54v-circular-saws",
+"name": "54v circular saws",
+"query": "54v circular saw",
+"under": "circular-saws",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "54v-jigsaws",
+"name": "54v jigsaws",
+"query": "54v jigsaw",
+"under": "jigsaws",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "54v-sanders",
+"name": "54v sanders",
+"query": "54v sander",
+"under": "sanders",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "54v-multi-tools",
+"name": "54v multi tools",
+"query": "54v multi tool",
+"under": "multi-tools",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "54v-angle-grinders",
+"name": "54v angle grinders",
+"query": "54v angle grinder",
+"under": "angle-grinders",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "54v-impact-wrenches",
+"name": "54v impact wrenches",
+"query": "54v impact wrench",
+"under": "impact-wrenches",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "54v-nail-guns",
+"name": "54v nail guns",
+"query": "54v nail gun",
+"under": "nail-guns",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "54v-reciprocating-saws",
+"name": "54v reciprocating saws",
+"query": "54v reciprocating saw",
+"under": "reciprocating-saws",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "54v-mitre-saws",
+"name": "54v mitre saws",
+"query": "54v mitre saw",
+"under": "mitre-saws",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "54v-heat-guns",
+"name": "54v heat guns",
+"query": "54v heat gun",
+"under": "heat-guns",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "54v-sds-drills",
+"name": "54v SDS drills",
+"query": "54v sds drill",
+"under": "drills",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "54v-wood-routers",
+"name": "54v wood routers",
+"query": "54v wood router",
+"under": "wood-routers",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "54v-staple-guns",
+"name": "54v staple guns",
+"query": "54v staple gun",
+"under": "staple-guns",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "216mm-mitre-saws",
+"name": "216mm mitre saws",
+"query": "216mm mitre saw",
+"under": "mitre-saws",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "250mm-mitre-saws",
+"name": "250mm mitre saws",
+"query": "250mm mitre saw",
+"under": "mitre-saws",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "255mm-mitre-saws",
+"name": "255mm mitre saws",
+"query": "255mm mitre saw",
+"under": "mitre-saws",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "260mm-mitre-saws",
+"name": "260mm mitre saws",
+"query": "260mm mitre saw",
+"under": "mitre-saws",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "305mm-mitre-saws",
+"name": "305mm mitre saws",
+"query": "305mm mitre saw",
+"under": "mitre-saws",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "230mm-angle-grinders",
+"name": "230mm angle grinders",
+"query": "230mm angle grinder",
+"under": "angle-grinders",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "100mm-angle-grinders",
+"name": "100mm angle grinders",
+"query": "100mm angle grinder",
+"under": "angle-grinders",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "180mm-angle-grinders",
+"name": "180mm angle grinders",
+"query": "180mm angle grinder",
+"under": "angle-grinders",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "165mm-circular-saws",
+"name": "165mm circular saws",
+"query": "165mm circular saw",
+"under": "circular-saws",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "190mm-circular-saws",
+"name": "190mm circular saws",
+"query": "190mm circular saw",
+"under": "circular-saws",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "185mm-circular-saws",
+"name": "185mm circular saws",
+"query": "185mm circular saw",
+"under": "circular-saws",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "125mm-sanders",
+"name": "125mm sanders",
+"query": "125mm sander",
+"under": "sanders",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "150mm-sanders",
+"name": "150mm sanders",
+"query": "150mm sander",
+"under": "sanders",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "24-litre-air-compressors",
+"name": "24 litre air compressors",
+"query": "24 litre air compressor",
+"under": "air-compressors",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "50-litre-air-compressors",
+"name": "50 litre air compressors",
+"query": "50 litre air compressor",
+"under": "air-compressors",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "100-litre-air-compressors",
+"name": "100 litre air compressors",
+"query": "100 litre air compressor",
+"under": "air-compressors",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "200-litre-air-compressors",
+"name": "200 litre air compressors",
+"query": "200 litre air compressor",
+"under": "air-compressors",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "6-litre-air-compressors",
+"name": "6 litre air compressors",
+"query": "6 litre air compressor",
+"under": "air-compressors",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "150mm-bench-grinders",
+"name": "150mm bench grinders",
+"query": "150mm bench grinder",
+"under": "bench-grinders",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "200mm-bench-grinders",
+"name": "200mm bench grinders",
+"query": "200mm bench grinder",
+"under": "bench-grinders",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "33-inch-putters",
+"name": "33 inch putters",
+"query": "33 inch putter",
+"under": "putters",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "34-inch-putters",
+"name": "34 inch putters",
+"query": "34 inch putter",
+"under": "putters",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "35-inch-putters",
+"name": "35 inch putters",
+"query": "35 inch putter",
+"under": "putters",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "38-inch-putters",
+"name": "38 inch putters",
+"query": "38 inch putter",
+"under": "putters",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "10-5-degree-drivers",
+"name": "10.5 degree drivers",
+"query": "10.5 degree driver",
+"under": "golf-drivers",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "9-degree-drivers",
+"name": "9 degree drivers",
+"query": "9 degree driver",
+"under": "golf-drivers",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "12-degree-drivers",
+"name": "12 degree drivers",
+"query": "12 degree driver",
+"under": "golf-drivers",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "50-degree-wedges",
+"name": "50 degree wedges",
+"query": "50 degree wedge",
+"under": "golf-wedges",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "52-degree-wedges",
+"name": "52 degree wedges",
+"query": "52 degree wedge",
+"under": "golf-wedges",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "54-degree-wedges",
+"name": "54 degree wedges",
+"query": "54 degree wedge",
+"under": "golf-wedges",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "56-degree-wedges",
+"name": "56 degree wedges",
+"query": "56 degree wedge",
+"under": "golf-wedges",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "58-degree-wedges",
+"name": "58 degree wedges",
+"query": "58 degree wedge",
+"under": "golf-wedges",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "60-degree-wedges",
+"name": "60 degree wedges",
+"query": "60 degree wedge",
+"under": "golf-wedges",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "1-4-inch-socket-sets",
+"name": "1/4 inch socket sets",
+"query": "1/4 inch socket set",
+"under": "socket-sets",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "1-4-inch-ratchets",
+"name": "1/4 inch ratchets",
+"query": "1/4 inch ratchet",
+"under": "ratchets",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "1-4-inch-torque-wrenches",
+"name": "1/4 inch torque wrenches",
+"query": "1/4 inch torque wrench",
+"under": "torque-wrenches",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "1-4-inch-impact-wrenches",
+"name": "1/4 inch impact wrenches",
+"query": "1/4 inch impact wrench",
+"under": "impact-wrenches",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "3-8-inch-socket-sets",
+"name": "3/8 inch socket sets",
+"query": "3/8 inch socket set",
+"under": "socket-sets",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "3-8-inch-ratchets",
+"name": "3/8 inch ratchets",
+"query": "3/8 inch ratchet",
+"under": "ratchets",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "3-8-inch-torque-wrenches",
+"name": "3/8 inch torque wrenches",
+"query": "3/8 inch torque wrench",
+"under": "torque-wrenches",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "3-8-inch-impact-wrenches",
+"name": "3/8 inch impact wrenches",
+"query": "3/8 inch impact wrench",
+"under": "impact-wrenches",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "1-2-inch-socket-sets",
+"name": "1/2 inch socket sets",
+"query": "1/2 inch socket set",
+"under": "socket-sets",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "1-2-inch-ratchets",
+"name": "1/2 inch ratchets",
+"query": "1/2 inch ratchet",
+"under": "ratchets",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "1-2-inch-torque-wrenches",
+"name": "1/2 inch torque wrenches",
+"query": "1/2 inch torque wrench",
+"under": "torque-wrenches",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "1-2-inch-impact-wrenches",
+"name": "1/2 inch impact wrenches",
+"query": "1/2 inch impact wrench",
+"under": "impact-wrenches",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "3-4-inch-socket-sets",
+"name": "3/4 inch socket sets",
+"query": "3/4 inch socket set",
+"under": "socket-sets",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "3-4-inch-ratchets",
+"name": "3/4 inch ratchets",
+"query": "3/4 inch ratchet",
+"under": "ratchets",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "3-4-inch-torque-wrenches",
+"name": "3/4 inch torque wrenches",
+"query": "3/4 inch torque wrench",
+"under": "torque-wrenches",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "3-4-inch-impact-wrenches",
+"name": "3/4 inch impact wrenches",
+"query": "3/4 inch impact wrench",
+"under": "impact-wrenches",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "60cm-wall-lights",
+"name": "60cm wall lights",
+"query": "60cm wall light",
+"under": "wall-lights",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "60cm-ceiling-lights",
+"name": "60cm ceiling lights",
+"query": "60cm ceiling light",
+"under": "ceiling-lights",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "60cm-bathroom-lights",
+"name": "60cm bathroom lights",
+"query": "60cm bathroom light",
+"under": "bathroom-lights",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "80cm-wall-lights",
+"name": "80cm wall lights",
+"query": "80cm wall light",
+"under": "wall-lights",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "80cm-ceiling-lights",
+"name": "80cm ceiling lights",
+"query": "80cm ceiling light",
+"under": "ceiling-lights",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "80cm-bathroom-lights",
+"name": "80cm bathroom lights",
+"query": "80cm bathroom light",
+"under": "bathroom-lights",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "90cm-wall-lights",
+"name": "90cm wall lights",
+"query": "90cm wall light",
+"under": "wall-lights",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "90cm-ceiling-lights",
+"name": "90cm ceiling lights",
+"query": "90cm ceiling light",
+"under": "ceiling-lights",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "90cm-bathroom-lights",
+"name": "90cm bathroom lights",
+"query": "90cm bathroom light",
+"under": "bathroom-lights",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "100cm-wall-lights",
+"name": "100cm wall lights",
+"query": "100cm wall light",
+"under": "wall-lights",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "100cm-ceiling-lights",
+"name": "100cm ceiling lights",
+"query": "100cm ceiling light",
+"under": "ceiling-lights",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "100cm-bathroom-lights",
+"name": "100cm bathroom lights",
+"query": "100cm bathroom light",
+"under": "bathroom-lights",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "120cm-wall-lights",
+"name": "120cm wall lights",
+"query": "120cm wall light",
+"under": "wall-lights",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "120cm-ceiling-lights",
+"name": "120cm ceiling lights",
+"query": "120cm ceiling light",
+"under": "ceiling-lights",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "120cm-bathroom-lights",
+"name": "120cm bathroom lights",
+"query": "120cm bathroom light",
+"under": "bathroom-lights",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "40cm-wall-lights",
+"name": "40cm wall lights",
+"query": "40cm wall light",
+"under": "wall-lights",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "40cm-ceiling-lights",
+"name": "40cm ceiling lights",
+"query": "40cm ceiling light",
+"under": "ceiling-lights",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "40cm-bathroom-lights",
+"name": "40cm bathroom lights",
+"query": "40cm bathroom light",
+"under": "bathroom-lights",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "48-inch-ceiling-fans",
+"name": "48 inch ceiling fans",
+"query": "48 inch ceiling fan",
+"under": "ceiling-fans",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "52-inch-ceiling-fans",
+"name": "52 inch ceiling fans",
+"query": "52 inch ceiling fan",
+"under": "ceiling-fans",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "36-inch-ceiling-fans",
+"name": "36 inch ceiling fans",
+"query": "36 inch ceiling fan",
+"under": "ceiling-fans",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "42-inch-ceiling-fans",
+"name": "42 inch ceiling fans",
+"query": "42 inch ceiling fan",
+"under": "ceiling-fans",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "54-inch-ceiling-fans",
+"name": "54 inch ceiling fans",
+"query": "54 inch ceiling fan",
+"under": "ceiling-fans",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "60-inch-ceiling-fans",
+"name": "60 inch ceiling fans",
+"query": "60 inch ceiling fan",
+"under": "ceiling-fans",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "100mm-extractor-fans",
+"name": "100mm extractor fans",
+"query": "100mm extractor fan",
+"under": "extractor-fans",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "125mm-extractor-fans",
+"name": "125mm extractor fans",
+"query": "125mm extractor fan",
+"under": "extractor-fans",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "150mm-extractor-fans",
+"name": "150mm extractor fans",
+"query": "150mm extractor fan",
+"under": "extractor-fans",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "65cm-bar-stools",
+"name": "65cm bar stools",
+"query": "65cm bar stool",
+"under": "bar-stools",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "75cm-bar-stools",
+"name": "75cm bar stools",
+"query": "75cm bar stool",
+"under": "bar-stools",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "55cm-bar-stools",
+"name": "55cm bar stools",
+"query": "55cm bar stool",
+"under": "bar-stools",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "6-inch-mattresses",
+"name": "6 inch mattresses",
+"query": "6 inch deep mattress",
+"under": "mattresses",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "8-inch-mattresses",
+"name": "8 inch mattresses",
+"query": "8 inch deep mattress",
+"under": "mattresses",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "10-inch-mattresses",
+"name": "10 inch mattresses",
+"query": "10 inch deep mattress",
+"under": "mattresses",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "7-inch-mattresses",
+"name": "7 inch mattresses",
+"query": "7 inch deep mattress",
+"under": "mattresses",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "9-inch-mattresses",
+"name": "9 inch mattresses",
+"query": "9 inch deep mattress",
+"under": "mattresses",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "12-inch-mattresses",
+"name": "12 inch mattresses",
+"query": "12 inch deep mattress",
+"under": "mattresses",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "sets-of-2-bar-stools",
+"name": "Sets of 2 bar stools",
+"query": "set of 2 bar stools",
+"under": "bar-stools",
+"by": "size",
+"alone": true,
+"proper": false
+},
+{
+"slug": "sets-of-4-bar-stools",
+"name": "Sets of 4 bar stools",
+"query": "set of 4 bar stools",
+"under": "bar-stools",
+"by": "size",
+"alone": true,
+"proper": false
+},
+{
+"slug": "sets-of-4-dining-chairs",
+"name": "Sets of 4 dining chairs",
+"query": "set of 4 dining chairs",
+"under": "dining-chairs",
+"by": "size",
+"alone": true,
+"proper": false
+},
+{
+"slug": "sets-of-2-bedside-tables",
+"name": "Sets of 2 bedside tables",
+"query": "set of 2 bedside tables",
+"under": "bedside-tables",
+"by": "size",
+"alone": true,
+"proper": false
+},
+{
+"slug": "9ct-gold-bracelets",
+"name": "9ct gold bracelets",
+"query": "9ct gold bracelet",
+"under": "bracelets",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "18ct-gold-necklaces",
+"name": "18ct gold necklaces",
+"query": "18ct gold necklace",
+"under": "necklaces",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "9ct-gold-necklaces",
+"name": "9ct gold necklaces",
+"query": "9ct gold necklace",
+"under": "necklaces",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "9ct-gold-rings",
+"name": "9ct gold rings",
+"query": "9ct gold ring",
+"under": "rings",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "18ct-gold-rings",
+"name": "18ct gold rings",
+"query": "18ct gold ring",
+"under": "rings",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "18ct-gold-earrings",
+"name": "18ct gold earrings",
+"query": "18ct gold earrings",
+"under": "earrings",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "9ct-gold-earrings",
+"name": "9ct gold earrings",
+"query": "9ct gold earrings",
+"under": "earrings",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "1-carat-diamond-earrings",
+"name": "1 carat diamond earrings",
+"query": "1 carat diamond earrings",
+"under": "earrings",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "0-5-carat-diamond-earrings",
+"name": "0.5 carat diamond earrings",
+"query": "0.5 carat diamond earrings",
+"under": "earrings",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "1-carat-diamond-necklaces",
+"name": "1 carat diamond necklaces",
+"query": "1 carat diamond necklace",
+"under": "necklaces",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "0-5-carat-diamond-necklaces",
+"name": "0.5 carat diamond necklaces",
+"query": "0.5 carat diamond necklace",
+"under": "necklaces",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "40mm-watches",
+"name": "40mm watches",
+"query": "40mm watch",
+"under": "watches",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "42mm-watches",
+"name": "42mm watches",
+"query": "42mm watch",
+"under": "watches",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "38mm-watches",
+"name": "38mm watches",
+"query": "38mm watch",
+"under": "watches",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "44mm-watches",
+"name": "44mm watches",
+"query": "44mm watch",
+"under": "watches",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "36mm-watches",
+"name": "36mm watches",
+"query": "36mm watch",
+"under": "watches",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "32mm-watches",
+"name": "32mm watches",
+"query": "32mm watch",
+"under": "watches",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "120mm-case-fans",
+"name": "120mm case fans",
+"query": "120mm case fan",
+"under": "pc-cooling",
+"by": "size",
+"alone": true,
+"proper": true
+},
+{
+"slug": "140mm-case-fans",
+"name": "140mm case fans",
+"query": "140mm case fan",
+"under": "pc-cooling",
+"by": "size",
+"alone": true,
+"proper": true
+}
+]
