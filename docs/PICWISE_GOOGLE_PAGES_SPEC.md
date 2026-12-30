@@ -63,7 +63,7 @@ search the page answers (`query`), the page above it (`under`), the heading that
   and in centimetres, linked to its own page, and the European ones apart; a size's own page begins with
   what the size is ("A king size mattress is 150 × 200 cm (5ft × 6ft 6in).").
 - **What a shopper has to know first** (`page_guides`, 15 pages since 27/12, 41 since the release of 30/12, 56 since
-  the second one of that night, 61 since the third): a few lines and one table, on the page
+  the second one of that night, 61 since the third, 63 since 09:33 of that day): a few lines and one table, on the page
   of the thing alone: ring sizes in millimetres, necklace lengths, what size of watch suits a wrist, what parfum and
   eau de toilette mean, how high a pendant light hangs, what chandelier suits a table, which lights may go where in a
   bathroom, lumens for watts, the height of a bar stool, the size of a dining table, will the sofa go through the
@@ -105,7 +105,10 @@ search the page answers (`query`), the page above it (`under`), the heading that
   to the Office, from ..."); its title counts no shops.
 - **What the site declares** (`seo.DECLARE_TO_GOOGLE`, on since his word of 25/12): `/sitemap.xml` with the
   open pages, each with the last night its products or prices changed (`lastmod`, from the memory of prices: `CategoryFacts.
-  changed`, since the second release of 30/12), its line in `robots.txt`, the home page's `Organization` and `WebSite` data. On his word of
+  changed`, since the second release of 30/12), its line in `robots.txt`, the home page's `Organization` and `WebSite` data. Since
+  the release of 30/12, 09:33 (`9e1d86f`), each batch opened after the first two has a list of its own too (`/sitemap-3.xml`,
+  `/sitemap-4.xml`: `category_pages.batches_told`), on its own line in `robots.txt`: a new batch is a new list for Google to
+  read, and Search Console counts each apart. On his word of
   26/12, 14:12 («Άνοιξε το εσύ με το chrome») the site was verified in his Search Console with a file at its
   root (`seo.GOOGLE_PROOF_PATH`, which stays) and the sitemap given there: 473 pages found, no error. What
   else goes into Google's own tools still waits for his word.
