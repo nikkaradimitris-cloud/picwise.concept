@@ -731,6 +731,16 @@ def _tokenize_query(query: str) -> tuple[str, ...]:
     )
 
 
+def _numbers_of_a_line(query: str) -> tuple[tuple[str, str], ...]:
+    """The digits alone of a search, each with the word it stands right after: the 4 of "pilot sport 4" and of "jordan 4". The words of a search
+    are cut without them (`_tokenize_query`), for a digit is somewhere in every title; right after its word it says which of the line."""
+    words = normalize_query(str(query or "")).split()
+    return tuple(
+        (before, word) for before, word in zip(words, words[1:])
+        if len(word) == 1 and word.isdigit() and len(before) >= _MIN_TOKEN_LEN and not before.isdigit()
+    )
+
+
 def _is_condition_request_token(token: str, condition_words: set[str]) -> bool:
     """Was this feed-facing token read as (part of) a request for a non-new item?
 
@@ -4793,6 +4803,7 @@ def _select_products_by_words(
     shown: int = 0,
     min_price: float | None = None,
     max_price: float | None = None,
+    numbers: tuple[tuple[str, str], ...] = (),
 ) -> ProviderProductSelectionResult:
     """Price first for a search whose product PicWise did not understand (part 3b).
 
@@ -4846,6 +4857,23 @@ def _select_products_by_words(
         if position_of is None:
             return places
         return [position_of[place] for place in places if place in position_of]
+
+    numbered = tuple(
+        _FilterUnit(
+            display=number,
+            terms=(number,),
+            pattern=re.compile(rf"(?<!\w)(?:{'|'.join(map(re.escape, _word_forms(before)))})[\s-]*{number}(?![\w.,/])", flags=re.IGNORECASE),
+            known=True,
+            fields=_TITLE_ALONE,
+            by_words=False,
+        )
+        for before, number in numbers
+    )
+    if numbered and units and any(all(_carries(unit, haystack_at(i)) for unit in units + numbered) for i in may_carry(units)):
+        units += numbered
+    else:
+        # No title has the number after its word: the line without it, and the note that says so.
+        condition_unmatched += tuple(number for _before, number in numbers)
 
     carrier_lists: dict[int, list[int]] = {}
 
@@ -5119,6 +5147,7 @@ def select_provider_products_for_query(
         shown=shown,
         min_price=min_price,
         max_price=max_price,
+        numbers=_numbers_of_a_line(query),
     )
 
 

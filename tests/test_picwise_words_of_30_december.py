@@ -490,6 +490,16 @@ class ALineOfProductsTests(_Found):
         titles = [product.title for product in select_provider_products_for_query("blue light glasses", shop, shown=12).selected_products]
         self.assertFalse([title for title in titles if "Fixturon" in title])
 
+    def test_the_number_of_a_line_is_read_right_after_its_word(self) -> None:
+        # "Michelin pilot sport 4" showed the 3 and the 5 too, and said nothing of it: a digit alone is somewhere in every title.
+        shop = _shop(tuple((f"Testmark Pilot Sport {number} ( 315/30 R2{i} 11{i}Y 4PR )", self.TYRES, "Car tyres") for number in (3, 4, 5) for i in (1, 2)))
+        for query, titles, left in (("testmark pilot sport 4", "Sport 4", ()), ("pilot sport 5", "Sport 5", ()), ("pilot sport 6", "Pilot Sport", ("6",)), ("pilot sport", "Pilot Sport", ())):
+            with self.subTest(query=query):
+                answer = select_provider_products_for_query(query, shop, shown=12)
+                self.assertTrue(answer.selected_products)
+                self.assertTrue(all(titles in product.title for product in answer.selected_products), [product.title for product in answer.selected_products])
+                self.assertEqual(answer.unmatched_query_terms, left)
+
     def test_a_title_that_calls_itself_so_is_that_thing(self) -> None:
         # "Stress ball" found nothing with five in stock, since a football is what "ball" names; a pair of earrings is no disco ball.
         toys, balls, earrings = "Toys & Games > Toys", "Sporting Goods > Athletics > Soccer > Soccer Balls", "Apparel & Accessories > Jewelry > Earrings"
