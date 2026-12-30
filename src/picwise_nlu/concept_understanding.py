@@ -4599,6 +4599,12 @@ _SAID_IN_OTHER_WORDS = tuple(
         (r"sit (?:and )?stand desks?", "standing desk"),
         # Straps to hang from, no shoes.
         (r"suspension trainers?", "suspension straps"),
+        # Makers' names that are the thing itself, a cooler of a processor called a freezer, tiles that are a toy, and a trap no computer has.
+        (r"crock ?pots?", "slow cooker"),
+        (r"insta(?:nt)? ?pots?", "electric pressure cooker"),
+        (r"arctic freezers?", "arctic freezer cpu cooler"),
+        (r"(?:magna|magnetic) ?tiles", "magnetic building blocks"),
+        (r"mouse ?traps?", "mousetrap"),
         (r"(?:board|swimming) shorts", "swim shorts"),
         (r"work bench(es)?", r"workbench\1"),
     )

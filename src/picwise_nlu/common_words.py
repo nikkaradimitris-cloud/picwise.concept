@@ -4,7 +4,9 @@ A search corrects a word it does not know into the nearest name of the lexicon. 
 read so: "leopard" as a bodysuit, "tiger" as a tiller, "hamper" as a hammer, "bunny" as a pushchair, "collagen" as perfume. A word
 of this list is read as it is, and where it names nothing the search looks for it in the titles.
 
-Five makers' names stand among them (Dior, Doro, Dr Martens, Red Wing, Spode): one letter from a door, a spade or wine.
+Makers' names stand among them (Dior, Doro, Dr Martens, Red Wing, Spode): one letter from a door, a spade or wine. Since 30 December so do
+Berghaus (glassware), Helly Hansen (heels), Haier (a hammer), Belling (bedding), Silverline (a silver ring), Kettler (a kettle), Homebase (a
+safe), Baccarat Rouge (a bar cart), Vans' Old Skool (a stool), and the words "taupe" (tape), "bagless" (a bracelet) and "tulle" (tiles).
 
 Since 28 December the colours, the woods and the plain describing words that stood before a thing and turned it into another are here
 too: "navy bag" was a nappy bag, "teal towels" tea towels, "pine cabinet" a filing cabinet, "copper bag" a cooler bag, "slim shorts" swim
@@ -95,5 +97,7 @@ SPELT_RIGHT = frozenset(
     whines whiskers whitening whiteside wider wilder willy winchester wing wings winks winner winners winnie wiped
     wiser witch witches witness wives woolly workbook worksheet wretch wretched wynne
     derbyshire dressage locke locked melee miles moles muddle mullen muller muses myles oxfordshire rainbow rainbows
+    homebase berghaus helly hansen haier belling silverline kettler gardena worx gola crocs baccarat taupe bagless skool miffy tulle nappa jigger
+    multicolor multicolour strider paintable fulton tyrus gardenia change pleasure pleasures mousetrap
     """.split()
 )

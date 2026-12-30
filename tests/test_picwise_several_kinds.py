@@ -233,10 +233,11 @@ class SeveralKindsTests(_FeedMixin, unittest.TestCase):
             self.assertIsNotNone(general_search(words), words)
 
     def test_only_a_whole_search_is_a_general_word(self) -> None:
-        for query in ("furniture", "Clothes", "men's clothes", "home & garden", "living  room"):
+        for query in ("furniture", "Clothes", "men's clothes", "home & garden", "living  room", "storage", "home security", "PC parts", "gym clothes",
+                      "coats & jackets", "women's activewear", "golf clothes", "kitchen storage"):
             with self.subTest(query=query):
                 self.assertIsNotNone(general_search(query))
-        for query in ("garden chair", "office chair", "leather furniture", "tools 2000", "tv", "", "mens"):
+        for query in ("garden chair", "office chair", "leather furniture", "tools 2000", "tv", "", "mens", "storage box", "adidas sportswear", "shoe storage"):
             with self.subTest(query=query):
                 self.assertIsNone(general_search(query))
 

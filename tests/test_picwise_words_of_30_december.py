@@ -235,6 +235,26 @@ class AWordSpeltRightTests(unittest.TestCase):
                 self.assertEqual(normalize_greeklish_and_typos(typed), meant)
 
 
+class MakersAndNamesTests(unittest.TestCase):
+    def test_a_makers_name_is_no_slip_of_a_thing(self) -> None:
+        # Alone, "homebase" had been a safe, "berghaus" glassware, "helly hansen" heels, "silverline" a silver ring, "baccarat rouge" a bar cart.
+        for query in ("homebase", "berghaus", "helly hansen", "haier", "belling", "silverline", "kettler", "baccarat rouge", "vans old skool", "taupe",
+                      "bagless", "tulle", "miffy"):
+            with self.subTest(query=query):
+                self.assertIsNone(understand_product_query(query).concept_id)
+        for query, kind in (("gola bag", "bag"), ("crocs trainers", "athletic_shoes"), ("tulle skirt", "skirt"), ("taupe sofa", "sofa"), ("futon", "sofa_bed")):
+            with self.subTest(query=query):
+                self.assertEqual(understand_product_query(query).concept_id, kind)
+
+    def test_a_name_that_is_the_thing_itself(self) -> None:
+        for query, kind in (("crock pot", "slow_cooker"), ("crockpot", "slow_cooker"), ("instant pot duo", "pressure_cooker"), ("arctic freezer 36", "pc_cooling"),
+                            ("magna tiles", "building_blocks"), ("bathroom tiles", "tiles"), ("gaming mouse", "mouse")):
+            with self.subTest(query=query):
+                self.assertEqual(understand_product_query(query).concept_id, kind)
+        # No computer's mouse has a trap.
+        self.assertIsNone(understand_product_query("mouse trap").concept_id)
+
+
 class AWordOfSeveralThingsTests(unittest.TestCase):
     def test_the_kinds_of_the_products_it_is_in_are_told_with_their_names(self) -> None:
         shop = _shop((
