@@ -898,10 +898,15 @@ could not ask well, "vitamins" showed perfume, and "quilt cover" and "car cover"
 34. **Of one thing for another, the first is asked for**: a "stand for tv" is a TV stand, a "rack for shoes" a shoe rack, a "strap for my
     apple watch" a watch strap, a "lock for a bike" a bike lock; they had shown televisions, shoes, watches and bicycles. What is named
     by itself ("keyboard for ipad") and what a thing is for that is no thing ("lamp for bedroom") are read as before.
+35. **A narrower name in a title answers the wider word of a search** (`picwise_providers.own_names`): for furniture and lamps an oak or
+    walnut table is a wooden one, a velvet sofa a fabric one, a steel bed a metal one; for them and for what is worn, navy is blue,
+    charcoal grey, burgundy red. "Wooden table" had found 26 tables and missed 402. Not what only looks so ("oak effect"), nor a thing
+    whose legs alone are of it. A tone asks for that tone: "dark blue" is navy too, "light blue" is not. **Faux leather is no leather**:
+    "leather sofa" and "real leather sofa" leave it out, unless no product of the kind is of leather.
 
 Pinned by `tests/test_picwise_everyday_words.py`, `tests/test_picwise_first_cards.py`, `tests/test_picwise_whom_it_is_for.py` and
 `tests/test_picwise_strict_kind_reading.py`; 24 to 27 by `tests/test_picwise_words_of_30_december.py`, 28 to 30 by
-`tests/test_picwise_sizes_in_a_search.py`, 31, 33 and 34 by `tests/test_picwise_what_is_said_of_it.py`, 32 by
+`tests/test_picwise_sizes_in_a_search.py`, 31, 33 and 34 by `tests/test_picwise_what_is_said_of_it.py`, 35 by `tests/test_picwise_own_names.py`, 32 by
 `tests/test_picwise_shop_talk.py`.
 
 ## Offers first, decided by the owner, 2026-11-01

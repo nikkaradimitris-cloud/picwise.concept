@@ -80,6 +80,7 @@ from .variant_names import (
     variant_values,
 )
 from .product_identity import same_product_key
+from .own_names import OF_LEATHER, TONES_OF_A_COLOUR, own_names, own_names_of_two
 from .title_colours import COLOURS, first_colours, maker_with_a_colour
 from .product_condition import (
     non_new_condition,
@@ -1821,7 +1822,7 @@ _WORD_PAIRS = frozenset(
     |european king|european double|european single|euro king|euro double|euro single|eu king|eu double|eu single
     """.replace("\n", "").split("|")
     if len(pair.split()) == 2
-)
+) | TONES_OF_A_COLOUR
 # Of these, the pairs whose words are read apart where no product of the kind says them together: "solid
 # oak table" is then one that says both, and "dark grey" a grey one, the page naming what it could not
 # match. A size, a metal or "high back" is itself or nothing.
@@ -1832,7 +1833,10 @@ _PAIRS_READ_APART = frozenset(
     |stained glass|smoked glass|dark grey|light grey|extra firm
     """.replace("\n", "").split("|")
     if len(pair.split()) == 2
-)
+) | TONES_OF_A_COLOUR
+# Of leather, the words that say it is, and those that ask for what is none.
+_REAL = frozenset({"real", "genuine"})
+_FAUX = frozenset("faux fake vegan pu pvc imitation synthetic artificial bonded eco effect look".split())
 # The bed sizes whose name another size's holds: a "double" is no "small double", a "king" no
 # "super king", unless the search says so. Nor is it the European one, 10 cm wider: "king size
 # mattress" opened with a 160 x 200 cm one, though its shop had the 150 x 200 cm one of a British bed
@@ -2518,16 +2522,36 @@ def _filter_units(
             )
             index += 2
             continue
+        if word == "leather" and ("leather",) not in apart and _FAUX.isdisjoint(filters) or following == "leather" and word in _REAL:
+            # "Leather sofa", "real leather sofa": faux leather is none. Where no product of the kind is of leather, those that say the word.
+            real = word != "leather"
+            units.append(
+                _FilterUnit(
+                    display=f"{sources.get(word, word)} {sources.get(following, following)}" if real else sources.get(word, word),
+                    terms=(word, following) if real else (word,),
+                    pattern=re.compile(OF_LEATHER, flags=re.IGNORECASE | re.DOTALL),
+                    known=True,
+                )
+            )
+            index += 2 if real else 1
+            continue
         if (word, following) in _WORD_PAIRS and (word, following) not in apart:
             # "small double": the two side by side, as one thing.
             first, second = ("|".join(re.escape(form) for form in _word_forms(part)) for part in (word, following))
+            own = own_names_of_two(word, following, kind, kinds_worn())
             units.append(
                 _FilterUnit(
                     display=f"{sources.get(word, word)} {sources.get(following, following)}",
                     terms=(word, following),
-                    pattern=re.compile(rf"(?<!\w)(?:{first})[\s-]*(?:{second})(?!\w)", flags=re.IGNORECASE),
+                    pattern=re.compile(
+                        rf"(?<!\w)(?:{first})[\s-]*(?:{second})(?!\w)" + (rf"|(?<!\w)(?:{own})(?!\w)" if own else ""), flags=re.IGNORECASE
+                    ),
                     known=True,
                     names=word in name_words and following in name_words,
+                    # "Dark blue" is a colour as "navy" is: of its maker's name and of its title's first colour.
+                    fields=_KIND_PHRASE_FIELDS if following in COLOURS else _FILTER_FIELDS,
+                    a_colour_among=frozenset(filters) if following in COLOURS else frozenset(),
+                    first_colour=colours_in_turn and following in COLOURS,
                 )
             )
             index += 2
@@ -2655,6 +2679,9 @@ def _filter_units(
         not_a_count = r"(?!\s+of\b)" if word in {"set", "sets"} else ""
         # A "double" is no "small double".
         other_size = "".join(rf"(?<!{before}[\s-])" for before in _NOT_AFTER.get(word, ()))
+        # "Oak" for "wooden", "navy" for "blue".
+        own = own_names(word, kind, filters, kinds_worn())
+        by_its_own_name = rf"|(?<!\w){not_non}(?:{own})(?!\w)" if own else ""
         if word == modifier and kind_names:
             # "floor lamp": the word with the kind's name after it, one word between
             # at most ("Floor Standing Lamp"), in the product's own title or type; or anywhere in its
@@ -2670,8 +2697,9 @@ def _filter_units(
                     display=sources.get(word, word),
                     terms=(word,),
                     pattern=beside if alone else re.compile(
-                        rf"(?<!\w){not_non}{other_size}(?:{forms})(?!\w){not_then}", flags=re.IGNORECASE
+                        rf"(?<!\w){not_non}{other_size}(?:{forms})(?!\w){not_then}{by_its_own_name}", flags=re.IGNORECASE
                     ),
+                    by_words=not by_its_own_name,
                     fields=_KIND_PHRASE_FIELDS if alone else _TITLE_ALONE,
                     beside=None if alone else beside,
                     names=word not in _DESCRIBING_WORDS,
@@ -2687,10 +2715,10 @@ def _filter_units(
                 display=sources.get(word, word),
                 terms=(word,),
                 pattern=re.compile(
-                    rf"(?<!\w){not_non}{whole}{other_size}(?:{forms})(?!\w){not_a_count}{not_then}{made_for}",
+                    rf"(?<!\w){not_non}{whole}{other_size}(?:{forms})(?!\w){not_a_count}{not_then}{made_for}{by_its_own_name}",
                     flags=re.IGNORECASE | re.DOTALL,
                 ),
-                by_words=not made_for and not number,
+                by_words=not made_for and not number and not own,
                 known=word in spec_values or word in name_words or word in _qualifier_feed_words()
                 or _counts(word, kind) or bool(number and _screen_of(f"{word}inch", kind)),
                 names=word in name_words,
@@ -3731,7 +3759,7 @@ def _select_products_for_concept(
     nowhere = frozenset(
         unit.terms
         for unit in units
-        if (unit.terms in _PAIRS_READ_APART or _a_size_before_a_name(unit.terms, reading))
+        if (unit.terms in _PAIRS_READ_APART or unit.terms == ("leather",) or _a_size_before_a_name(unit.terms, reading))
         and not any(_carries(unit, haystack) for haystack in haystacks)
     )
     if nowhere:

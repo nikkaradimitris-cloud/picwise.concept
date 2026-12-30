@@ -22,7 +22,7 @@ COLOURS = frozenset(
 _SHADES = COLOURS | frozenset(
     "gold silver bronze copper multi multicolor multicolour multicoloured multicolored camo camouflage nude bone tan camel indigo ink aqua "
     "cyan magenta fuchsia salmon crimson scarlet maroon oatmeal ecru alumina putty gum platinum graphite anthracite oyster taupe mocha "
-    "caramel emerald jade lime volt titanium".split()
+    "caramel emerald jade lime volt titanium chocolate blush cobalt mauve".split()
 )
 # Shades too, where they end a colour's name ("Wine Red" is red; "Shock Rose"), and words of other names before ("Stone Island").
 _SHADES_AT_THE_END = _SHADES | frozenset("rose sand stone rust wine plum slate denim forest chalk sail honey sage neon carbon ice birch peach sky royal".split())
