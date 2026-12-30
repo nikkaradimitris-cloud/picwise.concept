@@ -489,6 +489,17 @@ class NamesThatAreSaidOtherwiseTests(unittest.TestCase):
         self.assertNotIn("game", understand_product_query("super mario hat").tokens)
 
 
+class TwoLettersTests(unittest.TestCase):
+    def test_they_are_no_slip_of_a_product_s_name(self) -> None:
+        # "Rtx 5060 ti" had been asked "Did you mean: tie?", "tp link deco" "tap?".
+        for query in ("rtx 5060 ti", "tp link deco", "brother hl l2400dw"):
+            with self.subTest(query=query):
+                self.assertEqual(suggest_product_names(query), ())
+        # Typed right they are the name's own, and three letters may be a slip.
+        self.assertEqual(suggest_product_names("tv brakcet", covering=("brakcet",)), ("tv bracket",))
+        self.assertEqual(suggest_product_names("dsk"), ("desk",))
+
+
 class ThreeLettersAlikeTests(unittest.TestCase):
     def test_a_number_of_the_romans_and_a_size_stay_as_typed(self) -> None:
         for same in ("black ops iii", "henry viii", "aaa batteries", "xxxl hoodie", "rocky iv"):

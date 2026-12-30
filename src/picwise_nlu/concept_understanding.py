@@ -1565,7 +1565,8 @@ def suggest_product_names(query: str, *, limit: int = 3, covering: tuple[str, ..
             candidates.append({})
             continue
         found: dict[tuple[str, str], float] = {}
-        limit_for_token = max(1, _max_distance(len(token)))
+        # Two letters are a word of their own or a model's: "rtx 5060 ti" had been asked about a tie, "tp link deco" about a tap.
+        limit_for_token = max(1, _max_distance(len(token))) if len(token) > 2 else 0
         if not greek_search_on():
             # English only: a word in Greek letters is asked about as nothing.
             readings = [] if is_greek_word(token) else [("en", english_key(token))]
