@@ -931,6 +931,10 @@ could not ask well, "vitamins" showed perfume, and "quilt cover" and "car cover"
 42. **One word for two things is told by what stands beside it** (`everyday_words`): a "rattan pendant" is a lamp and a "gold pendant" a necklace, a
     "hallway console" a table, a "double ottoman" a bed, a "driving iron" golf's, a "120mm fan" a computer's, an "outdoor camera" a security
     camera. A number of the Romans, a battery's size and a size of clothes keep their three letters ("black ops iii", "aaa", "xxxl").
+43. **A word that finds only other things finds nothing** (`search_selection._others_of_the_same_word`): where every title the last word of a search
+    finds tells its thing by another word before it (nail gun, heat gun, staple gun), a "water gun" is none of them, and the page says that
+    nothing was found. A maker the shops do not have ("noctua cooler") and a word that describes leave the others their place, with the note
+    of what was left out. A word that names its kind only alone asks nothing beside others: a "bbq cover" is not asked "Did you mean: phone case?".
 
 Pinned by `tests/test_picwise_everyday_words.py` (37 too), `tests/test_picwise_first_cards.py`, `tests/test_picwise_whom_it_is_for.py` and
 `tests/test_picwise_strict_kind_reading.py`; 24 to 27, 38 and 39 by `tests/test_picwise_words_of_30_december.py`, 40 by `tests/test_picwise_several_kinds.py`, 28 to 30 by
