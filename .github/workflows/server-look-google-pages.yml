@@ -13,7 +13,7 @@
 # The repository is public and so is this log: secrets and links never printed; counts, kinds, words of
 # titles and shops' names only.
 #
-# Run: look 149, the kinds of the shops that pay (tools, golf, games, locks) as pages of their own, on the site's code
+# Run: look 150, batch 4 of the pages (claude/pages-tools-golf) as a visitor reads them: their tables, facts and some drawn
 name: The pages for Google, counted (read-only)
 on:
   push:
@@ -162,13 +162,19 @@ jobs:
           persist-credentials: false
           ref: ccr-1361f1a7-dcpo60
           path: old
-      - name: The kinds of the shops that pay, on tonight's catalogue
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          ref: claude/pages-tools-golf
+          path: new
+      - name: The new batch's pages, on tonight's catalogue
         env:
           PICWISE_PREPARED_CATALOGUE_FILE: ${{ runner.temp }}/look/catalogue.json.gz
+          PICWISE_PRICE_NOTES_FILE: ${{ runner.temp }}/look/price_notes.json.gz
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
-          echo "the site's code $(git -C old rev-parse --short HEAD)"
-          cd old && echo "== paying_kinds" && python3 ../deployment/server/look_next_pages.py ../deployment/server/paying_kinds.json
+          echo "the pages' code $(git -C new rev-parse --short HEAD)"
+          cd new && python3 ../deployment/server/look_page_tables.py tools golf sports video-games drills socket-sets angle-grinders golf-drivers golf-wedges putters golf-bags ps5-games torque-wrenches ladders computers-and-tech
 
       - name: Remove the copies
         if: always()
