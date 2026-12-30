@@ -13,7 +13,7 @@
 # The repository is public and so is this log: secrets and links never printed; counts, kinds, words of
 # titles and shops' names only.
 #
-# Run: look 181, which words of the stock's own titles a search respells into another
+# Run: look 182, what the general words show
 name: The pages for Google, counted (read-only)
 on:
   push:
@@ -86,6 +86,7 @@ on:
       - 'deployment/server/names_british.json'
       - 'deployment/server/look_trainers.py'
       - 'deployment/server/look_words_respelled.py'
+      - 'deployment/server/look_general_words.py'
       - 'deployment/server/makers_pages.json'
       - 'deployment/server/searches_trainers.json'
 permissions:
@@ -188,12 +189,12 @@ jobs:
           persist-credentials: false
           ref: claude/search-mends-31-dec
           path: new
-      - name: Which words of the titles a search respells
+      - name: What the general words show
         env:
           PICWISE_PREPARED_CATALOGUE_FILE: ${{ runner.temp }}/look/catalogue.json.gz
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
-          (cd new && python3 ../deployment/server/look_words_respelled.py 2)
+          (cd new && python3 ../deployment/server/look_general_words.py storage)
 
       - name: Remove the copies
         if: always()
