@@ -4592,6 +4592,15 @@ def _maker_is_said(product: ProviderProduct, tokens: tuple[str, ...]) -> bool:
     return first in said and len(first) > 1 and not is_known_english_word(first) and not first.isdigit()
 
 
+def _is_titled_so(title: str, words: tuple[str, ...]) -> bool:
+    """Whether a title calls its product by the last two words of a search, at the end of one of its parts: "Spider-Man Stress Ball – Marvel
+    Fidget Toy" is a stress ball, "Pink Disco Ball Hoop Earrings" no disco ball and a "Golf Cart Bag - Black" no golf cart."""
+    if len(words) < 2:
+        return False
+    before, last = ("|".join(map(re.escape, _word_forms(word))) for word in words[-2:])
+    return bool(re.search(rf"(?<!\w)(?:{before})[\s-]+(?:{last})(?!\w)\s*(?:\Z|[\u2013\u2014|,:;(\[]|-\s)", title, re.IGNORECASE))
+
+
 def _is_of_a_line(word: str, concept_id: str) -> bool:
     """Whether the last word of a search is surely said of the products that say it whole, though other products are named by it: a tyre's line,
     or what the products are called themselves ("exercise equipment mats"). "Expert" and "eagle", which name no thing, may be so; "glasses",
@@ -4890,7 +4899,12 @@ def _select_products_by_words(
         # names, but the products that say all the words are tyres, 150 of them, and the page had said that nothing was found. "Draper
         # expert" and "stanley fatmax" showed one in seven of theirs, those whose shop gives no type: a line of tools is no thing either.
         # "Hp smart tank", "logitech mx master 3s": a maker's line may end in a thing's name, and be of two products.
-        sure = _is_of_a_line(head.terms[0], concept_id) or 2 * sum(_maker_is_said(product, tokens) for product, _fields in carrying_all) > len(carrying_all)
+        named = sum(_is_titled_so(str(product.title or ""), filters) for product, _fields in carrying_all)
+        sure = (
+            _is_of_a_line(head.terms[0], concept_id)
+            or 2 * sum(_maker_is_said(product, tokens) for product, _fields in carrying_all) > len(carrying_all)
+            or (named > 1 and 3 * named >= len(carrying_all))
+        )
         if sure or not names_a_thing(head.terms[0]):
             whole = sum(1 for i in readings if all(_carries(unit, haystack_at(i)) for unit in units))
             enough = len(carrying_all) >= _A_LINE

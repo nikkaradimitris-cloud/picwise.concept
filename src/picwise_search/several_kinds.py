@@ -116,7 +116,7 @@ _ENOUGH = 8
 # What a thing is made of, printed with, cut or used for, though Google's list has it as a thing of its own too: "leopard print", "acacia
 # wood", "cushion cut" and "wire stripping" had ended on an empty page with their dresses, sideboards, rings and pliers in stock (looks 192
 # and 193, 30 December 2026). Only beside another word: "climbing" alone is no plant's arch.
-_SAID_OF_THINGS = frozenset("print pattern wood leather living player cut link cooking cutting lifting stripping".split())
+_SAID_OF_THINGS = frozenset("print pattern wood leather living player cut neck link cooking cutting lifting stripping".split())
 
 
 def _is_a_thing(asked: Sequence[str]) -> bool:

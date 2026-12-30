@@ -490,6 +490,21 @@ class ALineOfProductsTests(_Found):
         titles = [product.title for product in select_provider_products_for_query("blue light glasses", shop, shown=12).selected_products]
         self.assertFalse([title for title in titles if "Fixturon" in title])
 
+    def test_a_title_that_calls_itself_so_is_that_thing(self) -> None:
+        # "Stress ball" found nothing with five in stock, since a football is what "ball" names; a pair of earrings is no disco ball.
+        toys, balls, earrings = "Toys & Games > Toys", "Sporting Goods > Athletics > Soccer > Soccer Balls", "Apparel & Accessories > Jewelry > Earrings"
+        shop = _shop((
+            *((f"Fixturon {hero} Stress Ball \u2013 Anxiety Fidget Toy", toys, "Fidget Toys") for hero in ("Spider", "Robot", "Dino")),
+            ("Testmark Bao Bun Squishy - Stress Ball Fun Fidget Toy", toys, "Fidget Toys"),
+            *((f"Testmark Training Ball {i}", balls, "Balls") for i in (3, 4, 5)),
+            *((f"Sampleworks Pink Disco Ball Hoop Earrings {i}", earrings, "Earrings") for i in (1, 2)),
+        ))
+        titles = [product.title for product in select_provider_products_for_query("stress ball", shop, shown=12).selected_products]
+        self.assertEqual(len(titles), 4)
+        self.assertTrue(all("Stress Ball" in title for title in titles), titles)
+        shown = select_provider_products_for_query("disco ball", shop, shown=12).selected_products
+        self.assertFalse([product.title for product in shown if "Earrings" in product.title])
+
     def test_a_maker_s_words_most_of_its_products_say_together(self) -> None:
         shop = _shop((
             *((f"Testmark Kinergy Eco {i} ( 205/55 R1{i} 91V )", self.TYRES, "Car tyres") for i in range(5, 8)),
@@ -513,7 +528,7 @@ class NamesThatAreSaidOtherwiseTests(unittest.TestCase):
         for query in ("cable guys", "cable guys phone holder", "cable guys batman holder"):
             with self.subTest(query=query):
                 self.assertNotEqual(understand_product_query(query).concept_id, "cable")
-        self.assertIsNone(understand_product_query("cushion cut").concept_id)
+        self.assertEqual([understand_product_query(query).concept_id for query in ("cushion cut", "tie neck")], [None, None])
         self.assertEqual(understand_product_query("usb cable").concept_id, "charging_cable")
         # A lamp named by half; a coffee table and a mirror with lights in them are what they are.
         for query, kind in (("led ceiling", "lamp"), ("rechargeable table", "lamp"), ("under cabinet", "lamp"), ("solar garden", "lamp"),
