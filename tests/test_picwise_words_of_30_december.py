@@ -14,6 +14,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "src"), str(ROOT), str(ROOT / "tests")]
 
 from picwise_nlu.concept_understanding import annotate_product_concepts, normalize_spec_text, understand_product_query  # noqa: E402
+from picwise_nlu.everyday_words import makers_in_full  # noqa: E402
+from picwise_nlu.typo_normalizer import normalize_greeklish_and_typos  # noqa: E402
 from picwise_providers.contracts import ProviderProduct  # noqa: E402
 from picwise_providers.search_selection import select_provider_products_for_query  # noqa: E402
 from test_picwise_price_first import _ean  # noqa: E402
@@ -219,6 +221,45 @@ class AGameByItsNameTests(_Found):
 
     def test_a_game_that_calls_itself_one_is_found_as_before(self) -> None:
         self.finds(self.SHOP, "party game", "Party Board Game")
+
+
+class AWordSpeltRightTests(unittest.TestCase):
+    def test_the_first_corrector_leaves_it_too(self) -> None:
+        # On the live site "adidas handball spezial" looked for a handbag and found nothing, with six pairs in stock.
+        for query in ("adidas handball spezial", "horse rug", "house number", "chain necklace", "poker chips", "powder brush", "clarinet reeds",
+                      "chess board", "bloom"):
+            with self.subTest(query=query):
+                self.assertEqual(normalize_greeklish_and_typos(query), query)
+        for typed, meant in (("powr bank", "power bank"), ("handbg", "handbag")):
+            with self.subTest(query=typed):
+                self.assertEqual(normalize_greeklish_and_typos(typed), meant)
+
+
+class ShoesByTheirShortNamesTests(_Found):
+    SHOES = "Apparel & Accessories > Shoes"
+
+    def test_what_people_call_them_is_the_makers_model(self) -> None:
+        # "gazelles" had found gazebos, "jordans", "air force ones" and "uggs" nothing; "air force 1" air grinders too.
+        for typed, meant in (
+            ("gazelles", "adidas gazelle"), ("adidas sambas", "adidas samba"), ("jordans", "nike air jordan"), ("jordan 4s", "nike air jordan 4"),
+            ("air force ones", "nike air force 1"), ("af1", "nike air force 1"), ("nike airforce", "nike air force 1"), ("airmax 90", "nike air max 90"),
+            ("dunks", "nike dunk"), ("converse chuck taylor", "converse chuck"), ("doc martens", "dr martens"), ("uggs", "ugg"),
+            ("new balances", "new balance trainers"), ("birkenstocks", "birkenstock"),
+        ):
+            with self.subTest(query=typed):
+                self.assertEqual(makers_in_full(typed), meant)
+        for same in ("adidas gazelle indoor", "samba football goal", "nike air max 97", "drill chucks", "air force compressor", "new balance trainers",
+                     "martin guitar", "nike's trainers"):
+            with self.subTest(query=same):
+                self.assertEqual(makers_in_full(same), same)
+
+    def test_the_shoes_are_found(self) -> None:
+        shop = _shop((
+            ("Nike Air Force 1 '07 Low - 41 / White", self.SHOES), ("Adidas Gazelle Indoor - 36 / Black", self.SHOES), ("Nike Air Jordan 1 - 40 / Red", self.SHOES),
+            ("Sampleworks Storm Force Straight Air Die Grinder", "Hardware > Tools > Grinders"), ("Fixturon Garden Gazebo 3x3m", "Home & Garden > Lawn & Garden > Gazebos"),
+        ))
+        for typed, title in (("air force 1s", "Air Force 1"), ("gazelles", "Gazelle"), ("jordans", "Jordan 1")):
+            self.finds(shop, makers_in_full(typed), title)
 
 
 if __name__ == "__main__":

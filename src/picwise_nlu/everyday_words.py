@@ -598,6 +598,24 @@ _MAKERS = _rules(
     # The bottle says "1 Million"; a "1" alone is dropped from a search, and Lady Million is another perfume.
     (r"\A((?:paco )?(?:rabanne )?)(?:1|one) million\s*\Z", r"\g<1>1 million perfume"),
     (r"(?<!\w)one million(?!\w)", "1 million"),
+    # Shoes by the names people call them, where a title gives the maker's model once and in the singular: "gazelles" had found gazebos,
+    # "jordans", "air force ones" and "uggs" nothing (30 December 2026).
+    (r"(?<!\w)(?:adidas )?gazelles(?!\w)", "adidas gazelle"),
+    (r"(?<!\w)(?:adidas )?sambas(?!\w)", "adidas samba"),
+    (r"(?<!\w)(?:adidas )?spezials(?!\w)", "adidas spezial"),
+    (r"(?<!\w)(?:adidas )?stan smiths?(?!\w)", "adidas stan smith"),
+    (r"(?<!\w)(?:nike )?air ?max(?!\w)", "nike air max"),
+    (r"(?<!\w)(?:nike air ?force(?: ?(?:1s?|ones?))?|air ?force ?(?:1s?|ones?)|(?:nike )?af ?1s?)(?!\w)", "nike air force 1"),
+    (r"(?<!\w)(?:nike )?(?:air )?jordans(?!\w)", "nike air jordan"),
+    (r"(?<!\w)(?:nike )?(?:air )?jordan ?(\d{1,2})s?(?!\w)", r"nike air jordan \1"),
+    (r"(?<!\w)(?:nike )?panda dunks?(?: lows?)?(?!\w)", "black white nike dunk low"),
+    (r"(?<!\w)(?:nike )?dunks(?!\w)", "nike dunk"),
+    (r"(?<!\w)(?:converse )?chuck taylors?(?: all stars?)?(?!\w)|(?<!\w)converse (?:all stars?|chucks)(?!\w)|\Achucks\Z", "converse chuck"),
+    (r"(?<!\w)uggs(?!\w)", "ugg"),
+    (r"(?<!\w)(?:doc|dr|doctor)\.? mart[ei]n'?s?(?!\w)|\A(?:docs|dms)\Z", "dr martens"),
+    (r"(?<!\w)(nike|new balance|hoka|salomon)(?:s|'s)(?!\w)(?! (?:trainers|shoes|running|boots|sandals))", r"\1 trainers"),
+    (r"(?<!\w)birkenstocks(?!\w)", "birkenstock"),
+    (r"(?<!\w)timberlands(?! boots?)(?!\w)", "timberland boots"),
 )
 
 

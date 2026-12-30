@@ -915,9 +915,13 @@ could not ask well, "vitamins" showed perfume, and "quilt cover" and "car cover"
     T-shirt, whatever stands before its "for", behind its maker's name or after its own ("Runner Tee Dynamic", "Track Pants Mens"); 700
     garments had been accessories, or of no kind (look 174). Not what is for one ("Hanger for Dress Shirt", "Fur Trim for Parka Coat": two
     words or more must stand between) nor what comes with another thing. A T-shirt that says "camping" is no camping gear.
+38. **A word spelt right is read as it is, by both correctors** (`typo_normalizer`, `concept_understanding.is_known_english_word`): the older one
+    still made "handball" a handbag, "horse" a hose, "chain" a chair and "poker" power, so that "adidas handball spezial" found nothing with
+    six pairs in stock (look 177). **Shoes by the names people call them** are the maker's model (`everyday_words._MAKERS`): "gazelles",
+    "jordans", "air force ones", "uggs", "doc martens".
 
 Pinned by `tests/test_picwise_everyday_words.py` (37 too), `tests/test_picwise_first_cards.py`, `tests/test_picwise_whom_it_is_for.py` and
-`tests/test_picwise_strict_kind_reading.py`; 24 to 27 by `tests/test_picwise_words_of_30_december.py`, 28 to 30 by
+`tests/test_picwise_strict_kind_reading.py`; 24 to 27 and 38 by `tests/test_picwise_words_of_30_december.py`, 28 to 30 by
 `tests/test_picwise_sizes_in_a_search.py`, 31, 33 and 34 by `tests/test_picwise_what_is_said_of_it.py`, 35 by `tests/test_picwise_own_names.py`, 36 by `tests/test_picwise_shoes_by_model.py`, 32 by
 `tests/test_picwise_shop_talk.py`.
 

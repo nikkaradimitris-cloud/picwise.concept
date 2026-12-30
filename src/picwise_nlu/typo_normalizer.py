@@ -135,9 +135,20 @@ def _damerau_levenshtein(left: str, right: str, max_distance: int) -> int:
     return matrix[left_len][right_len]
 
 
+@lru_cache(maxsize=8192)
+def _is_spelt_right(token: str) -> bool:
+    """The one rule for every word (`concept_understanding.is_known_english_word`): a word spelt right is read as it is. Here it had been
+    broken: "handball" was a handbag, "horse" a hose, "chain" a chair, "clarinet" a cabinet, "poker" and "powder" power, so that "adidas
+    handball spezial" found nothing with six pairs in stock (look 177, 30 December 2026)."""
+    from .common_words import SPELT_RIGHT
+    from .concept_understanding import is_known_english_word
+
+    return token in SPELT_RIGHT or is_known_english_word(token)
+
+
 def _best_fuzzy_token_with_score(token: str) -> tuple[str, float]:
     lexicon = _token_lexicon()
-    if token in lexicon or len(token) < 3 or not token.isalpha():
+    if token in lexicon or len(token) < 3 or not token.isalpha() or _is_spelt_right(token):
         return token, 1.0
     if len(token) <= 4:
         return token, 0.0
@@ -178,7 +189,7 @@ def _best_fuzzy_token(token: str) -> str:
 
 def _split_joined_token(token: str) -> list[str]:
     lexicon = set(_token_lexicon())
-    if token in lexicon or len(token) < 8:
+    if token in lexicon or len(token) < 8 or _is_spelt_right(token):
         return [token]
     for idx in range(3, len(token) - 2):
         left = token[:idx]
