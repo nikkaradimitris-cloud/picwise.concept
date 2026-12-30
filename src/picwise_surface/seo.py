@@ -210,12 +210,18 @@ def home_structured_data_html() -> str:
     return f'<script type="application/ld+json">{text}</script>'
 
 
-def robots_txt() -> str:
+def batch_sitemap_path(batch: int) -> str:
+    """The address of the list of one batch of the categories' pages."""
+    return f"/sitemap-{int(batch)}.xml"
+
+
+def robots_txt(batches: Iterable[int] = ()) -> str:
     """`/robots.txt`: what crawlers stay off, and, once the site declares itself to
-    Google (`DECLARE_TO_GOOGLE`), where the sitemap is."""
+    Google (`DECLARE_TO_GOOGLE`), where the sitemap is, and the list of each batch of pages opened
+    since it was first given there (`batches`; `category_pages.batches_told`)."""
     text = "\n".join(_ROBOTS_RULES) + "\n"
     if declares_to_google():
-        text += f"Sitemap: {canonical_url(SITEMAP_PATH)}\n"
+        text += "".join(f"Sitemap: {canonical_url(path)}\n" for path in (SITEMAP_PATH, *(batch_sitemap_path(batch) for batch in batches)))
     return text
 
 
@@ -224,21 +230,22 @@ def google_proof() -> str:
     return f"google-site-verification: {GOOGLE_PROOF_PATH.lstrip('/')}"
 
 
-def sitemap_xml(more: Iterable[str] = (), changed: Mapping[str, date] | None = None) -> str:
+def sitemap_xml(more: Iterable[str] = (), changed: Mapping[str, date] | None = None, *, whole: bool = True) -> str:
     """`/sitemap.xml`, served only once the site declares itself to Google
     (`DECLARE_TO_GOOGLE`): the canonical address of each page Google may index, and nothing
     else (the spec, section 2: only canonical, indexable addresses; no `lastmod` where
     the day a page's content changed is not known). `more`: the categories' open pages with
     products enough tonight (`category_pages.indexed_paths`). `changed`: by address, the last night a
     page's products or prices changed (`category_facts.last_changed`), so that a reader that comes for a
-    few pages a day takes those with something new first."""
+    few pages a day takes those with something new first. `whole` false: the pages of `more` alone, the
+    list of one batch (`batch_sitemap_path`)."""
     known = changed or {}
 
     def row(path: str) -> str:
         when = f"<lastmod>{known[path].isoformat()}</lastmod>" if path in known else ""
         return f"<url><loc>{escape(canonical_url(path))}</loc>{when}</url>"
 
-    rows = "".join(row(path) for path in (*INDEXABLE_PATHS, *METHOD_PATHS, *more))
+    rows = "".join(row(path) for path in (*(INDEXABLE_PATHS + METHOD_PATHS if whole else ()), *more))
     return (
         '<?xml version="1.0" encoding="UTF-8"?>'
         f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{rows}</urlset>'

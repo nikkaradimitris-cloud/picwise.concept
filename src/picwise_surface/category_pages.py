@@ -277,3 +277,19 @@ def department_href_of(department: str) -> str | None:
 def indexed_paths(pages: Iterable[CategoryPage] | None = None) -> tuple[str, ...]:
     """The addresses the sitemap lists: every open page with enough products tonight."""
     return tuple(page_path(page) for page in (open_pages() if pages is None else pages) if stands(page))
+
+
+# The batches opened since Google was given the sitemap (27 December 2026, batches 1 and 2 in it): each has a list of its own, named
+# in `robots.txt`. Google had read the sitemap once by 30 December, with 473 of the 911 pages, and asks `robots.txt` every day: an
+# address it does not know there is a list it comes for, where the one it knows waits for its own day.
+_TOLD_APART_FROM = 3
+
+
+def batches_told() -> tuple[int, ...]:
+    """The open batches with a list of their own, the first first."""
+    return tuple(sorted({page.batch for page in open_pages() if page.batch >= _TOLD_APART_FROM}))
+
+
+def indexed_paths_of(batch: int) -> tuple[str, ...]:
+    """The addresses of one open batch's list; none for a batch that is not open or has no list."""
+    return indexed_paths(page for page in open_pages() if page.batch == batch >= _TOLD_APART_FROM)
