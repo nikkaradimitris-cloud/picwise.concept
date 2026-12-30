@@ -73,6 +73,8 @@ class CategoryTree:
     children: dict[str, tuple[str, ...]] = field(default_factory=dict)
     by_query: dict[str, str] = field(default_factory=dict)
     by_department: dict[str, str] = field(default_factory=dict)
+    # The address of a page that is no more, and the page that holds its products now.
+    moved: dict[str, str] = field(default_factory=dict)
 
 
 _EMPTY = CategoryTree(open=0, pages={})
@@ -146,12 +148,14 @@ def tree_from(payload: Any) -> CategoryTree:
             by_query.setdefault(query_key(page.query), slug)
         if page.department:
             by_department.setdefault(page.department, slug)
+    moved = payload.get("moved")
     return CategoryTree(
         open=last,
         pages=pages,
         children={slug: tuple(items) for slug, items in children.items()},
         by_query=by_query,
         by_department=by_department,
+        moved={_text(old): _text(new) for old, new in moved.items() if _text(old) not in pages and _text(new) in pages} if isinstance(moved, dict) else {},
     )
 
 
@@ -192,9 +196,10 @@ def is_open(page: CategoryPage, tree: CategoryTree | None = None) -> bool:
 
 
 def open_page(slug: str) -> CategoryPage | None:
-    """The page at this slug, once its batch is open."""
+    """The page at this slug, once its batch is open; at the address of one that moved, the page it moved to (whose own address the
+    site then sends to, 301)."""
     tree = category_tree()
-    page = tree.pages.get(slug)
+    page = tree.pages.get(slug) or tree.pages.get(tree.moved.get(slug, ""))
     return page if page is not None and is_open(page, tree) else None
 
 

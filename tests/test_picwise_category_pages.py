@@ -861,6 +861,19 @@ class TheSitesOwnTreeTests(unittest.TestCase):
                 self.assertIn(page.by, category_view._GROUPS, page.slug)
             self.assertLessEqual(len(f"{page.name} from UK shops — PicWise"), 70, page.name)
 
+    def test_a_page_that_moved_leads_to_the_one_that_holds_its_products(self) -> None:
+        # White shoes and white trainers became one list of products once the trainers were read by their models (look 175, 30/12/2026).
+        self.assertEqual(self.tree.moved.get("white-shoes"), "white-trainers")
+        for old, new in self.payload["moved"].items():
+            self.assertNotIn(old, self.tree.pages)
+            self.assertLessEqual(self.tree.pages[new].batch, self.tree.open)
+            path = f"{category_pages.PREFIX}{old}/"
+            self.assertNotIn(path, category_pages.indexed_paths())
+            status, headers = [], []
+            b"".join(wsgi_app({"REQUEST_METHOD": "GET", "PATH_INFO": path, "QUERY_STRING": "", "HTTP_HOST": "picwise.subby.cloud", "wsgi.input": io.BytesIO(b"")},
+                              lambda said, sent, *_more: (status.append(said), headers.extend(sent))))
+            self.assertEqual((status[0], dict(headers).get("Location")), ("301 Moved Permanently", f"{category_pages.PREFIX}{new}/"), old)
+
     def test_a_makers_name_and_a_model_keep_their_capital_inside_a_sentence(self) -> None:
         # "17 samsung tablets", "22 ryzen 7 laptops", read by eye on 26/12/2026.
         makers = {page.name.split()[0] for page in self.tree.pages.values() if page.by == "brand"}
