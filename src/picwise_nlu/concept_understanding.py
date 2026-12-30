@@ -4376,6 +4376,8 @@ _SAID_IN_OTHER_WORDS = tuple(
         (r"chest(?:er|s)?(?: of)? draw(?:er)?s?", "chest of drawers"),
         ("dinning", "dining"),
         (r"sandles?", "sandals"),
+        # What a walker or a golfer calls "my waterproofs"; the one word alone describes ("waterproof speaker").
+        ("waterproofs", "waterproof jacket"),
     )
 )
 # What a whole search says in another word than its kind's name; in a longer one the word may say anything ("light grey").

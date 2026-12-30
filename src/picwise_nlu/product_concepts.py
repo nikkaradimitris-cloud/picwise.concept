@@ -557,7 +557,7 @@ suitcase|JW||suitcase,suitcases,luggage,suit case,suit cases|βαλίτσα,βα
 wallet|JW||wallet,wallets,purse|πορτοφόλι,πορτοφόλια
 belt|JW||belt,belts|ζώνη,ζώνες
 weightlifting_belt|BK||weightlifting belt,weightlifting belts,weight lifting belt,weight lifting belts,lifting belt,lifting belts,gym belt,gym belts,powerlifting belt,powerlifting belts|ζώνη άρσης βαρών,ζώνες άρσης βαρών
-hat|JW||hat,hats,~cap,~caps,beanie,hat and scarf,hats and scarves,hat and scarf set,hat and scarf sets,beanie and scarf,beanie and scarf set,beanie hat and scarf,hat scarf,hat scarf set,beanie scarf,beanie scarf set,beanie hat scarf,beanies,golf visor,golf visors,visor cap,visor caps|καπέλο,καπέλα,σκούφος
+hat|JW||hat,hats,~cap,~caps,beanie,hat and scarf,hats and scarves,hat and scarf set,hat and scarf sets,beanie and scarf,beanie and scarf set,beanie hat and scarf,hat scarf,hat scarf set,beanie scarf,beanie scarf set,beanie hat scarf,beanies,golf visor,golf visors,visor cap,visor caps,~visor,~visors|καπέλο,καπέλα,σκούφος
 gloves|JW||gloves|γάντια
 ski_gloves|JW|gloves|ski gloves,ski glove,ski mittens,ski mitts,snowboard gloves|γάντια σκι
 tablet|CO||tablet,tablets,android tablet,ipad|τάμπλετ,ταμπλέτα υπολογιστή
@@ -661,7 +661,7 @@ golf_driver|BK|golf_club|golf driver,golf drivers,degree driver,degree drivers|�
 fairway_wood|BK|golf_club|fairway wood,fairway woods,golf fairway wood,golf fairway woods,golf wood,golf woods|ξύλα γκολφ
 golf_hybrid|BK|golf_club|golf hybrid,golf hybrids,golf hybrid club,golf hybrid clubs,golf rescue,golf rescues,golf rescue club,golf rescue clubs|υβριδικά μπαστούνια γκολφ
 golf_irons|BK|golf_club|golf irons,golf iron,golf iron set,golf iron sets|σίδερα γκολφ
-golf_wedge|BK|golf_club|golf wedge,golf wedges,sand wedge,sand wedges,lob wedge,lob wedges,gap wedge,gap wedges,pitching wedge,pitching wedges,degree wedge,degree wedges|γουέτζ γκολφ
+golf_wedge|BK|golf_club|golf wedge,golf wedges,sand wedge,sand wedges,lob wedge,lob wedges,gap wedge,gap wedges,pitching wedge,pitching wedges,degree wedge,degree wedges,~wedge,~wedges|γουέτζ γκολφ
 golf_chipper|BK|golf_club|golf chipper,golf chippers|τσίπερ γκολφ
 putter|BK|golf_club|putter,putters,golf putter,golf putters|πάτερ γκολφ
 golf_set|BK|golf_club|golf club set,golf club sets,golf clubs set,golf package set,golf package sets,~golf set,~golf sets,~set of golf clubs|σετ γκολφ
@@ -1091,7 +1091,7 @@ earrings | ear stud: stud; stud earring: stud; ear cuff: cuff; huggie hoop: hugg
 laptop_bag | laptop sleeve: sleeve
 handbag | shoulder bag: shoulder; crossbody bag: crossbody; tote bag: tote
 wallet | purse
-hat | cap; beanie; golf visor: visor; visor cap: visor
+hat | cap; beanie; golf visor: visor; visor cap: visor; visor
 tablet | ipad
 e_reader | kindle
 ram_memory | ddr3 ram: ddr3; ddr4 ram: ddr4; ddr5 ram: ddr5; laptop ram: sodimm; laptop memory: sodimm; sodimm ram: sodimm; sodimm; so dimm: sodimm; so dimm ram: sodimm

@@ -122,6 +122,8 @@ class OtherNamesTests(_Found):
         ("Fixturon Tour Golf Wedge - Hand:Right-Loft:56*-Bounce:10*", GOLF), ("Fixturon Tour Golf Wedge - Hand:Right-Loft:60*-Bounce:6*", GOLF),
         ("Sampleworks Max Golf Driver - Hand:Right-Loft:10.5*-Flex:Stiff", GOLF), ("Sampleworks Max Golf Driver - Hand:Right-Loft:9*-Flex:Stiff", GOLF),
         ("Fixturon Max Golf Driver - Hand:Left-Loft:12*-Flex:Regular", GOLF), ("Fixturon Storm Impact Hammer Drill", f"{TOOLS} > Drills"),
+        ("Sampleworks Tour Golf Wedge - Hand:Left-Loft:52*-Bounce:12*", GOLF),
+        ("Fixturon Womens Sundrop Visor - White", "Apparel & Accessories > Clothing Accessories > Hats"),
         ("Fixturon FF Push Trolley - GunMetal", "Sporting Goods > Outdoor Recreation > Golf"),
         ("Sampleworks FX5 Electric Golf Trolley", "Sporting Goods > Outdoor Recreation > Golf"),
     ))
@@ -136,7 +138,8 @@ class OtherNamesTests(_Found):
             ("56 degree wedge", "Loft:56"), ("60 degree wedge", "Loft:60"), ("10.5 degree driver", "Loft:10.5"),
             ("push trolley", "Push Trolley"), ("cookware set", "Cookware Set"), ("pots and pans set", "Cookware Set"),
             # What fits a hand is said of it: "Hand:Left".
-            ("left handed golf driver", "Hand:Left"),
+            ("left handed golf driver", "Driver - Hand:Left"), ("left handed wedge", "Wedge - Hand:Left"), ("wedge", "Golf Wedge"),
+            ("visor", "Visor"), ("golf visor", "Visor"),
         ):
             self.finds(self.SHOP, query, *words)
 
@@ -148,7 +151,7 @@ class OtherNamesTests(_Found):
     def test_what_is_none_of_them_is_read_as_before(self) -> None:
         for query, kind in (
             ("impact driver", "impact_driver"), ("combi drill", "drill"), ("circular saw", "circular_saw"), ("saucepan", "cookware"), ("wall mirror", "mirror"),
-            ("bow tie", "tie"), ("golf driver", "golf_driver"), ("plant pots", "flower_pot"), ("hat", "hat"),
+            ("bow tie", "tie"), ("golf waterproofs", "jacket"), ("waterproof watch", "watch"), ("golf driver", "golf_driver"), ("plant pots", "flower_pot"), ("hat", "hat"),
         ):
             with self.subTest(query=query):
                 self.assertEqual(understand_product_query(query).concept_id, kind)
