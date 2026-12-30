@@ -39,7 +39,7 @@ from picwise_search.live_search_resolver import parse_min_price, parse_shown_cou
 from picwise_search.price_words import asked  # noqa: E402
 from picwise_surface.category_facts import last_changed  # noqa: E402
 from picwise_surface.category_pages import PREFIX, batches_told, department_href_of, indexed_paths, indexed_paths_of, open_page  # noqa: E402
-from picwise_surface.category_view import render_category_page  # noqa: E402
+from picwise_surface.category_view import feed_rows, render_category_page  # noqa: E402
 from picwise_surface.price_check import asks_for_a_sale, current_price_check, price_check_now, render_price_check  # noqa: E402
 from picwise_surface import price_drops  # noqa: E402
 from picwise_surface.seo import (  # noqa: E402
@@ -48,12 +48,14 @@ from picwise_surface.seo import (  # noqa: E402
     INDEXNOW_KEY,
     INDEXNOW_PATH,
     METHOD_PATHS,
+    NEW_PAGES_PATH,
     OLD_ICON_FILE,
     OLD_ICON_PATH,
     PRICE_CHECK_PATH,
     SITEMAP_PATH,
     declares_to_google,
     google_proof,
+    new_pages_xml,
     robots_txt,
     says_it_is_a_robot,
     sitemap_xml,
@@ -86,7 +88,7 @@ CATEGORY_CACHE_CONTROL = "public, max-age=600"
 # The list of one batch of those pages (`seo.batch_sitemap_path`).
 _BATCH_SITEMAP_RE = re.compile(r"/sitemap-([1-9]\d?)\.xml")
 # Beside the categories' pages, what answers a request for its headers alone.
-_HEAD_PATHS = frozenset({"/", "/robots.txt", GOOGLE_PROOF_PATH, INDEXNOW_PATH, SITEMAP_PATH, PRICE_CHECK_PATH, *INDEXABLE_PATHS, *METHOD_PATHS})
+_HEAD_PATHS = frozenset({"/", "/robots.txt", GOOGLE_PROOF_PATH, INDEXNOW_PATH, SITEMAP_PATH, NEW_PAGES_PATH, PRICE_CHECK_PATH, *INDEXABLE_PATHS, *METHOD_PATHS})
 
 
 def _response(
@@ -157,7 +159,7 @@ def answer(environ: dict[str, object], start_response: StartResponse, local_app:
             return _response("200 OK", content_type, body, start_response, cache_control=ASSET_CACHE_CONTROL)
 
     if path == "/robots.txt":
-        body = robots_txt(batches_told() if home_store_on() else ()).encode("utf-8")
+        body = (robots_txt(batches_told(), feed=True) if home_store_on() else robots_txt()).encode("utf-8")
         return _response("200 OK", "text/plain; charset=utf-8", body, start_response)
 
     if path == GOOGLE_PROOF_PATH:
@@ -181,6 +183,10 @@ def answer(environ: dict[str, object], start_response: StartResponse, local_app:
         if paths:
             body = sitemap_xml(paths, last_changed(), whole=False).encode("utf-8")
             return _response("200 OK", "application/xml; charset=utf-8", body, start_response)
+
+    if path == NEW_PAGES_PATH and declares_to_google() and home_store_on() and (feed := new_pages_xml(feed_rows())):
+        # The same pages as a feed, the ones opened last first, whose hub is told when it changes.
+        return _response("200 OK", "application/atom+xml; charset=utf-8", feed.encode("utf-8"), start_response)
 
     if path == PRICE_CHECK_PATH and home_store_on() and (check := price_check_now()) is not None:
         # What the prices of UK shops did in 30 nights; on a night without its figures, a page not found.

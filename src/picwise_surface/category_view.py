@@ -23,20 +23,21 @@ from __future__ import annotations
 
 import json
 import math
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from html import escape
 from typing import Any, Iterable
 from urllib.parse import quote
 
 from . import home_store as hs
 from .bed_sizes import BRITISH, said_of, size_of
-from .category_facts import CategoryFacts, Listed, PriceRange, facts_of, known_facts
+from .category_facts import CategoryFacts, Listed, PriceRange, facts_of, known_facts, last_changed
 from .category_pages import (
     KEEP_PRODUCTS,
     CategoryPage,
     category_tree,
     is_open,
     known_count,
+    newest_first,
     open_children,
     page_path,
     path_to,
@@ -833,3 +834,16 @@ def render_category_page(page: CategoryPage, *, number: int = 1) -> str | None:
     if not page.query:
         return render_department_hub(page) if number == 1 else None
     return render_list_page(page, number=number)
+
+
+def feed_rows() -> list[tuple[str, str, str, date]]:
+    """The open pages for the feed that tells search engines of them (`seo.new_pages_xml`), the ones opened last first: address, title, what the
+    page holds in its own figures, and the later of the day it opened and the night its products last changed."""
+    changed = last_changed()
+    rows = []
+    for page, opened in newest_first():
+        path, facts = page_path(page), known_facts(page.slug)
+        days = [day for day in (opened, changed.get(path)) if day is not None]
+        if days:
+            rows.append((path, page_title(page, facts), page_description(page, facts), max(days)))
+    return rows

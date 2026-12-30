@@ -70,6 +70,12 @@ PINTEREST_PROOF_HTML = '<meta name="p:domain_verify" content="1080a18de92104e291
 # them, when a batch of pages opens.
 INDEXNOW_KEY = "edda8b0182de82ec33ac6e99518bd69a"
 INDEXNOW_PATH = f"/{INDEXNOW_KEY}.txt"
+# The same pages as an Atom feed, the ones opened last first, named in `robots.txt` beside the sitemap. Google takes a feed as a sitemap, and
+# "if you use Atom or RSS, you can use WebSub to broadcast your changes to search engines, including Google" (developers.google.com/search/docs/
+# crawling-indexing/sitemaps/build-sitemap, read on 2026-12-31): it had come for `/sitemap.xml` once in five days, and 438 pages opened since
+# were unknown to it. The hub is told by `.github/scripts/websub.py`, when a batch opens and when a night changed the pages; no account, no secret.
+NEW_PAGES_PATH = "/new-pages.xml"
+WEBSUB_HUB = "https://pubsubhubbub.appspot.com/"
 # Crawlers stay off the redirect to the shops, which records a click, and off the two
 # routes that act when called. The search is not blocked: its pages carry `noindex`,
 # which Google reads only on a page it may fetch (the spec, section 2). But for what a
@@ -218,14 +224,37 @@ def batch_sitemap_path(batch: int) -> str:
     return f"/sitemap-{int(batch)}.xml"
 
 
-def robots_txt(batches: Iterable[int] = ()) -> str:
+def robots_txt(batches: Iterable[int] = (), *, feed: bool = False) -> str:
     """`/robots.txt`: what crawlers stay off, and, once the site declares itself to
-    Google (`DECLARE_TO_GOOGLE`), where the sitemap is, and the list of each batch of pages opened
-    since it was first given there (`batches`; `category_pages.batches_told`)."""
+    Google (`DECLARE_TO_GOOGLE`), where the sitemap is, the list of each batch of pages opened
+    since it was first given there (`batches`; `category_pages.batches_told`) and, with `feed`, the same pages as a feed (`new_pages_xml`)."""
     text = "\n".join(_ROBOTS_RULES) + "\n"
     if declares_to_google():
-        text += "".join(f"Sitemap: {canonical_url(path)}\n" for path in (SITEMAP_PATH, *(batch_sitemap_path(batch) for batch in batches)))
+        named = (SITEMAP_PATH, *(batch_sitemap_path(batch) for batch in batches), *((NEW_PAGES_PATH,) if feed else ()))
+        text += "".join(f"Sitemap: {canonical_url(path)}\n" for path in named)
     return text
+
+
+def new_pages_xml(pages: Iterable[tuple[str, str, str, date]]) -> str:
+    """`/new-pages.xml`: the categories' open pages as an Atom feed (RFC 4287), each its address, its title, what it holds and the day it opened or
+    its products last changed, in the order given; what the feed's hub is, for WebSub."""
+    rows, latest = [], None
+    for path, title, summary, day in pages:
+        address = escape(canonical_url(path), quote=True)
+        latest = day if latest is None or day > latest else latest
+        rows.append(
+            f'<entry><id>{address}</id><title>{escape(title)}</title><link rel="alternate" type="text/html" href="{address}"/>'
+            f"<updated>{day.isoformat()}T00:00:00Z</updated><summary>{escape(summary)}</summary></entry>"
+        )
+    if latest is None:
+        return ""
+    home, own = canonical_url("/"), canonical_url(NEW_PAGES_PATH)
+    return (
+        '<?xml version="1.0" encoding="UTF-8"?>'
+        f'<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="{SITE_LANGUAGE}"><id>{own}</id><title>{SITE_NAME}: the pages of its departments</title>'
+        f'<link rel="self" type="application/atom+xml" href="{own}"/><link rel="hub" href="{WEBSUB_HUB}"/><link rel="alternate" type="text/html" href="{home}"/>'
+        f"<updated>{latest.isoformat()}T00:00:00Z</updated><author><name>{SITE_NAME}</name><uri>{home}</uri></author>{''.join(rows)}</feed>"
+    )
 
 
 def google_proof() -> str:
