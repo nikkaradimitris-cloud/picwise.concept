@@ -13,7 +13,7 @@
 # The repository is public and so is this log: secrets and links never printed; counts, kinds, words of
 # titles and shops' names only.
 #
-# Run: look 176, the pages of batch 5 by the release of 31/12, and the makers' trainers, shirts and jumpers as pages
+# Run: look 177, why a model of trainers that is in stock finds nothing: adidas Handball Spezial
 name: The pages for Google, counted (read-only)
 on:
   push:
@@ -187,51 +187,12 @@ jobs:
           persist-credentials: false
           ref: claude/search-mends-31-dec
           path: new
-      - uses: actions/checkout@v5
-        with:
-          persist-credentials: false
-          ref: claude/pages-clothes-scents
-          path: five
-      - name: The pages of batch 5 by the release of 31/12, and what else could be a page
+      - name: Why a few searches find nothing
         env:
           PICWISE_PREPARED_CATALOGUE_FILE: ${{ runner.temp }}/look/catalogue.json.gz
-          PICWISE_LOOK_FIRST: "4"
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
-          kinds=deployment/server/look_kinds_changed.py; look=deployment/server/look_page_candidates.py; at="$RUNNER_TEMP/look"
-          for side in old new; do python3 $kinds read "$PWD/$side" "$at/kinds-$side.json" & done
-          wait
-          (cd new && python3 ../$kinds changes "$at/kinds-old.json" "$at/kinds-new.json" "$at/changed-new.json" > /dev/null)
-          echo '{}' > "$at/changed-old.json"
-          cp five/data/category_pages.json new/data/category_pages.json
-          python3 - "$at" <<'PY2'
-          import json, sys
-          at = sys.argv[1]
-          pages = [page["query"] for page in json.load(open("new/data/category_pages.json"))["pages"] if page.get("query") and page["batch"] <= 5]
-          more = json.load(open("deployment/server/makers_pages.json"))
-          every = list(dict.fromkeys(pages + more + [row["query"] for row in json.load(open("deployment/server/page_candidates.json"))]))
-          print(len(pages), "pages,", len(every), "searches")
-          json.dump(every, open(f"{at}/list.json", "w"))
-          PY2
-          for side in old new; do
-            PICWISE_LOOK_KINDS="$at/changed-$side.json" python3 $look ask "$PWD/$side" "$at/list.json" "$at/$side.json" > /dev/null &
-          done
-          wait
-          (cd new && python3 ../$look standing "$at/old.json" "$at/new.json")
-          python3 - "$at" <<'PY2'
-          import json, sys
-          sys.path.insert(0, "deployment/server")
-          import look_page_candidates as look
-          at = sys.argv[1]
-          new = json.load(open(f"{at}/new.json"))
-          for page in json.load(open("new/data/category_pages.json"))["pages"]:
-              if page["batch"] == 5 and page.get("query") in new:
-                  row = new[page["query"]]
-                  print(f"P5|{page['slug']}|{look._line(row)}|{look._meets(row) or 'meets'}|" + " ¦ ".join((row.get("first") or [])[:4]))
-          for query in json.load(open("deployment/server/makers_pages.json")):
-              row = new.get(query) or {}
-              print(f"M|{query}|{look._line(row) if row.get('ids') else row.get('total', 0)}|{look._meets(row) or 'meets'}|" + " ¦ ".join((row.get("first") or [])[:4]))
-          PY2
+          (cd new && python3 ../deployment/server/look_one_search.py "adidas handball spezial" "handball spezial" "adidas spezial" "adidas superstar" "adidas superstar trainers" "converse chuck taylor" "new balance 530" "new balance 1906" "nike p-6000" "camping t shirt" "running t shirt" "air force 1" "adidas gazelle indoor" "adidas sl 72 rs")
 
       - name: Remove the copies
         if: always()
