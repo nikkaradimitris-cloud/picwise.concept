@@ -48,6 +48,8 @@ from picwise_surface.seo import (  # noqa: E402
     INDEXNOW_KEY,
     INDEXNOW_PATH,
     METHOD_PATHS,
+    OLD_ICON_FILE,
+    OLD_ICON_PATH,
     PRICE_CHECK_PATH,
     SITEMAP_PATH,
     declares_to_google,
@@ -148,8 +150,8 @@ def answer(environ: dict[str, object], start_response: StartResponse, local_app:
         body = json.dumps(payload, ensure_ascii=True).encode("utf-8")
         return _response("200 OK", "application/json; charset=utf-8", body, start_response)
 
-    if path.startswith("/assets/"):
-        asset_result = _asset_response(path)
+    if path.startswith("/assets/") or path == OLD_ICON_PATH:
+        asset_result = _asset_response(OLD_ICON_FILE if path == OLD_ICON_PATH else path)
         if asset_result is not None:
             content_type, body = asset_result
             return _response("200 OK", content_type, body, start_response, cache_control=ASSET_CACHE_CONTROL)

@@ -256,6 +256,10 @@ class IconTests(_NoFeedMixin, unittest.TestCase):
                 status, headers, _body = _call_wsgi_bytes(path)
                 self.assertEqual(status, "200 OK")
                 self.assertEqual(headers["Content-Type"], kind)
+        # And by the address a reader asks that looks at no page's head.
+        status, headers, icon = _call_wsgi_bytes("/favicon.ico")
+        self.assertEqual((status, icon), ("200 OK", (ROOT / "assets/picwise/favicon.ico").read_bytes()))
+        self.assertTrue(headers["Content-Type"].startswith("image/"))
         manifest = json.loads((ROOT / seo.MANIFEST_PATH.lstrip("/")).read_text(encoding="utf-8"))
         self.assertEqual(manifest["name"], "PicWise")
         for icon in manifest["icons"]:
