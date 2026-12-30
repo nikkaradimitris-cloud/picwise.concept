@@ -68,6 +68,7 @@ MONITORS = "Electronics > Computers > Computer Monitors"
 CASES = "Electronics > Communications > Telephony > Mobile Phone Accessories > Mobile Phone Cases"
 KETTLES = "Home & Garden > Kitchen & Dining > Kitchen Appliances > Kettles"
 LAMPS = "Home & Garden > Lighting > Lamps"
+GAMES = "Software > Video Game Software"
 INK = "Office Supplies > Ink Cartridges"
 TONERS = "Office Supplies > Toner Cartridges"
 HEADER = [
@@ -114,6 +115,8 @@ _ROWS = (
     # A brand of two words, one of them a letter from an ordinary word that other lamps carry.
     ("Halvarden", "Halvarden Linear Pendant Light {n}", LAMPS, 5, 50.0),
     ("Linea Light", "Linea Light Pendant Light {n}", LAMPS, 3, 60.0),
+    # Two games whose hero's name is one letter from a maker of kettles.
+    ("", "Testlina Kart {n} - PlayStation 5", GAMES, 2, 45.0),
 )
 
 
@@ -451,6 +454,15 @@ class BrandSearchOnThePageTests(unittest.TestCase):
         self.assertTrue(titles and all("Linear" in title for title in titles), titles)
         page = self._get("lineaa%20light%20pendant")
         self.assertIn("Understood as: Linea Light", page)
+
+    def test_a_correction_that_finds_nothing_gives_way_to_what_was_typed(self) -> None:
+        # 30 December 2026: "mario kart" was read as Marvo, a maker of keyboards, and found neither of the shops' two games.
+        page = self._get("testlina%20kart")
+        self.assertNotIn("Understood as: Testline", page)
+        titles = self._titles(page)
+        self.assertTrue(titles and all("Testlina Kart" in title for title in titles), titles)
+        page = self._get("testlina%20kettle")
+        self.assertIn("Understood as: Testline", page)
 
     def test_a_slip_of_two_brands_is_asked_about(self) -> None:
         page = self._get("brandox")

@@ -566,11 +566,8 @@ def _resolve_one_search(
             fitting_for=fitting_for,
             _brand_read=True,
         )
-        if (
-            as_typed.provider_feed_selected_products
-            and not as_typed.provider_feed_unmatched_query_terms
-            and int(as_typed.provider_feed_total_count or 0) >= _NO_SLIP_FROM
-        ):
+        found_whole = bool(as_typed.provider_feed_selected_products) and not as_typed.provider_feed_unmatched_query_terms
+        if found_whole and int(as_typed.provider_feed_total_count or 0) >= _NO_SLIP_FROM:
             return as_typed
         corrected = _resolve_one_search(
             brand_search.corrected,
@@ -580,6 +577,10 @@ def _resolve_one_search(
             fitting_for=fitting_for,
             _brand_read=True,
         )
+        if found_whole and (not corrected.provider_feed_selected_products or corrected.provider_feed_unmatched_query_terms):
+            # The brand has nothing that carries the rest of the search, and the word as typed has: "mario kart" found neither
+            # of its two games, read as Marvo, a maker of keyboards (30 December 2026).
+            return as_typed
         return replace(
             corrected,
             raw_query=raw_query,
