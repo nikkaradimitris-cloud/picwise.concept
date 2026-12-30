@@ -187,15 +187,14 @@ jobs:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
-          ref: claude/search-mends-31-dec
+          ref: claude/search-mends-31-dec-2
           path: new
-      - name: Why some words of the titles find nothing
+      - name: Why some words of the titles find nothing, and the makers' models
         env:
           PICWISE_PREPARED_CATALOGUE_FILE: ${{ runner.temp }}/look/catalogue.json.gz
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
-          echo "=== new"; (cd new && python3 ../deployment/server/look_one_search.py "super mario" "leopard print" "cushion cut" "monte carlo" "loft living" "acacia wood" "pure golf" "titleist players" "cup holder" "super mario game")
-          echo "=== old"; (cd old && python3 ../deployment/server/look_one_search.py "super mario" "leopard print" "cushion cut" "monte carlo" "loft living" "acacia wood" "pure golf" "titleist players" "cup holder" "super mario game")
+          (cd new && python3 ../deployment/server/look_one_search.py "scorecard holder" "umbrella holder" "theraband flexbar" "escape room" "cable guys" "icue link" "hydro force" "parasol base" "sun shade" "sheesham wood" "wire stripping" "resistance bar" "super mario" "leopard print" "cushion cut" "monte carlo" "titleist players" "dell xps" "puma suede classic" "hankook kinergy 4s2" "footjoy premiere series" "footjoy pro sl" "adidas codechaos" "nike blazer mid" "wd red plus" "be quiet pure rock" "milwaukee packout" "nike air max plus" "new balance 530" "festool domino")
 
       - name: Remove the copies
         if: always()
