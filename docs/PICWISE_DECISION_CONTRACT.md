@@ -910,7 +910,7 @@ could not ask well, "vitamins" showed perfume, and "quilt cover" and "car cover"
 36. **A shoe is what its maker and model say it is** (`picwise_nlu.shoes_by_model`): the sports makers' shoes are trainers though their
     titles say the model alone ("Nike Dunk Low - 42 / White"), those made for running running shoes, UGG's minis and Dr. Martens' 2976
     boots. "Trainers" had shown the 439 rows that say the word and none of some 4,700 that do not. Not a title that names another shoe,
-    nor a model that is one (a slide, a golfer's, a footballer's).
+    nor a model that is one (a slide, a golfer's, a footballer's). A shoe of a European size under 35 is a child's.
 
 Pinned by `tests/test_picwise_everyday_words.py`, `tests/test_picwise_first_cards.py`, `tests/test_picwise_whom_it_is_for.py` and
 `tests/test_picwise_strict_kind_reading.py`; 24 to 27 by `tests/test_picwise_words_of_30_december.py`, 28 to 30 by

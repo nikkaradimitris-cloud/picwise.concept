@@ -10,7 +10,7 @@ for path in (ROOT, ROOT / "src"):
     if str(path) not in sys.path:
         sys.path.insert(0, str(path))
 
-from picwise_nlu.concept_understanding import annotate_product_concepts  # noqa: E402
+from picwise_nlu.concept_understanding import JUNIOR_MARKER, annotate_product_concepts  # noqa: E402
 
 SHOES = "Apparel & Accessories > Shoes"
 
@@ -43,6 +43,15 @@ class ShoesByModelTests(unittest.TestCase):
         self.read(set(), "Hoka Hopara - 36.5 / WHWH / 1123112", "Puma Lead Cat 2 - 42 / Black", "Mens Nike Mercurial Vapor FG - 9", "Fila Black Echappe Athletic Pump - 4",
                   "ADIDAS S2G Spikeless Golf Shoes - White", "Archetti Black Loafer", "Super Mario Classic - 36.5 / Blue / Multi-Colour / 212138-90H")
         self.assertNotIn("athletic_shoes", _kinds("adidas Originals Trefoil Hoodie - Grey", "Apparel & Accessories > Clothing"))
+
+    def test_a_small_european_size_is_a_childs(self) -> None:
+        for title, childs in (
+            ("New Balance 9060 - 22 / PV9060EB / Beige", True), ("Nike SB Dunk Low - 22 / DH9756-001 / Silver", True), ("Hoka Clifton 8 - BDSD / 33.5 / 1121375", True),
+            ("New Balance 990 - 40 / Navy Blue/Black / M990JJ4", False), ("Nike Air Max 90 - 35.5 / White / DM0029-105", False), ("Fila White Tennis 88 Trainer - 9", False),
+        ):
+            with self.subTest(title=title):
+                self.assertEqual(JUNIOR_MARKER in annotate_product_concepts("", SHOES, title), childs)
+        self.assertNotIn(JUNIOR_MARKER, annotate_product_concepts("", "Apparel & Accessories > Clothing > Trousers & Jeans", "Fixturon Slim Jeans - 32 / 34 / Blue"))
 
     def test_the_makers_of_boots(self) -> None:
         self.read({"boots"}, "UGG Ultra Mini - 35 / 1116109 / Brown", "Dr. Martens Jadon - Black / 35 / 5265001", "Dr. Martens 2976 - Black / 35 / 11853001")

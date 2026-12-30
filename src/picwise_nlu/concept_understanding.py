@@ -2230,6 +2230,10 @@ def _golfs_kinds(product_type: str, category: str, title: str) -> frozenset[str]
     return frozenset({*broader_concepts(kind), *juniors})
 
 
+# A shoe of a European size under 35 is a child's: "New Balance 9060 - 22 / PV9060EB / Beige" was the cheapest of "new balance trainers".
+_A_CHILDS_SHOE_SIZE_RE = re.compile(r"\s[-/]\s(?:1[6-9]|2\d|3[0-4])(?:[.,]5)?(?=\s*(?:/|\Z))")
+
+
 def _with_context_markers(kinds: frozenset[str], category: str, title: str, product_type: str = "") -> frozenset[str]:
     if not kinds or kinds & {ACCESSORY_MARKER, UNCERTAIN_MARKER}:
         return kinds
@@ -2237,7 +2241,7 @@ def _with_context_markers(kinds: frozenset[str], category: str, title: str, prod
         name = str(title or "").split(" | ", 1)[0]
         if _A_RIDERS_TYPE_RE.fullmatch(str(product_type or "")) or _FOR_RIDING_RE.search(f"{product_type} | {category} | {name}"):
             kinds = kinds | {RIDING_MARKER}
-        if _FOR_CHILDREN_RE.search(name):
+        if _FOR_CHILDREN_RE.search(name) or _A_CHILDS_SHOE_SIZE_RE.search(title) and not kinds.isdisjoint(_kinds_of_footwear()):
             kinds = kinds | {JUNIOR_MARKER}
         if _GOLFS_SHOES_RE.search(name) or not kinds.isdisjoint(_kinds_of_footwear()) and is_golfs(product_type, category):
             kinds = kinds | {GOLF_MARKER}
