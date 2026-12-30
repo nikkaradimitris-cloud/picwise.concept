@@ -955,13 +955,18 @@ could not ask well, "vitamins" showed perfume, and "quilt cover" and "car cover"
     kinergy 4s2", "puma suede classic", "nike blazer mid". A person's first name is no maker ("laura ashley" is not Laura Biagiotti), and where nothing but
     that name is left, only when it opens the search ("union jack") and no other word names a thing of its own: "shark costume" is no vacuum
     cleaner. A word that products of several kinds say is no slip of a maker's name ("super mario", read as Marvo).
-48. **The number of a line is read right after its word** (`_numbers_of_a_line`): "pilot sport 4" shows the Pilot Sport 4 and no 3 or 5; where no
-    title has it, the line without it and the note "could not match: 4". A digit alone is somewhere in every title, and had been left out in silence.
-    And a title that calls its product by the search's last words at the end of one of its parts is that thing (`_is_titled_so`): "Spider-Man Stress
-    Ball – Fidget Toy" is a stress ball, "Pink Disco Ball Hoop Earrings" no disco ball.
+48. **The number of a line is read right after its word** (`_numbers_of_a_line`): "pilot sport 4" shows the Pilot Sport 4 and no 3 or 5; where none of the
+    answer's titles has it, the line without it and the note "could not match: 4". A digit alone is somewhere in every title, and had been left out in
+    silence; one that only another thing has ("level 2", told of a hard drive's locks) says nothing, nor does one no game has ("super mario 3") make
+    the word before it a slip of a maker's name.
+49. **A title that calls its product by the search's last words is that thing** (`_is_titled_so`): at the end of its first part, before a dash, a comma or a
+    "with", where the products that say the words are of one kind or lie on one shelf. "Spider-Man Stress Ball – Fidget Toy" is a stress ball, "Pink Disco Ball
+    Hoop Earrings" no disco ball, a "Ceiling Light with Remote Control" no remote control.
+50. **The kinds of a word are counted by the cards they make** (`_cards_of`), not by the shops' rows: "super mario" had opened with one pair of shoes,
+    listed in seventy sizes, before its twelve games.
 
 Pinned by `tests/test_picwise_everyday_words.py` (37 too), `tests/test_picwise_first_cards.py`, `tests/test_picwise_whom_it_is_for.py` and
-`tests/test_picwise_strict_kind_reading.py`; 24 to 27, 38, 39, 41 to 43, 45, 46 and 48 by `tests/test_picwise_words_of_30_december.py`, 40, 44 and 47 by `tests/test_picwise_several_kinds.py`, 28 to 30 by
+`tests/test_picwise_strict_kind_reading.py`; 24 to 27, 38, 39, 41 to 43, 45, 46 and 48 to 50 by `tests/test_picwise_words_of_30_december.py`, 40, 44 and 47 by `tests/test_picwise_several_kinds.py`, 28 to 30 by
 `tests/test_picwise_sizes_in_a_search.py`, 31, 33 and 34 by `tests/test_picwise_what_is_said_of_it.py`, 35 by `tests/test_picwise_own_names.py`, 36 by `tests/test_picwise_shoes_by_model.py`, 32 by
 `tests/test_picwise_shop_talk.py`.
 

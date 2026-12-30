@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import sys
 import unittest
+from dataclasses import replace
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -18,7 +19,7 @@ from picwise_nlu.everyday_words import makers_in_full  # noqa: E402
 from picwise_nlu.names_of_others import words_in_other_names  # noqa: E402
 from picwise_nlu.typo_normalizer import normalize_greeklish_and_typos  # noqa: E402
 from picwise_providers.contracts import ProviderProduct  # noqa: E402
-from picwise_providers.search_selection import build_search_catalogue, most_said_together, select_provider_products_for_query  # noqa: E402
+from picwise_providers.search_selection import _is_titled_so, build_search_catalogue, most_said_together, select_provider_products_for_query  # noqa: E402
 from test_picwise_price_first import _ean  # noqa: E402
 
 TOOLS = "Hardware > Tools"
@@ -409,8 +410,8 @@ class ALineOfProductsTests(_Found):
         # "Draper expert" had shown one in seven of its products: those whose shop gives no type.
         wrenches, pliers = f"{TOOLS} > Wrenches", f"{TOOLS} > Pliers"
         shop = _shop((
-            *((f"Fixturon Expert {n}mm Combination Spanner", wrenches, "Spanners") for n in range(8, 12)),
-            *((f"Fixturon Expert {n}mm Side Cutter Pliers", pliers, "Pliers") for n in (140, 160, 180)),
+            *((f"Fixturon Expert {name} Spanner", wrenches, "Spanners") for name in ("Combination", "Ratchet", "Ring", "Flare Nut")),
+            *((f"Fixturon Expert {name} Pliers", pliers, "Pliers") for name in ("Side Cutter", "Long Nose", "Water Pump")),
             ("Fixturon Expert", wrenches), ("Sampleworks Rabbit Hutch", "Animals & Pet Supplies > Pet Supplies"),
             ("Sampleworks Rabbit Hutch Cover", "Animals & Pet Supplies > Pet Supplies"),
         ))
@@ -514,6 +515,64 @@ class ALineOfProductsTests(_Found):
         self.assertTrue(all("Stress Ball" in title for title in titles), titles)
         shown = select_provider_products_for_query("disco ball", shop, shown=12).selected_products
         self.assertFalse([product.title for product in shown if "Earrings" in product.title])
+
+    def test_what_comes_with_a_thing_is_not_its_name(self) -> None:
+        # "Remote controls" had listed 36 lamps that come with one (look 199): the name of a title's product is in its first part, before a "with".
+        words = ("remote", "control")
+        for title, called in (
+            ("Fixturon Universal Remote Control", True), ("Fixturon Universal Remote Controls \u2013 Black", True), ("Testmark Remote Control for TV", True),
+            ("Testmark Remote Control In White", True), ("Testmark Stress-Free Remote-Control, 4 buttons", True),
+            ("Testmark Square LED Ceiling Light with Remote Control - 4 Lights", False), ("Testmark LED pendant light, silver, CCT, remote control", False),
+            ("Testmark Lounger Chair With Headrest and Remote Control", False), ("Testmark Remote Control Holder", False), ("Testmark Fan - Remote Control", False),
+        ):
+            with self.subTest(title=title):
+                self.assertEqual(_is_titled_so(title, words), called)
+        lamps, fans = "Home & Garden > Lighting > Lighting Fixtures", "Home & Garden > Household Appliances > Climate Control Appliances > Fans"
+        shop = _shop((
+            *((f"Fixturon LED Ceiling Light {name} with Remote Control", lamps, "Ceiling Lights") for name in ("Ada", "Bo", "Cy")),
+            *((f"Testmark Tower Fan {name} with Remote Control", fans, "Fans") for name in ("Dee", "Ed", "Flo")),
+            ("Sampleworks Crane Control", f"{TOOLS} > Hoists"),
+        ))
+        shown = select_provider_products_for_query("remote control", shop, shown=12)
+        self.assertFalse([product.title for product in shown.selected_products if "with" in product.title])
+
+    def test_things_of_several_kinds_that_call_themselves_so_are_asked_as_before(self) -> None:
+        # "Golf vest" found sixteen, and none once the titles' own name was enough: gilets, tops and a sweatshirt call themselves so (look 200).
+        tops, gilets = "Apparel & Accessories > Clothing > Shirts & Tops", "Apparel & Accessories > Clothing > Outerwear > Vests"
+        shop = _shop((
+            *((f"Fixturon Storm Golf Vest {n} - Navy", tops, "Golf") for n in ("One", "Two", "Three")),
+            *((f"Testmark Lightweight Golf Vest In {colour}", gilets, "Gilets") for colour in ("Black", "Grey", "Navy")),
+            *((f"Sampleworks Fleece Vest {i}", gilets, "Gilets") for i in (1, 2)),
+        ))
+        answer = select_provider_products_for_query("golf vest", shop, shown=12)
+        self.assertTrue(answer.selected_products or answer.ambiguous_product_families)
+        self.assertFalse([product.title for product in answer.selected_products if "Fleece" in product.title])
+
+    def test_the_kinds_of_a_word_are_counted_by_their_cards(self) -> None:
+        # "Super mario" opened with one pair of shoes, a row for each of its sizes, before twelve games.
+        shoes, games = "Apparel & Accessories > Shoes", "Software > Video Game Software"
+        pair = tuple(replace(product, product_url="https://fixture.example.invalid/out/pair", raw={**product.raw, "merchant_deep_link": "https://fixture.example.invalid/pair"}, price_text="60.00")
+                     for product in _shop(tuple((f"Zorvex Quest Classic - {size} / Blue", shoes, "Shoes") for size in range(36, 46))))
+        rows = pair + tuple(replace(product, provider_product_id=f"g{place}") for place, product in enumerate(_shop(tuple((f"Zorvex Quest {name} - Switch", games, "Video Games") for name in ("Odyssey", "Party", "Wonder", "Golf")))))
+        answer = select_provider_products_for_query("zorvex quest", rows, shown=12)
+        self.assertEqual({product.title for product in answer.selected_products}, {product.title for product in rows if "Switch" in product.title})
+        # Of several kinds the one with most cards is asked first: three lamps, two hats and the pair.
+        others = _shop((*((f"Zorvex Quest Table Lamp {name}", LIGHTS, "Table Lamps") for name in ("Ada", "Bo", "Cy")),
+                        *((f"Zorvex Quest {name} Hat", "Apparel & Accessories > Clothing Accessories > Hats", "Hats") for name in ("Bobble", "Bucket"))))
+        answer = select_provider_products_for_query("zorvex quest", pair + tuple(replace(product, provider_product_id=f"o{place}") for place, product in enumerate(others)), shown=12)
+        self.assertEqual((answer.status, answer.ambiguous_product_families), ("ambiguous_product_family", ("lamp", "hat", "shoes")))
+
+    def test_a_number_only_another_thing_has_is_said_back(self) -> None:
+        # "Level 2" is told of a hard drive's locks: the spirit levels, and the note that none is a 2.
+        drives, levels = "Electronics > Electronics Accessories > Computer Components > Storage Devices > Hard Drives", f"{TOOLS} > Levels"
+        shop = _shop((
+            *((f"Testmark Vault {i}TB | Secure Hard Drive | Level 2 Certified", drives, "Hard Drives") for i in (1, 2, 4)),
+            *((f"{maker} Spirit Level", levels, "Levels") for maker in ("Fixturon Pocket", "Sampleworks Magnetic", "Testmark Box")),
+        ))
+        answer = select_provider_products_for_query("level 2", shop, shown=12)
+        self.assertEqual(len(answer.selected_products), 3)
+        self.assertTrue(all("Spirit Level" in product.title for product in answer.selected_products))
+        self.assertEqual(answer.unmatched_query_terms, ("2",))
 
     def test_a_maker_s_words_most_of_its_products_say_together(self) -> None:
         shop = _shop((

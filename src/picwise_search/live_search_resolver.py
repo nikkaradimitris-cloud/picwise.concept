@@ -647,9 +647,9 @@ def _resolve_one_search(
             _brand_read=True,
         )
         # Products of several kinds that say every word are found too: "super mario" had been read as Marvo, and ended on an empty page.
-        found_whole = (
-            bool(as_typed.provider_feed_selected_products or as_typed.provider_feed_ambiguous_product_families)
-            and not as_typed.provider_feed_unmatched_query_terms
+        # A digit alone that none of them has ("super mario 3") says nothing of how the words were spelt.
+        found_whole = bool(as_typed.provider_feed_selected_products or as_typed.provider_feed_ambiguous_product_families) and all(
+            len(term) == 1 and term.isdigit() for term in as_typed.provider_feed_unmatched_query_terms
         )
         if found_whole and int(as_typed.provider_feed_total_count or 0) >= _NO_SLIP_FROM:
             return as_typed

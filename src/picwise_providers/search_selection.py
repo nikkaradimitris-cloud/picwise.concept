@@ -4573,6 +4573,12 @@ def _kind_name(concept_id: str) -> str:
     return concept.english[0] if concept is not None and concept.english else concept_id
 
 
+def _cards_of(rows: list[tuple[ProviderProduct, dict[str, str]]]) -> list[tuple[ProviderProduct, dict[str, str]]]:
+    """The rows that a page would draw a card for: a product listed in seventy sizes is one."""
+    fields_of = {id(product): fields for product, fields in rows}
+    return [(card.product, fields_of[id(card.product)]) for card in _price_first_products([product for product, _fields in rows])]
+
+
 def _known_kind_counts(rows: list[tuple[ProviderProduct, dict[str, str]]]) -> dict[str, int]:
     counts: dict[str, int] = {}
     for product, fields in rows:
@@ -4602,13 +4608,21 @@ def _maker_is_said(product: ProviderProduct, tokens: tuple[str, ...]) -> bool:
     return first in said and len(first) > 1 and not is_known_english_word(first) and not first.isdigit()
 
 
+# Where the name of a title's product ends: "Spider-Man Stress Ball \u2013 Fidget Toy", "Golf Vest - Navy", "Ceiling Light, white, remote control".
+_A_NAME_S_END_RE = re.compile(r"\s[-\u2013\u2014]\s|[\u2013\u2014|,:;(\[]|-\s")
+_COMES_WITH_RE = re.compile(r"(?<!\w)(?:with|for|incl|includes|including)(?!\w)", re.IGNORECASE)
+
+
 def _is_titled_so(title: str, words: tuple[str, ...]) -> bool:
-    """Whether a title calls its product by the last two words of a search, at the end of one of its parts: "Spider-Man Stress Ball – Marvel
-    Fidget Toy" is a stress ball, "Pink Disco Ball Hoop Earrings" no disco ball and a "Golf Cart Bag - Black" no golf cart."""
+    """Whether a title calls its product by the last two words of a search, at the end of its first part: "Spider-Man Stress Ball \u2013 Marvel
+    Fidget Toy" is a stress ball, "Pink Disco Ball Hoop Earrings" no disco ball and a "Golf Cart Bag - Black" no golf cart. What comes with
+    the product, or is told of it after its name, is not its name: a "LED Ceiling Light with Remote Control" is no remote control."""
     if len(words) < 2:
         return False
     before, last = ("|".join(map(re.escape, _word_forms(word))) for word in words[-2:])
-    return bool(re.search(rf"(?<!\w)(?:{before})[\s-]+(?:{last})(?!\w)\s*(?:\Z|[\u2013\u2014|,:;(\[]|-\s)", title, re.IGNORECASE))
+    name = _A_NAME_S_END_RE.split(title, maxsplit=1)[0]
+    said = re.search(rf"(?<!\w)(?:{before})[\s-]+(?:{last})(?!\w)(?:\s*\Z|\s+(?:in|with|for)\s)", name, re.IGNORECASE)
+    return said is not None and not _COMES_WITH_RE.search(name[: said.start()])
 
 
 def _is_of_a_line(word: str, concept_id: str) -> bool:
@@ -4622,7 +4636,8 @@ def _is_of_a_line(word: str, concept_id: str) -> bool:
 
 
 def _dominant_known_kind(rows: list[tuple[ProviderProduct, dict[str, str]]]) -> str:
-    """The one known kind most of these products are, or "" when there is none."""
+    """The one known kind most of these products are, or "" when there is none, each product counted once however many sizes it has."""
+    rows = _cards_of(rows)
     counts = _known_kind_counts(rows)
     if not counts:
         return ""
@@ -4639,9 +4654,10 @@ def _dominant_known_kind(rows: list[tuple[ProviderProduct, dict[str, str]]]) -> 
 
 def _families_of(rows: list[tuple[ProviderProduct, dict[str, str]]]) -> tuple[str, ...]:
     """The kinds a set of products falls into, largest first, as the page names them:
-    the broadest known kind of each, or its product type."""
+    the broadest known kind of each, or its product type. Counted by the cards they make, not by the shops' rows: "super mario"
+    opened with one pair of shoes, listed in seventy sizes, before its twelve games (look 200, 31 December 2026)."""
     counts: dict[str, int] = {}
-    for product, fields in rows:
+    for product, fields in _cards_of(rows):
         kinds = _product_concepts(product, fields) - _KIND_MARKERS
         if kinds:
             name = _kind_name(min(broader_concepts(kind)[-1] for kind in kinds))
@@ -4858,23 +4874,6 @@ def _select_products_by_words(
             return places
         return [position_of[place] for place in places if place in position_of]
 
-    numbered = tuple(
-        _FilterUnit(
-            display=number,
-            terms=(number,),
-            pattern=re.compile(rf"(?<!\w)(?:{'|'.join(map(re.escape, _word_forms(before)))})[\s-]*{number}(?![\w.,/])", flags=re.IGNORECASE),
-            known=True,
-            fields=_TITLE_ALONE,
-            by_words=False,
-        )
-        for before, number in numbers
-    )
-    if numbered and units and any(all(_carries(unit, haystack_at(i)) for unit in units + numbered) for i in may_carry(units)):
-        units += numbered
-    else:
-        # No title has the number after its word: the line without it, and the note that says so.
-        condition_unmatched += tuple(number for _before, number in numbers)
-
     carrier_lists: dict[int, list[int]] = {}
 
     def carriers_of(unit: _FilterUnit) -> list[int]:
@@ -4931,7 +4930,8 @@ def _select_products_by_words(
         sure = (
             _is_of_a_line(head.terms[0], concept_id)
             or 2 * sum(_maker_is_said(product, tokens) for product, _fields in carrying_all) > len(carrying_all)
-            or (named > 1 and 3 * named >= len(carrying_all))
+            # Of several kinds the word before is asked of the thing: a "golf vest" may be a gilet, a top or a sweatshirt.
+            or (named > 1 and 3 * named >= len(carrying_all) and bool(concept_id or _on_one_shelf([(i, *members[i]) for i in whole_at], filters)))
         )
         if sure or not names_a_thing(head.terms[0]):
             whole = sum(1 for i in readings if all(_carries(unit, haystack_at(i)) for unit in units))
@@ -4960,6 +4960,23 @@ def _select_products_by_words(
             ]
     answer_members = [members[i] for i in chosen]
     answer_haystacks = [haystack_at(i) for i in chosen]
+    numbered = tuple(
+        _FilterUnit(
+            display=number,
+            terms=(number,),
+            pattern=re.compile(rf"(?<!\w)(?:{'|'.join(map(re.escape, _word_forms(before)))})[\s-]*{number}(?![\w.,/])", flags=re.IGNORECASE),
+            known=True,
+            fields=_TITLE_ALONE,
+            by_words=False,
+        )
+        for before, number in numbers
+    )
+    if numbered and any(all(_carries(unit, haystack) for unit in units + numbered) for haystack in answer_haystacks):
+        units += numbered
+    else:
+        # None of the answer's titles has the number after its word: the line without it, and the note that says so. Another thing's title
+        # that has it says nothing: "level 2" is told of a hard drive's locks, and the answer is spirit levels.
+        condition_unmatched += tuple(number for _before, number in numbers)
     kept, dropped, ordered = _price_first_answer(
         answer_members, answer_haystacks, units, page_size=safe_max
     )
