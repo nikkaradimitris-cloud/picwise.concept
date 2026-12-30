@@ -80,7 +80,7 @@ from .variant_names import (
     variant_values,
 )
 from .product_identity import same_product_key
-from .own_names import OF_LEATHER, TONES_OF_A_COLOUR, own_names, own_names_of_two
+from .own_names import NO_LEATHER, OF_LEATHER, TONES_OF_A_COLOUR, own_names, own_names_of_two
 from .title_colours import COLOURS, first_colours, maker_with_a_colour
 from .product_condition import (
     non_new_condition,
@@ -2534,6 +2534,18 @@ def _filter_units(
                 )
             )
             index += 2 if real else 1
+            continue
+        if (word, following) not in apart and (word in _FAUX and following == "leather" or word == "leather" and following in {"effect", "look"}):
+            # "Vegan leather bag", "fake leather sofa": what shops call faux, PU or leather look.
+            units.append(
+                _FilterUnit(
+                    display=f"{sources.get(word, word)} {sources.get(following, following)}",
+                    terms=("faux", "leather"),
+                    pattern=re.compile(rf"(?<!\w)(?:{NO_LEATHER})(?!\w)", flags=re.IGNORECASE),
+                    known=True,
+                )
+            )
+            index += 2
             continue
         if (word, following) in _WORD_PAIRS and (word, following) not in apart:
             # "small double": the two side by side, as one thing.

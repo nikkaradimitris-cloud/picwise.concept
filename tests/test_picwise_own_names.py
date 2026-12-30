@@ -81,7 +81,8 @@ class OwnNamesTests(unittest.TestCase):
     def test_faux_leather_is_none(self) -> None:
         for search in ("leather sofa", "real leather sofa", "genuine leather sofa"):
             self.found(self.SOFAS, search, "Leather Sofa Tan")
-        self.found(self.SOFAS, "faux leather sofa", "Faux Leather Sofa Black")
+        for search in ("faux leather sofa", "fake leather sofa", "vegan leather sofa", "pu leather sofa", "leather look sofa"):
+            self.found(self.SOFAS, search, "Faux Leather Sofa Black", "Leather Look Sofa White")
         # Where none is of leather, those that say the word.
         looks_so = _shop((("Fixturon Faux Leather Sofa Black", SOFAS, "Sofas"), ("Fixturon Velvet Sofa Green", SOFAS, "Sofas")))
         self.found(looks_so, "leather sofa", "Faux Leather Sofa Black")

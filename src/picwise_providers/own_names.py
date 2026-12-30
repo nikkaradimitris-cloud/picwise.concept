@@ -65,8 +65,8 @@ _TONES = frozenset("light pale sky baby royal bright powder ice pastel electric 
 
 
 # Leather that is none, whatever stands beside the word: "Faux Leather", "Leather Look", "leather-effect".
-_NO_LEATHER = r"(?:faux|pu|pvc|vegan|imitation|synthetic|artificial|bonded|fake|eco)[\s-]+(?:suede[\s-]+|nubuck[\s-]+)?leather|leather[\s-]*(?:effect|look|style|like|aire|ette)"
-OF_LEATHER = rf"\A(?!.*(?<!\w)(?:{_NO_LEATHER})(?!\w)).*(?<!\w)leather(?!\w)"
+NO_LEATHER = r"(?:faux|pu|pvc|vegan|imitation|synthetic|artificial|bonded|fake|eco)[\s-]+(?:suede[\s-]+|nubuck[\s-]+)?leather|leather[\s-]*(?:effect|look|style|like|aire|ette)"
+OF_LEATHER = rf"\A(?!.*(?<!\w)(?:{NO_LEATHER})(?!\w)).*(?<!\w)leather(?!\w)"
 
 
 def _of_a_colour(kind: str, worn: frozenset[str]) -> bool:
