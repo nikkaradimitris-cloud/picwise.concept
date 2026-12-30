@@ -80,6 +80,12 @@ _SPELT = {
     "asrock": "ASRock", "asus": "ASUS", "benq": "BenQ", "bfgoodrich": "BFGoodrich", "bhs": "BHS", "dell": "Dell",
     "draytek": "DrayTek", "eero": "eero", "groove": "groov-e", "mikrotik": "MikroTik", "nvidia": "NVIDIA", "poly": "Poly",
     "sandisk": "SanDisk", "toa": "TOA", "tplink": "TP-Link", "viewsonic": "ViewSonic", "watchguard": "WatchGuard",
+    # Tools, as Tooled Up's and My Tool Shed's lists write them, and golf, as Discount Golf Store's do ("Callaway Golf").
+    "dewalt": "DeWalt", "expertbyfacom": "Expert by Facom",
+    "bensayersgolf": "Ben Sayers", "bridgestonegolf": "Bridgestone", "callawaygolf": "Callaway", "clevelandgolf": "Cleveland",
+    "clicgeargolf": "Clicgear", "cobragolf": "Cobra", "footjoygolf": "FootJoy", "mizunogolf": "Mizuno", "motocaddygolf": "Motocaddy",
+    "odysseygolf": "Odyssey", "pinggolf": "PING", "powakaddygolf": "PowaKaddy", "pumagolf": "Puma", "srixongolf": "Srixon",
+    "taylormadegolf": "TaylorMade", "titleistgolf": "Titleist", "wilsongolf": "Wilson", "yonexgolf": "Yonex",
 }
 # What a shop writes in the maker's place for want of one: InStock UK, on 1,486 scents of many makers.
 _NO_MAKER = frozenset({"perfumeshops"})

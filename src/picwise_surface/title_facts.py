@@ -215,6 +215,122 @@ _scent = _found(
     ),
 )
 
+
+# ---- tools ----
+_volts = _found(
+    r"(?<![\w./-])(\d{1,2}(?:\.\d)?|110|230|240)\s?v(?:olts?)?(?![\w/])",
+    lambda found: Fact(f"{_plain(_number(found.group(1)))}V", _number(found.group(1))) if _number(found.group(1)) >= 3 else None,
+)
+_pieces = _found(r"(?<![\w./-])(\d{1,4})[\s-]?(?:piece|pce|pcs?)(?!\w)", lambda found: Fact(f"{int(found.group(1))} pieces", float(found.group(1))) if int(found.group(1)) > 1 else None)
+_amps = _found(r"(?<![\w./-])(\d{2,3})\s?amps?(?!\w)", lambda found: Fact(f"{found.group(1)} amps", float(found.group(1))))
+_tank = _found(r"(?<![\w./-])(\d{1,3})\s?(?:litres?|l)(?!\w)", lambda found: Fact(f"{found.group(1)} litres", float(found.group(1))))
+_DRIVE = re.compile(r"(?<![\w/.])(1/4|3/8|1/2|3/4|1)\s?(?:\"|\u2033|\u201d|''|-?\s?inch(?!\w))", re.I)
+_DRIVES = {"1/4": 0.25, "3/8": 0.375, "1/2": 0.5, "3/4": 0.75, "1": 1.0}
+
+
+def _across(least: int, most: int, what: str) -> Callable[[str], Fact | None]:
+    """The width a title gives of a disc or a blade ("115mm"), within what such a tool takes."""
+    pattern = re.compile(r"(?<![\w./-])(\d{2,3})\s?mm(?!\w)", re.I)
+
+    def read(title: str) -> Fact | None:
+        found = next((int(size) for size in pattern.findall(title) if least <= int(size) <= most), None)
+        return Fact(f"{found}mm {what}", float(found)) if found else None
+
+    return read
+
+
+def _one_drive(title: str) -> Fact | None:
+    """The square drive of a socket's tool, in inches as the trade says it; none when a set has two of them."""
+    said = set(_DRIVE.findall(title))
+    if len(said) != 1:
+        return None
+    size = said.pop()
+    return Fact(f"{size}-inch drive", _DRIVES[size])
+
+
+def _drives(title: str) -> Fact | None:
+    said = sorted(set(_DRIVE.findall(title)), key=_DRIVES.get)
+    if not said:
+        return None
+    return Fact(f"{' and '.join(said) if len(said) < 3 else ', '.join(said[:-1]) + ' and ' + said[-1]}-inch drive", _DRIVES[said[0]])
+
+
+# ---- golf: Discount Golf Store writes what a club is after its name ("Hand:Right-Loft:10.5*-Flex:Regular") ----
+_hand = _found(r"(?<!\w)hand\s*:\s*(right|left)(?!\w)", lambda found: Fact(f"{found.group(1).capitalize()}-handed"))
+_loft = _found(r"(?<!\w)loft\s*:\s*(\d{1,2}(?:\.\d)?)\s?[*\u00b0]", lambda found: Fact(f"{_plain(_number(found.group(1)))}\u00b0 loft", _number(found.group(1))))
+# A wedge's bounce or grind may stand behind its loft: "56.10", "52.08".
+_wedge_loft = _found(r"(?<!\w)loft\s*:\s*([4-6]\d)(?!\d)", lambda found: Fact(f"{found.group(1)}\u00b0 loft", float(found.group(1))))
+_flex = _found(
+    r"(?<!\w)flex\s*:\s*(regular|x-?\s?stiff|extra stiff|stiff|senior|ladies|lite|light|junior)(?!\w)",
+    lambda found: Fact(f"{'Extra stiff' if found.group(1).lower().startswith(('x', 'extra')) else found.group(1).capitalize()} flex"),
+)
+_shaft = _found(r"(?<!\w)(steel|graphite)\s+shaft(?!\w)", lambda found: Fact(f"{found.group(1).capitalize()} shaft"))
+_irons = _found(r"(?<!\w)set\s*:\s*([3-9]\s?-\s?(?:pw|sw|aw|gw|9))(?!\w)", lambda found: Fact(f"{found.group(1).upper().replace(' ', '')} set"))
+_putter_length = _found(r"(?<!\w)length\s*:\s*(3\d(?:\.\d)?)(?!\d)", lambda found: Fact(f"{_plain(_number(found.group(1)))} inches long", _number(found.group(1))))
+_glove_hand = _found(r"(?<!\w)dexterity\s*:\s*(left|right)(?!\w)", lambda found: Fact(f"For the {found.group(1).lower()} hand"))
+_grip_size = _found(
+    r"(?<!\w)(undersize|standard|midsize|jumbo|oversize)(?!\w)",
+    lambda found: Fact(found.group(1).capitalize(), float(("undersize", "standard", "midsize", "oversize", "jumbo").index(found.group(1).lower()))),
+)
+
+
+def _numbered_club(what: str) -> Callable[[str], Fact | None]:
+    """A wood or a hybrid by its number and loft: "Loft:3Wood 15*" is a 3 wood of 15 degrees."""
+    pattern = re.compile(rf"(?<!\w)loft\s*:\s*(\d\+?)\s?{what}(?:\s?hl)?(?:\s*(\d{{1,2}}(?:\.\d)?)\s?[*\u00b0])?", re.I)
+
+    def read(title: str) -> Fact | None:
+        found = pattern.search(title)
+        if not found:
+            return None
+        loft = f", {_plain(_number(found.group(2)))}\u00b0" if found.group(2) else ""
+        return Fact(f"{found.group(1)} {what}{loft}", float(found.group(1).rstrip("+")) + (0.5 if found.group(1).endswith("+") else 0))
+
+    return read
+
+
+def _club_number(what: str) -> Callable[[str], Fact | None]:
+    whole = _numbered_club(what)
+
+    def read(title: str) -> Fact | None:
+        fact = whole(title)
+        return Fact(fact.text.partition(",")[0], fact.value) if fact else None
+
+    return read
+
+
+_golf_bag = _found(
+    r"(?<!\w)(stand|cart|carry|tour)\s+bag(?!\w)",
+    lambda found: Fact(f"{found.group(1).capitalize()} bag", float(("carry", "stand", "cart", "tour").index(found.group(1).lower()))),
+)
+_trolley = _found(r"(?<!\w)(electric|push)(?!\w)", lambda found: Fact(found.group(1).capitalize()))
+
+
+# ---- video games ----
+_PLATFORMS = (
+    (re.compile(r"(?<!\w)(?:PS5|PlayStation\s?5)(?!\w)", re.I), "PS5"),
+    (re.compile(r"(?<!\w)(?:PS4|PlayStation\s?4)(?!\w)", re.I), "PS4"),
+    (re.compile(r"(?<!\w)Switch\s?2(?!\w)", re.I), "Nintendo Switch 2"),
+    (re.compile(r"(?<!\w)Switch(?!\w)", re.I), "Nintendo Switch"),
+    (re.compile(r"(?<!\w)Xbox\s?Series|(?<!\w)XSX(?!\w)", re.I), "Xbox Series X|S"),
+    (re.compile(r"(?<!\w)Xbox|(?<!\w)XBX(?!\w)", re.I), "Xbox"),
+    (re.compile(r"(?<!\w)PC(?!\w)|(?<!\w)Windows(?!\w)", re.I), "PC"),
+)
+
+
+def _platform(title: str) -> Fact | None:
+    return next((Fact(name, float(place)) for place, (pattern, name) in enumerate(_PLATFORMS) if pattern.search(title)), None)
+
+
+_download = _found(r"(?<!\w)(game[\s-]?key[\s-]?card|download)(?!\w)", lambda found: Fact("Game key card" if found.group(1).lower().startswith("game") else "Download"))
+
+
+def _as_it_comes(title: str) -> Fact | None:
+    """How a game is delivered when it is no disc and no card of its own: "Download Code in Box" is a code in the box."""
+    if re.search(r"code\s+in\s+(?:a\s+|the\s+)?box(?!\w)", title, re.I):
+        return Fact("Code in the box")
+    return _download(title)
+
+
 # The sizes of British beds, by their names; a European one is longer and a little wider.
 _BED_NAMES = {
     "75 x 190 cm": "Small single", "90 x 190 cm": "Single", "120 x 190 cm": "Small double", "135 x 190 cm": "Double",
@@ -252,6 +368,41 @@ _FACTS: dict[str, tuple[Callable[[str], Fact | None], ...]] = {
     "perfume": (_millilitres, _scent),
     "eau_de_parfum": (_millilitres,),
     "eau_de_toilette": (_millilitres,),
+    "drill": (_volts,),
+    "rotary_hammer": (_volts,),
+    "impact_driver": (_volts,),
+    "impact_wrench": (_drives, _volts),
+    "angle_grinder": (_across(75, 230, "disc"), _volts),
+    "circular_saw": (_across(80, 355, "blade"), _volts),
+    "mitre_saw": (_across(180, 355, "blade"), _volts),
+    "reciprocating_saw": (_volts,),
+    "jigsaw": (_volts,),
+    "sander": (_across(75, 230, "disc"), _volts),
+    "wood_router": (_volts,),
+    "multi_tool": (_volts,),
+    "nail_gun": (_volts,),
+    "heat_gun": (_volts,),
+    "welder": (_amps,),
+    "air_compressor": (_tank,),
+    "screwdriver": (_pieces,),
+    "screwdriver_set": (_pieces,),
+    "spanner": (_pieces, _drives),
+    "socket_set": (_pieces, _drives),
+    "ratchet": (_drives, _volts),
+    "pliers": (_pieces,),
+    "golf_driver": (_loft, _flex, _hand),
+    "fairway_wood": (_numbered_club("wood"), _flex, _hand),
+    "golf_hybrid": (_numbered_club("hybrid"), _flex, _hand),
+    "golf_irons": (_irons, _shaft, _hand),
+    "golf_wedge": (_wedge_loft, _shaft, _hand),
+    "putter": (_putter_length, _hand),
+    "golf_set": (_hand, _shaft),
+    "golf_bag": (_golf_bag,),
+    "golf_trolley": (_trolley,),
+    "golf_glove": (_glove_hand,),
+    "golf_grip": (_grip_size,),
+    "video_game": (_platform, _as_it_comes),
+    **{kind: (_as_it_comes,) for kind in ("ps5_game", "ps4_game", "xbox_game", "xbox_one_game", "xbox_series_game", "switch_game", "switch_2_game", "pc_game")},
 }
 FACTS_SHOWN = 3
 
@@ -278,6 +429,26 @@ LEADING: dict[str, Leading] = {
     "memory_card": Leading("capacity", _capacity),
     "ram_memory": Leading("capacity", _capacity),
     "mattress": Leading("size", _named_bed_size),
+    "drill": Leading("voltage", _volts),
+    "impact_driver": Leading("voltage", _volts),
+    "impact_wrench": Leading("drive", _one_drive, " drive"),
+    "angle_grinder": Leading("disc size", _across(75, 230, "disc"), " disc"),
+    "circular_saw": Leading("blade size", _across(80, 355, "blade"), " blade"),
+    "mitre_saw": Leading("blade size", _across(180, 355, "blade"), " blade"),
+    "welder": Leading("current", _amps),
+    "air_compressor": Leading("tank", _tank),
+    "socket_set": Leading("drive", _one_drive, " drive"),
+    "ratchet": Leading("drive", _one_drive, " drive"),
+    # A torque wrench is a spanner to the site's search; most spanners say no drive, and their page has no such table.
+    "spanner": Leading("drive", _one_drive, " drive"),
+    "golf_driver": Leading("loft", _loft, " loft"),
+    "fairway_wood": Leading("number", _club_number("wood")),
+    "golf_hybrid": Leading("number", _club_number("hybrid")),
+    "golf_wedge": Leading("loft", _wedge_loft, " loft"),
+    "putter": Leading("length", _putter_length, " long"),
+    "golf_bag": Leading("type", _golf_bag),
+    "golf_grip": Leading("size", _grip_size),
+    "video_game": Leading("console", _platform),
 }
 
 

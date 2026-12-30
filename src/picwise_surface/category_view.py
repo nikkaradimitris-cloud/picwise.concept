@@ -65,11 +65,13 @@ BESIDE = 12
 _SIZES = 3
 # The drawings of a department's kinds, a row of the computer's width at a time.
 TILES_IN_A_ROW = 4
+# The page of video games, whose makers are named as their publishers.
+_GAMES = "video-games"
 
 # What a page's parts may be told apart by ("Wall lights by material"); any other word heads them "More
 # wall lights".
 _GROUPS = frozenset(
-    "type colour material size shape firmness room season brand stone metal power processor memory storage speed".split()
+    "type colour material size shape firmness room season brand stone metal power processor memory storage speed console".split()
 )
 
 CATEGORY_STYLES = (
@@ -429,7 +431,9 @@ def _part_of_group(page: CategoryPage, name: str) -> CategoryPage | None:
 def _groups_of(page: CategoryPage, facts: CategoryFacts) -> list[tuple[str, tuple[Group, ...]]]:
     """The page's tables of what it costs: by the fact its kind is chosen by, by maker."""
     found = [(facts.grouped_by, facts.groups)] if len(facts.groups) > 1 else []
-    return found + ([("maker", facts.makers)] if facts.makers else [])
+    # A game's maker, in its shop's list, is who publishes it.
+    maker = "publisher" if any(step.slug == _GAMES for step in path_to(page)) else "maker"
+    return found + ([(maker, facts.makers)] if facts.makers else [])
 
 
 def _groups_table(page: CategoryPage, groups: Iterable[Group], by: str, place: str) -> str:
@@ -754,9 +758,11 @@ def department_line(count: int) -> str:
 
 
 def render_department_hub(page: CategoryPage) -> str:
-    """A department's page: its kinds, each with its parts, and their Recommended."""
+    """A department's page: its kinds, each with its parts, and their Recommended. So is the page of golf, inside the
+    sports: its kinds stand in the tree's order, the clubs first, not by how many hats there are."""
     crumbs, data = _crumbs(page)
     kinds = _shown_parts(open_children(page))
+    ordered = _by_count(kinds) if page.department else kinds
     by_query = {kind.query: kind for items in hs.load_departments().kinds.values() for kind in items}
     pictured = [kind for kind in kinds if kind.query in by_query and by_query[kind.query].drawing]
     # Whole rows only: one drawing alone beside an empty half says less than the list under it.
@@ -772,7 +778,7 @@ def render_department_hub(page: CategoryPage) -> str:
     facts = current_kind_facts()
     picks = tuple(
         facts.kinds[kind.query].pick
-        for kind in _by_count(kinds)
+        for kind in ordered
         if facts is not None and kind.query in facts.kinds and facts.kinds[kind.query].pick is not None
     )[:8]
     band = hs._band_html(hs.HomeFacts(prepared_at=facts.prepared_at, picks=picks), hs.PARTS_BUILT) if picks and facts else ""
@@ -795,13 +801,14 @@ def render_department_hub(page: CategoryPage) -> str:
         # A kind with no parts of its own is one line of a list, not a box with one link in it. Where most are
         # such, the list comes first and holds them all.
         most = len(alone) > len(blocks)
+        shown = [kind for kind in ordered if most or kind in alone]
         rows = (
-            f'<section class="pw-gp-sec"><h2 class="pw-hs-h2">{"All kinds in" if most else "More in"} {escape(page.name)}</h2>'
-            f'<ul class="pw-gp-links">{_links_html(_by_count(kinds if most else alone))}</ul></section>'
+            f'<section class="pw-gp-sec"><h2 class="pw-hs-h2">{"All kinds in" if most else "More in"} {escape(page.name if page.department else page.said)}</h2>'
+            f'<ul class="pw-gp-links">{_links_html(shown)}</ul></section>'
         )
         blocks.insert(0 if most else len(blocks), rows)
     title = f"{page.name} from UK shops — {SITE_NAME}"
-    named = ", ".join(kind.said for kind in _by_count(kinds)[:6])
+    named = ", ".join(kind.said for kind in ordered[:6])
     description = (
         f"{page.name} from UK shops: {named} and more, listed as in stock, each kind cheapest first with one mid-priced "
         "choice Recommended. Updated every night."
