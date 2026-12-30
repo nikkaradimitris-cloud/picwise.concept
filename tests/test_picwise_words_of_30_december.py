@@ -144,7 +144,8 @@ class OtherNamesTests(_Found):
             ("56 degree wedge", "Loft:56"), ("60 degree wedge", "Loft:60"), ("10.5 degree driver", "Loft:10.5"),
             ("push trolley", "Push Trolley"), ("cookware set", "Cookware Set"), ("pots and pans set", "Cookware Set"),
             # What fits a hand is said of it: "Hand:Left".
-            ("left handed golf driver", "Driver - Hand:Left"), ("left handed wedge", "Wedge - Hand:Left"), ("wedge", "Golf Wedge"),
+            ("left handed golf driver", "Driver - Hand:Left"), ("left handed driver", "Driver - Hand:Left"), ("left handed wedge", "Wedge - Hand:Left"),
+            ("56 degree wedge right handed", "Hand:Right-Loft:56"), ("wedge", "Golf Wedge"),
             ("visor", "Visor"), ("golf visor", "Visor"),
         ):
             self.finds(self.SHOP, query, *words)
@@ -185,9 +186,14 @@ class OtherNamesTests(_Found):
         for query, kind in (
             ("impact driver", "impact_driver"), ("combi drill", "drill"), ("circular saw", "circular_saw"), ("saucepan", "cookware"), ("wall mirror", "mirror"),
             ("bow tie", "tie"), ("golf waterproofs", "jacket"), ("waterproof watch", "watch"), ("golf driver", "golf_driver"), ("plant pots", "flower_pot"), ("hat", "hat"),
+            ("door wedge", "door"), ("left handed mouse", "mouse"),
         ):
             with self.subTest(query=query):
                 self.assertEqual(understand_product_query(query).concept_id, kind)
+        # Shoes, as often as a golfer's: the word alone names neither.
+        for query in ("womens wedges", "wedges", "left handed scissors"):
+            with self.subTest(query=query):
+                self.assertIsNone(understand_product_query(query).concept_id)
 
 
 class AGameByItsNameTests(_Found):

@@ -213,10 +213,10 @@ _SAID_WHOLE_RE = re.compile(
     r"(?<!\w)(?:golf (?:clubs? )?(?:package )?sets?|(?:golf )?ball (?:retrievers?|markers?)|golf clubs?|(?:golf )?fairway woods?|golf (?:drivers?|irons?(?: sets?)?|wedges?|hybrids?|"
     r"rescues?(?: clubs?)?|woods?|balls?|(?:stand |cart |carry |travel |flight |trolley )?bags?|(?:push |pull |electric )?trolleys?|gloves?|"
     r"grips?|headcovers?|(?:putting |practice |chipping )?(?:mats?|nets?)|tees)|driver headcovers?|putter headcovers?|putter grips?|"
-    r"(?:sand|lob|gap|pitching|approach) wedges?)(?!\w)"
+    r"(?:sand|lob|gap|pitching|approach|degree) wedges?|degree drivers?)(?!\w)"
 )
-# What only a club has: "stiff shaft driver", "graphite irons".
-_SAID_OF_CLUBS_RE = re.compile(r"(?<!\w)(?:shafts?|graphite|loft|handicap)(?!\w)")
+# What only a club has beside a club's word: "stiff shaft driver", "graphite irons", "left handed wedge".
+_SAID_OF_CLUBS_RE = re.compile(r"(?<!\w)(?:shafts?|graphite|loft|handicap|(?:left|right) handed)(?!\w)")
 _THE_WORD_GOLF_RE = re.compile(r"(?<!\w)golf(?!\w)")
 # "Golf mk7 mats", "vw golf boot mat", a gift set, table tennis: none of golf's.
 _A_CAR_CALLED_GOLF_RE = re.compile(r"(?<!\w)(?:vw|volkswagen|gti|gtd|tdi|tsi|mk ?\d|car|boot|floor|alloys?|tyres?|wheels?|gifts?|ping pong)(?!\w)")
@@ -254,13 +254,14 @@ def search_on_its_aisle(query: str) -> str:
         words = _CLUB_WORD_RE
     else:
         return query
+    named = list(words.finditer(query))
+    if not named and not _SAID_WHOLE_RE.search(query):
+        return query
     # "Left handed golf clubs": the titles say "Hand:Left" and "Left Hand".
     query = re.sub(r"(?<!\w)(left|right) handed(?!\w)", r"\1 hand", query)
     if _SAID_WHOLE_RE.search(query):
         return query
     named = list(words.finditer(query))
-    if not named:
-        return query
     at = named[-1].start()
     before, after = (_THE_WORD_GOLF_RE.sub(" ", part) for part in (query[:at], query[at:]))
     return " ".join(f"{before} golf {after}".split())

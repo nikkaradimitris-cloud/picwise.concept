@@ -47,7 +47,8 @@ class TheKindAsTheModelReadsIt(unittest.TestCase):
             itself.kind_words("drill"),
             (
                 "Kind: drill",
-                "A buyer may also type: power drill, drill driver, combi drill, impact drill, hammer drill",
+                "A buyer may also type: power drill, drill driver, combi drill, impact drill, hammer drill, drill and impact driver, "
+                "drill and impact driver set",
                 "Department: power tools workshop",
                 "Shelves the site counts as this kind: Handheld Power Drills",
             ),

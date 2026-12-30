@@ -64,6 +64,7 @@ from .everyday_words import kind_of_a_set, search_in_everyday_words, second_kind
 from .game_words import game_kinds, search_for_a_game
 from .english_number import english_other_number, english_word_in_other_number
 from .misspelling_variants import english_layout_text_to_greek
+from .sizes import feet_as_one, size_as_one
 from .product_concepts import (
     broader_concepts,
     get_condition_request_words,
@@ -2074,6 +2075,8 @@ _TOLD_APART = _told_apart(
     # What a shop files with its cameras and its jackets: "video doorbell" and "rain jacket" found none of theirs (30 December 2026).
     ("security_camera", r"(?<!\w)door ?bells?(?!\w)", "doorbell"),
     ("jacket", r"(?<!\w)rain ?(?:coat|jacket)s?(?!\w)", "raincoat+"),
+    # What stirs in a pan is no pan: "Kitchen Utensil Set Non-Stick Cookware".
+    ("cookware", r"(?<!\w)utensils?(?!\w)", ""),
     # On a shelf of steam cleaners by a mistake of its reading: a tool for the skin.
     ("steam_mop", r"\A(?!.*(?:steam|mop|clean))", ""),
 )
@@ -4386,7 +4389,9 @@ _SAID_IN_OTHER_WORDS = tuple(
     )
 )
 # What a whole search says in another word than its kind's name; in a longer one the word may say anything ("light grey").
-_WHOLE_SEARCHES = {"light": "lamp", "lights": "lamps", "lighting": "lamps", "weights": "dumbbells", "free weights": "dumbbells"}
+_WHOLE_SEARCHES = {
+    "light": "lamp", "lights": "lamps", "lighting": "lamps", "weights": "dumbbells", "free weights": "dumbbells", "wedge": "golf wedge",
+}
 
 
 # "New balance trainers", "new era cap": a maker's name, where "new laptop" says nothing a shop would.
@@ -4395,7 +4400,7 @@ _MAKERS_NEW = frozenset({"balance", "era", "look", "rock"})
 
 def _search_as_the_kinds_say_it(query: str) -> str:
     """A normalised search in the words the kinds are named by, before its product is looked for."""
-    query = search_for_a_game(search_on_its_aisle(_parted_names_joined(search_in_everyday_words(query))))
+    query = search_for_a_game(search_on_its_aisle(_parted_names_joined(search_in_everyday_words(size_as_one(query)))))
     for typed, said in _SAID_IN_OTHER_WORDS:
         query = typed.sub(said, query)
     query = _SIM_FREE_PHONE_RE.sub("smartphone", query)
@@ -4480,6 +4485,8 @@ _CANONICAL_UNIT = {
 }
 
 
+# The hyphens a shop's program prints and no buyer types: a "V\u2011Neck" is a "V-Neck".
+_HYPHENS = {0x2010: "-", 0x2011: "-", 0x2012: "-", 0x2212: "-", 0x00AD: None}
 # "23.8in" in a title is inches; "2 in 1" and "2-in-1" are not, so only the fused form.
 _FUSED_INCH_RE = re.compile(r"(\d+(?:[.,]\d+)?)in\b", flags=re.IGNORECASE)
 # A socket's square drive is told in inches, with their sign or without it: 1/2" Drive, "1/2 Drive", 3/8" Sq Dr.
@@ -4493,6 +4500,6 @@ def normalize_spec_text(text: str) -> str:
         unit = match.group(2).lower()
         return f"{match.group(1).replace(',', '.')}{_CANONICAL_UNIT.get(unit, unit)}"
 
-    fused = _SPACED_SPEC_RE.sub(replace, _fractions_in_figures(str(text or "")))
+    fused = _SPACED_SPEC_RE.sub(replace, feet_as_one(_fractions_in_figures(str(text or "")).translate(_HYPHENS)))
     fused = _FUSED_INCH_RE.sub(lambda match: f"{match.group(1).replace(',', '.')}inch", fused)
     return _SQUARE_DRIVE_RE.sub(r"\1inch drive", fused)

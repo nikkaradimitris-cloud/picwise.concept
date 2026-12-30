@@ -413,7 +413,6 @@ pulse_oximeter|HE||pulse oximeter,oximeter|οξύμετρο,παλμικό οξ�
 smoke_detector|HE||smoke detector,smoke alarm,carbon monoxide detector|ανιχνευτής καπνού,ανιχνευτής μονοξειδίου
 safe|HE||~safe,~safes,home safe,home safes,security safe,security safes,office safe,office safes,underfloor safe,underfloor safes,floor safe,floor safes,wall safe,wall safes,deposit safe,deposit safes,hotel safe,hotel safes,laptop safe,laptop safes,~safe box,~safe boxes,gun safe,gun safes,gun cabinet,gun cabinets,charging safe,charging safes,battery safe,battery safes,vehicle safe,vehicle safes|χρηματοκιβώτιο,χρηματοκιβώτια
 key_safe|HE||key safe,key safes,key box,key boxes,key cabinet,key cabinets,key lock box,key lock boxes,key storage box,key storage boxes,key access|κλειδοθήκη ασφαλείας,κλειδοθήκες ασφαλείας
-key_safe|HE||key safe,key safes,key cabinet,key cabinets|κλειδοθήκη ασφαλείας,κλειδοθήκες ασφαλείας
 padlock|HE||padlock,padlocks,combination padlock,combination padlocks|λουκέτο,λουκέτα
 smart_lock|HE||smart lock,smart locks,smart door lock,smart door locks,keyless door lock,keyless door locks|έξυπνη κλειδαριά
 door_lock|HE||door lock,door locks,mortice lock,mortice locks,rim lock,rim locks,euro cylinder,euro cylinders,cylinder lock,cylinder locks,night latch,night latches,nightlatch,nightlatches|κλειδαριά,κλειδαριές
@@ -662,7 +661,7 @@ golf_driver|BK|golf_club|golf driver,golf drivers,degree driver,degree drivers|�
 fairway_wood|BK|golf_club|fairway wood,fairway woods,golf fairway wood,golf fairway woods,golf wood,golf woods|ξύλα γκολφ
 golf_hybrid|BK|golf_club|golf hybrid,golf hybrids,golf hybrid club,golf hybrid clubs,golf rescue,golf rescues,golf rescue club,golf rescue clubs|υβριδικά μπαστούνια γκολφ
 golf_irons|BK|golf_club|golf irons,golf iron,golf iron set,golf iron sets|σίδερα γκολφ
-golf_wedge|BK|golf_club|golf wedge,golf wedges,sand wedge,sand wedges,lob wedge,lob wedges,gap wedge,gap wedges,pitching wedge,pitching wedges,degree wedge,degree wedges,~wedge,~wedges|γουέτζ γκολφ
+golf_wedge|BK|golf_club|golf wedge,golf wedges,sand wedge,sand wedges,lob wedge,lob wedges,gap wedge,gap wedges,pitching wedge,pitching wedges,degree wedge,degree wedges|γουέτζ γκολφ
 golf_chipper|BK|golf_club|golf chipper,golf chippers|τσίπερ γκολφ
 putter|BK|golf_club|putter,putters,golf putter,golf putters|πάτερ γκολφ
 golf_set|BK|golf_club|golf club set,golf club sets,golf clubs set,golf package set,golf package sets,~golf set,~golf sets,~set of golf clubs|σετ γκολφ

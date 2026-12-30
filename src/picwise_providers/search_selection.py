@@ -47,6 +47,7 @@ from picwise_nlu.concept_understanding import (
     words_after_product_name,
 )
 from picwise_nlu.product_concepts import broader_concepts, get_product_concepts_by_id, get_qualifiers
+from picwise_nlu.sizes import sides_said
 from picwise_taxonomy.comparison_rules import comparison_rule
 
 from .answer_only import answer_only
@@ -2023,6 +2024,97 @@ def _screen_of(word: str, kind: str) -> str:
     return ""
 
 
+# The words that describe and are counted too: "3 light pendant", a "2 set".
+_DESCRIBE_AND_ARE_COUNTED = frozenset({"light", "set", "bundle", "twin", "double", "single"})
+_SAID_OF_A_SIZE = frozenset({"deep", "high", "drop", "length", "width", "height", "diameter", "waist", "collar"})
+
+
+def _never_counted(word: str) -> bool:
+    """Is the word after a number none that it counts: a colour, a cloth, a shape, whom the thing is for?"""
+    return (
+        word in COLOURS or word in _AUDIENCE_FORMS or word in _SAID_OF_A_SIZE
+        or word in _DESCRIBING_WORDS and word not in _DESCRIBE_AND_ARE_COUNTED
+    )
+
+
+# What hangs is so wide and so long, and no other way round.
+_HUNG = frozenset({"curtains"})
+_BED_KINDS = frozenset({"bed", "mattress", "mattress_topper"})
+# What the shops sell in sets, where a number of the search says how many: "4 grey dining chairs", "6 wine glasses".
+_SOLD_IN_SETS = frozenset({
+    "chair", "stool", "bedside_table", "glassware", "dinnerware", "mug", "bowl", "cushion", "pillow", "towels", "candle", "flower_pot",
+})
+# The parts of one thing, which a number before them counts whatever the kind: a "2 drawer bedside table", a "3 light ceiling light".
+_COUNTED_PARTS = frozenset(
+    """
+    seater seaters seat seats person people man door doors drawer drawers piece pieces pack packs pcs tier tiers shelf shelves burner burners
+    light lights lamp lamps way gang step steps panel panels slot slots slice slices port ports zone zones speed speeds hole holes ring rings
+    string strings blade blades cup cups place places month months year years pound pounds bit bits key keys button buttons player players
+    game games set sets pair pairs hob hobs head heads arm arms leg legs plug plugs socket sockets
+    """.split()
+)
+_TYRES = frozenset({"tyres", "motorcycle_tyres"})
+_MOST_IN_A_SET = 24
+# The units a buyer leaves out: "60 cooker hood", "55 tv", "16 kettlebell", "sauvage 100".
+_UNITS_LEFT_OUT = "cm|mm|inch|kg|g|ml|l|ct|w|v|gb|tb|hz|tog"
+
+
+def _counts(word: str, kind: str) -> bool:
+    """Is the number how many of a kind sold in sets are asked for?"""
+    return kind in _SOLD_IN_SETS and bool(_BARE_NUMBER_RE.match(word)) and 2 <= int(word) <= _MOST_IN_A_SET
+
+
+def _number_said(word: str, kind: str, kind_names: str) -> str:
+    """The ways a title may say a number typed by itself, as a pattern, or "" of one that is looked for as typed.
+
+    A set by how many it holds ("Set of 4", "4 x", "2 Grey Velvet Dining Chairs"): the 2 of a "2 Drawer Bedside Table" is no pair of
+    them. A size with the unit left out: "55 tv" is 55", "60 cooker hood" 60cm; of what is worn, inches alone (a 40mm belt is no size 40)."""
+    if not kind or not _BARE_NUMBER_RE.match(word) or kind in _TYRES:
+        return ""
+    if _counts(word, kind):
+        many = "|".join(name for name in kind_names.split("|") if name.endswith("s"))
+        ways = [
+            rf"(?:sets?|packs?|pairs?|box|case|bundle)\s+of\s+{word}", rf"{word}\s?x", rf"x\s?{word}",
+            rf"{word}[\s-]?(?:packs?|pk|pcs?|pieces?|set)",
+        ]
+        if word == "2":
+            ways += [r"pairs?(?:\s+of)?", r"twin\s+pack"]
+        if many:
+            ways.append(rf"{word}(?:\s+(?!drawers?|doors?|tier|way|light|seater)[a-z'-]+){{0,4}}\s+(?:{many})")
+        return "|".join(ways)
+    screen = _screen_of(f"{word}inch", kind) if 5 <= int(word) <= 120 else ""
+    if screen:
+        return rf"{screen}|{word}"
+    if len(word) < 2:
+        return ""
+    return rf"{word}(?:{'inch' if kind in kinds_worn() else _UNITS_LEFT_OUT})?"
+
+
+def _a_size_before_a_name(terms: tuple[str, ...], reading: ConceptReading) -> bool:
+    """Is it a number with the word right before the kind's name, which may be of the name: "24 mountain bike" is a mountain bike of 24"?"""
+    if len(terms) != 2 or not _BARE_NUMBER_RE.match(terms[0]) or terms[1] in _COUNTED_PARTS or not reading.concept_words:
+        return False
+    tokens, head = list(reading.tokens), list(reading.concept_words)
+    return any(tokens[at : at + len(head)] == head and tokens[at - 1] == terms[1] for at in range(1, len(tokens)))
+
+
+def _numbers_apart(
+    reading: ConceptReading, filters: tuple[str, ...], eligible_fields: tuple[dict[str, str], ...]
+) -> frozenset[tuple[str, str]]:
+    """The numbers of a search with the word after each in its filters, where the number says nothing of it: the kind's name stood
+    between them ("55 tv black", "size 9 trainers white"), the word is of that name ("24 mountain bike") or a maker's ("55 samsung tv")."""
+    after = {*reading.words_after_name, *reading.need_words}
+    return frozenset(
+        (word, following)
+        for word, following in zip(filters, filters[1:])
+        if _BARE_NUMBER_RE.match(word) and following.isalpha() and (
+            following in after and word not in after
+            or following in reading.name_words
+            or following not in _COUNTED_PARTS and following in _catalogue_brand_names(eligible_fields)
+        )
+    )
+
+
 def _kind_name_pattern(concept_id: str) -> str:
     """The names of a kind as one alternation, each with its plural."""
     concept = get_product_concepts_by_id().get(concept_id)
@@ -2061,8 +2153,10 @@ def _kind_modifier(reading: ConceptReading, brand_words: frozenset[str]) -> str:
         or word in {spec.token for spec in reading.specs}
     ):
         return ""
-    if start >= 2 and _BARE_NUMBER_RE.match(tokens[start - 2]):
-        # "3 seater sofa": the word is the noun of a count, read with its number.
+    if start >= 2 and _BARE_NUMBER_RE.match(tokens[start - 2]) and (
+        word in _COUNTED_PARTS or not _counts(tokens[start - 2], reading.concept_id or "")
+    ):
+        # "3 seater sofa": the word is the noun of a count, read with its number; in "4 dining chairs" the chairs are counted.
         return ""
     return word
 
@@ -2215,6 +2309,8 @@ def _filter_units(
       found in "settee", nor "light" in "lightweight";
     - a count is read with the noun after it: "3 seater", "4 burners". The "3" alone is
       found in any dimension and narrows nothing. "4+1 Burner" counts as 4 burners;
+    - a number counts no colour, cloth or person: "size 9 white trainers" and "55 black tv" are a size and a colour
+      (`_never_counted`), nor what stands on the other side of the kind's name (`apart`);
     - the word typed right before the kind's name (`modifier`, from `_kind_modifier`) is read
       anywhere in the product's own title, or with the kind's name after it in its shop's type:
       "floor lamp" is not a table lamp on a "Floor & Table Lamps" shelf. Until 2026-12-26 it was
@@ -2257,6 +2353,20 @@ def _filter_units(
                 )
             )
             index += taken
+            continue
+        sides = sides_said(word, one_way=kind in _HUNG, of_a_bed=kind in _BED_KINDS)
+        if sides:
+            # "135x190 mattress": the two sides however the title writes them, "135cm by 190cm".
+            units.append(
+                _FilterUnit(
+                    display=sources.get(word, word),
+                    terms=(word,),
+                    pattern=re.compile(sides, flags=re.IGNORECASE | re.DOTALL),
+                    known=True,
+                    by_words=False,
+                )
+            )
+            index += 1
             continue
         if word in _NOT_SO and following.isalpha() and len(following) > 2:
             # "non dimmable downlights", "not dimmable": a title says it of itself; the word alone is its opposite.
@@ -2345,7 +2455,23 @@ def _filter_units(
             # "King size bed": most titles say "5ft King", without the word.
             index += 1
             continue
-        if _BARE_NUMBER_RE.match(word) and following.isalpha():
+        if word == "size" and _BARE_NUMBER_RE.match(following):
+            # "Size 9 trainers": "- 9", "UK 9" and "Size:9 UK" are that size too, and it is asked for as a spec is.
+            units.append(
+                _FilterUnit(
+                    display=f"{sources.get(word, word)} {sources.get(following, following)}",
+                    terms=(word, following),
+                    pattern=re.compile(rf"(?<!\w){_NO_DECIMALS_TAIL}{following}(?!\w)(?!\.\d)", flags=re.IGNORECASE),
+                    known=True,
+                )
+            )
+            index += 2
+            continue
+        if (
+            _BARE_NUMBER_RE.match(word) and following.isalpha()
+            and (word, following) not in apart and not _never_counted(following)
+            and (following in _COUNTED_PARTS or not _counts(word, kind))
+        ):
             noun = "|".join(re.escape(form) for form in _word_forms(following))
             # What comes with a table is counted with its colour and cloth: "& 4 Velvet Grey Chairs".
             between = r"[\s-]+(?:[a-z]+[\s-]+){0,3}" if following in _COUNTED_WITH_ITS_COLOUR else r"[\s-]*"
@@ -2364,7 +2490,8 @@ def _filter_units(
             )
             index += 2
             continue
-        forms = _screen_of(word, kind) or "|".join(re.escape(form) for form in _word_forms(word))
+        number = _number_said(word, kind, kind_names)
+        forms = _screen_of(word, kind) or number or "|".join(re.escape(form) for form in _word_forms(word))
         # A "non-modular" power supply is no modular one, unless the search says "non" itself; nor does a
         # "Double Bed | No Mattress" come with one ("double bed and mattress"), nor is a downlight "not dimmable" a dimmable one.
         not_non = "" if "non" in filters else r"(?<!\bnon[\s-])"
@@ -2414,12 +2541,14 @@ def _filter_units(
                     rf"(?<!\w){not_non}{whole}{other_size}(?:{forms})(?!\w){not_a_count}{not_then}{made_for}",
                     flags=re.IGNORECASE | re.DOTALL,
                 ),
-                by_words=not made_for,
-                known=word in spec_values or word in name_words or word in _qualifier_feed_words(),
+                by_words=not made_for and not number,
+                known=word in spec_values or word in name_words or word in _qualifier_feed_words()
+                or _counts(word, kind) or bool(number and _screen_of(f"{word}inch", kind)),
                 names=word in name_words,
                 unless=_unless(word, kind),
-                # A shop's "Boys' Clothes" hold grown-ups' caps too: of what is worn, the title says that it is a child's.
-                fields=_TITLE_ALONE if word in _ASK_FOR_A_CHILDS and kind in kinds_worn()
+                # A shop's "Boys' Clothes" hold grown-ups' caps too: of what is worn, the title says that it is a child's. And how many come
+                # together: not "4 legs" before a shelf of "Dining Chairs".
+                fields=_TITLE_ALONE if word in _ASK_FOR_A_CHILDS and kind in kinds_worn() or _counts(word, kind)
                 else _KIND_PHRASE_FIELDS if word in COLOURS else _FILTER_FIELDS,
                 a_colour_among=frozenset(filters) if word in COLOURS else frozenset(),
                 first_colour=colours_in_turn and word in COLOURS,
@@ -3407,6 +3536,8 @@ def _select_products_for_concept(
     )
     modifier, kind_names = _kind_modifier(reading, brand_words), _kind_name_pattern(concept_id)
 
+    numbers_apart = _numbers_apart(reading, filters, eligible_fields)
+
     # What is worn is of the first colour its title names, where the search says one colour.
     in_turn = concept_id in kinds_worn() and len(COLOURS.intersection(_one_colour(filters, {})[0])) == 1
 
@@ -3419,7 +3550,7 @@ def _select_products_for_concept(
             kind_names=kind_names,
             # The words of a name that says which of the kind is meant, asked for as a spec is.
             name_words=tuple(reading.name_words),
-            apart=apart,
+            apart=apart | numbers_apart,
             kind=concept_id,
             colours_in_turn=in_turn,
         )
@@ -3450,7 +3581,8 @@ def _select_products_for_concept(
     nowhere = frozenset(
         unit.terms
         for unit in units
-        if unit.terms in _PAIRS_READ_APART and not any(_carries(unit, haystack) for haystack in haystacks)
+        if (unit.terms in _PAIRS_READ_APART or _a_size_before_a_name(unit.terms, reading))
+        and not any(_carries(unit, haystack) for haystack in haystacks)
     )
     if nowhere:
         units = units_of(nowhere, in_turn=in_turn)
