@@ -320,12 +320,11 @@ def render_how_we_choose_page(*, parts: frozenset[str] | None = None) -> str:
         + "<h2>Two safeguards</h2>"
         + _ul("One extreme price does not move the middle: a product that costs at least twice the next dearest is left "
               "out of the count.",
-              # Owner, 2026-12-06: no sentence that reads as price comparison («Να φύγουν και οι δύο φράσεις»).
-              "The Recommended carries a barcode number (EAN), so that PicWise knows exactly which product it is. If "
-              "the middle product has none, PicWise takes the nearest one that has.")
+              # The barcode it had to carry until the owner's «Να επιτρέψεις τα προϊόντα χωρίς barcode» (29 December 2026) is
+              # no part of the rule any more, so the page does not say it.
+              "Two things sold as one, or a vintage piece, give their place to the nearest product that is neither.")
         + "<h2>When there is no Recommended</h2>"
-        + _ul("When too few products match to have a middle price.",
-              "When no mid-priced product carries a barcode number.",
+        + _ul("When too few products match to have a middle price, or all cost the same.",
               "When you choose a price on the price bar, or look at one shop's offer: the choice is then yours.")
         + _p("The page says so each time.")
         + "<h2>What never counts</h2>"

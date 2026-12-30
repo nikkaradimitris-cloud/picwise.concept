@@ -274,8 +274,17 @@ class RecommendedTests(unittest.TestCase):
         self.assertEqual(self._recommended_price(desks, codes=none), (None, "no_product_code"))
         with mock.patch.dict(os.environ, {"PICWISE_RECOMMENDED_WITHOUT_CODE": "on"}):
             self.assertEqual(self._recommended_price(desks, codes=none), (80.0, "recommended"))
-            # One with a code in the middle half still comes before one without.
-            self.assertEqual(self._recommended_price(desks, codes=[False] * 5 + [True, False]), (90.0, "recommended"))
+            # A code does not move it from the middle: "shelves" recommended one of £522.95 of a middle £130, the nearest
+            # with a code in the middle half (30 December 2026).
+            self.assertEqual(self._recommended_price(desks, codes=[False] * 5 + [True, False]), (80.0, "recommended"))
+            self.assertEqual(self._recommended_price(desks, codes=[True] * 3 + [False] + [True] * 3), (80.0, "recommended"))
+            # Of those at the middle's own price, the one that carries it.
+            same = [60.0, 70.0, 80.0, 80.0, 80.0, 90.0, 95.0]
+            ordered = self._answer(same, codes=[False, False, False, False, True, False, False])
+            index, status = _median_recommendation(ordered)
+            self.assertEqual((ordered[index].price, ordered[index].key[:5], status), (80.0, "gtin:", "recommended"))
+            # The ends are never the middle, with a code or without.
+            self.assertEqual(self._recommended_price([100.0, 100.0, 100.0], codes=[False] * 3), (None, "too_few_products"))
 
     def test_two_products_have_no_middle(self) -> None:
         self.assertEqual(self._recommended_price([100.0, 150.0]), (None, "too_few_products"))
