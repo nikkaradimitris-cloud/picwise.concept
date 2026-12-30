@@ -1593,6 +1593,8 @@ def suggest_product_names(query: str, *, limit: int = 3, covering: tuple[str, ..
             # Nor a name none of whose words was typed, by words all spelt right: a "dog bed" is no doorbell,
             # a "cat tree" no car tyre.
             and not (span.exact_words == 0 and all(is_known_english_word(token) for token in tokens[span.start:span.end]))
+            # Nor a word that names its kind only alone, typed right beside others: a "bbq cover" and a "car cover" are no phone case.
+            and not (span.weak and span.cost < 0.5 and span.end - span.start == 1 and len(tokens) > 1)
             and (not covered or any(token in covered for token in tokens[span.start:span.end]))
         ),
         key=lambda span: (span.cost, -(span.end - span.start), span.concept_id),

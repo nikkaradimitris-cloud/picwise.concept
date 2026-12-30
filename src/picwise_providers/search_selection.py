@@ -36,6 +36,7 @@ from picwise_nlu.concept_understanding import (
     read_kind_word,
     product_text_names_concept,
     kinds_named_by_word,
+    is_known_english_word,
     query_allows_context,
     read_condition_request,
     sold_with_another,
@@ -4644,6 +4645,35 @@ def _ambiguous_selection(
     )
 
 
+@lru_cache(maxsize=1024)
+def _kinds_told_by_a_word_before(word: str) -> frozenset[str]:
+    """The kinds named by this word and another before it, never by it alone: of "gun" the nail gun, the heat gun and the staple gun."""
+    return frozenset(
+        kind
+        for kind, concept in get_product_concepts_by_id().items()
+        if any(name.endswith(f" {word}") for name in concept.english) and word not in concept.english
+    )
+
+
+def _others_of_the_same_word(
+    head: _FilterUnit, dropped: tuple[_FilterUnit, ...], members: list[tuple[ProviderProduct, dict[str, str]]]
+) -> bool:
+    """Is what the search's last word finds another thing each time, told by the word before it that the search has not?
+
+    "Water gun" listed 134 nail guns, heat guns and staple guns, "walking pad" knee pads, with "water" and "walking" left out (look 187, 30
+    December 2026). Only for a word spelt right that names something: a maker the shops do not have ("noctua cooler") or a word that
+    describes leaves the others their place."""
+    if not any(
+        is_known_english_word(term) and term not in _DESCRIBING_WORDS and term not in _MEASURE_WORDS and term not in _ROOMS
+        for unit in dropped
+        if unit is not head
+        for term in unit.terms
+    ):
+        return False
+    others = frozenset(kind for form in _word_forms(head.terms[0]) for kind in _kinds_told_by_a_word_before(form))
+    return bool(members) and bool(others) and all(_product_concepts(product, fields) & others for product, fields in members)
+
+
 def _select_products_by_words(
     reading: ConceptReading,
     tokens: tuple[str, ...],
@@ -4777,6 +4807,9 @@ def _select_products_by_words(
     kept, dropped, ordered = _price_first_answer(
         answer_members, answer_haystacks, units, page_size=safe_max
     )
+    if head is not None and readings and _others_of_the_same_word(head, dropped, [members[i] for i in chosen]):
+        chosen, readings, answer_members, answer_haystacks = [], {}, [], []
+        kept, dropped, ordered = _price_first_answer([], [], units, page_size=safe_max)
     if head is not None and readings:
         index_of = {id(members[i][0]): i for i in chosen}
         families = _head_names_several_kinds(head, kept, ordered, readings, index_of, members)

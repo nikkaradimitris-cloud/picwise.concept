@@ -13,7 +13,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "src"), str(ROOT), str(ROOT / "tests")]
 
-from picwise_nlu.concept_understanding import annotate_product_concepts, normalize_spec_text, understand_product_query  # noqa: E402
+from picwise_nlu.concept_understanding import annotate_product_concepts, normalize_spec_text, suggest_product_names, understand_product_query  # noqa: E402
 from picwise_nlu.everyday_words import makers_in_full  # noqa: E402
 from picwise_nlu.names_of_others import words_in_other_names  # noqa: E402
 from picwise_nlu.typo_normalizer import normalize_greeklish_and_typos  # noqa: E402
@@ -352,6 +352,9 @@ class OneWordForTwoThingsTests(unittest.TestCase):
             ("short throw", "projector"), ("mobile workstation", "laptop"), ("workstation", "desktop_pc"), ("training bench", "weight_bench"), ("adjustable bench", "weight_bench"), ("garden bench", "bench"),
             ("tennis table", "game_table"), ("ear rings", "earrings"), ("vegetable chopper", "food_processor"), ("supersoft", "golf_balls"), ("supersoft blanket", "blanket"),
             ("camera drone", "drone"), ("fan oven", "oven"), ("paintable downlight", "lamp"),
+            ("dress shirt", "shirt"), ("shirt dress", "dress"), ("band t shirt", "t_shirt"), ("resistance band", "resistance_band"), ("battery light", "lamp"),
+            ("battery fairy lights", "string_lights"), ("motion sensor light", "lamp"), ("motion sensor", "motion_sensor"), ("thermos", "water_bottle"),
+            ("vacuum flask", "water_bottle"), ("cordless vacuum", "vacuum_cleaner"), ("walking pad", "treadmill"), ("egg boiler", None), ("water boiler", "water_heater"),
         ):
             with self.subTest(query=query):
                 self.assertEqual(understand_product_query(query).concept_id, kind)
@@ -360,6 +363,29 @@ class OneWordForTwoThingsTests(unittest.TestCase):
         for query, kind in (("multi coloured", None), ("multi pack", None), ("multi", None), ("multi coloured rug", "rug"), ("multi gym", "multi_gym"), ("multi tool", "multi_tool")):
             with self.subTest(query=query):
                 self.assertEqual(understand_product_query(query).concept_id, kind)
+
+
+class AWordThatFindsOnlyOthersTests(_Found):
+    GUNS = _shop((
+        ("Fixturon Hot Air Heat Gun", f"{TOOLS} > Heat Guns"), ("Sampleworks 18v Cordless Nail Gun", f"{TOOLS} > Nail Guns"),
+        ("Testmark Hand Staple Gun", f"{TOOLS} > Staple Guns"),
+    ))
+
+    def test_what_every_title_says_with_another_word_before_it_is_another_thing(self) -> None:
+        # "Water gun" had listed 134 nail guns, heat guns and staple guns.
+        self.finds(self.GUNS, "water gun", "no such title")
+        self.finds(self.GUNS, "nail gun", "Nail")
+
+    def test_a_maker_the_shops_do_not_have_leaves_the_others(self) -> None:
+        # "Zorvex" is no word of English: the guns are what is left to show, and the page says what it left out.
+        self.finds(self.GUNS, "zorvex gun", "Gun")
+
+    def test_a_word_that_names_its_kind_only_alone_asks_nothing_beside_others(self) -> None:
+        for query in ("car cover", "disco ball", "beach ball"):
+            with self.subTest(query=query):
+                self.assertEqual(suggest_product_names(query), ())
+        self.assertNotIn("phone case", suggest_product_names("bbq cover"))
+        self.assertIn("ring", suggest_product_names("gold rng"))
 
 
 class ThreeLettersAlikeTests(unittest.TestCase):

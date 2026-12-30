@@ -588,7 +588,7 @@ glassware|KI||glasses set,drinking glasses,wine glasses,drinking glass,wine glas
 mug|KI||mug,mugs,coffee mug,coffee mugs,travel mug,travel mugs|κούπα,κούπες
 coaster|KI||~coaster,~coasters,drinks coaster,drinks coasters,slate coaster,slate coasters,coaster set,coaster sets|σουβέρ
 hip_flask|KI||hip flask,hip flasks|φλασκί
-water_bottle|KI||water bottle,water bottles,drinks bottle,drinks bottles|παγούρι,παγούρια
+water_bottle|KI||water bottle,water bottles,drinks bottle,drinks bottles,vacuum flask,vacuum flasks,thermos flask,thermos flasks,insulated flask,insulated flasks|παγούρι,παγούρια
 hot_water_bottle|HE||hot water bottle,hot water bottles|θερμοφόρα,θερμοφόρες
 water_filter_jug|KI||water filter jug,filter jug|κανάτα φίλτρου νερού
 water_filter|KI||water filter system,water filter systems,water filtration system,water filtration systems,under sink water filter,under sink water filters,countertop water filter,countertop water filters,gravity water filter,gravity water filters,~water filter,~water filters|φίλτρο νερού
@@ -1112,7 +1112,7 @@ towels | bath towel: bath; beach towel: beach
 bed_linen | duvet cover: duvet; bed sheet: sheet; fitted sheet: fitted; flat sheet: flat
 curtains | blind
 wall_clock | alarm clock: alarm
-game_table | football table: football; foosball table: foosball; pool table: pool; snooker table: snooker; air hockey table: hockey; table tennis table: tennis; ping pong table: pong; poker table: poker
+game_table | football table: football; table football: football; foosball table: foosball; pool table: pool; snooker table: snooker; air hockey table: hockey; table tennis table: tennis; ping pong table: pong; poker table: poker
 makeup | foundation; mascara; lipstick
 wheelchair | rollator; walking frame: walking
 table | dining set: dining-set; dining table set: dining-set; dining room set: dining-set; vanity desk: dressing; vanity table: dressing; makeup table: dressing; make up table: dressing; makeup desk: dressing; make up desk: dressing

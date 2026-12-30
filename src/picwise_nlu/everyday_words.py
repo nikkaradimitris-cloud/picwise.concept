@@ -633,6 +633,14 @@ _SEARCH_SAYS = _FOR_WHOM + _rules(
     (r"(?<!\w)(adjustable|foldable|incline|flat) bench(es)?(?!\w)", r"\1 weight bench\2"),
     (r"(?<!\w)(?<!table )tennis table(s?)(?!\w)", r"table tennis table\1"),
     (r"(?<!\w)ear ring(s?)(?!\w)", r"earring\1"),
+    # A shirt for a suit, no dress; a band's shirt; a light with a battery in it, or with a sensor; a flask; a treadmill to walk on.
+    (r"(?<!\w)dress shirt(s?)(?!\w)", r"formal shirt\1"),
+    (r"(?<!\w)(?:rock |metal |music )?band (?=(?:t ?shirts?|tees?|hoodies?|sweatshirts?|merch)(?!\w))", ""),
+    (r"(?<!\w)battery (?:powered |operated )?(?:lights?|lamps?|lanterns?)(?!\w)", "battery lamp"),
+    (r"(?<!\w)(?:(?:motion|movement|pir) )?sensor ((?:(?:outdoor|outside|security|wall|ceiling|indoor|led|solar) )*)(?:lights?|lamps?|lighting)(?!\w)", r"sensor \1lamp"),
+    (r"(?<!\w)thermos(?:es)?(?: flasks?)?(?!\w)", "vacuum flask"),
+    (r"(?<!\w)walking pads?(?!\w)", "treadmill"),
+    (r"(?<!\w)egg cooker(s?)(?!\w)", r"egg boiler\1"),
     (r"(?<!\w)(?:(?:vegetable|veg|onion|food|salad|nut|garlic|electric|kitchen) )+choppers?(?!\w)", "chopper food processor"),
     # Few titles are of pedals alone; most come with their wheel.
     (r"(?<!\w)(?:gaming|driving|(?:sim )?racing|sim) pedals?(?!\w)", "racing wheel and pedals"),

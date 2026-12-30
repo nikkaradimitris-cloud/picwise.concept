@@ -13,6 +13,7 @@ _BEFORE: dict[str, frozenset[str]] = {
     word: frozenset(before.split())
     for word, before in {
         "mouse": "mickey minnie mighty danger",
+        "boiler": "egg",
         "pan": "peter",
         "ball": "beach bowling cricket disco glitter mirror snow christmas crystal stress dragon hedgehog massage dog cat hamster trailer tow bouncy "
                 "juggling hockey squash snooker pool padel paddle pickle rounders tennis bath foot fidget squishy magic wrecking eight fire ice "
