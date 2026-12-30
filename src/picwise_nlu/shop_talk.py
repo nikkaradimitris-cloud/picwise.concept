@@ -23,15 +23,17 @@ _ASKED_FIRST_RE = re.compile(
 _WHICH_SHOULD_I_RE = re.compile(r"\A(?:which|what)(?! size) (.+?) (?:should|do|can|could) (?:i|we) (?:buy|get|choose|need|want)\Z")
 _ASKED_LAST_RE = re.compile(
     r"(?: (?:near me|near by|nearby|for sale|to buy|should i buy|price comparison|comparisons?|compared|in stock|available now|in the uk|in uk"
-    r"|in england|in london|ideas|inspiration|buying guide))+\Z"
+    r"|in england|in london|ideas|inspiration|buying guide|for (?:the |my )?(?:home|house)(?: use)?|for (?:domestic|personal|everyday|daily|general) use))+\Z"
 )
+# "Best laptop 2026", "top 10 headphones": of the list that is looked for, not of the thing.
+_OF_A_LIST_RE = re.compile(r"\Atop \d{1,3} (?=[a-z])|(?<=\w) 20[2-4]\d\Z(?<!diary 20\d\d)(?<!calendar 20\d\d)(?<!planner 20\d\d)")
 _A_SALE = (
     r"(?:january|new years?|boxing day|black friday|cyber monday|cyber week|christmas|xmas|summer|spring|autumn|winter|easter|mid season"
     r"|end of (?:season|line)|bank holiday|flash|closing down|clearance)"
 )
 _OF_A_SALE_RE = re.compile(
     rf"(?<!\w)(?:(?:in (?:the )?)?{_A_SALE} (?:sales?|deals?|offers?|bargains?|discounts?|clearance)|special offers?|(?:on )?(?:clearance|offers?|sales)"
-    r"|price drops?|(?:voucher|discount|promo) codes?|black friday|cyber monday|cyber week|boxing day)(?!\w)"
+    r"|sales? now on|price drops?|(?:voucher|discount|promo) codes?|black friday|cyber monday|cyber week|boxing day)(?!\w)"
 )
 # What a shopper asks of the shop: no title says it, so the page says it could not be matched.
 _OF_THE_BUYING_RE = re.compile(
@@ -54,6 +56,8 @@ def without_shop_talk(query: str) -> tuple[str, tuple[str, ...]]:
     left = _OF_THE_BUYING_RE.sub(said_back, query)
     left = " ".join(_OF_A_SALE_RE.sub(" ", left).split())
     left = _ASKED_LAST_RE.sub("", _WHICH_SHOULD_I_RE.sub(r"\1", left))
+    if re.search(r"(?<!\w)(?:best|top)(?!\w)", left):
+        left = _OF_A_LIST_RE.sub("", left)
     left = _ASKED_FIRST_RE.sub("", left)
     if not _SAYS_A_THING_RE.search(left):
         return query, ()
