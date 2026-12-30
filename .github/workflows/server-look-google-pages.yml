@@ -13,7 +13,7 @@
 # The repository is public and so is this log: secrets and links never printed; counts, kinds, words of
 # titles and shops' names only.
 #
-# Run: look 166, the needs, shops and shopping words people type; the pages by size and voltage; letters in jewellery's titles
+# Run: look 167, what the checks remember of the newest shops (Farah, Yale Store, ShopTo.Net, Original Penguin)
 name: The pages for Google, counted (read-only)
 on:
   push:
@@ -80,6 +80,7 @@ on:
       - 'deployment/server/searches_needs.json'
       - 'deployment/server/look_states.py'
       - 'deployment/server/searches_sizes.json'
+      - 'deployment/server/look_ledger_shops.py'
 permissions:
   contents: read
 concurrency:
@@ -180,36 +181,9 @@ jobs:
           persist-credentials: false
           ref: claude/search-mends-31-dec
           path: new
-      - name: What people type with a need, a shop or a question
-        env:
-          PICWISE_PREPARED_CATALOGUE_FILE: ${{ runner.temp }}/look/catalogue.json.gz
-          PICWISE_LOOK_FIRST: "1"
-          PYTHONDONTWRITEBYTECODE: "1"
+      - name: What the checks remember of the newest shops
         run: |
-          kinds=deployment/server/look_kinds_changed.py; at="$RUNNER_TEMP/look"
-          for side in old new; do python3 $kinds read "$PWD/$side" "$at/kinds-$side.json" & done
-          wait
-          (cd new && python3 ../$kinds changes "$at/kinds-old.json" "$at/kinds-new.json" "$at/changed-new.json" > /dev/null)
-          echo "== the site as it is"
-          (cd old && python3 ../deployment/server/look_states.py ../deployment/server/searches_needs.json > "$at/states-old.txt") || true
-          echo "== with the release of 31/12"
-          (cd new && PICWISE_LOOK_KINDS="$at/changed-new.json" python3 ../deployment/server/look_states.py ../deployment/server/searches_needs.json > "$at/states-new.txt") || true
-          head -4 "$at/states-old.txt"; grep "^== " "$at/states-old.txt" || true
-          cat "$at/states-new.txt"
-          echo "== found with nothing before"
-          grep "^0|" "$at/states-old.txt" | cut -d'|' -f2 | tr '\n' ';' || true; echo
-      - name: Pages by size and voltage
-        if: always()
-        env:
-          PICWISE_PREPARED_CATALOGUE_FILE: ${{ runner.temp }}/look/catalogue.json.gz
-          PICWISE_LOOK_FIRST: "1"
-          PYTHONDONTWRITEBYTECODE: "1"
-        run: |
-          at="$RUNNER_TEMP/look"
-          (cd new && PICWISE_LOOK_KINDS="$at/changed-new.json" python3 ../deployment/server/look_next_pages.py ../deployment/server/by_size.json)
-          (cd new && python3 ../deployment/server/look_families.py)
-          (cd new && python3 ../deployment/server/look_titles.py "necklace~initial|letter" "bracelet~initial|letter" "ring~initial|letter" "earrings~initial|letter" "*~battery charger" "phone_charger~." "phone_case~iphone")
-
+          (cd old && python3 ../deployment/server/look_ledger_shops.py "$RUNNER_TEMP/look/ledger.json.gz" "Farah" "Yale" "ShopTo" "Penguin") || true
       - name: Remove the copies
         if: always()
         run: rm -rf "$RUNNER_TEMP/look"
