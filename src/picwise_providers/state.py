@@ -1542,9 +1542,11 @@ def nearest_of_a_maker(query: str) -> tuple[str, tuple[str, ...], tuple[str, ...
     if not left:
         return None
     if not kept:
-        # Two words or more without a number that none of the maker's products says are a phrase, no model: "guess how much i love you".
+        # A model stands after its maker's name ("union jack" is no Jack's), and two words or more without a number that none of the maker's
+        # products says are a phrase: "guess how much i love you".
+        opens = tuple(word for word in tokens if not is_judgement_word(word) or word in maker)[: len(maker)] == maker
         a_phrase = len(left) > 1 and not any(sign.isdigit() for word in left for sign in word)
-        if a_phrase or all(is_known_english_word(word) for word in (*maker, *left)):
+        if not opens or a_phrase or all(is_known_english_word(word) for word in (*maker, *left)):
             return None
     return " ".join(word for word in tokens if word in maker or word in kept), maker, left
 

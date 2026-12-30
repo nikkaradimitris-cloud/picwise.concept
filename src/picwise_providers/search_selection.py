@@ -2918,7 +2918,7 @@ def most_said_together(
 ) -> tuple[str, ...] | None:
     """Of the other words of a search that names a maker, those most of its products say together: of "hankook kinergy 4s2" "kinergy", of
     "footjoy pro sl" "pro", of "dell xps" none; None when the maker has no product here. Of as many words the ones more products say, then
-    those typed first; by the catalogue's word lookup alone, no text read."""
+    those typed first; by the catalogue's word lookup, and the maker's titles for a number."""
     lookup = _word_lookup(eligible_fields)
     said_by = lambda word: {place for form in _word_forms(word) for place in lookup.get(form, ())}  # noqa: E731
     of_the_maker = said_by(maker[0])
@@ -2928,7 +2928,15 @@ def most_said_together(
         return None
     others = others[:_MAX_RELAXABLE_FILTERS]
     masks: Counter[int] = Counter()
-    rows = [said_by(word) & of_the_maker for word in others]
+
+    def of_these(word: str) -> set[int]:
+        if not word.isdigit():
+            return said_by(word) & of_the_maker
+        # The lookup holds no number alone ("new balance 327"): the maker's titles are read.
+        alone = re.compile(rf"(?<![\w.,/]){word}(?![\w.,/])")
+        return {place for place in of_the_maker if alone.search(eligible_fields[place]["title"])}
+
+    rows = [of_these(word) for word in others]
     for place in of_the_maker:
         masks[sum(1 << index for index, row in enumerate(rows) if place in row)] += 1
     best = max(
@@ -4569,17 +4577,21 @@ _A_LINE = 4
 _TOLD_BY_THEIR_LINE = frozenset({"tyres", "motorcycle_tyres"})
 
 
+# What a shop adds to a maker's name: "New Balance Golf", "The North Face".
+_ADDED_TO_A_NAME = frozenset({"the", "golf", "uk", "ltd", "limited", "official"})
+
+
 def _maker_is_said(product: ProviderProduct, tokens: tuple[str, ...]) -> bool:
     """Whether a search says the product's maker: its brand's words, or the title's first word where the shop gives no brand."""
     maker = normalize_spec_text(str(product.brand or "").lower()).split() or normalize_spec_text(str(product.title or "").lower()).split()[:1]
-    return bool(maker) and set(maker) <= set(tokens)
+    return bool(maker) and (set(maker) - _ADDED_TO_A_NAME or set(maker)) <= set(tokens)
 
 
 def _may_be_a_line(word: str, concept_id: str) -> bool:
     """Whether the last word of a search may be a line's of the products that say it whole, and not the thing it asks for: "expert" and "eagle"
     name no thing. "Glasses", "mask" and "cart" do, and lamps of blue glass, a badge of a gas mask and a cart's bag are none; "books" is what
     the products are called themselves."""
-    if concept_id in _TOLD_BY_THEIR_LINE or not names_a_thing(word):
+    if not names_a_thing(word) or (concept_id in _TOLD_BY_THEIR_LINE and not word.endswith("s")):
         return True
     called = {form for kind in broader_concepts(concept_id) for name in get_product_concepts_by_id()[kind].english for form in _word_forms(name.split()[-1])} if concept_id else set()
     return not called.isdisjoint(_word_forms(word))
@@ -4873,7 +4885,8 @@ def _select_products_by_words(
         # names, but the products that say all the words are tyres, 150 of them, and the page had said that nothing was found. "Draper
         # expert" and "stanley fatmax" showed one in seven of theirs, those whose shop gives no type: a line of tools is no thing either.
         whole = sum(1 for i in readings if all(_carries(unit, haystack_at(i)) for unit in units))
-        if (concept_id and not whole) or (len(carrying_all) >= _A_LINE and whole * _A_LINE < len(carrying_all)):
+        enough = len(carrying_all) >= _A_LINE
+        if (concept_id and not whole and (enough or concept_id in _TOLD_BY_THEIR_LINE)) or (enough and whole * _A_LINE < len(carrying_all)):
             readings = {}
     chosen = chosen or sorted(readings)
     if not chosen and not concept_id:

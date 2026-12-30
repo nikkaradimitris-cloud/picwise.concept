@@ -952,8 +952,9 @@ could not ask well, "vitamins" showed perfume, and "quilt cover" and "car cover"
     "cushion cut" and "wire stripping" ask which of their kinds is meant (`several_kinds._SAID_OF_THINGS`).
 47. **A search that names a maker is never answered without it** (`nearest_of_a_maker`): when it finds nothing, or only what another maker sells, it
     is answered with the maker's products that say the most of its words, and the note says which word none of them has: "dell xps", "hankook
-    kinergy 4s2", "puma suede classic", "nike blazer mid". By the maker's whole name ("laura ashley" is not Laura Biagiotti), and not when nothing
-    but that name is left and another word names a thing of its own: "shark costume" is no vacuum cleaner. A word that products of several kinds say is no slip of a maker's name ("super mario", read as Marvo).
+    kinergy 4s2", "puma suede classic", "nike blazer mid". By the maker's whole name ("laura ashley" is not Laura Biagiotti), and where nothing but
+    that name is left, only when it opens the search ("union jack") and no other word names a thing of its own: "shark costume" is no vacuum
+    cleaner. A word that products of several kinds say is no slip of a maker's name ("super mario", read as Marvo).
 
 Pinned by `tests/test_picwise_everyday_words.py` (37 too), `tests/test_picwise_first_cards.py`, `tests/test_picwise_whom_it_is_for.py` and
 `tests/test_picwise_strict_kind_reading.py`; 24 to 27, 38, 39, 41 to 43, 45 and 46 by `tests/test_picwise_words_of_30_december.py`, 40, 44 and 47 by `tests/test_picwise_several_kinds.py`, 28 to 30 by

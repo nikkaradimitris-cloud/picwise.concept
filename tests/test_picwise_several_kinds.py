@@ -128,7 +128,7 @@ class SeveralKindsTests(_FeedMixin, unittest.TestCase):
         # A search that some product says whole, that names no maker, or that is a phrase with a maker's name in it, is answered as before; and
         # so is one that asks for a thing of its own with a maker's name before it: "shark costume" is no vacuum cleaner. The first word of a
         # maker's name is no maker: "laura ashley" is not Laura Biagiotti.
-        for query in ("zorv xps", "fixturon chronograph", "fixturon", "fixturon ever after", "island zorv"):
+        for query in ("zorv xps", "fixturon chronograph", "fixturon", "fixturon ever after", "island zorv", "union fixturon", "fixturon chronograph 3", "testmark 5070"):
             with self.subTest(query=query):
                 self.assertIsNone(nearest_of_a_maker(query))
         for query in ("meadow flower", "fixturon costume"):

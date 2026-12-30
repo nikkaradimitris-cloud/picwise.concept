@@ -16,6 +16,7 @@ from picwise_nlu import (
 from picwise_nlu.concept_understanding import (
     greek_search_on,
     is_greek_word,
+    is_known_english_word,
     kinds_named_by_word,
     normalize_understanding_text,
     suggest_product_names,
@@ -508,8 +509,10 @@ def _nearest_of_the_maker_named(query: str, resolution: LiveSearchResolution) ->
     text, maker, left = nearest
     if resolution.provider_feed_selected_products and set(left_out).isdisjoint(maker):
         return None
-    # "Shark costume" and "puma poster" ask for a costume and a poster: the maker's vacuum cleaners and trainers are no answer.
-    return None if len(text.split()) == len(maker) and names_a_thing(" ".join(left)) else (text, left)
+    # "Shark costume" and "puma poster" ask for a costume and a poster: the maker's vacuum cleaners and trainers are no answer. Nor is a paint
+    # brush to "general purpose cleaning cloths", with a maker called General.
+    by_its_name_alone = len(text.split()) == len(maker) or all(map(is_known_english_word, maker))
+    return None if by_its_name_alone and names_a_thing(" ".join(left)) else (text, left)
 
 
 def _resolve_live_search(

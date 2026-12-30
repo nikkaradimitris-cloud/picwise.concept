@@ -478,6 +478,20 @@ class ALineOfProductsTests(_Found):
         titles = [product.title for product in select_provider_products_for_query("blue light glasses", shop, shown=12).selected_products]
         self.assertFalse([title for title in titles if "Fixturon" in title])
 
+    def test_a_maker_s_words_most_of_its_products_say_together(self) -> None:
+        shop = _shop((
+            *((f"Testmark Kinergy Eco {i} ( 205/55 R1{i} 91V )", self.TYRES, "Car tyres") for i in range(5, 8)),
+            ("Testmark Ventus Prime ( 205/55 R16 91V )", self.TYRES, "Car tyres"), ("Fixturon Kinergy Zorv 4s2", self.TYRES, "Car tyres"),
+        ))
+        fields = build_search_catalogue(shop).new_fields
+        for others, kept in ((("kinergy", "4s2"), ("kinergy",)), (("zorv",), ()), (("kinergy", "eco", "zorv"), ("kinergy", "eco")), (("prime", "kinergy"), ("kinergy",))):
+            with self.subTest(others=others):
+                self.assertEqual(most_said_together(("testmark",), others, fields), kept)
+        self.assertIsNone(most_said_together(("sampleworks",), ("kinergy",), fields))
+        # A number alone is in no lookup: the maker's titles are read for it, and a "205/55" has no 55 of its own.
+        numbered = build_search_catalogue(_shop((("Testmark 327 SL Trainers 205/55", self.TYRES), ("Testmark Runner", self.TYRES)))).new_fields
+        self.assertEqual([most_said_together(("testmark",), (number,), numbered) for number in ("327", "55", "91")], [("327",), (), ()])
+
 
 class NamesThatAreSaidOtherwiseTests(unittest.TestCase):
     def test_a_name_alone_is_what_people_mean_by_it(self) -> None:
