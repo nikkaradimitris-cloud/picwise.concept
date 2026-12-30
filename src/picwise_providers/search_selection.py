@@ -4597,6 +4597,27 @@ def _families_of(rows: list[tuple[ProviderProduct, dict[str, str]]]) -> tuple[st
     return tuple(sorted(counts, key=lambda name: (-counts[name], name)))[:_AMBIGUOUS_FAMILIES_SHOWN]
 
 
+# Fewer products than these that say a search's words do not say what it is for: "lamb for bedroom" is no cat tree with "Lamb Fleece".
+_A_SHELF_FROM = 3
+
+
+def _on_one_shelf(rows: list[tuple[int, ProviderProduct, dict[str, str]]]) -> list[int]:
+    """The places of the products that say every word of a search, where most of them lie on one shelf of a kind the vocabulary does not
+    know: "scorecard holder" and "theraband flexbar" name them as "lenovo thinkpad" names laptops, and had ended on "No products found".
+    Accessories and products nobody is sure of are not counted; none where the most are of a known kind, or fewer than three."""
+    shelves: dict[int, str] = {}
+    for place, product, fields in rows:
+        kinds = _product_concepts(product, fields)
+        if not kinds & {ACCESSORY_MARKER, UNCERTAIN_MARKER}:
+            shelves[place] = "" if kinds - _KIND_MARKERS else _product_family(product).split(">")[-1].strip()
+    if not shelves:
+        return []
+    shelf, count = Counter(shelves.values()).most_common(1)[0]
+    if not shelf or count < _A_SHELF_FROM or count < _DOMINANT_KIND_SHARE * len(shelves):
+        return []
+    return [place for place, on in shelves.items() if on == shelf]
+
+
 def _shelf_family(product: ProviderProduct, fields: dict[str, str]) -> str:
     """Where a product is kept: its product type, else its shop's department (the first
     crumb of its first category path), else ""."""
@@ -4830,6 +4851,8 @@ def _select_products_by_words(
         if (concept_id and not whole) or (len(carrying_all) >= _A_LINE and whole * _A_LINE < len(carrying_all)):
             readings = {}
     chosen = chosen or sorted(readings)
+    if not chosen and not concept_id:
+        chosen = _on_one_shelf([(i, *members[i]) for i in whole_at])
     if not chosen:
         if not concept_id:
             families = _families_of(carrying_all)

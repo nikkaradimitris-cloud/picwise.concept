@@ -18,7 +18,7 @@ from picwise_nlu.everyday_words import makers_in_full  # noqa: E402
 from picwise_nlu.names_of_others import words_in_other_names  # noqa: E402
 from picwise_nlu.typo_normalizer import normalize_greeklish_and_typos  # noqa: E402
 from picwise_providers.contracts import ProviderProduct  # noqa: E402
-from picwise_providers.search_selection import select_provider_products_for_query  # noqa: E402
+from picwise_providers.search_selection import build_search_catalogue, most_said_together, select_provider_products_for_query  # noqa: E402
 from test_picwise_price_first import _ean  # noqa: E402
 
 TOOLS = "Hardware > Tools"
@@ -278,11 +278,13 @@ class ShoesByTheirShortNamesTests(_Found):
             ("air force ones", "nike air force 1"), ("af1", "nike air force 1"), ("nike airforce", "nike air force 1"), ("airmax 90", "nike air max 90"),
             ("dunks", "nike dunk"), ("converse chuck taylor", "converse chuck"), ("doc martens", "dr martens"), ("uggs", "ugg"),
             ("new balances", "new balance trainers"), ("birkenstocks", "birkenstock"),
+            # A maker of disks by the two letters on them.
+            ("wd red plus", "western digital red plus"), ("wd black 2tb", "western digital black 2tb"), ("WD", "western digital"), ("wd 4tb", "western digital 4tb"),
         ):
             with self.subTest(query=typed):
                 self.assertEqual(makers_in_full(typed), meant)
         for same in ("adidas gazelle indoor", "samba football goal", "nike air max 97", "drill chucks", "air force compressor", "new balance trainers",
-                     "martin guitar", "nike's trainers"):
+                     "martin guitar", "nike's trainers", "wd 40", "wd-40 spray"):
             with self.subTest(query=same):
                 self.assertEqual(makers_in_full(same), same)
 
@@ -417,6 +419,68 @@ class ALineOfProductsTests(_Found):
         # The thing a word names is still what the search is for: the hutch, not its cover.
         hutches = select_provider_products_for_query("rabbit hutch", shop, shown=12).selected_products
         self.assertEqual([product.title for product in hutches], ["Sampleworks Rabbit Hutch"])
+
+
+    def test_a_product_that_says_every_word_is_in_its_own_answer(self) -> None:
+        # A golf shoe is no answer to "shoes", and "footjoy premiere series" had shown 799 shoes, none of them one.
+        shoes = "Apparel & Accessories > Shoes"
+        shop = _shop((
+            *((f"Testmark Premiere Series Tarlow {i} Golf Shoes", shoes, "Golf Shoes") for i in range(1, 5)),
+            *((f"Testmark Street Shoes {i}", shoes, "Shoes") for i in range(1, 5)),
+        ))
+        for query, words in (("testmark premiere series", "Premiere"), ("testmark premiere", "Premiere"), ("shoes", "Street")):
+            answer = select_provider_products_for_query(query, shop, shown=12)
+            with self.subTest(query=query):
+                self.assertTrue(answer.selected_products)
+                self.assertTrue(all(words in product.title for product in answer.selected_products), [product.title for product in answer.selected_products])
+
+    def test_words_that_products_of_several_kinds_say_ask_which(self) -> None:
+        # "Cushion cut": the reading is unsure (a cushion, a cut), and the rings and earrings that say both words are the answer.
+        jewelry = "Apparel & Accessories > Jewelry"
+        shop = _shop((
+            *((f"Fixturon Cushion Cut Diamond Ring {i}", f"{jewelry} > Rings", "Rings") for i in range(1, 4)),
+            *((f"Fixturon Cushion Cut Stud Earrings {i}", f"{jewelry} > Earrings", "Earrings") for i in range(1, 4)),
+            ("Sampleworks Velvet Cushion", "Home & Garden > Decor > Throw Pillows", "Cushions"),
+        ))
+        answer = select_provider_products_for_query("cushion cut", shop, shown=12)
+        self.assertEqual((answer.status, set(answer.ambiguous_product_families)), ("ambiguous_product_family", {"ring", "earrings"}))
+        self.assertIn("unsure_reading_answered_by_words", answer.reason_codes)
+        self.finds(shop, "velvet cushion", "Velvet Cushion")
+
+    def test_a_thing_the_vocabulary_does_not_know_is_found_on_its_shelf(self) -> None:
+        # "Scorecard holder" and "theraband flexbar" ended on "No products found" with four of each in stock.
+        golf = "Sporting Goods > Outdoor Recreation > Golf"
+        shop = _shop((
+            *((f"{maker} Scorecard Holder", golf, "Golf") for maker in ("Testmark", "Sampleworks", "Fixturon")),
+            ("Testmark Zorvex Rope", golf, "Golf"), ("Sampleworks Zorvex Rope", golf, "Golf"),
+            *((f"Fixturon Flexbar {colour} Resistance", "Sporting Goods > Exercise & Fitness", "Fitness Equipment") for colour in ("Light", "Medium", "Heavy", "Extra")),
+        ))
+        self.finds(shop, "scorecard holder", "Scorecard Holder")
+        self.finds(shop, "fixturon flexbar", "Flexbar")
+        # Two that say the words are too few to say what it is for: "lamb for bedroom" is no cat tree with "Lamb Fleece".
+        self.finds(shop, "zorvex rope")
+
+    def test_a_maker_s_words_most_of_its_products_say_together(self) -> None:
+        shop = _shop((
+            *((f"Testmark Kinergy Eco {i} ( 205/55 R1{i} 91V )", self.TYRES, "Car tyres") for i in range(5, 8)),
+            ("Testmark Ventus Prime ( 205/55 R16 91V )", self.TYRES, "Car tyres"), ("Fixturon Kinergy Zorv 4s2", self.TYRES, "Car tyres"),
+        ))
+        fields = build_search_catalogue(shop).new_fields
+        for others, kept in ((("kinergy", "4s2"), ("kinergy",)), (("zorv",), ()), (("kinergy", "eco", "zorv"), ("kinergy", "eco")), (("prime", "kinergy"), ("kinergy",))):
+            with self.subTest(others=others):
+                self.assertEqual(most_said_together(("testmark",), others, fields), kept)
+        self.assertIsNone(most_said_together(("sampleworks",), ("kinergy",), fields))
+
+
+class NamesThatAreSaidOtherwiseTests(unittest.TestCase):
+    def test_a_name_alone_is_what_people_mean_by_it(self) -> None:
+        self.assertEqual(understand_product_query("sun shades").concept_id, "parasol")
+        self.assertEqual(understand_product_query("garden sun shade").concept_id, "parasol")
+        # The makers of the holders for a controller are no cable, and a pram's shade is no parasol of a garden.
+        self.assertNotEqual(understand_product_query("cable guys").concept_id, "cable")
+        self.assertEqual(understand_product_query("usb cable").concept_id, "charging_cable")
+        self.assertIn("game", understand_product_query("super mario").tokens)
+        self.assertNotIn("game", understand_product_query("super mario hat").tokens)
 
 
 class ThreeLettersAlikeTests(unittest.TestCase):

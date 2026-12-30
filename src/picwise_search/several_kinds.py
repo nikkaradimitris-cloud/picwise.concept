@@ -119,9 +119,13 @@ _ENOUGH = 8
 _GOOGLE_S_LIST = Path(__file__).resolve().parents[2] / "data" / "taxonomy_sources" / "google" / "taxonomy.en-US.txt"
 
 
-# What a thing is made of, printed with, or for, though Google's list has it as a thing of its own too: "leopard print" and "acacia wood" had
-# ended on an empty page with their dresses and sideboards in stock (look 192, 30 December 2026).
-_SAID_OF_THINGS = frozenset("print pattern wood leather golf living player".split())
+# What a thing is made of, printed with, cut or used for, though Google's list has it as a thing of its own too: "leopard print", "acacia
+# wood", "cushion cut" and "wire stripping" had ended on an empty page with their dresses, sideboards, rings and pliers in stock (looks 192
+# and 193, 30 December 2026).
+_SAID_OF_THINGS = frozenset(
+    "print pattern wood leather golf living player cut link baking camping cleaning climbing cooking cutting cycling dancing fishing gardening "
+    "grooming hiking hunting measuring shaving skating skiing snowboarding stripping surfing swimming wrestling writing".split()
+)
 
 
 @lru_cache(maxsize=1)
@@ -134,6 +138,11 @@ def _product_nouns() -> frozenset[str]:
         return frozenset()
     parts = (part for line in lines if line[:1] != "#" for part in re.split(r"\s*(?:&|,|/)\s*", line.rsplit(" > ", 1)[-1]))
     return frozenset(words[-1] for words in map(_words, parts) if words) - _SAID_OF_THINGS
+
+
+def names_a_thing(text: str) -> bool:
+    """Whether a word of the text is one that things are named by: "costume", "poster", "tree"; not "xps" or "packout"."""
+    return any(word in _product_nouns() for word in _words(text))
 
 
 def _is_offered(text: str, query: str, answer: Any) -> bool:

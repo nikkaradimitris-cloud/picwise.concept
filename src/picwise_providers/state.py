@@ -1504,24 +1504,26 @@ def resolve_card_eligible_provider_feed_product_by_id(
     return match
 
 
+def maker_named(query: str) -> tuple[str, ...]:
+    """The words of a search that are the name of a maker of the catalogue, the longest name first; () when none are."""
+    reader = search_brands()
+    tokens = tuple(normalize_understanding_text(query).split())
+    for size in range(min(len(tokens), 3), 0, -1):
+        for start in range(len(tokens) - size + 1):
+            if reader.alone(list(tokens[start : start + size]), " ".join(tokens[start : start + size])) is not None:
+                return tokens[start : start + size]
+    return ()
+
+
 def nearest_of_a_maker(query: str) -> tuple[str, tuple[str, ...], tuple[str, ...]] | None:
     """A search that names a maker of the catalogue with words its products do not all say, as the search of the most of them that some product
     says together, with the maker's words and those left out: "hankook kinergy 4s2" is "hankook kinergy" without "4s2", "dell xps" is "dell"
     without "xps". None when it names no maker, when nothing is left out, and where the maker's name and all that is left out are common words
     ("apple tree"): those name another thing."""
-    reader = search_brands()
+    maker = maker_named(query)
     tokens = tuple(normalize_understanding_text(query).split())
-    words = tuple(word for word in tokens if not is_judgement_word(word))
-    maker: tuple[str, ...] = ()
-    for size in range(min(len(words), 3), 0, -1):
-        for start in range(len(words) - size + 1):
-            if reader.alone(list(words[start : start + size]), " ".join(words[start : start + size])) is not None:
-                maker = words[start : start + size]
-                break
-        if maker:
-            break
-    # A digit alone is in every title, and none is told by it.
-    others = tuple(word for word in words if word not in maker and len(word) > 1)
+    # "Best" and "new" tell no product, and neither does a digit alone, which is in every title.
+    others = tuple(word for word in tokens if word not in maker and len(word) > 1 and not is_judgement_word(word))
     if not maker or not others:
         return None
     prepared = _active_prepared_catalogue()

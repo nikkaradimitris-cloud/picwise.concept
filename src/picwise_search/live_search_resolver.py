@@ -42,6 +42,7 @@ from picwise_providers.search_selection import (
 )
 from picwise_providers.state import (
     loaded_prepared_at,
+    maker_named,
     nearest_of_a_maker,
     resolve_search_provider_feed_brand_selection,
     resolve_search_provider_feed_metadata,
@@ -55,7 +56,7 @@ from .general_words import general_search, one_name_of_each
 from .makers_elsewhere import known_for
 from .plain_words import for_the_search
 from .index_resolver_adapter import get_cached_offline_search_index, resolve_query_with_search_index
-from .several_kinds import asked_for_a_gift, asks_between, gift_searches, largest_kind_first, searches_of_kinds
+from .several_kinds import asked_for_a_gift, asks_between, gift_searches, largest_kind_first, names_a_thing, searches_of_kinds
 
 
 logger = logging.getLogger(__name__)
@@ -484,21 +485,29 @@ def resolve_live_search(
 
 
 def _nearest_of_the_maker_named(query: str, resolution: LiveSearchResolution) -> tuple[str, tuple[str, ...]] | None:
-    """The search to answer in place of one that names a maker and no thing, when nothing was found or the answer left the maker out, with
-    the words it leaves out (`nearest_of_a_maker`); None for any other search."""
-    left_out = {word for term in resolution.provider_feed_unmatched_query_terms for word in str(term).casefold().split()}
-    if resolution.provider_feed_selected_products and not left_out:
+    """The search to answer in place of one that names a maker, when nothing was found or the answer left the maker out, with the words it
+    leaves out: the most of its words that the maker's products say (`nearest_of_a_maker`), or the maker's own of the thing it names, where
+    the rest of its words made that thing unsure ("nike blazer mid": Nike's trainers). None for any other search, and where nothing but
+    the maker's name is left and one of the words left out names a thing of its own."""
+    left_out = tuple(dict.fromkeys(word for term in resolution.provider_feed_unmatched_query_terms for word in str(term).casefold().split()))
+    if not left_out:
         return None
     reading = understand_product_query(query)
-    if reading.understood or reading.non_retail or reading.condition_request:
+    if reading.non_retail or reading.condition_request:
         return None
+    if reading.understood:
+        concept = get_product_concepts_by_id().get(str(reading.concept_id))
+        maker = maker_named(query) if resolution.provider_feed_selection_status == "unsure_reading" else ()
+        left = tuple(word for word in left_out if word not in maker)
+        return (f"{' '.join(maker)} {concept.english[0]}", left) if maker and left and concept is not None and concept.english else None
     nearest = nearest_of_a_maker(query)
     if nearest is None:
         return None
     text, maker, left = nearest
-    if resolution.provider_feed_selected_products and left_out.isdisjoint(maker):
+    if resolution.provider_feed_selected_products and set(left_out).isdisjoint(maker):
         return None
-    return text, left
+    # "Shark costume" and "puma poster" ask for a costume and a poster: the maker's vacuum cleaners and trainers are no answer.
+    return None if len(text.split()) == len(maker) and names_a_thing(" ".join(left)) else (text, left)
 
 
 def _resolve_live_search(
@@ -508,28 +517,34 @@ def _resolve_live_search(
     min_price: float | None,
     max_price: float | None,
     fitting_for: Callable[[str], Iterable[str] | None] | None,
+    _nearest: bool = True,
 ) -> LiveSearchResolution:
     raw_query = str(query or "")
 
     def resolve(text: str, reading: Callable[[str], Iterable[str] | None] | None = None) -> LiveSearchResolution:
         return _resolve_one_search(text, shown=shown, min_price=min_price, max_price=max_price, fitting_for=reading)
 
+    def of_the_maker_s_own(answer: LiveSearchResolution) -> LiveSearchResolution | None:
+        """The products of the maker the search names that are nearest to it, with the note of the words none of them says ("dell xps",
+        "hankook kinergy 4s2", "puma suede classic"), in place of an empty page or of another maker's; None when there are none."""
+        nearest = _nearest_of_the_maker_named(raw_query, answer) if _nearest else None
+        if nearest is None:
+            return None
+        text, left = nearest
+        found = _resolve_live_search(text, shown=shown, min_price=min_price, max_price=max_price, fitting_for=fitting_for, _nearest=False)
+        if not found.provider_feed_selected_products:
+            return None
+        unmatched = tuple(dict.fromkeys((*left, *found.provider_feed_unmatched_query_terms)))
+        return replace(found, raw_query=raw_query, display_query=raw_query, provider_feed_unmatched_query_terms=unmatched)
+
     general = general_search(raw_query)
     meant = general.searches if general is not None else gift_searches(raw_query)
     resolution = None if meant else resolve(raw_query, fitting_for)
     families = () if resolution is None else resolution.provider_feed_ambiguous_product_families
     if resolution is not None and (resolution.provider_feed_selected_products or not families):
-        nearest = _nearest_of_the_maker_named(raw_query, resolution)
-        if nearest is not None:
-            text, left = nearest
-            found = _resolve_live_search(text, shown=shown, min_price=min_price, max_price=max_price, fitting_for=fitting_for)
-            if found.provider_feed_selected_products:
-                # "Dell xps", "hankook kinergy 4s2", "puma suede classic": the maker's own products nearest to it, and the note of what none
-                # of them says, in place of an empty page or of another maker's.
-                return replace(
-                    found, raw_query=raw_query, display_query=raw_query,
-                    provider_feed_unmatched_query_terms=tuple(dict.fromkeys((*left, *found.provider_feed_unmatched_query_terms))),
-                )
+        near = of_the_maker_s_own(resolution)
+        if near is not None:
+            return near
         thing = "" if resolution.provider_feed_selected_products else known_for(raw_query)
         beside = resolve(thing) if thing else None
         if beside is not None and beside.provider_feed_selected_products:
@@ -557,6 +572,9 @@ def _resolve_live_search(
         by_kind = tuple(text for text in searches_of_kinds(raw_query, resolution.provider_feed_ambiguous_kinds) if text not in tried)
         if by_kind:
             largest = largest_kind_first(raw_query, resolve, searches=by_kind, low=min_price, high=max_price, catalogue=loaded_prepared_at())
+    if largest is None and resolution is not None:
+        # "Nike air max plus": the kinds were those that only the word "plus" is in, and the page had offered none of them.
+        largest = of_the_maker_s_own(resolution)
     if largest is not None:
         return largest
     # Of a general word the kinds its letters matched say nothing: "pet supplies" had asked between office and power

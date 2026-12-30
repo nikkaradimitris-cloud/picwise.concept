@@ -19,6 +19,7 @@ for path in (ROOT, ROOT / "src", ROOT / "tests"):
         sys.path.insert(0, str(path))
 
 from picwise_nlu.concept_understanding import understand_product_query  # noqa: E402
+from picwise_providers.state import nearest_of_a_maker  # noqa: E402
 from picwise_search import general_words, live_search_resolver, makers_elsewhere  # noqa: E402
 from picwise_search.general_words import general_search  # noqa: E402
 from picwise_search.live_search_resolver import LiveSearchResolution, resolve_live_search  # noqa: E402
@@ -111,6 +112,43 @@ class SeveralKindsTests(_FeedMixin, unittest.TestCase):
         for query in ("dyson", "zorvex", "russell hobbs stand"):
             with self.subTest(query=query):
                 self.assertFalse(resolve_live_search(query).provider_feed_selected_products)
+
+    def test_a_maker_with_a_model_the_shops_do_not_have_shows_what_is_nearest_of_it(self) -> None:
+        # "Dell xps" and "hankook kinergy 4s2" ended on an empty page with 40 and 90 of their makers' products in stock (30 December 2026).
+        self._serve([*_STOCK, *(_row(60 + i, f"Meadow Rope Bracelet {i}", "Bracelets", 12 + i) for i in range(1, 4))])
+        page = _call("/search", {"q": "fixturon xps"})
+        cards = [_text(card) for card in _cards(page)]
+        self.assertEqual(len(cards), 4)
+        self.assertTrue(all("Fixturon" in card for card in cards), cards)
+        self.assertIn("PicWise could not match: xps", _text(page))
+        self.assertIn("/search?q=fixturon%20xps&amp;shown=8", page)
+        self.assertEqual(nearest_of_a_maker("fixturon chronograph xps"), ("fixturon chronograph", ("fixturon",), ("xps",)))
+        # A search that some product says whole, or that names no maker, is answered as before; and so is one that asks for a thing of its own
+        # with a maker's name before it: "shark costume" is no vacuum cleaner.
+        for query in ("zorv xps", "fixturon chronograph", "fixturon"):
+            with self.subTest(query=query):
+                self.assertIsNone(nearest_of_a_maker(query))
+        for query in ("meadow flower", "fixturon costume"):
+            with self.subTest(query=query):
+                self.assertFalse(resolve_live_search(query).provider_feed_selected_products)
+
+    def test_a_model_that_makes_the_kind_unsure_shows_the_maker_s_own_of_it(self) -> None:
+        # "Nike blazer mid" ended on an empty page: a blazer is a jacket too, and no shop had that pair.
+        self._serve([*_STOCK, *(_row(70 + i, f"Zorvex Runner 9{i} Trainers", "Trainers", 60 + i) for i in range(1, 5))])
+        found = resolve_live_search("zorvex blazer mid trainers")
+        self.assertEqual({str(card["title"]).split()[0] for card in found.provider_feed_selected_products}, {"Zorvex"})
+        self.assertEqual(found.provider_feed_unmatched_query_terms, ("blazer", "mid"))
+
+    def test_what_a_thing_is_printed_with_is_no_thing_of_its_own(self) -> None:
+        # "Leopard print" and "acacia wood" ended on an empty page: Google's list of products has prints and wood.
+        self._serve([
+            *(_row(i, f"Fixturon Leopard Print Midi Dress {i}", "Dresses", 40 + i) for i in range(1, 5)),
+            *(_row(10 + i, f"Testmark Leopard Print Scarf {i}", "Scarves", 15 + i) for i in range(1, 4)),
+        ])
+        found = resolve_live_search("leopard print")
+        self.assertEqual(len(found.provider_feed_selected_products), 4)
+        self.assertEqual(asks_between("acacia wood", ("table", "sideboard"), ()), ("table", "sideboard"))
+        self.assertEqual(asks_between("wine rack", ("cabinet", "sideboard"), ()), ())
 
     def test_every_maker_s_thing_is_a_kind_and_no_maker_s_name_is_one(self) -> None:
         for name, thing in makers_elsewhere._THING_OF.items():
