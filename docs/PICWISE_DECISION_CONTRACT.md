@@ -854,8 +854,22 @@ could not ask well, "vitamins" showed perfume, and "quilt cover" and "car cover"
     their own; with none, the search says so. "Heart rate monitor" had shown 407 computer screens, "baby clothes" the 239 lamps
     whose shop types them so, "mules" two Moscow Mule mugs, "oxford shoes" a maker's motorcycle boots, "bike lights" an exercise bike.
 
+24. **An inch's fractions are a size** (looks 152 to 156, 30 December 2026): "1/2 inch socket set" found three sets, those whose title
+    leaves the inches out, and "3/8 ratchet" every ratchet. Written `1/2"`, "1/2in", "1/2 inch", "½ inch" or "half inch", with its sign or
+    alone ("3/8 ratchet"), it finds what a title gives as `1/2" Drive`, "1/2 Drive" or `1/2" Sq Dr`. A half zip and a 1/4 zip are zips.
+25. **A neckline is one thing**: "v neck jumper" had lost its "v" as a letter and showed every jumper with a "neck", "polo neck" asked for
+    polo shirts and found nothing. V, crew, roll, funnel, scoop, high, boat, cowl, square and halter necks are asked for whole; a polo
+    neck and a turtleneck are the roll neck of the titles, a round neck the crew neck.
+26. **What people call a thing**: mole grips and vise grips are locking pliers, a crimper crimping pliers, a track saw a plunge saw, a
+    "drill and impact driver set" the drills sold with one; cookware, "pots and pans" and a casserole dish are pans; a mirror light is a
+    lamp; a wedge "of 56 degrees" is a golf club, a push trolley a golfer's, waterproofs a waterproof jacket, "left handed" what a
+    title calls "Hand:Left". "Cookware set" and "tap and die set" ask for a set, and for both of what they name.
+27. **Told apart by their titles, whatever shelf they stand on**: a box for keys from safes, a doorbell from cameras, a raincoat (a
+    jacket too) from jackets. **A game is found by its name** with the word "game" after it ("f1 game"), and by a name that ends with a
+    thing ("mario kart world").
+
 Pinned by `tests/test_picwise_everyday_words.py`, `tests/test_picwise_first_cards.py`, `tests/test_picwise_whom_it_is_for.py` and
-`tests/test_picwise_strict_kind_reading.py`.
+`tests/test_picwise_strict_kind_reading.py`; 24 to 27 by `tests/test_picwise_words_of_30_december.py`.
 
 ## Offers first, decided by the owner, 2026-11-01
 
