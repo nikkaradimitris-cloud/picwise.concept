@@ -39,7 +39,8 @@ class WordsOf28DecemberTests(unittest.TestCase):
         for query in ("navy blue jumper", "navy jumper"):
             with self.subTest(query=query):
                 self.assertEqual(self.asked(query, *rows), ({"Fixturon Wool Jumper - Navy", "Fixturon Crew Jumper Navy Blue"}, ()))
-        self.assertEqual(self.asked("blue jumper", *rows)[0], {"Fixturon Crew Jumper Navy Blue", "Fixturon Sky Blue Jumper"})
+        # Navy is a blue, whether its title says so or not (30 December 2026, `own_names`).
+        self.assertEqual(self.asked("blue jumper", *rows)[0], {"Fixturon Wool Jumper - Navy", "Fixturon Crew Jumper Navy Blue", "Fixturon Sky Blue Jumper"})
         sofas = (("Fixturon Velvet Sofa Olive", SOFAS), ("Fixturon Velvet Sofa Green", SOFAS), ("Fixturon Linen Sofa Charcoal", SOFAS), ("Fixturon Linen Sofa Grey", SOFAS))
         self.assertEqual(self.asked("olive green sofa", *sofas), ({"Fixturon Velvet Sofa Olive"}, ()))
         self.assertEqual(self.asked("charcoal grey sofa", *sofas), ({"Fixturon Linen Sofa Charcoal"}, ()))
