@@ -52,7 +52,7 @@ _TOPS = (
     (r"(?<!\w)(?:base ?layer|baselayer|compression)(?: \w+)?(?: top)?\Z", "base_layer"),
     (r"(?<!\w)(?:sports?|gym|long line|yoga|running)?\s*bra(?: top)?\Z", "sports_bra"),
     (r"(?<!\w)crop(?:ped)?(?: \w+)? top\Z|(?<!\w)crop\Z", "crop_top"),
-    (r"(?<!\w)(?:tank|vest|cami|camisole|halter)(?: top)?\Z", "tank_top"),
+    (r"(?<!\w)(?<!knit )(?<!knitted )(?:tank|vest|cami|camisole|halter)(?: top)?\Z", "tank_top"),
     (r"(?<!\w)blouse\Z", "blouse"),
     (r"(?<!\w)(?:t[ -]?shirt|tee)\Z", "t_shirt"),
     (r"(?<!\w)polo(?: shirt)?\Z", "polo_shirt"),
@@ -87,8 +87,57 @@ _OUTER = (
 _CLOTHES = _rules(_PYJAMAS, (r"(?<!\w)bikini(?!\w)", "swimwear"), *_OUTER, *_TOPS, *_BOTTOMS)
 # A shop that types its slogans by the garment they are printed on: Chargrilled's "Suits Suck classic fit.", a "Novelty T-Shirts".
 _TYPED_BY_GARMENT = _rules((r"(?<!\w)t-?\s?shirts?\Z", "t_shirt"), (r"(?<!\w)hoodies?\Z", "hoodie"), (r"(?<!\w)jumpers?\Z", "sweater"))
-# A slogan's "for", "with" and "like" stand before the garment ("Run for the Oceans"), so nothing is read past them.
+# A slogan's "for", "with" and "like" stand before the garment ("Run for the Oceans"), so nothing is read past them but as `_garment_of` reads it.
 _A_SLOGAN_RE = re.compile(r"(?<!\w)(?:for|with|without|like|if|when|don'?t|it'?s|i'?m|you|your)(?!\w)", flags=re.IGNORECASE)
+# The parts of a title: its maker, its name, its colour and size ("HUGO - San Peter Knit Polo Shirt - Light Pastel Green").
+_PARTS_RE = re.compile(r"\s+[-\u2013\u2014|]\s+")
+# What is said of a garment after its name: "Knit Vest with Tipping", "Gym Top in Imperial Two Tone Rib".
+_SAID_AFTER_IT_RE = re.compile(r"\s+(?:with|without|in)\s+.*\Z", flags=re.IGNORECASE)
+_FOR_RE = re.compile(r"(?<!\w)for(?!\w)", flags=re.IGNORECASE)
+# What is sold for a garment, on its shelf: "Hanger for Dress Shirt", "Patches for Denim Jacket".
+_SOLD_FOR_ONE_RE = re.compile(
+    r"(?<!\w)(?:hangers?|extenders?|clips?|straps?|buttons?|zips?|zippers?|patch(?:es)?|pins?|badges?|brooch(?:es)?|belts?|braces|suspenders|bags?|covers?|cases?|"
+    r"stays|garters?|pads?|inserts?|tapes?|liners?|collars?|cufflinks?|cords?|laces|dyes?|sprays?|needles?|threads?|labels?|stickers?|transfers?|folders?|boards?)(?!\w)",
+    flags=re.IGNORECASE,
+)
+
+
+# Whom it is for, after its name: "EQT 90s Track Pants Mens - Black".
+_FOR_WHOM_AFTER_IT_RE = re.compile(r"\s+(?:mens|womens|men's|women's|unisex|ladies|adults?)\Z", flags=re.IGNORECASE)
+# A garment named before its print or its line: "Runner Tee Dynamic", "Champion Sweatshirt Small Script Logo Embroidery". Not what is made of
+# one or like one ("T-Shirt Dress", "Hoodie Blanket").
+_BEFORE_ITS_PRINT_RE = re.compile(r"(?<!\w)(?:t[ -]?shirt|tee|hoodie|sweatshirt|joggers|leggings|track pants|overshirt)(?!\w)", flags=re.IGNORECASE)
+_MADE_LIKE_ONE_RE = re.compile(
+    r"(?<!\w)(?:dress(?:es)?|gown|bra|blankets?|sets?|bundle|packs?|towel|quilt|costume|robe|romper|jumpsuit|playsuit|onesie|yarn|rug|press|printer|printing|"
+    r"kit|gift|shorts|skirt|jacket|coat|mini|midi|maxi|and|&|\+)(?!\w)",
+    flags=re.IGNORECASE,
+)
+
+
+def _garment_of(text: str) -> str | None:
+    """The garment that the first or the second part of a title ends with, whatever its slogan says before it: "I Do It for the Ho's Funny
+    Christmas T-Shirt - Black / S". Never what a thing is for: at least one word stands between a "for" and the garment, and no hanger before it."""
+    for part in _PARTS_RE.split(text)[:2]:
+        part = _SIZE_RE.sub("", part)
+        whole = _FOR_WHOM_AFTER_IT_RE.sub("", _ENDS_WITH_A_COLOUR_RE.sub("", part) or part)
+        for name in dict.fromkeys((whole, _SAID_AFTER_IT_RE.sub("", whole))):
+            found = next(((kind, words.search(name)) for words, kind in _CLOTHES if words.search(name)), None)
+            if found is None:
+                continue
+            before = name[: found[1].start()]
+            last_for = [said for said in _FOR_RE.finditer(before)][-1:]
+            if last_for and (not before[last_for[0].end():].strip() or _SOLD_FOR_ONE_RE.search(before[: last_for[0].start()])):
+                return None
+            if re.search(r"(?<!\w)(?:with|without)(?!\w)", before, flags=re.IGNORECASE):
+                # "Dress with Crop Top": the garment after it comes with another thing.
+                continue
+            return found[0]
+    first = _PARTS_RE.split(text)[0]
+    named = _BEFORE_ITS_PRINT_RE.search(first)
+    if named is None or _MADE_LIKE_ONE_RE.search(first) or _SOLD_FOR_ONE_RE.search(first) or _A_SLOGAN_RE.search(first):
+        return None
+    return next((kind for words, kind in _CLOTHES if words.search(named.group())), None)
+
 
 _A_SET_RE = re.compile(r"(?<!\w)set\Z", flags=re.IGNORECASE)
 _TRACKSUIT_RE = re.compile(r"(?<!\w)tracksuit(?!\w)", flags=re.IGNORECASE)
@@ -411,13 +460,15 @@ def second_kind(product_type: str, category: str, title: str, *, an_accessory: b
         return "string_lights"
     if not shelf or an_accessory:
         return None
-    if shelf in _CLOTHES_SHELVES:
+    if shelf in _CLOTHES_SHELVES or shelf == "hats" and not any(words.search(text) for words, _kind in _ON_THE_SHELF["hats"]):
+        # Shops file their hoodies among hats too.
         typed = next((kind for words, kind in _TYPED_BY_GARMENT if words.search(" ".join(str(product_type or "").split()))), None)
         if typed is not None:
             # "Water Polo - Drowning Horses Since 1874 male t-shirt.": the end of the whole title may say another garment.
             return next((kind for words, kind in _TYPED_BY_GARMENT if words.search(text.rstrip(" ."))), typed)
         name = name_of(text)
-        return None if _A_SLOGAN_RE.search(name) else next((kind for words, kind in _CLOTHES if words.search(name)), None)
+        read = None if _A_SLOGAN_RE.search(name) else next((kind for words, kind in _CLOTHES if words.search(name)), None)
+        return read or _garment_of(text)
     if shelf in _SHELVES_OF_LIGHTS or shelf == "light ropes & strings":
         if _CEILING_FAN_RE.search(text):
             return "ceiling_fan"

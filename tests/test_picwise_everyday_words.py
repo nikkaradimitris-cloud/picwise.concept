@@ -14,7 +14,7 @@ for folder in (HERE, ROOT, ROOT / "src"):
 
 from picwise_nlu.common_words import SPELT_RIGHT
 from picwise_nlu.concept_understanding import (
-    ACCESSORY_MARKER, JUNIOR_MARKER, RIDING_MARKER, UNCERTAIN_MARKER, annotate_product_concepts, understand_product_query,
+    ACCESSORY_MARKER, CAMPING_MARKER, JUNIOR_MARKER, RIDING_MARKER, UNCERTAIN_MARKER, annotate_product_concepts, understand_product_query,
 )
 from picwise_nlu.everyday_words import kind_of_a_set, name_of, second_kind
 from picwise_nlu.product_concepts import broader_concepts, get_product_concepts_by_id
@@ -78,6 +78,39 @@ class ClothesTests(unittest.TestCase):
         self.assertEqual(kinds("Suits Suck classic fit.", CLOTHES + "Shirts & Tops", novelty), a("t_shirt"))
         self.assertEqual(kinds("Water Polo - Drowning Horses male t-shirt.", CLOTHES + "Shirts & Tops", novelty), a("t_shirt"))
         self.assertEqual(kinds("London Real hoodie.", CLOTHES + "Shirts & Tops", novelty), a("hoodie"))
+
+    def test_a_slogan_does_not_hide_the_garment_after_it(self) -> None:
+        # Look 174 of 30 December 2026: 614 of one shop's T-shirts, jumpers and hoodies were accessories "for" something.
+        for title, shelf, kind in (
+            ("I Do It for the Ho's Funny Christmas T-Shirt - Black / S", "Shirts & Tops", "t_shirt"),
+            ("I Have a Big Package for You Funny Christmas Jumper - Maroon / S", "Shirts & Tops", "sweater"),
+            ("Beggin' For A Peggin Funny Camping Hoodie - S / Maroon", "Shirts & Tops", "hoodie"),
+            ("Say Eye, Spell Map, Say Ness Funny T-Shirt - Royal / S", "Shirts & Tops", "t_shirt"),
+            ("Parley Mission Kit Run for the Oceans Short - Green - Green / S", "Shorts", "shorts"),
+            ("HUGO - San Peter Knit Polo Shirt - Light Pastel Green", "Shirts & Tops", "polo_shirt"),
+            ("Black Velvet Lace Top With Tie Back - Black / 10", "Shirts & Tops", "top"),
+            ("Black Mellor Textured Knit Vest with Tipping - XS", "Outerwear > Gilets", "sweater"),
+        ):
+            with self.subTest(title=title):
+                self.assertEqual(kinds(title, CLOTHES + shelf), a(kind))
+        # Its print, its line or whom it is for may come after it, and a shop may file it among the hats.
+        for title, shelf, kind in (
+            ("Men's Technical Runner Tee Dynamic - Light Grey - S", "Activewear", "t_shirt"),
+            ("Champion Sweatshirt Small Script Logo Embroidery - Navy - Navy / XL", "Shirts & Tops", "sweatshirt"),
+            ("EQT 90s Track Pants Mens - Black - Black / S", "Activewear", "joggers"),
+            ("Acceptable At The Time DISCO! Heavy Organic Cotton Embroidered Hoodie Black/2XL", "", "hoodie"),
+        ):
+            with self.subTest(title=title):
+                self.assertEqual(kinds(title, CLOTHES + shelf if shelf else CLOTHES[:-3] + " Accessories > Hats"), a(kind))
+        self.assertEqual(kinds("Heavy Hoodie Beanie Hat Black", CLOTHES[:-3] + " Accessories > Hats"), a("hat"))
+        for title in ("T-Shirt Dress Black", "Hoodie Blanket Grey", "T-Shirt Folder Board"):
+            with self.subTest(title=title):
+                self.assertTrue(kinds(title, "Apparel & Accessories > Clothing").isdisjoint({"t_shirt", "hoodie"}))
+        # What is for a garment, or comes with one, is not it; and a bed for camping stays apart from beds.
+        for title in ("Wooden Hanger for Dress Shirt", "Iron On Patches for a Denim Jacket", "Midi Dress with Crop Top", "Lint Roller for Jumpers"):
+            with self.subTest(title=title):
+                self.assertTrue(kinds(title, CLOTHES + "Shirts & Tops").isdisjoint({"shirt", "jacket", "crop_top", "sweater"}))
+        self.assertIn(CAMPING_MARKER, kinds("Folding Camping Bed", "Sporting Goods > Outdoor Recreation > Camping & Hiking > Camp Furniture > Camp Beds"))
 
     def test_a_set_of_clothes_is_a_set_whatever_piece_it_names(self) -> None:
         sets = CLOTHES + "Outfit Sets"

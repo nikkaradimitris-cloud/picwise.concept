@@ -2245,6 +2245,8 @@ def _with_context_markers(kinds: frozenset[str], category: str, title: str, prod
             kinds = kinds | {JUNIOR_MARKER}
         if _GOLFS_SHOES_RE.search(name) or not kinds.isdisjoint(_kinds_of_footwear()) and is_golfs(product_type, category):
             kinds = kinds | {GOLF_MARKER}
+        # A bed or a stove is for camping; a T-shirt that says the word is a T-shirt.
+        return kinds | _product_context_markers(category, title) - {CAMPING_MARKER}
     return kinds | _product_context_markers(category, title)
 
 
