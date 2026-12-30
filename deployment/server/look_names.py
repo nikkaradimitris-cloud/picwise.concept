@@ -4,6 +4,7 @@ the prepared file holds the names of the code that prepared it."""
 from __future__ import annotations
 
 import dataclasses
+import re
 
 
 def as_this_code_names(products, fields):
@@ -38,6 +39,10 @@ def as_this_code_names(products, fields):
             products[place] = product = dataclasses.replace(product, title=title, brand=brand)
             fields[place] = _product_search_fields(product)
             places.append(place)
+    # A size in parts of an inch, which this code may write otherwise than the one that prepared the file (30/12/2026).
+    for place, product in enumerate(products):
+        if re.search(r"\d/\d|[½¼¾⅛⅜⅝⅞]", product.title or ""):
+            fields[place] = _product_search_fields(product)
     # Whom a shop sells to, where its titles leave it out: a field the prepared file in place may not hold yet (28/12/2026).
     try:
         from picwise_providers.search_selection import extract_merchant_name
