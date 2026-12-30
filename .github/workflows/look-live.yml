@@ -1,7 +1,7 @@
 # What a visitor reads on the live site, asked from GitHub's runner: before and after a release. Read-only; no key, no
 # server, no shop's link. Run again: change the "Run" line and push claude/look-live.
 #
-# Run: 2026-12-30 08:40, the hourly look that the site answers
+# Run: 2026-12-30 09:40, after the light release: the sitemaps by batch, the icon, the guides of putters and safes, Mario Kart, January's figures
 name: The live site, as a visitor reads it (read-only)
 on:
   push:
@@ -18,4 +18,4 @@ jobs:
         with:
           persist-credentials: false
       - run: >-
-          python3 deployment/server/look_live.py "sofa" /health /uk/sofas/ /uk/drills/ /sitemap.xml /
+          python3 deployment/server/look_live.py "mario kart" /health /robots.txt /favicon.ico /sitemap.xml /sitemap-3.xml /sitemap-4.xml /uk/putters/ /uk/safes/ /uk-price-check /uk/office-chairs/ "/search?q=adidas%20handball%20spezial" /
