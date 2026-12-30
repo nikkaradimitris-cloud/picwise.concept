@@ -1,0 +1,2288 @@
+[
+{
+"slug": "sealey-socket-sets",
+"name": "Sealey socket sets",
+"query": "sealey socket set",
+"under": "socket-sets",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "facom-socket-sets",
+"name": "Facom socket sets",
+"query": "facom socket set",
+"under": "socket-sets",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "draper-socket-sets",
+"name": "Draper socket sets",
+"query": "draper socket set",
+"under": "socket-sets",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "wera-socket-sets",
+"name": "Wera socket sets",
+"query": "wera socket set",
+"under": "socket-sets",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "sealey-pliers",
+"name": "Sealey pliers",
+"query": "sealey pliers",
+"under": "pliers",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "draper-pliers",
+"name": "Draper pliers",
+"query": "draper pliers",
+"under": "pliers",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "facom-pliers",
+"name": "Facom pliers",
+"query": "facom pliers",
+"under": "pliers",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "stanley-pliers",
+"name": "Stanley pliers",
+"query": "stanley pliers",
+"under": "pliers",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "bahco-pliers",
+"name": "Bahco pliers",
+"query": "bahco pliers",
+"under": "pliers",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "sealey-spanners",
+"name": "Sealey spanners",
+"query": "sealey spanner",
+"under": "spanners",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "facom-spanners",
+"name": "Facom spanners",
+"query": "facom spanner",
+"under": "spanners",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "draper-spanners",
+"name": "Draper spanners",
+"query": "draper spanner",
+"under": "spanners",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "wera-spanners",
+"name": "Wera spanners",
+"query": "wera spanner",
+"under": "spanners",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "sealey-spanner-sets",
+"name": "Sealey spanner sets",
+"query": "sealey spanner set",
+"under": "spanner-sets",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "facom-spanner-sets",
+"name": "Facom spanner sets",
+"query": "facom spanner set",
+"under": "spanner-sets",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "draper-spanner-sets",
+"name": "Draper spanner sets",
+"query": "draper spanner set",
+"under": "spanner-sets",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "draper-screwdrivers",
+"name": "Draper screwdrivers",
+"query": "draper screwdriver",
+"under": "screwdrivers",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "stanley-screwdrivers",
+"name": "Stanley screwdrivers",
+"query": "stanley screwdriver",
+"under": "screwdrivers",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "bahco-screwdrivers",
+"name": "Bahco screwdrivers",
+"query": "bahco screwdriver",
+"under": "screwdrivers",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "facom-screwdrivers",
+"name": "Facom screwdrivers",
+"query": "facom screwdriver",
+"under": "screwdrivers",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "wera-screwdriver-sets",
+"name": "Wera screwdriver sets",
+"query": "wera screwdriver set",
+"under": "screwdriver-sets",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "draper-screwdriver-sets",
+"name": "Draper screwdriver sets",
+"query": "draper screwdriver set",
+"under": "screwdriver-sets",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "makita-circular-saws",
+"name": "Makita circular saws",
+"query": "makita circular saw",
+"under": "circular-saws",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "dewalt-circular-saws",
+"name": "DeWalt circular saws",
+"query": "dewalt circular saw",
+"under": "circular-saws",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "bosch-circular-saws",
+"name": "Bosch circular saws",
+"query": "bosch circular saw",
+"under": "circular-saws",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "makita-sanders",
+"name": "Makita sanders",
+"query": "makita sander",
+"under": "sanders",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "sealey-sanders",
+"name": "Sealey sanders",
+"query": "sealey sander",
+"under": "sanders",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "bosch-sanders",
+"name": "Bosch sanders",
+"query": "bosch sander",
+"under": "sanders",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "makita-nail-guns",
+"name": "Makita nail guns",
+"query": "makita nail gun",
+"under": "nail-guns",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "dewalt-nail-guns",
+"name": "DeWalt nail guns",
+"query": "dewalt nail gun",
+"under": "nail-guns",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "milwaukee-nail-guns",
+"name": "Milwaukee nail guns",
+"query": "milwaukee nail gun",
+"under": "nail-guns",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "makita-mitre-saws",
+"name": "Makita mitre saws",
+"query": "makita mitre saw",
+"under": "mitre-saws",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "dewalt-mitre-saws",
+"name": "DeWalt mitre saws",
+"query": "dewalt mitre saw",
+"under": "mitre-saws",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "sealey-hammers",
+"name": "Sealey hammers",
+"query": "sealey hammer",
+"under": "hammers",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "draper-hammers",
+"name": "Draper hammers",
+"query": "draper hammer",
+"under": "hammers",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "stanley-hammers",
+"name": "Stanley hammers",
+"query": "stanley hammer",
+"under": "hammers",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "bahco-hand-saws",
+"name": "Bahco hand saws",
+"query": "bahco hand saw",
+"under": "hand-saws",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "draper-hand-saws",
+"name": "Draper hand saws",
+"query": "draper hand saw",
+"under": "hand-saws",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "stanley-hand-saws",
+"name": "Stanley hand saws",
+"query": "stanley hand saw",
+"under": "hand-saws",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "sealey-torque-wrenches",
+"name": "Sealey torque wrenches",
+"query": "sealey torque wrench",
+"under": "torque-wrenches",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "norbar-torque-wrenches",
+"name": "Norbar torque wrenches",
+"query": "norbar torque wrench",
+"under": "torque-wrenches",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "sealey-air-compressors",
+"name": "Sealey air compressors",
+"query": "sealey air compressor",
+"under": "air-compressors",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "dewalt-drills",
+"name": "DeWalt drills",
+"query": "dewalt drill",
+"under": "drills",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "milwaukee-drills",
+"name": "Milwaukee drills",
+"query": "milwaukee drill",
+"under": "drills",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "sealey-drills",
+"name": "Sealey drills",
+"query": "sealey drill",
+"under": "drills",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "dewalt-angle-grinders",
+"name": "DeWalt angle grinders",
+"query": "dewalt angle grinder",
+"under": "angle-grinders",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "bosch-angle-grinders",
+"name": "Bosch angle grinders",
+"query": "bosch angle grinder",
+"under": "angle-grinders",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "milwaukee-angle-grinders",
+"name": "Milwaukee angle grinders",
+"query": "milwaukee angle grinder",
+"under": "angle-grinders",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "milwaukee-impact-wrenches",
+"name": "Milwaukee impact wrenches",
+"query": "milwaukee impact wrench",
+"under": "impact-wrenches",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "dewalt-impact-wrenches",
+"name": "DeWalt impact wrenches",
+"query": "dewalt impact wrench",
+"under": "impact-wrenches",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "sealey-impact-wrenches",
+"name": "Sealey impact wrenches",
+"query": "sealey impact wrench",
+"under": "impact-wrenches",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "werner-ladders",
+"name": "Werner ladders",
+"query": "werner ladder",
+"under": "ladders",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "golf-pride-grips",
+"name": "Golf Pride grips",
+"query": "golf pride grips",
+"under": "golf-grips",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "superstroke-grips",
+"name": "SuperStroke grips",
+"query": "superstroke grips",
+"under": "golf-grips",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "ecco-golf-shoes",
+"name": "Ecco golf shoes",
+"query": "ecco golf shoes",
+"under": "golf-shoes",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "under-armour-golf-shoes",
+"name": "Under Armour golf shoes",
+"query": "under armour golf shoes",
+"under": "golf-shoes",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "puma-golf-shoes",
+"name": "Puma golf shoes",
+"query": "puma golf shoes",
+"under": "golf-shoes",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "adidas-golf-polo-shirts",
+"name": "Adidas golf polo shirts",
+"query": "adidas golf polo shirt",
+"under": "golf-polo-shirts",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "puma-golf-polo-shirts",
+"name": "Puma golf polo shirts",
+"query": "puma golf polo shirt",
+"under": "golf-polo-shirts",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "footjoy-golf-polo-shirts",
+"name": "FootJoy golf polo shirts",
+"query": "footjoy golf polo shirt",
+"under": "golf-polo-shirts",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "under-armour-golf-polo-shirts",
+"name": "Under Armour golf polo shirts",
+"query": "under armour golf polo shirt",
+"under": "golf-polo-shirts",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "ping-golf-polo-shirts",
+"name": "Ping golf polo shirts",
+"query": "ping golf polo shirt",
+"under": "golf-polo-shirts",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "galvin-green-golf-jackets",
+"name": "Galvin Green golf jackets",
+"query": "galvin green golf jacket",
+"under": "golf-jackets",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "footjoy-golf-jackets",
+"name": "FootJoy golf jackets",
+"query": "footjoy golf jacket",
+"under": "golf-jackets",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "ping-golf-jackets",
+"name": "Ping golf jackets",
+"query": "ping golf jacket",
+"under": "golf-jackets",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "callaway-golf-hats",
+"name": "Callaway golf hats",
+"query": "callaway golf hat",
+"under": "golf-hats",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "titleist-golf-hats",
+"name": "Titleist golf hats",
+"query": "titleist golf hat",
+"under": "golf-hats",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "taylormade-golf-hats",
+"name": "TaylorMade golf hats",
+"query": "taylormade golf hat",
+"under": "golf-hats",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "under-armour-golf-hats",
+"name": "Under Armour golf hats",
+"query": "under armour golf hat",
+"under": "golf-hats",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "cobra-golf-hats",
+"name": "Cobra golf hats",
+"query": "cobra golf hat",
+"under": "golf-hats",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "galvin-green-golf-hats",
+"name": "Galvin Green golf hats",
+"query": "galvin green golf hat",
+"under": "golf-hats",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "odyssey-golf-headcovers",
+"name": "Odyssey golf headcovers",
+"query": "odyssey golf headcover",
+"under": "golf-headcovers",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "daphnes-golf-headcovers",
+"name": "Daphne's golf headcovers",
+"query": "daphne's golf headcover",
+"under": "golf-headcovers",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "callaway-golf-drivers",
+"name": "Callaway golf drivers",
+"query": "callaway golf driver",
+"under": "golf-drivers",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "taylormade-golf-drivers",
+"name": "TaylorMade golf drivers",
+"query": "taylormade golf driver",
+"under": "golf-drivers",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "cobra-golf-drivers",
+"name": "Cobra golf drivers",
+"query": "cobra golf driver",
+"under": "golf-drivers",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "ping-golf-drivers",
+"name": "Ping golf drivers",
+"query": "ping golf driver",
+"under": "golf-drivers",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "callaway-golf-irons",
+"name": "Callaway golf irons",
+"query": "callaway golf irons",
+"under": "golf-irons",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "taylormade-golf-irons",
+"name": "TaylorMade golf irons",
+"query": "taylormade golf irons",
+"under": "golf-irons",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "ping-golf-irons",
+"name": "Ping golf irons",
+"query": "ping golf irons",
+"under": "golf-irons",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "cobra-golf-irons",
+"name": "Cobra golf irons",
+"query": "cobra golf irons",
+"under": "golf-irons",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "titleist-golf-wedges",
+"name": "Titleist golf wedges",
+"query": "titleist golf wedge",
+"under": "golf-wedges",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "cleveland-golf-wedges",
+"name": "Cleveland golf wedges",
+"query": "cleveland golf wedge",
+"under": "golf-wedges",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "callaway-golf-wedges",
+"name": "Callaway golf wedges",
+"query": "callaway golf wedge",
+"under": "golf-wedges",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "titleist-golf-balls",
+"name": "Titleist golf balls",
+"query": "titleist golf balls",
+"under": "golf-balls",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "callaway-golf-balls",
+"name": "Callaway golf balls",
+"query": "callaway golf balls",
+"under": "golf-balls",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "taylormade-golf-balls",
+"name": "TaylorMade golf balls",
+"query": "taylormade golf balls",
+"under": "golf-balls",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "srixon-golf-balls",
+"name": "Srixon golf balls",
+"query": "srixon golf balls",
+"under": "golf-balls",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "footjoy-golf-gloves",
+"name": "FootJoy golf gloves",
+"query": "footjoy golf glove",
+"under": "golf-gloves",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "callaway-golf-gloves",
+"name": "Callaway golf gloves",
+"query": "callaway golf glove",
+"under": "golf-gloves",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "racing-games",
+"name": "Racing games",
+"query": "racing games",
+"under": "video-games",
+"by": "type",
+"alone": true
+},
+{
+"slug": "fighting-games",
+"name": "Fighting games",
+"query": "fighting games",
+"under": "video-games",
+"by": "type",
+"alone": true
+},
+{
+"slug": "sports-games",
+"name": "Sports games",
+"query": "sports video games",
+"under": "video-games",
+"by": "type",
+"alone": true
+},
+{
+"slug": "shooting-games",
+"name": "Shooting games",
+"query": "shooting games",
+"under": "video-games",
+"by": "type",
+"alone": true
+},
+{
+"slug": "shooter-games",
+"name": "Shooter games",
+"query": "shooter games",
+"under": "video-games",
+"by": "type",
+"alone": true
+},
+{
+"slug": "role-playing-games",
+"name": "Role playing games",
+"query": "rpg games",
+"under": "video-games",
+"by": "type",
+"alone": true
+},
+{
+"slug": "adventure-games",
+"name": "Adventure games",
+"query": "adventure games",
+"under": "video-games",
+"by": "type",
+"alone": true
+},
+{
+"slug": "action-games",
+"name": "Action games",
+"query": "action games",
+"under": "video-games",
+"by": "type",
+"alone": true
+},
+{
+"slug": "strategy-games",
+"name": "Strategy games",
+"query": "strategy games",
+"under": "video-games",
+"by": "type",
+"alone": true
+},
+{
+"slug": "puzzle-video-games",
+"name": "Puzzle video games",
+"query": "puzzle video games",
+"under": "video-games",
+"by": "type",
+"alone": true
+},
+{
+"slug": "simulation-games",
+"name": "Simulation games",
+"query": "simulation games",
+"under": "video-games",
+"by": "type",
+"alone": true
+},
+{
+"slug": "horror-games",
+"name": "Horror games",
+"query": "horror games",
+"under": "video-games",
+"by": "type",
+"alone": true
+},
+{
+"slug": "party-video-games",
+"name": "Party video games",
+"query": "party video games",
+"under": "video-games",
+"by": "type",
+"alone": true
+},
+{
+"slug": "platform-games",
+"name": "Platform games",
+"query": "platform games",
+"under": "video-games",
+"by": "type",
+"alone": true
+},
+{
+"slug": "football-video-games",
+"name": "Football video games",
+"query": "football video games",
+"under": "video-games",
+"by": "type",
+"alone": true
+},
+{
+"slug": "survival-games",
+"name": "Survival games",
+"query": "survival games",
+"under": "video-games",
+"by": "type",
+"alone": true
+},
+{
+"slug": "farming-games",
+"name": "Farming games",
+"query": "farming games",
+"under": "video-games",
+"by": "type",
+"alone": true
+},
+{
+"slug": "kids-video-games",
+"name": "Kids' video games",
+"query": "kids video games",
+"under": "video-games",
+"by": "type",
+"alone": true
+},
+{
+"slug": "ps5-racing-games",
+"name": "PS5 racing games",
+"query": "ps5 racing games",
+"under": "ps5-games",
+"by": "type",
+"alone": true,
+"proper": true
+},
+{
+"slug": "ps5-fighting-games",
+"name": "PS5 fighting games",
+"query": "ps5 fighting games",
+"under": "ps5-games",
+"by": "type",
+"alone": true,
+"proper": true
+},
+{
+"slug": "ps5-sports-games",
+"name": "PS5 sports games",
+"query": "ps5 sports games",
+"under": "ps5-games",
+"by": "type",
+"alone": true,
+"proper": true
+},
+{
+"slug": "ps5-adventure-games",
+"name": "PS5 adventure games",
+"query": "ps5 adventure games",
+"under": "ps5-games",
+"by": "type",
+"alone": true,
+"proper": true
+},
+{
+"slug": "ps5-action-games",
+"name": "PS5 action games",
+"query": "ps5 action games",
+"under": "ps5-games",
+"by": "type",
+"alone": true,
+"proper": true
+},
+{
+"slug": "ps5-shooter-games",
+"name": "PS5 shooter games",
+"query": "ps5 shooter games",
+"under": "ps5-games",
+"by": "type",
+"alone": true,
+"proper": true
+},
+{
+"slug": "ps5-rpg-games",
+"name": "PS5 RPG games",
+"query": "ps5 rpg games",
+"under": "ps5-games",
+"by": "type",
+"alone": true,
+"proper": true
+},
+{
+"slug": "ps5-strategy-games",
+"name": "PS5 strategy games",
+"query": "ps5 strategy games",
+"under": "ps5-games",
+"by": "type",
+"alone": true,
+"proper": true
+},
+{
+"slug": "ps5-simulation-games",
+"name": "PS5 simulation games",
+"query": "ps5 simulation games",
+"under": "ps5-games",
+"by": "type",
+"alone": true,
+"proper": true
+},
+{
+"slug": "ps5-horror-games",
+"name": "PS5 horror games",
+"query": "ps5 horror games",
+"under": "ps5-games",
+"by": "type",
+"alone": true,
+"proper": true
+},
+{
+"slug": "ps5-football-games",
+"name": "PS5 football games",
+"query": "ps5 football games",
+"under": "ps5-games",
+"by": "type",
+"alone": true,
+"proper": true
+},
+{
+"slug": "ps5-puzzle-games",
+"name": "PS5 puzzle games",
+"query": "ps5 puzzle games",
+"under": "ps5-games",
+"by": "type",
+"alone": true,
+"proper": true
+},
+{
+"slug": "ps5-party-games",
+"name": "PS5 party games",
+"query": "ps5 party games",
+"under": "ps5-games",
+"by": "type",
+"alone": true,
+"proper": true
+},
+{
+"slug": "ps4-racing-games",
+"name": "PS4 racing games",
+"query": "ps4 racing games",
+"under": "ps4-games",
+"by": "type",
+"alone": true,
+"proper": true
+},
+{
+"slug": "ps4-fighting-games",
+"name": "PS4 fighting games",
+"query": "ps4 fighting games",
+"under": "ps4-games",
+"by": "type",
+"alone": true,
+"proper": true
+},
+{
+"slug": "ps4-sports-games",
+"name": "PS4 sports games",
+"query": "ps4 sports games",
+"under": "ps4-games",
+"by": "type",
+"alone": true,
+"proper": true
+},
+{
+"slug": "ps4-adventure-games",
+"name": "PS4 adventure games",
+"query": "ps4 adventure games",
+"under": "ps4-games",
+"by": "type",
+"alone": true,
+"proper": true
+},
+{
+"slug": "ps4-action-games",
+"name": "PS4 action games",
+"query": "ps4 action games",
+"under": "ps4-games",
+"by": "type",
+"alone": true,
+"proper": true
+},
+{
+"slug": "ps4-shooter-games",
+"name": "PS4 shooter games",
+"query": "ps4 shooter games",
+"under": "ps4-games",
+"by": "type",
+"alone": true,
+"proper": true
+},
+{
+"slug": "ps4-rpg-games",
+"name": "PS4 RPG games",
+"query": "ps4 rpg games",
+"under": "ps4-games",
+"by": "type",
+"alone": true,
+"proper": true
+},
+{
+"slug": "ps4-strategy-games",
+"name": "PS4 strategy games",
+"query": "ps4 strategy games",
+"under": "ps4-games",
+"by": "type",
+"alone": true,
+"proper": true
+},
+{
+"slug": "ps4-simulation-games",
+"name": "PS4 simulation games",
+"query": "ps4 simulation games",
+"under": "ps4-games",
+"by": "type",
+"alone": true,
+"proper": true
+},
+{
+"slug": "ps4-horror-games",
+"name": "PS4 horror games",
+"query": "ps4 horror games",
+"under": "ps4-games",
+"by": "type",
+"alone": true,
+"proper": true
+},
+{
+"slug": "ps4-football-games",
+"name": "PS4 football games",
+"query": "ps4 football games",
+"under": "ps4-games",
+"by": "type",
+"alone": true,
+"proper": true
+},
+{
+"slug": "ps4-puzzle-games",
+"name": "PS4 puzzle games",
+"query": "ps4 puzzle games",
+"under": "ps4-games",
+"by": "type",
+"alone": true,
+"proper": true
+},
+{
+"slug": "ps4-party-games",
+"name": "PS4 party games",
+"query": "ps4 party games",
+"under": "ps4-games",
+"by": "type",
+"alone": true,
+"proper": true
+},
+{
+"slug": "nintendo-switch-racing-games",
+"name": "Nintendo Switch racing games",
+"query": "nintendo switch racing games",
+"under": "nintendo-switch-games",
+"by": "type",
+"alone": true,
+"proper": true
+},
+{
+"slug": "nintendo-switch-fighting-games",
+"name": "Nintendo Switch fighting games",
+"query": "nintendo switch fighting games",
+"under": "nintendo-switch-games",
+"by": "type",
+"alone": true,
+"proper": true
+},
+{
+"slug": "nintendo-switch-sports-games",
+"name": "Nintendo Switch sports games",
+"query": "nintendo switch sports games",
+"under": "nintendo-switch-games",
+"by": "type",
+"alone": true,
+"proper": true
+},
+{
+"slug": "nintendo-switch-adventure-games",
+"name": "Nintendo Switch adventure games",
+"query": "nintendo switch adventure games",
+"under": "nintendo-switch-games",
+"by": "type",
+"alone": true,
+"proper": true
+},
+{
+"slug": "nintendo-switch-action-games",
+"name": "Nintendo Switch action games",
+"query": "nintendo switch action games",
+"under": "nintendo-switch-games",
+"by": "type",
+"alone": true,
+"proper": true
+},
+{
+"slug": "nintendo-switch-shooter-games",
+"name": "Nintendo Switch shooter games",
+"query": "nintendo switch shooter games",
+"under": "nintendo-switch-games",
+"by": "type",
+"alone": true,
+"proper": true
+},
+{
+"slug": "nintendo-switch-rpg-games",
+"name": "Nintendo Switch RPG games",
+"query": "nintendo switch rpg games",
+"under": "nintendo-switch-games",
+"by": "type",
+"alone": true,
+"proper": true
+},
+{
+"slug": "nintendo-switch-strategy-games",
+"name": "Nintendo Switch strategy games",
+"query": "nintendo switch strategy games",
+"under": "nintendo-switch-games",
+"by": "type",
+"alone": true,
+"proper": true
+},
+{
+"slug": "nintendo-switch-simulation-games",
+"name": "Nintendo Switch simulation games",
+"query": "nintendo switch simulation games",
+"under": "nintendo-switch-games",
+"by": "type",
+"alone": true,
+"proper": true
+},
+{
+"slug": "nintendo-switch-horror-games",
+"name": "Nintendo Switch horror games",
+"query": "nintendo switch horror games",
+"under": "nintendo-switch-games",
+"by": "type",
+"alone": true,
+"proper": true
+},
+{
+"slug": "nintendo-switch-football-games",
+"name": "Nintendo Switch football games",
+"query": "nintendo switch football games",
+"under": "nintendo-switch-games",
+"by": "type",
+"alone": true,
+"proper": true
+},
+{
+"slug": "nintendo-switch-puzzle-games",
+"name": "Nintendo Switch puzzle games",
+"query": "nintendo switch puzzle games",
+"under": "nintendo-switch-games",
+"by": "type",
+"alone": true,
+"proper": true
+},
+{
+"slug": "nintendo-switch-party-games",
+"name": "Nintendo Switch party games",
+"query": "nintendo switch party games",
+"under": "nintendo-switch-games",
+"by": "type",
+"alone": true,
+"proper": true
+},
+{
+"slug": "xbox-racing-games",
+"name": "Xbox racing games",
+"query": "xbox racing games",
+"under": "xbox-games",
+"by": "type",
+"alone": true,
+"proper": true
+},
+{
+"slug": "xbox-fighting-games",
+"name": "Xbox fighting games",
+"query": "xbox fighting games",
+"under": "xbox-games",
+"by": "type",
+"alone": true,
+"proper": true
+},
+{
+"slug": "xbox-sports-games",
+"name": "Xbox sports games",
+"query": "xbox sports games",
+"under": "xbox-games",
+"by": "type",
+"alone": true,
+"proper": true
+},
+{
+"slug": "xbox-adventure-games",
+"name": "Xbox adventure games",
+"query": "xbox adventure games",
+"under": "xbox-games",
+"by": "type",
+"alone": true,
+"proper": true
+},
+{
+"slug": "xbox-action-games",
+"name": "Xbox action games",
+"query": "xbox action games",
+"under": "xbox-games",
+"by": "type",
+"alone": true,
+"proper": true
+},
+{
+"slug": "xbox-shooter-games",
+"name": "Xbox shooter games",
+"query": "xbox shooter games",
+"under": "xbox-games",
+"by": "type",
+"alone": true,
+"proper": true
+},
+{
+"slug": "xbox-rpg-games",
+"name": "Xbox RPG games",
+"query": "xbox rpg games",
+"under": "xbox-games",
+"by": "type",
+"alone": true,
+"proper": true
+},
+{
+"slug": "xbox-strategy-games",
+"name": "Xbox strategy games",
+"query": "xbox strategy games",
+"under": "xbox-games",
+"by": "type",
+"alone": true,
+"proper": true
+},
+{
+"slug": "xbox-simulation-games",
+"name": "Xbox simulation games",
+"query": "xbox simulation games",
+"under": "xbox-games",
+"by": "type",
+"alone": true,
+"proper": true
+},
+{
+"slug": "xbox-horror-games",
+"name": "Xbox horror games",
+"query": "xbox horror games",
+"under": "xbox-games",
+"by": "type",
+"alone": true,
+"proper": true
+},
+{
+"slug": "xbox-football-games",
+"name": "Xbox football games",
+"query": "xbox football games",
+"under": "xbox-games",
+"by": "type",
+"alone": true,
+"proper": true
+},
+{
+"slug": "xbox-puzzle-games",
+"name": "Xbox puzzle games",
+"query": "xbox puzzle games",
+"under": "xbox-games",
+"by": "type",
+"alone": true,
+"proper": true
+},
+{
+"slug": "xbox-party-games",
+"name": "Xbox party games",
+"query": "xbox party games",
+"under": "xbox-games",
+"by": "type",
+"alone": true,
+"proper": true
+},
+{
+"slug": "pc-racing-games",
+"name": "PC racing games",
+"query": "pc racing games",
+"under": "pc-games",
+"by": "type",
+"alone": true,
+"proper": true
+},
+{
+"slug": "pc-fighting-games",
+"name": "PC fighting games",
+"query": "pc fighting games",
+"under": "pc-games",
+"by": "type",
+"alone": true,
+"proper": true
+},
+{
+"slug": "pc-sports-games",
+"name": "PC sports games",
+"query": "pc sports games",
+"under": "pc-games",
+"by": "type",
+"alone": true,
+"proper": true
+},
+{
+"slug": "pc-adventure-games",
+"name": "PC adventure games",
+"query": "pc adventure games",
+"under": "pc-games",
+"by": "type",
+"alone": true,
+"proper": true
+},
+{
+"slug": "pc-action-games",
+"name": "PC action games",
+"query": "pc action games",
+"under": "pc-games",
+"by": "type",
+"alone": true,
+"proper": true
+},
+{
+"slug": "pc-shooter-games",
+"name": "PC shooter games",
+"query": "pc shooter games",
+"under": "pc-games",
+"by": "type",
+"alone": true,
+"proper": true
+},
+{
+"slug": "pc-rpg-games",
+"name": "PC RPG games",
+"query": "pc rpg games",
+"under": "pc-games",
+"by": "type",
+"alone": true,
+"proper": true
+},
+{
+"slug": "pc-strategy-games",
+"name": "PC strategy games",
+"query": "pc strategy games",
+"under": "pc-games",
+"by": "type",
+"alone": true,
+"proper": true
+},
+{
+"slug": "pc-simulation-games",
+"name": "PC simulation games",
+"query": "pc simulation games",
+"under": "pc-games",
+"by": "type",
+"alone": true,
+"proper": true
+},
+{
+"slug": "pc-horror-games",
+"name": "PC horror games",
+"query": "pc horror games",
+"under": "pc-games",
+"by": "type",
+"alone": true,
+"proper": true
+},
+{
+"slug": "pc-football-games",
+"name": "PC football games",
+"query": "pc football games",
+"under": "pc-games",
+"by": "type",
+"alone": true,
+"proper": true
+},
+{
+"slug": "pc-puzzle-games",
+"name": "PC puzzle games",
+"query": "pc puzzle games",
+"under": "pc-games",
+"by": "type",
+"alone": true,
+"proper": true
+},
+{
+"slug": "pc-party-games",
+"name": "PC party games",
+"query": "pc party games",
+"under": "pc-games",
+"by": "type",
+"alone": true,
+"proper": true
+},
+{
+"slug": "super-mario-games",
+"name": "Super Mario games",
+"query": "mario games",
+"under": "video-games",
+"by": "series",
+"alone": true,
+"proper": true
+},
+{
+"slug": "lego-video-games",
+"name": "LEGO video games",
+"query": "lego video games",
+"under": "video-games",
+"by": "series",
+"alone": true,
+"proper": true
+},
+{
+"slug": "sonic-games",
+"name": "Sonic games",
+"query": "sonic games",
+"under": "video-games",
+"by": "series",
+"alone": true,
+"proper": true
+},
+{
+"slug": "pokemon-games",
+"name": "Pokémon games",
+"query": "pokemon games",
+"under": "video-games",
+"by": "series",
+"alone": true,
+"proper": true
+},
+{
+"slug": "star-wars-games",
+"name": "Star Wars games",
+"query": "star wars games",
+"under": "video-games",
+"by": "series",
+"alone": true,
+"proper": true
+},
+{
+"slug": "final-fantasy-games",
+"name": "Final Fantasy games",
+"query": "final fantasy games",
+"under": "video-games",
+"by": "series",
+"alone": true,
+"proper": true
+},
+{
+"slug": "resident-evil-games",
+"name": "Resident Evil games",
+"query": "resident evil games",
+"under": "video-games",
+"by": "series",
+"alone": true,
+"proper": true
+},
+{
+"slug": "call-of-duty-games",
+"name": "Call of Duty games",
+"query": "call of duty games",
+"under": "video-games",
+"by": "series",
+"alone": true,
+"proper": true
+},
+{
+"slug": "assassins-creed-games",
+"name": "Assassin's Creed games",
+"query": "assassins creed games",
+"under": "video-games",
+"by": "series",
+"alone": true,
+"proper": true
+},
+{
+"slug": "wwe-games",
+"name": "WWE games",
+"query": "wwe games",
+"under": "video-games",
+"by": "series",
+"alone": true,
+"proper": true
+},
+{
+"slug": "dragon-ball-games",
+"name": "Dragon Ball games",
+"query": "dragon ball games",
+"under": "video-games",
+"by": "series",
+"alone": true,
+"proper": true
+},
+{
+"slug": "zelda-games",
+"name": "Zelda games",
+"query": "zelda games",
+"under": "video-games",
+"by": "series",
+"alone": true,
+"proper": true
+},
+{
+"slug": "spider-man-games",
+"name": "Spider-Man games",
+"query": "spider man games",
+"under": "video-games",
+"by": "series",
+"alone": true,
+"proper": true
+},
+{
+"slug": "harry-potter-games",
+"name": "Harry Potter games",
+"query": "harry potter video games",
+"under": "video-games",
+"by": "series",
+"alone": true,
+"proper": true
+},
+{
+"slug": "minecraft-games",
+"name": "Minecraft games",
+"query": "minecraft games",
+"under": "video-games",
+"by": "series",
+"alone": true,
+"proper": true
+},
+{
+"slug": "monster-hunter-games",
+"name": "Monster Hunter games",
+"query": "monster hunter games",
+"under": "video-games",
+"by": "series",
+"alone": true,
+"proper": true
+},
+{
+"slug": "persona-games",
+"name": "Persona games",
+"query": "persona games",
+"under": "video-games",
+"by": "series",
+"alone": true,
+"proper": true
+},
+{
+"slug": "street-fighter-games",
+"name": "Street Fighter games",
+"query": "street fighter games",
+"under": "video-games",
+"by": "series",
+"alone": true,
+"proper": true
+},
+{
+"slug": "mortal-kombat-games",
+"name": "Mortal Kombat games",
+"query": "mortal kombat games",
+"under": "video-games",
+"by": "series",
+"alone": true,
+"proper": true
+},
+{
+"slug": "need-for-speed-games",
+"name": "Need for Speed games",
+"query": "need for speed games",
+"under": "video-games",
+"by": "series",
+"alone": true,
+"proper": true
+},
+{
+"slug": "the-sims-games",
+"name": "The Sims games",
+"query": "the sims games",
+"under": "video-games",
+"by": "series",
+"alone": true,
+"proper": true
+},
+{
+"slug": "just-dance-games",
+"name": "Just Dance games",
+"query": "just dance games",
+"under": "video-games",
+"by": "series",
+"alone": true,
+"proper": true
+},
+{
+"slug": "paw-patrol-games",
+"name": "Paw Patrol games",
+"query": "paw patrol games",
+"under": "video-games",
+"by": "series",
+"alone": true,
+"proper": true
+},
+{
+"slug": "far-cry-games",
+"name": "Far Cry games",
+"query": "far cry games",
+"under": "video-games",
+"by": "series",
+"alone": true,
+"proper": true
+},
+{
+"slug": "farah-shirts",
+"name": "Farah shirts",
+"query": "farah shirt",
+"under": "fashion",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "farah-polo-shirts",
+"name": "Farah polo shirts",
+"query": "farah polo shirt",
+"under": "polo-shirts",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "farah-trousers",
+"name": "Farah trousers",
+"query": "farah trousers",
+"under": "trousers",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "farah-chinos",
+"name": "Farah chinos",
+"query": "farah chinos",
+"under": "chinos",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "farah-jumpers",
+"name": "Farah jumpers",
+"query": "farah jumper",
+"under": "jumpers",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "farah-sweatshirts",
+"name": "Farah sweatshirts",
+"query": "farah sweatshirt",
+"under": "sweatshirts",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "original-penguin-shirts",
+"name": "Original Penguin shirts",
+"query": "original penguin shirt",
+"under": "fashion",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "original-penguin-polo-shirts",
+"name": "Original Penguin polo shirts",
+"query": "original penguin polo shirt",
+"under": "polo-shirts",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "original-penguin-t-shirts",
+"name": "Original Penguin T-shirts",
+"query": "original penguin t shirt",
+"under": "fashion",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "original-penguin-sweatshirts",
+"name": "Original Penguin sweatshirts",
+"query": "original penguin sweatshirt",
+"under": "sweatshirts",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "farah-shorts",
+"name": "Farah shorts",
+"query": "farah shorts",
+"under": "shorts",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "farah-jackets",
+"name": "Farah jackets",
+"query": "farah jacket",
+"under": "jackets",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "original-penguin-jackets",
+"name": "Original Penguin jackets",
+"query": "original penguin jacket",
+"under": "jackets",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "original-penguin-shorts",
+"name": "Original Penguin shorts",
+"query": "original penguin shorts",
+"under": "shorts",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "original-penguin-golf-polo-shirts",
+"name": "Original Penguin golf polo shirts",
+"query": "original penguin golf polo shirt",
+"under": "golf-polo-shirts",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "eglo-ceiling-lights",
+"name": "EGLO ceiling lights",
+"query": "eglo ceiling light",
+"under": "ceiling-lights",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "eglo-pendant-lights",
+"name": "EGLO pendant lights",
+"query": "eglo pendant light",
+"under": "pendant-lights",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "eglo-wall-lights",
+"name": "EGLO wall lights",
+"query": "eglo wall light",
+"under": "wall-lights",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "eglo-outdoor-lights",
+"name": "EGLO outdoor lights",
+"query": "eglo outdoor light",
+"under": "outdoor-lights",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "lindby-ceiling-lights",
+"name": "Lindby ceiling lights",
+"query": "lindby ceiling light",
+"under": "ceiling-lights",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "lindby-pendant-lights",
+"name": "Lindby pendant lights",
+"query": "lindby pendant light",
+"under": "pendant-lights",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "lindby-wall-lights",
+"name": "Lindby wall lights",
+"query": "lindby wall light",
+"under": "wall-lights",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "lindby-outdoor-lights",
+"name": "Lindby outdoor lights",
+"query": "lindby outdoor light",
+"under": "outdoor-lights",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "lucande-ceiling-lights",
+"name": "Lucande ceiling lights",
+"query": "lucande ceiling light",
+"under": "ceiling-lights",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "lucande-pendant-lights",
+"name": "Lucande pendant lights",
+"query": "lucande pendant light",
+"under": "pendant-lights",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "lucande-wall-lights",
+"name": "Lucande wall lights",
+"query": "lucande wall light",
+"under": "wall-lights",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "lucande-outdoor-lights",
+"name": "Lucande outdoor lights",
+"query": "lucande outdoor light",
+"under": "outdoor-lights",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "searchlight-ceiling-lights",
+"name": "Searchlight ceiling lights",
+"query": "searchlight ceiling light",
+"under": "ceiling-lights",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "searchlight-pendant-lights",
+"name": "Searchlight pendant lights",
+"query": "searchlight pendant light",
+"under": "pendant-lights",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "searchlight-wall-lights",
+"name": "Searchlight wall lights",
+"query": "searchlight wall light",
+"under": "wall-lights",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "searchlight-outdoor-lights",
+"name": "Searchlight outdoor lights",
+"query": "searchlight outdoor light",
+"under": "outdoor-lights",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "firstlight-ceiling-lights",
+"name": "Firstlight ceiling lights",
+"query": "firstlight ceiling light",
+"under": "ceiling-lights",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "firstlight-pendant-lights",
+"name": "Firstlight pendant lights",
+"query": "firstlight pendant light",
+"under": "pendant-lights",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "firstlight-wall-lights",
+"name": "Firstlight wall lights",
+"query": "firstlight wall light",
+"under": "wall-lights",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "firstlight-outdoor-lights",
+"name": "Firstlight outdoor lights",
+"query": "firstlight outdoor light",
+"under": "outdoor-lights",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "philips-ceiling-lights",
+"name": "Philips ceiling lights",
+"query": "philips ceiling light",
+"under": "ceiling-lights",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "philips-pendant-lights",
+"name": "Philips pendant lights",
+"query": "philips pendant light",
+"under": "pendant-lights",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "philips-wall-lights",
+"name": "Philips wall lights",
+"query": "philips wall light",
+"under": "wall-lights",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "philips-outdoor-lights",
+"name": "Philips outdoor lights",
+"query": "philips outdoor light",
+"under": "outdoor-lights",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "nordlux-ceiling-lights",
+"name": "Nordlux ceiling lights",
+"query": "nordlux ceiling light",
+"under": "ceiling-lights",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "nordlux-pendant-lights",
+"name": "Nordlux pendant lights",
+"query": "nordlux pendant light",
+"under": "pendant-lights",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "nordlux-wall-lights",
+"name": "Nordlux wall lights",
+"query": "nordlux wall light",
+"under": "wall-lights",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "nordlux-outdoor-lights",
+"name": "Nordlux outdoor lights",
+"query": "nordlux outdoor light",
+"under": "outdoor-lights",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "orion-ceiling-lights",
+"name": "Orion ceiling lights",
+"query": "orion ceiling light",
+"under": "ceiling-lights",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "orion-pendant-lights",
+"name": "Orion pendant lights",
+"query": "orion pendant light",
+"under": "pendant-lights",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "orion-wall-lights",
+"name": "Orion wall lights",
+"query": "orion wall light",
+"under": "wall-lights",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "orion-outdoor-lights",
+"name": "Orion outdoor lights",
+"query": "orion outdoor light",
+"under": "outdoor-lights",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "faro-barcelona-ceiling-lights",
+"name": "FARO Barcelona ceiling lights",
+"query": "faro barcelona ceiling light",
+"under": "ceiling-lights",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "faro-barcelona-pendant-lights",
+"name": "FARO Barcelona pendant lights",
+"query": "faro barcelona pendant light",
+"under": "pendant-lights",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "faro-barcelona-wall-lights",
+"name": "FARO Barcelona wall lights",
+"query": "faro barcelona wall light",
+"under": "wall-lights",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "faro-barcelona-outdoor-lights",
+"name": "FARO Barcelona outdoor lights",
+"query": "faro barcelona outdoor light",
+"under": "outdoor-lights",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "konstsmide-ceiling-lights",
+"name": "Konstsmide ceiling lights",
+"query": "konstsmide ceiling light",
+"under": "ceiling-lights",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "konstsmide-pendant-lights",
+"name": "Konstsmide pendant lights",
+"query": "konstsmide pendant light",
+"under": "pendant-lights",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "konstsmide-wall-lights",
+"name": "Konstsmide wall lights",
+"query": "konstsmide wall light",
+"under": "wall-lights",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "konstsmide-outdoor-lights",
+"name": "Konstsmide outdoor lights",
+"query": "konstsmide outdoor light",
+"under": "outdoor-lights",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "paulmann-ceiling-lights",
+"name": "Paulmann ceiling lights",
+"query": "paulmann ceiling light",
+"under": "ceiling-lights",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "paulmann-pendant-lights",
+"name": "Paulmann pendant lights",
+"query": "paulmann pendant light",
+"under": "pendant-lights",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "paulmann-wall-lights",
+"name": "Paulmann wall lights",
+"query": "paulmann wall light",
+"under": "wall-lights",
+"by": "brand",
+"alone": true,
+"proper": true
+},
+{
+"slug": "paulmann-outdoor-lights",
+"name": "Paulmann outdoor lights",
+"query": "paulmann outdoor light",
+"under": "outdoor-lights",
+"by": "brand",
+"alone": true,
+"proper": true
+}
+]
