@@ -54,6 +54,12 @@ and takes a question off it, with his words, the moment he answers.
   service about to be cut off, a Google sign-in he may not have made, the site still down after 30 minutes of mending.
 - The watchdog («Φύλακας (παρασκήνιο)», `trig_01Hxc2aTdaT8ppu9irdyw4iH`, 16:00) looks that the message came and that
   the site answers; it starts the message again, or mends the site, and writes to him only when neither helped.
+- **The site's evening watch** («Φύλακας του site», `trig_01A38ixkS68iqMQjr5sg5jzf`, 18:58, 20:58 and 22:58; since 30/12, in the same
+  Project since 31/12) looks only that the site opens. **No task waits for his approval** (his words, 30/12, 23:34: «δεν είμαι πάνω απ το
+  κινητό μ όλη μέρα για να του δώσω έγκριση»): on 30/12 both watches stood still, 13 and 18 minutes, most likely on WebFetch with an address
+  made up on the spot. Since 31/12 the watches and the message open only addresses written whole in their own texts, one for each day of the
+  month, and the day's work looks from GitHub. On 1/1 at 12:15 that Project's chat deletes the seven old, stopped tasks if the four ran well
+  (his word, 31/12, 00:21).
 - **Since 29/12, 21:03 Athens, the three run from his Project «General manager»** (his word there, 20:53: «Φέρε τις
   τρεις αυτόματες εργασίες μου σε αυτό το Project»): made again with the same text, name, hours and notifications, the
   message's new id in the texts of the other two. The old ones (the message `trig_01YDZCy1YGvHGjHG3iVHnoUN`, the day's
@@ -79,9 +85,8 @@ manager decides, unless it is money, an account or a legal text):
    general manager carries it to the server (the next push to the site's branch: `server-deploy.yml` writes it into
    the server's environment) and checks that the offers and the joined shops' list read with it.
 5. January's posts, about two weeks a yes («The posts in batches» below). **4 to 16/1: answered, «Ναι να βγούν», 31/12, 00:32 Athens** (seven reels and
-   twelve pins, the picture `2027-01-overview/2027-01-04-to-16-overview.jpg` on `claude/social-posts-files`): scheduled that night by the chat of his Project
-   «General manager», but the three that say the night's figures (6/1 on both networks, the reel of 9/1), which the day's work draws and schedules on 5/1.
-   Not asked again. 18 to 30/1, `2027-01-overview/2027-01-18-to-30-overview.jpg`, about 15/1.
+   twelve pins, the picture `2027-01-overview/2027-01-04-to-16-overview.jpg` on `claude/social-posts-files`): 16 in Metricool since 00:38, the three that
+   say the night's figures left to the day's work of 5/1 («The posts in batches», batch 2). Not asked again. 18 to 30/1, `2027-01-overview/2027-01-18-to-30-overview.jpg`, about 15/1.
 6. A free listing at AlternativeTo (an account on mysubby.cloud@gmail.com: his), proposed in the campaign's doc for 3/1.
 7. The price-drop notice he asked for on 9/12, on the visitor's own device (step 6 below): built and tried since 28/12
    behind its switch, off, in the site's code. Its words, its look and one sentence of the privacy page are his: «Η ειδοποίηση
@@ -98,9 +103,9 @@ manager decides, unless it is money, an account or a legal text):
 session, mends it at once, before anything else, without asking; he reads of it in the next message, one line.
 
 0. It is down when `https://picwise.subby.cloud/health` fails twice, a minute apart. Every look is a LIVE one (owner,
-   2026-12-30, «Ναι θέλω»): the health run or `look-live.yml` (from GitHub, about a minute, no web call), or WebFetch
-   with a new address each time, `/health?look=<YYYYMMDD-HHMM>`: the plain address may come back as a stored copy, hours
-   old, that still says "ok". A tool that refuses is not a site that fell.
+   2026-12-30, «Ναι θέλω»), from GitHub: the health run or `look-live.yml` (about a minute, no web call). Not WebFetch: the
+   plain address may come back as a stored copy, hours old, that still says "ok", and an address made up on the spot may
+   wait for his approval with nobody there to give it (31/12). A tool that refuses is not a site that fell.
 1. A release under way (`gh run list --workflow server-deploy.yml --limit 3`)? One that does not answer puts the
    release before back by itself: wait for its end.
 2. Read what the server says: `gh workflow run server-health.yml --ref ccr-1361f1a7-dcpo60`, and its log.
@@ -317,6 +322,12 @@ one that changed does not go out as approved, it is drawn again and shown to him
   weeks together, for his yes: `2027-01-overview/` on `claude/social-posts-files` (29/12; «FOR HIS NEXT MESSAGE», 5). The
   price check's reel of 9/1 is drawn again on 5/1 with that night's numbers (`templates/build_reel.py`); the picture
   shows the sample of 26/12.
+  **Approved on 31/12 (00:32, «Ναι να βγούν»); 16 of the 19 in Metricool since 00:38, all at 12:00 Athens:** Instagram, reels, 4, 8, 11, 13
+  and 15/1; Pinterest 4, 5, 7, 8, 9, 11, 12, 13, 14, 15 and 16/1 (the charts: `2027-01-04-batch-2/`, the photo pins: `2027-01-pins/`). None says
+  a price or a count: on its day only the page it leads to is looked at. **The day's work of 5/1 draws and schedules the other three with that
+  night's figures, on the same «ναι»:** 6/1 the January sales, reel and pin (`templates/build_january.py`; the figures in the text too), and 9/1 the
+  price check's reel (`templates/build_reel.py`). To weigh before 15/1: the desk's pin leads to `/uk/office-chairs/`, whose first four were on
+  31/12 all of a shop that does not pay us; the pin's link can still change (updateScheduledPost).
 
 ## Since 2026-11-07
 
