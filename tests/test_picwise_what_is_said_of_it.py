@@ -65,6 +65,18 @@ class SaidOfItTests(_Found):
             self.finds(self.SHOP, typed, "Sofa")
         for typed in ("sofa legs", "dining table slats"):
             self.finds(self.SHOP, typed)
+        # Before the name a room is a need too, what is done there another thing: a "work bench" is no bench.
+        self.finds(self.SHOP, "nursery sofa", "Sofa")
+        for typed in ("work sofa", "hair sofa"):
+            self.finds(self.SHOP, typed)
+
+    def test_one_thing_by_two_names(self) -> None:
+        for typed, kind in (
+            ("loft bed", "high_sleeper"), ("chair bed", "sofa_bed"), ("sleeper chair", "sofa_bed"), ("pull out sofa", "sofa_bed"), ("sofa bed", "sofa_bed"),
+            ("swimming costume", "swimwear"), ("board shorts", "swimwear"), ("work bench", None), ("office chair", "office_chair"), ("fancy dress costume", "costume"),
+        ):
+            with self.subTest(typed=typed):
+                self.assertEqual(understand_product_query(typed).concept_id, kind)
 
     def test_the_shape_of_a_letter(self) -> None:
         for typed in ("l shaped sofa", "l shape sofa", "l-shaped corner sofa"):

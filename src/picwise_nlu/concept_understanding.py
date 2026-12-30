@@ -4570,6 +4570,13 @@ _SAID_IN_OTHER_WORDS = tuple(
         ),
         # What a walker or a golfer calls "my waterproofs"; the one word alone describes ("waterproof speaker").
         ("waterproofs", "waterproof jacket"),
+        # One thing by two names: a "loft bed" is a high sleeper, a "chair bed" and a "sleeper sofa" sofa beds, a "swimming costume" (no
+        # fancy dress) a swimsuit, "board shorts" swim shorts, a "work bench" one word.
+        (r"loft beds?", "high sleeper bed"),
+        (r"(?:chair ?beds?|sleeper (?:chairs?|sofas?)|(?<!sofa )bed (?:settees?|chairs?)|(?:pull|fold) out (?:sofas?|couch|settees?)|futons?)", "sofa bed"),
+        (r"(?:swimming|bathing) (?:costumes?|suits?)", "swimsuit"),
+        (r"(?:board|swimming) shorts", "swim shorts"),
+        (r"work bench(es)?", r"workbench\1"),
     )
 )
 # What a whole search says in another word than its kind's name; in a longer one the word may say anything ("light grey").

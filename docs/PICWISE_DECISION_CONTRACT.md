@@ -893,7 +893,9 @@ could not ask well, "vitamins" showed perfume, and "quilt cover" and "car cover"
 33. **Two words typed as one, and the commonest misspellings**: "diningtable", "floorlamp", "bunkbeds" are parted where both halves are
     words and the second an everyday thing ("playstation", "starlight" stay one); "draws" are drawers, a "bycicle" a bicycle, nail varnish
     is nail polish. **Another shop's name after a thing is no other thing**: "sofa john lewis" is answered with the sofas, the name said
-    back. **Nor is a need with its "for" left out**: "mattress bad back", "wardrobe small bedroom" ("sofa legs" are still legs). **A computer
+    back. **Nor is a need with its "for" left out**: "mattress bad back", "wardrobe small bedroom" ("sofa legs" are still legs; before
+    the name only a room is one: a "work bench" is no bench). **One thing by two names**: a loft bed is a high sleeper, a chair bed a sofa
+    bed, a swimming costume a swimsuit. **A computer
     with its parts is the computer**: "laptop i7 ssd".
 34. **Of one thing for another, the first is asked for**: a "stand for tv" is a TV stand, a "rack for shoes" a shoe rack, a "strap for my
     apple watch" a watch strap, a "lock for a bike" a bike lock; they had shown televisions, shoes, watches and bicycles. What is named
@@ -901,8 +903,8 @@ could not ask well, "vitamins" showed perfume, and "quilt cover" and "car cover"
 35. **A narrower name in a title answers the wider word of a search** (`picwise_providers.own_names`): for furniture and lamps an oak or
     walnut table is a wooden one, a velvet sofa a fabric one, a steel bed a metal one; for them and for what is worn, navy is blue,
     charcoal grey, burgundy red. "Wooden table" had found 26 tables and missed 402. Not what only looks so ("oak effect"), nor a thing
-    whose legs alone are of it. A tone asks for that tone: "dark blue" is navy too, "light blue" is not. **Faux leather is no leather**:
-    "leather sofa" and "real leather sofa" leave it out, unless no product of the kind is of leather.
+    whose legs alone are of it. A tone asks for that tone: "dark blue" is navy too, "light blue" is not. **"Real leather" is no faux**;
+    a plain "leather bed" asks for no more than the shops mean by it (20 of the 24 are faux, and their titles say so).
 
 Pinned by `tests/test_picwise_everyday_words.py`, `tests/test_picwise_first_cards.py`, `tests/test_picwise_whom_it_is_for.py` and
 `tests/test_picwise_strict_kind_reading.py`; 24 to 27 by `tests/test_picwise_words_of_30_december.py`, 28 to 30 by

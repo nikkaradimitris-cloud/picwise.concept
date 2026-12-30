@@ -1,4 +1,4 @@
-"""An oak table is a wooden one, a velvet sofa a fabric one, a navy jumper a blue one; faux leather is no leather (30 December 2026)."""
+"""An oak table is a wooden one, a velvet sofa a fabric one, a navy jumper a blue one; "real leather" is no faux (30 December 2026)."""
 from __future__ import annotations
 
 import sys
@@ -78,14 +78,13 @@ class OwnNamesTests(unittest.TestCase):
     def test_a_cloth_is_a_fabric(self) -> None:
         self.found(self.SOFAS, "fabric sofa", "Fabric Sofa Red", "Velvet Sofa Green")
 
-    def test_faux_leather_is_none(self) -> None:
-        for search in ("leather sofa", "real leather sofa", "genuine leather sofa"):
+    def test_real_leather_is_no_faux(self) -> None:
+        for search in ("real leather sofa", "genuine leather sofa"):
             self.found(self.SOFAS, search, "Leather Sofa Tan")
+        # A plain "leather sofa" asks for no more than the shops mean by the word, and each title says what it is.
+        self.found(self.SOFAS, "leather sofa", "Leather Sofa Tan", "Faux Leather Sofa Black", "Leather Look Sofa White")
         for search in ("faux leather sofa", "fake leather sofa", "vegan leather sofa", "pu leather sofa", "leather look sofa"):
             self.found(self.SOFAS, search, "Faux Leather Sofa Black", "Leather Look Sofa White")
-        # Where none is of leather, those that say the word.
-        looks_so = _shop((("Fixturon Faux Leather Sofa Black", SOFAS, "Sofas"), ("Fixturon Velvet Sofa Green", SOFAS, "Sofas")))
-        self.found(looks_so, "leather sofa", "Faux Leather Sofa Black")
 
     def test_only_of_what_can_be_so(self) -> None:
         worn = frozenset({"sweater"})

@@ -2522,18 +2522,18 @@ def _filter_units(
             )
             index += 2
             continue
-        if word == "leather" and ("leather",) not in apart and _FAUX.isdisjoint(filters) or following == "leather" and word in _REAL:
-            # "Leather sofa", "real leather sofa": faux leather is none. Where no product of the kind is of leather, those that say the word.
-            real = word != "leather"
+        if following == "leather" and word in _REAL:
+            # "Real leather sofa": faux leather is none, whatever stands beside the word. A plain "leather bed" asks for no more than the
+            # shops mean by it: 20 of the 24 are faux and say so, the other four day beds of £9,600 and more (30 December 2026).
             units.append(
                 _FilterUnit(
-                    display=f"{sources.get(word, word)} {sources.get(following, following)}" if real else sources.get(word, word),
-                    terms=(word, following) if real else (word,),
+                    display=f"{sources.get(word, word)} {sources.get(following, following)}",
+                    terms=(word, following),
                     pattern=re.compile(OF_LEATHER, flags=re.IGNORECASE | re.DOTALL),
                     known=True,
                 )
             )
-            index += 2 if real else 1
+            index += 2
             continue
         if (word, following) not in apart and (word in _FAUX and following == "leather" or word == "leather" and following in {"effect", "look"}):
             # "Vegan leather bag", "fake leather sofa": what shops call faux, PU or leather look.
@@ -3771,7 +3771,7 @@ def _select_products_for_concept(
     nowhere = frozenset(
         unit.terms
         for unit in units
-        if (unit.terms in _PAIRS_READ_APART or unit.terms == ("leather",) or _a_size_before_a_name(unit.terms, reading))
+        if (unit.terms in _PAIRS_READ_APART or _a_size_before_a_name(unit.terms, reading))
         and not any(_carries(unit, haystack) for haystack in haystacks)
     )
     if nowhere:
@@ -3888,6 +3888,10 @@ _A_NEED_SAID_SHORT = frozenset(
     boil bagel bagels lasting person people
     """.split()
 )
+# Of these, what may stand before the name too without making another thing of it: a room ("bedroom lamp"; a "work bench" is no bench),
+# and what is worn for something ("snow boots").
+_ROOMS = frozenset("bedroom living room lounge hall hallway landing kitchen bathroom conservatory garage nursery loft attic porch utility caravan motorhome campervan flat apartment studio".split())
+_WORN_FOR = frozenset("work walking hiking cycling snow ski skiing beach holiday holidays travel fishing camping uni".split())
 # Shops a search may name after the thing, whose names say nothing else: "sofa john lewis" had answered with nothing, taken for the name of
 # another product. The page says that it could not match them.
 _OTHER_SHOPS = frozenset(
@@ -3951,10 +3955,14 @@ def _unexplained_words(
         if any(char.isdigit() for term in unit.terms for char in term):
             continue
         word = unit.terms[-1]
-        if word in needs or word not in named or word in _MEASURE_WORDS or word in _DESCRIBING_WORDS or word in _OTHER_SHOPS or word in _A_NEED_SAID_SHORT:
+        if word in needs or word not in named or word in _MEASURE_WORDS or word in _DESCRIBING_WORDS or word in _OTHER_SHOPS:
             continue
-        if word in ("pet", "dog", "cat") and "hair" in named:
-            continue  # "vacuum pet hair": what it has to pick up
+        if word in _ROOMS and (word, concept_id) != ("garage", "door"):
+            continue
+        if word in _WORN_FOR and concept_id in kinds_worn() and concept_id != "costume":
+            continue  # "Snow boots", "work shirt"; a "swimming costume" is no fancy dress.
+        if word in after and (word in _A_NEED_SAID_SHORT or word in ("pet", "dog", "cat") and "hair" in after):
+            continue  # "Vacuum pet hair": what it has to pick up. Before the name it may name another thing: "work bench", "hair crimper".
         if brands is None:
             brands = _catalogue_brand_names(eligible_fields)
         if unit.display in brands or word in brands:
