@@ -2912,6 +2912,35 @@ def _carrying_every(
     ]
 
 
+def most_said_together(
+    maker: tuple[str, ...], others: tuple[str, ...], eligible_fields: tuple[dict[str, str], ...]
+) -> tuple[str, ...] | None:
+    """Of the other words of a search that names a maker, those most of its products say together: of "hankook kinergy 4s2" "kinergy", of
+    "footjoy pro sl" "pro", of "dell xps" none; None when the maker has no product here. Of as many words the ones more products say, then
+    those typed first; by the catalogue's word lookup alone, no text read."""
+    lookup = _word_lookup(eligible_fields)
+    said_by = lambda word: {place for form in _word_forms(word) for place in lookup.get(form, ())}  # noqa: E731
+    of_the_maker = said_by(maker[0])
+    for word in maker[1:]:
+        of_the_maker &= said_by(word)
+    if not of_the_maker:
+        return None
+    others = others[:_MAX_RELAXABLE_FILTERS]
+    masks: Counter[int] = Counter()
+    rows = [said_by(word) & of_the_maker for word in others]
+    for place in of_the_maker:
+        masks[sum(1 << index for index, row in enumerate(rows) if place in row)] += 1
+    best = max(
+        masks,
+        key=lambda mask: (
+            bin(mask).count("1"),
+            sum(count for other, count in masks.items() if other & mask == mask),
+            sum(1 << (len(others) - 1 - index) for index in range(len(others)) if mask & (1 << index)),
+        ),
+    )
+    return tuple(word for index, word in enumerate(others) if best & (1 << index))
+
+
 def _honoured_filter_units(
     units: tuple[_FilterUnit, ...], haystacks: list[dict[tuple[str, ...], str]], *, page_size: int
 ) -> tuple[tuple[_FilterUnit, ...], tuple[_FilterUnit, ...]]:
@@ -4052,6 +4081,9 @@ def _unsure_reading_selection(
             by_words,
             reason_codes=tuple(by_words.reason_codes) + ("unsure_reading_answered_by_words",),
         )
+    if by_words.status == "ambiguous_product_family":
+        # Products of several kinds say every word ("cushion cut": rings, earrings, necklaces): the page shows the first kind and names the others.
+        return replace(by_words, reason_codes=tuple(by_words.reason_codes) + ("unsure_reading_answered_by_words",))
     return ProviderProductSelectionResult(
         status="unsure_reading",
         reason_codes=("unsure_reading",),
@@ -4783,9 +4815,8 @@ def _select_products_by_words(
             ]
             if chosen:
                 readings, units, understood_concept = {}, rest, "video_game"
-    carrying_all = (
-        [members[i] for i in may_carry(units) if all(_carries(unit, haystack_at(i)) for unit in units)] if units else []
-    )
+    whole_at = [i for i in may_carry(units) if all(_carries(unit, haystack_at(i)) for unit in units)] if units else []
+    carrying_all = [members[i] for i in whole_at]
     concept_id = understood_concept or _dominant_known_kind(carrying_all)
     if concept_id in GAMES_KINDS:
         # "WWE 2K26": the word a game's name begins with is no kind of product, whatever shelf its shop keeps it on; nor the one it
@@ -4806,12 +4837,14 @@ def _select_products_by_words(
                 return _ambiguous_selection(families, tuple(), condition_request)
         else:
             understood_concept = concept_id
+            # A shoe for golf is no answer to "shoes", but it is to its own name: "footjoy premiere series" had shown 799 shoes, none of them one.
+            said_whole = frozenset(whole_at)
             chosen = [
                 i
                 for i, (product, fields) in enumerate(members)
                 if concept_id in (concepts := _product_concepts(product, fields))
                 and not concepts & {ACCESSORY_MARKER, UNCERTAIN_MARKER}
-                and _context_allows_member(concepts - _NOT_MEANT_BY.get(concept_id, frozenset()), concept_id, tokens)
+                and (i in said_whole or _context_allows_member(concepts - _NOT_MEANT_BY.get(concept_id, frozenset()), concept_id, tokens))
             ]
     answer_members = [members[i] for i in chosen]
     answer_haystacks = [haystack_at(i) for i in chosen]

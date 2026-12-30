@@ -550,7 +550,7 @@ _SEARCH_SAYS = _FOR_WHOM + _rules(
     (rf"\A((?:(?:{_OF_A_LAMP}) (?:and )?)+)light(s?)\Z", r"\1lamp\2"),
     (r"(?<![\w/])(?:1/4|\u00bc)[ -]?zip(?!\w)", "quarter zip"),
     (r"(?<![\w/])(?:1/2|\u00bd)[ -]?zip(?!\w)", "half zip"),
-    (r"(?<!\w)nike blazers?(?! (?:trainer|shoe|mid|low|sneaker))(?!\w)", "nike blazer trainers"),
+    (r"(?<!\w)nike blazers?( (?:mid|low|high|jumbo)(?: ?77)?)?(?! (?:trainer|shoe|sneaker))(?!\w)", lambda found: f"nike blazer{found.group(1) or ''} trainers"),
     (r"(?<!\w)co-?ords?(?: sets?)?(?!\w)|(?<!\w)co ords?(?: sets?)?(?!\w)", "co ord set"),
     # Pills, not the tablets of a desk.
     (r"(?<!\w)(vitamin \w+|vitamins?|multivitamins?|magnesium|zinc|iron|calcium|collagen|electrolyte|turmeric|glucosamine|ginseng|garlic|"
@@ -657,6 +657,7 @@ _MAKERS = _rules(
     (r"(?<!\w)d ?(?:&|and) ?g(?= (?:perfume|aftershave|light|the one|k|devotion|intenso|q|pour|for|sunglasses|watch|bag|belt)(?!\w)|\s*\Z)", "dolce gabbana"),
     (r"(?<!\w)ck(?= (?:perfume|aftershave|watch|bag|jeans|boxers|underwear|t ?shirt|eternity|euphoria|obsession)(?!\w))", "calvin klein"),
     (r"(?<!\w)tnf(?!\w)", "the north face"),
+    (r"(?<!\w)wd(?= (?:red|blue|black|purple|gold|green|elements|easystore|passport|hard|external|internal|portable|ssd|hdd|nas|\d)(?!\w)|\s*\Z)", "western digital"),
     # The bottle says "1 Million"; a "1" alone is dropped from a search, and Lady Million is another perfume.
     (r"\A((?:paco )?(?:rabanne )?)(?:1|one) million\s*\Z", r"\g<1>1 million perfume"),
     (r"(?<!\w)one million(?!\w)", "1 million"),

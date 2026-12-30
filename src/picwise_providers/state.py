@@ -11,7 +11,13 @@ from dataclasses import dataclass, field, replace
 from datetime import date, datetime, timezone
 from pathlib import Path
 from typing import Any
-from picwise_nlu.concept_understanding import ConceptReading, set_brand_names
+from picwise_nlu.concept_understanding import (
+    ConceptReading,
+    is_judgement_word,
+    is_known_english_word,
+    normalize_understanding_text,
+    set_brand_names,
+)
 
 from .awin_adapter import (
     awin_feed_config_from_env,
@@ -67,6 +73,7 @@ from .search_selection import (
     forget_search_indexes,
     is_strong_feed_opportunity_selection,
     kinds_read,
+    most_said_together,
     product_kind_key,
     product_non_new_condition,
     remember_product_kinds,
@@ -1495,6 +1502,43 @@ def resolve_card_eligible_provider_feed_product_by_id(
     if not evaluate_product_eligibility(match, feed_ctx=feed_ctx).card_eligible:
         return None
     return match
+
+
+def nearest_of_a_maker(query: str) -> tuple[str, tuple[str, ...], tuple[str, ...]] | None:
+    """A search that names a maker of the catalogue with words its products do not all say, as the search of the most of them that some product
+    says together, with the maker's words and those left out: "hankook kinergy 4s2" is "hankook kinergy" without "4s2", "dell xps" is "dell"
+    without "xps". None when it names no maker, when nothing is left out, and where the maker's name and all that is left out are common words
+    ("apple tree"): those name another thing."""
+    reader = search_brands()
+    tokens = tuple(normalize_understanding_text(query).split())
+    words = tuple(word for word in tokens if not is_judgement_word(word))
+    maker: tuple[str, ...] = ()
+    for size in range(min(len(words), 3), 0, -1):
+        for start in range(len(words) - size + 1):
+            if reader.alone(list(words[start : start + size]), " ".join(words[start : start + size])) is not None:
+                maker = words[start : start + size]
+                break
+        if maker:
+            break
+    # A digit alone is in every title, and none is told by it.
+    others = tuple(word for word in words if word not in maker and len(word) > 1)
+    if not maker or not others:
+        return None
+    prepared = _active_prepared_catalogue()
+    if prepared is not None:
+        fields = _prepared_search_catalogue(prepared).new_fields
+    else:
+        pipeline = resolve_provider_feed_pipeline(awin_feed_config_from_env(), include_graph_projection=False)
+        if pipeline.feed_status.status != "provider_feed_ready":
+            return None
+        fields = _search_catalogue(pipeline).new_fields
+    kept = most_said_together(maker, others, fields)
+    if kept is None:
+        return None
+    left = tuple(word for word in others if word not in kept)
+    if not left or (not kept and all(is_known_english_word(word) for word in (*maker, *left))):
+        return None
+    return " ".join(word for word in tokens if word in maker or word in kept), maker, left
 
 
 def resolve_search_provider_feed_product_selection(

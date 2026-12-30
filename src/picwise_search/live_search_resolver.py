@@ -42,6 +42,7 @@ from picwise_providers.search_selection import (
 )
 from picwise_providers.state import (
     loaded_prepared_at,
+    nearest_of_a_maker,
     resolve_search_provider_feed_brand_selection,
     resolve_search_provider_feed_metadata,
     resolve_search_provider_feed_product_selection,
@@ -482,6 +483,24 @@ def resolve_live_search(
     return found if full == asked else replace(found, raw_query=asked, display_query=asked if found.display_query == full else found.display_query)
 
 
+def _nearest_of_the_maker_named(query: str, resolution: LiveSearchResolution) -> tuple[str, tuple[str, ...]] | None:
+    """The search to answer in place of one that names a maker and no thing, when nothing was found or the answer left the maker out, with
+    the words it leaves out (`nearest_of_a_maker`); None for any other search."""
+    left_out = {word for term in resolution.provider_feed_unmatched_query_terms for word in str(term).casefold().split()}
+    if resolution.provider_feed_selected_products and not left_out:
+        return None
+    reading = understand_product_query(query)
+    if reading.understood or reading.non_retail or reading.condition_request:
+        return None
+    nearest = nearest_of_a_maker(query)
+    if nearest is None:
+        return None
+    text, maker, left = nearest
+    if resolution.provider_feed_selected_products and left_out.isdisjoint(maker):
+        return None
+    return text, left
+
+
 def _resolve_live_search(
     query: str,
     *,
@@ -500,6 +519,17 @@ def _resolve_live_search(
     resolution = None if meant else resolve(raw_query, fitting_for)
     families = () if resolution is None else resolution.provider_feed_ambiguous_product_families
     if resolution is not None and (resolution.provider_feed_selected_products or not families):
+        nearest = _nearest_of_the_maker_named(raw_query, resolution)
+        if nearest is not None:
+            text, left = nearest
+            found = _resolve_live_search(text, shown=shown, min_price=min_price, max_price=max_price, fitting_for=fitting_for)
+            if found.provider_feed_selected_products:
+                # "Dell xps", "hankook kinergy 4s2", "puma suede classic": the maker's own products nearest to it, and the note of what none
+                # of them says, in place of an empty page or of another maker's.
+                return replace(
+                    found, raw_query=raw_query, display_query=raw_query,
+                    provider_feed_unmatched_query_terms=tuple(dict.fromkeys((*left, *found.provider_feed_unmatched_query_terms))),
+                )
         thing = "" if resolution.provider_feed_selected_products else known_for(raw_query)
         beside = resolve(thing) if thing else None
         if beside is not None and beside.provider_feed_selected_products:
@@ -594,7 +624,11 @@ def _resolve_one_search(
             fitting_for=fitting_for,
             _brand_read=True,
         )
-        found_whole = bool(as_typed.provider_feed_selected_products) and not as_typed.provider_feed_unmatched_query_terms
+        # Products of several kinds that say every word are found too: "super mario" had been read as Marvo, and ended on an empty page.
+        found_whole = (
+            bool(as_typed.provider_feed_selected_products or as_typed.provider_feed_ambiguous_product_families)
+            and not as_typed.provider_feed_unmatched_query_terms
+        )
         if found_whole and int(as_typed.provider_feed_total_count or 0) >= _NO_SLIP_FROM:
             return as_typed
         corrected = _resolve_one_search(

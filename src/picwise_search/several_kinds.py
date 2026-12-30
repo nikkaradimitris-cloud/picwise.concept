@@ -119,6 +119,11 @@ _ENOUGH = 8
 _GOOGLE_S_LIST = Path(__file__).resolve().parents[2] / "data" / "taxonomy_sources" / "google" / "taxonomy.en-US.txt"
 
 
+# What a thing is made of, printed with, or for, though Google's list has it as a thing of its own too: "leopard print" and "acacia wood" had
+# ended on an empty page with their dresses and sideboards in stock (look 192, 30 December 2026).
+_SAID_OF_THINGS = frozenset("print pattern wood leather golf living player".split())
+
+
 @lru_cache(maxsize=1)
 def _product_nouns() -> frozenset[str]:
     """The words things are named by, the last of each name in Google's list of products: "umbrella", "hub", "guitar";
@@ -128,7 +133,7 @@ def _product_nouns() -> frozenset[str]:
     except OSError:
         return frozenset()
     parts = (part for line in lines if line[:1] != "#" for part in re.split(r"\s*(?:&|,|/)\s*", line.rsplit(" > ", 1)[-1]))
-    return frozenset(words[-1] for words in map(_words, parts) if words)
+    return frozenset(words[-1] for words in map(_words, parts) if words) - _SAID_OF_THINGS
 
 
 def _is_offered(text: str, query: str, answer: Any) -> bool:
