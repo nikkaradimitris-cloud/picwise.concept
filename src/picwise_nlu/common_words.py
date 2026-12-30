@@ -7,6 +7,8 @@ of this list is read as it is, and where it names nothing the search looks for i
 Makers' names stand among them (Dior, Doro, Dr Martens, Red Wing, Spode): one letter from a door, a spade or wine. Since 30 December so do
 Berghaus (glassware), Helly Hansen (heels), Haier (a hammer), Belling (bedding), Silverline (a silver ring), Kettler (a kettle), Homebase (a
 safe), Baccarat Rouge (a bar cart), Vans' Old Skool (a stool), and the words "taupe" (tape), "bagless" (a bracelet) and "tulle" (tiles).
+So do all the words of two titles or more that were still read as another thing (look 181, 10,780 words typed alone): Fellowes (flowers),
+Spinnaker (a speaker), Ninja Gaiden (a garden), "smock" (socks), "sds" (ssds), "boxed" (boxers), and the lines of lamps.
 
 Since 28 December the colours, the woods and the plain describing words that stood before a thing and turned it into another are here
 too: "navy bag" was a nappy bag, "teal towels" tea towels, "pine cabinet" a filing cabinet, "copper bag" a cooler bag, "slim shorts" swim
@@ -99,5 +101,9 @@ SPELT_RIGHT = frozenset(
     derbyshire dressage locke locked melee miles moles muddle mullen muller muses myles oxfordshire rainbow rainbows
     homebase berghaus helly hansen haier belling silverline kettler gardena worx gola crocs baccarat taupe bagless skool miffy tulle nappa jigger
     multicolor multicolour strider paintable fulton tyrus gardenia change pleasure pleasures mousetrap
+    cased marquise casafan bodylovin icone multibox gallet hoofer keychron dione bover spinnaker lambretta scrunchems tirrel soren hillbrush starlock
+    freelight fellowes vigor roseline paradiso treeline crompton tuneable tunable sunbreak dewlight headlands planex trimless whiteline flowerful broca
+    boxed bellis lengo hatto stacooler smock ballo powerplant sandblasted metalfigs spintires homefront britop divian spiner radia charmer piana pianosa
+    chopper constable supersoft sds gaiden marching bridgeton
     """.split()
 )

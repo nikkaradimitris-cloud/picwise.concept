@@ -210,8 +210,13 @@ def _split_joined_token(token: str) -> list[str]:
     return [token]
 
 
+# A letter three times over is a slip, but in a number of the Romans, a battery's size and a size of clothes: "black ops iii" was asked as the
+# second game, "aaa batteries" as AA, an "xxxl hoodie" as XXL (30 December 2026).
+_THREE_ALIKE_RIGHT_RE = re.compile(r"(?:x{0,3}(?:ix|iv|v?i{1,3}|v)|x{1,3}|a{3,4}|x{3,6}[sl])\Z", flags=re.IGNORECASE)
+
+
 def _collapse_repeats(token: str) -> str:
-    if not token.isalpha():
+    if not token.isalpha() or _THREE_ALIKE_RIGHT_RE.match(token):
         return token
     return _MAX_REPEAT_RE.sub(r"\1\1", token)
 

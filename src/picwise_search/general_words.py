@@ -175,7 +175,8 @@ _BY_NAMES: tuple[tuple[str, tuple[str, ...], str], ...] = (
     ("wall decor, wall decoration, wall decorations, wall hangings", ("wall art", "mirror", "wall clock", "wall light"), ""),
     ("outdoor toys, garden toys, outdoor play", ("trampoline", "swing set", "kids slide", "climbing frame", "playhouse"), ""),
     ("home fragrance, home scents, scents for home", ("candle", "reed diffuser", "wax melts"), ""),
-    ("office supplies", ("printer", "toner cartridge", "ink cartridge", "shredder", "office chair"), _LOOKING_FOR),
+    ("office supplies", ("printer", "toner cartridge", "ink cartridge", "office chair"), _LOOKING_FOR),
+    ("ball, balls, sports balls, sports ball", ("football", "golf balls", "gym ball", "tennis balls", "medicine ball", "basketball"), "What kind of ball?"),
 )
 _BY_NAME = {name.strip(): GeneralSearch(searches, ask) for names, searches, ask in _BY_NAMES for name in names.split(",")}
 

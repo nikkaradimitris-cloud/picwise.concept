@@ -294,5 +294,73 @@ class ShoesByTheirShortNamesTests(_Found):
             self.finds(shop, makers_in_full(typed), title)
 
 
+class AWordInsideAnotherNameTests(_Found):
+    def test_it_names_no_kind(self) -> None:
+        # On the site "mickey mouse" had listed 237 computer mice, "cricket ball" and "dragon ball" footballs, "moschino toy" 1,230 toys.
+        for query in ("mickey mouse", "minnie mouse", "peter pan", "cricket ball", "beach ball", "disco ball", "dragon ball figure", "stress ball", "ball pit",
+                      "moschino toy", "la petite robe noire", "tie dye", "tie clip", "cable knit", "cushion cut", "iron maiden", "waffle iron", "teething ring"):
+            with self.subTest(query=query):
+                self.assertIsNone(understand_product_query(query).concept_id)
+
+    def test_what_else_the_search_names_is_what_it_is_for(self) -> None:
+        for query, kind in (("mickey mouse t shirt", "t_shirt"), ("tie dye hoodie", "hoodie"), ("iron man lego", "lego"), ("tap shoes", "shoes"), ("piano stool", "stool"),
+                            ("ball pein hammer", "hammer"), ("cable knit jumper", "sweater"), ("cushion cut ring", "ring"), ("cast iron pan", "cookware"),
+                            ("ring doorbell", "doorbell"), ("sds chisel", "chisel")):
+            with self.subTest(query=query):
+                self.assertEqual(understand_product_query(query).concept_id, kind)
+
+    def test_the_thing_itself_is_found_as_before(self) -> None:
+        for query, kind in (("wireless mouse", "mouse"), ("football", "football"), ("golf ball", "golf_balls"), ("silk tie", "tie"), ("usb cable", "charging_cable"),
+                            ("seat cushion", "cushion"), ("steam iron", "iron"), ("frying pan", "frying_pan"), ("wedding ring", "ring"), ("silk robe", "dressing_gown"),
+                            ("kitchen tap", "tap"), ("toy car", "toy"), ("piano", "musical_keyboard")):
+            with self.subTest(query=query):
+                self.assertEqual(understand_product_query(query).concept_id, kind)
+
+    def test_no_question_is_asked_of_it(self) -> None:
+        shop = _shop((
+            ("Fixturon Plain T-Shirt", CLOTHES), ("Sampleworks Striped T-Shirt", CLOTHES),
+            ("Testmark Wireless Mouse", "Electronics > Electronics Accessories > Computer Components > Input Devices > Mice & Trackballs"),
+        ))
+        answer = select_provider_products_for_query("mickey mouse t shirt", shop, shown=12)
+        self.assertNotEqual(answer.status, "unsure_reading")
+        self.assertFalse([product.title for product in answer.selected_products if "Wireless" in product.title])
+
+
+class OneWordForTwoThingsTests(unittest.TestCase):
+    def test_what_stands_beside_it_says_which(self) -> None:
+        for query, kind in (
+            ("rattan pendant", "lamp"), ("black glass pendant", "lamp"), ("kitchen island pendants", "lamp"), ("gold pendant", "necklace"), ("pendant", "necklace"),
+            ("glass heart pendant", "necklace"), ("wooden pendant necklace", "necklace"),
+            ("hallway console", "table"), ("oak console with drawers", "table"), ("console with drawers", "table"), ("console", "game_console"), ("ps5 slim console", "ps5_console"),
+            ("white xbox console", "xbox_console"), ("mixing console", "audio_mixer"),
+            ("double ottoman", "bed"), ("ottoman king size", "bed"), ("end lift ottoman", "bed"), ("ottoman", "footstool"), ("storage ottoman", "footstool"), ("ottoman bench", "bench"),
+            ("driving iron", "golf_irons"), ("utility iron", "golf_irons"), ("steam iron", "iron"),
+            ("sds", "drill"), ("sds plus", "drill"), ("sds plus bits", "drill_bits"), ("ssd", "storage_drive"), ("ssds", "storage_drive"),
+            ("spiral flute tap", "tap_and_die"), ("metric tap", "tap_and_die"), ("cold water tap", "tap"),
+            ("120mm fan", "pc_cooling"), ("noctua fans", "pc_cooling"), ("argb fan", "pc_cooling"), ("cpu fan", "pc_cooling"), ("pc cooling", "pc_cooling"), ("aio cooler", "pc_cooling"),
+            ("ceiling fan", "ceiling_fan"), ("100mm fan", "fan"), ("120mm extractor fan", "extractor_fan"),
+            ("outdoor camera", "security_camera"), ("wifi camera", "security_camera"), ("security camera", "security_camera"), ("doorbell camera", "doorbell"),
+            ("dash camera", "dash_cam"), ("digital camera", "camera"), ("canon camera", "camera"), ("trail camera", "camera"),
+            ("short throw", "projector"), ("mobile workstation", "laptop"), ("workstation", "desktop_pc"), ("training bench", "weight_bench"), ("garden bench", "bench"),
+            ("tennis table", "game_table"), ("ear rings", "earrings"), ("vegetable chopper", "food_processor"), ("supersoft", "golf_balls"), ("supersoft blanket", "blanket"),
+            ("camera drone", "drone"), ("fan oven", "oven"), ("paintable downlight", "lamp"),
+        ):
+            with self.subTest(query=query):
+                self.assertEqual(understand_product_query(query).concept_id, kind)
+
+    def test_many_of_anything_is_no_food_processor(self) -> None:
+        for query, kind in (("multi coloured", None), ("multi pack", None), ("multi", None), ("multi coloured rug", "rug"), ("multi gym", "multi_gym"), ("multi tool", "multi_tool")):
+            with self.subTest(query=query):
+                self.assertEqual(understand_product_query(query).concept_id, kind)
+
+
+class ThreeLettersAlikeTests(unittest.TestCase):
+    def test_a_number_of_the_romans_and_a_size_stay_as_typed(self) -> None:
+        for same in ("black ops iii", "henry viii", "aaa batteries", "xxxl hoodie", "rocky iv"):
+            with self.subTest(query=same):
+                self.assertEqual(normalize_greeklish_and_typos(same), same)
+        self.assertEqual(normalize_greeklish_and_typos("coffeee table"), "coffee table")
+
+
 if __name__ == "__main__":
     unittest.main()

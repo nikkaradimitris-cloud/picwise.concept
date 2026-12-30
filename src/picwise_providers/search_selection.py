@@ -46,6 +46,7 @@ from picwise_nlu.concept_understanding import (
     understand_product_query,
     words_after_product_name,
 )
+from picwise_nlu.names_of_others import words_in_other_names
 from picwise_nlu.product_concepts import broader_concepts, get_product_concepts_by_id, get_qualifiers
 from picwise_nlu.sizes import carats_said, sides_said
 from picwise_taxonomy.comparison_rules import comparison_rule
@@ -3965,9 +3966,12 @@ def _unexplained_words(
         kind for kind in get_product_concepts_by_id() if concept_id in broader_concepts(kind)
     }
     brands: frozenset[str] | None = None
+    of_others = words_in_other_names(tuple(reading.tokens))
     found: list[str] = []
     for unit in units:
         if unit.known or any(_carries(unit, haystack) for haystack in haystacks):
+            continue
+        if of_others.intersection(unit.terms):
             continue
         if any(char.isdigit() for term in unit.terms for char in term):
             continue

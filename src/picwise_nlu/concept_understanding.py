@@ -64,6 +64,7 @@ from .everyday_words import kind_of_a_set, search_in_everyday_words, second_kind
 from .game_words import game_kinds, search_for_a_game
 from .english_number import english_other_number, english_word_in_other_number
 from .misspelling_variants import english_layout_text_to_greek
+from .names_of_others import names_another_thing
 from .sizes import lengths_as_one, size_as_one
 from .product_concepts import (
     broader_concepts,
@@ -1341,8 +1342,8 @@ def _understand_product_query(query: str, greek: bool) -> ConceptReading:
                 span.concept_id == "bed_linen" and tokens[span.start:span.end] == ("sheets",) and span.start > 0
                 and tokens[span.start - 1].isdigit() and int(tokens[span.start - 1]) >= 20
             )
-            # A "cast iron radiator" presses no clothes.
-            and not (span.concept_id == "iron" and span.start > 0 and tokens[span.start - 1] in {"cast", "wrought"})
+            # A "cast iron radiator" presses no clothes, "mickey mouse" is of no computer.
+            and not names_another_thing(tokens, span.start, span.end)
         ],
         later=True,
     )
@@ -4484,7 +4485,7 @@ def _joined_names_parted(query: str) -> str:
     makers = _BRAND_NAMES[0]
     parted = []
     for word in words:
-        if len(word) >= 7 and word.isalpha() and word.isascii() and word not in makers and word not in _NOT_TWO and not is_known_english_word(word):
+        if len(word) >= 7 and word.isalpha() and word.isascii() and word not in makers and word not in _NOT_TWO and word not in _COMMON_WORDS and not is_known_english_word(word):
             for at in range(3, len(word) - 2):
                 before, thing = word[:at], word[at:]
                 if thing in _THINGS_JOINED and (

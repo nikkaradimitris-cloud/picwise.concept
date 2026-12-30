@@ -125,7 +125,7 @@ mixer|KI||~mixer,~mixers,stand mixer,hand mixer,food mixer,~electric whisk,~elec
 hand_blender|KI||hand blender,immersion blender,stick blender|μίνι πίμερ,ραβδομπλέντερ
 blender|KI||blender,blenders,~smoothie maker,~smoothie makers|μπλέντερ
 mixer_grinder|KI||mixer grinder,mixer grinders,wet and dry grinder,wet and dry grinders,wet dry grinder,wet dry grinders|μύλος μπαχαρικών
-food_processor|KI||food processor,food processors|πολυμίξερ,~multi
+food_processor|KI||food processor,food processors|πολυμίξερ
 toaster|KI||toaster,toasters|φρυγανιέρα,φρυγανιέρες
 sandwich_toaster|KI||sandwich toaster,sandwich toasters,sandwich maker,sandwich makers,toastie maker,toastie makers,sandwich press,sandwich presses,panini press,panini presses|τοστιέρα,τοστιέρες
 kettle|KI||kettle,kettles,electric kettle|βραστήρας,βραστήρες

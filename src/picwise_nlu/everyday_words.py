@@ -495,6 +495,7 @@ _OF_A_TOP = (
     "charcoal|mustard|rust|tan|camel|sage|plum|emerald|turquoise|maroon|mauve|peach|aqua|lavender|fuchsia|chocolate|mocha|blush|taupe|ecru|wool|cashmere|"
     "jersey|fleece|leopard|zebra|tartan|gingham|paisley|checked|embroidered|beaded|embellished|fluffy|plain|basic|pretty|cute|nice|holiday|beach|"
     "chiffon|ribbed|denim|leather|halter|halterneck|bardot|corset|wrap|peplum|cami|strappy|asymmetric|backless|sheer|see through|off (?:the )?shoulder|one shoulder|"
+    "tie (?:front|neck|waist|back|side|dyed?)|knot(?:ted)? front|cable knit(?:ted)?|knitted|knit|smock(?:ed)?|"
     "cold shoulder|long sleeved?|short sleeved?|sleeveless|cropped|oversized|fitted|loose|summer|winter|autumn|spring|party|evening|festival|christmas|"
     "halloween|sparkly|glitter|floral|striped|stripe|leopard print|animal print|polka dot|frill|ruffle|puff sleeve|button up|smart|casual|dressy|"
     "(?:v|square|high|roll|boat|cowl|scoop|crew|round|plunge|funnel|turtle) ?neck|running|cycling|swim|ski|yoga|sports?|training|workout|pilates|dance"
@@ -506,6 +507,24 @@ _OF_A_LAMP = (
     "velvet|woven|seagrass|modern|contemporary|industrial|vintage|retro|rustic|farmhouse|coastal|nautical|art deco|scandi|scandinavian|boho|tiffany|"
     "moroccan|traditional|classic|luxury|designer|statement|unusual|quirky|decorative|dimmable|large|big|small|mini|home|house|"
     "kids|childrens|children's|nursery|boys|girls|stair|stairs|stairwell|staircase|loft|conservatory|lounge|office"
+)
+# What is said of a lamp that hangs and of no necklace's pendant, and what may stand beside it.
+_OF_A_LAMP_THAT_HANGS = (
+    "rattan|wicker|bamboo|rope|jute|woven|handwoven|seagrass|wood|wooden|walnut|oak|paper|fabric|linen|concrete|marble|plaster|ceramic|metal|iron|brass|"
+    "copper|chrome|nickel|glass|smoked|opal|ribbed|fluted|globe|dome|cone|cluster|led|dimmable|industrial|modern|minimalist|contemporary|traditional|"
+    "retro|scandi|scandinavian|nordic|boho|farmhouse|coastal|rustic|tiffany|art deco|large|big|ceiling|hanging|kitchen|island|breakfast bar|bar|dining|"
+    "room|table|living|bedroom|bathroom|hallway|hall|stairwell|office|outdoor|porch|cage|spider|multi"
+)
+_BESIDE_IT = "black|white|grey|gray|gold|silver|bronze|cream|beige|brown|pink|green|blue|navy|red|yellow|orange|matt|matte|antique|aged|brushed|satin|polished|clear|amber|small|mini|and"
+# What stands before "console" when a table is meant and no machine for games.
+_OF_A_CONSOLE_TABLE = (
+    "hallway|entryway|entrance|narrow|slimline|solid|oak|wood|wooden|walnut|pine|mango|reclaimed|marble|glass|mirrored|rattan|brass|chrome|rustic|"
+    "farmhouse|industrial|half moon|demi ?lune|sofa|living room|(?:\\d|one|two|three|four) drawers?"
+)
+# Where a camera watches, and how, when it takes no pictures of a holiday.
+_OF_A_CAMERA_THAT_WATCHES = (
+    "outdoor|outside|indoor|wi ?fi|wireless|home|house|garden|driveway|shed|garage|smart|pet|dog|cat|nanny|spy|hidden|battery|solar|night vision|ptz|"
+    "dome|bullet|cloud|floodlight|ring"
 )
 # What people wear, or wear on them, and so give: "watch for him", "slippers for dad" and "necklace for girlfriend" are for men and for women,
 # where a "mug for dad" is one that says so.
@@ -580,6 +599,38 @@ _SEARCH_SAYS = _FOR_WHOM + _rules(
     (r"(?<!\w)(xbox(?: one| series [xs])?|ps[345]|play ?station(?: [345])?|control|game) pads?(?!\w)|(?<!\w)joy ?pads?(?!\w)",
      lambda found: f"{'' if found.group(1) in (None, 'control', 'game') else found.group(1) + ' '}controller"),
     (r"(?<!\w)xbox (?:one(?: [xs])?|series [xs](?:[ /|&]+(?:and |or )?[xs])?) (?=(?:(?:wireless|wired|elite) )?controllers?(?!\w))", "xbox "),
+    # One word for two things. Every pair of words side by side in the titles, and some 340 phrases, typed as searches (looks 183 and 184, 30
+    # December 2026): "rattan pendant" listed necklaces, "hallway console" and "oak console" machines for games, "double ottoman" footstools,
+    # "driving iron" steam irons, "sds" and "sds plus" hard drives, "120mm fan" and "noctua fan" ceiling fans, "pc cooling" nothing.
+    (rf"\A(?=(?:\w+ )*?(?:{_OF_A_LAMP_THAT_HANGS}) (?:\w+ )*pendants?\Z)((?:(?:{_OF_A_LAMP_THAT_HANGS}|{_BESIDE_IT}|\d) )+)pendant(s?)\Z", r"\1pendant light\2"),
+    (rf"(?<!\w)((?:(?:{_OF_A_CONSOLE_TABLE}) )+)console(s?)(?! tables?)(?!\w)", r"\1console table\2"),
+    (r"\Aconsoles? with (drawers?|shel(?:f|ves)|storage)\Z", r"console table with \1"),
+    (r"(?<!\w)((?:small |super )?(?:single|double|king|queen)(?: size)?|kingsize|[3-6] ?ft(?: ?6(?:in)?)?|(?:end|side|gas|front)[- ]lift(?:[- ]up)?) ottomans?(?! (?:bed|beds|divan|storage bed|stool|footstool|bench|pouffe))(?!\w)",
+     r"\1 ottoman bed"),
+    (r"(?<!\w)ottomans? ((?:small |super )?(?:single|double|king|queen)(?: size)?|kingsize)(?! (?:bed|beds|divan))(?!\w)", r"\1 ottoman bed"),
+    (r"(?<!\w)(?<!golf )(utility|driving|hot metal|cavity back|muscle back) irons?(?!\w)", r"golf \1 irons"),
+    (r"(?<!\w)(sds(?: (?:plus|max))?) bits?(?!\w)", r"\1 drill bits"),
+    (r"\Asds(?: (plus|max))?(?: (?:tools?|hammers?))?\Z", lambda found: f"sds {found.group(1) + ' ' if found.group(1) else ''}hammer drill"),
+    (r"(?<!\w)((?:spiral |straight )?(?:flute|point)|hand|machine|metric|plug|bottoming|unc|unf|bsp|bsw|hss) taps?(?! (?:and|set|washers?|water))(?!\w)", r"\1 thread tap"),
+    # A computer's fans and coolers, by where they go, what they do or who makes them.
+    (r"(?<!\w)(?:computer|pc|cpu|gpu|processor) cooling(?: (?:fans?|systems?|kits?))?(?!\w)", "computer cooling system"),
+    (r"(?<!\w)(?:(?:cpu|processor|pc|computer|aio|all in one|liquid|water) )+(?:water |liquid )?coolers?(?!\w)",
+     lambda found: "cpu cooler" if not re.search(r"aio|all in one|liquid|water", found.group(0)) else found.group(0) if found.group(0).startswith("water") else "liquid cooler"),
+    (r"(?<!\w)(?:cpu|processor) fans?(?!\w)", "cpu cooler"),
+    (r"(?<!\w)computer fans?(?!\w)", "case fan"),
+    (r"(?<!\w)(?<!case )((?:(?:noctua|corsair|arctic|be quiet|lian li|phanteks|nzxt|thermaltake|pwm|a ?rgb|rgb|(?:80|92|120|140|200) ?mm) )+)fans?(?!\w)", r"\1case fan"),
+    # A camera that watches a door is no photographer's.
+    (r"(?<!\w)(?:doorbell cam(?:era)?s?|cam(?:era)?s? door ?bells?|door cam(?:era)?s?)(?!\w)", "video doorbell"),
+    (rf"(?<!\w)((?:(?:{_OF_A_CAMERA_THAT_WATCHES}) )+)cam(?:era)?s?(?! (?:bags?|straps?|cases?|lens|lenses|tripods?))(?!\w)", r"\1security camera"),
+    (r"(?<!\w)dash ?cameras?(?!\w)", "dash cam"),
+    # What the thing has or does, no second thing.
+    (r"(?<!\w)(?:camera (drones?)|fan (?:assisted )?(ovens?))(?!\w)", lambda found: found.group(1) or found.group(2)),
+    (r"(?<!\w)((?:ultra )?short|long|standard) throw\Z", r"\1 throw projector"),
+    (r"(?<!\w)mobile workstations?(?! laptop)(?!\w)", "mobile workstation laptop"),
+    (r"(?<!\w)(?:weights? )?(?:training|workout|exercise|fitness) bench(es)?(?!\w)", r"weight bench\1"),
+    (r"(?<!\w)(?<!table )tennis table(s?)(?!\w)", r"table tennis table\1"),
+    (r"(?<!\w)ear ring(s?)(?!\w)", r"earring\1"),
+    (r"(?<!\w)(?:(?:vegetable|veg|onion|food|salad|nut|garlic|electric|kitchen) )+choppers?(?!\w)", "chopper food processor"),
     # Few titles are of pedals alone; most come with their wheel.
     (r"(?<!\w)(?:gaming|driving|(?:sim )?racing|sim) pedals?(?!\w)", "racing wheel and pedals"),
 )

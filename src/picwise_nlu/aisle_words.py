@@ -225,7 +225,11 @@ _A_CLUB_BY_ITS_NUMBER_RE = re.compile(
     r"(?<!\w)([2-9]|11) ?(woods?|hybrids?|rescues?|irons?)(?= (?:golf )?clubs?\Z| (?:left|right|ladies|womens|mens)(?!\w)|\Z)"
 )
 # A ball asked for by its maker's line.
-_A_LINE_OF_BALLS_RE = re.compile(r"(?<!\w)(?:pro v1x?|chrome (?:soft|tour)|tp5x?|supersoft|ad333)(?!\w)")
+_A_LINE_OF_BALLS_RE = re.compile(
+    r"(?<!\w)(?:pro v1x?|chrome (?:soft|tour)|tp5x?|ad333|callaway supersoft)(?!\w)|"
+    # Alone, or in one of its colours: a "supersoft blanket" is a blanket.
+    r"\A(?:(?:white|yellow|red|orange|pink|green|blue|matte?|golf) )*supersoft(?: (?:max|matte?|splatter|white|yellow|red|orange|pink|green|blue|\d+|pack|dozen))*\Z"
+)
 _MAKERS_OF_WOOD_ROUTERS_RE = re.compile(
     r"(?<!\w)(?:bosch|makita|dewalt|trend|milwaukee|ryobi|draper|einhell|hikoki|erbauer|evolution|stanley|black and decker|festool|"
     r"woodworking|joinery|worktop|laminate|palm|plunge|trim)(?!\w)"

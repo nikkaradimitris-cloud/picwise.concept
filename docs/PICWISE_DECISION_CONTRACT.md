@@ -925,6 +925,12 @@ could not ask well, "vitamins" showed perfume, and "quilt cover" and "car cover"
 40. **Every general word has its kinds** (`general_words`): "storage", "home security", "pc parts", "gym clothes", "coats and jackets", "golf
     clothes", "motorcycle gear", "workwear" and some hundred names more are answered as "furniture" is: the first kind that has products,
     and a link to each of the others that has some. "Sportswear" had found adidas's line of that name, "pc parts" whole computers.
+41. **A kind's word inside another thing's name names nothing** (`names_of_others`): "mickey mouse", "cricket ball", "dragon ball", "tie dye",
+    "cushion cut", "moschino toy". The search is then for what the titles say; what else it names ("mickey mouse t shirt") is what it is for,
+    and no question is asked of the word. "Mickey mouse" had listed 237 computer mice.
+42. **One word for two things is told by what stands beside it** (`everyday_words`): a "rattan pendant" is a lamp and a "gold pendant" a necklace, a
+    "hallway console" a table, a "double ottoman" a bed, a "driving iron" golf's, a "120mm fan" a computer's, an "outdoor camera" a security
+    camera. A number of the Romans, a battery's size and a size of clothes keep their three letters ("black ops iii", "aaa", "xxxl").
 
 Pinned by `tests/test_picwise_everyday_words.py` (37 too), `tests/test_picwise_first_cards.py`, `tests/test_picwise_whom_it_is_for.py` and
 `tests/test_picwise_strict_kind_reading.py`; 24 to 27, 38 and 39 by `tests/test_picwise_words_of_30_december.py`, 40 by `tests/test_picwise_several_kinds.py`, 28 to 30 by
