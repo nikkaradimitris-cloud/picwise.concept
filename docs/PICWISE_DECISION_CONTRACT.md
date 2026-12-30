@@ -942,7 +942,7 @@ could not ask well, "vitamins" showed perfume, and "quilt cover" and "car cover"
     that say every word of it is that thing. "Michelin pilot sport 4" and "goodyear eagle f1" ended on "No products found", a pair of headphones
     being called "... Sport", with 230 of these tyres in stock; "draper expert" showed one in seven of its tools. They are answered with the
     kind those products are, or with the first of their kinds and the others to choose. Only where that word names no thing ("expert", "eagle"), or
-    is what the products are called; a tyre's title is its maker, its line and its size alone. Lamps of blue glass are no "blue light glasses", a
+    is what the products are called, or the search says their maker ("hp smart tank"); a tyre's title is its maker, its line and its size alone. Lamps of blue glass are no "blue light glasses", a
     badge no "gas mask", a cart's bag no "golf cart" (`picwise_nlu.product_nouns`, `_may_be_a_line`).
 46. **Every product that says every word of a search with its maker's name is in its answer** (`_select_products_by_words`): a golf shoe is no
     answer to "shoes", and is to its own name ("footjoy premiere series" had shown 799 others). Where three or more say every word and two in three
@@ -952,7 +952,7 @@ could not ask well, "vitamins" showed perfume, and "quilt cover" and "car cover"
     "cushion cut" and "wire stripping" ask which of their kinds is meant (`several_kinds._SAID_OF_THINGS`).
 47. **A search that names a maker is never answered without it** (`nearest_of_a_maker`): when it finds nothing, or only what another maker sells, it
     is answered with the maker's products that say the most of its words, and the note says which word none of them has: "dell xps", "hankook
-    kinergy 4s2", "puma suede classic", "nike blazer mid". By the maker's whole name ("laura ashley" is not Laura Biagiotti), and where nothing but
+    kinergy 4s2", "puma suede classic", "nike blazer mid". A person's first name is no maker ("laura ashley" is not Laura Biagiotti), and where nothing but
     that name is left, only when it opens the search ("union jack") and no other word names a thing of its own: "shark costume" is no vacuum
     cleaner. A word that products of several kinds say is no slip of a maker's name ("super mario", read as Marvo).
 

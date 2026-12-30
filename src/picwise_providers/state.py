@@ -1505,13 +1505,12 @@ def resolve_card_eligible_provider_feed_product_by_id(
 
 
 def maker_named(query: str) -> tuple[str, ...]:
-    """The words of a search that are the whole name of a maker of the catalogue, the longest name first; () when none are. The first name of
-    several ("christian", "laura") is no maker's: "laura ashley" is not Laura Biagiotti."""
+    """The words of a search that name a maker of the catalogue (`BrandReader.is_a_maker`), the longest name first; () when none do."""
     reader = search_brands()
     tokens = tuple(normalize_understanding_text(query).split())
     for size in range(min(len(tokens), 3), 0, -1):
         for start in range(len(tokens) - size + 1):
-            if reader.named_whole(tokens[start : start + size]):
+            if reader.is_a_maker(tokens[start : start + size]):
                 return tokens[start : start + size]
     return ()
 

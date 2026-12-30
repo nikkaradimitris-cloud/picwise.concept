@@ -342,6 +342,16 @@ class BrandSearch:
 # Endings of a company's name left out where the page names a brand ("Workwear Nation
 # Ltd" is "Workwear Nation"): not "Co", which "White & Co." is named by.
 _SHOWN_WITHOUT = frozenset("ltd limited plc inc llc gmbh uk".split())
+# The first names that makers' names begin with, and that say no maker alone.
+_FIRST_NAMES = frozenset(
+    "abbie adam agent alex alexander alice alfred amanda andrew anna anne annie anthony antonio ben betty billy bobbi bobby calvin carolina caroline "
+    "charles charlie charlotte christian christina clive daniel danny david dean diana donna dorothy eddie edward elizabeth ella emily emma emporio eric "
+    "estee frank franck fred gabriel george georgia gianni giorgio giuseppe grace guy hannah harry helena helly henry hugo issey jack jacques james jane "
+    "jean jennifer jenny jessica jimmy john johnny jonathan joseph juan judith julia julien justin karen karl kate katie kurt laura lauren leo leonard "
+    "liz louis lucy lulu marc maria marie mario mark martin mary matthew max michael miss molly monica naomi nicole nina oscar paloma patrick paul paula "
+    "peter philip philipp pierre rachel ralph ray rebecca richard robert roberto roger ronald rosie sally sam samuel sarah scott sean simon sophia sophie "
+    "stella steve steven ted thierry thomas tim tom tommy tony valentino vera victoria viktor vince vincent vivienne walter wilhelm william yves zadig".split()
+)
 
 
 def shown_name(name: str) -> str:
@@ -459,9 +469,17 @@ class BrandReader:
                     return answer, tuple(span)
         return None
 
-    def named_whole(self, words: Sequence[str]) -> bool:
-        """Whether the words are a brand's whole name, and no word that says how a product is alone ("white")."""
-        return self.brands.get(brand_key(spoken(" ".join(words)))) is not None and not (len(words) == 1 and _says_how(words[0]))
+    def is_a_maker(self, words: Sequence[str]) -> bool:
+        """Whether the words are a brand's whole name, or the beginning of one or several ("cobra", of "Cobra Golf"); not a word that says how a
+        product is ("white"), nor a person's first name that others begin with too: "laura ashley" is not Laura Biagiotti."""
+        text = spoken(" ".join(words))
+        if not text or (len(words) == 1 and _says_how(words[0])):
+            return False
+        if self.brands.get(brand_key(text)) is not None:
+            return True
+        if text in _FIRST_NAMES or len(brand_key(text)) < SLIP_WORD or any(is_known_english_word(word) or _says_how(word) for word in text.split()):
+            return False
+        return any(self._spoken[key].startswith(text + " ") for key in self._by_first.get(text.split()[0], ()))
 
     def alone(self, words: list[str], query: str) -> BrandAnswer | None:
         """The brands a search's words name alone: a brand's whole name, with the brands

@@ -4582,9 +4582,14 @@ _ADDED_TO_A_NAME = frozenset({"the", "golf", "uk", "ltd", "limited", "official"}
 
 
 def _maker_is_said(product: ProviderProduct, tokens: tuple[str, ...]) -> bool:
-    """Whether a search says the product's maker: its brand's words, or the title's first word where the shop gives no brand."""
-    maker = normalize_spec_text(str(product.brand or "").lower()).split() or normalize_spec_text(str(product.title or "").lower()).split()[:1]
-    return bool(maker) and (set(maker) - _ADDED_TO_A_NAME or set(maker)) <= set(tokens)
+    """Whether a search says the product's maker: its brand's words, or the word its title begins with where that is no common one, as a shop
+    may give no brand, or its own name for one."""
+    said = frozenset(tokens)
+    maker = frozenset(normalize_spec_text(str(product.brand or "").lower()).split())
+    if maker and (maker - _ADDED_TO_A_NAME or maker) <= said:
+        return True
+    first = (normalize_spec_text(str(product.title or "").lower()).split() or [""])[0]
+    return first in said and len(first) > 1 and not is_known_english_word(first) and not first.isdigit()
 
 
 def _may_be_a_line(word: str, concept_id: str) -> bool:
@@ -4880,7 +4885,10 @@ def _select_products_by_words(
         # "WWE 2K26": the word a game's name begins with is no kind of product, whatever shelf its shop keeps it on; nor the one it
         # ends with, where one machine alone has it ("mario kart world").
         readings = {}
-    elif readings and len(units) > 1 and carrying_all and _may_be_a_line(head.terms[0], concept_id):
+    elif readings and len(units) > 1 and carrying_all and (
+        # "Hp smart tank", "titleist players", "arctic liquid freezer": a maker's line may end in a thing's name.
+        _may_be_a_line(head.terms[0], concept_id) or 2 * sum(_maker_is_said(product, tokens) for product, _fields in carrying_all) > len(carrying_all)
+    ):
         # "Michelin pilot sport", "goodyear eagle", "yokohama ice guard": a pair of headphones called "... Sport" is what the last word
         # names, but the products that say all the words are tyres, 150 of them, and the page had said that nothing was found. "Draper
         # expert" and "stanley fatmax" showed one in seven of theirs, those whose shop gives no type: a line of tools is no thing either.
