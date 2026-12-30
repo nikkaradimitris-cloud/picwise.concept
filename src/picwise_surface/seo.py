@@ -146,6 +146,7 @@ _SHARE_WORDS = {
     "garden": "Garden",
     "home-appliances": "Home appliances",
     "toys-games": "Toys & games",
+    "tools": "Tools",
 }
 
 
