@@ -222,6 +222,18 @@ def main(root: str, memory: str, last_night: str = "") -> int:
     all_shops, less_since, more_since = {row[1] for row in after}, {row[1] for row in came_down}, {row[1] for row in went_up}
     print("FIGURES LETTER", json.dumps({"since": nights[christmas], "now": nights[today], "shops": len(all_shops), "lowered none": len(all_shops - less_since),
                                         "raised none": len(all_shops - more_since), "changed none": len(all_shops - less_since - more_since)}))
+    # The page's own file, ready to be kept as it is (`data/january_sales_2027.json`, its `about` and `run` apart).
+    trades = []
+    for name in sorted({department.get(row[0], "") for row in after} - {""}):
+        of_it = [row for row in after if department.get(row[0], "") == name]
+        if len({row[1] for row in of_it}) >= 5:
+            trades.append([slug_of[name], len({row[1] for row in of_it}), len({row[1] for row in of_it if change[row[0]] < 0}), len({row[1] for row in of_it if change[row[0]] > 0})])
+    print("FILE", json.dumps({
+        "friday": page["friday"], "until": page["until"], "before_christmas": page["before_christmas"], "now": page["now"], "apart": "car-tyres", "products": page["products"], "shops": page["shops"],
+        "cheaper": page["cheaper"], "cheaper_first_shop": (page["first_shop"] or ["", 0])[1], "dearer": page["dearer"], "dearer_first_shop": (page["dearer_first_shop"] or ["", 0])[1], "shops_cheaper": page["shops_cheaper"],
+        "since_christmas": {"shops": len(all_shops), "shops_still": len(all_shops - less_since - more_since), "shops_cheaper": len(less_since), "shops_dearer": len(more_since),
+                            "trades": sorted(trades, key=lambda line: -line[1])},
+        "departments": [line[:4] for line in page["departments"]]}))
     for name in sorted({department.get(row[0], "") for row in followed} - {""}):
         of_it = [row for row in followed if department.get(row[0], "") == name]
         cut, dear = [row for row in of_it if way[row[0]] < 0], [row for row in of_it if way[row[0]] > 0]
