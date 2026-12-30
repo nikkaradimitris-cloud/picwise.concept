@@ -13,7 +13,7 @@
 # The repository is public and so is this log: secrets and links never printed; counts, kinds, words of
 # titles and shops' names only.
 #
-# Run: look 152, what a shopper types for tools, golf, games, the kitchen and the home: what finds nothing, what finds something else
+# Run: look 153, what the catalogue holds of the things typed that found nothing
 name: The pages for Google, counted (read-only)
 on:
   push:
@@ -68,6 +68,8 @@ on:
       - 'deployment/server/earlier_candidates.json'
       - 'deployment/server/paying_kinds.json'
       - 'deployment/server/everyday_searches.json'
+      - 'deployment/server/look_stock_phrases.py'
+      - 'deployment/server/stock_phrases.json'
 permissions:
   contents: read
 concurrency:
@@ -168,23 +170,14 @@ jobs:
           persist-credentials: false
           ref: claude/pages-tools-golf
           path: new
-      - name: What a shopper types, on tonight's catalogue
+      - name: What the catalogue holds of what a shopper types
         env:
           PICWISE_PREPARED_CATALOGUE_FILE: ${{ runner.temp }}/look/catalogue.json.gz
-          PICWISE_LOOK_FIRST: "5"
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
-          at="$RUNNER_TEMP/look"
-          python3 deployment/server/look_page_candidates.py ask "$PWD/old" deployment/server/everyday_searches.json "$at/typed.json"
-          python3 - "$at/typed.json" <<'PY2'
-          import json, sys
-          for query, row in json.load(open(sys.argv[1])).items():
-              if not row.get("total"):
-                  print(f"Q|{query}|0|{row.get('state', row.get('failed', ''))}")
-                  continue
-              rest = (f"|not {','.join(row['unmatched'])}" if row["unmatched"] else "") + (f"|some {','.join(f'{term}:{count}' for term, count in row['partial'])}" if row["partial"] else "")
-              print(f"Q|{query}|{row['total']}{rest}|" + " ¦ ".join(row["first"]))
-          PY2
+          here="$PWD"
+          cd old
+          python3 "$here/deployment/server/look_stock_phrases.py" "$here/deployment/server/stock_phrases.json"
 
       - name: Remove the copies
         if: always()
