@@ -44,7 +44,6 @@ from picwise_nlu.concept_understanding import (
     title_past_its_brand,
     kinds_worn,
     understand_product_query,
-    what_goes_with_it,
     words_after_product_name,
 )
 from picwise_nlu.product_concepts import broader_concepts, get_product_concepts_by_id, get_qualifiers
@@ -4641,14 +4640,6 @@ def _ambiguous_selection(
     )
 
 
-def _said_as_one(tokens: tuple[str, ...], noun: str) -> re.Pattern[str] | None:
-    """What goes with a thing as a title names it, in either number: "kettle descaler", "Guitar Straps"."""
-    if len(tokens) < 2 or tokens[-1] != noun:
-        return None
-    pair = (re.escape(word[:-1] if len(word) > 3 and word.endswith("s") else word) + "(?:e?s)?" for word in tokens[-2:])
-    return re.compile(rf"(?<!\w){'[ -]'.join(pair)}(?!\w)", flags=re.IGNORECASE)
-
-
 def _select_products_by_words(
     reading: ConceptReading,
     tokens: tuple[str, ...],
@@ -4660,7 +4651,6 @@ def _select_products_by_words(
     shown: int = 0,
     min_price: float | None = None,
     max_price: float | None = None,
-    said_as_one: re.Pattern[str] | None = None,
 ) -> ProviderProductSelectionResult:
     """Price first for a search whose product PicWise did not understand (part 3b).
 
@@ -4738,8 +4728,7 @@ def _select_products_by_words(
             if kind_reading.names:
                 readings[i] = kind_reading
         if not any(kind_reading.as_noun for kind_reading in readings.values()):
-            # But a title that says the search's words as one is it, whatever follows: "Kettle Descaler Sachets".
-            readings = {i: read for i, read in readings.items() if said_as_one is not None and said_as_one.search(str(members[i][0].title or ""))}
+            readings = {}
     understood_concept = ""
     chosen: list[int] = []
     if head is not None and head.terms[0] in {"game", "games"} and len(units) > 1:
@@ -4942,7 +4931,7 @@ def select_provider_products_for_query(
         eligible, eligible_fields = catalogue.new_products, catalogue.new_fields
 
     if reading.understood:
-        by_kind = _select_products_for_concept(
+        return _select_products_for_concept(
             reading,
             eligible,
             eligible_fields,
@@ -4955,26 +4944,6 @@ def select_provider_products_for_query(
             brand=brand,
             brand_words=brand_words,
         )
-        noun = what_goes_with_it(reading)
-        if not noun or not by_kind.selected_products or not any(noun in str(term).lower().split() for term in by_kind.unmatched_query_terms):
-            return by_kind
-        # None of the kind has the word: "ring holder" had listed nine hundred rings, "not holder". What goes with a thing is looked
-        # for by its own words, and where the shops have none the page says so.
-        by_words = _select_products_by_words(
-            replace(reading, concept_id=None, fallback_concept_id=None),
-            tokens,
-            eligible,
-            eligible_fields,
-            safe_max=safe_max,
-            condition_request=condition_request,
-            shown=shown,
-            min_price=min_price,
-            max_price=max_price,
-            said_as_one=_said_as_one(tokens, noun),
-        )
-        if by_words.selected_products and not by_words.unmatched_query_terms and not by_words.understood_concept:
-            return by_words
-        return ProviderProductSelectionResult(status="insufficient_relevant_products", reason_codes=("insufficient_relevant_products", "what_goes_with_it"))
     return _select_products_by_words(
         reading,
         tokens,

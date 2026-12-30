@@ -3391,28 +3391,6 @@ def is_known_english_word(token: str) -> bool:
     return token in _lexicon().english_spellings or token in _known_english_words()
 
 
-# What stands after a thing's name and makes another thing of it: a ring holder is no ring, a kettle descaler no kettle. The titles are read
-# so too (`_head_of_text`: "Tab 11 Folio Case" on the tablets' shelf is a case).
-_GOES_WITH_IT = frozenset(
-    """
-    holder holders rack racks stand stands dish dishes dispenser dispensers organiser organisers organizer organizers reel reels nozzle nozzles bit bits
-    cloth cloths runner runners book books press hinge hinges peg pegs leg legs slat slats rail rails pad pads mat mats wheel wheels liner liners net nets
-    string strings inflator inflators pump pumps aerial aerials jack tips bumper bumpers footmuff brush brushes strap straps attachment attachments
-    accessory accessories descaler descalers cleaner cleaners filter filters refill refills remote remotes part parts spare spares handle handles knob knobs
-    lid lids pole poles guard guards bracket brackets clip clips hook hooks protector protectors sleeve sleeves tray trays cover covers case cases
-    surround surrounds stop stops mount mounts adapter adapters adaptor adaptors cushion cushions battery batteries charger chargers cable cables
-    box boxes seat seats
-    """.split()
-)
-
-
-def what_goes_with_it(reading: "ConceptReading") -> str:
-    """The noun of a search that asks for what goes with the thing named right before it: "holder" of "ring holder"; "" for any other
-    search ("drill with charger", "watch strap", a kind of its own; "jeans wide leg" and "dress thin straps" say how they are)."""
-    after = reading.words_after_name
-    return after[0] if reading.understood and len(after) == 1 and after[0] in _GOES_WITH_IT else ""
-
-
 def kinds_named_by_word(word: str) -> frozenset[str]:
     """The kinds whose English names hold this word: "coffee" is a word of coffee
     machines' names, so a "coffee grinder" may be no angle grinder."""

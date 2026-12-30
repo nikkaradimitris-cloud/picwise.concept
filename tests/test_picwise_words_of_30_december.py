@@ -13,9 +13,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "src"), str(ROOT), str(ROOT / "tests")]
 
-from picwise_nlu.concept_understanding import (  # noqa: E402
-    annotate_product_concepts, normalize_spec_text, understand_product_query, what_goes_with_it,
-)
+from picwise_nlu.concept_understanding import annotate_product_concepts, normalize_spec_text, understand_product_query  # noqa: E402
 from picwise_nlu.everyday_words import makers_in_full  # noqa: E402
 from picwise_nlu.typo_normalizer import normalize_greeklish_and_typos  # noqa: E402
 from picwise_providers.contracts import ProviderProduct  # noqa: E402
@@ -255,38 +253,6 @@ class MakersAndNamesTests(unittest.TestCase):
                 self.assertEqual(understand_product_query(query).concept_id, kind)
         # No computer's mouse has a trap.
         self.assertIsNone(understand_product_query("mouse trap").concept_id)
-
-
-KETTLES = "Home & Garden > Kitchen & Dining > Kitchen Appliances > Electric Kettles"
-
-
-class WhatGoesWithAThingTests(_Found):
-    SHOP = _shop((
-        *((f"Testmark Kettle 1.7L Model {number}", KETTLES) for number in range(4)),
-        ("Testmark Kettle Descaler Sachets", "Home & Garden > Household Supplies > Household Cleaning Supplies"),
-        ("Fixturon Gold Ring", "Apparel & Accessories > Jewelry > Rings"), ("Fixturon Silver Ring in a Gift Box", "Apparel & Accessories > Jewelry > Rings"),
-        ("Sampleworks 18V Drill with Charger", "Hardware > Tools > Drills"),
-    ))
-
-    def test_it_is_no_answer_to_a_search_for_the_other(self) -> None:
-        # "Ring holder" had listed nine hundred rings, "bike rack" bicycles and "router bits" the network's, each "not" what was asked.
-        for query in ("ring holder", "ring holders", "kettle stand", "drill stand"):
-            with self.subTest(query=query):
-                answer = select_provider_products_for_query(query, self.SHOP, shown=12)
-                self.assertEqual((answer.selected_products, answer.unmatched_query_terms), ((), ()))
-                self.assertIn("what_goes_with_it", answer.reason_codes)
-
-    def test_it_is_found_by_its_own_words_and_in_the_things_that_say_it(self) -> None:
-        self.finds(self.SHOP, "kettle descaler", "Descaler")
-        self.finds(self.SHOP, "ring box", "Gift Box")
-        self.finds(self.SHOP, "drill with charger", "Drill")
-        self.finds(self.SHOP, "gold ring", "Gold Ring")
-
-    def test_how_a_thing_is_asks_for_the_thing(self) -> None:
-        for query, noun in (("ring holder", "holder"), ("kettle descaler", "descaler"), ("bag strap", "strap"), ("jeans wide leg", ""), ("dress thin straps", ""),
-                            ("shirt long sleeve", ""), ("perfume bottle", ""), ("drill with charger", ""), ("watch strap", ""), ("desk drawers", "")):
-            with self.subTest(query=query):
-                self.assertEqual(what_goes_with_it(understand_product_query(query)), noun)
 
 
 class AWordOfSeveralThingsTests(unittest.TestCase):
