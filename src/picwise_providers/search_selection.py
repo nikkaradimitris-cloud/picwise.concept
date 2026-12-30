@@ -1634,6 +1634,8 @@ _FILTER_WORD_ALIASES = {
     "motorbike": ("motorcycle",),
     "motorcycle": ("motorbike",),
     "hdd": ("hard drive", "hard disk"),
+    # "Fake leather sofa": faux in a title.
+    "fake": ("faux", "artificial", "imitation"),
     "ultrawide": ("ultra-wide", "ultra wide"),
     # "Left handed driver": a golf club's title says "Hand:Left", a pair of scissors "Left Hand".
     "handed": ("hand",),
@@ -3809,6 +3811,15 @@ _DESCRIBING_WORDS = frozenset(
 _MEASURE_WORDS = frozenset(
     "size sizes pack packs pcs piece pieces pair pairs count litre litres liter liters ml inch inches".split()
 )
+# Shops a search may name after the thing, whose names say nothing else: "sofa john lewis" had answered with nothing, taken for the name of
+# another product. The page says that it could not match them.
+_OTHER_SHOPS = frozenset(
+    """
+    argos ikea john lewis amazon ebay currys dunelm dfs screwfix toolstation wickes homebase wilko aldi lidl tesco asda sainsburys sainsbury's
+    morrisons superdrug halfords asos primark matalan debenhams harrods selfridges wayfair sofology scs costco etsy temu shein aliexpress
+    hobbycraft smyths littlewoods
+    """.split()
+)
 _BRAND_NAMES: list[object] = [None, frozenset()]
 
 
@@ -3863,7 +3874,7 @@ def _unexplained_words(
         if any(char.isdigit() for term in unit.terms for char in term):
             continue
         word = unit.terms[-1]
-        if word in needs or word not in named or word in _MEASURE_WORDS or word in _DESCRIBING_WORDS:
+        if word in needs or word not in named or word in _MEASURE_WORDS or word in _DESCRIBING_WORDS or word in _OTHER_SHOPS:
             continue
         if brands is None:
             brands = _catalogue_brand_names(eligible_fields)

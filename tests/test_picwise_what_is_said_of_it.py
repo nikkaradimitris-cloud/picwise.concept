@@ -47,6 +47,11 @@ class SaidOfItTests(_Found):
                 self.assertEqual(understand_product_query(typed).concept_id, "printer_paper")
         self.assertEqual(understand_product_query("white sheets").concept_id, "bed_linen")
 
+    def test_another_shops_name_is_no_other_thing(self) -> None:
+        # It names no other product: the sofas, and the page says which words it could not match.
+        self.finds(self.SHOP, "sofa john lewis", "Sofa")
+        self.finds(self.SHOP, "dining table ikea", "Dining Table")
+
     def test_the_shape_of_a_letter(self) -> None:
         for typed in ("l shaped sofa", "l shape sofa", "l-shaped corner sofa"):
             self.finds(self.SHOP, typed, "L-Shaped")
