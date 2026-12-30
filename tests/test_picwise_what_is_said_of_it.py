@@ -47,6 +47,14 @@ class SaidOfItTests(_Found):
                 self.assertEqual(understand_product_query(typed).concept_id, "printer_paper")
         self.assertEqual(understand_product_query("white sheets").concept_id, "bed_linen")
 
+    def test_a_laptop_with_its_parts_is_a_laptop(self) -> None:
+        for typed, kind in (
+            ("16gb ram laptop i7 ssd", "laptop"), ("laptop i7 ssd", "laptop"), ("gaming pc rtx 4060 ssd", "desktop_pc"), ("laptop ssd", "storage_drive"),
+            ("ssd for laptop", "storage_drive"), ("laptop ram 16gb", "ram_memory"), ("1000w router 1/2 inch", "wood_router"), ("wifi 6 router", "router"),
+        ):
+            with self.subTest(typed=typed):
+                self.assertEqual(understand_product_query(typed).concept_id, kind)
+
     def test_another_shops_name_is_no_other_thing(self) -> None:
         # It names no other product: the sofas, and the page says which words it could not match.
         self.finds(self.SHOP, "sofa john lewis", "Sofa")

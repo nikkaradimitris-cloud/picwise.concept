@@ -2092,6 +2092,8 @@ def _in_words_too(number: str) -> str:
 
 _A_SIZE_OF_TWO_FIGURES_RE = re.compile(r"^\d{2,4}$")
 _SIDES_OF_A_BODY = {"waist": "w", "leg": "l", "chest": "c", "collar": ""}
+_WITH_A_WAIST = frozenset({"jeans", "trousers", "shorts", "leggings", "joggers"})
+_WAIST_AND_LEG_RE = re.compile(r"^w?(\d{2})[/x]l?(\d{2})$")
 
 
 def _size_of_a_side(number: str, said: str) -> str:
@@ -2435,7 +2437,8 @@ def _filter_units(
             )
             index += taken
             continue
-        sides = sides_said(word, one_way=kind in _HUNG, of_a_bed=kind in _BED_KINDS)
+        # Of trousers "32x34" is a waist and a leg, below.
+        sides = "" if kind in _WITH_A_WAIST else sides_said(word, one_way=kind in _HUNG, of_a_bed=kind in _BED_KINDS)
         if sides:
             # "135x190 mattress": the two sides however the title writes them, "135cm by 190cm".
             units.append(
@@ -2556,6 +2559,22 @@ def _filter_units(
                 )
             )
             index += 2
+            continue
+        both = _WAIST_AND_LEG_RE.match(word) if kind in _WITH_A_WAIST else None
+        if both or kind and word in _SIDES_OF_A_BODY and _A_SIZE_OF_TWO_FIGURES_RE.match(following):
+            # "32/34 jeans", "waist 32 leg 34": each side by the size a title gives it.
+            sides_asked = (("waist", both.group(1)), ("leg", both.group(2))) if both else ((word, following),)
+            for said, size in sides_asked:
+                units.append(
+                    _FilterUnit(
+                        display=f"{said} {size}",
+                        terms=(said, size),
+                        pattern=re.compile(_size_of_a_side(size, said), flags=re.IGNORECASE | re.DOTALL),
+                        known=True,
+                        fields=_TITLE_ALONE,
+                    )
+                )
+            index += 1 if both else 2
             continue
         if kind and _A_SIZE_OF_TWO_FIGURES_RE.match(word) and following in _SAID_OF_A_SIZE and (word, following) not in apart:
             units.append(

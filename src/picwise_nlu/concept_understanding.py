@@ -946,6 +946,8 @@ _COMPUTERS = frozenset(
 )
 _PARTS_WITH_A_CAPACITY = {"ram_memory": _COMPUTERS, "storage_drive": _COMPUTERS, "graphics_card": _COMPUTERS}
 _CAPACITY_RE = re.compile(r"^\d+(?:[.,]\d+)?(?:gb|tb)$")
+# What a search says of a computer and never of a disk or a memory: "laptop i7 ssd" is a laptop.
+_OF_A_COMPUTER_RE = re.compile(r"^(?:i[3579]|ryzen|celeron|pentium|athlon|xeon|rtx|gtx|m[1-5])$")
 # What "ram" may stand beside in a search and still name the memory itself, with the name of a brand
 # ("corsair 16gb ram"). With any other word, a model's, the products that carry the words say what is
 # meant: "elitebook 16gb ram" is the laptops.
@@ -1022,7 +1024,10 @@ def _pick_head(spans: list[_Span], tokens: tuple[str, ...], cut: int | None = No
         for place in range(len(before) - 1, 0, -1):
             # From the last name back over the parts told by a capacity, to what they are part of.
             part, wholes = before[place], _PARTS_WITH_A_CAPACITY.get(before[place].concept_id, frozenset())
-            if not wholes or not any(_CAPACITY_RE.match(token) for token in tokens[max(0, part.start - 2) : part.start]):
+            if not wholes or not (
+                any(_CAPACITY_RE.match(token) for token in tokens[max(0, part.start - 2) : part.start])
+                or any(_OF_A_COMPUTER_RE.match(token) for token in tokens)
+            ):
                 break
             if before[place - 1].concept_id in wholes and before[place - 1].concept_id != part.concept_id:
                 return before[place - 1]
@@ -4440,6 +4445,7 @@ _SAID_IN_OTHER_WORDS = tuple(
         (r"sandles?", "sandals"),
         # A router told by its collet cuts wood; the network's has no inches.
         (r"((?:1/2|1/4|3/8)(?:\"| ?in(?:ch)?)?) router", r"\1 wood router"),
+        (r"(?<!wood )router(?= (?:.* )?(?:1/2|1/4|3/8)(?:\"| ?in(?:ch)?)?(?!\w))", "wood router"),
         # A table for so many is one of so many seats.
         (
             r"((?:tables?|sofas?|sets?|couch|bench|furniture)) (?:for|that seats?|seats?)(?: up to)? (\d{1,2}|two|four|six|eight|ten)"

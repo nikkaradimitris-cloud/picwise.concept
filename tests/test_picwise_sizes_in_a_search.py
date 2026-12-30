@@ -155,6 +155,8 @@ class NumbersTests(_Found):
         self.finds(shop, "32 waist trousers", "Waist:32", '32" / Pink')
         self.finds(shop, "34 leg trousers", "Length:34")
         self.finds(shop, "36 waist trousers", "Width:36")
+        for typed in ("waist 32 leg 34 trousers", "32/34 trousers", "trousers 32x34", "32 waist 34 leg trousers"):
+            self.finds(shop, typed, "Waist:32")
         self.finds(shop, "180 tall bookcase", "180cm")
         self.finds(shop, "56 degree sand wedge", "Loft:56")
         for typed in ("18 carat gold ring", "18ct gold ring", "18k gold ring"):
