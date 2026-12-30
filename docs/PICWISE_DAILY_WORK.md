@@ -78,10 +78,10 @@ manager decides, unless it is money, an account or a legal text):
    (Awin, «API Credentials») and paste it into GitHub's secret `AWIN_API_TOKEN`, never in a chat or a file. Then the
    general manager carries it to the server (the next push to the site's branch: `server-deploy.yml` writes it into
    the server's environment) and checks that the offers and the joined shops' list read with it.
-5. January's posts, about two weeks a yes («The posts in batches» below): 4 to 16/1, seven reels and twelve pins, the picture
-   `2027-01-overview/2027-01-04-to-16-overview.jpg` on `claude/social-posts-files`: **asked in the message of 30/12** («7 βίντεο
-   και 12 καρφίτσες για 4 με 16/1, να βγουν;»), sooner than the campaign's doc said (3/1), a line being free; without an answer
-   once more on 1/1, for the first goes out on 4/1. 18 to 30/1, `2027-01-overview/2027-01-18-to-30-overview.jpg`, about 15/1.
+5. January's posts, about two weeks a yes («The posts in batches» below). **4 to 16/1: answered, «Ναι να βγούν», 31/12, 00:32 Athens** (seven reels and
+   twelve pins, the picture `2027-01-overview/2027-01-04-to-16-overview.jpg` on `claude/social-posts-files`): scheduled that night by the chat of his Project
+   «General manager», but the three that say the night's figures (6/1 on both networks, the reel of 9/1), which the day's work draws and schedules on 5/1.
+   Not asked again. 18 to 30/1, `2027-01-overview/2027-01-18-to-30-overview.jpg`, about 15/1.
 6. A free listing at AlternativeTo (an account on mysubby.cloud@gmail.com: his), proposed in the campaign's doc for 3/1.
 7. The price-drop notice he asked for on 9/12, on the visitor's own device (step 6 below): built and tried since 28/12
    behind its switch, off, in the site's code. Its words, its look and one sentence of the privacy page are his: «Η ειδοποίηση
