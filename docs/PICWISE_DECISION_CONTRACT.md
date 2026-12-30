@@ -903,8 +903,9 @@ could not ask well, "vitamins" showed perfume, and "quilt cover" and "car cover"
 35. **A narrower name in a title answers the wider word of a search** (`picwise_providers.own_names`): for furniture and lamps an oak or
     walnut table is a wooden one, a velvet sofa a fabric one, a steel bed a metal one; for them and for what is worn, navy is blue,
     charcoal grey, burgundy red. "Wooden table" had found 26 tables and missed 402. Not what only looks so ("oak effect"), nor a thing
-    whose legs alone are of it. A tone asks for that tone: "dark blue" is navy too, "light blue" is not. **"Real leather" is no faux**;
-    a plain "leather bed" asks for no more than the shops mean by it (20 of the 24 are faux, and their titles say so).
+    whose legs alone are of it. A tone asks for that tone: "dark blue" is navy too, "light blue" is not. **"Real leather" is no faux**,
+    nor are "leather shoes" or a "leather belt", unless none of leather has the words; a plain "leather bed" asks for no more than the
+    shops of furniture mean by it (20 of the 24 are faux, and their titles say so).
 
 Pinned by `tests/test_picwise_everyday_words.py`, `tests/test_picwise_first_cards.py`, `tests/test_picwise_whom_it_is_for.py` and
 `tests/test_picwise_strict_kind_reading.py`; 24 to 27 by `tests/test_picwise_words_of_30_december.py`, 28 to 30 by

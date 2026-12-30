@@ -18,6 +18,7 @@ SOFAS = "Furniture > Sofas"
 TABLES = "Furniture > Tables > Dining Tables"
 JUMPERS = "Clothing > Jumpers"
 CHAIRS = "Furniture > Chairs"
+SHOES = "Apparel & Accessories > Shoes"
 
 
 def _titles(products, search: str) -> list[str]:
@@ -100,6 +101,17 @@ class OwnNamesTests(unittest.TestCase):
         self.found(self.SOFAS, "leather sofa", "Leather Sofa Tan", "Faux Leather Sofa Black", "Leather Look Sofa White")
         for search in ("faux leather sofa", "fake leather sofa", "vegan leather sofa", "pu leather sofa", "leather look sofa"):
             self.found(self.SOFAS, search, "Faux Leather Sofa Black", "Leather Look Sofa White")
+
+    def test_leather_that_is_worn_is_leather(self) -> None:
+        rows = (("Fixturon Shoes Leather Black", SHOES, "Shoes"), ("Fixturon Shoes Faux Leather Black", SHOES, "Shoes"), ("Fixturon Shoes Faux Leather Red", SHOES, "Shoes"),
+                ("Fixturon Shoes Canvas Red", SHOES, "Shoes"))
+        shoes = _shop(rows)
+        self.found(shoes, "leather shoes", "Shoes Leather Black")
+        self.found(shoes, "black leather shoes", "Shoes Leather Black")
+        # None of leather is red: the faux one is, and its title says what it is of.
+        self.found(shoes, "red leather shoes", "Shoes Faux Leather Red")
+        self.found(_shop(rows[1:]), "leather shoes", "Shoes Faux Leather Black", "Shoes Faux Leather Red")
+        self.found(shoes, "faux leather shoes", "Shoes Faux Leather Black", "Shoes Faux Leather Red")
 
     def test_only_of_what_can_be_so(self) -> None:
         worn = frozenset({"sweater"})

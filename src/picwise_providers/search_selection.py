@@ -80,7 +80,7 @@ from .variant_names import (
     variant_values,
 )
 from .product_identity import same_product_key
-from .own_names import NO_LEATHER, NOT_OF_IT, OF_LEATHER, TONES_OF_A_COLOUR, own_names, own_names_of_two
+from .own_names import CARRIED, NO_LEATHER, NOT_OF_IT, OF_LEATHER, TONES_OF_A_COLOUR, own_names, own_names_of_two
 from .title_colours import COLOURS, first_colours, maker_with_a_colour
 from .product_condition import (
     non_new_condition,
@@ -2525,18 +2525,20 @@ def _filter_units(
             )
             index += 2
             continue
-        if following == "leather" and word in _REAL:
-            # "Real leather sofa": faux leather is none, whatever stands beside the word. A plain "leather bed" asks for no more than the
-            # shops mean by it: 20 of the 24 are faux and say so, the other four day beds of £9,600 and more (30 December 2026).
+        real = following == "leather" and word in _REAL
+        if real or word == "leather" and ("leather",) not in apart and _FAUX.isdisjoint(filters) and (kind in kinds_worn() or kind in CARRIED):
+            # "Real leather sofa", and "leather shoes" or a "leather belt": faux leather is none, whatever stands beside the word. A plain
+            # "leather bed" asks for no more than the shops of furniture mean by it: 20 of the 24 are faux and say so, the other four day
+            # beds of £9,600 and more (30 December 2026).
             units.append(
                 _FilterUnit(
-                    display=f"{sources.get(word, word)} {sources.get(following, following)}",
-                    terms=(word, following),
+                    display=f"{sources.get(word, word)} {sources.get(following, following)}" if real else sources.get(word, word),
+                    terms=(word, following) if real else (word,),
                     pattern=re.compile(OF_LEATHER, flags=re.IGNORECASE | re.DOTALL),
                     known=True,
                 )
             )
-            index += 2
+            index += 2 if real else 1
             continue
         if (word, following) not in apart and (word in _FAUX and following == "leather" or word == "leather" and following in {"effect", "look"}):
             # "Vegan leather bag", "fake leather sofa": what shops call faux, PU or leather look.
@@ -3770,8 +3772,14 @@ def _select_products_for_concept(
             haystack = _haystack(row[1])
             if id(row[0]) not in held and all(_carries(unit, haystack) for unit in units):
                 members, haystacks = [*members, row], [*haystacks, haystack]
+    faux_too: frozenset[tuple[str, ...]] = frozenset()
+    if any(unit.terms == ("leather",) for unit in units) and not any(all(_carries(unit, haystack) for unit in units) for haystack in haystacks):
+        # None of leather has all the words: what the shops call faux leather, where it has them.
+        said = units_of(frozenset({("leather",)}), in_turn=in_turn)
+        if any(all(_carries(unit, haystack) for unit in said) for haystack in haystacks):
+            units, faux_too = said, frozenset({("leather",)})
     members, haystacks = _for_whom_asked(units, members, haystacks, concept_id, tuple(reading.tokens))
-    nowhere = frozenset(
+    nowhere = faux_too | frozenset(
         unit.terms
         for unit in units
         if (unit.terms in _PAIRS_READ_APART or _a_size_before_a_name(unit.terms, reading))

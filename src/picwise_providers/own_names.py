@@ -21,7 +21,7 @@ OF_THE_HOUSE = frozenset(
     """.split()
 )
 _CLOTHS_OF_THE_HOUSE = frozenset("curtains cushion rug blanket bedspread bed_linen bedding towels sofa_cover pillowcase".split())
-_CARRIED = frozenset("bag handbag backpack waist_bag wallet belt suitcase makeup_bag laptop_bag".split())
+CARRIED = frozenset("bag handbag backpack waist_bag wallet belt suitcase makeup_bag laptop_bag watch_strap".split())
 
 _WOODS = "oak|walnut|pine|beech|birch|teak|mahogany|acacia|rubberwood|sheesham|hardwood|plywood"
 # What only looks so ("Oak Effect", "Walnut Finish", "Wood-Look"), or only its legs are ("Glass Table with Oak Legs").
@@ -79,7 +79,7 @@ OF_LEATHER = rf"\A(?!.*(?<!\w)(?:{NO_LEATHER})(?!\w)).*(?<!\w)leather(?!\w)"
 
 
 def _of_a_colour(kind: str, worn: frozenset[str]) -> bool:
-    return kind in worn or kind in OF_THE_HOUSE or kind in _CLOTHS_OF_THE_HOUSE or kind in _CARRIED
+    return kind in worn or kind in OF_THE_HOUSE or kind in _CLOTHS_OF_THE_HOUSE or kind in CARRIED
 
 
 def own_names(word: str, kind: str, search: tuple[str, ...], worn: frozenset[str]) -> str:
