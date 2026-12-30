@@ -63,7 +63,7 @@ search the page answers (`query`), the page above it (`under`), the heading that
   and in centimetres, linked to its own page, and the European ones apart; a size's own page begins with
   what the size is ("A king size mattress is 150 × 200 cm (5ft × 6ft 6in).").
 - **What a shopper has to know first** (`page_guides`, 15 pages since 27/12, 41 since the release of 30/12, 56 since
-  the second one of that night): a few lines and one table, on the page
+  the second one of that night, 61 since the third): a few lines and one table, on the page
   of the thing alone: ring sizes in millimetres, necklace lengths, what size of watch suits a wrist, what parfum and
   eau de toilette mean, how high a pendant light hangs, what chandelier suits a table, which lights may go where in a
   bathroom, lumens for watts, the height of a bar stool, the size of a dining table, will the sofa go through the
@@ -81,20 +81,24 @@ search the page answers (`query`), the page above it (`under`), the heading that
   (`claude/look-google-pages`, read-only). A page is written in the tree with 8 products or more (10 at
   the third level, 12 at the fourth), of 2 shops or more, no word of its search unmatched, no shop with more
   than 95% of them (80% under 20 products), no twin (85% or more of its products another page's), and its
-  first products read by eye. It stays with Google while it has 4 (`KEEP_PRODUCTS`); under that it answers,
+  first products read by eye. **A kind one company alone sells** (tools: Tooled Up and My Tool Shed; golf: Discount Golf Store; games:
+  ShopTo.Net), since batch 4, has a page with 20 products or more when the page says what the shop's own does not: what the kind costs by
+  the fact it is chosen by (voltage, disc, drive, loft, console: `title_facts`), by maker, what moved in 30 nights, or a guide; it says
+  whose the products are. A page stays with Google while it has 4 (`KEEP_PRODUCTS`); under that it answers,
   says `noindex` and leaves the sitemap and the site's links until they are back.
 - **The batches:** `open` in the file is the last batch open. A page of a later batch is nowhere: neither
   served, linked nor in the sitemap. Batch 1, 462 pages, since 26/12. Batch 2, 90, since 27/12: what the
   search's mend of 27/12 made possible (watches and jewellery by kind, metal, stone and maker, perfumes by
   size and maker, storage beds by size). Batch 3, 226, since 30/12 (02:10 Athens): clothes and shoes, the garden,
-  home appliances, toys and games, more lights, jewellery by stone and shape, scents by whom they are for. Batch 4,
-  253 of computers and their parts, waits (it was batch 3 until 28/12): nearly all their
-  products are Back to the Office's, and the few of a second shop were GamingKit's, left out on 27/12
-  because its prices leave the VAT out; they open when a second shop of computers comes in whose prices are
-  the ones a buyer pays. Batch 5, 443, waits: the 422 sizes and seasons of tyres, whose two shops are one
-  company's, nine computer pages, eight kinds of mattress that are all The Sleep People's, and four of batch 3 that
-  the last look before it opened found short; they open
-  when a second company's products come in, or once Google has read the first ones well. Of the first batch
+  home appliances, toys and games, more lights, jewellery by stone and shape, scents by whom they are for. Batch 4, 123, since 30/12
+  (03:54 Athens): tools, a department of its own; golf equipment, a page without products that holds the kinds of golf (putting mats and
+  training aids of batch 3 with them); video games by console; safes. Batch 5, 90, written and closed: clothes by whom they are for and by
+  colour, more lights and jewellery, the perfume houses, each of two companies. Batch 6, 253 of computers and their parts, waits: nearly
+  all their products are Back to the Office's, and the few of a second shop were GamingKit's, left out on 27/12 because its prices leave
+  the VAT out; they open when a second shop of computers comes in whose prices are the ones a buyer pays. Batch 7, 442, waits: the 422
+  sizes and seasons of tyres, whose two shops are one company's, nine computer pages, eight kinds of mattress that are all The Sleep
+  People's, and three of batch 3 that the last look before it opened found short; they open when a second company's products come in, or
+  once Google has read the first ones well. Of the first batch
   102 pages are one company's alone or nearly (46 of tyres, 19 of mattresses, 37 of computers and lights):
   they stay, an address is for ever, and say whose the products are.
 - **A page of one shop** says its name in the first line ("269 laptops listed in stock by one UK shop, Back

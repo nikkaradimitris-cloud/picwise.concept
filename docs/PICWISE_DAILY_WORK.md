@@ -240,19 +240,21 @@ limit, 91 pages answered).
    maker, storage beds by size: opened on 27/12 after 09:30 by the session of his Project (`open` 2 in
    `data/category_pages.json`, nothing prepared; branch `claude/pages-batch-2-golf`), with every page saying
    more of its products. **Batch 3, 226 pages, open since 30/12 (02:10 Athens)**: clothes and shoes, the garden, home
-   appliances, toys and games, more lights and jewellery, scents. **Batch 4, 253, closed until a second shop of computers
-   comes in whose prices are the ones a buyer pays** (GamingKit, left out on 27/12, was the second of nearly all of them;
-   it was batch 3 until 28/12). **Batch 5,
-   443, closed until a second company's products come in or Google has read the first ones well:** the 422
-   sizes and seasons of tyres, whose two shops are one company's (Delticom), nine computer pages nearly all
-   of one shop, eight kinds of mattress all of one maker's (its four shops here: `shop_names.company_of`), four of batch 3
-   found short before it opened.
+   appliances, toys and games, more lights and jewellery, scents. **Batch 4, 123 pages, open since 30/12 (03:54 Athens, `13b1901`)**: tools (a department of its own), golf and video
+   games, safes: the shops that pay (his word of 25/12, 14:24). Nearly all their products are one company's, so the rule is another
+   there (the specification's section 0). **Batch 5, 90 pages, written and closed (`claude/pages-clothes-scents`, `93ce87a`): opens
+   when Google has read most of batch 3** (its count of the /uk/ pages read, in the health run; at the earliest 1 January, the
+   batch asked once more that night): clothes by whom they are for and by colour, more lights and jewellery, the perfume houses.
+   **Batch 6 (4 until 30/12), 253, closed until a second shop of computers comes in whose prices are the ones a buyer pays**
+   (GamingKit, left out on 27/12, was the second of nearly all of them). **Batch 7, 442, closed until a second company's products
+   come in or Google has read the first ones well:** the 422 sizes and seasons of tyres, whose two shops are one company's
+   (Delticom), nine computer pages nearly all of one shop, eight kinds of mattress all of one maker's (its four shops here:
+   `shop_names.company_of`), three of batch 3 found short before it opened.
    Once a week the pages that wait are asked again on the night's catalogue
    (`look_page_tables.py` on `claude/look-google-pages`): those that now have 8 products of 2 companies, none
-   over 95% of them, go to an open batch. ShopTo.Net, a shop that pays and sells computers' parts, is due
-   the night of 27/12. **Then:** tools, garden, lighting again and golf, as My Tool Shed, Lights.co.uk and Discount Golf
-   Store come in: the shops that pay first (his word of 14:24), the candidates asked anew; kitchen,
-   appliances, toys and fashion (first the coarse words on T-shirts and hoodies are put to him). Each morning: the look from
+   over 95% of them, go to an open batch. **Then:** the kitchen
+   (its pans, mugs and small machines are Geepas's alone, not joined: a page when a second company sells them or 20 products are there),
+   and the kinds of the next shops that pay. Each morning: the look from
    outside (`check_site_pages.py`) reads 60 of the pages in the sitemap; one that says `noindex` or does not
    answer is a limit. After each batch, Search Console (his; its figures cannot be read from a session since
    Supermetrics' trial ended on 30/11).
