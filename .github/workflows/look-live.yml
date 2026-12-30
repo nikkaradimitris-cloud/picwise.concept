@@ -1,7 +1,7 @@
 # What a visitor reads on the live site, asked from GitHub's runner: before and after a release. Read-only; no key, no
 # server, no shop's link. Run again: change the "Run" line and push claude/look-live.
 #
-# Run: 2026-12-30 07:05, the hourly look that the site answers
+# Run: 2026-12-30 08:40, the hourly look that the site answers
 name: The live site, as a visitor reads it (read-only)
 on:
   push:

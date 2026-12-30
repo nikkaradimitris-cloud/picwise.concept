@@ -35,7 +35,16 @@ def main(asked: list[str]) -> int:
             print(f"L|{item}|{type(error).__name__} {getattr(error, 'code', '')}")
             continue
         took = time.monotonic() - began
-        if path == "/sitemap.xml":
+        if path == "/robots.txt":
+            print(f"L|{item}|{status}|{len(page)} letters|{took:.2f} s")
+            print("   " + "\n   ".join(line for line in page.splitlines() if line.strip()))
+            time.sleep(1.0)
+            continue
+        if path == "/favicon.ico":
+            print(f"L|{item}|{status}|{answer.headers.get('Content-Type')}|{answer.headers.get('Content-Length')} bytes|{took:.2f} s")
+            time.sleep(1.0)
+            continue
+        if path.startswith("/sitemap"):
             days: dict[str, int] = {}
             for day in re.findall(r"<lastmod>(.*?)</lastmod>", page):
                 days[day] = days.get(day, 0) + 1
