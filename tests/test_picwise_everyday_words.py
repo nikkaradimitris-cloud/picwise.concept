@@ -19,7 +19,7 @@ from picwise_nlu.concept_understanding import (
 from picwise_nlu.everyday_words import kind_of_a_set, name_of, second_kind
 from picwise_nlu.product_concepts import broader_concepts, get_product_concepts_by_id
 from picwise_providers.ai_shelves import checked_kinds, key_of
-from picwise_providers.brand_list import BrandAnswer
+from picwise_providers.brand_list import BrandAnswer, BrandReader, build_brand_list
 from picwise_providers.contracts import ProviderProduct
 from picwise_providers.search_selection import select_provider_products_for_query
 from picwise_providers.title_colours import first_colours
@@ -493,6 +493,13 @@ class ASearchTests(unittest.TestCase):
             with self.subTest(query=query):
                 answer = select_provider_products_for_query(query, products, shown=12)
                 self.assertEqual({product.title for product in answer.selected_products}, titles)
+
+        # The maker asked for makes none in black: its own answer, never another maker's set apart ("hoka black trainers").
+        kinds_held = [frozenset(annotate_product_concepts("", shelf, title)) for title, shelf in rows]
+        search = BrandReader(build_brand_list(products, kinds_held)).read("fixturon black jacket")
+        self.assertEqual(search.named_words, ("fixturon",))
+        answer = select_provider_products_for_query("fixturon black jacket", products, shown=12, brand=search.named, brand_words=search.named_words)
+        self.assertEqual({product.brand for product in answer.selected_products}, {"Fixturon"})
 
     def test_a_makers_name_says_no_colour(self) -> None:
         """"Red jacket" answered with sixteen of Red Run's in navy, green and black, and "green jacket" with Galvin Green's."""

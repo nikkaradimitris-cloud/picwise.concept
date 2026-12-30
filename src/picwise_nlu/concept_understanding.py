@@ -4591,6 +4591,8 @@ _SAID_IN_OTHER_WORDS = tuple(
         (r"(?:wardrobe|cupboard) lights?\Z", "under cabinet light"),
         (r"night dress(?:es)?", "nightdress"),
         (r"sit (?:and )?stand desks?", "standing desk"),
+        # Straps to hang from, no shoes.
+        (r"suspension trainers?", "suspension straps"),
         (r"(?:board|swimming) shorts", "swim shorts"),
         (r"work bench(es)?", r"workbench\1"),
     )
@@ -4598,6 +4600,8 @@ _SAID_IN_OTHER_WORDS = tuple(
 # What a whole search says in another word than its kind's name; in a longer one the word may say anything ("light grey").
 _WHOLE_SEARCHES = {
     "light": "lamp", "lights": "lamps", "lighting": "lamps", "weights": "dumbbells", "free weights": "dumbbells", "wedge": "golf wedge", "runners": "running shoes",
+    # What a shop calls a "Roll Neck", a jumper or a top.
+    "turtle neck": "roll neck", "turtle necks": "roll neck", "turtleneck": "roll neck", "turtlenecks": "roll neck", "roll necks": "roll neck",
 }
 
 

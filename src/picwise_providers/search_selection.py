@@ -1821,6 +1821,8 @@ _WORD_PAIRS = frozenset(
     |faux leather|memory foam|reflex foam|open coil|solid wood|solid oak|stained glass|smoked glass|high back
     |dark grey|light grey|high sleeper|mid sleeper|medium firm|extra firm|living room|dining room
     |new balance|new era|new look|new rock
+    |flat feet|wide feet|bad back|back pain|neck pain|knee pain|hard floors|pet hair|sensitive skin|sensitive ears|side sleeper|side sleepers
+    |front sleeper|front sleepers|heavy person|heavy people
     |european king|european double|european single|euro king|euro double|euro single|eu king|eu double|eu single
     """.replace("\n", "").split("|")
     if len(pair.split()) == 2
@@ -3723,6 +3725,8 @@ def _select_products_for_concept(
             own = _brand_members(brand, brand_words, set_apart, eligible, eligible_fields)
         if own is not None:
             members = own
+            # Of what is set apart its own alone: "hoka black trainers" was answered with another maker's riding shoes (30 December 2026).
+            set_apart = _brand_members(brand, brand_words, set_apart, eligible, eligible_fields) or []
             named = set(brand_words)
             filters = tuple(term for term in filters if term not in named)
     brand_words = frozenset(

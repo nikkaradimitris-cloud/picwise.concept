@@ -497,7 +497,7 @@ polo_shirt|CL|shirt|polo shirt,polo shirts,polo,polos|μπλουζάκι πόλ�
 sweatshirt|CL||sweatshirt,sweatshirts|φούτερ
 hoodie|CL|sweatshirt|hoodie,hoodies,hooded sweatshirt,hooded sweatshirts,hoody,hoodys,hooded top,hooded tops|φούτερ με κουκούλα
 quarter_zip|CL|sweatshirt|quarter zip,quarter zips,quarter zip top,quarter zip tops,quarter zip pullover,quarter zip pullovers,quarter zip jumper,quarter zip jumpers,quarter zip sweatshirt,quarter zip sweatshirts,half zip,half zips,half zip top,half zip tops,half zip pullover,half zip pullovers,half zip sweatshirt,half zip sweatshirts|μπλούζα με μισό φερμουάρ
-sweater|CL||sweater,sweaters,jumper,jumpers,cardigan,cardigans,polo neck,polo necks,~pullover,~pullovers,sweater vest,sweater vests,knitted vest,knitted vests,~roll neck,~roll necks,~rollneck,~turtle neck,~turtlenecks,~turtleneck|πουλόβερ,ζακέτα
+sweater|CL||sweater,sweaters,jumper,jumpers,cardigan,cardigans,polo neck,polo necks,~pullover,~pullovers,sweater vest,sweater vests,knitted vest,knitted vests|πουλόβερ,ζακέτα
 dress|CL||dress,dresses|φόρεμα,φορέματα
 costume|CL||fancy dress,fancy dress costume,fancy dress costumes,~costume,~costumes|αποκριάτικη στολή,αποκριάτικες στολές,στολή μεταμφίεσης
 skirt|CL||skirt,skirts|φούστα,φούστες
@@ -1056,7 +1056,7 @@ weight_plates | olympic plate: olympic; bumper plate: bumper
 trousers | chino; cargo trousers: cargo
 jacket | coat; parka; anorak; windbreaker; windcheater: windbreaker; overcoat
 top | long sleeve top: long sleeve; sleeveless top: sleeveless; gym top: gym; thermal top: thermal; knitted top: knitted
-sweater | cardigan; sweater vest: vest; knitted vest: vest; polo neck: rollneck; roll neck: rollneck; rollneck; turtle neck: rollneck; turtleneck: rollneck
+sweater | cardigan; sweater vest: vest; knitted vest: vest; polo neck: rollneck
 underwear | boxer; brief; boxer short: boxer
 swimwear | swimsuit; swim shorts: shorts; bikini
 jumpsuit | playsuit; romper; romper suit: romper
