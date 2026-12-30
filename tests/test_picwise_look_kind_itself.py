@@ -92,8 +92,9 @@ class LookKindItselfTests(unittest.TestCase):
 
     def test_the_40_searches_before_and_after(self) -> None:
         self.assertIn('"drill": 13 products -> 9; leave 4, come 1', self.printed)
-        # The Recommended stays the same product: no line for it.
-        self.assertNotIn("the Recommended:", self.printed)
+        # The middle of the prices moves with the four wrong cards that leave, and the Recommended with it.
+        self.assertIn("    the Recommended: 62.00 | Fixturon Cordless Drill 3 18V | Fictional Store One  ->  "
+                      "64.00 | Fixturon Cordless Drill 5 18V | Fictional Store One\n", self.printed)
         self.assertIn("leaves: 3.00 | Fixturon Pilot Drill 1 for hole saws | Fictional Store One | the meter: no", self.printed)
         self.assertIn("comes: 68.00 | Fixturon Cordless Drill 9 18V | Fictional Store One | the meter: yes", self.printed)
         self.assertIn("  before: right 8, wrong 4, cannot be told 0, never judged 6 (66.7% of those judged)", self.printed)
