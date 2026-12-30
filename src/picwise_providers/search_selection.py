@@ -3834,13 +3834,27 @@ _DESCRIBING_WORDS = frozenset(
 _MEASURE_WORDS = frozenset(
     "size sizes pack packs pcs piece pieces pair pairs count litre litres liter liters ml inch inches".split()
 )
+# What a thing is for, with its "for" left out: where it goes, whose it is, what ails them, what they do with it. None of these words is the
+# name of a thing, so "mattress bad back" and "wardrobe small bedroom" ask for a mattress and a wardrobe, where a "sofa leg" is a leg.
+_A_NEED_SAID_SHORT = frozenset(
+    """
+    bedroom living room lounge hall hallway landing kitchen bathroom toilet conservatory garage alcove nursery loft attic porch utility caravan
+    motorhome campervan boat space spaces flat apartment studio
+    beginner beginners student students senior seniors elderly teenager teenagers teen teens adult adults girlfriend boyfriend wife husband mum
+    mother dad father nan grandma grandad sister brother friend friends
+    bad back neck pain hip knee knees shoulder shoulders foot feet sensitive ears skin sleeper sleepers side front
+    work working uni university college video photo photos editing drawing typing reading commuting walking hiking swimming cycling snow ski
+    skiing beach holiday holidays travel travelling camping fishing sleeping concrete masonry brick induction floors carpets stairs hair pets
+    boil bagel bagels lasting
+    """.split()
+)
 # Shops a search may name after the thing, whose names say nothing else: "sofa john lewis" had answered with nothing, taken for the name of
 # another product. The page says that it could not match them.
 _OTHER_SHOPS = frozenset(
     """
     argos ikea john lewis amazon ebay currys dunelm dfs screwfix toolstation wickes homebase wilko aldi lidl tesco asda sainsburys sainsbury's
     morrisons superdrug halfords asos primark matalan debenhams harrods selfridges wayfair sofology scs costco etsy temu shein aliexpress
-    hobbycraft smyths littlewoods
+    hobbycraft smyths littlewoods next zara jd direct
     """.split()
 )
 _BRAND_NAMES: list[object] = [None, frozenset()]
@@ -3897,7 +3911,7 @@ def _unexplained_words(
         if any(char.isdigit() for term in unit.terms for char in term):
             continue
         word = unit.terms[-1]
-        if word in needs or word not in named or word in _MEASURE_WORDS or word in _DESCRIBING_WORDS or word in _OTHER_SHOPS:
+        if word in needs or word not in named or word in _MEASURE_WORDS or word in _DESCRIBING_WORDS or word in _OTHER_SHOPS or word in _A_NEED_SAID_SHORT:
             continue
         if brands is None:
             brands = _catalogue_brand_names(eligible_fields)
