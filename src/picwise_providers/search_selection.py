@@ -4530,6 +4530,10 @@ def _known_kind_counts(rows: list[tuple[ProviderProduct, dict[str, str]]]) -> di
     return counts
 
 
+# A search's last word names what it is for only where one in so many of the products that say every word of it is that thing.
+_A_LINE = 4
+
+
 def _dominant_known_kind(rows: list[tuple[ProviderProduct, dict[str, str]]]) -> str:
     """The one known kind most of these products are, or "" when there is none."""
     counts = _known_kind_counts(rows)
@@ -4787,6 +4791,13 @@ def _select_products_by_words(
         # "WWE 2K26": the word a game's name begins with is no kind of product, whatever shelf its shop keeps it on; nor the one it
         # ends with, where one machine alone has it ("mario kart world").
         readings = {}
+    elif readings and len(units) > 1 and carrying_all:
+        # "Michelin pilot sport", "goodyear eagle", "yokohama ice guard": a pair of headphones called "... Sport" is what the last word
+        # names, but the products that say all the words are tyres, 150 of them, and the page had said that nothing was found. "Draper
+        # expert" and "stanley fatmax" showed one in seven of theirs, those whose shop gives no type: a line of tools is no thing either.
+        whole = sum(1 for i in readings if all(_carries(unit, haystack_at(i)) for unit in units))
+        if (concept_id and not whole) or (len(carrying_all) >= _A_LINE and whole * _A_LINE < len(carrying_all)):
+            readings = {}
     chosen = chosen or sorted(readings)
     if not chosen:
         if not concept_id:

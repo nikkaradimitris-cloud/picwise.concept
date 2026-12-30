@@ -938,6 +938,10 @@ could not ask well, "vitamins" showed perfume, and "quilt cover" and "car cover"
 44. **A maker the shops have nothing of, its name alone, is answered with the thing it is known for** (`makers_elsewhere`): "casio" with the watches there
     are, "dyson" with the vacuum cleaners, and the note "PicWise could not match: casio", as "casio watch" already was. Only when the search has
     found nothing; never for the name of a shop, nor for one that is a word or another maker's line ("omega", "ninja").
+45. **A line of products is no thing** (`_select_products_by_words`): the last word of a search names what it is for only where one in four of the products
+    that say every word of it is that thing. "Michelin pilot sport 4" and "goodyear eagle f1" ended on "No products found", a pair of headphones
+    being called "... Sport", with 230 of these tyres in stock; "draper expert" showed one in seven of its tools. They are answered with the
+    kind those products are, or with the first of their kinds and the others to choose.
 
 Pinned by `tests/test_picwise_everyday_words.py` (37 too), `tests/test_picwise_first_cards.py`, `tests/test_picwise_whom_it_is_for.py` and
 `tests/test_picwise_strict_kind_reading.py`; 24 to 27, 38 and 39 by `tests/test_picwise_words_of_30_december.py`, 40 by `tests/test_picwise_several_kinds.py`, 28 to 30 by

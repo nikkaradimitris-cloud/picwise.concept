@@ -388,6 +388,37 @@ class AWordThatFindsOnlyOthersTests(_Found):
         self.assertIn("ring", suggest_product_names("gold rng"))
 
 
+class ALineOfProductsTests(_Found):
+    TYRES = "Vehicles & Parts > Vehicle Parts & Accessories > Motor Vehicle Parts > Motor Vehicle Wheel Systems > Motor Vehicle Tires > Automotive Tires"
+
+    def test_a_tyre_by_its_line_and_no_other_thing_that_ends_in_the_word(self) -> None:
+        # "Michelin pilot sport 4", "goodyear eagle f1" and "yokohama ice guard" ended on "No products found" with some 400 of them in stock.
+        shop = _shop((
+            *((f"Testmark Pilot Sport 4 SUV ( 315/30 R2{i} 111Y XL )", self.TYRES, "Car tyres") for i in range(1, 4)),
+            *((f"Sampleworks Eagle F1 ( 225/4{i} R17 94W )", self.TYRES, "Car tyres") for i in range(1, 4)),
+            ("Fixturon Go Air Sport", "Electronics > Audio > Audio Components > Headphones & Headsets > Headphones"),
+            ("Fixturon Wooden Eagle", "Home & Garden > Decor > Figurines"),
+        ))
+        for query, words in (("pilot sport", "Pilot Sport"), ("testmark pilot sport", "Pilot Sport"), ("testmark pilot sport 4", "Pilot Sport"),
+                             ("sampleworks eagle", "Eagle F1"), ("sampleworks eagle f1", "Eagle F1"), ("wooden eagle", "Wooden Eagle"), ("go air sport", "Go Air")):
+            self.finds(shop, query, words)
+
+    def test_a_line_of_tools_asks_which_of_them(self) -> None:
+        # "Draper expert" had shown one in seven of its products: those whose shop gives no type.
+        wrenches, pliers = f"{TOOLS} > Wrenches", f"{TOOLS} > Pliers"
+        shop = _shop((
+            *((f"Fixturon Expert {n}mm Combination Spanner", wrenches, "Spanners") for n in range(8, 12)),
+            *((f"Fixturon Expert {n}mm Side Cutter Pliers", pliers, "Pliers") for n in (140, 160, 180)),
+            ("Fixturon Expert", wrenches), ("Sampleworks Rabbit Hutch", "Animals & Pet Supplies > Pet Supplies"),
+            ("Sampleworks Rabbit Hutch Cover", "Animals & Pet Supplies > Pet Supplies"),
+        ))
+        answer = select_provider_products_for_query("fixturon expert", shop, shown=12)
+        self.assertEqual((answer.status, set(answer.ambiguous_product_families)), ("ambiguous_product_family", {"spanner", "pliers"}))
+        # The thing a word names is still what the search is for: the hutch, not its cover.
+        hutches = select_provider_products_for_query("rabbit hutch", shop, shown=12).selected_products
+        self.assertEqual([product.title for product in hutches], ["Sampleworks Rabbit Hutch"])
+
+
 class ThreeLettersAlikeTests(unittest.TestCase):
     def test_a_number_of_the_romans_and_a_size_stay_as_typed(self) -> None:
         for same in ("black ops iii", "henry viii", "aaa batteries", "xxxl hoodie", "rocky iv"):
