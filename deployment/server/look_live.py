@@ -35,7 +35,20 @@ def main(asked: list[str]) -> int:
             print(f"L|{item}|{type(error).__name__} {getattr(error, 'code', '')}")
             continue
         took = time.monotonic() - began
+        if path == "/sitemap.xml":
+            days: dict[str, int] = {}
+            for day in re.findall(r"<lastmod>(.*?)</lastmod>", page):
+                days[day] = days.get(day, 0) + 1
+            print(f"L|{item}|{status}|{len(page) // 1024} KB|{took:.2f} s|{page.count('<loc>')} addresses, {sum(days.values())} with a day: "
+                  + ", ".join(f"{day} {count}" for day, count in sorted(days.items(), reverse=True)[:12]))
+            time.sleep(1.0)
+            continue
         words = _text(page)
+        for wanted in ("Recommended", "January sales", "What to know"):
+            if item in ("/how-we-choose", "/uk-price-check") and wanted in words:
+                at = words.find(wanted)
+                print(f"   ABOUT {wanted}: " + words[max(0, at - 40):][:1700])
+                break
         title = re.search(r"<title>(.*?)</title>", page, re.S)
         count = re.search(r"\b\d+ of [\d,]+\b|\bNo products found[^.]{0,80}|[\d,]+ [^.]{0,60}listed in stock[^.]{0,140}\.", words)
         unmatched = re.findall(r"[^.]{0,40}could not match[^.]{0,80}", words)

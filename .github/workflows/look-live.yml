@@ -1,7 +1,7 @@
 # What a visitor reads on the live site, asked from GitHub's runner: before and after a release. Read-only; no key, no
 # server, no shop's link. Run again: change the "Run" line and push claude/look-live.
 #
-# Run: 2026-12-30 02:15, after the release of the night: whom a shop sells to, the Recommended without a barcode, batch 3 of the pages
+# Run: 2026-12-30 02:48, after the second release of the night: the Recommended in the middle, the page on choosing, January against Black Friday, the guides, the sitemap's days
 name: The live site, as a visitor reads it (read-only)
 on:
   push:
@@ -18,4 +18,4 @@ jobs:
         with:
           persist-credentials: false
       - run: >-
-          python3 deployment/server/look_live.py "mens shirt" "mens polo shirt" "womens jumper" "mens coat" "lamp" "white desk" "shelves" "office chair" "black office chair" "downlight" "shoes" "boots" "lego" "necklace" "earrings" "jacket" "wifi adapter" "laptop" "kettle" "tyres" /uk/office-chairs/ /uk/garden/ /uk/fashion/ /uk/shoes/ /uk/mens-t-shirts/ /uk/home-appliances/ /uk/heaters/ /uk/toys-and-games/ /uk/black-downlights/ /uk/gold-rings/ /uk/laptops/ /uk-price-check /
+          python3 deployment/server/look_live.py "office chair" "shelves" "earrings" "chairs" "leather armchair" "storage bed" "wardrobe" "desk" "laptop" "kettle" "jacket" /how-we-choose /uk-price-check /uk/desks/ /uk/bedside-tables/ /uk/wardrobes/ /uk/plant-pots/ /uk/tvs/ /uk/belts/ /uk/office-chairs/ /uk/shelving/ /sitemap.xml /
