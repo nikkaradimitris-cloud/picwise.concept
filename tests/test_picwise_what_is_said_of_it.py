@@ -75,6 +75,31 @@ class SaidOfItTests(_Found):
         self.assertEqual(understand_product_query("changing table for 1 year old").filters, ("changing", "1", "year", "old"))
 
 
+class AsItIsSpeltTests(unittest.TestCase):
+    def test_two_words_typed_as_one(self) -> None:
+        for typed, kind, filters in (
+            ("diningtable", "table", ("dining",)), ("floorlamp", "lamp", ("floor",)), ("cornersofa grey", "sofa", ("corner", "grey")), ("bunkbeds", "bed", ("bunk",)),
+            ("gamingchair", "chair", ("gaming",)), ("leatherjacket", "jacket", ("leather",)),
+        ):
+            with self.subTest(typed=typed):
+                reading = understand_product_query(typed)
+                self.assertEqual((reading.concept_id, reading.filters), (kind, filters))
+
+    def test_a_word_of_its_own_stays_one(self) -> None:
+        for typed in ("playstation", "starlight", "timberland", "understand", "homestead", "candlelight"):
+            with self.subTest(typed=typed):
+                self.assertEqual(understand_product_query(typed).tokens, (typed,))
+
+    def test_the_commonest_misspellings(self) -> None:
+        for typed, kind, filters in (
+            ("white draws", "chest_of_drawers", ("white",)), ("bycicle", "bicycle", ()), ("dril 18v", "drill", ("18v",)), ("red nail varnish", "nail_polish", ("red",)),
+            ("bagpack", "backpack", ()), ("rugg", "rug", ()),
+        ):
+            with self.subTest(typed=typed):
+                reading = understand_product_query(typed)
+                self.assertEqual((reading.concept_id, reading.filters), (kind, filters))
+
+
 class WithoutTests(_Found):
     SHOP = _shop((
         ("Fixturon Ottoman Bed Grey with Mattress", BEDS, "Beds"), ("Fixturon Ottoman Bed Grey - No Mattress", BEDS, "Beds"), ("Sampleworks Oak Bed", BEDS, "Beds"),

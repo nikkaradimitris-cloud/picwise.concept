@@ -890,10 +890,14 @@ could not ask well, "vitamins" showed perfume, and "quilt cover" and "car cover"
     cheap sofa", "tv price comparison", "sofa clearance", "january sales sofa" ask for a drill, a sofa, a television. A word after the
     name had taken it for another thing's ("sofa next day delivery" found nothing). What is asked of the buying, a delivery or a payment,
     is said back as what could not be matched, no title telling it, and is never put to the AI.
+33. **Two words typed as one, and the commonest misspellings**: "diningtable", "floorlamp", "bunkbeds" are parted where both halves are
+    words and the second an everyday thing ("playstation", "starlight" stay one); "draws" are drawers, a "bycicle" a bicycle, nail varnish
+    is nail polish. **Another shop's name after a thing is no other thing**: "sofa john lewis" is answered with the sofas, the name said
+    back. **A computer with its parts is the computer**: "laptop i7 ssd".
 
 Pinned by `tests/test_picwise_everyday_words.py`, `tests/test_picwise_first_cards.py`, `tests/test_picwise_whom_it_is_for.py` and
 `tests/test_picwise_strict_kind_reading.py`; 24 to 27 by `tests/test_picwise_words_of_30_december.py`, 28 to 30 by
-`tests/test_picwise_sizes_in_a_search.py`, 31 by `tests/test_picwise_what_is_said_of_it.py`, 32 by
+`tests/test_picwise_sizes_in_a_search.py`, 31 and 33 by `tests/test_picwise_what_is_said_of_it.py`, 32 by
 `tests/test_picwise_shop_talk.py`.
 
 ## Offers first, decided by the owner, 2026-11-01

@@ -4419,6 +4419,62 @@ def _parted_names_joined(query: str) -> str:
     return " ".join(joined)
 
 
+# Misspellings of the shops' commonest names that are too short, or too far, to be corrected by their letters.
+_MISSPELT = {
+    wrong: right
+    for right, wrongs in {
+        "drawers": "draws", "jewellery": "jewlery jewelery jewellary jewerly jewlry jewelary jewellrey", "furniture": "furnature furniure furnitue",
+        "bicycle": "bycicle bycycle bicyle bicylce bycle", "drill": "dril", "drills": "drils", "watch": "wach whatch wacth", "watches": "waches wathces",
+        "duvet": "duvay duvat dovet duvey", "pillow": "pillo pilow", "pillows": "pillos pilows", "rug": "rugg", "rugs": "ruggs", "vase": "vace", "skateboard": "skatebord skeatboard", "backpack": "bagpack bakpack backpak",
+    }.items()
+    for wrong in wrongs.split()
+}
+_A_DRAWER_COUNTED_RE = re.compile(r"(?<!\w)(\d{1,2}|two|three|four|five|six) draw(?!\w)")
+
+
+def well_spelt(query: str) -> str:
+    """A normalised search with the common misspellings of shopping words written right: "white draws" are drawers."""
+    if not any(word in _MISSPELT or word == "draw" for word in query.split()):
+        return query
+    return " ".join(_MISSPELT.get(word, word) for word in _A_DRAWER_COUNTED_RE.sub(r"\1 drawer", query).split())
+
+
+# The things people type in one word with what comes before them, "diningtable"; not every kind's name: a "playstation" is no station.
+_THINGS_JOINED = frozenset(
+    """
+    table tables lamp lamps chair chairs sofa sofas bed beds desk desks monitor monitors jacket jackets coat coats dress dresses shoes boots
+    trainers mirror mirrors wardrobe wardrobes shelf shelves drawers bag bags watch watches drill drills saw saws heater heaters fan fans rug
+    rugs curtains mattress mattresses pillow pillows perfume kettle toaster stool stools bench cabinet cabinets unit units stand stands
+    printer printers laptop laptops camera cameras bike bikes necklace necklaces bracelet bracelets shirt shirts jumper jumpers hoodie jeans
+    shorts trousers light lights
+    """.split()
+)
+_BEFORE_A_LIGHT = frozenset("wall ceiling pendant outdoor garden kitchen bathroom table floor desk night security solar picture".split())
+_ALSO_BEFORE_A_THING = _SAID_OF_ANYTHING | frozenset({"bunk", "ottoman", "divan"})
+
+
+_NOT_TWO = frozenset({"understand", "withstand", "bandstand", "grandstand", "nightstand", "outstand"})
+
+
+def _joined_names_parted(query: str) -> str:
+    """A normalised search with two words typed as one apart: "diningtable", "floorlamp", "gamingchair"; a word spelt right, a maker's
+    name and one with a figure stay."""
+    words = query.split()
+    makers = _BRAND_NAMES[0]
+    parted = []
+    for word in words:
+        if len(word) >= 7 and word.isalpha() and word.isascii() and word not in makers and word not in _NOT_TWO and not is_known_english_word(word):
+            for at in range(3, len(word) - 2):
+                before, thing = word[:at], word[at:]
+                if thing in _THINGS_JOINED and (
+                    before in _BEFORE_A_LIGHT if thing in {"light", "lights"} else before in _ALSO_BEFORE_A_THING or is_known_english_word(before)
+                ):
+                    word = f"{before} {thing}"
+                    break
+        parted.append(word)
+    return " ".join(parted)
+
+
 # A table with its chairs, a bed with its mattress: one set, sold and searched as the table and the bed. "Dining table and
 # chairs" was read as chairs (the last thing named) that no table was found with. A garden's have their own names.
 _SET_OF_TWO_RE = re.compile(
@@ -4467,6 +4523,7 @@ _MAKERS_NEW = frozenset({"balance", "era", "look", "rock"})
 
 def _search_as_the_kinds_say_it(query: str) -> str:
     """A normalised search in the words the kinds are named by, before its product is looked for."""
+    query = _joined_names_parted(well_spelt(query))
     query = search_for_a_game(search_on_its_aisle(_parted_names_joined(search_in_everyday_words(size_as_one(query)))))
     for typed, said in _SAID_IN_OTHER_WORDS:
         query = typed.sub(said, query)

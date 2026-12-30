@@ -701,7 +701,7 @@ basketball_hoop|BK||basketball hoop,basketball hoops,basketball net,basketball n
 football_goal|BK||football goal,football goals,football net,football nets,soccer goal,soccer goals|τέρμα ποδοσφαίρου,τέρματα ποδοσφαίρου
 game_table|BK||game table,game tables,games table,games tables,football table,football tables,foosball table,foosball tables,table football,pool table,pool tables,snooker table,snooker tables,billiard table,billiard tables,air hockey table,air hockey tables,table tennis table,table tennis tables,ping pong table,ping pong tables,poker table,poker tables,card table,card tables,casino table,casino tables,blackjack table,blackjack tables|ποδοσφαιράκι,τραπέζι ποδοσφαιράκι,μπιλιάρδο,τραπέζι μπιλιάρδου,τραπέζι πινγκ πονγκ,τραπέζι πόκερ
 makeup|BE||makeup,foundation,mascara,lipstick|μακιγιάζ,μέικαπ,κραγιόν,μάσκαρα
-nail_polish|BE||nail polish|βερνίκι νυχιών,μανό
+nail_polish|BE||nail polish,nail varnish,nail varnishes|βερνίκι νυχιών,μανό
 hair_brush|BE||hair brush,hairbrush,comb|βούρτσα μαλλιών,χτένα
 razor_blades|BE||razor blades,razor cartridges|ξυραφάκια,λεπίδες ξυρίσματος
 deodorant|BE||deodorant,antiperspirant|αποσμητικό,αποσμητικά

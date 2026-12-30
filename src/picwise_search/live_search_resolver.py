@@ -19,6 +19,7 @@ from picwise_nlu.concept_understanding import (
     normalize_understanding_text,
     suggest_product_names,
     understand_product_query,
+    well_spelt,
 )
 from picwise_nlu.everyday_words import makers_in_full
 from picwise_nlu.product_concepts import get_product_concepts_by_id
@@ -462,8 +463,9 @@ def resolve_live_search(
     asked = str(query or "")
     full = makers_in_full(asked)
     as_words = normalize_understanding_text(full)
+    spelt = well_spelt(as_words)
     # "Which drill should i buy", "sofa next day delivery": the words of asking and of buying are none of the thing's.
-    wanted, asked_of_the_buying = without_shop_talk(as_words)
+    wanted, asked_of_the_buying = without_shop_talk(spelt)
     if wanted != as_words:
         full = wanted
     with for_the_search(full):
