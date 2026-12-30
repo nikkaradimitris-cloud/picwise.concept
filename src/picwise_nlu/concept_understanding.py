@@ -4486,6 +4486,54 @@ def _joined_names_parted(query: str) -> str:
     return " ".join(parted)
 
 
+_ONE_FOR_ANOTHER_RE = re.compile(
+    r"(?P<said>(?:[a-z]+ )*?)(?P<thing>[a-z]+) for (?:(?:a|an|the|my|our|your|his|her) )?(?P<whose>[a-z0-9]+(?: [a-z0-9]+){0,3})"
+)
+
+
+@lru_cache(maxsize=1)
+def _names_by_last_word() -> dict[str, tuple[tuple[str, ...], ...]]:
+    """The kinds' names of several words by the last of them: "tv stand" under "stand"."""
+    found: dict[str, set[tuple[str, ...]]] = {}
+    for concept in get_product_concepts():
+        for name in concept.english:
+            words = tuple(normalize_understanding_text(name).split())
+            if len(words) > 1:
+                found.setdefault(words[-1], set()).add(words)
+    return {last: tuple(sorted(names, key=lambda words: (-len(words), words))) for last, names in found.items()}
+
+
+# Before "for" and no thing: "looking for a black dress", "ideas for dad".
+_NO_THING = frozenset({"looking", "searching", "shopping", "hunting", "gift", "gifts", "present", "presents", "idea", "ideas", "something", "anything", "best", "good", "sale"})
+
+
+def _names_a_kind(text: str) -> bool:
+    return any(not span.weak for span in _concepts_in_text(text))
+
+
+def _one_for_another_named(query: str) -> str:
+    """A normalised search of one thing for another in the order shops name it: a "stand for tv" is a "tv stand", a "rack for shoes" a "shoe
+    rack", a "strap for apple watch" an "apple watch strap", none of them a television, a pair of shoes or a watch. What is named by
+    itself and has no such name stays ("keyboard for ipad"), and so does what a thing is for that is none ("lamp for bedroom")."""
+    match = _ONE_FOR_ANOTHER_RE.fullmatch(query)
+    if match is None:
+        return query
+    said, thing, whose = match.group("said"), match.group("thing"), match.group("whose").split()
+    if thing in _NO_THING:
+        return query
+    one = english_other_number(whose[-1]) or ""
+    if len(one) >= len(whose[-1]):
+        one = ""
+    for owner in dict.fromkeys((*((one,) if one else ()), whose[-1])):
+        words = (*whose[:-1], owner)
+        for name in _names_by_last_word().get(thing, ()):
+            if words[-(len(name) - 1) :] == name[:-1]:
+                return f"{said}{' '.join(words)} {thing}"
+    if not _names_a_kind(f"{said}{thing}") and _names_a_kind(" ".join(whose)):
+        return f"{said}{' '.join((*whose[:-1], one or whose[-1]))} {thing}"
+    return query
+
+
 # A table with its chairs, a bed with its mattress: one set, sold and searched as the table and the bed. "Dining table and
 # chairs" was read as chairs (the last thing named) that no table was found with. A garden's have their own names.
 _SET_OF_TWO_RE = re.compile(
@@ -4538,6 +4586,7 @@ def _search_as_the_kinds_say_it(query: str) -> str:
     query = search_for_a_game(search_on_its_aisle(_parted_names_joined(search_in_everyday_words(size_as_one(query)))))
     for typed, said in _SAID_IN_OTHER_WORDS:
         query = typed.sub(said, query)
+    query = _one_for_another_named(query)
     query = _SIM_FREE_PHONE_RE.sub("smartphone", query)
     if "sim free" in query and _PHONE_WORDS & set(query.split()):
         query = " ".join(query.replace("sim free", " ").split())

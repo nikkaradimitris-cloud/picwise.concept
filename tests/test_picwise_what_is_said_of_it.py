@@ -75,6 +75,29 @@ class SaidOfItTests(_Found):
         self.assertEqual(understand_product_query("changing table for 1 year old").filters, ("changing", "1", "year", "old"))
 
 
+class OneForAnotherTests(unittest.TestCase):
+    def test_the_thing_is_what_is_asked_for_and_not_what_it_is_for(self) -> None:
+        for typed, kind, filters in (
+            ("stand for tv", "tv_stand", ()), ("rack for shoes", "shoe_storage", ("rack",)), ("strap for apple watch", "watch_strap", ("apple",)),
+            ("black strap for my apple watch", "watch_strap", ("black", "apple")), ("lock for a bike", "bike_lock", ()), ("box for watches", "watch_box", ()),
+            ("topper for mattress", "mattress_topper", ()), ("cartridge for hp printer", "ink_cartridge", ("hp",)), ("chair for desk", "office_chair", ()),
+            ("shade for lamp", "lampshade", ()), ("frame for double bed", "bed", ("double",)),
+        ):
+            with self.subTest(typed=typed):
+                reading = understand_product_query(typed)
+                self.assertEqual((reading.concept_id, reading.filters), (kind, filters))
+
+    def test_a_thing_named_by_itself_stays(self) -> None:
+        for typed, kind, filters in (
+            ("keyboard for ipad", "keyboard", ("ipad",)), ("case for iphone 15", "phone_case", ("iphone", "15")), ("lamp for bedroom", "lamp", ("bedroom",)),
+            ("perfume for women", "perfume", ("women",)), ("hard drive for ps5", "storage_drive", ("ps5",)), ("sofa for small living room", "sofa", ("small", "living", "room")),
+            ("pillow for bed", "pillow", ("bed",)), ("dress for wedding guest", "dress", ("wedding", "guest")),
+        ):
+            with self.subTest(typed=typed):
+                reading = understand_product_query(typed)
+                self.assertEqual((reading.concept_id, reading.filters), (kind, filters))
+
+
 class AsItIsSpeltTests(unittest.TestCase):
     def test_two_words_typed_as_one(self) -> None:
         for typed, kind, filters in (

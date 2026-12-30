@@ -204,7 +204,7 @@ receipt_printer|CO||receipt printer,receipt printers,pos printer,pos printers,ti
 card_printer|CO||card printer,card printers,id card printer,id card printers,plastic card printer,plastic card printers|εκτυπωτής καρτών,εκτυπωτές καρτών
 large_format_printer|CO||large format printer,large format printers,wide format printer,wide format printers|εκτυπωτής μεγάλου μεγέθους,εκτυπωτές μεγάλου μεγέθους
 toner|CO||toner,toners,toner cartridge,toner cartridges|τόνερ
-ink_cartridge|CO||ink cartridge,ink cartridges,printer ink,ink|μελάνι,μελάνια,μελάνι εκτυπωτή,μελάνια εκτυπωτή,φυσίγγιο μελανιού,αμπούλα,αμπούλες
+ink_cartridge|CO||ink cartridge,ink cartridges,printer ink,ink,printer cartridge,printer cartridges,printer ink cartridge,printer ink cartridges|μελάνι,μελάνια,μελάνι εκτυπωτή,μελάνια εκτυπωτή,φυσίγγιο μελανιού,αμπούλα,αμπούλες
 router|CO||router,routers,wifi router,network router,network routers,modem router,modem routers|ρούτερ
 modem|CO||modem,modems|μόντεμ
 access_point|CO||access point,access points,wireless access point,wireless access points,wifi access point,wifi access points|σημείο πρόσβασης,σημεία πρόσβασης
