@@ -485,6 +485,11 @@ class NamesThatAreSaidOtherwiseTests(unittest.TestCase):
                 self.assertNotEqual(understand_product_query(query).concept_id, "cable")
         self.assertIsNone(understand_product_query("cushion cut").concept_id)
         self.assertEqual(understand_product_query("usb cable").concept_id, "charging_cable")
+        # A lamp named by half; a coffee table and a mirror with lights in them are what they are.
+        for query, kind in (("led ceiling", "lamp"), ("rechargeable table", "lamp"), ("under cabinet", "lamp"), ("solar garden", "lamp"),
+                            ("led coffee table", "table"), ("led mirror", "mirror"), ("garden table", "garden_furniture")):
+            with self.subTest(query=query):
+                self.assertEqual(understand_product_query(query).concept_id, kind)
         # A phone, a tablet and earphones by their model alone, as "iphone 16" was one already; what is made for them is as it was.
         for query, kind in (("galaxy a56", "smartphone"), ("samsung a16", "smartphone"), ("galaxy z flip 6", "smartphone"), ("pixel 9 pro", "smartphone"),
                             ("redmi note 13", "smartphone"), ("galaxy tab s9", "tablet"), ("galaxy buds 3", "headphones"),

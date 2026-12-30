@@ -551,6 +551,10 @@ _SEARCH_SAYS = _FOR_WHOM + _rules(
     (r"(?<![\w/])(?:1/4|\u00bc)[ -]?zip(?!\w)", "quarter zip"),
     (r"(?<![\w/])(?:1/2|\u00bd)[ -]?zip(?!\w)", "half zip"),
     (r"(?<!\w)nike blazers?( (?:mid|low|high|jumbo)(?: ?77)?)?(?! (?:trainer|shoe|sneaker))(?!\w)", lambda found: f"nike blazer{found.group(1) or ''} trainers"),
+    # A lamp named by half: "led ceiling" had shown 11 of 484, "led table" two tables beside 55 lamps (look 190, 30 December 2026).
+    (r"\A(led|rechargeable|dimmable|solar) (ceiling|wall|outdoor|garden|hallway)\Z", r"\1 \2 light"),
+    (r"\A(led|rechargeable|dimmable|touch) (table|floor|bedside)\Z", r"\1 \2 lamp"),
+    (r"\Aunder ?(?:cabinet|cupboard)\Z", "under cabinet light"),
     # A phone, a tablet or a pair of earphones by its model alone, as "iphone 16" is one: "galaxy a56" and "samsung a16" had found nothing with
     # others of their line in stock (look 191, 30 December 2026). A "samsung s90" is a television.
     (r"\A(?:samsung galaxy|samsung|galaxy) (s[12]\d|a[0-7]\d|m[0-5]\d|z ?(?:flip|fold) ?\d?)((?: (?:ultra|plus|fe|edge|5g|4g))*)\Z", r"samsung galaxy \1\2 smartphone"),
