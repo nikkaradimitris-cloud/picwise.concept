@@ -78,16 +78,21 @@ manager decides, unless it is money, an account or a legal text):
    (Awin, «API Credentials») and paste it into GitHub's secret `AWIN_API_TOKEN`, never in a chat or a file. Then the
    general manager carries it to the server (the next push to the site's branch: `server-deploy.yml` writes it into
    the server's environment) and checks that the offers and the joined shops' list read with it.
-5. January's posts, about two weeks a yes («The posts in batches» below): 4 to 16/1, six posts and six pins, the picture
-   `2027-01-overview/2027-01-04-to-16-overview.jpg` on `claude/social-posts-files` («Εικόνα»), «6 posts και 6 καρφίτσες
-   για 4 με 16/1, να βγουν;», on 3/1 as the campaign's doc says, or sooner on a day with a line free; 18 to 30/1,
-   `2027-01-overview/2027-01-18-to-30-overview.jpg`, about 15/1.
+5. January's posts, about two weeks a yes («The posts in batches» below): 4 to 16/1, seven reels and twelve pins, the picture
+   `2027-01-overview/2027-01-04-to-16-overview.jpg` on `claude/social-posts-files`: **asked in the message of 30/12** («7 βίντεο
+   και 12 καρφίτσες για 4 με 16/1, να βγουν;»), sooner than the campaign's doc said (3/1), a line being free; without an answer
+   once more on 1/1, for the first goes out on 4/1. 18 to 30/1, `2027-01-overview/2027-01-18-to-30-overview.jpg`, about 15/1.
 6. A free listing at AlternativeTo (an account on mysubby.cloud@gmail.com: his), proposed in the campaign's doc for 3/1.
 7. The price-drop notice he asked for on 9/12, on the visitor's own device (step 6 below): built and tried since 28/12
    behind its switch, off, in the site's code. Its words, its look and one sentence of the privacy page are his: «Η ειδοποίηση
    πτώσης τιμής που ζήτησες στις 9/12 είναι έτοιμη· να ανάψει, με μία πρόταση στη σελίδα απορρήτου;», on a day with a line
    free, from 31/12; its picture is what `tools/try_price_drops_notice.py` draws, the sentence is in
    `docs/PICWISE_PRICE_DROP_NOTICE_SPEC.md`, 4. On his «ναι»: `"on": true` in `data/price_drops_switch.json` and the sentence.
+8. Answered on 30/12, 10:27, before it was asked: January's figures as an email to three British editorial offices on 4/1, 12:00, once
+   each (the text, the three and the reply if one answers: the Project's doc `claude/PicWise-gramma-ianouarios.md`). His word: «Στείλε τα
+   e-mail που θέλεις όπου πιστεύεις ότι χρειάζεται». On 4/1 the day's work writes its figures anew with the night of 3 to 4/1 and sends
+   it at 12:00. **The same word stands for PicWise's other emails:** the general manager sends what he holds needed, to addresses that say
+   they take such emails, one each, never twice, true figures only, the text in the Project first, nothing that binds him or costs money.
 
 **IF THE SITE IS DOWN** (his word above). Whoever sees it, the day's work, the day's message, the watchdog or any
 session, mends it at once, before anything else, without asking; he reads of it in the next message, one line.
@@ -294,6 +299,9 @@ one that changed does not go out as approved, it is drawn again and shown to him
   price, and the count is still 24. Look at 10:00 on each of the three days (updateScheduledPost,
   `draft`; everything else sent back as getScheduledPosts gives it). From 29/12 the day's work alone does it:
   the session of his Project that made them no longer wakes for it.
+  **30/12, 09:33: the chair did not go out.** The count is still 24, but since 02:45 the Recommended is the middle product (his
+  word of 29/12), a chair of £105 at a shop the account is not joined to: the two drafts stay drafts in Metricool, never
+  published; a chair without a price is in January's batches (28/1).
   The laptops' pin leads to `/uk/laptops/?s=pin` since 26/12 (the same four choices; Metricool's id changed
   with it: read it afresh); the chair's goes to `/uk/office-chairs/?s=pin` at its morning's look.
 - **Batch 2:** six posts for 4/1 to 15/1, Monday, Wednesday, Friday, drawn by 2/1, of the shops that pay
