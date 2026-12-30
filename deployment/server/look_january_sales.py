@@ -218,21 +218,30 @@ def main(root: str, memory: str, last_night: str = "") -> int:
         "departments": sorted(lines, key=lambda line: -line[1]),
     }
     print("\nFIGURES PAGE", json.dumps(page))
-    # For the letters: how many shops stood still, and each department with its shops.
-    all_shops, less_since, more_since = {row[1] for row in after}, {row[1] for row in came_down}, {row[1] for row in went_up}
-    print("FIGURES LETTER", json.dumps({"since": nights[christmas], "now": nights[today], "shops": len(all_shops), "lowered none": len(all_shops - less_since),
-                                        "raised none": len(all_shops - more_since), "changed none": len(all_shops - less_since - more_since)}))
+    # For the letters and the page's lines on shops: which shops moved a price on any night since before Christmas, not only from the first to
+    # the last, of the products seen on both; the product's price of a night against that of the night before it was seen.
+    followed_since = [row for row in rows.values() if on(row, christmas) is not None and on(row, today) is not None]
+    lowered_by, raised_by, shops_by = defaultdict(set), defaultdict(set), defaultdict(set)
+    for row in followed_since:
+        name = department.get(row[0], "")
+        path_of = [price for price in (on(row, night) for night in range(christmas, today + 1)) if price is not None]
+        ways = {moved(before, then) for before, then in zip(path_of, path_of[1:])}
+        for held_by in (name, "" if name == apart else "all"):
+            if held_by:
+                shops_by[held_by].add(row[1])
+                if -1 in ways:
+                    lowered_by[held_by].add(row[1])
+                if 1 in ways:
+                    raised_by[held_by].add(row[1])
+    all_shops, lowered, raised = shops_by["all"], lowered_by["all"], raised_by["all"]
+    print("FIGURES LETTER", json.dumps({"since": nights[christmas], "now": nights[today], "nights": today - christmas, "shops": len(all_shops), "changed none on any night": len(all_shops - lowered - raised),
+                                        "lowered": len(lowered), "raised": len(raised), "both": len(lowered & raised), "changed none from the first to the last": len({row[1] for row in after} - {row[1] for row in came_down} - {row[1] for row in went_up})}))
+    trades = sorted(([slug_of[name], len(held), len(lowered_by[name]), len(raised_by[name])] for name, held in shops_by.items() if name in slug_of and name != apart and len(held) >= 5), key=lambda line: -line[1])
     # The page's own file, ready to be kept as it is (`data/january_sales_2027.json`, its `about` and `run` apart).
-    trades = []
-    for name in sorted({department.get(row[0], "") for row in after} - {""}):
-        of_it = [row for row in after if department.get(row[0], "") == name]
-        if len({row[1] for row in of_it}) >= 5:
-            trades.append([slug_of[name], len({row[1] for row in of_it}), len({row[1] for row in of_it if change[row[0]] < 0}), len({row[1] for row in of_it if change[row[0]] > 0})])
     print("FILE", json.dumps({
         "friday": page["friday"], "until": page["until"], "before_christmas": page["before_christmas"], "now": page["now"], "apart": "car-tyres", "products": page["products"], "shops": page["shops"],
         "cheaper": page["cheaper"], "cheaper_first_shop": (page["first_shop"] or ["", 0])[1], "dearer": page["dearer"], "dearer_first_shop": (page["dearer_first_shop"] or ["", 0])[1], "shops_cheaper": page["shops_cheaper"],
-        "since_christmas": {"shops": len(all_shops), "shops_still": len(all_shops - less_since - more_since), "shops_cheaper": len(less_since), "shops_dearer": len(more_since),
-                            "trades": sorted(trades, key=lambda line: -line[1])},
+        "since_christmas": {"shops": len(all_shops), "shops_still": len(all_shops - lowered - raised), "shops_cheaper": len(lowered), "shops_dearer": len(raised), "trades": trades},
         "departments": [line[:4] for line in page["departments"]]}))
     for name in sorted({department.get(row[0], "") for row in followed} - {""}):
         of_it = [row for row in followed if department.get(row[0], "") == name]
@@ -242,7 +251,8 @@ def main(root: str, memory: str, last_night: str = "") -> int:
         first = Counter(shop_display_name(row[1]) for row in cut).most_common(1)
         print(f"  E|{name}|against Black Friday: {len(of_it)} products of {len({row[1] for row in of_it})} shops, cheaper {part(len(cut), len(of_it))} of {len({row[1] for row in cut})} shops"
               f" (the most of one shop {first[0][1] if first else 0}), dearer {part(len(dear), len(of_it))} of {len({row[1] for row in dear})} shops, the middle cut {middle([100 * (lowest[row[0]] - on(row, today)) / lowest[row[0]] for row in cut])}%"
-              f"|since {nights[christmas]}: {len(since_it)} products of {len({row[1] for row in since_it})} shops, cheaper {part(len(fell_it), len(since_it))} of {len({row[1] for row in fell_it})}, dearer {part(len(rose_it), len(since_it))} of {len({row[1] for row in rose_it})}")
+              f"|since {nights[christmas]}: {len(since_it)} products of {len({row[1] for row in since_it})} shops, cheaper {part(len(fell_it), len(since_it))} of {len({row[1] for row in fell_it})}, dearer {part(len(rose_it), len(since_it))} of {len({row[1] for row in rose_it})}"
+              f"|on any night: {len(shops_by[name])} shops, lowered {len(lowered_by[name])}, raised {len(raised_by[name])}")
     told("the page's cheaper now", less, len(whole))
     told("the page's dearer now", more, len(whole))
     told("the page's cheaper since before Christmas", came_down, len(after))

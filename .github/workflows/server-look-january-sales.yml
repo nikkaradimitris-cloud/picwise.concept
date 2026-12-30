@@ -4,7 +4,7 @@
 # removed from the runner before anything is read, the copies after. The repository is public: nothing here prints an address
 # or an id.
 #
-# Run: 4, 31/12: each department with its shops and how many shops stood still, for the letters of 4 January
+# Run: 5, 31/12: the shops that moved a price on any night since before Christmas, not only from the first night to the last
 name: The January sales against Black Friday (read-only)
 on:
   push:
