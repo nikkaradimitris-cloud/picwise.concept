@@ -254,6 +254,20 @@ def read_access_log(since: date, until: date) -> list[str] | None:
     return done.stdout.splitlines()
 
 
+def read_google_log(since: date, until: date) -> list[str] | None:
+    """Of the same log, the lines of Google's reader alone: a few hundred a week, where all of them are half a million."""
+    try:
+        done = subprocess.run(
+            ["journalctl", "-u", "picwise-web.service", "-o", "cat", "--no-pager", "-g", "googlebot|google-inspectiontool",
+             "--since", f"{since.isoformat()} 00:00:00 UTC", "--until", f"{until.isoformat()} 00:00:00 UTC"],
+            capture_output=True, text=True, timeout=120, check=False,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return None
+    # It ends 1 when no line is his.
+    return done.stdout.splitlines() if done.returncode in (0, 1) else None
+
+
 def where_from(target: str, referrer: str) -> str:
     """A visit's source: our link's word ("our link ig"), else the referring site's name, "the
     site itself" for a page reached from another of PicWise's, "none" without a referrer, else
@@ -386,6 +400,31 @@ def lists_asked(lines: Iterable[str], since: date, today: date) -> str:
     ) or "none"
 
 
+# The day the first batch of the categories' pages opened, and the tree of the release in use, which says each page's batch.
+GIVEN_SINCE = date(2026, 12, 26)
+TREE = Path("/srv/picwise/current/data/category_pages.json")
+
+
+def read_by_batch(lines: Iterable[str], since: date, today: date) -> str:
+    """How many pages of each open batch Google has read since the first one opened: the next opens once it has read most of the last."""
+    try:
+        tree = json.loads(TREE.read_text(encoding="utf-8"))
+        batch_of = {f"{GIVEN}{page['slug']}/": int(page["batch"]) for page in tree["pages"]}
+        last = int(tree["open"])
+    except (OSError, ValueError, KeyError, TypeError):
+        return "not told (the pages' tree could not be read)"
+    read: dict[int, set[str]] = {}
+    for line in lines:
+        found = ACCESS_LINE.search(line)
+        if not found or found.group("status") not in ("200", "304") or not READERS[0][1].search(found.group("agent")):
+            continue
+        path = urllib.parse.urlsplit(found.group("target")).path
+        if path in batch_of and since <= datetime.strptime(found.group("day"), "%d/%b/%Y").date() <= today:
+            read.setdefault(batch_of[path], set()).add(path)
+    sizes = Counter(batch for batch in batch_of.values() if batch <= last)
+    return ", ".join(f"batch {batch} {len(read.get(batch, ()))} of {sizes[batch]}" for batch in sorted(sizes)) or "no batch open"
+
+
 def given_pages_summary(lines: list[str], since: date, today: date) -> list[str]:
     """Of the pages given to Google (`GIVEN`), from `since` to this moment: how many different ones the
     search engines' readers have read, and the people who came to them, by source. Numbers only."""
@@ -441,7 +480,7 @@ def given_pages_summary(lines: list[str], since: date, today: date) -> list[str]
     ]
 
 
-def visits_summary(today: date, *, read: ReadLog = read_access_log, days: int = DAYS) -> list[str]:
+def visits_summary(today: date, *, read: ReadLog = read_access_log, read_google: ReadLog = read_google_log, days: int = DAYS) -> list[str]:
     """The lines to print: numbers only, the last whole day and the last `days`; then the pages given to
     Google, today so far too."""
     span = _days(today, days)
@@ -459,6 +498,8 @@ def visits_summary(today: date, *, read: ReadLog = read_access_log, days: int = 
         _visits_line(f"the {days} days {span[0].isoformat()} to {span[-1].isoformat()}", total)
         + (f" (the log holds them from {first.isoformat()})" if first is not None and first != span[0] else ""),
         *given_pages_summary(lines, span[0], today),
+        f"google has read since {GIVEN_SINCE.isoformat()}, of each open batch: "
+        + (read_by_batch(his, GIVEN_SINCE, today) if (his := read_google(GIVEN_SINCE, today + timedelta(days=1))) is not None else "not told (its lines could not be read)"),
     ]
 
 
@@ -478,7 +519,7 @@ def main(
     for line in summary(args.dir, today, do_check=args.check, fetch=fetch):
         print(line)
     if args.visits:
-        for line in visits_summary(today, read=read_log):
+        for line in visits_summary(today, read=read_log, read_google=read_google_log if read_log is read_access_log else read_log):
             print(line)
     return 0
 
