@@ -205,6 +205,36 @@ class SitemapTests(_NoCategoriesMixin, _NoFeedMixin, unittest.TestCase):
             self.assertFalse(kept_off(address), address)
 
 
+class BatchListsTests(_NoFeedMixin, unittest.TestCase):
+    """The site's own pages: `SitemapTests` reads a site with none."""
+
+    def setUp(self) -> None:
+        super().setUp()
+        category_pages.reset_counts_for_tests()
+        self.addCleanup(category_pages.reset_counts_for_tests)
+
+    def test_each_batch_opened_since_google_was_given_the_sitemap_has_a_list_of_its_own(self) -> None:
+        # 30 December 2026: Google had read the sitemap once, with 473 pages of 911, and asks robots.txt every day.
+        from picwise_surface.category_pages import batches_told, category_tree, open_pages, page_path
+
+        batches = batches_told()
+        self.assertEqual(batches, tuple(range(3, category_tree().open + 1)))
+        robots, whole = _call_wsgi("/robots.txt")[2], _call_wsgi("/sitemap.xml")[2]
+        for batch in batches:
+            with self.subTest(batch=batch):
+                self.assertIn(f"Sitemap: {_ORIGIN}/sitemap-{batch}.xml\n", robots)
+                status, headers, body = _call_wsgi(f"/sitemap-{batch}.xml")
+                self.assertEqual(status, "200 OK")
+                self.assertEqual(headers["Content-Type"], "application/xml; charset=utf-8")
+                listed = re.findall(r"<loc>([^<]+)</loc>", body)
+                self.assertEqual(listed, [f"{_ORIGIN}{page_path(page)}" for page in open_pages() if page.batch == batch])
+                self.assertTrue(set(listed) <= set(re.findall(r"<loc>([^<]+)</loc>", whole)))
+        # What Google was given in the one it read, a batch not open yet, and no batch at all: no such list.
+        for path in ("/sitemap-1.xml", "/sitemap-2.xml", f"/sitemap-{batches[-1] + 1}.xml", "/sitemap-0.xml", "/sitemap-buying.xml"):
+            self.assertEqual(_call_wsgi(path)[0], "404 Not Found", path)
+            self.assertNotIn(f"{path}\n", robots)
+
+
 class IconTests(_NoFeedMixin, unittest.TestCase):
     def test_every_page_carries_the_sites_icon(self) -> None:
         for path, query in (("/", ""), ("/search", "q=kettle"), ("/about", ""), ("/demo", ""), ("/no-such-page", "")):
@@ -226,6 +256,10 @@ class IconTests(_NoFeedMixin, unittest.TestCase):
                 status, headers, _body = _call_wsgi_bytes(path)
                 self.assertEqual(status, "200 OK")
                 self.assertEqual(headers["Content-Type"], kind)
+        # And by the address a reader asks that looks at no page's head.
+        status, headers, icon = _call_wsgi_bytes("/favicon.ico")
+        self.assertEqual((status, icon), ("200 OK", (ROOT / "assets/picwise/favicon.ico").read_bytes()))
+        self.assertTrue(headers["Content-Type"].startswith("image/"))
         manifest = json.loads((ROOT / seo.MANIFEST_PATH.lstrip("/")).read_text(encoding="utf-8"))
         self.assertEqual(manifest["name"], "PicWise")
         for icon in manifest["icons"]:

@@ -1469,7 +1469,9 @@ a sketch of each answer, the owner chose:
    "Did you mean ...?" with the searches it could be. The page names a brand without an
    ending of a company's name ("Workwear Nation Ltd" is "Workwear Nation"). Since 27
    December 2026 nor is a search corrected when four products or more carry every word of
-   it: "linear pendant light" is no slip of the brand Linea Light.
+   it: "linear pendant light" is no slip of the brand Linea Light. Since 30 December nor when
+   fewer do, if the corrected search finds nothing that carries the rest of its words: "mario
+   kart" is two games, no slip of Marvo, a maker of keyboards.
 5. **A brand with a kind, decided by the owner, 2026-11-20** («Μόνο της Canon», asked after
    the measure found "canon ink cartridge" opening with other brands' compatibles naming
    Canon, cheaper): a search for a kind that names a brand's whole name before the kind

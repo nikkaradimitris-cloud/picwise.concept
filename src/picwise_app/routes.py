@@ -15,6 +15,7 @@ import mimetypes
 # The site's font (`picwise_surface.fonts`): its type named here, not left to the table
 # of the Python the server runs.
 mimetypes.add_type("font/woff2", ".woff2")
+import re
 from pathlib import Path
 from typing import Callable
 from html import escape
@@ -37,7 +38,7 @@ from picwise_integrations import (  # noqa: E402
 from picwise_search.live_search_resolver import parse_min_price, parse_shown_count  # noqa: E402
 from picwise_search.price_words import asked  # noqa: E402
 from picwise_surface.category_facts import last_changed  # noqa: E402
-from picwise_surface.category_pages import PREFIX, department_href_of, indexed_paths, open_page  # noqa: E402
+from picwise_surface.category_pages import PREFIX, batches_told, department_href_of, indexed_paths, indexed_paths_of, open_page  # noqa: E402
 from picwise_surface.category_view import render_category_page  # noqa: E402
 from picwise_surface.price_check import asks_for_a_sale, current_price_check, price_check_now, render_price_check  # noqa: E402
 from picwise_surface import price_drops  # noqa: E402
@@ -47,6 +48,8 @@ from picwise_surface.seo import (  # noqa: E402
     INDEXNOW_KEY,
     INDEXNOW_PATH,
     METHOD_PATHS,
+    OLD_ICON_FILE,
+    OLD_ICON_PATH,
     PRICE_CHECK_PATH,
     SITEMAP_PATH,
     declares_to_google,
@@ -80,6 +83,8 @@ _SUGGESTIONS_CACHE_CONTROL = "public, max-age=3600"
 # A category's page is the same for everyone until the night's catalogue: a browser keeps it for ten
 # minutes, so that going back to it is immediate.
 CATEGORY_CACHE_CONTROL = "public, max-age=600"
+# The list of one batch of those pages (`seo.batch_sitemap_path`).
+_BATCH_SITEMAP_RE = re.compile(r"/sitemap-([1-9]\d?)\.xml")
 # Beside the categories' pages, what answers a request for its headers alone.
 _HEAD_PATHS = frozenset({"/", "/robots.txt", GOOGLE_PROOF_PATH, INDEXNOW_PATH, SITEMAP_PATH, PRICE_CHECK_PATH, *INDEXABLE_PATHS, *METHOD_PATHS})
 
@@ -123,7 +128,7 @@ def answer(environ: dict[str, object], start_response: StartResponse, local_app:
     (`app.PicwiseRequestHandler`) alike."""
     method = str(environ.get("REQUEST_METHOD", "GET")).upper()
     path = str(environ.get("PATH_INFO", "/"))
-    if method == "HEAD" and (path.startswith(PREFIX) or path in _HEAD_PATHS):
+    if method == "HEAD" and (path.startswith(PREFIX) or path in _HEAD_PATHS or _BATCH_SITEMAP_RE.fullmatch(path)):
         # What a page would answer, without its words: asked by crawlers and link checkers of the
         # pages Google may index. Never of the redirect to a shop, which records a click.
         answer({**environ, "REQUEST_METHOD": "GET"}, start_response, local_app)
@@ -145,14 +150,14 @@ def answer(environ: dict[str, object], start_response: StartResponse, local_app:
         body = json.dumps(payload, ensure_ascii=True).encode("utf-8")
         return _response("200 OK", "application/json; charset=utf-8", body, start_response)
 
-    if path.startswith("/assets/"):
-        asset_result = _asset_response(path)
+    if path.startswith("/assets/") or path == OLD_ICON_PATH:
+        asset_result = _asset_response(OLD_ICON_FILE if path == OLD_ICON_PATH else path)
         if asset_result is not None:
             content_type, body = asset_result
             return _response("200 OK", content_type, body, start_response, cache_control=ASSET_CACHE_CONTROL)
 
     if path == "/robots.txt":
-        body = robots_txt().encode("utf-8")
+        body = robots_txt(batches_told() if home_store_on() else ()).encode("utf-8")
         return _response("200 OK", "text/plain; charset=utf-8", body, start_response)
 
     if path == GOOGLE_PROOF_PATH:
@@ -169,6 +174,13 @@ def answer(environ: dict[str, object], start_response: StartResponse, local_app:
         changed = {**last_changed(), **({PRICE_CHECK_PATH: check.night} if check is not None else {})} if more else {}
         body = sitemap_xml(more, changed).encode("utf-8")
         return _response("200 OK", "application/xml; charset=utf-8", body, start_response)
+
+    if (batch_list := _BATCH_SITEMAP_RE.fullmatch(path)) and declares_to_google() and home_store_on():
+        # One batch of the categories' pages, in a list of its own named in `robots.txt` (`category_pages.batches_told`).
+        paths = indexed_paths_of(int(batch_list.group(1)))
+        if paths:
+            body = sitemap_xml(paths, last_changed(), whole=False).encode("utf-8")
+            return _response("200 OK", "application/xml; charset=utf-8", body, start_response)
 
     if path == PRICE_CHECK_PATH and home_store_on() and (check := price_check_now()) is not None:
         # What the prices of UK shops did in 30 nights; on a night without its figures, a page not found.
