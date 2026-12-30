@@ -622,12 +622,15 @@ _SEARCH_SAYS = _FOR_WHOM + _rules(
     # A camera that watches a door is no photographer's.
     (r"(?<!\w)(?:doorbell cam(?:era)?s?|cam(?:era)?s? door ?bells?|door cam(?:era)?s?)(?!\w)", "video doorbell"),
     (rf"(?<!\w)((?:(?:{_OF_A_CAMERA_THAT_WATCHES}) )+)cam(?:era)?s?(?! (?:bags?|straps?|cases?|lens|lenses|tripods?))(?!\w)", r"\1security camera"),
+    # Out of doors, wherever it hangs there.
+    (r"(?<!\w)(?:garden|driveway|shed|garage|outside) security camera(s?)(?!\w)", r"outdoor security camera\1"),
     (r"(?<!\w)dash ?cameras?(?!\w)", "dash cam"),
     # What the thing has or does, no second thing.
     (r"(?<!\w)(?:camera (drones?)|fan (?:assisted )?(ovens?))(?!\w)", lambda found: found.group(1) or found.group(2)),
     (r"(?<!\w)((?:ultra )?short|long|standard) throw\Z", r"\1 throw projector"),
     (r"(?<!\w)mobile workstations?(?! laptop)(?!\w)", "mobile workstation laptop"),
     (r"(?<!\w)(?:weights? )?(?:training|workout|exercise|fitness) bench(es)?(?!\w)", r"weight bench\1"),
+    (r"(?<!\w)(adjustable|foldable|incline|flat) bench(es)?(?!\w)", r"\1 weight bench\2"),
     (r"(?<!\w)(?<!table )tennis table(s?)(?!\w)", r"table tennis table\1"),
     (r"(?<!\w)ear ring(s?)(?!\w)", r"earring\1"),
     (r"(?<!\w)(?:(?:vegetable|veg|onion|food|salad|nut|garlic|electric|kitchen) )+choppers?(?!\w)", "chopper food processor"),

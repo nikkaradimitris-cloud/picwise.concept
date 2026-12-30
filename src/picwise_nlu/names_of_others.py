@@ -38,23 +38,25 @@ _AFTER: dict[str, frozenset[str]] = {
         "ring": "fit main toss camera cameras cam cams doorbell doorbells security alarm",
         "tap": "shoe shoes dance dancing",
         "piano": "bench benches stool stools lamp lamps light lights black",
-        "door": "stop stops stopper stoppers knocker knockers wreath wreaths",
-        "toy": "boy",
     }.items()
 }
 
 
 def names_another_thing(words: tuple[str, ...], start: int, end: int) -> bool:
-    """Do the words from `start` to `end` of a search, a kind's own name of one word, stand inside another thing's name?"""
+    """Do the words from `start` to `end` of a search, a kind's own name of one word, stand inside another thing's name?
+
+    Only by the word before it: one after it renames it already ("ball pump", "tie clip"; `search_selection._unexplained_words`)."""
     if end - start != 1:
         return False
-    word = words[start]
     # The name of a drill's grip, and no more than one solid state drive.
-    if word == "sds":
-        return True
-    return (start > 0 and words[start - 1] in _BEFORE.get(word, ())) or (end < len(words) and words[end] in _AFTER.get(word, ()))
+    return words[start] == "sds" or (start > 0 and words[start - 1] in _BEFORE.get(words[start], ()))
 
 
 def words_in_other_names(words: tuple[str, ...]) -> frozenset[str]:
-    """The words of a search that stand so: no question is asked of them ("mickey mouse t shirt" had asked "Did you mean: mouse?")."""
-    return frozenset(word for place, word in enumerate(words) if names_another_thing(words, place, place + 1))
+    """The words of a search that stand so, by the word before them or after: no question is asked of them ("mickey mouse t shirt" had asked
+    "Did you mean: mouse?", "tie dye hoodie" "Did you mean: tie?")."""
+    return frozenset(
+        word
+        for place, word in enumerate(words)
+        if names_another_thing(words, place, place + 1) or (place + 1 < len(words) and words[place + 1] in _AFTER.get(word, ()))
+    )

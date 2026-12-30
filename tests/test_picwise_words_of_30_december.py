@@ -15,6 +15,7 @@ sys.path[:0] = [str(ROOT / "src"), str(ROOT), str(ROOT / "tests")]
 
 from picwise_nlu.concept_understanding import annotate_product_concepts, normalize_spec_text, understand_product_query  # noqa: E402
 from picwise_nlu.everyday_words import makers_in_full  # noqa: E402
+from picwise_nlu.names_of_others import words_in_other_names  # noqa: E402
 from picwise_nlu.typo_normalizer import normalize_greeklish_and_typos  # noqa: E402
 from picwise_providers.contracts import ProviderProduct  # noqa: E402
 from picwise_providers.search_selection import select_provider_products_for_query  # noqa: E402
@@ -297,8 +298,8 @@ class ShoesByTheirShortNamesTests(_Found):
 class AWordInsideAnotherNameTests(_Found):
     def test_it_names_no_kind(self) -> None:
         # On the site "mickey mouse" had listed 237 computer mice, "cricket ball" and "dragon ball" footballs, "moschino toy" 1,230 toys.
-        for query in ("mickey mouse", "minnie mouse", "peter pan", "cricket ball", "beach ball", "disco ball", "dragon ball figure", "stress ball", "ball pit",
-                      "moschino toy", "la petite robe noire", "tie dye", "tie clip", "cable knit", "cushion cut", "iron maiden", "waffle iron", "teething ring"):
+        for query in ("mickey mouse", "minnie mouse", "peter pan", "cricket ball", "beach ball", "disco ball", "dragon ball figure", "stress ball",
+                      "moschino toy", "la petite robe noire", "waffle iron", "teething ring"):
             with self.subTest(query=query):
                 self.assertIsNone(understand_product_query(query).concept_id)
 
@@ -315,6 +316,13 @@ class AWordInsideAnotherNameTests(_Found):
                             ("kitchen tap", "tap"), ("toy car", "toy"), ("piano", "musical_keyboard")):
             with self.subTest(query=query):
                 self.assertEqual(understand_product_query(query).concept_id, kind)
+
+    def test_what_stands_after_it_says_so_too(self) -> None:
+        for query, word in (("tie dye hoodie", "tie"), ("cable knit jumper", "cable"), ("cushion cut ring", "cushion"), ("tap shoes", "tap"), ("ball gown", "ball"),
+                            ("iron maiden t shirt", "iron"), ("mickey mouse mug", "mouse")):
+            with self.subTest(query=query):
+                self.assertEqual(words_in_other_names(tuple(query.split())), {word})
+        self.assertFalse(words_in_other_names(("wireless", "mouse", "mat")))
 
     def test_no_question_is_asked_of_it(self) -> None:
         shop = _shop((
@@ -339,9 +347,9 @@ class OneWordForTwoThingsTests(unittest.TestCase):
             ("spiral flute tap", "tap_and_die"), ("metric tap", "tap_and_die"), ("cold water tap", "tap"),
             ("120mm fan", "pc_cooling"), ("noctua fans", "pc_cooling"), ("argb fan", "pc_cooling"), ("cpu fan", "pc_cooling"), ("pc cooling", "pc_cooling"), ("aio cooler", "pc_cooling"),
             ("ceiling fan", "ceiling_fan"), ("100mm fan", "fan"), ("120mm extractor fan", "extractor_fan"),
-            ("outdoor camera", "security_camera"), ("wifi camera", "security_camera"), ("security camera", "security_camera"), ("doorbell camera", "doorbell"),
+            ("outdoor camera", "security_camera"), ("garden camera", "security_camera"), ("wifi camera", "security_camera"), ("security camera", "security_camera"), ("doorbell camera", "doorbell"),
             ("dash camera", "dash_cam"), ("digital camera", "camera"), ("canon camera", "camera"), ("trail camera", "camera"),
-            ("short throw", "projector"), ("mobile workstation", "laptop"), ("workstation", "desktop_pc"), ("training bench", "weight_bench"), ("garden bench", "bench"),
+            ("short throw", "projector"), ("mobile workstation", "laptop"), ("workstation", "desktop_pc"), ("training bench", "weight_bench"), ("adjustable bench", "weight_bench"), ("garden bench", "bench"),
             ("tennis table", "game_table"), ("ear rings", "earrings"), ("vegetable chopper", "food_processor"), ("supersoft", "golf_balls"), ("supersoft blanket", "blanket"),
             ("camera drone", "drone"), ("fan oven", "oven"), ("paintable downlight", "lamp"),
         ):

@@ -181,7 +181,7 @@ light_bulb|FU||light bulb,light bulbs,led bulb,smart bulb,~bulb,~bulbs|λάμπ�
 smart_plug|FU||smart plug,smart plugs|έξυπνη πρίζα,έξυπνες πρίζες
 smartphone|PH||smartphone,smartphones,smart phone,smart phones,android phone,android phones,galaxy phone,galaxy phones,~5g phone,~5g phones,~5g mobile phone,~5g mobile phones,~iphone,~iphones|σμαρτφόν,έξυπνο κινητό,έξυπνα κινητά
 mobile_phone|PH||mobile phone,mobile phones,cell phone,cell phones,phone,phones,basic phone,basic phones,feature phone,feature phones,flip phone,flip phones,big button phone,big button phones,senior phone,senior phones|κινητό,κινητά,κινητό τηλέφωνο,κινητά τηλέφωνα,τηλέφωνο,απλό κινητό,απλά κινητά
-desk_phone|PH||conference phone,conference phones,desk phone,desk phones,office phone,office phones,landline phone,landline phones|σταθερό τηλέφωνο,σταθερά τηλέφωνα,τηλέφωνο γραφείου
+desk_phone|PH||desk phone,conference phone,conference phones,desk phones,office phone,office phones,landline phone,landline phones|σταθερό τηλέφωνο,σταθερά τηλέφωνα,τηλέφωνο γραφείου
 ip_phone|PH|desk_phone|ip phone,ip phones,voip phone,voip phones,sip phone,sip phones|τηλέφωνο ip,τηλέφωνα ip
 cordless_phone|PH|desk_phone|cordless phone,cordless phones,cordless telephone,cordless telephones,dect phone,dect phones,dect telephone,dect telephones,~home phone,~home phones,~house phone,~house phones,~home telephone,~home telephones,~house telephone,~house telephones,~landline,~landlines,~telephone,~telephones|ασύρματο τηλέφωνο,ασύρματα τηλέφωνα
 speakerphone|PH|desk_phone|speakerphone,speakerphones,speaker phone,speaker phones,conference speaker,conference speakers,conference speakerphone,conference speakerphones|ηχείο συνδιάσκεψης
@@ -249,7 +249,7 @@ console_case|AV||switch case,switch cases,nintendo switch case,nintendo switch c
 racing_wheel|AV|game_controller|racing wheel,racing wheels,gaming wheel,gaming wheels,gaming steering wheel,gaming steering wheels,steering wheel,steering wheels|τιμονιέρα
 game_controller|AV||~controller,~controllers,gamepad,game controller,game controllers,gaming controller,gaming controllers,gamepads,dualsense,dualsense controller,dualsense controllers,dualshock,dualshock controller,joy con,joy cons,joycon,joycons,fight stick,fighting stick,arcade stick,split pad|χειριστήριο,χειριστήρια
 flight_stick|AV|game_controller|flight stick,flight sticks,flightstick,flightsticks,joystick,joysticks|μοχλός πτήσης,χειριστήριο πτήσης
-video_game|AV||guitar hero,video game,video games,video game software,console game,console games,videogame,videogames,computer game,computer games|βιντεοπαιχνίδι,βιντεοπαιχνίδια,ηλεκτρονικό παιχνίδι,ηλεκτρονικά παιχνίδια
+video_game|AV||video game,video games,guitar hero,video game software,console game,console games,videogame,videogames,computer game,computer games|βιντεοπαιχνίδι,βιντεοπαιχνίδια,ηλεκτρονικό παιχνίδι,ηλεκτρονικά παιχνίδια
 ps5_game|AV|video_game|ps5 game,ps5 games|παιχνίδι ps5,παιχνίδια ps5
 ps4_game|AV|video_game|ps4 game,ps4 games|παιχνίδι ps4,παιχνίδια ps4
 xbox_game|AV|video_game|xbox game,xbox games|παιχνίδι xbox,παιχνίδια xbox
