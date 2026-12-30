@@ -13,7 +13,7 @@
 # The repository is public and so is this log: secrets and links never printed; counts, kinds, words of
 # titles and shops' names only.
 #
-# Run: look 147, the week's asking (30/12): the pages open and waiting on tonight's catalogue, and the candidates with no page, old and new
+# Run: look 148, the Recommended at the middle product, with a barcode or without (claude/guides-3012), against the live code, every search and page
 name: The pages for Google, counted (read-only)
 on:
   push:
@@ -62,6 +62,7 @@ on:
       - 'deployment/server/look_first_cards.py'
       - 'deployment/server/look_recommended_far.py'
       - 'deployment/server/look_next_pages.py'
+      - 'deployment/server/look_recommended_change.py'
       - 'deployment/server/fresh_fashion.json'
       - 'deployment/server/fresh_rest.json'
       - 'deployment/server/earlier_candidates.json'
@@ -159,20 +160,33 @@ jobs:
         with:
           persist-credentials: false
           ref: ccr-1361f1a7-dcpo60
-          path: site
-      - name: The pages that stand and wait, and the candidates, with the site's code on tonight's catalogue
+          path: old
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          ref: claude/guides-3012
+          path: new
+      - name: Whose Recommended changes, on tonight's catalogue
         env:
           PICWISE_PREPARED_CATALOGUE_FILE: ${{ runner.temp }}/look/catalogue.json.gz
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
-          at="$RUNNER_TEMP/look"; echo "the site's code: $(git -C site rev-parse --short HEAD)"
-          for list in fresh_fashion fresh_rest earlier_candidates; do
-            (cd site && python3 ../deployment/server/look_next_pages.py "../deployment/server/$list.json" > "$at/$list.txt" 2>&1) &
+          look=deployment/server/look_page_candidates.py; at="$RUNNER_TEMP/look"
+          echo "old $(git -C old rev-parse --short HEAD), new $(git -C new rev-parse --short HEAD)"
+          python3 - "$at/list.json" <<'PY2'
+          import json, sys
+          searches = [query for half in (0, 1) for query in json.load(open(f"deployment/server/all_searches_{half}.json"))]
+          pages = [page["query"] for page in json.load(open("new/data/category_pages.json"))["pages"] if page.get("query")]
+          json.dump(list(dict.fromkeys(pages + searches)), open(sys.argv[1], "w"))
+          PY2
+          for half in a b; do
+            python3 -c "import json,sys; d=json.load(open(sys.argv[1])); h=len(d)//2; json.dump(d[:h] if sys.argv[2]=='a' else d[h:], open(sys.argv[3],'w'))" "$at/list.json" $half "$at/list-$half.json"
           done
-          (cd site && PICWISE_LOOK_OPEN=5 python3 ../deployment/server/look_page_tables.py > "$at/pages.txt" 2>&1) &
+          for side in old new; do for half in a b; do python3 $look ask "$PWD/$side" "$at/list-$half.json" "$at/$side-$half.json" & done; done
           wait
-          echo "== the pages of every batch"; grep -v "^[KMYF]|" "$at/pages.txt"
-          for list in fresh_fashion fresh_rest earlier_candidates; do echo "== $list"; grep -v "^P|no: .* products, one company\|^P|no: 0 of" "$at/$list.txt"; done
+          for side in old new; do python3 -c "import json,sys; json.dump({**json.load(open(sys.argv[1])),**json.load(open(sys.argv[2]))},open(sys.argv[3],'w'))" "$at/$side-a.json" "$at/$side-b.json" "$at/$side.json"; done
+          echo "== the products of the answers, the same or not"; python3 $look changes "$at/old.json" "$at/new.json" | tail -3
+          echo "== the Recommended"; python3 deployment/server/look_recommended_change.py "$at/old.json" "$at/new.json" new/data/category_pages.json 900
 
       - name: Remove the copies
         if: always()
