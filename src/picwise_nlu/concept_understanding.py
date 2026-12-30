@@ -113,9 +113,21 @@ def strip_accents_if_needed(text: str) -> str:
     return text if text.isascii() else _strip_marks(text)
 
 
+# A fraction written as one sign, as shops print it and a phone's keyboard puts it: "½ inch", 3⅛".
+_FRACTION_SIGNS = {"½": "1/2", "¼": "1/4", "¾": "3/4", "⅛": "1/8", "⅜": "3/8", "⅝": "5/8", "⅞": "7/8", "⁄": "/"}
+_FRACTION_SIGN_RE = re.compile(r"(?<=\d)(?=[½¼¾⅛⅜⅝⅞])|[½¼¾⅛⅜⅝⅞⁄]")
+
+
+def _fractions_in_figures(text: str) -> str:
+    """A text with "½" written "1/2", and "3½" written "3 1/2"."""
+    if text.isascii():
+        return text
+    return _FRACTION_SIGN_RE.sub(lambda sign: _FRACTION_SIGNS.get(sign.group(0), " "), text)
+
+
 def normalize_understanding_text(text: str) -> str:
     """Lowercase, strip accents, and split on everything but words, numbers and specs."""
-    lowered = _strip_marks(str(text or "")).lower()
+    lowered = _strip_marks(_fractions_in_figures(str(text or ""))).lower()
     lowered = lowered.replace("_", " ").replace("-", " ").replace("&", " ")
     lowered = _NON_TOKEN_RE.sub(" ", lowered)
     lowered = _DOT_NOT_IN_NUMBER_RE.sub(" ", lowered)
@@ -432,8 +444,13 @@ _UNIT_BY_ALIAS = {alias: unit for unit, aliases in _UNIT_ALIASES.items() for ali
 # Units read only when written onto the number: "24in" is 24 inches, while the "in" of
 # "2 in 1" is the word "in".
 _FUSED_ONLY_UNIT_BY_ALIAS = {"in": "inch"}
-_FUSED_SPEC_RE = re.compile(r"^(\d+(?:[.,]\d+)?)([a-zα-ω\"']+)$")
-_NUMBER_RE = re.compile(r"^\d+(?:[.,]\d+)?$")
+# A fraction is a number too, and an inch's part is how sockets, ratchets and bits are asked for: "1/2 inch socket
+# set" found 3 of the sets, those whose title leaves the inches out (30 December 2026).
+_FRACTION = r"\d{1,2}/(?:2|4|8|16|32|64)"
+_FUSED_SPEC_RE = re.compile(rf"^({_FRACTION}|\d+(?:[.,]\d+)?)([a-zα-ω\"']+)$")
+_NUMBER_RE = re.compile(rf"^(?:{_FRACTION}|\d+(?:[.,]\d+)?)$")
+# "Half inch drive": the fraction in words, before its inches only ("half zip" stays a half zip).
+_FRACTIONS_IN_WORDS = {"half": "1/2", "quarter": "1/4"}
 
 # Which spec field of the product rules a unit measures, by field-name fragment.
 _UNIT_FIELD_HINTS = {
@@ -1013,7 +1030,34 @@ def _parse_specs(tokens: list[str]) -> tuple[list[tuple[int, int, str, str]], se
             if unit:
                 found.append((index, index + 2, f"{token.replace(',', '.')}{unit}", unit))
                 used.update({index, index + 1})
+        elif token in _FRACTIONS_IN_WORDS and index + 1 < len(tokens) and _UNIT_BY_ALIAS.get(tokens[index + 1]) == "inch":
+            found.append((index, index + 2, f"{_FRACTIONS_IN_WORDS[token]}inch", "inch"))
+            used.update({index, index + 1})
     return found, used
+
+
+# A neckline is two words, each of which alone says another thing: the "v" of "v neck jumper" was left out as a letter, so
+# every jumper with a "neck" came back, and "polo neck" asked for polo shirts (30 December 2026). It is asked for as one
+# word, which "V-Neck" and "Roll Neck" in a title answer (`search_selection._FILTER_WORD_ALIASES`). A polo neck and a
+# turtleneck are the roll neck of the shops, a round neck the crew neck.
+_NECKLINES = {
+    "v": "vneck", "crew": "crewneck", "round": "crewneck", "roll": "rollneck", "polo": "rollneck", "turtle": "rollneck",
+    "funnel": "funnelneck", "scoop": "scoopneck", "high": "highneck", "boat": "boatneck", "cowl": "cowlneck",
+    "square": "squareneck", "halter": "halterneck",
+}
+_NECK_WORDS = frozenset({"neck", "necks", "necked", "neckline"})
+_NECKLINE_WORDS = {
+    f"{before}{neck}": said for before, said in _NECKLINES.items() for neck in ("neck", "necks")
+}
+
+
+def _neckline_at(tokens: tuple[str, ...], index: int) -> tuple[str, int]:
+    """The neckline typed at a place of the search and how many words it takes, or ("", 0)."""
+    if tokens[index] in _NECKLINE_WORDS:
+        return _NECKLINE_WORDS[tokens[index]], 1
+    if tokens[index] in _NECKLINES and index + 1 < len(tokens) and tokens[index + 1] in _NECK_WORDS:
+        return _NECKLINES[tokens[index]], 2
+    return "", 0
 
 
 def _spec_field_for(unit: str, spec_fields: tuple[str, ...]) -> str | None:
@@ -1310,7 +1354,7 @@ def _understand_product_query(query: str, greek: bool) -> ConceptReading:
             for word in name_words:
                 if word not in filters:
                     filters.append(word)
-                    sources[word] = word
+                    sources[word] = " ".join(tokens[head.start:head.end]) if word in _NECKLINE_WORDS else word
         if index in head_positions or index in condition.positions:
             index += 1
             continue
@@ -1321,6 +1365,13 @@ def _understand_product_query(query: str, greek: bool) -> ConceptReading:
             filters.append(value)
             sources[value] = source
             index = end
+            continue
+        neckline, taken = _neckline_at(tokens, index)
+        if neckline and head_positions.isdisjoint(range(index, index + taken)):
+            if neckline not in filters:
+                filters.append(neckline)
+                sources[neckline] = " ".join(tokens[index : index + taken])
+            index += taken
             continue
         token = tokens[index]
         index += 1
@@ -4424,6 +4475,8 @@ _CANONICAL_UNIT = {
 
 # "23.8in" in a title is inches; "2 in 1" and "2-in-1" are not, so only the fused form.
 _FUSED_INCH_RE = re.compile(r"(\d+(?:[.,]\d+)?)in\b", flags=re.IGNORECASE)
+# A socket's square drive is told in inches, with their sign or without it: 1/2" Drive, "1/2 Drive", 3/8" Sq Dr.
+_SQUARE_DRIVE_RE = re.compile(rf"(?<![\d/.])({_FRACTION})(?:inch)?\s*(?:sq(?:uare)?\b\.?\s*)?(?:drive|dr)\b", flags=re.IGNORECASE)
 
 
 def normalize_spec_text(text: str) -> str:
@@ -4433,5 +4486,6 @@ def normalize_spec_text(text: str) -> str:
         unit = match.group(2).lower()
         return f"{match.group(1).replace(',', '.')}{_CANONICAL_UNIT.get(unit, unit)}"
 
-    fused = _SPACED_SPEC_RE.sub(replace, str(text or ""))
-    return _FUSED_INCH_RE.sub(lambda match: f"{match.group(1).replace(',', '.')}inch", fused)
+    fused = _SPACED_SPEC_RE.sub(replace, _fractions_in_figures(str(text or "")))
+    fused = _FUSED_INCH_RE.sub(lambda match: f"{match.group(1).replace(',', '.')}inch", fused)
+    return _SQUARE_DRIVE_RE.sub(r"\1inch drive", fused)

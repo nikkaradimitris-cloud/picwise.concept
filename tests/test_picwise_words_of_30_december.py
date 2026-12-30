@@ -1,0 +1,155 @@
+"""What 510 searches for tools, golf, games, kitchens and clothes found on the server's catalogue on 30 December 2026.
+
+"1/2 inch socket set" found the three sets whose title leaves the inches out, "v neck jumper" roll necks, "polo neck jumper" nothing,
+"cookware", "mole grips", "hacksaw", "56 degree wedge" and "push trolley" named no product though the shops sell them. Invented names in
+the shops' own forms of title.
+"""
+from __future__ import annotations
+
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(ROOT / "src"), str(ROOT), str(ROOT / "tests")]
+
+from picwise_nlu.concept_understanding import annotate_product_concepts, normalize_spec_text, understand_product_query  # noqa: E402
+from picwise_providers.contracts import ProviderProduct  # noqa: E402
+from picwise_providers.search_selection import select_provider_products_for_query  # noqa: E402
+from test_picwise_price_first import _ean  # noqa: E402
+
+TOOLS = "Hardware > Tools"
+CLOTHES = "Apparel & Accessories > Clothing > Shirts & Tops"
+GOLF = "Sporting Goods > Outdoor Recreation > Golf > Golf Clubs"
+POTS = "Home & Garden > Kitchen & Dining > Cookware & Bakeware > Cookware"
+LIGHTS = "Home & Garden > Lighting > Lighting Fixtures"
+
+
+def _shop(rows: tuple[tuple[str, ...], ...]) -> tuple[ProviderProduct, ...]:
+    return tuple(
+        ProviderProduct(
+            provider_key="awin", provider_product_id=f"w{place}", title=row[0], brand="", category_text=row[1],
+            product_url=f"https://fixture.example.invalid/out/w{place}", image_url=f"https://fixture.example.invalid/img/w{place}.jpg",
+            price_text=f"{20 + place * 7}.00", availability_text="in stock", currency="GBP",
+            raw={"merchant_name": "Fixture Store One", "product_type": "".join(row[2:]), "google_product_category": row[1], "ean": _ean(500000230000 + place)},
+        )
+        for place, row in enumerate(rows)
+    )
+
+
+class _Found(unittest.TestCase):
+    def finds(self, products: tuple[ProviderProduct, ...], query: str, *words: str) -> None:
+        """The answer holds the products whose title holds one of the words, and no other."""
+        with self.subTest(query=query):
+            answer = select_provider_products_for_query(query, products, shown=12)
+            wanted = {product.title for product in products if any(word in product.title for word in words)}
+            self.assertEqual({product.title for product in answer.selected_products}, wanted)
+
+
+class AnInchsPartTests(_Found):
+    SETS = _shop((
+        ('Fixturon 39 Piece 1/2" Drive Socket Set', f"{TOOLS} > Socket Sets"),
+        ("Sampleworks 6 Piece 1/2 Drive Zyklop Socket Set", f"{TOOLS} > Socket Sets"),
+        ('Fixturon 27 Piece 1/4" Drive Socket Set', f"{TOOLS} > Socket Sets"),
+        ('Sampleworks 1/2" Sq Drive Ratchet', f"{TOOLS} > Wrenches"),
+        ('Fixturon 3/8" Drive Ratchet', f"{TOOLS} > Wrenches"),
+    ))
+
+    def test_a_fraction_of_an_inch_is_a_size_however_it_is_typed(self) -> None:
+        for typed in ("1/2 inch socket set", '1/2" socket set', "1/2in socket set", "half inch socket set", "½ inch socket set"):
+            with self.subTest(typed=typed):
+                self.assertEqual(understand_product_query(typed).filters, ("1/2inch",))
+        self.assertEqual(understand_product_query("quarter inch ratchet").filters, ("1/4inch",))
+
+    def test_the_drive_is_found_with_its_inches_or_without(self) -> None:
+        self.finds(self.SETS, "1/2 inch socket set", "39 Piece", "6 Piece")
+        self.finds(self.SETS, "1/2 inch drive socket set", "39 Piece", "6 Piece")
+        self.finds(self.SETS, "1/2 drive socket set", "39 Piece", "6 Piece")
+        self.finds(self.SETS, "1/2 socket set", "39 Piece", "6 Piece")
+        self.finds(self.SETS, "3/8 ratchet", "3/8")
+        self.finds(self.SETS, "half inch ratchet", "Sq Drive")
+
+    def test_a_title_says_its_drive_in_one_way(self) -> None:
+        for title, read in (
+            ('39 piece 1/2" drive socket set', "39 piece 1/2inch drive socket set"),
+            ("6 piece 1/2 drive bolt holding set", "6 piece 1/2inch drive bolt holding set"),
+            ('ratchet 3/8" sq dr', "ratchet 3/8inch drive"),
+            ('½" drive extension', "1/2inch drive extension"),
+            # A zip, a price and a set of days are no inches; one inch is no fraction.
+            ("mens 1/4 zip pullover", "mens 1/4 zip pullover"),
+            ("24/7 drive bag", "24/7 drive bag"),
+            ('7 piece 1/2" - 1" drive set', "7 piece 1/2inch - 1inch drive set"),
+        ):
+            with self.subTest(title=title):
+                self.assertEqual(normalize_spec_text(title), read)
+
+    def test_a_half_zip_stays_one(self) -> None:
+        self.assertEqual(understand_product_query("half zip jumper").filters, ("half", "zip"))
+        self.assertEqual(understand_product_query("1/4 zip pullover").concept_id, "quarter_zip")
+
+
+class ANecklineTests(_Found):
+    JUMPERS = _shop((
+        ("Fixturon Sweetheart V Neck Sweater - Pink / M", CLOTHES), ("Sampleworks V-Neck Jumper Navy", CLOTHES),
+        ("Fixturon Classic Roll Neck Sweater - XXL", CLOTHES), ("Sampleworks Polo Neck Jumper Black", CLOTHES),
+        ("Fixturon Crew Neck Jumper In Grey", CLOTHES), ("Sampleworks Round Neck Jumper Green", CLOTHES),
+    ))
+
+    def test_a_neckline_is_asked_for_whole(self) -> None:
+        self.finds(self.JUMPERS, "v neck jumper", "V Neck", "V-Neck")
+        self.finds(self.JUMPERS, "v-neck jumper", "V Neck", "V-Neck")
+        self.finds(self.JUMPERS, "crew neck jumper", "Crew Neck", "Round Neck")
+
+    def test_a_polo_neck_is_a_roll_neck_and_no_polo_shirt(self) -> None:
+        for typed in ("polo neck jumper", "roll neck jumper", "turtleneck jumper", "turtle neck jumper", "polo neck"):
+            self.finds(self.JUMPERS, typed, "Roll Neck", "Polo Neck")
+        self.assertEqual(understand_product_query("mens polo shirt").concept_id, "polo_shirt")
+
+    def test_what_was_typed_is_what_is_said_back(self) -> None:
+        reading = understand_product_query("turtle neck jumper")
+        self.assertEqual(reading.filter_sources[reading.filters[0]], "turtle neck")
+
+
+class OtherNamesTests(_Found):
+    SHOP = _shop((
+        ("Fixturon Curved Jaw Locking Pliers", f"{TOOLS} > Pliers"), ("Sampleworks Insulated Crimping Pliers", f"{TOOLS} > Pliers"),
+        ("Fixturon Long Nose Pliers", f"{TOOLS} > Pliers"), ("Sampleworks Mini Hacksaw", f"{TOOLS} > Handsaws"),
+        ("Fixturon Tenon Saw", f"{TOOLS} > Handsaws"), ("Sampleworks 18v Cordless Plunge Saw 165mm", f"{TOOLS} > Circular Saws"),
+        ("Fixturon 18v Cordless Circular Saw 190mm", f"{TOOLS} > Circular Saws"),
+        ("Sampleworks 18v Cordless Combi Drill and Impact Driver Kit", f"{TOOLS} > Drills"), ("Fixturon 18v Cordless Combi Drill", f"{TOOLS} > Drills"),
+        ("Fixturon 5 Piece Non-Stick Cookware Set", POTS), ("Sampleworks Casserole Dish Stockpot with Lid 28cm", POTS), ("Fixturon Saucepan 20cm", POTS),
+        ("Sampleworks Lado - LED mirror light 120 cm", LIGHTS, "Lighting"), ("Fixturon Ceiling Light", LIGHTS, "Lighting"),
+        ("Fixturon Tour Golf Wedge - Hand:Right-Loft:56*-Bounce:10*", GOLF), ("Fixturon Tour Golf Wedge - Hand:Right-Loft:60*-Bounce:6*", GOLF),
+        ("Sampleworks Max Golf Driver - Hand:Right-Loft:10.5*-Flex:Stiff", GOLF), ("Sampleworks Max Golf Driver - Hand:Right-Loft:9*-Flex:Stiff", GOLF),
+        ("Fixturon FF Push Trolley - GunMetal", "Sporting Goods > Outdoor Recreation > Golf"),
+        ("Sampleworks FX5 Electric Golf Trolley", "Sporting Goods > Outdoor Recreation > Golf"),
+    ))
+
+    def test_a_thing_is_found_by_what_it_is_called(self) -> None:
+        for query, *words in (
+            ("mole grips", "Locking"), ("locking pliers", "Locking"), ("vise grips", "Locking"), ("crimping tool", "Crimping"), ("crimpers", "Crimping"),
+            ("hacksaw", "Hacksaw"), ("plunge saw", "Plunge"), ("track saw", "Plunge"), ("skill saw", "Plunge Saw", "Circular Saw"),
+            ("drill and impact driver set", "Impact Driver"), ("combi drill and impact driver", "Impact Driver"),
+            ("cookware", "Cookware", "Casserole", "Saucepan"), ("pots and pans", "Cookware", "Casserole", "Saucepan"), ("casserole dish", "Casserole"),
+            ("mirror light", "mirror light"), ("mirror lights", "mirror light"),
+            ("56 degree wedge", "Loft:56"), ("60 degree wedge", "Loft:60"), ("10.5 degree driver", "Loft:10.5"),
+            ("push trolley", "Push Trolley"),
+        ):
+            self.finds(self.SHOP, query, *words)
+
+    def test_the_names_that_say_another_thing_too_name_no_product_in_a_title(self) -> None:
+        for title, shelf in (("Fixturon Shopping Push Trolley Bag", ""), ("Round Wall Mirror Light Oak Frame", "Home & Garden > Decor > Mirrors")):
+            with self.subTest(title=title):
+                self.assertTrue(annotate_product_concepts("", shelf, title).isdisjoint({"golf_trolley", "lamp"}))
+
+    def test_what_is_none_of_them_is_read_as_before(self) -> None:
+        for query, kind in (
+            ("impact driver", "impact_driver"), ("combi drill", "drill"), ("circular saw", "circular_saw"), ("saucepan", "cookware"), ("wall mirror", "mirror"),
+            ("bow tie", "tie"), ("golf driver", "golf_driver"), ("plant pots", "flower_pot"), ("hat", "hat"),
+        ):
+            with self.subTest(query=query):
+                self.assertEqual(understand_product_query(query).concept_id, kind)
+
+
+if __name__ == "__main__":
+    unittest.main()

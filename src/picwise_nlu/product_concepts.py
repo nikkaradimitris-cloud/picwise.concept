@@ -130,7 +130,7 @@ toaster|KI||toaster,toasters|φρυγανιέρα,φρυγανιέρες
 sandwich_toaster|KI||sandwich toaster,sandwich toasters,sandwich maker,sandwich makers,toastie maker,toastie makers,sandwich press,sandwich presses,panini press,panini presses|τοστιέρα,τοστιέρες
 kettle|KI||kettle,kettles,electric kettle|βραστήρας,βραστήρες
 juicer|KI||juicer,juicers,citrus press|αποχυμωτής,αποχυμωτές,στίφτης
-cookware|KI||pan,pans,~pot,~pots,cooking pot,cooking pots,stock pot,stock pots,saucepan,saucepans,cookware set,cookware sets|κατσαρόλα,κατσαρόλες,σετ μαγειρικών σκευών
+cookware|KI||pan,pans,~pot,~pots,cooking pot,cooking pots,stock pot,stock pots,saucepan,saucepans,cookware set,cookware sets,casserole dish,casserole dishes,casserole pot,casserole pots,casserole set,casserole sets,~casserole,~casseroles,~cookware,~pots and pans,~pots pans,~pan and pot,~pans and pots|κατσαρόλα,κατσαρόλες,σετ μαγειρικών σκευών
 frying_pan|KI|cookware|frying pan,frying pans,fry pan,fry pans,frypan,frypans,skillet,skillets|τηγάνι,τηγάνια
 wok|KI|cookware|wok,woks|γουόκ
 pressure_cooker|KI||pressure cooker,pressure cookers|χύτρα ταχύτητας,χύτρες ταχύτητας,χύτρα
@@ -175,7 +175,7 @@ stool|FU||bar stool,bar stools,barstool,barstools,counter stool,counter stools,k
 footstool|FU||footstool,footstools,foot stool,foot stools,pouffe,pouffes,foot rest,foot rests,footrest,footrests,storage ottoman,storage ottomans,~ottoman,~ottomans,pouf,poufs|υποπόδιο,υποπόδια
 headboard|FU||headboard,headboards|κεφαλάρι κρεβατιού,κεφαλάρια κρεβατιού
 bean_bag|FU||bean bag,bean bags,beanbag,beanbags,bean bag chair,bean bag chairs,beanbag chair,beanbag chairs,bean bag armchair,bean bag armchairs,beanbag armchair,beanbag armchairs|πουφ,πουφ πολυθρόνα
-lamp|FU||lamp,lamps,desk lamp,ceiling light,ceiling lights,pendant light,pendant lights,wall light,wall lights,chandelier,chandeliers,light fitting,light fittings,light fixture,light fixtures,lighting fixture,lighting fixtures,downlight,downlights,spotlight,spotlights,floodlight,floodlights,flood light,flood lights,uplighter,uplighters,wall lantern,wall lanterns,picture light,picture lights,step light,step lights,~cabinet light,~cabinet lights,~cupboard light,~cupboard lights,security light,security lights,night light,night lights,track light,track lights,~outdoor light,~outdoor lights,~garden light,~garden lights,~exterior light,~exterior lights,~bathroom light,~bathroom lights,~kitchen light,~kitchen lights,~bedroom light,~bedroom lights,~living room light,~living room lights,~dining room light,~dining room lights,~hallway light,~hallway lights,~solar light,~solar lights,~led light,~led lights,~hanging light,~hanging lights,~light pendant,~light pendants,~ceiling pendant,~ceiling pendants,~ceiling lighting,~wall lighting,~pendant lighting,~outdoor lighting,~garden lighting,~bathroom lighting,~kitchen lighting,~bedroom lighting,~living room lighting,~dining room lighting,~hallway lighting,~led lighting,~desk light,~desk lights,~bedside light,~bedside lights,~reading light,~reading lights,~flush light,~flush lights,~island light,~island lights,spot light,spot lights,~strip light,~strip lights,~hall light,~hall lights,~landing light,~landing lights,~porch light,~porch lights,~cupboard lighting,~cabinet lighting,~track lighting,pendant lighting,ceiling lighting,wall lighting,post light,post lights,post lantern,post lanterns,deck light,deck lights,ground light,ground lights,spike light,spike lights,stake light,stake lights,bollard light,bollard lights,bulkhead light,bulkhead lights,shaver light,shaver lights,~recessed light,~recessed lights,~recessed lighting|φωτιστικό,φωτιστικά,πορτατίφ,φωτιστικό οροφής
+lamp|FU||lamp,lamps,desk lamp,ceiling light,ceiling lights,pendant light,pendant lights,wall light,wall lights,chandelier,chandeliers,light fitting,light fittings,light fixture,light fixtures,lighting fixture,lighting fixtures,downlight,downlights,spotlight,spotlights,floodlight,floodlights,flood light,flood lights,uplighter,uplighters,wall lantern,wall lanterns,picture light,picture lights,step light,step lights,~cabinet light,~cabinet lights,~cupboard light,~cupboard lights,security light,security lights,night light,night lights,track light,track lights,~outdoor light,~outdoor lights,~garden light,~garden lights,~exterior light,~exterior lights,~bathroom light,~bathroom lights,~kitchen light,~kitchen lights,~bedroom light,~bedroom lights,~living room light,~living room lights,~dining room light,~dining room lights,~hallway light,~hallway lights,~solar light,~solar lights,~led light,~led lights,~hanging light,~hanging lights,~light pendant,~light pendants,~ceiling pendant,~ceiling pendants,~ceiling lighting,~wall lighting,~pendant lighting,~outdoor lighting,~garden lighting,~bathroom lighting,~kitchen lighting,~bedroom lighting,~living room lighting,~dining room lighting,~hallway lighting,~led lighting,~desk light,~desk lights,~bedside light,~bedside lights,~reading light,~reading lights,~flush light,~flush lights,~island light,~island lights,spot light,spot lights,~strip light,~strip lights,~hall light,~hall lights,~landing light,~landing lights,~porch light,~porch lights,~cupboard lighting,~cabinet lighting,~track lighting,pendant lighting,ceiling lighting,wall lighting,post light,post lights,post lantern,post lanterns,deck light,deck lights,ground light,ground lights,spike light,spike lights,stake light,stake lights,bollard light,bollard lights,bulkhead light,bulkhead lights,shaver light,shaver lights,~recessed light,~recessed lights,~recessed lighting,~mirror light,~mirror lights,~mirror lamp,~mirror lamps|φωτιστικό,φωτιστικά,πορτατίφ,φωτιστικό οροφής
 string_lights|FU||string light,string lights,fairy light,fairy lights,christmas tree light,christmas tree lights,christmas light,christmas lights,xmas light,xmas lights,xmas tree light,xmas tree lights,festoon light,festoon lights,icicle light,icicle lights,cluster light,cluster lights,curtain lights,rope lights,net lights,twinkle lights,~curtain light,~rope light,~net light|λαμπάκια,χριστουγεννιάτικα λαμπάκια
 light_bulb|FU||light bulb,light bulbs,led bulb,smart bulb,~bulb,~bulbs|λάμπα,λάμπες,λαμπτήρας,λαμπτήρες
 smart_plug|FU||smart plug,smart plugs|έξυπνη πρίζα,έξυπνες πρίζες
@@ -291,7 +291,7 @@ intercom|MO||motorcycle intercom,motorcycle intercoms,motorbike intercom,motorbi
 scooter|MO||scooter,scooters,kick scooter|πατίνι,πατίνια
 e_scooter|MO|scooter|electric scooter,electric scooters,e scooter|ηλεκτρικό πατίνι,ηλεκτρικά πατίνια
 bike_lock|MO||bike lock,bike locks,bicycle lock|κλειδαριά ποδηλάτου,λουκέτο ποδηλάτου
-drill|PT||drill,drills,power drill,power drills,drill driver,combi drill,impact drill,hammer drill|δράπανο,δράπανα,δραπανοκατσάβιδο,κρουστικό δράπανο
+drill|PT||drill,drills,power drill,power drills,drill driver,combi drill,impact drill,hammer drill,drill and impact driver,drill and impact driver set,drill and impact driver kit,combi drill and impact driver,combi drill and impact driver set,combi drill and impact driver kit,~drill impact driver,~drill impact driver set,~drill driver and impact driver,~drill driver set,~drill driver sets|δράπανο,δράπανα,δραπανοκατσάβιδο,κρουστικό δράπανο
 rotary_hammer|PT||rotary hammer,rotary hammers,sds drill,demolition hammer|πιστολέτο,πιστολέτα,κατεδαφιστικό
 impact_driver|PT||impact driver,impact drivers|παλμικό κατσαβίδι
 angle_grinder|PT||angle grinder,angle grinders,grinder|τροχός,τροχοί,γωνιακός τροχός
@@ -311,7 +311,7 @@ wood_router|PT||wood router,wood routers,plunge router,plunge routers,woodworkin
 planer|PT||~planer,~planers,electric planer,electric planers,wood planer,wood planers,power planer,power planers,thickness planer,thickness planers,planer thicknesser,planer thicknessers,thicknesser,thicknessers|πλάνη,πλάνες
 paddle_mixer|PT||paddle mixer,paddle mixers,paddle mixer drill,paddle mixer drills,cement mixer,cement mixers,concrete mixer,concrete mixers,plaster mixer,plaster mixers,mortar mixer,mortar mixers|αναδευτήρας,μπετονιέρα
 paint_sprayer|PT||paint sprayer,paint sprayers,paint spray gun,paint spray guns,spray gun,spray guns,airless sprayer,airless sprayers,airless paint sprayer,airless paint sprayers,paint spray system,paint spray systems|πιστόλι βαφής
-circular_saw|PT||circular saw,circular saws|δισκοπρίονο,δισκοπρίονα
+circular_saw|PT||circular saw,circular saws,~plunge saw,~plunge saws,~track saw,~track saws,~skill saw,~skilsaw|δισκοπρίονο,δισκοπρίονα
 jigsaw|PT||jigsaw,jigsaws|σέγα,σέγες
 mitre_saw|PT||mitre saw,miter saw,mitre saws|φαλτσοπρίονο
 sander|PT||sander,sanders,orbital sander,belt sander|τριβείο,τριβεία
@@ -326,7 +326,7 @@ screwdriver|HT||screwdriver,screwdrivers|κατσαβίδι
 screwdriver_set|HT|screwdriver|screwdriver set,screwdriver sets|σετ κατσαβίδια,σετ κατσαβιδιών,κατσαβίδια
 socket_set|HT||socket set,socket sets,ratchet set,~spark plug socket,~spark plug sockets|καρυδάκια,σετ καρυδάκια,κασετίνα καρυδάκια
 spanner|HT||spanner,spanners,wrench,wrenches,torque wrench|γερμανοπολύγωνο,γερμανοπολύγωνα,γαλλικό κλειδί,δυναμόκλειδο
-pliers|HT||pliers|πένσα,πένσες,μυτοτσίμπιδο
+pliers|HT||pliers,~plier set,~plier sets,~mole grips,~mole grip,~mole wrench,~vise grips,~vise grip,~locking plier,crimping tool,crimping tools,crimping pliers,~crimper,~crimpers|πένσα,πένσες,μυτοτσίμπιδο
 hammer|HT||hammer,hammers,mallet,mallets,rubber mallet,rubber mallets,sledge hammer,sledge hammers,sledgehammer,sledgehammers,claw hammer,claw hammers,club hammer,club hammers|σφυρί,σφυριά
 ratchet|HT||~ratchet,~ratchets,ratchet handle,ratchet handles,socket ratchet,socket ratchets|καστάνια,καστάνιες
 breaker_bar|HT||breaker bar,breaker bars|μανέλα καρυδάκια
@@ -384,7 +384,7 @@ tool_chest|HT||tool chest,tool chests,tool cabinet,tool cabinets,roller cabinet,
 tool_bag|HT||tool bag,tool bags,tool backpack,tool backpacks,tool holdall,tool holdalls,tool belt,tool belts|τσάντα εργαλείων
 multimeter|HT||multimeter,multimeters,clamp meter,clamp meters|πολύμετρο
 soldering_iron|HT||soldering iron,soldering station,soldering stations,soldering torch,soldering torches|κολλητήρι
-hand_saw|HT||hand saw,hand saws,pruning saw,pruning saws,hand tile saw,hand tile saws|πριόνι,πριόνια,πριόνι κλαδέματος
+hand_saw|HT||hand saw,hand saws,pruning saw,pruning saws,hand tile saw,hand tile saws,~hacksaw,~hacksaws,~hack saw,~hack saws|πριόνι,πριόνια,πριόνι κλαδέματος
 work_gloves|HT|gloves|work gloves|γάντια εργασίας
 lawn_mower|GA||lawn mower,lawn mowers,lawnmower,mower|χλοοκοπτικό,χλοοκοπτικά,μηχανή γκαζόν
 robot_mower|GA|lawn_mower|robotic lawn mower,robot mower,robot lawn mower|ρομποτικό χλοοκοπτικό
@@ -557,7 +557,7 @@ suitcase|JW||suitcase,suitcases,luggage,suit case,suit cases|βαλίτσα,βα
 wallet|JW||wallet,wallets,purse|πορτοφόλι,πορτοφόλια
 belt|JW||belt,belts|ζώνη,ζώνες
 weightlifting_belt|BK||weightlifting belt,weightlifting belts,weight lifting belt,weight lifting belts,lifting belt,lifting belts,gym belt,gym belts,powerlifting belt,powerlifting belts|ζώνη άρσης βαρών,ζώνες άρσης βαρών
-hat|JW||hat,hats,~cap,~caps,beanie,hat and scarf,hats and scarves,hat and scarf set,hat and scarf sets,beanie and scarf,beanie and scarf set,beanie hat and scarf,hat scarf,hat scarf set,beanie scarf,beanie scarf set,beanie hat scarf,beanies|καπέλο,καπέλα,σκούφος
+hat|JW||hat,hats,~cap,~caps,beanie,hat and scarf,hats and scarves,hat and scarf set,hat and scarf sets,beanie and scarf,beanie and scarf set,beanie hat and scarf,hat scarf,hat scarf set,beanie scarf,beanie scarf set,beanie hat scarf,beanies,golf visor,golf visors,visor cap,visor caps|καπέλο,καπέλα,σκούφος
 gloves|JW||gloves|γάντια
 ski_gloves|JW|gloves|ski gloves,ski glove,ski mittens,ski mitts,snowboard gloves|γάντια σκι
 tablet|CO||tablet,tablets,android tablet,ipad|τάμπλετ,ταμπλέτα υπολογιστή
@@ -657,18 +657,18 @@ aerobic_step|BK||aerobic step,aerobic steps,exercise step,exercise steps,aerobic
 compass|BK||~compass,~compasses,sundial compass,sundial compasses,navigation compass|πυξίδα,πυξίδες
 shin_guards|BK||shin guard,shin guards,shin pad,shin pads|επικαλαμίδες
 golf_club|BK||golf clubs,golf club|μπαστούνια γκολφ,μπαστούνι γκολφ
-golf_driver|BK|golf_club|golf driver,golf drivers|ντράιβερ γκολφ
+golf_driver|BK|golf_club|golf driver,golf drivers,degree driver,degree drivers|ντράιβερ γκολφ
 fairway_wood|BK|golf_club|fairway wood,fairway woods,golf fairway wood,golf fairway woods,golf wood,golf woods|ξύλα γκολφ
 golf_hybrid|BK|golf_club|golf hybrid,golf hybrids,golf hybrid club,golf hybrid clubs,golf rescue,golf rescues,golf rescue club,golf rescue clubs|υβριδικά μπαστούνια γκολφ
 golf_irons|BK|golf_club|golf irons,golf iron,golf iron set,golf iron sets|σίδερα γκολφ
-golf_wedge|BK|golf_club|golf wedge,golf wedges,sand wedge,sand wedges,lob wedge,lob wedges,gap wedge,gap wedges,pitching wedge,pitching wedges|γουέτζ γκολφ
+golf_wedge|BK|golf_club|golf wedge,golf wedges,sand wedge,sand wedges,lob wedge,lob wedges,gap wedge,gap wedges,pitching wedge,pitching wedges,degree wedge,degree wedges|γουέτζ γκολφ
 golf_chipper|BK|golf_club|golf chipper,golf chippers|τσίπερ γκολφ
 putter|BK|golf_club|putter,putters,golf putter,golf putters|πάτερ γκολφ
 golf_set|BK|golf_club|golf club set,golf club sets,golf clubs set,golf package set,golf package sets,~golf set,~golf sets,~set of golf clubs|σετ γκολφ
 golf_balls|BK||golf balls,golf ball|μπάλες γκολφ,μπαλάκια γκολφ
 golf_bag|BK||golf bag,golf bags,golf stand bag,golf stand bags,golf cart bag,golf cart bags,golf trolley bag,golf trolley bags,golf carry bag,golf carry bags,golf club bag,golf club bags,~stand bag,~stand bags,~cart bag,~cart bags|τσάντα γκολφ,τσάντες γκολφ
 golf_travel_cover|BK||golf travel cover,golf travel covers,golf travel bag,golf travel bags,golf flight bag,golf flight bags,golf flight cover,golf bag cover,golf bag covers,golf bag travel cover,golf bag travel covers,golf club travel bag,golf club travel bags,golf bag rain cover,golf bag rain covers,golf rain cover|κάλυμμα ταξιδιού για τσάντα γκολφ
-golf_trolley|BK||golf trolley,golf trolleys,golf push trolley,golf push trolleys,golf pull trolley,golf electric trolley,golf electric trolleys,golf push cart,golf push carts|τρόλεϊ γκολφ,καρότσι γκολφ
+golf_trolley|BK||golf trolley,golf trolleys,golf push trolley,golf push trolleys,golf pull trolley,golf electric trolley,golf electric trolleys,golf push cart,golf push carts,~push trolley,~push trolleys|τρόλεϊ γκολφ,καρότσι γκολφ
 golf_glove|BK||golf gloves,golf glove|γάντι γκολφ,γάντια γκολφ
 golf_headcover|BK||golf headcover,golf headcovers,golf head cover,golf head covers,golf club cover,golf club covers,headcover,headcovers,driver headcover,driver headcovers,putter headcover,putter headcovers,putter cover,putter covers|καλύμματα μπαστουνιών γκολφ
 golf_grip|BK||golf grips,golf grip,golf club grip,golf club grips,putter grip,putter grips|λαβές γκολφ
@@ -998,10 +998,10 @@ coffee_machine | espresso machine: espresso
 cooker | range cooker: range
 hob | induction hob: induction
 mixer | stand mixer: stand; hand mixer: hand
-cookware | saucepan; stock pot: stock
+cookware | saucepan; stock pot: stock; casserole dish: casserole; casserole pot: casserole; casserole set: casserole; casserole
 chair | armchair; recliner; accent chair: accent; chaise longue: chaise; chaise lounge: chaise
 bed | divan; divan bed: divan; divan base: divan; day bed: day; daybed
-lamp | desk lamp: desk; ceiling light: ceiling; pendant light: pendant; wall light: wall; chandelier; downlight; spotlight; floodlight; flood light: floodlight; uplighter; wall lantern: lantern; picture light: picture; step light: step; cabinet light: cabinet; cupboard light: cupboard; security light: security; night light: night; track light: track; outdoor light: outdoor; garden light: outdoor; exterior light: outdoor; bathroom light: bathroom; kitchen light: kitchen; bedroom light: bedroom; living room light: living room; dining room light: dining room; hallway light: hallway; solar light: solar; led light: led; hanging light: hanging; light pendant: pendant; ceiling pendant: pendant; ceiling lighting: ceiling; wall lighting: wall; pendant lighting: pendant; outdoor lighting: outdoor; garden lighting: outdoor; bathroom lighting: bathroom; kitchen lighting: kitchen; bedroom lighting: bedroom; living room lighting: living room; dining room lighting: dining room; hallway lighting: hallway; led lighting: led; desk light: desk; bedside light: bedside; reading light: reading; flush light: flush; island light: island; spot light: spotlight; strip light: strip; hall light: hall; landing light: landing; porch light: porch; cupboard lighting: cupboard; cabinet lighting: cabinet; track lighting: track; post light: post; post lantern: post lantern; deck light: deck; ground light: ground; spike light: spike; stake light: stake; bollard light: bollard; bulkhead light: bulkhead; night light: night; shaver light: shaver; recessed light: recessed; recessed lighting: recessed; pendant lighting: pendant; ceiling lighting: ceiling; wall lighting: wall
+lamp | desk lamp: desk; ceiling light: ceiling; pendant light: pendant; wall light: wall; chandelier; downlight; spotlight; floodlight; flood light: floodlight; uplighter; wall lantern: lantern; picture light: picture; step light: step; cabinet light: cabinet; cupboard light: cupboard; security light: security; night light: night; track light: track; outdoor light: outdoor; garden light: outdoor; exterior light: outdoor; bathroom light: bathroom; kitchen light: kitchen; bedroom light: bedroom; living room light: living room; dining room light: dining room; hallway light: hallway; solar light: solar; led light: led; hanging light: hanging; light pendant: pendant; ceiling pendant: pendant; ceiling lighting: ceiling; wall lighting: wall; pendant lighting: pendant; outdoor lighting: outdoor; garden lighting: outdoor; bathroom lighting: bathroom; kitchen lighting: kitchen; bedroom lighting: bedroom; living room lighting: living room; dining room lighting: dining room; hallway lighting: hallway; led lighting: led; desk light: desk; bedside light: bedside; reading light: reading; flush light: flush; island light: island; spot light: spotlight; strip light: strip; hall light: hall; landing light: landing; porch light: porch; cupboard lighting: cupboard; cabinet lighting: cabinet; track lighting: track; post light: post; post lantern: post lantern; deck light: deck; ground light: ground; spike light: spike; stake light: stake; bollard light: bollard; bulkhead light: bulkhead; night light: night; shaver light: shaver; recessed light: recessed; recessed lighting: recessed; pendant lighting: pendant; ceiling lighting: ceiling; wall lighting: wall; mirror light: mirror; mirror lamp: mirror
 bench | dining bench: dining; storage bench: storage; shoe bench: shoe; shoe storage bench: shoe; hallway bench: hallway; entryway bench: entryway
 stool | bar stool: bar; barstool: bar; breakfast bar stool: bar; kitchen bar stool: bar; breakfast bar chair: bar; counter stool: counter; kitchen stool: kitchen; breakfast stool: breakfast; dressing table stool: dressing; dressing stool: dressing; vanity stool: vanity; storage stool: storage
 footstool | pouffe; pouf: pouffe; storage ottoman: storage; ottoman
@@ -1032,12 +1032,14 @@ brake_pads | brake disc: disc
 tyres | winter tyre: winter; winter tire: winter; snow tyre: winter; summer tyre: summer; summer tire: summer; all season tyre: all-season; all season tire: all-season; all weather tyre: all-season; 4 season tyre: all-season; four season tyre: all-season; run flat tyre: run-flat; runflat tyre: run-flat; run flat: run-flat; van tyre: van
 child_car_seat | booster seat: booster
 bicycle | city bike: city; mountain bike: mountain
-drill | drill driver: driver; combi drill: combi; impact drill: impact; hammer drill: hammer
+drill | drill driver: driver; combi drill: combi; impact drill: impact; hammer drill: hammer; drill and impact driver: impact; drill and impact driver set: impact; drill and impact driver kit: impact; combi drill and impact driver: combi impact; combi drill and impact driver set: combi impact; combi drill and impact driver kit: combi impact; drill impact driver: impact; drill impact driver set: impact; drill driver and impact driver: impact; drill driver set: driver
 rotary_hammer | sds drill: sds; demolition hammer: demolition
 sander | orbital sander: orbital; belt sander: belt
 spanner | torque wrench: torque
 laser_level | cross line laser: cross; line laser level: line; rotary laser level: rotary; rotation laser level: rotation
-hand_saw | pruning saw: pruning
+hand_saw | pruning saw: pruning; hacksaw; hack saw: hacksaw
+pliers | mole grip: locking; mole wrench: locking; vise grip: locking; locking plier: locking; crimping tool: crimping; crimping plier: crimping; crimper: crimping
+circular_saw | plunge saw: plunge; track saw: plunge
 ladder | step ladder: step; telescopic ladder: telescopic
 tap | mixer tap: mixer
 paint | wall paint: wall; primer
@@ -1051,7 +1053,7 @@ weight_plates | olympic plate: olympic; bumper plate: bumper
 trousers | chino; cargo trousers: cargo
 jacket | coat; parka; anorak; windbreaker; windcheater: windbreaker
 top | long sleeve top: long sleeve; sleeveless top: sleeveless; gym top: gym; thermal top: thermal; knitted top: knitted
-sweater | cardigan; sweater vest: vest; knitted vest: vest
+sweater | cardigan; sweater vest: vest; knitted vest: vest; polo neck: rollneck
 underwear | boxer; brief
 swimwear | swimsuit; swim shorts: shorts; bikini
 jumpsuit | playsuit; romper; romper suit: romper
@@ -1089,7 +1091,7 @@ earrings | ear stud: stud; stud earring: stud; ear cuff: cuff; huggie hoop: hugg
 laptop_bag | laptop sleeve: sleeve
 handbag | shoulder bag: shoulder; crossbody bag: crossbody; tote bag: tote
 wallet | purse
-hat | cap; beanie
+hat | cap; beanie; golf visor: visor; visor cap: visor
 tablet | ipad
 e_reader | kindle
 ram_memory | ddr3 ram: ddr3; ddr4 ram: ddr4; ddr5 ram: ddr5; laptop ram: sodimm; laptop memory: sodimm; sodimm ram: sodimm; sodimm; so dimm: sodimm; so dimm ram: sodimm
@@ -1118,7 +1120,7 @@ laptop | macbook; mac book: macbook; chromebook
 propagator | heated propagator: heated
 golf_bag | golf stand bag: stand; stand bag: stand; golf cart bag: cart; cart bag: cart; golf trolley bag: cart; golf carry bag: carry
 golf_travel_cover | golf bag rain cover: rain; golf rain cover: rain
-golf_trolley | golf push trolley: push; golf pull trolley: push; golf push cart: push; golf electric trolley: electric
+golf_trolley | push trolley: push; golf push trolley: push; golf pull trolley: push; golf push cart: push; golf electric trolley: electric
 golf_wedge | sand wedge: sand; lob wedge: lob; gap wedge: gap; pitching wedge: pitching
 golf_grip | putter grip: putter
 golf_headcover | driver headcover: driver; putter headcover: putter; putter cover: putter

@@ -1629,6 +1629,17 @@ _FILTER_WORD_ALIASES = {
     "motorcycle": ("motorbike",),
     "hdd": ("hard drive", "hard disk"),
     "ultrawide": ("ultra-wide", "ultra wide"),
+    # A neckline, asked for as one word (`concept_understanding._NECKLINES`), as the titles write it.
+    "vneck": ("v neck", "v-neck", "v necked", "v-necked"),
+    "crewneck": ("crew neck", "crew-neck", "round neck", "round-neck", "roundneck"),
+    "rollneck": ("roll neck", "roll-neck", "polo neck", "polo-neck", "turtle neck", "turtle-neck", "turtleneck"),
+    "funnelneck": ("funnel neck", "funnel-neck"),
+    "scoopneck": ("scoop neck", "scoop-neck"),
+    "highneck": ("high neck", "high-neck"),
+    "boatneck": ("boat neck", "boat-neck"),
+    "cowlneck": ("cowl neck", "cowl-neck"),
+    "squareneck": ("square neck", "square-neck"),
+    "halterneck": ("halter neck", "halter-neck"),
     "gray": ("grey",),
     "grey": ("gray",),
     # An "animal print" dress is an "Animal Printed" one in a title.
@@ -1962,8 +1973,14 @@ class _PricedProduct:
     marks: tuple[tuple[str, str, str], ...] = ()
 
 
+_FRACTION_ALONE_RE = re.compile(r"^\d{1,2}/(?:2|4|8|16|32|64)$")
+
+
 def _word_forms(word: str) -> tuple[str, ...]:
     """A filter word with its singular or plural, so "burners" finds "4 Burner Gas BBQ"."""
+    if _FRACTION_ALONE_RE.match(word):
+        # "3/8 ratchet": the inches a title gives, 3/8".
+        return (f"{word}inch", word)
     if len(word) < 3 or any(char.isdigit() for char in word):
         return (word, *_FILTER_WORD_ALIASES.get(word, ()))
     if word in _AUDIENCE_FORMS:
@@ -2306,6 +2323,18 @@ def _filter_units(
                     pattern=re.compile(rf"(?<!\w)(?:{first})[\s-]*(?:{second})(?!\w)", flags=re.IGNORECASE),
                     known=True,
                     names=word in name_words and following in name_words,
+                )
+            )
+            index += 2
+            continue
+        if _FRACTION_ALONE_RE.match(word) and following in {"inch", "inches"}:
+            # "1/2 inch ratchet" asked by its words: the size as every title says it, 1/2".
+            units.append(
+                _FilterUnit(
+                    display=f"{sources.get(word, word)} {sources.get(following, following)}",
+                    terms=(word, following),
+                    pattern=re.compile(rf"(?<!\w){word}inch(?!\w)", flags=re.IGNORECASE),
+                    known=True,
                 )
             )
             index += 2
