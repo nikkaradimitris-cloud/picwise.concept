@@ -45,14 +45,21 @@ _AFTER: dict[str, frozenset[str]] = {
 }
 
 
+# Two words that are one name: the makers of the holders for a game's controller, and a stone's shape.
+_WHOLE = frozenset({("cable", "guys"), ("cable", "guy"), ("cushion", "cut")})
+
+
 def names_another_thing(words: tuple[str, ...], start: int, end: int) -> bool:
     """Do the words from `start` to `end` of a search, a kind's own name of one word, stand inside another thing's name?
 
-    Only by the word before it: one after it renames it already ("ball pump", "tie clip"; `search_selection._unexplained_words`)."""
+    Only by the word before it: one after it renames it already ("ball pump", "tie clip"; `search_selection._unexplained_words`), but where
+    the two are one name (`_WHOLE`)."""
     if end - start != 1:
         return False
     # The name of a drill's grip, and no more than one solid state drive.
-    return words[start] == "sds" or (start > 0 and words[start - 1] in _BEFORE.get(words[start], ()))
+    if words[start] == "sds" or words[start : start + 2] in _WHOLE:
+        return True
+    return start > 0 and words[start - 1] in _BEFORE.get(words[start], ())
 
 
 def words_in_other_names(words: tuple[str, ...]) -> frozenset[str]:

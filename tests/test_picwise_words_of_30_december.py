@@ -435,16 +435,19 @@ class ALineOfProductsTests(_Found):
                 self.assertTrue(all(words in product.title for product in answer.selected_products), [product.title for product in answer.selected_products])
 
     def test_words_that_products_of_several_kinds_say_ask_which(self) -> None:
-        # "Cushion cut": the reading is unsure (a cushion, a cut), and the rings and earrings that say both words are the answer.
+        # "Cushion cut" is a stone's shape, and no cushion; "cushion zorvex" leaves the reading unsure. The rings and earrings that say both words
+        # are the answer to either.
         jewelry = "Apparel & Accessories > Jewelry"
         shop = _shop((
-            *((f"Fixturon Cushion Cut Diamond Ring {i}", f"{jewelry} > Rings", "Rings") for i in range(1, 4)),
-            *((f"Fixturon Cushion Cut Stud Earrings {i}", f"{jewelry} > Earrings", "Earrings") for i in range(1, 4)),
+            *((f"Fixturon Cushion Cut Zorvex Ring {i}", f"{jewelry} > Rings", "Rings") for i in range(1, 4)),
+            *((f"Fixturon Cushion Cut Zorvex Stud Earrings {i}", f"{jewelry} > Earrings", "Earrings") for i in range(1, 4)),
             ("Sampleworks Velvet Cushion", "Home & Garden > Decor > Throw Pillows", "Cushions"),
         ))
-        answer = select_provider_products_for_query("cushion cut", shop, shown=12)
-        self.assertEqual((answer.status, set(answer.ambiguous_product_families)), ("ambiguous_product_family", {"ring", "earrings"}))
-        self.assertIn("unsure_reading_answered_by_words", answer.reason_codes)
+        for query, code in (("cushion cut", "ambiguous_product_family"), ("cushion zorvex", "unsure_reading_answered_by_words")):
+            with self.subTest(query=query):
+                answer = select_provider_products_for_query(query, shop, shown=12)
+                self.assertEqual((answer.status, set(answer.ambiguous_product_families)), ("ambiguous_product_family", {"ring", "earrings"}))
+                self.assertIn(code, answer.reason_codes)
         self.finds(shop, "velvet cushion", "Velvet Cushion")
 
     def test_a_thing_the_vocabulary_does_not_know_is_found_on_its_shelf(self) -> None:
@@ -477,7 +480,10 @@ class NamesThatAreSaidOtherwiseTests(unittest.TestCase):
         self.assertEqual(understand_product_query("sun shades").concept_id, "parasol")
         self.assertEqual(understand_product_query("garden sun shade").concept_id, "parasol")
         # The makers of the holders for a controller are no cable, and a pram's shade is no parasol of a garden.
-        self.assertNotEqual(understand_product_query("cable guys").concept_id, "cable")
+        for query in ("cable guys", "cable guys phone holder", "cable guys batman holder"):
+            with self.subTest(query=query):
+                self.assertNotEqual(understand_product_query(query).concept_id, "cable")
+        self.assertIsNone(understand_product_query("cushion cut").concept_id)
         self.assertEqual(understand_product_query("usb cable").concept_id, "charging_cable")
         self.assertIn("game", understand_product_query("super mario").tokens)
         self.assertNotIn("game", understand_product_query("super mario hat").tokens)

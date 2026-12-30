@@ -551,9 +551,8 @@ _SEARCH_SAYS = _FOR_WHOM + _rules(
     (r"(?<![\w/])(?:1/4|\u00bc)[ -]?zip(?!\w)", "quarter zip"),
     (r"(?<![\w/])(?:1/2|\u00bd)[ -]?zip(?!\w)", "half zip"),
     (r"(?<!\w)nike blazers?( (?:mid|low|high|jumbo)(?: ?77)?)?(?! (?:trainer|shoe|sneaker))(?!\w)", lambda found: f"nike blazer{found.group(1) or ''} trainers"),
-    # His name alone is the games' ("super mario" had shown a pair of trainers first); the makers of the holders for a controller are no cable.
+    # His name alone is the games': "super mario" had shown a pair of trainers first.
     (r"\Asuper mario( bros)?\Z", r"super mario\1 game"),
-    (r"(?<!\w)cable guys?(?! (?:holder|stand|phone|controller|figure))(?!\w)", "cable guys phone stand"),
     (r"\A((?:garden|patio|outdoor|large) )*sun ?shades?\Z", "garden parasol"),
     (r"(?<!\w)co-?ords?(?: sets?)?(?!\w)|(?<!\w)co ords?(?: sets?)?(?!\w)", "co ord set"),
     # Pills, not the tablets of a desk.
