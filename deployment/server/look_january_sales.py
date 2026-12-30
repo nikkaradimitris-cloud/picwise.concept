@@ -218,6 +218,19 @@ def main(root: str, memory: str, last_night: str = "") -> int:
         "departments": sorted(lines, key=lambda line: -line[1]),
     }
     print("\nFIGURES PAGE", json.dumps(page))
+    # For the letters: how many shops stood still, and each department with its shops.
+    all_shops, less_since, more_since = {row[1] for row in after}, {row[1] for row in came_down}, {row[1] for row in went_up}
+    print("FIGURES LETTER", json.dumps({"since": nights[christmas], "now": nights[today], "shops": len(all_shops), "lowered none": len(all_shops - less_since),
+                                        "raised none": len(all_shops - more_since), "changed none": len(all_shops - less_since - more_since)}))
+    for name in sorted({department.get(row[0], "") for row in followed} - {""}):
+        of_it = [row for row in followed if department.get(row[0], "") == name]
+        cut, dear = [row for row in of_it if way[row[0]] < 0], [row for row in of_it if way[row[0]] > 0]
+        since_it = [row for row in since if department.get(row[0], "") == name]
+        fell_it, rose_it = [row for row in since_it if change[row[0]] < 0], [row for row in since_it if change[row[0]] > 0]
+        first = Counter(shop_display_name(row[1]) for row in cut).most_common(1)
+        print(f"  E|{name}|against Black Friday: {len(of_it)} products of {len({row[1] for row in of_it})} shops, cheaper {part(len(cut), len(of_it))} of {len({row[1] for row in cut})} shops"
+              f" (the most of one shop {first[0][1] if first else 0}), dearer {part(len(dear), len(of_it))} of {len({row[1] for row in dear})} shops, the middle cut {middle([100 * (lowest[row[0]] - on(row, today)) / lowest[row[0]] for row in cut])}%"
+              f"|since {nights[christmas]}: {len(since_it)} products of {len({row[1] for row in since_it})} shops, cheaper {part(len(fell_it), len(since_it))} of {len({row[1] for row in fell_it})}, dearer {part(len(rose_it), len(since_it))} of {len({row[1] for row in rose_it})}")
     told("the page's cheaper now", less, len(whole))
     told("the page's dearer now", more, len(whole))
     told("the page's cheaper since before Christmas", came_down, len(after))
