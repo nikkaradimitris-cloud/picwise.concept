@@ -51,6 +51,7 @@ from picwise_providers.state import (
 )
 
 from .general_words import general_search, one_name_of_each
+from .makers_elsewhere import known_for
 from .plain_words import for_the_search
 from .index_resolver_adapter import get_cached_offline_search_index, resolve_query_with_search_index
 from .several_kinds import asked_for_a_gift, asks_between, gift_searches, largest_kind_first, searches_of_kinds
@@ -499,6 +500,11 @@ def _resolve_live_search(
     resolution = None if meant else resolve(raw_query, fitting_for)
     families = () if resolution is None else resolution.provider_feed_ambiguous_product_families
     if resolution is not None and (resolution.provider_feed_selected_products or not families):
+        thing = "" if resolution.provider_feed_selected_products else known_for(raw_query)
+        beside = resolve(thing) if thing else None
+        if beside is not None and beside.provider_feed_selected_products:
+            # "Casio", of whom the shops have nothing: the watches there are, and the note that no word of Casio was matched.
+            return replace(beside, raw_query=raw_query, display_query=raw_query, provider_feed_unmatched_query_terms=(raw_query,))
         return resolution
     if resolution is not None and "index_status_matched" in resolution.reason_codes:
         # The vocabulary knows it as a product of its own ("usb c hub") and the shops have none: a monitor with a hub in

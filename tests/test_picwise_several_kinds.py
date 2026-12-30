@@ -18,11 +18,12 @@ for path in (ROOT, ROOT / "src", ROOT / "tests"):
     if str(path) not in sys.path:
         sys.path.insert(0, str(path))
 
-from picwise_search import general_words, live_search_resolver  # noqa: E402
+from picwise_nlu.concept_understanding import understand_product_query  # noqa: E402
+from picwise_search import general_words, live_search_resolver, makers_elsewhere  # noqa: E402
 from picwise_search.general_words import general_search  # noqa: E402
 from picwise_search.live_search_resolver import LiveSearchResolution, resolve_live_search  # noqa: E402
 from picwise_search.several_kinds import _is_offered, asks_between, gift_searches, largest_kind_first, searches_of_kinds  # noqa: E402
-from test_picwise_design_2026_10_31 import _FeedMixin, _call, _cards, _ean13, _text  # noqa: E402
+from test_picwise_design_2026_10_31 import _FeedMixin, _call, _cards, _ean13, _kettles, _text  # noqa: E402
 
 
 def _row(number: int, title: str, kind: str, price: float) -> dict[str, str]:
@@ -95,6 +96,29 @@ class SeveralKindsTests(_FeedMixin, unittest.TestCase):
             found = resolve_live_search("zetta 5070")
         self.assertEqual(found.understood_concept_name, "zetta 5070 laptop")
         self.assertTrue(found.provider_feed_selected_products)
+
+    def test_a_maker_the_shops_have_nothing_of_shows_the_thing_it_is_known_for(self) -> None:
+        # "Casio" and "dyson" ended on "No products found", while "casio watch" showed the watches with the note of what was not matched.
+        self._serve(_kettles())
+        page = _call("/search", {"q": "russell hobbs"})
+        cards = [_text(card) for card in _cards(page)]
+        self.assertEqual(len(cards), 4)
+        self.assertTrue(all("Kettle" in card for card in cards), cards)
+        self.assertIn("PicWise could not match: russell hobbs", _text(page))
+        self.assertIn("/search?q=russell%20hobbs&amp;shown=8", page)
+        # A maker the shops have, one whose thing they have none of, and a name with more beside it are answered as before.
+        self.assertTrue(all("Fixturon" in _text(card) for card in _cards(_call("/search", {"q": "fixturon"}))))
+        for query in ("dyson", "zorvex", "russell hobbs stand"):
+            with self.subTest(query=query):
+                self.assertFalse(resolve_live_search(query).provider_feed_selected_products)
+
+    def test_every_maker_s_thing_is_a_kind_and_no_maker_s_name_is_one(self) -> None:
+        for name, thing in makers_elsewhere._THING_OF.items():
+            with self.subTest(maker=name):
+                self.assertTrue(understand_product_query(thing).understood)
+                self.assertFalse(understand_product_query(name).exact)
+        self.assertEqual((makers_elsewhere.known_for("Levi\u2019s"), makers_elsewhere.known_for("  Le  Creuset ")), ("jeans", "pan"))
+        self.assertEqual((makers_elsewhere.known_for("ikea"), makers_elsewhere.known_for("casio watch"), makers_elsewhere.known_for("")), ("", "", ""))
 
     def test_a_thing_of_its_own_is_not_what_has_a_place_for_one(self) -> None:
         table = replace(resolve_live_search("zetta 5070 laptop"), provider_feed_total_count=1)

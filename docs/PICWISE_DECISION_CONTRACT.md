@@ -935,6 +935,9 @@ could not ask well, "vitamins" showed perfume, and "quilt cover" and "car cover"
     finds tells its thing by another word before it (nail gun, heat gun, staple gun), a "water gun" is none of them, and the page says that
     nothing was found. A maker the shops do not have ("noctua cooler") and a word that describes leave the others their place, with the note
     of what was left out. A word that names its kind only alone asks nothing beside others: a "bbq cover" is not asked "Did you mean: phone case?".
+44. **A maker the shops have nothing of, its name alone, is answered with the thing it is known for** (`makers_elsewhere`): "casio" with the watches there
+    are, "dyson" with the vacuum cleaners, and the note "PicWise could not match: casio", as "casio watch" already was. Only when the search has
+    found nothing; never for the name of a shop, nor for one that is a word or another maker's line ("omega", "ninja").
 
 Pinned by `tests/test_picwise_everyday_words.py` (37 too), `tests/test_picwise_first_cards.py`, `tests/test_picwise_whom_it_is_for.py` and
 `tests/test_picwise_strict_kind_reading.py`; 24 to 27, 38 and 39 by `tests/test_picwise_words_of_30_december.py`, 40 by `tests/test_picwise_several_kinds.py`, 28 to 30 by

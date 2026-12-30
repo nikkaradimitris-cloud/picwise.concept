@@ -14,6 +14,7 @@ _BEFORE: dict[str, frozenset[str]] = {
     for word, before in {
         "mouse": "mickey minnie mighty danger",
         "boiler": "egg",
+        "spade": "kate jack",
         "pan": "peter",
         "ball": "beach bowling cricket disco glitter mirror snow christmas crystal stress dragon hedgehog massage dog cat hamster trailer tow bouncy "
                 "juggling hockey squash snooker pool padel paddle pickle rounders tennis bath foot fidget squishy magic wrecking eight fire ice "
