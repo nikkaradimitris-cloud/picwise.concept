@@ -196,14 +196,18 @@ class FeedSelectionSafetyStage8CPatchTests(unittest.TestCase):
                 self.assertFalse(resolution.result_allowed)
 
     def test_highly_ambiguous_broad_query_skips_feed_selection(self) -> None:
-        # Read as a kind only by correcting the word ("chain" as chair, "tools" as toy):
-        # the vocabulary's suggestions answer, and the feed is not searched.
-        for query in ("chain", "tools"):
-            with self.subTest(query=query):
-                resolution = resolve_live_search(query)
-                self.assertEqual(resolution.resolver_state, "broad_query_suggestions")
-                self.assertIsNone(resolution.provider_feed_selection_status)
-                self.assertIsNone(resolution.provider_feed_status)
+        # Read as a kind only by correcting the word ("tools" as toy): the vocabulary's suggestions answer, and the feed is not searched.
+        resolution = resolve_live_search("tools")
+        self.assertEqual(resolution.resolver_state, "broad_query_suggestions")
+        self.assertIsNone(resolution.provider_feed_selection_status)
+        self.assertIsNone(resolution.provider_feed_status)
+
+    def test_a_word_spelt_right_is_searched_for_as_it_is(self) -> None:
+        # "chain" was a slip of "chair" until 30 December 2026: chairs were suggested, and the eleven chains in stock not looked for.
+        resolution = resolve_live_search("chain")
+        self.assertEqual(tuple(resolution.suggestions or ()), ())
+        self.assertNotEqual(resolution.canonical_category, "chair")
+        self.assertEqual(resolution.provider_feed_status, "provider_feed_not_configured")
 
     def test_a_kind_named_exactly_reaches_the_feed_despite_many_suggestions(self) -> None:
         # Owner, 2026-10-29: one logic for every general word. "charger" is a kind's own
