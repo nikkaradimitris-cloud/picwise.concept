@@ -2141,6 +2141,17 @@ def _number_said(word: str, kind: str, kind_names: str) -> str:
     return rf"{word}(?:{'inch' if kind in kinds_worn() else _UNITS_LEFT_OUT})?"
 
 
+def _part_counted(reading: ConceptReading) -> tuple[str, str]:
+    """The number right before a kind's name that begins with a part it counts, and the part: "3 drawer chest"; or two empty ones."""
+    tokens, head = list(reading.tokens), list(reading.concept_words)
+    if not head or head[0] not in _COUNTED_PARTS:
+        return "", ""
+    for at in range(1, len(tokens)):
+        if tokens[at : at + len(head)] == head and (_BARE_NUMBER_RE.match(tokens[at - 1]) or tokens[at - 1] in _IN_FIGURES):
+            return tokens[at - 1], head[0]
+    return "", ""
+
+
 def _a_size_before_a_name(terms: tuple[str, ...], reading: ConceptReading) -> bool:
     """Is it a number with the word right before the kind's name, which may be of the name: "24 mountain bike" is a mountain bike of 24"?"""
     if len(terms) != 2 or not _BARE_NUMBER_RE.match(terms[0]) or terms[1] in _COUNTED_PARTS or not reading.concept_words:
@@ -2350,6 +2361,7 @@ def _filter_units(
     apart: frozenset[tuple[str, str]] = frozenset(),
     kind: str = "",
     colours_in_turn: bool = False,
+    part_counted: tuple[str, str] = ("", ""),
 ) -> tuple[_FilterUnit, ...]:
     """The search's filters as whole words, each found in a product's text or not.
 
@@ -2529,6 +2541,21 @@ def _filter_units(
                 )
             )
             index += 2
+            continue
+        if part_counted[0] and word == part_counted[0]:
+            # "3 drawer chest", where the drawers are of the kind's own name: 3 drawers, not a 3 anywhere.
+            part = "|".join(re.escape(form) for form in _word_forms(part_counted[1]))
+            units.append(
+                _FilterUnit(
+                    display=f"{sources.get(word, word)} {part_counted[1]}",
+                    terms=(word, part_counted[1]),
+                    pattern=re.compile(
+                        rf"(?<!\w){_NO_DECIMALS_TAIL}{_in_words_too(_IN_FIGURES.get(word, word))}[\s-]*(?:{part})(?!\w)", flags=re.IGNORECASE
+                    ),
+                    known=True,
+                )
+            )
+            index += 1
             continue
         # "Two seater sofa", "four dining chairs": how many, in figures; a title writes it either way.
         typed = word
@@ -3619,6 +3646,7 @@ def _select_products_for_concept(
             # The words of a name that says which of the kind is meant, asked for as a spec is.
             name_words=tuple(reading.name_words),
             apart=apart | numbers_apart,
+            part_counted=_part_counted(reading),
             kind=concept_id,
             colours_in_turn=in_turn,
         )

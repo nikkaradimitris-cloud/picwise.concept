@@ -875,7 +875,12 @@ could not ask well, "vitamins" showed perfume, and "quilt cover" and "car cover"
     fifty-five blacks and fifty-five Samsungs, and lost both the size and the colour. A number and a colour, a cloth, a shape, whom the
     thing is for, a maker, or a word on the other side of the kind's name are each read by itself. "Size 9" is one thing, which "UK 9",
     "Size:9" and "- 9" say. A size with its unit left out is found with it ("55 tv" 55", "60 cooker hood" 60cm; of what is worn, inches
-    alone). Of what comes in sets the number says how many: "4 grey dining chairs" are a set of 4, not a chair with "4 legs".
+    alone). Of what comes in sets the number says how many: "4 grey dining chairs" are a set of 4, not a chair with "4 legs"; "two seater"
+    and "two tone" are 2.
+30. **A size is asked for as people say it and found as labels say it** (look 164): "size m", "medium", "hoodie m" find "Size:M", "- M" and
+    "Sand/M"; "extra large" and "size xl" XL; "32 waist" the `Waist:32"` of a title that gives a leg too; "180 tall bookcase" one of 180cm;
+    "18 carat gold", "18ct" and "18k gold" are one, as "0.5 carat" and "0.50ct"; "2 metre cable" is of 2m. A letter of a maker's name is no
+    size ("h&m dress", "levi s jeans").
 
 Pinned by `tests/test_picwise_everyday_words.py`, `tests/test_picwise_first_cards.py`, `tests/test_picwise_whom_it_is_for.py` and
 `tests/test_picwise_strict_kind_reading.py`; 24 to 27 by `tests/test_picwise_words_of_30_december.py`, 28 and 29 by

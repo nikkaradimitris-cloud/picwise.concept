@@ -173,6 +173,15 @@ class NumbersTests(_Found):
         for typed in ("two tone watch", "2 tone watch"):
             self.finds(shop, typed, "Two-Tone")
 
+    def test_the_parts_of_the_kinds_own_name(self) -> None:
+        chests = "Furniture > Cabinets & Storage > Dressers"
+        shop = _shop((
+            ("Fixturon Oak 3 Drawer Chest", chests, "Chests"), ("Sampleworks Chest of 3 Drawers White", chests, "Chests"),
+            ("Fixturon Oak 5 Drawer Chest Model 3", chests, "Chests"), ("Sampleworks Three Drawer Chest Grey", chests, "Chests"),
+        ))
+        for typed in ("3 drawer chest", "three drawer chest"):
+            self.finds(shop, typed, "3 Drawer Chest", "3 Drawers", "Three Drawer")
+
     def test_how_many_of_what_comes_in_sets(self) -> None:
         for typed in ("4 dining chairs", "set of 4 dining chairs"):
             self.assertEqual(understand_product_query(typed).concept_id, "chair")
