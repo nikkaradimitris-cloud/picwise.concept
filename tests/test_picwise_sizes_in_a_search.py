@@ -147,13 +147,14 @@ class NumbersTests(_Found):
         golf, trousers, rings = "Sporting Goods > Outdoor Recreation > Golf > Golf Clubs", "Apparel & Accessories > Clothing > Pants", "Apparel & Accessories > Jewelry > Rings"
         shop = _shop((
             ('Fixturon Tapered Golf Trousers - Navy - Waist:32"-Leg Length:34"', trousers, "Golf"), ('Fixturon Tapered Golf Trousers - Navy - Waist:34"-Leg Length:32"', trousers, "Golf"),
-            ('Sampleworks Chino Trousers - 32" / Pink', trousers, "Trousers"), ("Sampleworks Bookcase White 180cm", "Furniture > Shelving > Bookcases & Standing Shelves", "Bookcases"),
+            ('Sampleworks Tapered Trousers - Grey - Width:36"-Length:32"', trousers, "Golf"), ('Sampleworks Chino Trousers - 32" / Pink', trousers, "Trousers"), ("Sampleworks Bookcase White 180cm", "Furniture > Shelving > Bookcases & Standing Shelves", "Bookcases"),
             ("Sampleworks Bookcase White 120cm", "Furniture > Shelving > Bookcases & Standing Shelves", "Bookcases"), ("Fixturon Tour Sand Wedge - Hand:Right-Loft:56*", golf),
             ("Fixturon Tour Sand Wedge - Hand:Right-Loft:54*", golf), ("Sampleworks Solitaire Ring 18K White Gold / 1.00 Carat", rings, "Rings"),
             ("Sampleworks Halo Ring 9ct Yellow Gold / 0.50 Carat", rings, "Rings"),
         ))
         self.finds(shop, "32 waist trousers", "Waist:32", '32" / Pink')
         self.finds(shop, "34 leg trousers", "Length:34")
+        self.finds(shop, "36 waist trousers", "Width:36")
         self.finds(shop, "180 tall bookcase", "180cm")
         self.finds(shop, "56 degree sand wedge", "Loft:56")
         for typed in ("18 carat gold ring", "18ct gold ring", "18k gold ring"):

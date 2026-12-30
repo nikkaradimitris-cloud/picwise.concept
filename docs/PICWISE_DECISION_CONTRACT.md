@@ -881,10 +881,15 @@ could not ask well, "vitamins" showed perfume, and "quilt cover" and "car cover"
     "Sand/M"; "extra large" and "size xl" XL; "32 waist" the `Waist:32"` of a title that gives a leg too; "180 tall bookcase" one of 180cm;
     "18 carat gold", "18ct" and "18k gold" are one, as "0.5 carat" and "0.50ct"; "2 metre cable" is of 2m. A letter of a maker's name is no
     size ("h&m dress", "levi s jeans").
+31. **What is said of a thing is no other thing, and without it is not with it**: a colour, a finish or a rating after a name leaves it
+    what it is ("bathroom light black", "black iphone case", "bathroom light ip44" named nothing; an "outdoor light switch" is still a
+    switch, a "black pencil case" no phone's). "Bed without mattress" is answered by the beds that say none or say nothing of one, "bed no
+    mattress" by those that say so; it asked for the beds with one. "L shaped" and "u shaped" keep their letter; a "table for 6" and one
+    that "seats 6" are of 6 seats; sheets that are counted are paper.
 
 Pinned by `tests/test_picwise_everyday_words.py`, `tests/test_picwise_first_cards.py`, `tests/test_picwise_whom_it_is_for.py` and
-`tests/test_picwise_strict_kind_reading.py`; 24 to 27 by `tests/test_picwise_words_of_30_december.py`, 28 and 29 by
-`tests/test_picwise_sizes_in_a_search.py`.
+`tests/test_picwise_strict_kind_reading.py`; 24 to 27 by `tests/test_picwise_words_of_30_december.py`, 28 to 30 by
+`tests/test_picwise_sizes_in_a_search.py`, 31 by `tests/test_picwise_what_is_said_of_it.py`.
 
 ## Offers first, decided by the owner, 2026-11-01
 

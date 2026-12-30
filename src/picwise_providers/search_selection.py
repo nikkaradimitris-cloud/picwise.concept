@@ -2099,7 +2099,8 @@ def _size_of_a_side(number: str, said: str) -> str:
     if said not in _SIDES_OF_A_BODY:
         return size
     letter = rf"|(?<!\w){_SIDES_OF_A_BODY[said]}{number}(?!\w)" if _SIDES_OF_A_BODY[said] else ""
-    named = rf"(?<!\w){said}(?: length| size)?\W{{0,2}}"
+    # "Width:36"-Length:34"" on trousers is the waist and the leg.
+    named = rf"(?<!\w)(?:{ {'waist': 'waist|width', 'leg': 'leg|length|inseam'}.get(said, said)})(?: length| size)?\W{{0,2}}"
     return rf"{named}{number}(?:inch)?(?!\w){letter}|\A(?!.*{named}\d).*{size}"
 
 
