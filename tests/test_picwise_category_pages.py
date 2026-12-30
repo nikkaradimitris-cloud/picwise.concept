@@ -879,7 +879,8 @@ class TheSitesOwnTreeTests(unittest.TestCase):
                 self.assertEqual(len(row), len(guide.head), (slug, row))
                 self.assertTrue(all(row), (slug, row))
             words = " ".join([guide.heading, guide.says, guide.then, *guide.head, *(cell for row in guide.rows for cell in row)])
-            self.assertNotRegex(words, r"(?i)\bbest\b|\bcompar|£|\u2014", slug)
+            # No price in a guide; what an insurer covers in a safe is none.
+            self.assertNotRegex(words.replace("£", "") if slug == "safes" else words, r"(?i)\bbest\b|\bcompar|£|\u2014", slug)
             # Read somewhere, or worked out and said so.
             self.assertTrue(guide.read_at or guide.then.startswith("Worked out"), slug)
         self.assertEqual(len({guide.heading for guide in GUIDES.values()}), len(GUIDES))

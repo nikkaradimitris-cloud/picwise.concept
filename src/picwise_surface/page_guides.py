@@ -886,6 +886,40 @@ GUIDES: dict[str, Guide] = {
         read_at="MyGolfSpy and GOLF Magazine",
         read_on=_READ_30,
     ),
+    "putters": Guide(
+        heading="What length of putter to choose",
+        says="Most putters are 33, 34 or 35 inches long, and 34 is the one most golfers use. Your height is only where to start: the right "
+        "length lets your arms hang and brings your eyes close to straight above the ball.",
+        head=("Length", "Whom it suits"),
+        rows=(
+            ("33 inch", "Shorter than average"),
+            ("34 inch", "Average height, up to about 5ft 10in"),
+            ("35 inch", "Taller than that"),
+        ),
+        then="To check, stand as if to putt and drop a ball from the bridge of your nose. Where it lands nearer to you than the middle of the "
+        "putter\u2019s face, a shorter one may help; farther away, a longer one.",
+        read_at="Golf Monthly and Clarkes Golf",
+        read_on=_READ_30,
+    ),
+    "safes": Guide(
+        heading="What a safe\u2019s cash rating means",
+        says="The grade a safe was tested to says how much cash an insurer may cover in it, and usually ten times as much in jewellery and "
+        "other valuables. One that does not meet your insurer\u2019s terms may leave you without cover.",
+        head=("Grade", "Cash", "Valuables"),
+        rows=(
+            ("S1", "\u00a32,000", "\u00a320,000"),
+            ("S2", "\u00a34,000", "\u00a340,000"),
+            ("Grade 0", "\u00a36,000", "\u00a360,000"),
+            ("Grade 1", "\u00a310,000", "\u00a3100,000"),
+            ("Grade 2", "\u00a317,500", "\u00a3175,000"),
+            ("Grade 3", "\u00a335,000", "\u00a3350,000"),
+        ),
+        then="Ask your insurer before you buy: the figures are a guide and no promise to pay, and a small safe often has to be fixed to the "
+        "floor or the wall. S1 and S2 are of the standard EN 14450, the grades from 0 up of EN 1143-1.",
+        read_at="Howden Insurance and Lock & Key",
+        figures=True,
+        read_on=_READ_30,
+    ),
     "ladders": Guide(
         heading="What EN 131 on a ladder means",
         says="It is the standard new ladders are made to, in two kinds. Look for the word on the label before you buy one for work.",
