@@ -28,6 +28,7 @@ class SaidOfItTests(_Found):
         ("Sampleworks Bathroom Wall Light IP44 Black", LIGHTS, "Bathroom Lights"), ("Sampleworks Bathroom Wall Light Chrome", LIGHTS, "Bathroom Lights"),
         ("Fixturon L-Shaped Corner Sofa Grey", SOFAS, "Sofas"), ("Fixturon U Shaped Corner Sofa Grey", SOFAS, "Sofas"),
         ("Sampleworks Dining Table 6 Seater Oak", TABLES, "Dining Tables"), ("Sampleworks Dining Table Seats 4 White", TABLES, "Dining Tables"),
+        ("Fixturon Round Dining Table & 2 Grey Velvet Brass Leg Chairs", TABLES, "Dining Tables"), ("Fixturon Extending Dining Table 8 - 10 Seater", TABLES, "Dining Tables"),
     ))
 
     def test_a_colour_after_a_name_is_no_other_thing(self) -> None:
@@ -55,6 +56,9 @@ class SaidOfItTests(_Found):
         for typed in ("dining table for 6", "dining table for six people", "dining table seats 6"):
             self.finds(self.SHOP, typed, "6 Seater")
         self.finds(self.SHOP, "dining table 4 seater", "Seats 4")
+        self.finds(self.SHOP, "round table for 2", "& 2 Grey")
+        for typed in ("8 seater dining table", "dining table for 10"):
+            self.finds(self.SHOP, typed, "8 - 10")
         self.assertEqual(understand_product_query("changing table for 1 year old").filters, ("changing", "1", "year", "old"))
 
 

@@ -2158,7 +2158,7 @@ def _number_said(word: str, kind: str, kind_names: str) -> str:
 def _part_counted(reading: ConceptReading) -> tuple[str, str]:
     """The number right before a kind's name that begins with a part it counts, and the part: "3 drawer chest"; or two empty ones."""
     tokens, head = list(reading.tokens), list(reading.concept_words)
-    if not head or head[0] not in _COUNTED_PARTS:
+    if len(head) < 2 or head[0] not in _COUNTED_PARTS:
         return "", ""
     for at in range(1, len(tokens)):
         if tokens[at : at + len(head)] == head and (_BARE_NUMBER_RE.match(tokens[at - 1]) or tokens[at - 1] in _IN_FIGURES):
@@ -2594,9 +2594,10 @@ def _filter_units(
             noun = "|".join(re.escape(form) for form in _word_forms(following))
             # What comes with a table is counted with its colour and cloth: "& 4 Velvet Grey Chairs".
             between = r"[\s-]+(?:[a-z]+[\s-]+){0,3}" if following in _COUNTED_WITH_ITS_COLOUR else r"[\s-]*"
-            # A table for six is sold "+ 6 Chairs" too, and "Seats 6".
+            # A table for six is sold "+ 6 Chairs" too, and "Seats 6"; one of "4 - 6 Seater" is for four as well.
             seats = (
-                rf"|(?<!\w){word}\s+(?:[a-z-]+\s+){{0,3}}(?:chairs|stools)(?!\w)|(?<!\w)seats?\s+(?:up\s+to\s+)?{word}(?!\w)"
+                rf"|(?<!\w){word}\s+(?:[a-z-]+\s+){{0,5}}(?:chairs|stools)(?!\w)|(?<!\w)seats?\s+(?:up\s+to\s+)?{word}(?!\w)"
+                rf"|(?<!\w){word}\s*(?:-|–|to|/)\s*\d{{1,2}}[\s-]*(?:{noun})(?!\w)"
                 if following in _SEATS and kind in _SEAT_SETS else ""
             )
             units.append(
