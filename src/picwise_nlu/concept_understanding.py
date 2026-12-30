@@ -3401,16 +3401,16 @@ _GOES_WITH_IT = frozenset(
     accessory accessories descaler descalers cleaner cleaners filter filters refill refills remote remotes part parts spare spares handle handles knob knobs
     lid lids pole poles guard guards bracket brackets clip clips hook hooks protector protectors sleeve sleeves tray trays cover covers case cases
     surround surrounds stop stops mount mounts adapter adapters adaptor adaptors cushion cushions battery batteries charger chargers cable cables
-    box boxes bottle bottles seat seats
+    box boxes seat seats
     """.split()
 )
 
 
 def what_goes_with_it(reading: "ConceptReading") -> str:
-    """The noun of a search that asks for what goes with the thing named before it: "holder" of "ring holder"; "" for any other search
-    ("drill with charger", "watch strap", a kind of its own)."""
+    """The noun of a search that asks for what goes with the thing named right before it: "holder" of "ring holder"; "" for any other
+    search ("drill with charger", "watch strap", a kind of its own; "jeans wide leg" and "dress thin straps" say how they are)."""
     after = reading.words_after_name
-    return after[-1] if reading.understood and after and after[-1] in _GOES_WITH_IT else ""
+    return after[0] if reading.understood and len(after) == 1 and after[0] in _GOES_WITH_IT else ""
 
 
 def kinds_named_by_word(word: str) -> frozenset[str]:
@@ -4627,6 +4627,7 @@ _SAID_IN_OTHER_WORDS = tuple(
         (r"arctic freezers?", "arctic freezer cpu cooler"),
         (r"(?:magna|magnetic) ?tiles", "magnetic building blocks"),
         (r"mouse ?traps?", "mousetrap"),
+        (r"mattress pads?", "mattress topper"),
         (r"(?:board|swimming) shorts", "swim shorts"),
         (r"work bench(es)?", r"workbench\1"),
     )

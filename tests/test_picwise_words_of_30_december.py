@@ -13,7 +13,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "src"), str(ROOT), str(ROOT / "tests")]
 
-from picwise_nlu.concept_understanding import annotate_product_concepts, normalize_spec_text, understand_product_query  # noqa: E402
+from picwise_nlu.concept_understanding import (  # noqa: E402
+    annotate_product_concepts, normalize_spec_text, understand_product_query, what_goes_with_it,
+)
 from picwise_nlu.everyday_words import makers_in_full  # noqa: E402
 from picwise_nlu.typo_normalizer import normalize_greeklish_and_typos  # noqa: E402
 from picwise_providers.contracts import ProviderProduct  # noqa: E402
@@ -279,6 +281,12 @@ class WhatGoesWithAThingTests(_Found):
         self.finds(self.SHOP, "ring box", "Gift Box")
         self.finds(self.SHOP, "drill with charger", "Drill")
         self.finds(self.SHOP, "gold ring", "Gold Ring")
+
+    def test_how_a_thing_is_asks_for_the_thing(self) -> None:
+        for query, noun in (("ring holder", "holder"), ("kettle descaler", "descaler"), ("bag strap", "strap"), ("jeans wide leg", ""), ("dress thin straps", ""),
+                            ("shirt long sleeve", ""), ("perfume bottle", ""), ("drill with charger", ""), ("watch strap", ""), ("desk drawers", "")):
+            with self.subTest(query=query):
+                self.assertEqual(what_goes_with_it(understand_product_query(query)), noun)
 
 
 class AWordOfSeveralThingsTests(unittest.TestCase):
