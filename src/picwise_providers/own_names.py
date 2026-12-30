@@ -10,7 +10,7 @@ shafts, "steel" drill bits). What only looks so is not made of it ("oak effect")
 """
 from __future__ import annotations
 
-_FURNITURE = frozenset(
+OF_THE_HOUSE = frozenset(
     """
     sofa sofa_bed chair office_chair nursing_chair kneeling_chair high_chair bed cot headboard mid_sleeper high_sleeper table game_table desk
     bedside_table wardrobe sideboard chest_of_drawers stool step_stool footstool bench shelving wall_shelf bookcase display_cabinet
@@ -25,8 +25,17 @@ _CARRIED = frozenset("bag handbag backpack waist_bag wallet belt suitcase makeup
 
 _WOODS = "oak|walnut|pine|beech|birch|teak|mahogany|acacia|rubberwood|sheesham|hardwood|plywood"
 # What only looks so ("Oak Effect", "Walnut Finish", "Wood-Look"), or only its legs are ("Glass Table with Oak Legs").
-_LOOKS_SO = r"(?![\s-]+(?:effect|look|style|finish|print|printed|grain|stain|colou?r|green|legs?|feet|handles?|trim)(?!\w))"
-_LOOKS_SO_OF_A_METAL = r"(?![\s-]+(?:effect|look|style|print|printed|colou?r|gr[ea]y|blue|legs?|feet|handles?|trim|studs?|studded)(?!\w))"
+_LOOKS_SO = r"(?![\s-]+(?:effect|look|style|finish|print|printed|grain|stain|colou?r|green|(?:wood(?:en)?[\s-]+)?(?:legs?|feet|handles?|trim|slats?))(?!\w))"
+_LOOKS_SO_OF_A_METAL = r"(?![\s-]+(?:effect|look|style|print|printed|colou?r|gr[ea]y|blue|legs?|feet|handles?|runners?|trim|studs?|studded)(?!\w))"
+
+# The same after the search's own word in a title: a "Wood Effect Sideboard" is not of wood, a "Velvet Dining Chair - Metal Legs" no metal chair.
+_ONLY_PART_OF_IT = r"(?:wood(?:en)?[\s-]+)?(?:legs?|feet|handles?|runners?|trim|slats?)"
+NOT_OF_IT = {
+    **{word: (rf"effect|look|style|print|grain|{_ONLY_PART_OF_IT}", OF_THE_HOUSE) for word in ("wood", "wooden", "metal")},
+    **{word: (_ONLY_PART_OF_IT, OF_THE_HOUSE) for word in ("oak", "walnut", "pine", "beech", "steel", "brass", "chrome")},
+}
+
+_ITS_PARTS = frozenset("leg legs legged foot feet handle handles trim slats".split())
 
 # By the word of a search, what a title may say in its place, for furniture and lamps.
 _MADE_OF = {
@@ -70,13 +79,15 @@ OF_LEATHER = rf"\A(?!.*(?<!\w)(?:{NO_LEATHER})(?!\w)).*(?<!\w)leather(?!\w)"
 
 
 def _of_a_colour(kind: str, worn: frozenset[str]) -> bool:
-    return kind in worn or kind in _FURNITURE or kind in _CLOTHS_OF_THE_HOUSE or kind in _CARRIED
+    return kind in worn or kind in OF_THE_HOUSE or kind in _CLOTHS_OF_THE_HOUSE or kind in _CARRIED
 
 
 def own_names(word: str, kind: str, search: tuple[str, ...], worn: frozenset[str]) -> str:
     """The narrower names a title of `kind` may say for `word`, as a pattern, or "" ("oak" for "wooden"). `search`: all its words."""
-    if kind in _FURNITURE and word in _MADE_OF:
-        return _MADE_OF[word]
+    if kind in OF_THE_HOUSE and word in _MADE_OF:
+        names = _MADE_OF[word]
+        # "Dining chair with wooden legs" asks for the legs.
+        return names if _ITS_PARTS.isdisjoint(search) else names.replace(_LOOKS_SO, "").replace(_LOOKS_SO_OF_A_METAL, "")
     if word in _SHADES and _of_a_colour(kind, worn) and _TONES.isdisjoint(search) and "dark" not in search:
         return rf"(?:{_SHADES[word]})"
     return ""
@@ -84,7 +95,7 @@ def own_names(word: str, kind: str, search: tuple[str, ...], worn: frozenset[str
 
 def own_names_of_two(first: str, second: str, kind: str, worn: frozenset[str]) -> str:
     """The same for two words read side by side: "navy" for "dark blue", "solid oak" for "solid wood"."""
-    if (first, second) == ("solid", "wood") and kind in _FURNITURE:
+    if (first, second) == ("solid", "wood") and kind in OF_THE_HOUSE:
         return rf"solid[\s-]+(?:{_WOODS}){_LOOKS_SO}"
     if not _of_a_colour(kind, worn):
         return ""

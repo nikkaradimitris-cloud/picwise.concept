@@ -143,11 +143,11 @@ nursing_chair|FU|chair|nursing chair,nursing chairs,nursery chair,nursery chairs
 chair|FU||chair,chairs,armchair,armchairs,recliner,recliners,accent chair,accent chairs,chaise longue,chaise longues,chaise lounge,chaise lounges|καρέκλα,καρέκλες
 desk|FU||desk,desks,computer desk,office desk,computer table,computer tables,study table,study tables,writing table,writing tables|γραφείο υπολογιστή,γραφεία υπολογιστή,γραφείο,γραφεία
 sofa|FU||sofa,sofas,couch,settee|καναπές,καναπέδες
-sofa_bed|FU|sofa|sofa bed,sofa beds|καναπές κρεβάτι,καναπέδες κρεβάτι
+sofa_bed|FU|sofa|sofa bed,sofa beds,chair bed,chair beds,chairbed,chairbeds,futon,futons|καναπές κρεβάτι,καναπέδες κρεβάτι
 sofa_cover|FU||sofa cover,sofa covers,sofa slipcover,sofa slipcovers,slipcover,slipcovers,couch cover,couch covers,settee cover,settee covers,armchair cover,armchair covers,chair cover,chair covers,dining chair cover,dining chair covers|κάλυμμα καναπέ,καλύμματα καναπέ
 bed|FU||bed,beds,bed frame,bed frames,divan,divans,divan bed,divan beds,divan base,divan bases,bedstead,bedsteads,bed base,bed bases,day bed,day beds,daybed,daybeds|κρεβάτι,κρεβάτια
 mid_sleeper|FU|bed|mid sleeper,mid sleepers,midsleeper,midsleepers,mid sleeper bed,mid sleeper beds,midsleeper bed,midsleeper beds|υπερυψωμένο κρεβάτι
-high_sleeper|FU|bed|high sleeper,high sleepers,highsleeper,highsleepers,high sleeper bed,high sleeper beds,highsleeper bed,highsleeper beds|κρεβάτι σοφίτα
+high_sleeper|FU|bed|high sleeper,high sleepers,highsleeper,highsleepers,high sleeper bed,high sleeper beds,highsleeper bed,highsleeper beds,loft bed,loft beds|κρεβάτι σοφίτα
 mattress|FU||mattress,mattresses|στρώμα,στρώματα
 mattress_topper|FU||mattress topper,mattress toppers,foam topper,foam toppers,memory foam topper,memory foam toppers,bed topper,bed toppers|ανώστρωμα,ανωστρώματα
 wardrobe|FU||wardrobe,wardrobes,armoire,armoires,~closet,~closets,wardrobe cabinet,wardrobe cabinets,wardrobe storage cabinet,wardrobe storage cabinets|ντουλάπα,ντουλάπες
@@ -507,7 +507,7 @@ leggings|CL||leggings,legging|κολάν
 tights|CL||tights,running tights,gym tights|καλσόν
 underwear|CL||underwear,boxers,briefs|εσώρουχα,μπόξερ,σλιπ
 socks|CL||socks|κάλτσες
-swimwear|CL||swimwear,swimsuit,swim shorts,bikini|μαγιό
+swimwear|CL||swimwear,swimsuit,swim shorts,bikini,swimming costume,swimming costumes|μαγιό
 pyjamas|CL||pyjamas,pajamas|πιτζάμες
 dressing_gown|CL||dressing gown,dressing gowns,bathrobe,bathrobes,bath robe,bath robes,hooded robe,hooded robes,~robe,~robes|ρόμπα,ρόμπες,μπουρνούζι
 suit|CL||suit,suits,tuxedo,tuxedos|κοστούμι,κουστούμι

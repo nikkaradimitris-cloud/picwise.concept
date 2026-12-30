@@ -17,6 +17,7 @@ from tests.test_picwise_words_of_30_december import _shop  # noqa: E402
 SOFAS = "Furniture > Sofas"
 TABLES = "Furniture > Tables > Dining Tables"
 JUMPERS = "Clothing > Jumpers"
+CHAIRS = "Furniture > Chairs"
 
 
 def _titles(products, search: str) -> list[str]:
@@ -74,6 +75,20 @@ class OwnNamesTests(unittest.TestCase):
             self.found(self.TABLES, search, "Wooden Dining Table", "Oak Dining Table", "Solid Walnut Dining Table")
         self.found(self.TABLES, "solid wood dining table", "Solid Walnut Dining Table")
         self.found(self.TABLES, "metal dining table", "Steel Dining Table")
+
+    def test_what_only_its_legs_are_made_of(self) -> None:
+        chairs = _shop(
+            (
+                ("Sampleworks Velvet Dining Chair - Metal Legs", CHAIRS, "Dining Chairs"), ("Sampleworks Grey Dining Chair with Oak Wood Legs", CHAIRS, "Dining Chairs"),
+                ("Sampleworks Oak Dining Chair", CHAIRS, "Dining Chairs"), ("Sampleworks Wood Effect Dining Chair", CHAIRS, "Dining Chairs"),
+                ("Sampleworks Metal Frame Dining Chair", CHAIRS, "Dining Chairs"),
+            )
+        )
+        for search in ("wooden dining chair", "wood dining chair", "oak dining chair"):
+            self.found(chairs, search, "Oak Dining Chair")
+        self.found(chairs, "metal dining chair", "Metal Frame Dining Chair")
+        self.found(chairs, "dining chair with metal legs", "Velvet Dining Chair - Metal Legs")
+        self.found(chairs, "wood effect dining chair", "Wood Effect Dining Chair")
 
     def test_a_cloth_is_a_fabric(self) -> None:
         self.found(self.SOFAS, "fabric sofa", "Fabric Sofa Red", "Velvet Sofa Green")

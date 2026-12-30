@@ -93,6 +93,21 @@ class SaidOfItTests(_Found):
         self.assertEqual(understand_product_query("changing table for 1 year old").filters, ("changing", "1", "year", "old"))
 
 
+class TurnedRoundTests(unittest.TestCase):
+    def test_a_kinds_name_turned_round_is_the_kind(self) -> None:
+        for typed, kind in (
+            ("boots walking", "hiking_boots"), ("black chair office", "office_chair"), ("fan bathroom", "extractor_fan"), ("jacket ski", "ski_jacket"),
+            ("glasses reading", "reading_glasses"), ("bag golf", "golf_bag"), ("lamp desk", "lamp"),
+        ):
+            with self.subTest(typed=typed):
+                self.assertEqual(understand_product_query(typed).concept_id, kind)
+
+    def test_other_pairs_stay_as_typed(self) -> None:
+        for typed, kind in (("ram laptop", "laptop"), ("pot plant", "houseplant"), ("server rack", "server"), ("charm bracelet", "bracelet"), ("16gb ram pc", "desktop_pc")):
+            with self.subTest(typed=typed):
+                self.assertEqual(understand_product_query(typed).concept_id, kind)
+
+
 class OneForAnotherTests(unittest.TestCase):
     def test_the_thing_is_what_is_asked_for_and_not_what_it_is_for(self) -> None:
         for typed, kind, filters in (

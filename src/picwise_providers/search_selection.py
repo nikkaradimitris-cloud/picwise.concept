@@ -80,7 +80,7 @@ from .variant_names import (
     variant_values,
 )
 from .product_identity import same_product_key
-from .own_names import NO_LEATHER, OF_LEATHER, TONES_OF_A_COLOUR, own_names, own_names_of_two
+from .own_names import NO_LEATHER, NOT_OF_IT, OF_LEATHER, TONES_OF_A_COLOUR, own_names, own_names_of_two
 from .title_colours import COLOURS, first_colours, maker_with_a_colour
 from .product_condition import (
     non_new_condition,
@@ -1861,6 +1861,7 @@ _NOT_THEN: dict[str, tuple[str, frozenset[str]]] = {
     "black": ("friday", frozenset()),
     # "Boys Lie" is a women's label: its cap was the Recommended of "boys hat" (the live site, 28 December 2026).
     **{word: ("lie", frozenset()) for word in _ASK_FOR_A_CHILDS},
+    **NOT_OF_IT,
 }
 # A name of a kind that a title may say of another of the kind, for the way it shines: an "Uplight/Downlight Wall
 # Light", a "Downlight Lantern", a "table lamp, black, downlight" is a wall light, a lantern, a table lamp, never a downlight.
@@ -3867,7 +3868,7 @@ _DESCRIBING_WORDS = frozenset(
     denim fleece knitted thermal zip cropped sleeveless scented rose slate dark plain satin lace striped padded quilted lined
     stretch gym yoga running training workout sport sports ladies womens mens childrens boys girls toddler christmas xmas vertical
     hybrid wedge bundle off musical magnetic bubble picnic laundry breakfast acoustic artificial school
-    stovetop tabletop floating rotary foam
+    stovetop tabletop floating rotary foam solid
     """.split()
 )
 # Words of a size or a count: "shoes size 9", "batteries pack of 4".

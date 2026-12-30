@@ -895,8 +895,8 @@ could not ask well, "vitamins" showed perfume, and "quilt cover" and "car cover"
     is nail polish. **Another shop's name after a thing is no other thing**: "sofa john lewis" is answered with the sofas, the name said
     back. **Nor is a need with its "for" left out**: "mattress bad back", "wardrobe small bedroom" ("sofa legs" are still legs; before
     the name only a room is one: a "work bench" is no bench). **One thing by two names**: a loft bed is a high sleeper, a chair bed a sofa
-    bed, a swimming costume a swimsuit. **A computer
-    with its parts is the computer**: "laptop i7 ssd".
+    bed, a swimming costume a swimsuit. **A name turned round is the name**: "boots walking", "chair office". **A computer with its parts is
+    the computer**: "laptop i7 ssd".
 34. **Of one thing for another, the first is asked for**: a "stand for tv" is a TV stand, a "rack for shoes" a shoe rack, a "strap for my
     apple watch" a watch strap, a "lock for a bike" a bike lock; they had shown televisions, shoes, watches and bicycles. What is named
     by itself ("keyboard for ipad") and what a thing is for that is no thing ("lamp for bedroom") are read as before.

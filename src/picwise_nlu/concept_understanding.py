@@ -4570,11 +4570,10 @@ _SAID_IN_OTHER_WORDS = tuple(
         ),
         # What a walker or a golfer calls "my waterproofs"; the one word alone describes ("waterproof speaker").
         ("waterproofs", "waterproof jacket"),
-        # One thing by two names: a "loft bed" is a high sleeper, a "chair bed" and a "sleeper sofa" sofa beds, a "swimming costume" (no
-        # fancy dress) a swimsuit, "board shorts" swim shorts, a "work bench" one word.
-        (r"loft beds?", "high sleeper bed"),
-        (r"(?:chair ?beds?|sleeper (?:chairs?|sofas?)|(?<!sofa )bed (?:settees?|chairs?)|(?:pull|fold) out (?:sofas?|couch|settees?)|futons?)", "sofa bed"),
-        (r"(?:swimming|bathing) (?:costumes?|suits?)", "swimsuit"),
+        # One thing by two names: a "sleeper chair" and a "pull out sofa" are sofa beds, "bathing suit" a swimsuit, "board shorts" swim shorts,
+        # a "work bench" one word (and no bench).
+        (r"(?:sleeper (?:chairs?|sofas?)|(?<!sofa )bed (?:settees?|chairs?)|(?:pull|fold) out (?:sofas?|couch|settees?)(?! beds?))", "sofa bed"),
+        (r"(?:swimming|bathing) suits?", "swimsuit"),
         (r"(?:board|swimming) shorts", "swim shorts"),
         (r"work bench(es)?", r"workbench\1"),
     )
@@ -4589,13 +4588,35 @@ _WHOLE_SEARCHES = {
 _MAKERS_NEW = frozenset({"balance", "era", "look", "rock"})
 
 
+# Where a thing goes or what it is for, typed after its name: "boots walking", "chair office", "fan bathroom" are walking boots, an office
+# chair, a bathroom fan (look 166: the first was answered with any boots, "not walking").
+_SAID_AFTER_ITS_NAME = frozenset(
+    "bathroom kitchen garden office work walking hiking running ski skiing wedding golf football school baby reading camping desk safety".split()
+)
+
+
+@lru_cache(maxsize=1)
+def _names_of_the_kinds() -> dict[str, str]:
+    """Every English name of a kind: the kind it names."""
+    return {name: kind for kind, concept in get_product_concepts_by_id().items() for name in concept.english}
+
+
+def _name_turned_round(query: str) -> str:
+    """A search whose last two words are a kind's name turned round, as that name; any other as it is."""
+    *before, thing, use = query.split() if query.count(" ") else ("", "", "")
+    names = _names_of_the_kinds()
+    if use in _SAID_AFTER_ITS_NAME and f"{use} {thing}" in names and f"{thing} {use}" not in names:
+        return " ".join((*before, use, thing))
+    return query
+
+
 def _search_as_the_kinds_say_it(query: str) -> str:
     """A normalised search in the words the kinds are named by, before its product is looked for."""
     query = _joined_names_parted(well_spelt(query))
     query = search_for_a_game(search_on_its_aisle(_parted_names_joined(search_in_everyday_words(size_as_one(query)))))
     for typed, said in _SAID_IN_OTHER_WORDS:
         query = typed.sub(said, query)
-    query = _one_for_another_named(query.strip())
+    query = _name_turned_round(_one_for_another_named(query.strip()))
     query = _SIM_FREE_PHONE_RE.sub("smartphone", query)
     if "sim free" in query and _PHONE_WORDS & set(query.split()):
         query = " ".join(query.replace("sim free", " ").split())
