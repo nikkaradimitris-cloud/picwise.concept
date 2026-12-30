@@ -3055,19 +3055,18 @@ def _median_recommendation(ordered: list[_PricedProduct]) -> tuple[int | None, s
       number, the cheaper of the two middle ones;
     - before the middle is found, a dearest product costing at least twice the next
       dearest does not count, and again for the next one. It stays in the list;
-    - it must carry an EAN/GTIN, so that "not cheaper elsewhere on PicWise" can be
-      known. If the middle product has none, the product nearest to it in price that
-      has one; of two equally near, the cheaper;
+    - since his «Να επιτρέψεις τα προϊόντα χωρίς barcode» (29 December 2026, `data/recommended_switch.json` on) the middle
+      product is the Recommended with or without an EAN/GTIN; of two at the same price, the one that carries it;
+    - until then, and with the switch off, it must carry one, so that "not cheaper elsewhere on PicWise" can be known: if
+      the middle product has none, the nearest to it in price that has one, the cheaper of two equally near; with none in
+      the middle half, there is no Recommended, and the cheapest are shown;
     - a set of two things ("Kettle & Four-Slice Toaster Set") or a vintage piece of its year gives its place to the
-      nearest product that is neither, where at least one in three is not (`_stands_apart`, 27 December 2026);
-    - with no product carrying one, there is no Recommended, and the cheapest are shown.
+      nearest product that is neither, where at least one in three is not (`_stands_apart`, 27 December 2026).
 
-    The card says "Mid-priced for this category", so the nearest product with a code
-    must be priced between the cheapest and the dearest that count: on a short list the
-    nearest one can be the cheapest, and calling it mid-priced would be false. And it must stand in the middle half of
-    the prices (28 December 2026): "white desk" recommended one of £1,116, thirteen times the middle, because none nearer
-    carried a code. Where none in that half does, there is no Recommended, or, with `data/recommended_switch.json` on,
-    the one nearest the middle without it.
+    The card says "Mid-priced for this category", so whichever it is stands between the cheapest and the dearest that
+    count, in the middle half of the prices (28 December 2026): looking for a code alone, "white desk" recommended one of
+    £1,116, thirteen times the middle, and within that half "shelves" still one of £522.95 of a middle £130 and "office
+    chair" one of £177.99 of £110 (30 December 2026), which is why the code no longer moves it.
     """
     counted = _counted_products(ordered)
     if counted < _RECOMMENDED_MIN_PRODUCTS:
@@ -3078,21 +3077,20 @@ def _median_recommendation(ordered: list[_PricedProduct]) -> tuple[int | None, s
         # One price for all, or the middle at an end: no product is mid-priced.
         return None, "too_few_products"
     edge = counted // 4
-    middle_half = [
-        (abs(entry.price - middle_price), entry.price, index)
+    may_be = [
+        (abs(entry.price - middle_price), entry.price, not entry.key.startswith("gtin:"), index)
         for index, entry in enumerate(ordered[edge : counted - edge], start=edge)
         if lowest < entry.price < highest
     ]
-    may_be = [rank for rank in middle_half if ordered[rank[2]].key.startswith("gtin:")]
-    if not may_be and _recommended_without_code():
-        may_be = middle_half
+    if not _recommended_without_code():
+        may_be = [rank for rank in may_be if ordered[rank[-1]].key.startswith("gtin:")]
     if not may_be:
         return None, "no_product_code"
-    best = min(may_be)[2]
+    best = min(may_be)[-1]
     if _stands_apart(ordered[best].product.title):
-        ordinary = [rank for rank in may_be if not _stands_apart(ordered[rank[2]].product.title)]
+        ordinary = [rank for rank in may_be if not _stands_apart(ordered[rank[-1]].product.title)]
         if ordinary and 3 * len(ordinary) >= len(may_be):
-            return min(ordinary)[2], "recommended"
+            return min(ordinary)[-1], "recommended"
     return best, "recommended"
 
 

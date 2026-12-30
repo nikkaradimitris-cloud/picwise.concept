@@ -250,6 +250,15 @@ class TheFourPagesTests(_On, unittest.TestCase):
         home_store_facts.set_home_facts_for_tests(None)
         self.addCleanup(home_store_facts.set_home_facts_for_tests, None)
 
+    def test_the_page_on_choosing_says_the_rule_as_it_is(self) -> None:
+        """The barcode left the rule on the owner's word of 29 December 2026: the page that calls itself the whole rule says
+        nothing of one while the switch is on."""
+        switch = json.loads((ROOT / "data" / "recommended_switch.json").read_text(encoding="utf-8"))
+        page = _call("/how-we-choose")[2]
+        self.assertIs(switch["on"], True)
+        self.assertNotRegex(page, r"(?i)barcode|\bEAN\b")
+        self.assertIn("Two things sold as one, or a vintage piece, give their place to the nearest product that is neither.", page)
+
     def test_each_answers_with_its_words_and_its_own_address(self) -> None:
         for path, (title, words) in self.PAGES.items():
             status, headers, page = _call(path)

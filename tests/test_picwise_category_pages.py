@@ -35,7 +35,9 @@ import json
 import re
 import sys
 import unittest
+from datetime import date
 from pathlib import Path
+from types import SimpleNamespace
 from unittest import mock
 
 HERE = Path(__file__).resolve().parent
@@ -46,6 +48,7 @@ for path in (HERE, ROOT, ROOT / "src"):
 
 from api.index import app as wsgi_app  # noqa: E402
 from picwise_nlu.concept_understanding import understand_product_query  # noqa: E402
+from picwise_providers.price_history import SAME, PriceNote, PriceRun  # noqa: E402
 from picwise_surface import category_facts, category_pages, category_view, home_store, seo  # noqa: E402
 from picwise_surface.bed_sizes import said_of  # noqa: E402
 from picwise_surface.category_pages import CategoryPage, tree_from  # noqa: E402
@@ -582,12 +585,11 @@ class PageTests(_TreeMixin, unittest.TestCase):
         self.assertEqual(_markup(page).count('id="pw-gp-guide"'), 1)
         for words in (guide.heading, "60 W 800 lumens", f"{guide.then} From the Energy Saving Trust, read on 26 December 2026."):
             self.assertIn(words, _text(page))
-        self.assertNotIn("pw-gp-guide", _markup(_call("/uk/wall-lights/")[2]))
+        self.assertNotIn("pw-gp-guide", _markup(_call("/uk/brass-wall-lights/")[2]))
         # A table of words reads from the left, one of figures from the right.
         self.assertNotIn("pw-gp-words", _markup(page))
-        with mock.patch.dict(GUIDES, {"wall-lights": GUIDES["pendant-lights"]}):
-            self.assertIn('class="pw-gp-table pw-gp-guide pw-gp-words"', _markup(_call("/uk/wall-lights/")[2]))
-            self.assertNotIn("pw-gp-guide", _markup(_call("/uk/wall-lights/", "page=2")[2]))
+        self.assertIn('class="pw-gp-table pw-gp-guide pw-gp-words"', _markup(_call("/uk/wall-lights/")[2]))
+        self.assertNotIn("pw-gp-guide", _markup(_call("/uk/wall-lights/", "page=2")[2]))
 
     def test_an_answer_that_left_out_a_word_of_the_search_is_not_the_pages(self) -> None:
         facts = category_facts.work_out_page(category_pages.open_page("rattan-wall-lights"))
@@ -753,6 +755,27 @@ class SitemapTests(_TreeMixin, unittest.TestCase):
         )
         self.assertEqual(addresses[: len(addresses) - len(ours)], [_ORIGIN + path for path in seo.INDEXABLE_PATHS + seo.METHOD_PATHS])
 
+    def test_it_says_the_last_night_a_page_s_products_changed_where_it_knows(self) -> None:
+        # Brass wall lights: one came on 24 December, the others stand at their price since the 1st.
+        def note(_shop: object, product_id: str, *, currency: str = "") -> PriceNote:
+            start = date(2026, 12, 24 if product_id == "w5" else 1)
+            return PriceNote(SAME, date(2026, 12, 30), currency, nights=7, runs=(PriceRun(start, date(2026, 12, 30), 7, 2000, currency),))
+
+        self._prepare()
+        self._answer_from_prepared()
+        _call("/search", "q=wall+light")
+        self.assertNotIn("<lastmod>", _call("/sitemap.xml")[2])
+        with mock.patch.object(category_facts, "notes_for_catalogue", return_value=SimpleNamespace(note=note)):
+            for slug in ("brass-wall-lights", "table-lamps"):
+                self.assertEqual(_call(f"/uk/{slug}/")[0], "200 OK")
+            body = _call("/sitemap.xml")[2]
+        self.assertIn(f"<url><loc>{_ORIGIN}/uk/brass-wall-lights/</loc><lastmod>2026-12-24</lastmod></url>", body)
+        self.assertIn(f"<url><loc>{_ORIGIN}/uk/table-lamps/</loc><lastmod>2026-12-01</lastmod></url>", body)
+        # A page not worked out yet, and one that has no products of its own, say no day.
+        self.assertIn(f"<url><loc>{_ORIGIN}/uk/chrome-wall-lights/</loc></url>", body)
+        self.assertIn(f"<url><loc>{_ORIGIN}/uk/furniture/</loc></url>", body)
+        self.assertIn(f"<url><loc>{_ORIGIN}/about</loc></url>", body)
+
     def test_without_the_home_page_as_a_store_there_are_no_pages(self) -> None:
         home_store.set_home_store_on_for_tests(False)
         self.assertEqual(_call("/uk/wall-lights/")[0], "404 Not Found")
@@ -826,6 +849,23 @@ class TheSitesOwnTreeTests(unittest.TestCase):
             self.assertEqual(whole, f"{int(each.split()[0]) * 12:,} W")
         for letter, around, across in GUIDES["rings"].rows:
             self.assertEqual(across, f"{float(around.split()[0]) / math.pi:.1f} mm", letter)
+        for mattress, table in GUIDES["bedside-tables"].rows:
+            top = int(mattress.split()[0])
+            self.assertEqual(table, f"{top}\u2013{top + 5} cm")
+        # A third to a half of a small picture, half of a middling one, half to two thirds of a large one.
+        for picture, light in GUIDES["picture-lights"].rows:
+            wide = int(picture.split()[0])
+            low, high = (wide / 3, wide / 2) if wide <= 60 else (wide / 2, wide / 2) if wide < 90 else (wide / 2, wide * 2 / 3)
+            self.assertEqual(light, f"{low:.0f}\u2013{high:.0f} cm" if low != high else f"{low:.0f} cm")
+        for screen, near, _hd in GUIDES["tvs"].rows:
+            metres = int(screen.split()[0]) * 0.0254
+            self.assertEqual(near, f"{metres:.1f}\u2013{1.5 * metres:.1f} m")
+        for bottle, sprays, _months in GUIDES["100ml-perfumes"].rows:
+            millilitres = int(bottle.split()[0])
+            self.assertEqual(sprays, f"{10 * millilitres:,}\u2013{15 * millilitres:,}")
+        for trousers, belt, _letter in GUIDES["belts"].rows:
+            inches = int(trousers[1:]) + 2
+            self.assertEqual(belt, f"{inches} in, {inches * 2.54:.0f} cm")
 
     def test_what_is_not_counted_by_itself_says_what_is(self) -> None:
         # "How much does 16GB RAM cost?", "38 modules of 16GB RAM"; never "How much do 16GB RAM cost?".

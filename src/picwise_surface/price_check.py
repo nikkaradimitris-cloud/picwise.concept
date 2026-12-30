@@ -45,8 +45,12 @@ _FEW_SHOPS, _LARGE_PART = 3, 0.4
 _TOO_GOOD = 70.0
 _DEPARTMENTS = Path(__file__).resolve().parents[2] / "data" / "home_departments.json"
 _NAMES = Path(__file__).resolve().parents[2] / "data" / "home_store.json"
-# Black Friday's figures, counted once from the memory of prices and kept: the file says how.
+# Black Friday's figures, counted once from the memory of prices and kept: the file says how; and the January sales' against
+# them, counted again as January goes on.
 _BLACK_FRIDAY = Path(__file__).resolve().parents[2] / "data" / "black_friday_2026.json"
+_JANUARY = Path(__file__).resolve().parents[2] / "data" / "january_sales_2027.json"
+# The sales are told as today's for so many nights after they were counted last, then as what they were.
+_JANUARY_NIGHTS = 21
 
 
 @dataclass(frozen=True)
@@ -274,6 +278,7 @@ def asks_for_a_sale(query: str) -> bool:
 
 # ---- the page ----
 _TITLE = "UK price check: what shops\u2019 prices did in 30 nights"
+_JANUARY_TITLE = "Are the January sales cheaper than Black Friday? UK price check"
 
 
 def _share(part: int, whole: int) -> str:
@@ -312,36 +317,111 @@ def _black_friday() -> Mapping[str, Any] | None:
         return None
 
 
-def _black_friday_html(figures: Mapping[str, Any] | None) -> str:
-    """What the same prices did over Black Friday: figures of one count, told with their days and what they leave out."""
+@lru_cache(maxsize=1)
+def _january_sales() -> Mapping[str, Any] | None:
+    try:
+        return json.loads(_JANUARY.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+
+
+def _day(name: str, held: Mapping[str, Any]) -> str:
+    told = date.fromisoformat(str(held[name]))
+    return f"{told.day} {told:%B}"
+
+
+def _split_html(whole: int, cheaper: int, dearer: int) -> str:
+    """A whole in three parts: what cost less, the same and more."""
+    parts = (("down", cheaper, "cost less"), ("same", whole - cheaper - dearer, "the same"), ("up", dearer, "cost more"))
+    bar = "".join(f'<i class="pw-pc-{way}" style="flex:{count} 1 0"></i>' for way, count, _words in parts)
+    said = "".join(f'<li><i class="pw-pc-{way}"></i>{_share(count, whole)} {words}</li>' for way, count, words in parts)
+    return f'<div class="pw-pc-split" aria-hidden="true">{bar}</div><ul class="pw-pc-key">{said}</ul>'
+
+
+def _of_one_shop(figures: Mapping[str, Any], name: str) -> str:
+    """One shop's sale, or its new price list, is not what the market did: said when it made over half of a count."""
+    many = int(figures.get(f"{name}_first_shop") or 0)
+    return f", {many:,} of those {int(figures[name]):,} at one shop" if 2 * many > int(figures[name]) else ""
+
+
+def _sales_are_on(figures: Mapping[str, Any] | None, night: date) -> bool:
+    return bool(figures and figures.get("products")) and (night - date.fromisoformat(str(figures["now"]))).days <= _JANUARY_NIGHTS
+
+
+def _january_html(figures: Mapping[str, Any] | None, night: date) -> str:
+    """Tonight's sales against Black Friday, the question of every January: figures of one count of the memory of prices, told
+    with their day, by department, with what they leave out."""
+    if not figures or not figures.get("products"):
+        return ""
+    whole, cheaper, dearer = int(figures["products"]), int(figures["cheaper"]), int(figures["dearer"])
+    on = _sales_are_on(figures, night)
+    lead = "For most things, no." if whole - cheaper - dearer > whole / 2 else "For some things."
+    since = figures.get("since_christmas") or {}
+    began = (
+        f"<p>Of the {int(since['shops']):,} shops followed since {_day('before_christmas', figures)}, a week before Christmas, "
+        f"{int(since['shops_cheaper']):,} had lowered a price by then and {int(since['shops_dearer']):,} had raised one.</p>"
+        if since else ""
+    )
+    _of_kinds, names = _departments()
+
+    def cell(count: int, of_it: int) -> str:
+        share = _share(count, of_it)
+        return f"<td>{count:,}</td><td>{'&lt;1%' if count and share == '0%' else share}</td>"
+
+    rows = "".join(
+        f'<tr><th scope="row">{escape(names[slug])}</th><td>{of_it:,}</td>{cell(less, of_it)}{cell(more, of_it)}</tr>'
+        for slug, of_it, less, more in figures.get("departments") or ()
+        if slug in names
+    )
+    table = (
+        '<table class="pw-gp-table pw-pc-table"><thead><tr><th scope="col">Department</th><th scope="col">Followed</th>'
+        '<th scope="col" colspan="2">Cost less</th><th scope="col" colspan="2">Cost more</th></tr></thead>'
+        f"<tbody>{rows}</tbody></table>"
+        if rows else ""
+    )
+    return (
+        '<section class="pw-gp-sec" aria-labelledby="pw-pc-january"><h2 class="pw-hs-h2" id="pw-pc-january">'
+        f'{"Are" if on else "Were"} the January sales cheaper than Black Friday?</h2>'
+        f"<p>{lead} On {_day('now', figures)} we checked {whole:,} products in {int(figures['shops']):,} shops against their lowest price from Black "
+        f"Friday to Cyber Monday. {_share(cheaper, whole)} cost less{_of_one_shop(figures, 'cheaper')}, and {_share(dearer, whole)} cost "
+        f"more{_of_one_shop(figures, 'dearer')}. The rest cost the same.</p>"
+        f"{_split_html(whole, cheaper, dearer)}{began}{table}"
+        '<p class="pw-gp-small">Products listed on all those days, each counted once whatever its sizes. Car tyres have their line but are '
+        "not in the total: their prices move every day. One shop\u2019s sale can make a department\u2019s figure. Codes typed at the till are not "
+        "in it, and the largest chains are not among the shops PicWise reads.</p></section>"
+    )
+
+
+def _black_friday_html(figures: Mapping[str, Any] | None, *, told_since: bool = False) -> str:
+    """What the same prices did over Black Friday: figures of one count, told with their days and what they leave out.
+    `told_since`: the January sales above say what the prices did since then."""
     if not figures or not figures.get("products"):
         return ""
     whole, cheaper, dearer = int(figures["products"]), int(figures["cheaper"]), int(figures["dearer"])
     same = whole - cheaper - dearer
 
     def day(name: str, held: Mapping[str, Any] = figures) -> str:
-        told = date.fromisoformat(str(held[name]))
-        return f"{told.day} {told:%B}"
+        return _day(name, held)
 
-    parts = (("down", cheaper, "cost less"), ("same", same, "the same"), ("up", dearer, "cost more"))
-    bar = "".join(f'<i class="pw-pc-{way}" style="flex:{count} 1 0"></i>' for way, count, _words in parts)
-    said = "".join(f'<li><i class="pw-pc-{way}"></i>{_share(count, whole)} {words}</li>' for way, count, words in parts)
     lead = "For most things, no." if same > whole / 2 else "For some things."
     # One shop's new price list is not what the market did; and a week before is late for the shops that began sooner.
-    of_one = f", {int(figures['dearer_first_shop']):,} of those {dearer:,} at one shop" if 2 * int(figures.get("dearer_first_shop") or 0) > dearer else ""
+    of_one = _of_one_shop(figures, "dearer")
     sooner = figures.get("sooner") or {}
     began = (
         f" Some had begun sooner: of the {int(sooner['shops']):,} shops followed since {day('from', sooner)}, {int(sooner['shops_cheaper']):,} had cut a price by Cyber Monday."
         if sooner else ""
+    )
+    since = (
+        f"<p>Waiting cost little. On {day('now')}, {_share(int(figures['kept']), cheaper)} of the products that were cut still cost that or less, and "
+        f"{_share(int(figures['now_same']), whole)} of all the products cost what they had on Black Friday.</p>"
+        if not told_since else ""
     )
     return (
         '<section class="pw-gp-sec" aria-labelledby="pw-pc-friday"><h2 class="pw-hs-h2" id="pw-pc-friday">Was Black Friday cheaper?</h2>'
         f"<p>{lead} We followed {whole:,} products in {figures['shops']:,} shops from {day('before')}. At their lowest price from Black Friday to "
         f"Cyber Monday, {_share(cheaper, whole)} cost less than a week earlier and {_share(dearer, whole)} cost more{of_one}. The rest did not change. "
         f"The typical cut was {figures['typical_fall']:.0f}%, and {figures['shops_cheaper']:,} of the {figures['shops']:,} shops made one.{began}</p>"
-        f'<div class="pw-pc-split" aria-hidden="true">{bar}</div><ul class="pw-pc-key">{said}</ul>'
-        f"<p>Waiting cost little. On {day('now')}, {_share(int(figures['kept']), cheaper)} of the products that were cut still cost that or less, and "
-        f"{_share(int(figures['now_same']), whole)} of all the products cost what they had on Black Friday.</p>"
+        f"{_split_html(whole, cheaper, dearer)}{since}"
         f'<p class="pw-gp-small">Products listed on all those days, each counted once whatever its sizes. Sales that began before {day("before")} and '
         "codes typed at the till are not in it. The largest chains are not among the shops PicWise reads.</p></section>"
     )
@@ -393,18 +473,29 @@ def render_price_check(check: PriceCheck) -> str:
     )
     falls = "".join(_fall_html(fall) for fall in check.falls)
     more = "more prices went up than came down" if check.up > check.down else "more prices came down than went up"
-    description = f"{check.down:,} prices came down and {check.up:,} went up among {check.products:,} products in {check.shops:,} UK shops, {day}. Counted every night."
+    january = _january_sales()
+    sales = _january_html(january, check.night)
+    title, description = _TITLE, (
+        f"{check.down:,} prices came down and {check.up:,} went up among {check.products:,} products in {check.shops:,} UK shops, {day}. Counted every night."
+    )
+    if sales and _sales_are_on(january, check.night):
+        title = _JANUARY_TITLE
+        whole = int(january["products"])
+        description = (
+            f"On {_day('now', january)}, {_share(int(january['cheaper']), whole)} of {whole:,} products in {int(january['shops']):,} UK shops cost less than on "
+            f"Black Friday and {_share(int(january['dearer']), whole)} cost more. What prices did in the last 30 nights, counted every night."
+        )
     main = (
         '<div class="pw-gp"><nav class="pw-gp-crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li>'
         '<li aria-current="page">UK price check</li></ol></nav>'
         '<header class="pw-gp-head"><h1 class="pw-hs-h1">UK price check: the last 30 nights</h1>'
         f'<p class="pw-gp-facts">{escape(lead)}</p><p class="pw-gp-note">Updated {escape(day)}. In short, {more}.</p></header>'
-        f"{_bars_html(check)}"
+        f"{_bars_html(check)}{sales}"
         '<section class="pw-gp-sec" aria-labelledby="pw-pc-real"><h2 class="pw-hs-h2" id="pw-pc-real">Is the fall real?</h2>'
         f"<p>{check.back:,} of the {check.down:,} falls ({_share(check.back, check.down)}) only bring back a price the product already had "
         "earlier in the same 30 nights: it went up first, then came down. Before you trust a sale tag, look at the weeks before it. "
         "On PicWise each product\u2019s card shows its own last 30 nights.</p></section>"
-        f"{_table_html(check)}{_black_friday_html(_black_friday())}"
+        f"{_table_html(check)}{_black_friday_html(_black_friday(), told_since=bool(sales))}"
         + (
             '<section class="pw-gp-sec" aria-labelledby="pw-pc-falls"><h2 class="pw-hs-h2" id="pw-pc-falls">The largest falls tonight</h2>'
             "<p>To a price the product did not have before in these 30 nights.</p>"
@@ -424,19 +515,19 @@ def render_price_check(check: PriceCheck) -> str:
         f"<p>You may quote these figures with a link to this page, as \u201cPicWise UK price check, {escape(day)}\u201d. They change every night.</p></section></div>"
     )
     data = json.dumps(
-        {"@context": "https://schema.org", "@type": "WebPage", "name": _TITLE, "url": canonical_url(PRICE_CHECK_PATH),
+        {"@context": "https://schema.org", "@type": "WebPage", "name": title, "url": canonical_url(PRICE_CHECK_PATH),
          "description": description, "dateModified": check.prepared_at.isoformat(), "inLanguage": "en-GB"},
         ensure_ascii=False, separators=(",", ":"),
     ).replace("<", "\\u003c")
     head = (
-        f"<title>{escape(_TITLE)} — PicWise</title>"
+        f"<title>{escape(title)} — PicWise</title>"
         f'<meta name="description" content="{escape(description, quote=True)}">'
-        f"{icon_links_html()}{indexable_head_html(PRICE_CHECK_PATH, title=_TITLE, description=description)}"
+        f"{icon_links_html()}{indexable_head_html(PRICE_CHECK_PATH, title=title, description=description)}"
         f'<script type="application/ld+json">{data}</script>'
         if declares_to_google()
         else ""
     )
-    return hs.render_store_page(title=f"{_TITLE} — PicWise", main_html=main, styles=_styles(), nav_row=True, head=head)
+    return hs.render_store_page(title=f"{title} — PicWise", main_html=main, styles=_styles(), nav_row=True, head=head)
 
 
 def _styles() -> str:

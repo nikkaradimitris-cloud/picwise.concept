@@ -36,6 +36,7 @@ from picwise_integrations import (  # noqa: E402
 )
 from picwise_search.live_search_resolver import parse_min_price, parse_shown_count  # noqa: E402
 from picwise_search.price_words import asked  # noqa: E402
+from picwise_surface.category_facts import last_changed  # noqa: E402
 from picwise_surface.category_pages import PREFIX, department_href_of, indexed_paths, open_page  # noqa: E402
 from picwise_surface.category_view import render_category_page  # noqa: E402
 from picwise_surface.price_check import asks_for_a_sale, current_price_check, price_check_now, render_price_check  # noqa: E402
@@ -163,8 +164,10 @@ def answer(environ: dict[str, object], start_response: StartResponse, local_app:
     if path == SITEMAP_PATH and declares_to_google():
         # The pages Google may index, each at its one address (`picwise_surface.seo`): the
         # categories' open ones with them; while nothing is declared to Google, a page not found.
-        more = (*indexed_paths(), *((PRICE_CHECK_PATH,) if current_price_check() is not None else ())) if home_store_on() else ()
-        body = sitemap_xml(more).encode("utf-8")
+        check = current_price_check() if home_store_on() else None
+        more = (*indexed_paths(), *((PRICE_CHECK_PATH,) if check is not None else ())) if home_store_on() else ()
+        changed = {**last_changed(), **({PRICE_CHECK_PATH: check.night} if check is not None else {})} if more else {}
+        body = sitemap_xml(more, changed).encode("utf-8")
         return _response("200 OK", "application/xml; charset=utf-8", body, start_response)
 
     if path == PRICE_CHECK_PATH and home_store_on() and (check := price_check_now()) is not None:
