@@ -1,2201 +1,1180 @@
 [
 {
-"slug": "drills",
-"name": "Drills",
-"query": "drill",
-"under": "tools",
-"by": "type",
-"alone": true
-},
-{
-"slug": "impact-drivers",
-"name": "Impact drivers",
-"query": "impact driver",
-"under": "tools",
-"by": "type",
-"alone": true
-},
-{
-"slug": "impact-wrenches",
-"name": "Impact wrenches",
-"query": "impact wrench",
-"under": "tools",
-"by": "type",
-"alone": true
-},
-{
-"slug": "angle-grinders",
-"name": "Angle grinders",
-"query": "angle grinder",
-"under": "tools",
-"by": "type",
-"alone": true
-},
-{
-"slug": "bench-grinders",
-"name": "Bench grinders",
-"query": "bench grinder",
-"under": "tools",
-"by": "type",
-"alone": true
-},
-{
-"slug": "die-grinders",
-"name": "Die grinders",
-"query": "die grinder",
-"under": "tools",
-"by": "type",
-"alone": true
-},
-{
-"slug": "circular-saws",
-"name": "Circular saws",
-"query": "circular saw",
-"under": "tools",
-"by": "type",
-"alone": true
-},
-{
-"slug": "mitre-saws",
-"name": "Mitre saws",
-"query": "mitre saw",
-"under": "tools",
-"by": "type",
-"alone": true
-},
-{
-"slug": "reciprocating-saws",
-"name": "Reciprocating saws",
-"query": "reciprocating saw",
-"under": "tools",
-"by": "type",
-"alone": true
-},
-{
-"slug": "jigsaws",
-"name": "Jigsaws",
-"query": "jig saw",
-"under": "tools",
-"by": "type",
-"alone": true
-},
-{
-"slug": "table-saws",
-"name": "Table saws",
-"query": "table saw",
-"under": "tools",
-"by": "type",
-"alone": true
-},
-{
-"slug": "bandsaws",
-"name": "Bandsaws",
-"query": "band saw",
-"under": "tools",
-"by": "type",
-"alone": true
-},
-{
-"slug": "cut-off-saws",
-"name": "Cut off saws",
-"query": "cut off saw",
-"under": "tools",
-"by": "type",
-"alone": true
+"slug": "gilets",
+"name": "Gilets & body warmers",
+"query": "gilet",
+"under": "fashion",
+"by": "type"
 },
 {
-"slug": "sanders",
-"name": "Sanders",
-"query": "sander",
-"under": "tools",
-"by": "type",
-"alone": true
+"slug": "oxford-shirts",
+"name": "Oxford shirts",
+"query": "oxford shirt",
+"under": "fashion",
+"by": "type"
 },
 {
-"slug": "polishers",
-"name": "Polishers",
-"query": "car polisher",
-"under": "tools",
-"by": "type",
-"alone": true
+"slug": "check-shirts",
+"name": "Check shirts",
+"query": "check shirt",
+"under": "fashion",
+"by": "type"
 },
 {
-"slug": "wood-routers",
-"name": "Wood routers",
-"query": "wood router",
-"under": "tools",
-"by": "type",
-"alone": true
+"slug": "sandals",
+"name": "Sandals",
+"query": "sandals",
+"under": "shoes",
+"by": "type"
 },
 {
-"slug": "planers",
-"name": "Planers",
-"query": "planer",
-"under": "tools",
-"by": "type",
-"alone": true
+"slug": "adidas-shoes",
+"name": "Adidas shoes",
+"query": "adidas shoes",
+"under": "shoes",
+"by": "brand"
 },
 {
-"slug": "multi-tools",
-"name": "Multi tools",
-"query": "multi tool",
-"under": "tools",
-"by": "type",
-"alone": true
+"slug": "swim-shorts",
+"name": "Swim shorts & swimming trunks",
+"query": "swim shorts",
+"under": "swimwear",
+"by": "type"
 },
 {
-"slug": "nail-guns",
-"name": "Nail guns",
-"query": "nail gun",
-"under": "tools",
-"by": "type",
-"alone": true
+"slug": "windbreakers",
+"name": "Windbreakers",
+"query": "windbreaker",
+"under": "jackets",
+"by": "type"
 },
 {
-"slug": "staple-guns",
-"name": "Staple guns",
-"query": "staple gun",
-"under": "tools",
-"by": "type",
-"alone": true
+"slug": "blue-jackets",
+"name": "Blue jackets",
+"query": "blue jacket",
+"under": "jackets",
+"by": "colour"
 },
 {
-"slug": "heat-guns",
-"name": "Heat guns",
-"query": "heat gun",
-"under": "tools",
-"by": "type",
-"alone": true
+"slug": "grey-jackets",
+"name": "Grey jackets",
+"query": "grey jacket",
+"under": "jackets",
+"by": "colour"
 },
 {
-"slug": "welders",
-"name": "Welders",
-"query": "welder",
-"under": "tools",
-"by": "type",
-"alone": true
+"slug": "adidas-jackets",
+"name": "Adidas jackets",
+"query": "adidas jacket",
+"under": "jackets",
+"by": "brand"
 },
 {
-"slug": "air-compressors",
-"name": "Air compressors",
-"query": "air compressor",
-"under": "tools",
-"by": "type",
-"alone": true
+"slug": "mens-polo-shirts",
+"name": "Men's polo shirts",
+"query": "mens polo shirt",
+"under": "polo-shirts",
+"by": "type"
 },
 {
-"slug": "soldering-irons",
-"name": "Soldering irons",
-"query": "soldering iron",
-"under": "tools",
-"by": "type",
-"alone": true
+"slug": "long-sleeve-polo-shirts",
+"name": "Long sleeve polo shirts",
+"query": "long sleeve polo shirt",
+"under": "polo-shirts",
+"by": "type"
 },
 {
-"slug": "paint-sprayers",
-"name": "Paint sprayers",
-"query": "paint sprayer",
-"under": "tools",
-"by": "type",
-"alone": true
+"slug": "striped-polo-shirts",
+"name": "Striped polo shirts",
+"query": "striped polo shirt",
+"under": "polo-shirts",
+"by": "type"
 },
 {
-"slug": "generators",
-"name": "Generators",
-"query": "generator",
-"under": "tools",
-"by": "type",
-"alone": true
+"slug": "womens-jumpers",
+"name": "Women's jumpers",
+"query": "womens jumper",
+"under": "jumpers",
+"by": "type"
 },
 {
-"slug": "screwdrivers",
-"name": "Screwdrivers",
-"query": "screwdriver",
-"under": "tools",
-"by": "type",
-"alone": true
+"slug": "womens-hoodies",
+"name": "Women's hoodies",
+"query": "womens hoodie",
+"under": "hoodies",
+"by": "type"
 },
 {
-"slug": "spanners",
-"name": "Spanners",
-"query": "spanner",
-"under": "tools",
-"by": "type",
-"alone": true
+"slug": "green-hoodies",
+"name": "Green hoodies",
+"query": "green hoodie",
+"under": "hoodies",
+"by": "colour"
 },
 {
-"slug": "socket-sets",
-"name": "Socket sets",
-"query": "socket set",
-"under": "tools",
-"by": "type",
-"alone": true
+"slug": "crew-neck-sweatshirts",
+"name": "Crew neck sweatshirts",
+"query": "crew neck sweatshirt",
+"under": "sweatshirts",
+"by": "type"
 },
 {
-"slug": "ratchets",
-"name": "Ratchets",
-"query": "ratchet",
-"under": "tools",
-"by": "type",
-"alone": true
+"slug": "mens-quarter-zips",
+"name": "Men's quarter zips",
+"query": "mens quarter zip",
+"under": "quarter-zips",
+"by": "type"
 },
 {
-"slug": "torque-wrenches",
-"name": "Torque wrenches",
-"query": "torque wrench",
-"under": "tools",
-"by": "type",
-"alone": true
+"slug": "black-quarter-zips",
+"name": "Black quarter zips",
+"query": "black quarter zip",
+"under": "quarter-zips",
+"by": "colour"
 },
 {
-"slug": "breaker-bars",
-"name": "Breaker bars",
-"query": "breaker bar",
-"under": "tools",
-"by": "type",
-"alone": true
+"slug": "navy-quarter-zips",
+"name": "Navy quarter zips",
+"query": "navy quarter zip",
+"under": "quarter-zips",
+"by": "colour"
 },
 {
-"slug": "pliers",
-"name": "Pliers",
-"query": "pliers",
-"under": "tools",
-"by": "type",
-"alone": true
+"slug": "blue-quarter-zips",
+"name": "Blue quarter zips",
+"query": "blue quarter zip",
+"under": "quarter-zips",
+"by": "colour"
 },
 {
-"slug": "wire-cutters",
-"name": "Wire cutters",
-"query": "wire cutters",
-"under": "tools",
-"by": "type",
-"alone": true
+"slug": "grey-quarter-zips",
+"name": "Grey quarter zips",
+"query": "grey quarter zip",
+"under": "quarter-zips",
+"by": "colour"
 },
 {
-"slug": "wire-strippers",
-"name": "Wire strippers",
-"query": "wire strippers",
-"under": "tools",
-"by": "type",
-"alone": true
+"slug": "womens-joggers",
+"name": "Women's joggers",
+"query": "womens joggers",
+"under": "joggers",
+"by": "type"
 },
 {
-"slug": "bolt-cutters",
-"name": "Bolt cutters",
-"query": "bolt cutters",
-"under": "tools",
-"by": "type",
-"alone": true
+"slug": "womens-shorts",
+"name": "Women's shorts",
+"query": "womens shorts",
+"under": "shorts",
+"by": "type"
 },
 {
-"slug": "pipe-cutters",
-"name": "Pipe cutters",
-"query": "pipe cutter",
-"under": "tools",
-"by": "type",
-"alone": true
+"slug": "chino-shorts",
+"name": "Chino shorts",
+"query": "chino shorts",
+"under": "shorts",
+"by": "type"
 },
 {
-"slug": "tin-snips",
-"name": "Tin snips",
-"query": "tin snips",
-"under": "tools",
-"by": "type",
-"alone": true
+"slug": "white-shorts",
+"name": "White shorts",
+"query": "white shorts",
+"under": "shorts",
+"by": "colour"
 },
 {
-"slug": "hammers",
-"name": "Hammers",
-"query": "hammer",
-"under": "tools",
-"by": "type",
-"alone": true
+"slug": "beige-shorts",
+"name": "Beige shorts",
+"query": "beige shorts",
+"under": "shorts",
+"by": "colour"
 },
 {
-"slug": "hand-saws",
-"name": "Hand saws",
-"query": "hand saw",
-"under": "tools",
-"by": "type",
-"alone": true
+"slug": "womens-track-tops",
+"name": "Women's track tops",
+"query": "womens track top",
+"under": "track-tops",
+"by": "type"
 },
 {
-"slug": "chisels",
-"name": "Chisels",
-"query": "chisel",
-"under": "tools",
-"by": "type",
-"alone": true
+"slug": "navy-track-tops",
+"name": "Navy track tops",
+"query": "navy track top",
+"under": "track-tops",
+"by": "colour"
 },
 {
-"slug": "hand-files",
-"name": "Hand files",
-"query": "hand file",
-"under": "tools",
-"by": "type",
-"alone": true
+"slug": "black-track-tops",
+"name": "Black track tops",
+"query": "black track top",
+"under": "track-tops",
+"by": "colour"
 },
 {
-"slug": "hand-planes",
-"name": "Hand planes",
-"query": "hand plane",
-"under": "tools",
-"by": "type",
-"alone": true
+"slug": "slim-fit-trousers",
+"name": "Slim fit trousers",
+"query": "slim fit trousers",
+"under": "trousers",
+"by": "type"
 },
 {
-"slug": "pry-bars",
-"name": "Pry bars",
-"query": "pry bar",
-"under": "tools",
-"by": "type",
-"alone": true
+"slug": "womens-vest-tops",
+"name": "Women's vest tops",
+"query": "womens vest top",
+"under": "vest-tops",
+"by": "type"
 },
 {
-"slug": "pin-punches",
-"name": "Pin punches",
-"query": "pin punch",
-"under": "tools",
-"by": "type",
-"alone": true
+"slug": "black-vest-tops",
+"name": "Black vest tops",
+"query": "black vest top",
+"under": "vest-tops",
+"by": "colour"
 },
 {
-"slug": "tap-and-die-sets",
-"name": "Tap and die sets",
-"query": "tap and die set",
-"under": "tools",
-"by": "type",
-"alone": true
+"slug": "white-vest-tops",
+"name": "White vest tops",
+"query": "white vest top",
+"under": "vest-tops",
+"by": "colour"
 },
 {
-"slug": "allen-keys",
-"name": "Allen keys",
-"query": "allen keys",
-"under": "tools",
-"by": "type",
-"alone": true
+"slug": "black-beanies",
+"name": "Black beanies",
+"query": "black beanie",
+"under": "beanies",
+"by": "colour"
 },
 {
-"slug": "riveters",
-"name": "Riveters",
-"query": "riveter",
-"under": "tools",
-"by": "type",
-"alone": true
+"slug": "grey-beanies",
+"name": "Grey beanies",
+"query": "grey beanie",
+"under": "beanies",
+"by": "colour"
 },
 {
-"slug": "grease-guns",
-"name": "Grease guns",
-"query": "grease gun",
-"under": "tools",
-"by": "type",
-"alone": true
+"slug": "mens-belts",
+"name": "Men's belts",
+"query": "mens belt",
+"under": "belts",
+"by": "type"
 },
 {
-"slug": "caulking-guns",
-"name": "Caulking guns",
-"query": "caulking gun",
-"under": "tools",
-"by": "type",
-"alone": true
+"slug": "black-belts",
+"name": "Black belts",
+"query": "black belt",
+"under": "belts",
+"by": "colour"
 },
 {
-"slug": "utility-knives",
-"name": "Utility knives",
-"query": "utility knife",
-"under": "tools",
-"by": "type",
-"alone": true
+"slug": "leather-wallets",
+"name": "Leather wallets",
+"query": "leather wallet",
+"under": "wallets",
+"by": "material"
 },
 {
-"slug": "clamps",
-"name": "Clamps",
-"query": "clamp",
-"under": "tools",
-"by": "type",
-"alone": true
+"slug": "black-wallets",
+"name": "Black wallets",
+"query": "black wallet",
+"under": "wallets",
+"by": "colour"
 },
 {
-"slug": "bench-vices",
-"name": "Bench vices",
-"query": "bench vice",
-"under": "tools",
-"by": "type",
-"alone": true
+"slug": "track-lights",
+"name": "Track lights",
+"query": "track light",
+"under": "lighting",
+"by": "type"
 },
 {
-"slug": "tape-measures",
-"name": "Tape measures",
-"query": "tape measure",
-"under": "tools",
-"by": "type",
-"alone": true
+"slug": "string-lights",
+"name": "String lights & fairy lights",
+"query": "string light",
+"under": "lighting",
+"by": "type"
 },
 {
-"slug": "laser-measures",
-"name": "Laser measures",
-"query": "laser measure",
-"under": "tools",
-"by": "type",
-"alone": true
+"slug": "mirror-lights",
+"name": "Mirror lights",
+"query": "mirror light",
+"under": "lighting",
+"by": "type"
 },
 {
-"slug": "spirit-levels",
-"name": "Spirit levels",
-"query": "spirit level",
-"under": "tools",
-"by": "type",
-"alone": true
+"slug": "night-lights",
+"name": "Night lights",
+"query": "night light",
+"under": "lighting",
+"by": "type"
 },
 {
-"slug": "laser-levels",
-"name": "Laser levels",
-"query": "laser level",
-"under": "tools",
-"by": "type",
-"alone": true
+"slug": "led-work-lights",
+"name": "LED work lights",
+"query": "led work light",
+"under": "work-lights",
+"by": "type"
 },
 {
-"slug": "calipers",
-"name": "Calipers",
-"query": "calipers",
-"under": "tools",
-"by": "type",
-"alone": true
+"slug": "modern-wall-lights",
+"name": "Modern wall lights",
+"query": "modern wall light",
+"under": "wall-lights",
+"by": "type"
 },
 {
-"slug": "multimeters",
-"name": "Multimeters",
-"query": "multimeter",
-"under": "tools",
-"by": "type",
-"alone": true
+"slug": "dimmable-downlights",
+"name": "Dimmable downlights",
+"query": "dimmable downlight",
+"under": "downlights",
+"by": "type"
 },
 {
-"slug": "circuit-testers",
-"name": "Circuit testers",
-"query": "circuit tester",
-"under": "tools",
-"by": "type",
-"alone": true
+"slug": "recessed-downlights",
+"name": "Recessed downlights",
+"query": "recessed downlight",
+"under": "downlights",
+"by": "type"
 },
 {
-"slug": "inspection-cameras",
-"name": "Inspection cameras",
-"query": "inspection camera",
-"under": "tools",
-"by": "type",
-"alone": true
+"slug": "touch-table-lamps",
+"name": "Touch table lamps",
+"query": "touch table lamp",
+"under": "table-lamps",
+"by": "type"
 },
 {
-"slug": "thermometers",
-"name": "Thermometers",
-"query": "thermometer",
-"under": "tools",
-"by": "type",
-"alone": true
+"slug": "fans",
+"name": "Fans",
+"query": "fan",
+"under": "home-appliances",
+"by": "type"
 },
 {
-"slug": "ladders",
-"name": "Ladders",
-"query": "ladder",
-"under": "tools",
-"by": "type",
-"alone": true
+"slug": "motion-sensors",
+"name": "Motion sensors",
+"query": "motion sensor",
+"under": "home-appliances",
+"by": "type"
 },
 {
-"slug": "work-platforms",
-"name": "Work platforms",
-"query": "work platform",
-"under": "tools",
-"by": "type",
-"alone": true
+"slug": "jewellery-sets",
+"name": "Jewellery sets",
+"query": "jewellery set",
+"under": "jewellery-and-watches",
+"by": "type"
 },
 {
-"slug": "tool-chests",
-"name": "Tool chests",
-"query": "tool chest",
-"under": "tools",
-"by": "type",
-"alone": true
+"slug": "quartz-watches",
+"name": "Quartz watches",
+"query": "quartz watch",
+"under": "watches",
+"by": "type"
 },
 {
-"slug": "tool-bags",
-"name": "Tool bags",
-"query": "tool bag",
-"under": "tools",
-"by": "type",
-"alone": true
+"slug": "mens-earrings",
+"name": "Men's earrings",
+"query": "mens earrings",
+"under": "earrings",
+"by": "type"
 },
 {
-"slug": "tool-boxes",
-"name": "Tool boxes",
-"query": "tool box",
-"under": "tools",
-"by": "type",
-"alone": true
+"slug": "statement-earrings",
+"name": "Statement earrings",
+"query": "statement earrings",
+"under": "earrings",
+"by": "type"
 },
 {
-"slug": "sack-trucks",
-"name": "Sack trucks",
-"query": "sack truck",
-"under": "tools",
-"by": "type",
-"alone": true
+"slug": "gold-stud-earrings",
+"name": "Gold stud earrings",
+"query": "gold stud earrings",
+"under": "stud-earrings",
+"by": "metal"
 },
 {
-"slug": "tile-cutters",
-"name": "Tile cutters",
-"query": "tile cutter",
-"under": "tools",
-"by": "type",
-"alone": true
+"slug": "silver-hoop-earrings",
+"name": "Silver hoop earrings",
+"query": "silver hoop earrings",
+"under": "hoop-earrings",
+"by": "metal"
 },
 {
-"slug": "trowels",
-"name": "Trowels",
-"query": "trowel",
-"under": "tools",
-"by": "type",
-"alone": true
+"slug": "silver-drop-earrings",
+"name": "Silver drop earrings",
+"query": "silver drop earrings",
+"under": "drop-earrings",
+"by": "metal"
 },
 {
-"slug": "paint-brushes",
-"name": "Paint brushes",
-"query": "paint brush",
-"under": "tools",
-"by": "type",
-"alone": true
+"slug": "cross-pendants",
+"name": "Cross pendants",
+"query": "cross pendant",
+"under": "necklaces",
+"by": "type"
 },
 {
-"slug": "axes",
-"name": "Axes",
-"query": "axe",
-"under": "tools",
-"by": "type",
-"alone": true
+"slug": "silver-pendant-necklaces",
+"name": "Silver pendant necklaces",
+"query": "silver pendant necklace",
+"under": "pendant-necklaces",
+"by": "metal"
 },
 {
-"slug": "drill-bit-sets",
-"name": "Drill bit sets",
-"query": "drill bit set",
-"under": "tools",
-"by": "type",
-"alone": true
+"slug": "gold-bangles",
+"name": "Gold bangles",
+"query": "gold bangle",
+"under": "bangles",
+"by": "metal"
 },
 {
-"slug": "drill-bits",
-"name": "Drill bits",
-"query": "drill bit",
-"under": "tools",
-"by": "type",
-"alone": true
+"slug": "silver-bangles",
+"name": "Silver bangles",
+"query": "silver bangle",
+"under": "bangles",
+"by": "metal"
 },
 {
-"slug": "hole-saws",
-"name": "Hole saws",
-"query": "hole saw",
-"under": "tools",
-"by": "type",
-"alone": true
+"slug": "womens-silver-bracelets",
+"name": "Women's silver bracelets",
+"query": "womens silver bracelet",
+"under": "womens-bracelets",
+"by": "metal"
 },
 {
-"slug": "saw-blades",
-"name": "Saw blades",
-"query": "saw blade",
-"under": "tools",
-"by": "type",
-"alone": true
-},
-{
-"slug": "trolley-jacks",
-"name": "Trolley jacks",
-"query": "trolley jack",
-"under": "tools",
-"by": "type",
-"alone": true
-},
-{
-"slug": "battery-chargers",
-"name": "Battery chargers",
-"query": "battery charger",
-"under": "tools",
-"by": "type",
-"alone": true
-},
-{
-"slug": "work-benches",
-"name": "Work benches",
-"query": "work bench",
-"under": "tools",
-"by": "type",
-"alone": true
-},
-{
-"slug": "extension-leads",
-"name": "Extension leads",
-"query": "extension lead",
-"under": "tools",
-"by": "type",
-"alone": true
-},
-{
-"slug": "torque-screwdrivers",
-"name": "Torque screwdrivers",
-"query": "torque screwdriver",
-"under": "tools",
-"by": "type",
-"alone": true
-},
-{
-"slug": "cordless-drills",
-"name": "Cordless drills",
-"query": "cordless drill",
-"under": "drills",
-"by": "type",
-"alone": true
-},
-{
-"slug": "combi-drills",
-"name": "Combi drills",
-"query": "combi drill",
-"under": "drills",
-"by": "type",
-"alone": true
-},
-{
-"slug": "sds-drills",
-"name": "SDS drills",
-"query": "sds drill",
-"under": "drills",
-"by": "type",
-"alone": true
-},
-{
-"slug": "rotary-hammer-drills",
-"name": "Rotary hammer drills",
-"query": "rotary hammer drill",
-"under": "drills",
-"by": "type",
-"alone": true
-},
-{
-"slug": "hammer-drills",
-"name": "Hammer drills",
-"query": "hammer drill",
-"under": "drills",
-"by": "type",
-"alone": true
-},
-{
-"slug": "drill-drivers",
-"name": "Drill drivers",
-"query": "drill driver",
-"under": "drills",
-"by": "type",
-"alone": true
-},
-{
-"slug": "corded-drills",
-"name": "Corded drills",
-"query": "corded drill",
-"under": "drills",
-"by": "type",
-"alone": true
-},
-{
-"slug": "magnetic-drills",
-"name": "Magnetic drills",
-"query": "magnetic drill",
-"under": "drills",
-"by": "type",
-"alone": true
-},
-{
-"slug": "pillar-drills",
-"name": "Pillar drills",
-"query": "pillar drill",
-"under": "drills",
-"by": "type",
-"alone": true
-},
-{
-"slug": "makita-drills",
-"name": "Makita drills",
-"query": "makita drill",
-"under": "drills",
-"by": "brand",
-"alone": true
-},
-{
-"slug": "dewalt-drills",
-"name": "DeWalt drills",
-"query": "dewalt drill",
-"under": "drills",
-"by": "brand",
-"alone": true
-},
-{
-"slug": "bosch-drills",
-"name": "Bosch drills",
-"query": "bosch drill",
-"under": "drills",
-"by": "brand",
-"alone": true
-},
-{
-"slug": "milwaukee-drills",
-"name": "Milwaukee drills",
-"query": "milwaukee drill",
-"under": "drills",
-"by": "brand",
-"alone": true
-},
-{
-"slug": "einhell-drills",
-"name": "Einhell drills",
-"query": "einhell drill",
-"under": "drills",
-"by": "brand",
-"alone": true
-},
-{
-"slug": "metabo-drills",
-"name": "Metabo drills",
-"query": "metabo drill",
-"under": "drills",
-"by": "brand",
-"alone": true
-},
-{
-"slug": "sealey-drills",
-"name": "Sealey drills",
-"query": "sealey drill",
-"under": "drills",
-"by": "brand",
-"alone": true
-},
-{
-"slug": "cordless-impact-drivers",
-"name": "Cordless impact drivers",
-"query": "cordless impact driver",
-"under": "impact-drivers",
-"by": "type",
-"alone": true
-},
-{
-"slug": "cordless-impact-wrenches",
-"name": "Cordless impact wrenches",
-"query": "cordless impact wrench",
-"under": "impact-wrenches",
-"by": "type",
-"alone": true
-},
-{
-"slug": "air-impact-wrenches",
-"name": "Air impact wrenches",
-"query": "air impact wrench",
-"under": "impact-wrenches",
-"by": "type",
-"alone": true
-},
-{
-"slug": "cordless-angle-grinders",
-"name": "Cordless angle grinders",
-"query": "cordless angle grinder",
-"under": "angle-grinders",
-"by": "type",
-"alone": true
-},
-{
-"slug": "115mm-angle-grinders",
-"name": "115mm angle grinders",
-"query": "115mm angle grinder",
-"under": "angle-grinders",
-"by": "type",
-"alone": true
-},
-{
-"slug": "125mm-angle-grinders",
-"name": "125mm angle grinders",
-"query": "125mm angle grinder",
-"under": "angle-grinders",
-"by": "type",
-"alone": true
-},
-{
-"slug": "230mm-angle-grinders",
-"name": "230mm angle grinders",
-"query": "230mm angle grinder",
-"under": "angle-grinders",
-"by": "type",
-"alone": true
-},
-{
-"slug": "makita-angle-grinders",
-"name": "Makita angle grinders",
-"query": "makita angle grinder",
-"under": "angle-grinders",
-"by": "type",
-"alone": true
-},
-{
-"slug": "cordless-circular-saws",
-"name": "Cordless circular saws",
-"query": "cordless circular saw",
-"under": "circular-saws",
-"by": "type",
-"alone": true
-},
-{
-"slug": "plunge-saws",
-"name": "Plunge saws",
-"query": "plunge saw",
-"under": "circular-saws",
-"by": "type",
-"alone": true
-},
-{
-"slug": "sliding-mitre-saws",
-"name": "Sliding mitre saws",
-"query": "sliding mitre saw",
-"under": "mitre-saws",
-"by": "type",
-"alone": true
-},
-{
-"slug": "cordless-mitre-saws",
-"name": "Cordless mitre saws",
-"query": "cordless mitre saw",
-"under": "mitre-saws",
-"by": "type",
-"alone": true
-},
-{
-"slug": "cordless-sanders",
-"name": "Cordless sanders",
-"query": "cordless sander",
-"under": "sanders",
-"by": "type",
-"alone": true
-},
-{
-"slug": "orbital-sanders",
-"name": "Orbital sanders",
-"query": "orbital sander",
-"under": "sanders",
-"by": "type",
-"alone": true
-},
-{
-"slug": "belt-sanders",
-"name": "Belt sanders",
-"query": "belt sander",
-"under": "sanders",
-"by": "type",
-"alone": true
-},
-{
-"slug": "palm-sanders",
-"name": "Palm sanders",
-"query": "palm sander",
-"under": "sanders",
-"by": "type",
-"alone": true
-},
-{
-"slug": "drywall-sanders",
-"name": "Drywall sanders",
-"query": "drywall sander",
-"under": "sanders",
-"by": "type",
-"alone": true
-},
-{
-"slug": "cordless-nail-guns",
-"name": "Cordless nail guns",
-"query": "cordless nail gun",
-"under": "nail-guns",
-"by": "type",
-"alone": true
-},
-{
-"slug": "air-nail-guns",
-"name": "Air nail guns",
-"query": "air nail gun",
-"under": "nail-guns",
-"by": "type",
-"alone": true
-},
-{
-"slug": "screwdriver-sets",
-"name": "Screwdriver sets",
-"query": "screwdriver set",
-"under": "screwdrivers",
-"by": "type",
-"alone": true
-},
-{
-"slug": "torx-screwdrivers",
-"name": "Torx screwdrivers",
-"query": "torx screwdriver",
-"under": "screwdrivers",
-"by": "type",
-"alone": true
-},
-{
-"slug": "insulated-screwdrivers",
-"name": "Insulated screwdrivers",
-"query": "insulated screwdriver",
-"under": "screwdrivers",
-"by": "type",
-"alone": true
-},
-{
-"slug": "vde-screwdriver-sets",
-"name": "VDE screwdriver sets",
-"query": "vde screwdriver set",
-"under": "screwdrivers",
-"by": "type",
-"alone": true
-},
-{
-"slug": "precision-screwdrivers",
-"name": "Precision screwdrivers",
-"query": "precision screwdriver",
-"under": "screwdrivers",
-"by": "type",
-"alone": true
-},
-{
-"slug": "wera-screwdrivers",
-"name": "Wera screwdrivers",
-"query": "wera screwdriver",
-"under": "screwdrivers",
-"by": "type",
-"alone": true
-},
-{
-"slug": "spanner-sets",
-"name": "Spanner sets",
-"query": "spanner set",
-"under": "spanners",
-"by": "type",
-"alone": true
-},
-{
-"slug": "combination-spanners",
-"name": "Combination spanners",
-"query": "combination spanner",
-"under": "spanners",
-"by": "type",
-"alone": true
-},
-{
-"slug": "adjustable-spanners",
-"name": "Adjustable spanners",
-"query": "adjustable spanner",
-"under": "spanners",
-"by": "type",
-"alone": true
-},
-{
-"slug": "ratchet-spanners",
-"name": "Ratchet spanners",
-"query": "ratchet spanner",
-"under": "spanners",
-"by": "type",
-"alone": true
-},
-{
-"slug": "combination-spanner-sets",
-"name": "Combination spanner sets",
-"query": "combination spanner set",
-"under": "spanners",
-"by": "type",
-"alone": true
-},
-{
-"slug": "ratchet-spanner-sets",
-"name": "Ratchet spanner sets",
-"query": "ratchet spanner set",
-"under": "spanners",
-"by": "type",
-"alone": true
-},
-{
-"slug": "1-4-inch-socket-sets",
-"name": "1/4 inch socket sets",
-"query": "1/4 inch socket set",
-"under": "socket-sets",
-"by": "size",
-"alone": true
-},
-{
-"slug": "3-8-inch-socket-sets",
-"name": "3/8 inch socket sets",
-"query": "3/8 inch socket set",
-"under": "socket-sets",
-"by": "size",
-"alone": true
-},
-{
-"slug": "1-2-inch-socket-sets",
-"name": "1/2 inch socket sets",
-"query": "1/2 inch socket set",
-"under": "socket-sets",
-"by": "size",
-"alone": true
-},
-{
-"slug": "impact-socket-sets",
-"name": "Impact socket sets",
-"query": "impact socket set",
-"under": "socket-sets",
-"by": "size",
-"alone": true
-},
-{
-"slug": "cordless-ratchets",
-"name": "Cordless ratchets",
-"query": "cordless ratchet",
-"under": "ratchets",
-"by": "type",
-"alone": true
-},
-{
-"slug": "air-ratchets",
-"name": "Air ratchets",
-"query": "air ratchet",
-"under": "ratchets",
-"by": "type",
-"alone": true
-},
-{
-"slug": "long-nose-pliers",
-"name": "Long nose pliers",
-"query": "long nose pliers",
-"under": "pliers",
-"by": "type",
-"alone": true
-},
-{
-"slug": "water-pump-pliers",
-"name": "Water pump pliers",
-"query": "water pump pliers",
-"under": "pliers",
-"by": "type",
-"alone": true
-},
-{
-"slug": "circlip-pliers",
-"name": "Circlip pliers",
-"query": "circlip pliers",
-"under": "pliers",
-"by": "type",
-"alone": true
-},
-{
-"slug": "combination-pliers",
-"name": "Combination pliers",
-"query": "combination pliers",
-"under": "pliers",
-"by": "type",
-"alone": true
-},
-{
-"slug": "side-cutters",
-"name": "Side cutters",
-"query": "side cutters",
-"under": "pliers",
-"by": "type",
-"alone": true
-},
-{
-"slug": "crimping-pliers",
-"name": "Crimping pliers",
-"query": "crimping pliers",
-"under": "pliers",
-"by": "type",
-"alone": true
-},
-{
-"slug": "locking-pliers",
-"name": "Locking pliers",
-"query": "locking pliers",
-"under": "pliers",
-"by": "type",
-"alone": true
-},
-{
-"slug": "plier-sets",
-"name": "Plier sets",
-"query": "plier set",
-"under": "pliers",
-"by": "type",
-"alone": true
-},
-{
-"slug": "vde-pliers",
-"name": "VDE pliers",
-"query": "vde pliers",
-"under": "pliers",
-"by": "type",
-"alone": true
-},
-{
-"slug": "knipex-pliers",
-"name": "Knipex pliers",
-"query": "knipex pliers",
-"under": "pliers",
-"by": "type",
-"alone": true
-},
-{
-"slug": "claw-hammers",
-"name": "Claw hammers",
-"query": "claw hammer",
-"under": "hammers",
-"by": "type",
-"alone": true
-},
-{
-"slug": "ball-pein-hammers",
-"name": "Ball pein hammers",
-"query": "ball pein hammer",
-"under": "hammers",
-"by": "type",
-"alone": true
-},
-{
-"slug": "sledge-hammers",
-"name": "Sledge hammers",
-"query": "sledge hammer",
-"under": "hammers",
-"by": "type",
-"alone": true
-},
-{
-"slug": "rubber-mallets",
-"name": "Rubber mallets",
-"query": "rubber mallet",
-"under": "hammers",
-"by": "type",
-"alone": true
-},
-{
-"slug": "dead-blow-hammers",
-"name": "Dead blow hammers",
-"query": "dead blow hammer",
-"under": "hammers",
-"by": "type",
-"alone": true
-},
-{
-"slug": "club-hammers",
-"name": "Club hammers",
-"query": "club hammer",
-"under": "hammers",
-"by": "type",
-"alone": true
-},
-{
-"slug": "hacksaws",
-"name": "Hacksaws",
-"query": "hacksaw",
-"under": "hand-saws",
-"by": "type",
-"alone": true
-},
-{
-"slug": "tenon-saws",
-"name": "Tenon saws",
-"query": "tenon saw",
-"under": "hand-saws",
-"by": "type",
-"alone": true
-},
-{
-"slug": "pruning-saws",
-"name": "Pruning saws",
-"query": "pruning saw",
-"under": "hand-saws",
-"by": "type",
-"alone": true
-},
-{
-"slug": "bow-saws",
-"name": "Bow saws",
-"query": "bow saw",
-"under": "hand-saws",
-"by": "type",
-"alone": true
-},
-{
-"slug": "green-laser-levels",
-"name": "Green laser levels",
-"query": "green laser level",
-"under": "laser-levels",
-"by": "type",
-"alone": true
-},
-{
-"slug": "step-ladders",
-"name": "Step ladders",
-"query": "step ladder",
-"under": "ladders",
-"by": "type",
-"alone": true
-},
-{
-"slug": "loft-ladders",
-"name": "Loft ladders",
-"query": "loft ladder",
-"under": "ladders",
-"by": "type",
-"alone": true
-},
-{
-"slug": "extension-ladders",
-"name": "Extension ladders",
-"query": "extension ladder",
-"under": "ladders",
-"by": "type",
-"alone": true
-},
-{
-"slug": "combination-ladders",
-"name": "Combination ladders",
-"query": "combination ladder",
-"under": "ladders",
-"by": "type",
-"alone": true
-},
-{
-"slug": "telescopic-ladders",
-"name": "Telescopic ladders",
-"query": "telescopic ladder",
-"under": "ladders",
-"by": "type",
-"alone": true
-},
-{
-"slug": "makita-power-tools",
-"name": "Makita power tools",
-"query": "makita power tools",
-"under": "tools",
-"by": "brand",
-"alone": true
-},
-{
-"slug": "dewalt-power-tools",
-"name": "DeWalt power tools",
-"query": "dewalt power tools",
-"under": "tools",
-"by": "brand",
-"alone": true
-},
-{
-"slug": "bosch-power-tools",
-"name": "Bosch power tools",
-"query": "bosch power tools",
-"under": "tools",
-"by": "brand",
-"alone": true
-},
-{
-"slug": "milwaukee-power-tools",
-"name": "Milwaukee power tools",
-"query": "milwaukee power tools",
-"under": "tools",
-"by": "brand",
-"alone": true
-},
-{
-"slug": "sealey-tools",
-"name": "Sealey tools",
-"query": "sealey tools",
-"under": "tools",
-"by": "brand",
-"alone": true
-},
-{
-"slug": "draper-tools",
-"name": "Draper tools",
-"query": "draper tools",
-"under": "tools",
-"by": "brand",
-"alone": true
-},
-{
-"slug": "wera-tools",
-"name": "Wera tools",
-"query": "wera tools",
-"under": "tools",
-"by": "brand",
-"alone": true
-},
-{
-"slug": "stanley-tools",
-"name": "Stanley tools",
-"query": "stanley tools",
-"under": "tools",
-"by": "brand",
-"alone": true
-},
-{
-"slug": "bahco-tools",
-"name": "Bahco tools",
-"query": "bahco tools",
-"under": "tools",
-"by": "brand",
-"alone": true
-},
-{
-"slug": "golf",
-"name": "Golf",
-"query": "golf",
+"slug": "games-tables",
+"name": "Games tables",
+"query": "games table",
 "under": "sports",
-"by": "type",
-"alone": true
+"by": "type"
 },
 {
-"slug": "golf-equipment",
-"name": "Golf equipment",
-"query": "golf equipment",
+"slug": "basketball-hoops",
+"name": "Basketball hoops",
+"query": "basketball hoop",
 "under": "sports",
-"by": "type",
-"alone": true
-},
-{
-"slug": "golf-clubs",
-"name": "Golf clubs",
-"query": "golf clubs",
-"under": "sports",
-"by": "type",
-"alone": true
-},
-{
-"slug": "golf-sets",
-"name": "Golf sets",
-"query": "golf club set",
-"under": "sports",
-"by": "type",
-"alone": true
-},
-{
-"slug": "golf-drivers",
-"name": "Golf drivers",
-"query": "golf driver",
-"under": "sports",
-"by": "type",
-"alone": true
-},
-{
-"slug": "fairway-woods",
-"name": "Fairway woods",
-"query": "fairway wood",
-"under": "sports",
-"by": "type",
-"alone": true
-},
-{
-"slug": "golf-hybrids",
-"name": "Golf hybrids",
-"query": "golf hybrid",
-"under": "sports",
-"by": "type",
-"alone": true
-},
-{
-"slug": "golf-irons",
-"name": "Golf irons",
-"query": "golf irons",
-"under": "sports",
-"by": "type",
-"alone": true
-},
-{
-"slug": "golf-wedges",
-"name": "Golf wedges",
-"query": "golf wedge",
-"under": "sports",
-"by": "type",
-"alone": true
-},
-{
-"slug": "putters",
-"name": "Putters",
-"query": "putter",
-"under": "sports",
-"by": "type",
-"alone": true
-},
-{
-"slug": "golf-balls",
-"name": "Golf balls",
-"query": "golf balls",
-"under": "sports",
-"by": "type",
-"alone": true
-},
-{
-"slug": "golf-bags",
-"name": "Golf bags",
-"query": "golf bag",
-"under": "sports",
-"by": "type",
-"alone": true
-},
-{
-"slug": "golf-trolleys",
-"name": "Golf trolleys",
-"query": "golf trolley",
-"under": "sports",
-"by": "type",
-"alone": true
-},
-{
-"slug": "golf-gloves",
-"name": "Golf gloves",
-"query": "golf gloves",
-"under": "sports",
-"by": "type",
-"alone": true
-},
-{
-"slug": "golf-jackets",
-"name": "Golf jackets",
-"query": "golf jacket",
-"under": "sports",
-"by": "type",
-"alone": true
-},
-{
-"slug": "golf-trousers",
-"name": "Golf trousers",
-"query": "golf trousers",
-"under": "sports",
-"by": "type",
-"alone": true
-},
-{
-"slug": "golf-shorts",
-"name": "Golf shorts",
-"query": "golf shorts",
-"under": "sports",
-"by": "type",
-"alone": true
-},
-{
-"slug": "golf-polo-shirts",
-"name": "Golf polo shirts",
-"query": "golf polo shirt",
-"under": "sports",
-"by": "type",
-"alone": true
-},
-{
-"slug": "golf-jumpers",
-"name": "Golf jumpers",
-"query": "golf jumper",
-"under": "sports",
-"by": "type",
-"alone": true
-},
-{
-"slug": "golf-hats",
-"name": "Golf hats",
-"query": "golf hat",
-"under": "sports",
-"by": "type",
-"alone": true
-},
-{
-"slug": "golf-caps",
-"name": "Golf caps",
-"query": "golf cap",
-"under": "sports",
-"by": "type",
-"alone": true
-},
-{
-"slug": "golf-beanies",
-"name": "Golf beanies",
-"query": "golf beanie",
-"under": "sports",
-"by": "type",
-"alone": true
-},
-{
-"slug": "golf-gilets",
-"name": "Golf gilets",
-"query": "golf gilet",
-"under": "sports",
-"by": "type",
-"alone": true
-},
-{
-"slug": "golf-skirts",
-"name": "Golf skirts",
-"query": "golf skirt",
-"under": "sports",
-"by": "type",
-"alone": true
-},
-{
-"slug": "golf-headcovers",
-"name": "Golf headcovers",
-"query": "golf headcover",
-"under": "sports",
-"by": "type",
-"alone": true
+"by": "type"
 },
 {
-"slug": "golf-grips",
-"name": "Golf grips",
-"query": "golf grip",
-"under": "sports",
-"by": "type",
-"alone": true
+"slug": "trampolines-with-enclosures",
+"name": "Trampolines with enclosures",
+"query": "trampoline with enclosure",
+"under": "trampolines",
+"by": "type"
 },
 {
-"slug": "golf-travel-covers",
-"name": "Golf travel covers",
-"query": "golf travel cover",
-"under": "sports",
-"by": "type",
-"alone": true
+"slug": "ps5-controllers",
+"name": "PS5 controllers",
+"query": "ps5 controller",
+"under": "game-controllers",
+"by": "type"
 },
 {
-"slug": "golf-umbrellas",
-"name": "Golf umbrellas",
-"query": "golf umbrella",
-"under": "sports",
-"by": "type",
-"alone": true
+"slug": "aftershave-gift-sets",
+"name": "Aftershave gift sets",
+"query": "aftershave gift set",
+"under": "perfume",
+"by": "type"
 },
 {
-"slug": "golf-rangefinders",
-"name": "Golf rangefinders",
-"query": "golf rangefinder",
-"under": "sports",
-"by": "type",
-"alone": true
+"slug": "floral-perfumes",
+"name": "Floral perfumes",
+"query": "floral perfume",
+"under": "perfume",
+"by": "type"
 },
 {
-"slug": "golf-gps-watches",
-"name": "Golf GPS watches",
-"query": "golf gps watch",
-"under": "sports",
-"by": "type",
-"alone": true
+"slug": "yves-saint-laurent-perfumes",
+"name": "Yves Saint Laurent perfumes",
+"query": "yves saint laurent perfume",
+"under": "perfume",
+"by": "brand"
 },
 {
-"slug": "golf-towels",
-"name": "Golf towels",
-"query": "golf towel",
-"under": "sports",
-"by": "type",
-"alone": true
+"slug": "lancome-perfumes",
+"name": "Lancôme perfumes",
+"query": "lancome perfume",
+"under": "perfume",
+"by": "brand"
 },
 {
-"slug": "golf-tees",
-"name": "Golf tees",
-"query": "golf tees",
-"under": "sports",
-"by": "type",
-"alone": true
+"slug": "prada-perfumes",
+"name": "Prada perfumes",
+"query": "prada perfume",
+"under": "perfume",
+"by": "brand"
 },
 {
-"slug": "golf-ball-markers",
-"name": "Golf ball markers",
-"query": "golf ball marker",
-"under": "sports",
-"by": "type",
-"alone": true
+"slug": "montblanc-perfumes",
+"name": "Montblanc perfumes",
+"query": "montblanc perfume",
+"under": "perfume",
+"by": "brand"
 },
 {
-"slug": "golf-shafts",
-"name": "Golf shafts",
-"query": "golf shaft",
-"under": "sports",
-"by": "type",
-"alone": true
+"slug": "narciso-rodriguez-perfumes",
+"name": "Narciso Rodriguez perfumes",
+"query": "narciso rodriguez perfume",
+"under": "perfume",
+"by": "brand"
 },
 {
-"slug": "golf-nets",
-"name": "Golf nets",
-"query": "golf net",
-"under": "sports",
-"by": "type",
-"alone": true
+"slug": "tommy-hilfiger-perfumes",
+"name": "Tommy Hilfiger perfumes",
+"query": "tommy hilfiger perfume",
+"under": "perfume",
+"by": "brand"
 },
 {
-"slug": "golf-mats",
-"name": "Golf mats",
-"query": "golf mat",
-"under": "sports",
-"by": "type",
-"alone": true
+"slug": "ted-baker-perfumes",
+"name": "Ted Baker perfumes",
+"query": "ted baker perfume",
+"under": "perfume",
+"by": "brand"
 },
 {
-"slug": "ladies-golf-clubs",
-"name": "Ladies golf clubs",
-"query": "ladies golf clubs",
-"under": "sports",
-"by": "type",
-"alone": true
+"slug": "nina-ricci-perfumes",
+"name": "Nina Ricci perfumes",
+"query": "nina ricci perfume",
+"under": "perfume",
+"by": "brand"
 },
 {
-"slug": "junior-golf-clubs",
-"name": "Junior golf clubs",
-"query": "junior golf clubs",
-"under": "sports",
-"by": "type",
-"alone": true
+"slug": "roberto-cavalli-perfumes",
+"name": "Roberto Cavalli perfumes",
+"query": "roberto cavalli perfume",
+"under": "perfume",
+"by": "brand"
 },
 {
-"slug": "left-handed-golf-clubs",
-"name": "Left handed golf clubs",
-"query": "left handed golf clubs",
-"under": "sports",
-"by": "type",
-"alone": true
+"slug": "salvatore-ferragamo-perfumes",
+"name": "Salvatore Ferragamo perfumes",
+"query": "salvatore ferragamo perfume",
+"under": "perfume",
+"by": "brand"
 },
 {
-"slug": "golf-launch-monitors",
-"name": "Golf launch monitors",
-"query": "golf launch monitor",
-"under": "sports",
-"by": "type",
-"alone": true
+"slug": "oscar-de-la-renta-perfumes",
+"name": "Oscar de la Renta perfumes",
+"query": "oscar de la renta perfume",
+"under": "perfume",
+"by": "brand"
 },
 {
-"slug": "titleist-golf-balls",
-"name": "Titleist golf balls",
-"query": "titleist golf balls",
-"under": "golf-balls",
-"by": "brand",
-"alone": true
+"slug": "rochas-perfumes",
+"name": "Rochas perfumes",
+"query": "rochas perfume",
+"under": "perfume",
+"by": "brand"
 },
 {
-"slug": "callaway-golf-balls",
-"name": "Callaway golf balls",
-"query": "callaway golf balls",
-"under": "golf-balls",
-"by": "brand",
-"alone": true
+"slug": "lanvin-perfumes",
+"name": "Lanvin perfumes",
+"query": "lanvin perfume",
+"under": "perfume",
+"by": "brand"
 },
 {
-"slug": "taylormade-golf-balls",
-"name": "TaylorMade golf balls",
-"query": "taylormade golf balls",
-"under": "golf-balls",
-"by": "brand",
-"alone": true
+"slug": "lalique-perfumes",
+"name": "Lalique perfumes",
+"query": "lalique perfume",
+"under": "perfume",
+"by": "brand"
 },
 {
-"slug": "srixon-golf-balls",
-"name": "Srixon golf balls",
-"query": "srixon golf balls",
-"under": "golf-balls",
-"by": "brand",
-"alone": true
+"slug": "mancera-perfumes",
+"name": "Mancera perfumes",
+"query": "mancera perfume",
+"under": "perfume",
+"by": "brand"
 },
 {
-"slug": "odyssey-putters",
-"name": "Odyssey putters",
-"query": "odyssey putter",
-"under": "putters",
-"by": "brand",
-"alone": true
+"slug": "xerjoff-perfumes",
+"name": "Xerjoff perfumes",
+"query": "xerjoff perfume",
+"under": "perfume",
+"by": "brand"
 },
 {
-"slug": "ping-putters",
-"name": "Ping putters",
-"query": "ping putter",
-"under": "putters",
-"by": "brand",
-"alone": true
+"slug": "police-perfumes",
+"name": "Police perfumes",
+"query": "police perfume",
+"under": "perfume",
+"by": "brand"
 },
 {
-"slug": "scotty-cameron-putters",
-"name": "Scotty Cameron putters",
-"query": "scotty cameron putter",
-"under": "putters",
-"by": "brand",
-"alone": true
+"slug": "louis-cardin-perfumes",
+"name": "Louis Cardin perfumes",
+"query": "louis cardin perfume",
+"under": "perfume",
+"by": "brand"
 },
 {
-"slug": "taylormade-putters",
-"name": "TaylorMade putters",
-"query": "taylormade putter",
-"under": "putters",
-"by": "brand",
-"alone": true
+"slug": "yardley-perfumes",
+"name": "Yardley perfumes",
+"query": "yardley perfume",
+"under": "perfume",
+"by": "brand"
 },
 {
-"slug": "cleveland-putters",
-"name": "Cleveland putters",
-"query": "cleveland putter",
-"under": "putters",
-"by": "brand",
-"alone": true
+"slug": "roger-gallet-perfumes",
+"name": "Roger & Gallet perfumes",
+"query": "roger gallet perfume",
+"under": "perfume",
+"by": "brand"
 },
 {
-"slug": "left-handed-putters",
-"name": "Left handed putters",
-"query": "left handed putter",
-"under": "putters",
-"by": "brand",
-"alone": true
+"slug": "maurer-wirtz-perfumes",
+"name": "Mäurer & Wirtz perfumes",
+"query": "maurer wirtz perfume",
+"under": "perfume",
+"by": "brand"
 },
 {
-"slug": "golf-stand-bags",
-"name": "Golf stand bags",
-"query": "golf stand bag",
-"under": "golf-bags",
-"by": "type",
-"alone": true
+"slug": "pots-and-pans",
+"name": "Pots & pans",
+"query": "pots and pans",
+"under": "kitchen",
+"by": "type"
 },
 {
-"slug": "golf-cart-bags",
-"name": "Golf cart bags",
-"query": "golf cart bag",
-"under": "golf-bags",
-"by": "type",
-"alone": true
+"slug": "mugs",
+"name": "Mugs",
+"query": "mug",
+"under": "kitchen",
+"by": "type"
 },
 {
-"slug": "golf-carry-bags",
-"name": "Golf carry bags",
-"query": "golf carry bag",
-"under": "golf-bags",
-"by": "type",
-"alone": true
+"slug": "water-bottles",
+"name": "Water bottles",
+"query": "water bottle",
+"under": "kitchen",
+"by": "type"
 },
 {
-"slug": "waterproof-golf-bags",
-"name": "Waterproof golf bags",
-"query": "waterproof golf bag",
-"under": "golf-bags",
+"slug": "kettles",
+"name": "Kettles",
+"query": "kettle",
+"under": "kitchen",
 "by": "type",
-"alone": true
-},
-{
-"slug": "callaway-golf-bags",
-"name": "Callaway golf bags",
-"query": "callaway golf bag",
-"under": "golf-bags",
-"by": "brand",
-"alone": true
-},
-{
-"slug": "titleist-golf-bags",
-"name": "Titleist golf bags",
-"query": "titleist golf bag",
-"under": "golf-bags",
-"by": "brand",
-"alone": true
-},
-{
-"slug": "ping-golf-bags",
-"name": "Ping golf bags",
-"query": "ping golf bag",
-"under": "golf-bags",
-"by": "brand",
-"alone": true
-},
-{
-"slug": "taylormade-golf-bags",
-"name": "TaylorMade golf bags",
-"query": "taylormade golf bag",
-"under": "golf-bags",
-"by": "brand",
-"alone": true
-},
-{
-"slug": "callaway-drivers",
-"name": "Callaway drivers",
-"query": "callaway driver",
-"under": "golf-drivers",
-"by": "brand",
-"alone": true
-},
-{
-"slug": "ping-drivers",
-"name": "Ping drivers",
-"query": "ping driver",
-"under": "golf-drivers",
-"by": "brand",
-"alone": true
-},
-{
-"slug": "taylormade-drivers",
-"name": "TaylorMade drivers",
-"query": "taylormade driver",
-"under": "golf-drivers",
-"by": "brand",
-"alone": true
-},
-{
-"slug": "cobra-drivers",
-"name": "Cobra drivers",
-"query": "cobra driver",
-"under": "golf-drivers",
-"by": "brand",
 "alone": true
 },
 {
-"slug": "electric-golf-trolleys",
-"name": "Electric golf trolleys",
-"query": "electric golf trolley",
-"under": "golf-trolleys",
+"slug": "toasters",
+"name": "Toasters",
+"query": "toaster",
+"under": "kitchen",
 "by": "type",
 "alone": true
 },
 {
-"slug": "golf-push-trolleys",
-"name": "Golf push trolleys",
-"query": "golf push trolley",
-"under": "golf-trolleys",
+"slug": "air-fryers",
+"name": "Air fryers",
+"query": "air fryer",
+"under": "kitchen",
 "by": "type",
-"alone": true
-},
-{
-"slug": "callaway-irons",
-"name": "Callaway irons",
-"query": "callaway irons",
-"under": "golf-irons",
-"by": "brand",
-"alone": true
-},
-{
-"slug": "ping-irons",
-"name": "Ping irons",
-"query": "ping irons",
-"under": "golf-irons",
-"by": "brand",
-"alone": true
-},
-{
-"slug": "taylormade-irons",
-"name": "TaylorMade irons",
-"query": "taylormade irons",
-"under": "golf-irons",
-"by": "brand",
-"alone": true
-},
-{
-"slug": "mizuno-irons",
-"name": "Mizuno irons",
-"query": "mizuno irons",
-"under": "golf-irons",
-"by": "brand",
 "alone": true
 },
 {
-"slug": "golf-shoes-now",
-"name": "Golf shoes",
-"query": "golf shoes",
-"under": "sports",
+"slug": "blenders",
+"name": "Blenders",
+"query": "blender",
+"under": "kitchen",
 "by": "type",
 "alone": true
 },
 {
-"slug": "mens-golf-shoes",
-"name": "Mens golf shoes",
-"query": "mens golf shoes",
-"under": "golf-shoes-now",
+"slug": "hand-blenders",
+"name": "Hand blenders",
+"query": "hand blender",
+"under": "kitchen",
 "by": "type",
 "alone": true
 },
 {
-"slug": "womens-golf-shoes",
-"name": "Womens golf shoes",
-"query": "womens golf shoes",
-"under": "golf-shoes-now",
+"slug": "food-processors",
+"name": "Food processors",
+"query": "food processor",
+"under": "kitchen",
 "by": "type",
 "alone": true
 },
 {
-"slug": "spikeless-golf-shoes",
-"name": "Spikeless golf shoes",
-"query": "spikeless golf shoes",
-"under": "golf-shoes-now",
+"slug": "mixers",
+"name": "Mixers",
+"query": "mixer",
+"under": "kitchen",
 "by": "type",
 "alone": true
 },
 {
-"slug": "waterproof-golf-shoes",
-"name": "Waterproof golf shoes",
-"query": "waterproof golf shoes",
-"under": "golf-shoes-now",
+"slug": "microwaves",
+"name": "Microwaves",
+"query": "microwave",
+"under": "kitchen",
 "by": "type",
 "alone": true
 },
 {
-"slug": "white-golf-shoes",
-"name": "White golf shoes",
-"query": "white golf shoes",
-"under": "golf-shoes-now",
+"slug": "coffee-machines",
+"name": "Coffee machines",
+"query": "coffee machine",
+"under": "kitchen",
 "by": "type",
 "alone": true
 },
 {
-"slug": "black-golf-shoes",
-"name": "Black golf shoes",
-"query": "black golf shoes",
-"under": "golf-shoes-now",
+"slug": "coffee-grinders",
+"name": "Coffee grinders",
+"query": "coffee grinder",
+"under": "kitchen",
 "by": "type",
 "alone": true
 },
 {
-"slug": "footjoy-golf-shoes",
-"name": "FootJoy golf shoes",
-"query": "footjoy golf shoes",
-"under": "golf-shoes-now",
+"slug": "frying-pans",
+"name": "Frying pans",
+"query": "frying pan",
+"under": "kitchen",
 "by": "type",
 "alone": true
 },
 {
-"slug": "adidas-golf-shoes",
-"name": "Adidas golf shoes",
-"query": "adidas golf shoes",
-"under": "golf-shoes-now",
+"slug": "knife-sets",
+"name": "Knife sets",
+"query": "knife set",
+"under": "kitchen",
 "by": "type",
 "alone": true
 },
 {
-"slug": "puma-golf-shoes",
-"name": "Puma golf shoes",
-"query": "puma golf shoes",
-"under": "golf-shoes-now",
+"slug": "cutlery",
+"name": "Cutlery",
+"query": "cutlery",
+"under": "kitchen",
 "by": "type",
 "alone": true
 },
 {
-"slug": "video-games",
-"name": "Video games",
-"query": "video game",
-"under": "computers-and-tech",
+"slug": "dinnerware",
+"name": "Dinnerware",
+"query": "dinnerware",
+"under": "kitchen",
 "by": "type",
 "alone": true
 },
 {
-"slug": "ps5-games",
-"name": "PS5 games",
-"query": "ps5 games",
-"under": "computers-and-tech",
+"slug": "drinking-glasses",
+"name": "Drinking glasses",
+"query": "drinking glasses",
+"under": "kitchen",
 "by": "type",
 "alone": true
 },
 {
-"slug": "ps4-games-now",
-"name": "PS4 games now",
-"query": "ps4 games",
-"under": "computers-and-tech",
+"slug": "wine-glasses",
+"name": "Wine glasses",
+"query": "wine glasses",
+"under": "kitchen",
 "by": "type",
 "alone": true
 },
 {
-"slug": "nintendo-switch-games",
-"name": "Nintendo Switch games",
-"query": "nintendo switch games",
-"under": "computers-and-tech",
+"slug": "food-containers",
+"name": "Food containers",
+"query": "food containers",
+"under": "kitchen",
 "by": "type",
 "alone": true
 },
 {
-"slug": "nintendo-switch-2-games",
-"name": "Nintendo Switch 2 games",
-"query": "switch 2 games",
-"under": "computers-and-tech",
+"slug": "grills",
+"name": "Grills",
+"query": "grill",
+"under": "kitchen",
 "by": "type",
 "alone": true
 },
 {
-"slug": "xbox-games",
-"name": "Xbox games",
-"query": "xbox games",
-"under": "computers-and-tech",
+"slug": "slow-cookers",
+"name": "Slow cookers",
+"query": "slow cooker",
+"under": "kitchen",
 "by": "type",
 "alone": true
 },
 {
-"slug": "xbox-series-x-games",
-"name": "Xbox Series X games",
-"query": "xbox series x games",
-"under": "computers-and-tech",
+"slug": "rice-cookers",
+"name": "Rice cookers",
+"query": "rice cooker",
+"under": "kitchen",
 "by": "type",
 "alone": true
 },
 {
-"slug": "xbox-one-games",
-"name": "Xbox One games",
-"query": "xbox one games",
-"under": "computers-and-tech",
+"slug": "pressure-cookers",
+"name": "Pressure cookers",
+"query": "pressure cooker",
+"under": "kitchen",
 "by": "type",
 "alone": true
 },
 {
-"slug": "pc-games",
-"name": "PC games",
-"query": "pc games",
-"under": "computers-and-tech",
+"slug": "sandwich-toasters",
+"name": "Sandwich toasters",
+"query": "sandwich toaster",
+"under": "kitchen",
 "by": "type",
 "alone": true
 },
 {
-"slug": "racing-wheels",
-"name": "Racing wheels",
-"query": "racing wheel",
-"under": "computers-and-tech",
+"slug": "juicers",
+"name": "Juicers",
+"query": "juicer",
+"under": "kitchen",
 "by": "type",
 "alone": true
 },
 {
-"slug": "pc-cases",
-"name": "PC cases",
-"query": "pc case",
-"under": "computers-and-tech",
+"slug": "water-filters",
+"name": "Water filters",
+"query": "water filter",
+"under": "kitchen",
 "by": "type",
 "alone": true
 },
 {
-"slug": "servers",
-"name": "Servers",
-"query": "server",
-"under": "computers-and-tech",
+"slug": "hip-flasks",
+"name": "Hip flasks",
+"query": "hip flask",
+"under": "kitchen",
 "by": "type",
 "alone": true
 },
 {
-"slug": "amplifiers",
-"name": "Amplifiers",
-"query": "amplifier",
-"under": "computers-and-tech",
+"slug": "coasters",
+"name": "Coasters",
+"query": "coaster",
+"under": "kitchen",
 "by": "type",
 "alone": true
 },
 {
-"slug": "monitor-arms",
-"name": "Monitor arms",
-"query": "monitor arm",
-"under": "computers-and-tech",
+"slug": "teapots",
+"name": "Teapots",
+"query": "teapot",
+"under": "kitchen",
 "by": "type",
 "alone": true
 },
 {
-"slug": "tv-brackets",
-"name": "TV brackets",
-"query": "tv bracket",
-"under": "computers-and-tech",
+"slug": "lunch-boxes",
+"name": "Lunch boxes",
+"query": "lunch box",
+"under": "kitchen",
 "by": "type",
 "alone": true
 },
 {
-"slug": "gaming-monitors-now",
-"name": "Gaming monitors now",
-"query": "gaming monitor",
-"under": "computers-and-tech",
+"slug": "cake-stands",
+"name": "Cake stands",
+"query": "cake stand",
+"under": "kitchen",
 "by": "type",
 "alone": true
 },
 {
-"slug": "gaming-laptops",
-"name": "Gaming laptops",
-"query": "gaming laptop",
-"under": "computers-and-tech",
+"slug": "travel-mugs",
+"name": "Travel mugs",
+"query": "travel mug",
+"under": "kitchen",
 "by": "type",
 "alone": true
 },
 {
-"slug": "gaming-keyboards",
-"name": "Gaming keyboards",
-"query": "gaming keyboard",
-"under": "computers-and-tech",
+"slug": "hobs",
+"name": "Hobs",
+"query": "hob",
+"under": "kitchen",
 "by": "type",
 "alone": true
 },
 {
-"slug": "gaming-mice",
-"name": "Gaming mice",
-"query": "gaming mouse",
-"under": "computers-and-tech",
+"slug": "kitchen-scales",
+"name": "Kitchen scales",
+"query": "kitchen scale",
+"under": "kitchen",
 "by": "type",
 "alone": true
 },
 {
-"slug": "safes",
-"name": "Safes",
-"query": "safe",
+"slug": "extractor-fans",
+"name": "Extractor fans",
+"query": "extractor fan",
 "under": "home-appliances",
 "by": "type",
 "alone": true
 },
 {
-"slug": "key-safes",
-"name": "Key safes",
-"query": "key safe",
+"slug": "irons",
+"name": "Irons",
+"query": "iron",
 "under": "home-appliances",
 "by": "type",
 "alone": true
 },
 {
-"slug": "door-locks",
-"name": "Door locks",
-"query": "door lock",
+"slug": "dehumidifiers",
+"name": "Dehumidifiers",
+"query": "dehumidifier",
 "under": "home-appliances",
 "by": "type",
 "alone": true
 },
 {
-"slug": "smart-locks",
-"name": "Smart locks",
-"query": "smart lock",
+"slug": "air-purifiers",
+"name": "Air purifiers",
+"query": "air purifier",
 "under": "home-appliances",
 "by": "type",
 "alone": true
 },
 {
-"slug": "burglar-alarms",
-"name": "Burglar alarms",
-"query": "burglar alarm",
+"slug": "robot-vacuums",
+"name": "Robot vacuums",
+"query": "robot vacuum",
 "under": "home-appliances",
 "by": "type",
 "alone": true
 },
 {
-"slug": "door-handles",
-"name": "Door handles",
-"query": "door handle",
+"slug": "humidifiers",
+"name": "Humidifiers",
+"query": "humidifier",
 "under": "home-appliances",
 "by": "type",
 "alone": true
 },
 {
-"slug": "padlocks-now",
-"name": "Padlocks now",
-"query": "padlock",
-"under": "home-appliances",
+"slug": "plant-food",
+"name": "Plant food",
+"query": "plant food",
+"under": "garden",
 "by": "type",
 "alone": true
 },
 {
-"slug": "door-cylinders",
-"name": "Door cylinders",
-"query": "door cylinder",
-"under": "home-appliances",
+"slug": "grow-lights",
+"name": "Grow lights",
+"query": "grow light",
+"under": "garden",
 "by": "type",
 "alone": true
 },
 {
-"slug": "security-cameras",
-"name": "Security cameras",
-"query": "security camera",
-"under": "home-appliances",
+"slug": "grow-tents",
+"name": "Grow tents",
+"query": "grow tent",
+"under": "garden",
+"by": "type",
+"alone": true
+},
+{
+"slug": "barbecues",
+"name": "Barbecues",
+"query": "barbecue",
+"under": "garden",
+"by": "type",
+"alone": true
+},
+{
+"slug": "fire-pits",
+"name": "Fire pits",
+"query": "fire pit",
+"under": "garden",
+"by": "type",
+"alone": true
+},
+{
+"slug": "garden-hoses",
+"name": "Garden hoses",
+"query": "garden hose",
+"under": "garden",
+"by": "type",
+"alone": true
+},
+{
+"slug": "hedge-trimmers",
+"name": "Hedge trimmers",
+"query": "hedge trimmer",
+"under": "garden",
+"by": "type",
+"alone": true
+},
+{
+"slug": "lawn-mowers",
+"name": "Lawn mowers",
+"query": "lawn mower",
+"under": "garden",
+"by": "type",
+"alone": true
+},
+{
+"slug": "chainsaws",
+"name": "Chainsaws",
+"query": "chainsaw",
+"under": "garden",
+"by": "type",
+"alone": true
+},
+{
+"slug": "leaf-blowers",
+"name": "Leaf blowers",
+"query": "leaf blower",
+"under": "garden",
+"by": "type",
+"alone": true
+},
+{
+"slug": "pressure-washers",
+"name": "Pressure washers",
+"query": "pressure washer",
+"under": "garden",
+"by": "type",
+"alone": true
+},
+{
+"slug": "lego-sets",
+"name": "LEGO sets",
+"query": "lego",
+"under": "toys-and-games",
+"by": "type",
+"alone": true
+},
+{
+"slug": "board-games",
+"name": "Board games",
+"query": "board game",
+"under": "toys-and-games",
+"by": "type",
+"alone": true
+},
+{
+"slug": "card-games",
+"name": "Card games",
+"query": "card game",
+"under": "toys-and-games",
+"by": "type",
+"alone": true
+},
+{
+"slug": "building-blocks",
+"name": "Building blocks",
+"query": "building blocks",
+"under": "toys-and-games",
+"by": "type",
+"alone": true
+},
+{
+"slug": "dice",
+"name": "Dice",
+"query": "dice",
+"under": "toys-and-games",
+"by": "type",
+"alone": true
+},
+{
+"slug": "action-figures",
+"name": "Action figures",
+"query": "action figure",
+"under": "toys-and-games",
+"by": "type",
+"alone": true
+},
+{
+"slug": "funko-pop-figures",
+"name": "Funko Pop figures",
+"query": "funko pop",
+"under": "toys-and-games",
+"by": "type",
+"alone": true
+},
+{
+"slug": "dolls",
+"name": "Dolls",
+"query": "doll",
+"under": "toys-and-games",
+"by": "type",
+"alone": true
+},
+{
+"slug": "drones",
+"name": "Drones",
+"query": "drone",
+"under": "toys-and-games",
+"by": "type",
+"alone": true
+},
+{
+"slug": "remote-control-cars",
+"name": "Remote control cars",
+"query": "remote control car",
+"under": "toys-and-games",
+"by": "type",
+"alone": true
+},
+{
+"slug": "yoga-mats",
+"name": "Yoga mats",
+"query": "yoga mat",
+"under": "sports",
+"by": "type",
+"alone": true
+},
+{
+"slug": "resistance-bands",
+"name": "Resistance bands",
+"query": "resistance band",
+"under": "sports",
+"by": "type",
+"alone": true
+},
+{
+"slug": "football-goals",
+"name": "Football goals",
+"query": "football goal",
+"under": "sports",
+"by": "type",
+"alone": true
+},
+{
+"slug": "punch-bags",
+"name": "Punch bags",
+"query": "punch bag",
+"under": "sports",
+"by": "type",
+"alone": true
+},
+{
+"slug": "gym-balls",
+"name": "Gym balls",
+"query": "gym ball",
+"under": "sports",
+"by": "type",
+"alone": true
+},
+{
+"slug": "tents",
+"name": "Tents",
+"query": "tent",
+"under": "sports",
+"by": "type",
+"alone": true
+},
+{
+"slug": "bikes",
+"name": "Bikes",
+"query": "bike",
+"under": "sports",
 "by": "type",
 "alone": true
 }

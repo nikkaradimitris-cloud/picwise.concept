@@ -118,7 +118,7 @@ def main(path: str) -> int:
             listed = facts.listed
             step = max(1, len(listed) // 14)
             print(f"T|{row['slug']}|" + " ¦ ".join(f"{item.title[:58]} [{item.price} {item.shop[:14]}]" for item in listed[::step][:15]))
-            if row.get("alone"):
+            if row.get("alone") or os.environ.get("PICWISE_LOOK_FIRST"):
                 # Its first products, and the titles a table could be made of.
                 print(f"H|{row['slug']}|" + " ¦ ".join(f"{item.title[:90]} [{item.price}]" for item in listed[:12]))
                 if facts.makers:

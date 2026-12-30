@@ -13,7 +13,7 @@
 # The repository is public and so is this log: secrets and links never printed; counts, kinds, words of
 # titles and shops' names only.
 #
-# Run: look 150, batch 4 of the pages (claude/pages-tools-golf) as a visitor reads them: their tables, facts and some drawn
+# Run: look 151, the batch after the tools (clothes, lights, scents by maker) and the kitchen's, garden's and toys' kinds, before any is a page
 name: The pages for Google, counted (read-only)
 on:
   push:
@@ -171,10 +171,11 @@ jobs:
         env:
           PICWISE_PREPARED_CATALOGUE_FILE: ${{ runner.temp }}/look/catalogue.json.gz
           PICWISE_PRICE_NOTES_FILE: ${{ runner.temp }}/look/price_notes.json.gz
+          PICWISE_LOOK_FIRST: "1"
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
           echo "the pages' code $(git -C new rev-parse --short HEAD)"
-          cd new && python3 ../deployment/server/look_page_tables.py tools golf sports video-games drills socket-sets angle-grinders golf-drivers golf-wedges putters golf-bags ps5-games torque-wrenches ladders computers-and-tech
+          cd new && python3 ../deployment/server/look_next_pages.py ../deployment/server/paying_kinds.json
 
       - name: Remove the copies
         if: always()
