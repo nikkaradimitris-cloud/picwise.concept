@@ -4580,13 +4580,20 @@ _SAID_IN_OTHER_WORDS = tuple(
         (r"patio (tables?|chairs?|benches|bench|furniture)", r"garden \1"),
         (r"(?:3|three) piece suites?", "sofa set"),
         (r"cardis?", "cardigan"),
+        # Combats are cargo trousers, a "standard lamp" stands on the floor, an "occasional table" at the side; a "wardrobe light" is a light.
+        (r"combat (trousers?|pants)", r"cargo \1"),
+        (r"standard lamps?", "floor lamp"),
+        (r"occasional tables?", "side table"),
+        (r"(?:wardrobe|cupboard) lights?\Z", "under cabinet light"),
+        (r"night dress(?:es)?", "nightdress"),
+        (r"sit (?:and )?stand desks?", "standing desk"),
         (r"(?:board|swimming) shorts", "swim shorts"),
         (r"work bench(es)?", r"workbench\1"),
     )
 )
 # What a whole search says in another word than its kind's name; in a longer one the word may say anything ("light grey").
 _WHOLE_SEARCHES = {
-    "light": "lamp", "lights": "lamps", "lighting": "lamps", "weights": "dumbbells", "free weights": "dumbbells", "wedge": "golf wedge",
+    "light": "lamp", "lights": "lamps", "lighting": "lamps", "weights": "dumbbells", "free weights": "dumbbells", "wedge": "golf wedge", "runners": "running shoes",
 }
 
 

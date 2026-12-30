@@ -74,7 +74,7 @@ _TONES = frozenset("light pale sky baby royal bright powder ice pastel electric 
 
 
 # Leather that is none, whatever stands beside the word: "Faux Leather", "Leather Look", "leather-effect".
-NO_LEATHER = r"(?:faux|pu|pvc|vegan|imitation|synthetic|artificial|bonded|fake|eco)[\s-]+(?:suede[\s-]+|nubuck[\s-]+)?leather|leather[\s-]*(?:effect|look|style|like|aire|ette)"
+NO_LEATHER = r"(?:faux|pu|pvc|vegan|imitation|synthetic|artificial|bonded|fake|eco)[\s-]+(?:suede[\s-]+|nubuck[\s-]+)?leather|leather[\s-]*(?:effect|look|style|like|aire|ette)|leather[\s-]+vegan"
 OF_LEATHER = rf"\A(?!.*(?<!\w)(?:{NO_LEATHER})(?!\w)).*(?<!\w)leather(?!\w)"
 
 
