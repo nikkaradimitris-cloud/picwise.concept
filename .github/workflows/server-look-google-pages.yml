@@ -13,7 +13,7 @@
 # The repository is public and so is this log: secrets and links never printed; counts, kinds, words of
 # titles and shops' names only.
 #
-# Run: look 156, the quality meter's wrong cards of the week, and every search before and after the mends of 30/12 once more
+# Run: look 157, the searches that find nothing, or leave a word out, while titles in stock hold every word
 name: The pages for Google, counted (read-only)
 on:
   push:
@@ -72,6 +72,7 @@ on:
       - 'deployment/server/stock_phrases.json'
       - 'deployment/server/searches_3112.json'
       - 'deployment/server/look_one_search.py'
+      - 'deployment/server/look_missed.py'
 permissions:
   contents: read
 concurrency:
@@ -150,9 +151,6 @@ jobs:
           names=$(ssh -n picwise 'hostname; hostname -f; hostname -I')
           for name in $names; do echo "::add-mask::$name"; done
           echo "connected"
-      - name: The quality meter's wrong cards of the last seven days
-        if: steps.connect.outcome == 'success'
-        run: ssh picwise 'sudo python3 -' < deployment/server/look_quality_week.py
       - name: Copy the server's prepared catalogue and its public note
         if: steps.connect.outcome == 'success'
         run: |
@@ -175,7 +173,7 @@ jobs:
           persist-credentials: false
           ref: claude/search-mends-31-dec
           path: new
-      - name: The searches before and after the mends
+      - name: The searches that miss what the stock holds
         env:
           PICWISE_PREPARED_CATALOGUE_FILE: ${{ runner.temp }}/look/catalogue.json.gz
           PICWISE_LOOK_FIRST: "4"
@@ -186,40 +184,20 @@ jobs:
           echo "old $(git -C old rev-parse --short HEAD), new $(git -C new rev-parse --short HEAD)"
           for side in old new; do python3 $kinds read "$PWD/$side" "$at/kinds-$side.json" & done
           wait
-          echo "== the products another kind now"
-          (cd new && python3 ../$kinds changes "$at/kinds-old.json" "$at/kinds-new.json" "$at/changed-new.json")
-          echo '{}' > "$at/changed-old.json"
+          (cd new && python3 ../$kinds changes "$at/kinds-old.json" "$at/kinds-new.json" "$at/changed-new.json" > /dev/null)
           python3 - "$at" <<'PY2'
           import json, sys
           at = sys.argv[1]
           read = lambda name: json.load(open(f"deployment/server/{name}.json"))
-          pages = [page["query"] for page in json.load(open("new/data/category_pages.json"))["pages"] if page.get("query")]
-          every = list(dict.fromkeys(read("searches_3112") + pages + read("all_searches_0") + read("all_searches_1") + read("january_searches")))
+          every = list(dict.fromkeys(read("searches_3112") + read("all_searches_0") + read("all_searches_1") + read("january_searches")))
           print(len(every), "searches")
-          for half in (0, 1):
-              json.dump(every[half::2], open(f"{at}/list-{half}.json", "w"))
+          for part in range(4):
+              json.dump(every[part::4], open(f"{at}/list-{part}.json", "w"))
           PY2
-          for half in 0 1; do for side in old new; do
-            PICWISE_LOOK_KINDS="$at/changed-$side.json" python3 $look ask "$PWD/$side" "$at/list-$half.json" "$at/$side-$half.json" &
-          done; done
+          for part in 0 1 2 3; do PICWISE_LOOK_KINDS="$at/changed-new.json" python3 $look ask "$PWD/new" "$at/list-$part.json" "$at/new-$part.json" > /dev/null & done
           wait
-          for side in old new; do python3 -c "import json,sys; a,b,o=sys.argv[1:]; json.dump({**json.load(open(a)),**json.load(open(b))},open(o,'w'))" "$at/$side-0.json" "$at/$side-1.json" "$at/$side.json"; done
-          echo "== the searches answered differently"
-          python3 $look changes "$at/old.json" "$at/new.json"
-          echo "== the pages answered differently, or that fail a page's rule"
-          (cd new && python3 ../$look standing "$at/old.json" "$at/new.json" | grep -v "^N|")
-          echo "== why these find what they find, on the new code"
-          (cd new && python3 ../deployment/server/look_one_search.py "mario kart" "mario kart world" "wedge" "left handed wedge" "visor" "golf waterproofs" "wedge heels" "door wedge")
-          echo "== what each typed search finds now"
-          python3 - "$at/new.json" "$at/old.json" <<'PY2'
-          import json, sys
-          new, old = (json.load(open(path)) for path in sys.argv[1:])
-          told = lambda row: f"{row.get('total', 0)}" + (f" not {','.join(row['unmatched'])}" if row.get("unmatched") else "") + (f" some {','.join(f'{term}:{count}' for term, count in row['partial'])}" if row.get("partial") else "")
-          for query in json.load(open("deployment/server/searches_3112.json")):
-              row, was = new.get(query) or {}, old.get(query) or {}
-              if (row.get("ids") or []) != (was.get("ids") or []) or not row.get("total"):
-                  print(f"Q|{query}|{told(was)} -> {told(row)}|" + (" ¦ ".join((row.get("first") or [])[:4]) or str(row.get("state", ""))))
-          PY2
+          python3 -c "import json,sys; d={}; [d.update(json.load(open(f))) for f in sys.argv[2:]]; json.dump(d,open(sys.argv[1],'w'))" "$at/new.json" "$at/new-0.json" "$at/new-1.json" "$at/new-2.json" "$at/new-3.json"
+          (cd new && python3 ../deployment/server/look_missed.py "$at/new.json" --least 3)
 
       - name: Remove the copies
         if: always()
