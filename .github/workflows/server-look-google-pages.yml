@@ -13,7 +13,7 @@
 # The repository is public and so is this log: secrets and links never printed; counts, kinds, words of
 # titles and shops' names only.
 #
-# Run: look 167, what the checks remember of the newest shops (Farah, Yale Store, ShopTo.Net, Original Penguin)
+# Run: look 168, every search and page before and after the release of 31/12, colours, woods, cloths and leather with them
 name: The pages for Google, counted (read-only)
 on:
   push:
@@ -81,6 +81,7 @@ on:
       - 'deployment/server/look_states.py'
       - 'deployment/server/searches_sizes.json'
       - 'deployment/server/look_ledger_shops.py'
+      - 'deployment/server/searches_families.json'
 permissions:
   contents: read
 concurrency:
@@ -181,9 +182,50 @@ jobs:
           persist-credentials: false
           ref: claude/search-mends-31-dec
           path: new
-      - name: What the checks remember of the newest shops
+      - name: Every search and page before and after
+        env:
+          PICWISE_PREPARED_CATALOGUE_FILE: ${{ runner.temp }}/look/catalogue.json.gz
+          PICWISE_LOOK_FIRST: "4"
+          PICWISE_LOOK_GROUPS: "500"
+          PYTHONDONTWRITEBYTECODE: "1"
         run: |
-          (cd old && python3 ../deployment/server/look_ledger_shops.py "$RUNNER_TEMP/look/ledger.json.gz" "Farah" "Yale" "ShopTo" "Penguin") || true
+          kinds=deployment/server/look_kinds_changed.py; look=deployment/server/look_page_candidates.py; at="$RUNNER_TEMP/look"
+          echo "old $(git -C old rev-parse --short HEAD), new $(git -C new rev-parse --short HEAD)"
+          for side in old new; do python3 $kinds read "$PWD/$side" "$at/kinds-$side.json" & done
+          wait
+          echo "== the products another kind now"
+          (cd new && python3 ../$kinds changes "$at/kinds-old.json" "$at/kinds-new.json" "$at/changed-new.json")
+          echo '{}' > "$at/changed-old.json"
+          python3 - "$at" <<'PY2'
+          import json, sys
+          at = sys.argv[1]
+          read = lambda name: json.load(open(f"deployment/server/{name}.json"))
+          pages = [page["query"] for page in json.load(open("new/data/category_pages.json"))["pages"] if page.get("query")]
+          more = ["leather suit", "leathers", "motorcycle suit", "1/4 router", "1/2 inch router", "rain jacket", "raincoat", "video doorbell", "doorbell", "key safe", "key box", "safe", "f1 game", "racing games", "mario kart world"]
+          every = list(dict.fromkeys(read("searches_families") + read("searches_colours") + read("searches_needs") + read("searches_sizes") + more + read("searches_3112") + pages + read("all_searches_0") + read("all_searches_1") + read("january_searches")))
+          print(len(every), "searches")
+          for half in (0, 1):
+              json.dump(every[half::2], open(f"{at}/list-{half}.json", "w"))
+          PY2
+          for half in 0 1; do for side in old new; do
+            PICWISE_LOOK_KINDS="$at/changed-$side.json" python3 $look ask "$PWD/$side" "$at/list-$half.json" "$at/$side-$half.json" > /dev/null &
+          done; done
+          wait
+          for side in old new; do python3 -c "import json,sys; a,b,o=sys.argv[1:]; json.dump({**json.load(open(a)),**json.load(open(b))},open(o,'w'))" "$at/$side-0.json" "$at/$side-1.json" "$at/$side.json"; done
+          echo "== the searches answered differently"
+          python3 $look changes "$at/old.json" "$at/new.json"
+          echo "== the pages answered differently, or that fail a page's rule"
+          (cd new && python3 ../$look standing "$at/old.json" "$at/new.json" | grep -v "^N|")
+          echo "== what each changed search shows first now"
+          python3 - "$at/new.json" "$at/old.json" <<'PY2'
+          import json, sys
+          new, old = (json.load(open(path)) for path in sys.argv[1:])
+          told = lambda row: f"{row.get('total', 0)}" + (f" not {','.join(row['unmatched'])}" if row.get("unmatched") else "")
+          for query, row in new.items():
+              was = old.get(query) or {}
+              if (row.get("ids") or []) != (was.get("ids") or []):
+                  print(f"Q|{query}|{told(was)} -> {told(row)}|" + (" ¦ ".join((row.get("first") or [])[:4]) or str(row.get("state", ""))))
+          PY2
       - name: Remove the copies
         if: always()
         run: rm -rf "$RUNNER_TEMP/look"
