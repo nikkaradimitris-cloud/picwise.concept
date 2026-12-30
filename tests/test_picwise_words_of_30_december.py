@@ -83,6 +83,12 @@ class AnInchsPartTests(_Found):
             with self.subTest(title=title):
                 self.assertEqual(normalize_spec_text(title), read)
 
+    def test_a_router_of_a_quarter_of_an_inch_cuts_wood(self) -> None:
+        for typed in ("1/4 router", '1/2" router', "1/2 inch router"):
+            with self.subTest(typed=typed):
+                self.assertEqual(understand_product_query(typed).concept_id, "wood_router")
+        self.assertEqual(understand_product_query("wifi router").concept_id, "router")
+
     def test_a_half_zip_stays_one(self) -> None:
         self.assertEqual(understand_product_query("half zip jumper").filters, ("half", "zip"))
         self.assertEqual(understand_product_query("1/4 zip pullover").concept_id, "quarter_zip")

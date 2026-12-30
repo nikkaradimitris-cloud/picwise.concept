@@ -514,7 +514,7 @@ dressing_gown|CL||dressing gown,dressing gowns,bathrobe,bathrobes,bath robe,bath
 suit|CL||suit,suits,tuxedo,tuxedos|κοστούμι,κουστούμι
 jumpsuit|CL||jumpsuit,jumpsuits,playsuit,playsuits,romper,rompers,romper suit,romper suits|ολόσωμη φόρμα,ολόσωμες φόρμες
 dungarees|CL||dungarees,dungaree|σαλοπέτα,σαλοπέτες
-motorcycle_suit|CL||motorcycle suit,motorcycle suits,motorbike suit,motorbike suits,over suit,over suits,oversuit,oversuits|στολή μηχανής,στολές μηχανής
+motorcycle_suit|CL||motorcycle suit,motorcycle suits,motorbike suit,motorbike suits,over suit,over suits,oversuit,oversuits,~leather suit,~leather suits,~leathers|στολή μηχανής,στολές μηχανής
 tracksuit|CL||tracksuit,tracksuits,tracksuit set,tracksuit sets|αθλητική φόρμα,αθλητικές φόρμες,σετ φόρμας
 safety_vest|CL||hi vis vest,safety vest|γιλέκο ασφαλείας
 raincoat|CL|jacket|raincoat,raincoats,rain coat,rain coats,rain jacket,rain jackets|αδιάβροχο

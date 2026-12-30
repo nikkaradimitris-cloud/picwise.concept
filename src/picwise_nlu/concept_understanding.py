@@ -4379,6 +4379,8 @@ _SAID_IN_OTHER_WORDS = tuple(
         (r"chest(?:er|s)?(?: of)? draw(?:er)?s?", "chest of drawers"),
         ("dinning", "dining"),
         (r"sandles?", "sandals"),
+        # A router told by its collet cuts wood; the network's has no inches.
+        (r"((?:1/2|1/4|3/8)(?:\"| ?in(?:ch)?)?) router", r"\1 wood router"),
         # What a walker or a golfer calls "my waterproofs"; the one word alone describes ("waterproof speaker").
         ("waterproofs", "waterproof jacket"),
     )
