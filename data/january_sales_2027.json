@@ -1,6 +1,6 @@
 {
- "about": "What the prices did after Black Friday 2026 and after Christmas, for the page of the price check (picwise_surface.price_check). Counted by deployment/server/look_january_sales.py of claude/look-january-sales from the memory of prices the nights keep (picwise_providers.catalogue_memory) and the night's catalogue, which says each product's department: each product seen on three nights or more from `friday` to the night after `until` and on `now`, once whatever its sizes; tonight's price against its lowest of those nights; a change is 1 pound and 1% at least, as on the cards. `products`, `shops`, `cheaper`, `dearer` and the rest leave car tyres out (`apart`): their two shops, one company's, change their prices every day; the tyres have their line among the `departments`: [the department, how many followed, how many cheaper now, how many dearer]. `first_shop` and `dearer_first_shop`: how many of the cheaper, and of the dearer, are of the one shop with the most of them, so that a shop's sale is not told as what the market did. `since_christmas`: tonight's price against the one of `before_christmas`, of the products seen on both nights, tyres apart: how many shops lowered a price and how many raised one. Counted again as January goes on.",
- "run": "GitHub Actions run 52685167304, 30 December 2026",
+ "about": "What the prices did after Black Friday 2026 and after Christmas, for the page of the price check (picwise_surface.price_check). Counted by deployment/server/look_january_sales.py of claude/look-january-sales from the memory of prices the nights keep (picwise_providers.catalogue_memory) and the night's catalogue, which says each product's department: each product seen on three nights or more from `friday` to the night after `until` and on `now`, once whatever its sizes; tonight's price against its lowest of those nights; a change is 1 pound and 1% at least, as on the cards. `products`, `shops`, `cheaper`, `dearer` and the rest leave car tyres out (`apart`): their two shops, one company's, change their prices every day; the tyres have their line among the `departments`: [the department, how many followed, how many cheaper now, how many dearer]. `first_shop` and `dearer_first_shop`: how many of the cheaper, and of the dearer, are of the one shop with the most of them, so that a shop's sale is not told as what the market did. `since_christmas`: tonight's price against the one of `before_christmas`, of the products seen on both nights, tyres apart: how many shops lowered a price, how many raised one and how many did neither (`shops_still`); `trades`: [the department, its shops followed, how many lowered a price of it, how many raised one]. Counted again as January goes on.",
+ "run": "GitHub Actions runs 52685167304 and 52864239840, 30 December 2026",
  "friday": "2026-11-27",
  "until": "2026-11-30",
  "before_christmas": "2026-12-18",
@@ -13,7 +13,26 @@
  "dearer": 621,
  "dearer_first_shop": 256,
  "shops_cheaper": 24,
- "since_christmas": {"shops": 87, "shops_cheaper": 13, "shops_dearer": 13},
+ "since_christmas": {
+  "shops": 87,
+  "shops_still": 68,
+  "shops_cheaper": 13,
+  "shops_dearer": 13,
+  "trades": [
+   ["fashion", 30, 3, 0],
+   ["furniture", 17, 2, 3],
+   ["jewellery-watches", 15, 2, 2],
+   ["toys-games", 15, 0, 0],
+   ["lighting", 12, 0, 1],
+   ["garden", 12, 1, 0],
+   ["kitchen", 12, 0, 1],
+   ["home-appliances", 10, 0, 1],
+   ["sports", 9, 0, 2],
+   ["tools", 6, 1, 0],
+   ["computers", 6, 1, 2],
+   ["perfume", 6, 2, 2]
+  ]
+ },
  "departments": [
   ["fashion", 5629, 163, 9],
   ["furniture", 5553, 614, 75],

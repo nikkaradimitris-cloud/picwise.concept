@@ -357,12 +357,25 @@ def _january_html(figures: Mapping[str, Any] | None, night: date) -> str:
     on = _sales_are_on(figures, night)
     lead = "For most things, no." if whole - cheaper - dearer > whole / 2 else "For some things."
     since = figures.get("since_christmas") or {}
+    still = int(since.get("shops_still") or 0)
     began = (
         f"<p>Of the {int(since['shops']):,} shops followed since {_day('before_christmas', figures)}, a week before Christmas, "
-        f"{int(since['shops_cheaper']):,} had lowered a price by then and {int(since['shops_dearer']):,} had raised one.</p>"
+        + (f"{still:,} had not changed a single price by then. " if still else "")
+        + f"{int(since['shops_cheaper']):,} had lowered {'one' if still else 'a price by then'} and {int(since['shops_dearer']):,} had raised one.</p>"
         if since else ""
     )
     _of_kinds, names = _departments()
+    # How many shops of each trade moved a price: a sale is a shop's choice, and most made none.
+    trades = "".join(
+        f'<tr><th scope="row">{escape(names[slug])}</th><td>{shops:,}</td><td>{lowered:,}</td><td>{raised:,}</td></tr>'
+        for slug, shops, lowered, raised in since.get("trades") or ()
+        if slug in names
+    )
+    if trades:
+        began += (
+            f'<table class="pw-gp-table pw-pc-table"><thead><tr><th scope="col">Shops, {_day("before_christmas", figures)} to {_day("now", figures)}</th><th scope="col">Followed</th>'
+            f'<th scope="col">Lowered a price</th><th scope="col">Raised a price</th></tr></thead><tbody>{trades}</tbody></table>'
+        )
 
     def cell(count: int, of_it: int) -> str:
         share = _share(count, of_it)
@@ -385,7 +398,7 @@ def _january_html(figures: Mapping[str, Any] | None, night: date) -> str:
         f"<p>{lead} On {_day('now', figures)} we checked {whole:,} products in {int(figures['shops']):,} shops against their lowest price from Black "
         f"Friday to Cyber Monday. {_share(cheaper, whole)} cost less{_of_one_shop(figures, 'cheaper')}, and {_share(dearer, whole)} cost "
         f"more{_of_one_shop(figures, 'dearer')}. The rest cost the same.</p>"
-        f"{_split_html(whole, cheaper, dearer)}{began}{table}"
+        f"{_split_html(whole, cheaper, dearer)}{table}{began}"
         '<p class="pw-gp-small">Products listed on all those days, each counted once whatever its sizes. Car tyres have their line but are '
         "not in the total: their prices move every day. One shop\u2019s sale can make a department\u2019s figure. Codes typed at the till are not "
         "in it, and the largest chains are not among the shops PicWise reads.</p></section>"
