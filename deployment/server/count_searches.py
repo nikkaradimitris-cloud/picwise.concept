@@ -337,12 +337,42 @@ def _visits_line(label: str, held: dict[str, Counter]) -> str:
             + f"; asked by robots and tools that say so {held['not people']['asked']}")
 
 
+def _what_it_is(path: str) -> str:
+    """What a reader asked for that is no page given to it, in a word; the address itself is never printed."""
+    if path == "/":
+        return "the home page"
+    if path.startswith(GIVEN):
+        return "given pages moved or gone"
+    if path.startswith("/sitemap") or path == "/robots.txt":
+        return "the lists for robots"
+    if path in ("/search", "/searched"):
+        return "searches"
+    if path.startswith("/out/"):
+        return "the shops' buttons"
+    if path.startswith(("/assets", "/static", "/favicon")) or "." in path.rsplit("/", 1)[-1]:
+        return "files and pictures"
+    return "other pages"
+
+
+def _new_each_day(by_day: dict[date, set[str]]) -> str:
+    """"28/12 40 (31 new)": the different pages of each day, and how many of them no earlier day here had."""
+    seen: set[str] = set()
+    told = []
+    for day in sorted(by_day):
+        told.append(f"{day.day}/{day.month} {len(by_day[day])} ({len(by_day[day] - seen)} new)")
+        seen |= by_day[day]
+    return ", ".join(told)
+
+
 def given_pages_summary(lines: Iterable[str], since: date, today: date) -> list[str]:
     """Of the pages given to Google (`GIVEN`), from `since` to this moment: how many different ones the
     search engines' readers have read, and the people who came to them, by source. Numbers only."""
     read: dict[str, set[str]] = {name: set() for name, _mark in READERS}
     read_today: dict[str, set[str]] = {name: set() for name, _mark in READERS}
     asked: dict[str, Counter] = {name: Counter() for name, _mark in READERS}
+    # Of Google alone: the different pages it read each day, those never read before in these days, and what else it asked for.
+    by_day: dict[date, set[str]] = {}
+    beside: Counter = Counter()
     people, came = 0, Counter()
     for line in lines:
         found = ACCESS_LINE.search(line)
@@ -361,9 +391,13 @@ def given_pages_summary(lines: Iterable[str], since: date, today: date) -> list[
             asked[reader]["sitemap"] += path.startswith("/sitemap")
             asked[reader]["failed"] += status[0] in "45"
             if path.startswith(GIVEN) and status in ("200", "304"):
+                if reader == "google":
+                    by_day.setdefault(day, set()).add(path)
                 read[reader].add(path)
                 if day == today:
                     read_today[reader].add(path)
+            elif reader == "google":
+                beside[_what_it_is(path)] += 1
         elif path.startswith(GIVEN) and status == "200" and not NOT_A_PERSON.search(agent):
             people += 1
             source = where_from(found.group("target"), found.group("referrer"))
@@ -378,6 +412,8 @@ def given_pages_summary(lines: Iterable[str], since: date, today: date) -> list[
             f"{asked[name]['all']} addresses in all, the sitemap {asked[name]['sitemap']}, refused or failed {asked[name]['failed']}"
             for name, _mark in READERS
         ),
+        f"google, day by day under {GIVEN}: " + (_new_each_day(by_day) or "none") + "; what else it asked: "
+        + (", ".join(f"{name} {count}" for name, count in sorted(beside.items(), key=lambda row: (-row[1], row[0]))) or "nothing"),
         f"the pages under {GIVEN}, {told}: {people} asked by browsers, {sum(came.values())} arrivals from outside" + (f" ({sources})" if sources else ""),
     ]
 

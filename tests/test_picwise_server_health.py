@@ -825,6 +825,7 @@ class CountVisitsTests(unittest.TestCase):
             "search engines' readers, 2026-11-15 to 2026-11-22 so far: google read 2 different pages under /uk/ (1 of them on "
             "the last day), asked 6 addresses in all, the sitemap 1, refused or failed 1; bing read 1 different pages under /uk/ "
             "(1 of them on the last day), asked 1 addresses in all, the sitemap 0, refused or failed 0\n"
+            "google, day by day under /uk/: 21/11 1 (1 new), 22/11 1 (1 new); what else it asked: given pages moved or gone 2, the lists for robots 1\n"
             "the pages under /uk/, 2026-11-15 to 2026-11-22 so far: 2 asked by browsers, 1 arrivals from outside (google 1)\n",
             text,
         )
