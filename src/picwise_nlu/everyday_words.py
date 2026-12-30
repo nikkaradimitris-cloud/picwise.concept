@@ -552,8 +552,8 @@ _SEARCH_SAYS = _FOR_WHOM + _rules(
     (r"(?<![\w/])(?:1/2|\u00bd)[ -]?zip(?!\w)", "half zip"),
     (r"(?<!\w)nike blazers?( (?:mid|low|high|jumbo)(?: ?77)?)?(?! (?:trainer|shoe|sneaker))(?!\w)", lambda found: f"nike blazer{found.group(1) or ''} trainers"),
     # A phone, a tablet or a pair of earphones by its model alone, as "iphone 16" is one: "galaxy a56" and "samsung a16" had found nothing with
-    # others of their line in stock (look 191, 30 December 2026).
-    (r"\A(?:samsung galaxy|samsung|galaxy) ([asm]\d{2}|z ?(?:flip|fold) ?\d?)((?: (?:ultra|plus|fe|edge|5g|4g))*)\Z", r"samsung galaxy \1\2 smartphone"),
+    # others of their line in stock (look 191, 30 December 2026). A "samsung s90" is a television.
+    (r"\A(?:samsung galaxy|samsung|galaxy) (s[12]\d|a[0-7]\d|m[0-5]\d|z ?(?:flip|fold) ?\d?)((?: (?:ultra|plus|fe|edge|5g|4g))*)\Z", r"samsung galaxy \1\2 smartphone"),
     (r"\A(?:samsung galaxy|samsung|galaxy) tab( [as]\d{1,2})?((?: (?:ultra|plus|fe|lite))*)\Z", lambda found: f"samsung galaxy tab{found.group(1) or ''}{found.group(2)} tablet"),
     (r"\A(?:samsung galaxy|samsung|galaxy) buds((?: (?:\d|pro|plus|fe|live))*)\Z", r"samsung galaxy buds\1 headphones"),
     (r"\A(?:google )?pixel (\d{1,2}a?)((?: (?:pro|xl|fold))*)\Z", r"google pixel \1\2 smartphone"),

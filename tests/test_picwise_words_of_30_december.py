@@ -488,7 +488,7 @@ class NamesThatAreSaidOtherwiseTests(unittest.TestCase):
         # A phone, a tablet and earphones by their model alone, as "iphone 16" was one already; what is made for them is as it was.
         for query, kind in (("galaxy a56", "smartphone"), ("samsung a16", "smartphone"), ("galaxy z flip 6", "smartphone"), ("pixel 9 pro", "smartphone"),
                             ("redmi note 13", "smartphone"), ("galaxy tab s9", "tablet"), ("galaxy buds 3", "headphones"),
-                            ("galaxy s25 case", "phone_case"), ("pixel 9 case", "phone_case"), ("samsung galaxy", None), ("pixel art", None)):
+                            ("galaxy s25 case", "phone_case"), ("pixel 9 case", "phone_case"), ("samsung galaxy", None), ("samsung s90", None), ("pixel art", None)):
             with self.subTest(query=query):
                 self.assertEqual(understand_product_query(query).concept_id, kind)
         self.assertIn("game", understand_product_query("super mario").tokens)
