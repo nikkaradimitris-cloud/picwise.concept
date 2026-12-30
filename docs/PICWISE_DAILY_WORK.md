@@ -63,14 +63,8 @@ and takes a question off it, with his words, the moment he answers.
 **FOR HIS NEXT MESSAGE** (a line stays until he answers or it is overtaken; seven days without an answer, the general
 manager decides, unless it is money, an account or a legal text):
 
-1. The Recommended without a barcode, his own rule of 16/10 (rule 7 of the contract): of 4,488 different searches with four
-   products or more 649 have no Recommended (1 in 7), because no product in the middle half of their prices carries a
-   barcode; without the rule 236 (1 in 19). For the message: «Σε 1 στις 7 αναζητήσεις δεν βγαίνει προτεινόμενο, γιατί κανένα
-   προϊόν μεσαίας τιμής δεν έχει barcode. Να προτείνω το μεσαίο, κι ας μην έχει;» A «ναι» is `"on": true` in
-   `data/recommended_switch.json` (in `claude/release-3112`, look 143; it prepares nothing; a change of `data/` alone
-   starts no tests: start them by hand). **In the message of 29/12.** He asked, 29/12 14:50, «αν δεν έχει barcode πώς θα
-   ταυτοποίηση και ξέρεις ότι δείχνει στο προϊόν?», was answered, and said **«Να επιτρέψεις τα προϊόντα χωρίς barcode»** (about
-   18:40): on with the release of 30/12, its tests green (the handoff); this line goes once it is on the site.
+1. Answered, and on the site since 30/12 (02:10 and 02:45 Athens): the Recommended without a barcode, his word of 29/12,
+   «Να επιτρέψεις τα προϊόντα χωρίς barcode» (rule 7 of the contract). Not asked again.
 2. The search "phone": to show smartphones first, as most people mean, in place of the home's phones (asked 27/12;
    nothing changed until he answers; from 3/1, seven days, the general manager decides).
 3. A nightly copy of the price history outside OVHcloud, in a private repository of his GitHub: a new repository and a
@@ -89,6 +83,11 @@ manager decides, unless it is money, an account or a legal text):
    για 4 με 16/1, να βγουν;», on 3/1 as the campaign's doc says, or sooner on a day with a line free; 18 to 30/1,
    `2027-01-overview/2027-01-18-to-30-overview.jpg`, about 15/1.
 6. A free listing at AlternativeTo (an account on mysubby.cloud@gmail.com: his), proposed in the campaign's doc for 3/1.
+7. The price-drop notice he asked for on 9/12, on the visitor's own device (step 6 below): built and tried since 28/12
+   behind its switch, off, in the site's code. Its words, its look and one sentence of the privacy page are his: «Η ειδοποίηση
+   πτώσης τιμής που ζήτησες στις 9/12 είναι έτοιμη· να ανάψει, με μία πρόταση στη σελίδα απορρήτου;», on a day with a line
+   free, from 31/12; its picture is what `tools/try_price_drops_notice.py` draws, the sentence is in
+   `docs/PICWISE_PRICE_DROP_NOTICE_SPEC.md`, 4. On his «ναι»: `"on": true` in `data/price_drops_switch.json` and the sentence.
 
 **IF THE SITE IS DOWN** (his word above). Whoever sees it, the day's work, the day's message, the watchdog or any
 session, mends it at once, before anything else, without asking; he reads of it in the next message, one line.
@@ -240,11 +239,14 @@ limit, 91 pages answered).
    Sports. **Batch 2, 90 pages:** watches and jewellery by kind, metal, stone and maker, perfumes by size and
    maker, storage beds by size: opened on 27/12 after 09:30 by the session of his Project (`open` 2 in
    `data/category_pages.json`, nothing prepared; branch `claude/pages-batch-2-golf`), with every page saying
-   more of its products. **Batch 3, 253, closed until a second shop of computers comes in whose prices are
-   the ones a buyer pays** (GamingKit, left out on 27/12, was the second of nearly all of them). **Batch 4,
-   439, closed until a second company's products come in or Google has read the first ones well:** the 422
+   more of its products. **Batch 3, 226 pages, open since 30/12 (02:10 Athens)**: clothes and shoes, the garden, home
+   appliances, toys and games, more lights and jewellery, scents. **Batch 4, 253, closed until a second shop of computers
+   comes in whose prices are the ones a buyer pays** (GamingKit, left out on 27/12, was the second of nearly all of them;
+   it was batch 3 until 28/12). **Batch 5,
+   443, closed until a second company's products come in or Google has read the first ones well:** the 422
    sizes and seasons of tyres, whose two shops are one company's (Delticom), nine computer pages nearly all
-   of one shop, eight kinds of mattress all of one maker's (its four shops here: `shop_names.company_of`).
+   of one shop, eight kinds of mattress all of one maker's (its four shops here: `shop_names.company_of`), four of batch 3
+   found short before it opened.
    Once a week the pages that wait are asked again on the night's catalogue
    (`look_page_tables.py` on `claude/look-google-pages`): those that now have 8 products of 2 companies, none
    over 95% of them, go to an open batch. ShopTo.Net, a shop that pays and sells computers' parts, is due
