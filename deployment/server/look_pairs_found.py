@@ -1,11 +1,11 @@
 """Pairs of words of the stock's own titles whose search shows few of the products that hold them: a read-only look (30/12/2026).
 
-    PICWISE_PREPARED_CATALOGUE_FILE=... look_pairs_found.py [LEAST] [MOST]
+    PICWISE_PREPARED_CATALOGUE_FILE=... look_pairs_found.py [LEAST] [MOST] [--pairs]
 
 Every two neighbouring words in the titles of LEAST new products a card can show or more (5), and every word alone in as many titles, are
 asked of the search itself. A line where it shows under three in ten of the products whose titles hold the words:
 D|products that hold them|shown|the words|read as|asks|a title. The most missed first, MOST lines (500). Titles and counts, never a link.
-Always exits 0.
+With --pairs, the pairs alone. Always exits 0.
 """
 from __future__ import annotations
 
@@ -41,6 +41,7 @@ def _ask(words: str) -> tuple[str, int, str, str]:
 def main() -> int:
     least = int(sys.argv[1]) if len(sys.argv) > 1 else 5
     most = int(sys.argv[2]) if len(sys.argv) > 2 else 500
+    singles = "--pairs" not in sys.argv
     from picwise_providers import prepared_catalogue
     from picwise_nlu.concept_understanding import normalize_understanding_text
 
@@ -62,9 +63,10 @@ def main() -> int:
         # One title in ten sizes is one card.
         title = re.split(r" - (?=[^-]*$)", str(product.title or ""))[0]
         words = normalize_understanding_text(title).split()
-        line = " ".join(words)
+        line = " ".join(word for word in words if word.isalpha() and word not in LEFT_OUT)
         found = {f"{one} {two}" for one, two in zip(words, words[1:]) if one.isalpha() and two.isalpha() and len(one) > 2 and len(two) > 2 and not {one, two} & LEFT_OUT}
-        found |= {word for word in words if word.isalpha() and len(word) > 3 and word not in LEFT_OUT}
+        if singles:
+            found |= {word for word in words if word.isalpha() and len(word) > 3 and word not in LEFT_OUT}
         for words_of_it in found:
             titles[words_of_it].add(line)
             example.setdefault(words_of_it, title)
