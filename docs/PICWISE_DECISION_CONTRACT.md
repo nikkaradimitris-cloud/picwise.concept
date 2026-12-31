@@ -938,7 +938,8 @@ could not ask well, "vitamins" showed perfume, and "quilt cover" and "car cover"
 44. **A maker the shops have nothing of, its name alone, is answered with the thing it is known for** (`makers_elsewhere`): "casio" with the watches there
     are, "dyson" with the vacuum cleaners, and the note "PicWise could not match: casio", as "casio watch" already was. Only when the search has
     found nothing; never for the name of a shop, nor for one that is a word or another maker's line ("omega", "ninja"). A model's number beside the name ("dyson v15",
-    "levis 501") is left out and said with it; a model's name is not ("dyson airwrap" is no vacuum cleaner). A maker's name of everyday words is its own
+    "levis 501") is left out and said with it, where it says that thing: who makes many machines gives each a number of its own ("casio fx-83gtx" is a
+    calculator, "smeg fab28" a fridge), and nothing is shown for it; a model's name is not ("dyson airwrap" is no vacuum cleaner). A maker's name of everyday words is its own
     beside a thing (`maker_beside`): "north face jacket", "river island dress" and "hugo boss t shirt" show the jackets, dresses and T-shirts there are, with the note
     "could not match: north face", as "canada goose jacket" did; a "life jacket" is still no jacket, a "diesel heater" no maker's.
 45. **A line of products is no thing** (`_select_products_by_words`): the last word of a search names what it is for only where one in four of the products
@@ -961,7 +962,7 @@ could not ask well, "vitamins" showed perfume, and "quilt cover" and "car cover"
 48. **The number of a line is read right after its word** (`_numbers_of_a_line`): "pilot sport 4" shows the Pilot Sport 4 and no 3 or 5; where none of the
     answer's titles has it, the line without it and the note "could not match: 4". A digit alone is somewhere in every title, and had been left out in
     silence; one that only another thing has ("level 2", told of a hard drive's locks) says nothing, nor does one no game has ("super mario 3") make
-    the word before it a slip of a maker's name.
+    the word before it a slip of a maker's name. A size and a count are no number of a line ("converse size 5", "stress ball 3 pack").
 49. **A title that calls its product by the search's last words is that thing** (`_is_titled_so`): at the end of its first part, before a dash, a comma or a
     "with", where the products that say the words are of one kind or lie on one shelf. "Spider-Man Stress Ball – Fidget Toy" is a stress ball, "Pink Disco Ball
     Hoop Earrings" no disco ball, a "Ceiling Light with Remote Control" no remote control.

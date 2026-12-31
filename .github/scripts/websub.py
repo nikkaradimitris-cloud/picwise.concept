@@ -10,6 +10,7 @@ it, not that a page is read or indexed. Prints how many pages the feed holds, ne
 """
 from __future__ import annotations
 
+import http.client
 import re
 import sys
 import time
@@ -45,23 +46,24 @@ def is_whole(text: str) -> bool:
 
 
 def read_feed() -> str:
+    """The feed as it stands; "" when the site did not answer just then, as while it starts again after a release: read again with the rest."""
     asked = urllib.request.Request(FEED, headers={"User-Agent": "PicWise-WebSub/1.0"})
-    with urllib.request.urlopen(asked, timeout=60) as answer:  # noqa: S310 - the site's own address
-        return answer.read().decode("utf-8")
+    try:
+        with urllib.request.urlopen(asked, timeout=60) as answer:  # noqa: S310 - the site's own address
+            return answer.read().decode("utf-8")
+    except (OSError, http.client.HTTPException) as error:
+        print(f"the feed did not answer: {error}")
+        return ""
 
 
 def main(argv: list[str]) -> int:
-    try:
-        for left in range(ROUNDS - 1, -1, -1):
-            feeds = [read_feed() for _ in range(READINGS)]
-            text = min(feeds, key=lambda feed: held(feed)[1:])
-            if is_whole(text) or not left:
-                break
-            print(f"not whole yet, {held(text)[1]} of {held(text)[0]} pages with a price: read again in {SECONDS} s")
-            time.sleep(SECONDS)
-    except urllib.error.HTTPError as error:
-        print(f"the feed answered {error.code}: nothing told")
-        return 1
+    for left in range(ROUNDS - 1, -1, -1):
+        feeds = [read_feed() for _ in range(READINGS)]
+        text = min(feeds, key=lambda feed: held(feed)[1:])
+        if is_whole(text) or not left:
+            break
+        print(f"not whole yet, {held(text)[1]} of {held(text)[0]} pages with a price: read again in {SECONDS} s")
+        time.sleep(SECONDS)
     pages, priced, first = held(text)
     print(f"{pages} pages in the feed, {priced} with a price, the price check {'first' if first else 'not in it'}, "
           f"updated {(re.findall(r'<updated>([^<]+)</updated>', text) or ['never'])[0]}")

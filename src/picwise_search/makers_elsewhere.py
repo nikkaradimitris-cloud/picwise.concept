@@ -64,6 +64,15 @@ _BY_THING: tuple[tuple[str, str], ...] = (
     ("golf clubs", "pxg, honma, wilson staff, ben hogan golf, macgregor golf"),
 )
 _THING_OF = {name.strip(): thing for thing, names in _BY_THING for name in names.split(",")}
+# A model's number says that thing too only of who makes nothing else: what is worn or carried, and the phones ("levis 501", "nokia 3310"). Who
+# makes machines makes many, each by a number of its own: a "casio fx-83gtx" is a calculator, a "smeg fab28" a fridge, a "dyson hd08" a hair
+# dryer. Of theirs only the numbers people know the thing by.
+_NUMBERED = frozenset(
+    {"watch", "jacket", "jeans", "polo shirt", "leggings", "shoes", "boots", "running shoes", "trainers", "handbag", "backpack", "smartphone"}
+)
+_NUMBERS_OF = {"dyson": re.compile(r"v\d+"), "casio": re.compile(r"(?:f|w|a|ae|la|ga|gw|dw|mtp)-?\d\w*")}
+# Things themselves and no makers: what is asked beside them has to fit them, and any other is no answer ("echo dot charger").
+_NO_MAKERS = frozenset({"google nest", "google home", "amazon echo", "echo dot", "echo show", "google pixel", "stanley cup"})
 
 # Makers of many things, their names made of everyday words: known beside a thing, never alone.
 _OF_MANY_THINGS = (
@@ -98,7 +107,7 @@ def _words_of(name: str) -> tuple[str, ...]:
 # thing one word nobody knows ("casio watch") is left out and said already.
 _NAMES = sorted(
     {
-        **{_words_of(name): False for name in (*_THING_OF, *_OF_MANY_THINGS.split(",")) if len(_words_of(name)) > 1},
+        **{_words_of(name): False for name in (*_THING_OF, *_OF_MANY_THINGS.split(",")) if len(_words_of(name)) > 1 and name not in _NO_MAKERS},
         **{_words_of(name): True for name in _BEFORE_WHAT_IS_WORN.split(",")},
     }.items(),
     key=lambda pair: (-len(pair[0]), pair[0]),
@@ -110,11 +119,16 @@ def _is_worn(words: list[str]) -> bool:
 
 
 def known_for(search: str) -> str:
-    """The thing a maker is known for, when the search is the maker's name and nothing more, or a model's number with it ("dyson v15",
-    "levis 501"); "" for any other search. A model with a name of its own is not known here to be that thing ("dyson airwrap")."""
+    """The thing a maker is known for, when the search is the maker's name and nothing more, or a model's number with it that says that
+    thing ("dyson v15", "levis 501"; `_NUMBERED`, `_NUMBERS_OF`); "" for any other search. A model with a name of its own is not known here
+    to be that thing ("dyson airwrap")."""
     words = str(search or "").lower().replace("\u2019", "'").split()
-    named = [word for word in words if not any(letter.isdigit() for letter in word)]
-    return _THING_OF.get(" ".join(words), "") or _THING_OF.get(" ".join(named), "")
+    numbers = [word for word in words if any(letter.isdigit() for letter in word)]
+    maker = " ".join(word for word in words if word not in numbers)
+    if not numbers or " ".join(words) in _THING_OF:
+        return _THING_OF.get(" ".join(words), "")
+    thing, known = _THING_OF.get(maker, ""), _NUMBERS_OF.get(maker)
+    return thing if (all(map(known.fullmatch, numbers)) if known else thing in _NUMBERED) else ""
 
 
 def maker_beside(search: str) -> tuple[str, str]:
