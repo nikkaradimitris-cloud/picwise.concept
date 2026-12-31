@@ -2,7 +2,7 @@
 # `deployment/server/look_visitors.py`, run on the server from its own log). Counts by the browser's name alone: the log keeps no
 # address of anyone, and no word searched is printed. The repository is public.
 #
-# Run: 2026-12-31 11:52 Athens: what Google took after the feed of the chosen pages
+# Run: # Run: 2026-12-31 13:22 Athens: what Google read by the early afternoon
 name: What asks as a browser (read-only)
 on:
   push:
