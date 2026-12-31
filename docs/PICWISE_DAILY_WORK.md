@@ -317,7 +317,10 @@ follows, what brings people, the pages Google has still to read, the letters to 
    does not open on 1/1**; its rule stands. (31/12, 09:37: since the hub was told of the feed Google had read 39 pages that day, all of them new, as many as in the whole of 30/12, and has what it read in its
    index within hours: look at the count each morning.) **Told since 31/12:** the open pages are a feed too, `/new-pages.xml`, first the ones opened last, named in `robots.txt`, and
    its hub is told that it changed (WebSub, the way Google's own page on sitemaps gives; a push of `claude/websub` with its "Run" line): with each batch that opens
-   and each morning after a good night. A batch that opens writes its day in `opened` of `data/category_pages.json` beside `open`. **On trial from the light release of
+   and each morning after a good night. **Google reads some forty of our pages a day** (30/12: 40; 31/12: 40 by 09:40), about half of them from this feed, in no order: so from the
+   third light release of 31/12 the feed holds the price check, the home page and the 150 pages it has not read that a search is most likely to find (`data/feed_first.json`). **Written
+   again when most of them are read** (look each Monday and Thursday): `claude/look-visitors` with `look_google_order.py` (7 days) and `claude/look-live` with `look_heads.py`, their logs
+   kept, then `python3 tools/pages_to_tell.py ORDER_LOG HEADS_LOG --until <day>`, the tests, a light release, the hub told. A batch that opens writes its day in `opened` of `data/category_pages.json` beside `open`. **On trial from the light release of
    31/12:** half of the pages say in their title that they are cheapest first (`category_view.says_its_order`); read in Search Console by 28/1, with 200 showings
    a half or more (the specification's section 0).
 6. **The price-drop notice** he asked for on 9/12 («θέλω να φτιαχτεί ο μηχανισμός για την ενημέρωση
