@@ -18,7 +18,7 @@ from contextvars import ContextVar
 from functools import lru_cache
 from typing import Any
 
-from .concept_understanding import kinds_worn, understand_product_query
+from picwise_nlu.concept_understanding import kinds_worn, understand_product_query
 
 _NUMBERS = r"\d{1,2}(?: (?:to |and |or )?\d{1,2})?"
 _AND_OVER = r"(?: (?:and (?:over|up|above|older)|plus))?"

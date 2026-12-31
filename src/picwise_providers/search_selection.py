@@ -4228,7 +4228,7 @@ def _price_first_answer(
     page_size: int,
 ) -> tuple[tuple[_FilterUnit, ...], tuple[_FilterUnit, ...], list[_PricedProduct]]:
     """The words the answer requires and drops, and its products cheapest first."""
-    from picwise_nlu.ages import suited_to_the_age
+    from picwise_search.ages import suited_to_the_age
     from picwise_search.plain_words import answering_a_page, hidden_unless_asked, not_for_a_page
 
     kept, dropped = _honoured_filter_units(units, haystacks, page_size=page_size)

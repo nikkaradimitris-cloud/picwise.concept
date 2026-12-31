@@ -14,7 +14,6 @@ from picwise_nlu import (
     normalize_greeklish_and_typos,
     normalize_query,
 )
-from picwise_nlu.ages import for_an_age, without_an_age
 from picwise_nlu.concept_understanding import (
     greek_search_on,
     is_greek_word,
@@ -56,6 +55,7 @@ from picwise_providers.state import (
     search_kind_choices,
 )
 
+from .ages import for_an_age, without_an_age
 from .general_words import general_search, one_name_of_each
 from .makers_elsewhere import known_for, maker_beside
 from .plain_words import for_the_search

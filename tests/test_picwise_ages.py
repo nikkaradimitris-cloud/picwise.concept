@@ -1,4 +1,4 @@
-"""For whom, by their age, in a search (`picwise_nlu.ages`; 31 December 2026)."""
+"""For whom, by their age, in a search (`picwise_search.ages`; 31 December 2026)."""
 from __future__ import annotations
 
 import sys
@@ -11,7 +11,7 @@ for path in (str(ROOT), str(ROOT / "src"), str(ROOT / "tests")):
     if path not in sys.path:
         sys.path.insert(0, path)
 
-from picwise_nlu.ages import for_an_age, said_ages, suited_to_the_age, without_an_age  # noqa: E402
+from picwise_search.ages import for_an_age, said_ages, suited_to_the_age, without_an_age  # noqa: E402
 from picwise_nlu.concept_understanding import normalize_understanding_text  # noqa: E402
 from picwise_search.live_search_resolver import resolve_live_search  # noqa: E402
 from test_picwise_design_2026_10_31 import _FeedMixin, _call, _cards, _text  # noqa: E402
