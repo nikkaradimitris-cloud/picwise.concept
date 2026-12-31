@@ -113,7 +113,7 @@ manager decides, unless it is money, an account or a legal text):
    37 shops gave 6,529 products a higher price beside the one to pay; 348 of them, one in nineteen, had cost it on any night they were seen (266 at one shop); 5,567 had not cost more on
    any of those nights; at 18 of the 27 shops with ten or more of them not one had. No table by department, no typical saving until it is counted again. No one else has such a count, and it is
    what the press writes of in January. Built for
-   `/uk-price-check` on `claude/was-prices` (`cbf367af` since 13:37 of 31/12, in the true words, a fast-forward of the site's `2c6d6e0f`, tests 52957591007; it prepares nothing; after the release of 1/1 01:10 the site's branch is merged into it again and the tests run once more), and as text Ε of January's letter. **His, because it is
+   `/uk-price-check` on `claude/was-prices` (`cbf367af` since 13:37 of 31/12, in the true words, a fast-forward of the site's `2c6d6e0f`, tests 52957591007 green; it prepares nothing; after the release of 1/1 01:10 the site's branch is merged into it again and the tests run once more), and as text Ε of January's letter. **His, because it is
    said of the shops, some of which pay us; asked so from now on:** «Μετρήσαμε 6.529 προϊόντα στα οποία 37 καταστήματα γράφουν και μια υψηλότερη «παλιά τιμή»: μόνο ένα στα 19 την είχε κοστίσει έστω
    μία από τις νύχτες που το είδαμε από τον Νοέμβριο· να το γράψουμε στο site και στις εφημερίδες, χωρίς ονόματα;». On his «ναι» to that: the branch, with these words in it, up as a light release, and on 4/1 text Ε to
    the offices 1 to 3. The look reads the night's answers, kept only until 03:07 UTC: run it between 22:30 and 03:00 UTC (for 4/1: by 05:00 Athens of that day).
