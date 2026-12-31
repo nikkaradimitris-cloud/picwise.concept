@@ -114,8 +114,10 @@ manager decides, unless it is money, an account or a legal text):
    the offices 1 to 3. The look reads the night's answers, kept only until 03:07 UTC: run it between 22:30 and 03:00 UTC (for 4/1: by 05:00 Athens of that day).
 10. **Pinterest: the site declared as ours** (his account, «Settings, Claimed accounts»; the proof is on the home page since 28/12, so it is a press or
    two). Our pins of November and December were seen 0 to 4 times each (Metricool, 31/12) and none was pressed; the pins of a claimed site carry the
-   account's name and are counted for it. Before the first pins of January (4/1) if a line is free: «Να δηλώσεις στο Pinterest ότι το site είναι δικό μας; Είναι δύο πατήματα· να
-   σου στείλω τα βήματα;».
+   account's name and are counted for it. Before the first pins of January (4/1) if a line is free, **and with it, since 31/12, Bing's own tool** (Bing Webmaster Tools: signed in
+   with the same Google account, «Import from Google Search Console» brings the site and its lists, a few presses, free): Bing had read 53 of our 900 pages in the five days since it was
+   told of them, its index also answers DuckDuckGo, Yahoo and ChatGPT's search, and a new site is seen there sooner than on Google: «Να σου στείλω τα βήματα για να δηλώσεις το site
+   σε Pinterest και Bing; Είναι δωρεάν, λίγα πατήματα στον λογαριασμό σου.».
 11. **An address of PicWise's own** (written 31/12; money and an account: his). The name, what is known of it, his two steps and ours, and the last changes ready as a patch are in the
    Project's doc `claude/PicWise-diki-mas-diefthinsi.md`, not here: this repository is read by anyone, and the name is not ours until he has bought it. He chose the sub-domain on 30/10 and 11/11,
    before the site was open to Google, and said that the name may change «αν αντιμετωπίσουμε πρόβλημα». Since then: hardly anybody comes; the letters of 4/1 carry the address to editors;
