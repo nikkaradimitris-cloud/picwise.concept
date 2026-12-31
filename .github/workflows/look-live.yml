@@ -1,7 +1,7 @@
 # What a visitor reads on the live site, asked from GitHub's runner: before and after a release. Read-only; no key, no
 # server, no shop's link. Run again: change the "Run" line and push claude/look-live.
 #
-# Run: 2026-12-31 11:28 Athens: what there is to press on a search and on a page of a kind
+# Run: 2026-12-31 11:35 Athens: the site used as a visitor uses it, on a phone and on a computer
 name: The live site, as a visitor reads it (read-only)
 on:
   push:
@@ -18,4 +18,4 @@ jobs:
         with:
           persist-credentials: false
       - run: >-
-          python3 deployment/server/look_use.py list
+          python3 deployment/server/look_use.py walk

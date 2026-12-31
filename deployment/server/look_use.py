@@ -14,16 +14,164 @@ LIST = """() => [...document.querySelectorAll('button, summary, input, select, [
   const r = e.getBoundingClientRect(); return [e.tagName.toLowerCase(), e.id, e.className && e.className.toString().slice(0, 60), e.type || '',
   (e.getAttribute('aria-label') || e.textContent || '').trim().replace(/\\s+/g, ' ').slice(0, 60), Math.round(r.width) + 'x' + Math.round(r.height)].join(' | '); })"""
 
+CARDS = "document.querySelectorAll('.pw-product-image-wrap').length"
+
+
+def shot(page, name, whole=False):
+    picture = page.screenshot(type="jpeg", quality=55, full_page=whole)
+    text = base64.b64encode(picture).decode()
+    for start in range(0, len(text), 6000):
+        print(f"S|{name}|{text[start:start + 6000]}")
+
+
+def seen(page, selector, most=260):
+    """The words of what is on the screen of the first visible one of these."""
+    for one in page.query_selector_all(selector):
+        if one.is_visible():
+            return " ".join(one.inner_text().split())[:most]
+    return "NOT SEEN"
+
+
+def walk(browser, width, height):
+    phone = width < 700
+    context = browser.new_context(viewport={"width": width, "height": height}, is_mobile=phone, has_touch=phone, device_scale_factor=1,
+                                  user_agent="Mozilla/5.0 (PicWise look; robot)", locale="en-GB", timezone_id="Europe/London")
+    context.route("**/out/**", lambda route: route.abort())  # never a shop's link
+    page = context.new_page()
+    problems = []
+    page.on("console", lambda message: problems.append(message.text[:200]) if message.type == "error" else None)
+    page.on("pageerror", lambda error: problems.append("SCRIPT " + str(error)[:200]))
+    press = (lambda one: one.tap()) if phone else (lambda one: one.click())
+    number = [width * 100]
+
+    def step(name, act, picture=True):
+        try:
+            said = act()
+        except Exception as error:  # noqa: BLE001
+            said = f"FAILED {type(error).__name__}: {' '.join(str(error).split())[:220]}"
+        page.wait_for_timeout(500)
+        print(f"W|{width}|{name}|{page.url.replace(SITE, '')}|{said}" + (f"|errors {problems}" if problems else ""))
+        problems.clear()
+        if picture:
+            number[0] += 1
+            shot(page, number[0])
+
+    def search():
+        page.goto(SITE + "/", wait_until="load", timeout=45000)
+        page.fill(".pw-search-input", "oak table")
+        press(page.locator(".pw-search-button").first)
+        page.wait_for_url("**/search**", timeout=30000)
+        page.wait_for_load_state("load")
+        return f"{page.evaluate(CARDS)} cards; {page.title()}"
+
+    def history_of_price():
+        press(page.locator("summary.pw-ph-chip").first)
+        page.wait_for_timeout(400)
+        return seen(page, "details[open]", 400)
+
+    def photo():
+        press(page.locator(".pw-zoomable").first)
+        page.wait_for_timeout(700)
+        said = page.evaluate("[...document.querySelectorAll('dialog[open], [aria-modal=true]')].filter(e => e.getBoundingClientRect().width).map(e => e.className + ' ' + Math.round(e.getBoundingClientRect().width) + 'x' + Math.round(e.getBoundingClientRect().height)).join('; ')")
+        shot(page, number[0] + 500)
+        page.keyboard.press("Escape")
+        page.wait_for_timeout(400)
+        still = page.evaluate("[...document.querySelectorAll('dialog[open], [aria-modal=true]')].filter(e => e.getBoundingClientRect().width).length")
+        return f"opened: {said or 'NOTHING'}; still open after Escape: {still}"
+
+    def favourite():
+        press(page.locator("button.pw-fav").first)
+        page.wait_for_timeout(300)
+        held = page.locator("button.pw-fav").first.get_attribute("aria-pressed")
+        press(page.locator("#pw-favourites-button"))
+        page.wait_for_timeout(500)
+        return f"pressed {held}; panel: " + seen(page, "#pw-favourites-panel, .pw-panel", 300)
+
+    def close_panel():
+        for one in page.query_selector_all(".pw-panel-close"):
+            if one.is_visible():
+                one.tap() if phone else one.click()
+                break
+        page.wait_for_timeout(300)
+        return "still open: " + str(sum(one.is_visible() for one in page.query_selector_all(".pw-panel-close")))
+
+    def price():
+        before = seen(page, ".pw-pricebar, form.pw-pricebar-form", 120)
+        bar = page.locator("#pw-pricebar-range-max")
+        bar.focus()
+        for _ in range(12):
+            page.keyboard.press("ArrowLeft")
+        page.keyboard.press("Tab")
+        page.wait_for_timeout(2500)
+        return f"{before} -> {seen(page, '.pw-pricebar, form.pw-pricebar-form', 160)}; {page.evaluate(CARDS)} cards"
+
+    def more():
+        page.goto(SITE + "/search?q=oak%20table", wait_until="load", timeout=45000)
+        press(page.locator("a:text-is('More'), button:text-is('More')").first)
+        page.wait_for_timeout(2500)
+        return f"{page.evaluate(CARDS)} cards; at {page.evaluate('Math.round(scrollY)')} of {page.evaluate('document.documentElement.scrollHeight')}"
+
+    def searches_kept():
+        press(page.locator("#pw-history-button"))
+        page.wait_for_timeout(500)
+        return seen(page, "#pw-history-panel, .pw-panel", 300)
+
+    def about():
+        press(page.locator("#pw-info-button"))
+        page.wait_for_timeout(700)
+        return seen(page, "[aria-modal=true], dialog[open], .pw-info-panel, main", 200)
+
+    def list_of_a_kind():
+        page.goto(SITE + "/uk/oak-tables/", wait_until="load", timeout=45000)
+        press(page.locator("a:has-text('See all 1')").first)
+        page.wait_for_timeout(900)
+        return f"at {page.evaluate('Math.round(scrollY)')}; first on the screen: " + str(page.evaluate("(document.elementFromPoint(innerWidth / 2, 120) || {}).textContent || ''"))[:80]
+
+    def next_page():
+        press(page.locator("a:text-is('Next')").first)
+        page.wait_for_load_state("load")
+        return page.title() + "; " + seen(page, "h1", 80)
+
+    def departments():
+        press(page.locator("a:has-text('All departments'), button:has-text('All departments'), summary:has-text('All departments')").first)
+        page.wait_for_timeout(1200)
+        return page.title() + "; " + seen(page, "[aria-modal=true], dialog[open], .pw-hs-menu, main", 260)
+
+    def nothing():
+        page.goto(SITE + "/search?q=vr%20headset", wait_until="load", timeout=45000)
+        press(page.locator("main a").first)
+        page.wait_for_load_state("load")
+        return "its first link led to " + page.title()
+
+    step("a search from the home page", search)
+    step("a price's thirty nights", history_of_price)
+    step("a photo, larger", photo, False)
+    step("a favourite kept and read", favourite)
+    step("the panel closed", close_panel, False)
+    step("the price bar moved", price)
+    step("More", more)
+    step("the searches kept", searches_kept)
+    step("the panel closed", close_panel, False)
+    step("What is PicWise?", about)
+    step("See all on a kind's page", list_of_a_kind)
+    step("its next page", next_page, False)
+    step("All departments", departments)
+    step("a search that finds nothing", nothing, False)
+    context.close()
+
+
 with sync_playwright() as play:
     browser = play.chromium.launch(channel="chrome")
-    context = browser.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True, device_scale_factor=1,
-                                  user_agent="Mozilla/5.0 (PicWise look; robot)", locale="en-GB", timezone_id="Europe/London")
-    page = context.new_page()
-    for path in ("/search?q=oak%20table", "/uk/oak-tables/"):
-        page.goto(SITE + path, wait_until="load", timeout=45000)
-        page.wait_for_timeout(800)
-        print(f"== {path}")
-        for line in page.evaluate(LIST):
-            print("U|" + line)
+    if sys.argv[1:] == ["walk"]:
+        walk(browser, 390, 844)
+        walk(browser, 1280, 900)
+    else:
+        page = browser.new_page()
+        for path in ("/search?q=oak%20table", "/uk/oak-tables/"):
+            page.goto(SITE + path, wait_until="load", timeout=45000)
+            page.wait_for_timeout(800)
+            print(f"== {path}")
+            for line in page.evaluate(LIST):
+                print("U|" + line)
     browser.close()
 sys.exit(0)
