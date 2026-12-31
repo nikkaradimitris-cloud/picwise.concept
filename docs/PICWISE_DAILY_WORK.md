@@ -86,18 +86,31 @@ manager decides, unless it is money, an account or a legal text):
    the server's environment) and checks that the offers and the joined shops' list read with it.
 5. January's posts, about two weeks a yes («The posts in batches» below). **4 to 16/1: answered, «Ναι να βγούν», 31/12, 00:32 Athens** (seven reels and
    twelve pins, the picture `2027-01-overview/2027-01-04-to-16-overview.jpg` on `claude/social-posts-files`): 16 in Metricool since 00:38, the three that
-   say the night's figures left to the day's work of 5/1 («The posts in batches», batch 2). Not asked again. 18 to 30/1, `2027-01-overview/2027-01-18-to-30-overview.jpg`, about 15/1.
+   say the night's figures left to the day's work of 5/1 («The posts in batches», batch 2). Not asked again. 18 to 30/1, `2027-01-overview/2027-01-18-to-30-overview.jpg`: for February, asked about 28/1 (at most 20 a month, «The posts in batches»).
 6. A free listing at AlternativeTo (an account on mysubby.cloud@gmail.com: his), proposed in the campaign's doc for 3/1.
 7. The price-drop notice he asked for on 9/12, on the visitor's own device (step 6 below): built and tried since 28/12
    behind its switch, off, in the site's code. Its words, its look and one sentence of the privacy page are his: «Η ειδοποίηση
    πτώσης τιμής που ζήτησες στις 9/12 είναι έτοιμη· να ανάψει, με μία πρόταση στη σελίδα απορρήτου;», on a day with a line
    free, from 31/12; its picture is what `tools/try_price_drops_notice.py` draws, the sentence is in
    `docs/PICWISE_PRICE_DROP_NOTICE_SPEC.md`, 4. On his «ναι»: `"on": true` in `data/price_drops_switch.json` and the sentence.
-8. Answered on 30/12, 10:27, before it was asked: January's figures as an email to three British editorial offices on 4/1, 12:00, once
-   each (the text, the three and the reply if one answers: the Project's doc `claude/PicWise-gramma-ianouarios.md`). His word: «Στείλε τα
-   e-mail που θέλεις όπου πιστεύεις ότι χρειάζεται». On 4/1 the day's work writes its figures anew with the night of 3 to 4/1 and sends
-   it at 12:00. **The same word stands for PicWise's other emails:** the general manager sends what he holds needed, to addresses that say
+8. Answered on 30/12, 10:27, before it was asked: January's figures as an email to British editorial offices on 4/1, 12:00, once
+   each (**nine since 31/12**, the first three and six more whose own pages say they take press releases; the texts, one for each trade, and the reply
+   if one answers: the Project's doc `claude/PicWise-gramma-ianouarios.md`). His word: «Στείλε τα e-mail που θέλεις όπου πιστεύεις ότι χρειάζεται».
+   On 4/1 the day's work: from 08:30 `claude/look-january-sales` again (its "Run" line; its `FILE` line kept as `data/january_sales_2027.json`, its
+   `FIGURES LETTER` and `E|` lines in the texts), the article's picture (`templates/build_press_chart.py` on `claude/social-posts-files`), each office's page
+   read once more, all sent at 12:00. **The same word stands for PicWise's other emails:** the general manager sends what he holds needed, to addresses that say
    they take such emails, one each, never twice, true figures only, the text in the Project first, nothing that binds him or costs money.
+9. **Whether the shops' "was" prices were ever charged** (counted 31/12, run 52875346556, `claude/look-was-prices`; no shop named): at 30 shops whose
+   pages cross a higher price out, of 6,089 products followed since before Black Friday 79 had cost it on any night since 12/11, 5,433 had never
+   cost more than now, and the typical saving claimed was 38%. No one else has such a count, and it is what the press writes of in January. Built for
+   `/uk-price-check` on `claude/was-prices` (`9fa6f6b1`, tests green, 52876570765; it prepares nothing), and as text Ε of January's letter. **His, because it is
+   said of the shops, some of which pay us:** «Μετρήσαμε 6.089 προϊόντα που 30 καταστήματα δείχνουν με έκπτωση: μόνο 79 είχαν ποτέ την παλιά τιμή από τις
+   12/11· να το γράψουμε στο site και στις εφημερίδες, χωρίς ονόματα;» in the message of 31/12. On his «ναι»: the branch up as a light release, and on 4/1 text Ε to
+   the offices 1 to 3. The look reads the night's answers, kept only until 03:07 UTC: run it between 22:30 and 03:00 UTC (for 4/1: by 05:00 Athens of that day).
+10. **Pinterest: the site declared as ours** (his account, «Settings, Claimed accounts»; the proof is on the home page since 28/12, so it is a press or
+   two). Our pins of November and December were seen 0 to 4 times each (Metricool, 31/12) and none was pressed; the pins of a claimed site carry the
+   account's name and are counted for it. Before the first pins of January (4/1) if a line is free: «Να δηλώσεις στο Pinterest ότι το site είναι δικό μας; Είναι δύο πατήματα· να
+   σου στείλω τα βήματα;».
 
 **IF THE SITE IS DOWN** (his word above). Whoever sees it, the day's work, the day's message, the watchdog or any
 session, mends it at once, before anything else, without asking; he reads of it in the next message, one line.
@@ -234,6 +247,11 @@ limit, 91 pages answered).
    pressed on that page (`picwise_app.channel_word`, `clickref=pin`), behind
    `data/channel_word_switch.json`, off, on `claude/channel-word`; it prepares nothing. Its
    «ανέβασε» is put to him only once the count shows visits from our links.
+   **Read on 31/12 (`claude/look-visitors`, by the browsers' names alone):** of the 3,396 "pages asked by browsers" of 30/12, 3,262 and all 47 presses were
+   two tools that call themselves Chrome (one read 3,124 pages in an hour, the other pressed the 47 buttons); what is left is some 40 pages a day, our own looks among
+   them. Awin counted 1 to 9 clicks on 26/12 and none since. From the light release of 31/12 such a tool is given no shop's address
+   (`seo.only_calls_itself_a_browser`: a browser's name without what that browser tells of how it was asked, and no page of ours before it) and the health run
+   counts it apart. **So hardly anybody comes yet: what brings people comes before what they find.**
 4. Questions (5), (6) and (7) of 25/12 (a shop's main category changes only by a clear margin; the
    strategy's decision 4; a product back within 7 nights of its cut waits for its category), each
    behind its switch with its numbers. **(5) and (7) on the site since 28/12 00:06 Athens** (the
@@ -269,8 +287,14 @@ limit, 91 pages answered).
    (its pans, mugs and small machines are Geepas's alone, not joined: a page when a second company sells them or 20 products are there),
    and the kinds of the next shops that pay. Each morning: the look from
    outside (`check_site_pages.py`) reads 60 of the pages in the sitemap; one that says `noindex` or does not
-   answer is a limit. After each batch, Search Console (his; its figures cannot be read from a session since
-   Supermetrics' trial ended on 30/11).
+   answer is a limit. **Search Console can be read since 31/12, read only** (he connected Windsor.ai on 30/12, a trial, its last 30 days):
+   `get_data` of `searchconsole` with `include_fresh_data`, `inspect_url`, `list_sitemaps`; nothing is given or asked there without his word. By it, on
+   31/12, every page Google had read was in its index (8 of 8), and what is missing is Google's coming: 263 of our 900 pages read by 30/12, so **batch 5
+   does not open on 1/1**; its rule stands. **Told since 31/12:** the open pages are a feed too, `/new-pages.xml`, first the ones opened last, named in `robots.txt`, and
+   its hub is told that it changed (WebSub, the way Google's own page on sitemaps gives; a push of `claude/websub` with its "Run" line): with each batch that opens
+   and each morning after a good night. A batch that opens writes its day in `opened` of `data/category_pages.json` beside `open`. **On trial from the light release of
+   31/12:** half of the pages say in their title that they are cheapest first (`category_view.says_its_order`); read in Search Console by 28/1, with 200 showings
+   a half or more (the specification's section 0).
 6. **The price-drop notice** he asked for on 9/12 («θέλω να φτιαχτεί ο μηχανισμός για την ενημέρωση
    της πτώσης τιμής»): not built; what it keeps of a visitor is read against the privacy page first.
    **Specified 28/12** (`docs/PICWISE_PRICE_DROP_NOTICE_SPEC.md`): first a notice on the visitor's
@@ -298,6 +322,13 @@ them.
 
 Before a post goes out its count, price and stock and the page it leads to are read again on the site:
 one that changed does not go out as approved, it is drawn again and shown to him.
+
+**At most 20 posts a calendar month** (read on 31/12 in Metricool's own help, "Main differences between Free and paid plans"; the account shows no sign of a paid
+plan): the free plan publishes 20 a month, each network counted by itself, and leaves the rest unpublished without a word. January has 19 (16 scheduled, three
+on 5/1), so **the batch of 18 to 30/1 does not go out in January**: it is asked about 28/1, for February, at most 20, chosen by what January's were seen by. Until
+now that is nothing: the pins of November and December 0 to 4 times each, Instagram's none (Metricool, 31/12). If Instagram still shows none by 16/1, its
+places go to another network (YouTube's Shorts are shown to people who do not follow a channel; the channel is an account: his) or to pins. A paid plan is money and is not
+proposed while nobody sees the posts.
 
 - **Batch 1, approved by him on 25/12 (14:15), in Metricool since 14:21** (blogId 8144151, 12:00 Greek
   time). 26/12 the price check, to the home page, and 28/12 the laptops, to `/search?q=laptop`:
