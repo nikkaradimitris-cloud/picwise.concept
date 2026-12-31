@@ -55,7 +55,7 @@ from .reference import _PRICE_FIRST_DISCLOSURES, _build_price_first_cards, _rend
 from .seo import LARGE_PICTURE_META, NOINDEX_META, PRICE_CHECK_PATH, SITE_NAME, canonical_url, icon_links_html, indexable_head_html
 from .store_pages import STORE_PAGES_STYLES
 from .title_facts import Group
-from .page_guides import guide_of, joined
+from .page_guides import guide_led_to, guide_of, joined
 from .tyre_marks import Mark
 
 # How many products a page of the list holds.
@@ -377,7 +377,8 @@ def _guide_html(page: CategoryPage) -> str:
     to that of the nearest page above it, by its question: the same words are not said again on every page under it."""
     guide = guide_of(page.slug)
     if guide is None:
-        above = next((one for one in reversed(path_to(page)[:-1]) if guide_of(one.slug) is not None), None)
+        led_to = guide_led_to([one.slug for one in path_to(page)])
+        above = category_tree().pages.get(led_to) if led_to else None
         return (
             '<section class="pw-gp-sec" aria-labelledby="pw-gp-first"><h2 class="pw-hs-h2" id="pw-gp-first">Before you buy</h2>'
             f'<div class="pw-gp-go">{hs._link(f"{page_path(above)}#pw-gp-guide", joined(guide_of(above.slug).heading))}</div></section>'

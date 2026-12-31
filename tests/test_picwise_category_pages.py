@@ -52,7 +52,7 @@ from picwise_providers.price_history import SAME, PriceNote, PriceRun  # noqa: E
 from picwise_surface import category_facts, category_pages, category_view, home_store, seo  # noqa: E402
 from picwise_surface.bed_sizes import said_of  # noqa: E402
 from picwise_surface.category_pages import CategoryPage, tree_from  # noqa: E402
-from picwise_surface.page_guides import GUIDES, guide_of  # noqa: E402
+from picwise_surface.page_guides import GUIDES, guide_led_to, guide_of  # noqa: E402
 from picwise_surface.page_styles import _PAGE_STYLES  # noqa: E402
 from picwise_surface.price_notes import PRICE_NOTE_STYLES  # noqa: E402
 from picwise_surface.title_facts import facts_of_title, groups_by_fact  # noqa: E402
@@ -1098,9 +1098,25 @@ class TheSitesOwnTreeTests(unittest.TestCase):
             inches = int(trousers[1:]) + 2
             self.assertEqual(belt, f"{inches} in, {inches * 2.54:.0f} cm")
 
+        for _bed, mattress, room in GUIDES["beds"].rows:
+            self.assertEqual(room, f"{int(mattress.split()[0]) + 2 * 60} cm")
+
         for drive, millimetres, _what in GUIDES["socket-sets"].rows:
             above, below = drive.split()[0].split("/")
             self.assertAlmostEqual(float(millimetres), 25.4 * int(above) / int(below), delta=0.051)
+
+    def test_a_kinds_question_is_led_to_where_it_is_answered(self) -> None:
+        for path, there in (
+            (("furniture", "beds", "grey-ottoman-beds"), "beds"), (("fashion", "sweatshirts"), "hoodies"), (("fashion", "sweatshirts", "grey-sweatshirts"), "hoodies"),
+            (("fashion", "polo-shirts", "black-polo-shirts"), "t-shirts"), (("fashion", "t-shirts", "mens-t-shirts"), "t-shirts"), (("tyres", "michelin-tyres"), "tyres"),
+            # A man's chest says nothing to a woman's T-shirt.
+            (("fashion", "t-shirts", "womens-t-shirts"), None), (("furniture", "sideboards"), None), (("furniture",), None), ((), None),
+        ):
+            with self.subTest(path=path):
+                self.assertEqual(guide_led_to(path), there)
+        draw = lambda slug: category_view._guide_html(self.tree.pages[slug])  # noqa: E731
+        self.assertIn('href="/uk/hoodies/#pw-gp-guide"', draw("grey-sweatshirts"))
+        self.assertEqual(draw("womens-t-shirts"), "")
 
     def test_a_departments_title_says_what_is_in_it(self) -> None:
         said = {page.slug: category_view.hub_title(page.name, [kind.said for kind in category_pages.open_children(page)])
