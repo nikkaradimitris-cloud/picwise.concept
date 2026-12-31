@@ -35,6 +35,7 @@ import unittest
 from html import unescape
 from unittest import mock
 from urllib.error import HTTPError
+from datetime import date
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -189,19 +190,20 @@ class SitemapTests(_NoCategoriesMixin, _NoFeedMixin, unittest.TestCase):
         self.assertIn(f"Sitemap: {_ORIGIN}/sitemap.xml\n", body)
         self.assertNotIn("Disallow: /sitemap", body)
         self.assertNotIn("Disallow: /search\n", body)
-        self.assertNotIn("Disallow: /uk", body)
+        self.assertEqual([line for line in body.splitlines() if line.startswith("Disallow: /uk")], ["Disallow: /uk/*?page="])
 
     def test_robots_txt_keeps_google_off_the_price_bands_and_on_the_pages(self) -> None:
-        # A price band's or a "More"'s address is the same products cut again; what a search or a page is stays open.
+        # A price band's or a "More"'s address is the same products cut again, a list's later page says `noindex` and leads to shops alone;
+        # what a search or a page is stays open, with a word of our own links too.
         _status, _headers, body = _call_wsgi("/robots.txt")
         rules = [line.split(": ", 1)[1] for line in body.splitlines() if line.startswith("Disallow: ")]
 
         def kept_off(address: str) -> bool:
             return any(re.match(re.escape(rule).replace(r"\*", ".*"), address) for rule in rules)
 
-        for address in ("/search?q=sofa&min=100", "/search?q=sofa&max=99.99", "/search?q=sofa&min=100&max=199.99", "/search?q=hoodie&shown=8", "/searched?q=sofa", "/out/feed?id=1"):
+        for address in ("/search?q=sofa&min=100", "/search?q=sofa&max=99.99", "/search?q=sofa&min=100&max=199.99", "/search?q=hoodie&shown=8", "/searched?q=sofa", "/out/feed?id=1", "/uk/sofas/?page=2", "/uk/sofas/?page=14"):
             self.assertTrue(kept_off(address), address)
-        for address in ("/", "/search?q=sofa", "/search?q=mini%20fridge", "/search?q=max%20factor", "/uk/sofas/", "/uk/sofas/?page=2", "/uk-price-check", "/sitemap.xml", "/about"):
+        for address in ("/", "/search?q=sofa", "/search?q=mini%20fridge", "/search?q=max%20factor", "/uk/sofas/", "/uk/sofas/?s=pin", "/uk-price-check", "/sitemap.xml", "/about"):
             self.assertFalse(kept_off(address), address)
 
 
@@ -239,7 +241,7 @@ class BatchListsTests(_NoFeedMixin, unittest.TestCase):
         import importlib.util
         from xml.etree import ElementTree
 
-        from picwise_surface.category_pages import category_tree, open_pages, page_path
+        from picwise_surface.category_pages import category_tree, open_pages, page_path, told_first
 
         tree, atom = category_tree(), "{http://www.w3.org/2005/Atom}"
         self.assertEqual(set(tree.opened), set(range(1, tree.open + 1)), "the day a batch opens is written with `open`")
@@ -251,10 +253,13 @@ class BatchListsTests(_NoFeedMixin, unittest.TestCase):
         self.assertEqual(links, {"self": f"{_ORIGIN}/new-pages.xml", "hub": seo.WEBSUB_HUB, "alternate": f"{_ORIGIN}/"})
         entries = feed.findall(f"{atom}entry")
         told = [entry.findtext(f"{atom}id") for entry in entries]
-        self.assertEqual(sorted(told), sorted(f"{_ORIGIN}{page_path(page)}" for page in open_pages()))
+        # The pages chosen to be told of first (`data/feed_first.json`), each an open one.
+        self.assertGreaterEqual(len(told_first()), 20)
+        self.assertEqual(sorted(told), sorted(f"{_ORIGIN}{page_path(page)}" for page in open_pages() if page.slug in told_first()))
+        self.assertEqual(len(told), len(told_first()))
         # The batch opened last comes first, each page with its own address, a title and the day it opened.
         batch_of = {f"{_ORIGIN}{page_path(page)}": page.batch for page in open_pages()}
-        self.assertEqual([batch_of[address] for address in told], sorted(batch_of.values(), reverse=True))
+        self.assertEqual([batch_of[address] for address in told], sorted((batch_of[address] for address in told), reverse=True))
         for entry in (entries[0], entries[-1]):
             address = entry.findtext(f"{atom}id")
             self.assertEqual(entry.find(f"{atom}link").get("href"), address)
@@ -265,6 +270,15 @@ class BatchListsTests(_NoFeedMixin, unittest.TestCase):
         websub = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(websub)
         self.assertEqual(websub.body(), b"hub.mode=publish&hub.url=https%3A%2F%2Fpicwise.subby.cloud%2Fnew-pages.xml")
+        # It waits until the feed's pages say their figures: for some minutes after a release they do not (31/12/2026).
+        night = date(2026, 12, 31)
+        check, home = ("/uk-price-check", "UK price check", "What 25,058 products did.", night), ("/", "PicWise", "Finds the product.", night)
+        page = ("/uk/oak-tables/", "Oak tables: 88 at 7 UK shops", "88 oak tables, from \u00a349.99 to \u00a31,200.", night)
+        bare = ("/uk/oak-tables/", "Oak tables from UK shops", "Oak tables, listed as in stock.", night)
+        self.assertEqual(websub.held(seo.new_pages_xml([check, home, page])), (3, 1, True))
+        self.assertTrue(websub.is_whole(seo.new_pages_xml([check, home, page])))
+        self.assertFalse(websub.is_whole(seo.new_pages_xml([check, home, bare])))
+        self.assertFalse(websub.is_whole(seo.new_pages_xml([home, page])))
 
     def test_a_feed_with_nothing_in_it_is_no_page(self) -> None:
         self.assertEqual(seo.new_pages_xml([]), "")

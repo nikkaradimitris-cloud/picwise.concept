@@ -494,7 +494,9 @@ class HomePageTests(unittest.TestCase):
         self.assertIn("Most popular in the UK", self.page)
         self.assertIn('href="/search?q=air%20fryer"', self.page)
         self.assertEqual(self.page.count('<span class="pw-tp-ico" aria-hidden="true"><svg'), 10)
-        self.assertIn('<span class="pw-tp-kicker">November 2026 · United Kingdom</span>', self.page)
+        # The months said are the ones the ranking measured, not the month it was written in ("November 2026" until 31 December 2026).
+        self.assertIn(panel.period, panel.ranking_source)
+        self.assertIn(f'<span class="pw-tp-kicker">{panel.period} · United Kingdom</span>', self.page)
         self.assertNotIn("Not in our shops yet", self.page)
         self.assertNotIn("Products and prices:", self.page)
         for row in panel.rows:

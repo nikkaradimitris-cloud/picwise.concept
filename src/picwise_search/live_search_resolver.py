@@ -55,7 +55,7 @@ from picwise_providers.state import (
 )
 
 from .general_words import general_search, one_name_of_each
-from .makers_elsewhere import known_for
+from .makers_elsewhere import known_for, maker_beside
 from .plain_words import for_the_search
 from .index_resolver_adapter import get_cached_offline_search_index, resolve_query_with_search_index
 from .several_kinds import asked_for_a_gift, asks_between, gift_searches, largest_kind_first, searches_of_kinds
@@ -544,6 +544,18 @@ def _resolve_live_search(
         unmatched = tuple(dict.fromkeys((*left, *found.provider_feed_unmatched_query_terms)))
         return replace(found, raw_query=raw_query, display_query=raw_query, provider_feed_unmatched_query_terms=unmatched)
 
+    def the_thing_of_a_maker(answer: LiveSearchResolution) -> LiveSearchResolution | None:
+        """"North face jacket", of whom the shops have nothing and whose name is made of everyday words: the jackets there are, and the note
+        that the maker was not matched. None where something was found, no such maker is named, or the thing is not there either."""
+        maker, rest = ("", "") if answer.provider_feed_selected_products else maker_beside(raw_query)
+        if not maker:
+            return None
+        found = _resolve_live_search(rest, shown=shown, min_price=min_price, max_price=max_price, fitting_for=fitting_for, _nearest=False)
+        if not found.provider_feed_selected_products:
+            return None
+        unmatched = tuple(dict.fromkeys((maker.lower(), *found.provider_feed_unmatched_query_terms)))
+        return replace(found, raw_query=raw_query, display_query=raw_query, provider_feed_unmatched_query_terms=unmatched)
+
     general = general_search(raw_query)
     meant = general.searches if general is not None else gift_searches(raw_query)
     resolution = None if meant else resolve(raw_query, fitting_for)
@@ -554,7 +566,15 @@ def _resolve_live_search(
         if beside is not None and beside.provider_feed_selected_products:
             # "Casio", of whom the shops have nothing: the watches there are, and the note that no word of Casio was matched.
             return replace(beside, raw_query=raw_query, display_query=raw_query, provider_feed_unmatched_query_terms=(raw_query,))
-        return of_the_maker_s_own(resolution) or resolution
+        return of_the_maker_s_own(resolution) or the_thing_of_a_maker(resolution) or resolution
+    numbers = () if resolution is None else tuple(term for term in resolution.provider_feed_unmatched_query_terms if term.isdigit())
+    if numbers and len(numbers) == len(resolution.provider_feed_unmatched_query_terms):
+        # "Super mario 3": things of several kinds are called so and none has the number. The search without it, and the note that says so.
+        rest = " ".join(word for word in raw_query.split() if word not in numbers)
+        found = _resolve_live_search(rest, shown=shown, min_price=min_price, max_price=max_price, fitting_for=fitting_for, _nearest=_nearest) if rest else None
+        if found is not None and found.provider_feed_selected_products:
+            unmatched = tuple(dict.fromkeys((*numbers, *found.provider_feed_unmatched_query_terms)))
+            return replace(found, raw_query=raw_query, display_query=raw_query, provider_feed_unmatched_query_terms=unmatched)
     if resolution is not None and "index_status_matched" in resolution.reason_codes:
         # The vocabulary knows it as a product of its own ("usb c hub") and the shops have none: a monitor with a hub in
         # it is no answer, and neither is a question between the kinds that have one.
@@ -647,9 +667,9 @@ def _resolve_one_search(
             _brand_read=True,
         )
         # Products of several kinds that say every word are found too: "super mario" had been read as Marvo, and ended on an empty page.
-        found_whole = (
-            bool(as_typed.provider_feed_selected_products or as_typed.provider_feed_ambiguous_product_families)
-            and not as_typed.provider_feed_unmatched_query_terms
+        # A digit alone that none of them has ("super mario 3") says nothing of how the words were spelt.
+        found_whole = bool(as_typed.provider_feed_selected_products or as_typed.provider_feed_ambiguous_product_families) and all(
+            len(term) == 1 and term.isdigit() for term in as_typed.provider_feed_unmatched_query_terms
         )
         if found_whole and int(as_typed.provider_feed_total_count or 0) >= _NO_SLIP_FROM:
             return as_typed

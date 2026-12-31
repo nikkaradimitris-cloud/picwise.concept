@@ -454,7 +454,8 @@ class PageTests(_TreeMixin, unittest.TestCase):
         _status, headers, page = _call("/uk/wall-lights/")
         self.assertIn("<title>Wall lights, cheapest first: 40 at 3 UK shops — PicWise</title>", page)
         self.assertEqual(_canonical(page), [f"{_ORIGIN}/uk/wall-lights/"])
-        self.assertNotIn('name="robots"', page)
+        # Open to Google, its products' pictures at their full size beside the result.
+        self.assertEqual(re.findall(r'<meta name="robots" content="([^"]*)">', page), ["max-image-preview:large"])
         self.assertNotIn("X-Robots-Tag", headers)
         description = html.unescape(re.search(r'<meta name="description" content="([^"]*)">', page).group(1))
         self.assertTrue(description.startswith("40 wall lights listed in stock by 3 UK shops, from £23.00 to £140.00."))
@@ -500,7 +501,7 @@ class PageTests(_TreeMixin, unittest.TestCase):
         self.assertIn("/uk/wall-lights/?page=2#all", _links(first))
         self.assertIn("/uk/wall-lights/#all", _links(second))
         # The second page is no page for Google: its own address, `noindex`, and its links followed.
-        self.assertIn('<meta name="robots" content="noindex">', second)
+        self.assertEqual(re.findall(r'<meta name="robots" content="([^"]*)">', second), ["noindex"])
         self.assertEqual(_canonical(second), [f"{_ORIGIN}/uk/wall-lights/?page=2"])
         self.assertIn("<h1 class=\"pw-hs-h1\">Wall lights, page 2</h1>", second)
         self.assertEqual(_card_titles(second), [])
@@ -585,11 +586,28 @@ class PageTests(_TreeMixin, unittest.TestCase):
         self.assertEqual(_markup(page).count('id="pw-gp-guide"'), 1)
         for words in (guide.heading, "60 W 800 lumens", f"{guide.then} From the Energy Saving Trust, read on 26 December 2026."):
             self.assertIn(words, _text(page))
-        self.assertNotIn("pw-gp-guide", _markup(_call("/uk/brass-wall-lights/")[2]))
+        # The page under it says none of its words again: it leads to them.
+        under = _markup(_call("/uk/brass-wall-lights/")[2])
+        self.assertNotIn('id="pw-gp-guide"', under)
+        self.assertEqual(under.count("#pw-gp-guide"), 1)
         # A table of words reads from the left, one of figures from the right.
         self.assertNotIn("pw-gp-words", _markup(page))
         self.assertIn('class="pw-gp-table pw-gp-guide pw-gp-words"', _markup(_call("/uk/wall-lights/")[2]))
         self.assertNotIn("pw-gp-guide", _markup(_call("/uk/wall-lights/", "page=2")[2]))
+
+    def test_a_page_without_a_guide_leads_to_the_one_above_it(self) -> None:
+        category_pages.set_tree_for_tests(None)
+        draw = lambda slug: category_view._guide_html(category_pages.open_page(slug))  # noqa: E731
+        said = draw("black-pendant-lights")
+        self.assertEqual(re.findall(r'href="([^"]+)"', said), ["/uk/pendant-lights/#pw-gp-guide"])
+        self.assertIn("Before you buy", said)
+        self.assertIn("How high to hang a pendant light", said)
+        # Two steps up: the page above it has none of its own.
+        self.assertIn("/uk/sofas/#pw-gp-guide", draw("grey-3-seater-sofas"))
+        self.assertIn('id="pw-gp-guide"', draw("pendant-lights"))
+        self.assertNotIn("Before you buy", draw("pendant-lights"))
+        # None above it has one.
+        self.assertEqual(draw("vacuum-cleaners"), "")
 
     def test_an_answer_that_left_out_a_word_of_the_search_is_not_the_pages(self) -> None:
         facts = category_facts.work_out_page(category_pages.open_page("rattan-wall-lights"))
@@ -654,7 +672,7 @@ class PageTests(_TreeMixin, unittest.TestCase):
         self.assertGreater(category_pages.known_count("wall-lights"), category_pages.known_count("table-lamps"))
         status, _headers, page = _call("/uk/lamps-to-carry/")
         self.assertEqual(status, "200 OK")
-        self.assertIn("<title>Lamps to carry from UK shops — PicWise</title>", page)
+        self.assertIn("<title>Lamps to carry: table lamps and wall lights from UK shops — PicWise</title>", page)
         self.assertEqual(_canonical(page), [f"{_ORIGIN}/uk/lamps-to-carry/"])
         body = _markup(page).split("pw-gp-head", 1)[1]
         listed = body[body.index("All kinds in lamps to carry"):]
@@ -682,6 +700,148 @@ def _light(colour: str) -> float:
 def _contrast(words: str, behind: str) -> float:
     low, high = sorted((_light(words), _light(behind)))
     return (high + 0.05) / (low + 0.05)
+
+
+class BesideTests(unittest.TestCase):
+    """What a page leads to beside its own parts: its neighbours in the tree, not the same largest twelve under every page
+    of a department (31 December 2026: 137 of 899 pages had no link but their parent's or one more)."""
+
+    _SIZES = [f"{inch} inch tyres" for inch in range(13, 23)]
+    _MAKERS = ["Avon", "Barum", "Cooper", "Dunlop", "Falken", "General", "Hankook", "Kumho"]
+
+    def setUp(self) -> None:
+        def page(name: str, under: str = "", by: str = "type", **more: object) -> dict[str, object]:
+            slug = name.lower().replace(" ", "-")
+            return {"slug": slug, "name": name, "query": slug.replace("-", " "), "under": under, "by": by, **more}
+
+        category_pages.set_tree_for_tests(tree_from({"open": 1, "pages": [
+            {"slug": "tyres", "name": "Tyres", "department": "tyres"},
+            page("Winter tyres", "tyres"),
+            *(page(name, "tyres", "size") for name in self._SIZES),
+            *(page(f"{maker} tyres", "tyres", "brand") for maker in self._MAKERS),
+            {"slug": "lighting", "name": "Lighting", "department": "lighting"},
+            page("Wall lights", "lighting"), page("Table lamps", "lighting"), page("Floor lamps", "lighting"),
+            page("Desk lamps", "lighting"), page("Spotlights", "lighting"),
+            page("Black wall lights", "wall-lights", "colour"), page("White wall lights", "wall-lights", "colour"),
+            page("Black table lamps", "table-lamps", "colour"), page("LED wall lights", "wall-lights"),
+            page("LED table lamps", "table-lamps"), page("Black floor lamps", "floor-lamps", "colour", batch=2),
+        ]}))
+        self.addCleanup(category_pages.set_tree_for_tests, None)
+        category_pages.reset_counts_for_tests()
+        self.addCleanup(category_pages.reset_counts_for_tests)
+
+    def _blocks(self, slug: str) -> dict[str, list[str]]:
+        page = category_pages.open_page(slug)
+        blocks = category_view._beside_html(page).split("</section>")[:-1]
+        return {
+            html.unescape(re.search(r"<h2[^>]*>(.*?)</h2>", block).group(1)): re.findall(r'<li><a href="/uk/([^"]+)/">', block)
+            for block in blocks
+        }
+
+    def test_the_nearest_of_its_own_heading_come_first(self) -> None:
+        shown = self._blocks("16-inch-tyres")["More tyres"]
+        self.assertEqual(shown[:7], ["tyres", "13-inch-tyres", "14-inch-tyres", "15-inch-tyres", "17-inch-tyres", "18-inch-tyres", "19-inch-tyres"])
+        # Then the rest of the sizes and, up to twelve, the other headings.
+        self.assertEqual(shown[7:10], ["20-inch-tyres", "21-inch-tyres", "22-inch-tyres"])
+        self.assertEqual(len(shown), 1 + category_view.BESIDE)
+
+    def test_the_largest_fill_the_places_left(self) -> None:
+        for number, slug in enumerate(category_pages.category_tree().pages, start=5):
+            category_pages.note_count(slug, number, "tonight")
+        category_pages.note_count("hankook-tyres", 900, "tonight")
+        category_pages.note_count("kumho-tyres", 800, "tonight")
+        shown = self._blocks("avon-tyres")["More tyres"]
+        self.assertEqual(shown[:7], ["tyres", "barum-tyres", "cooper-tyres", "dunlop-tyres", "falken-tyres", "general-tyres", "hankook-tyres"])
+        self.assertEqual(shown[7], "kumho-tyres")
+
+    def test_every_page_is_led_to_by_several_of_those_beside_it(self) -> None:
+        led: dict[str, int] = {}
+        for page in category_pages.open_pages():
+            if page.under == "tyres":
+                for slug in self._blocks(page.slug)["More tyres"]:
+                    led[slug] = led.get(slug, 0) + 1
+        for page in category_pages.open_pages():
+            if page.under == "tyres":
+                self.assertGreaterEqual(led.get(page.slug, 0), 3, page.slug)
+
+    def test_a_page_leads_to_those_that_say_the_same_of_another_kind(self) -> None:
+        blocks = self._blocks("black-wall-lights")
+        self.assertEqual(blocks["More wall lights"], ["wall-lights", "white-wall-lights", "led-wall-lights"])
+        # Black floor lamps wait for their batch.
+        self.assertEqual(blocks["More black lighting"], ["black-table-lamps"])
+        # "More LED lighting" would do, "more with drawers furniture" not: a colour and a material alone are said so.
+        self.assertEqual(self._blocks("led-wall-lights")["More like this"], ["led-table-lamps"])
+        self.assertNotIn("More like this", self._blocks("white-wall-lights"))
+
+    def test_where_few_stand_beside_it_those_beside_the_page_above(self) -> None:
+        blocks = self._blocks("black-table-lamps")
+        self.assertEqual(list(blocks), ["More table lamps", "More black lighting", "More lighting"])
+        self.assertEqual(blocks["More lighting"], ["lighting", "wall-lights", "floor-lamps", "desk-lamps", "spotlights"])
+
+    def test_one_with_too_few_products_is_not_led_to(self) -> None:
+        category_pages.note_count("black-table-lamps", 2, "tonight")
+        category_pages.note_count("15-inch-tyres", 1, "tonight")
+        self.assertNotIn("More black lighting", self._blocks("black-wall-lights"))
+        self.assertNotIn("15-inch-tyres", self._blocks("16-inch-tyres")["More tyres"])
+
+
+class TwoFactsTests(unittest.TestCase):
+    """A page of two facts stands under one of its two pages and is a part of the other too (31 December 2026)."""
+
+    def setUp(self) -> None:
+        def page(slug: str, under: str, by: str = "type", **more: object) -> dict[str, object]:
+            name = slug.replace("-", " ").replace("led", "LED")
+            return {"slug": slug, "name": name[:1].upper() + name[1:], "query": slug.replace("-", " "), "under": under, "by": by, **more}
+
+        category_pages.set_tree_for_tests(tree_from({"open": 1, "pages": [
+            {"slug": "lighting", "name": "Lighting", "department": "lighting"},
+            page("wall-lights", "lighting"),
+            page("outdoor-wall-lights", "wall-lights"), page("led-wall-lights", "wall-lights"),
+            page("glass-wall-lights", "wall-lights", "material"), page("black-wall-lights", "wall-lights", "colour"),
+            page("black-outdoor-wall-lights", "outdoor-wall-lights", "colour"),
+            page("led-outdoor-wall-lights", "outdoor-wall-lights"),
+            page("black-glass-wall-lights", "glass-wall-lights", "colour"),
+            page("black-led-wall-lights", "led-wall-lights", "colour", batch=2),
+            {"slug": "furniture", "name": "Furniture", "department": "furniture"},
+            page("mattresses", "furniture"),
+            page("memory-foam-mattresses", "mattresses", "material"), page("double-mattresses", "mattresses", "size"),
+            page("double-memory-foam-mattresses", "double-mattresses", "material"),
+        ]}))
+        self.addCleanup(category_pages.set_tree_for_tests, None)
+        category_pages.reset_counts_for_tests()
+        self.addCleanup(category_pages.reset_counts_for_tests)
+
+    def _parts(self, slug: str) -> list[tuple[str, str]]:
+        return [(part.slug, part.by) for part in category_pages.open_parts(category_pages.open_page(slug))]
+
+    def test_it_is_a_part_of_both(self) -> None:
+        self.assertEqual(self._parts("outdoor-wall-lights"), [("black-outdoor-wall-lights", "colour"), ("led-outdoor-wall-lights", "type")])
+        # Black LED wall lights wait for their batch.
+        self.assertEqual(self._parts("black-wall-lights"), [("black-outdoor-wall-lights", "type"), ("black-glass-wall-lights", "material")])
+        self.assertEqual(self._parts("led-wall-lights"), [("led-outdoor-wall-lights", "type")])
+        self.assertEqual(self._parts("black-outdoor-wall-lights"), [])
+        # Its own address, its path and its place in the lists are as they were.
+        page = category_pages.open_page("black-outdoor-wall-lights")
+        self.assertEqual((page.under, page.by), ("outdoor-wall-lights", "colour"))
+        self.assertEqual([one.slug for one in category_pages.path_to(page)], ["lighting", "wall-lights", "outdoor-wall-lights", "black-outdoor-wall-lights"])
+
+    def test_the_other_page_lists_it_under_the_heading_it_has_there(self) -> None:
+        page = category_pages.open_page("black-wall-lights")
+        drawn = category_view._parts_html(page, list(category_pages.open_parts(page)))
+        self.assertEqual(re.findall(r"<h2[^>]*>(.*?)</h2>", drawn), ["Black wall lights by type", "Black wall lights by material"])
+        self.assertEqual(re.findall(r'href="([^"]+)"', drawn), ["/uk/black-outdoor-wall-lights/", "/uk/black-glass-wall-lights/"])
+
+    def test_the_table_of_what_each_size_costs_leads_to_it(self) -> None:
+        page = category_pages.open_page("memory-foam-mattresses")
+        self.assertEqual(category_view._part_of_group(page, "Double, 135 x 190 cm").slug, "double-memory-foam-mattresses")
+        self.assertIsNone(category_view._part_of_group(page, "King size"))
+        self.assertIsNone(category_view._part_of_group(category_pages.open_page("double-mattresses"), "Double"))
+
+    def test_it_leads_back_to_both(self) -> None:
+        drawn = category_view._beside_html(category_pages.open_page("black-outdoor-wall-lights"))
+        block = drawn.split("More black wall lights</h2>", 1)[1].split("</section>", 1)[0]
+        self.assertEqual(re.findall(r'href="([^"]+)"', block), ["/uk/black-wall-lights/", "/uk/black-glass-wall-lights/"])
+        self.assertIn('More outdoor wall lights</h2><ul class="pw-gp-links"><li><a href="/uk/outdoor-wall-lights/">', drawn)
 
 
 class ReadableTests(unittest.TestCase):
@@ -941,6 +1101,33 @@ class TheSitesOwnTreeTests(unittest.TestCase):
         for drive, millimetres, _what in GUIDES["socket-sets"].rows:
             above, below = drive.split()[0].split("/")
             self.assertAlmostEqual(float(millimetres), 25.4 * int(above) / int(below), delta=0.051)
+
+    def test_a_departments_title_says_what_is_in_it(self) -> None:
+        said = {page.slug: category_view.hub_title(page.name, [kind.said for kind in category_pages.open_children(page)])
+                for page in category_pages.open_pages() if not page.query}
+        self.assertEqual(said["furniture"], "Furniture: sofas, sofa beds, chairs and tables from UK shops — PicWise")
+        self.assertEqual(said["golf"], "Golf equipment: golf club sets and golf drivers from UK shops — PicWise")
+        self.assertEqual(category_view.hub_title("Garden", ["garden furniture"]), "Garden from UK shops — PicWise")
+        for slug, title in said.items():
+            self.assertLessEqual(len(title), 72, slug)
+            self.assertIn(": ", title, slug)
+
+    def test_a_departments_recommended_stand_in_whole_rows(self) -> None:
+        # Owner, 2026-12-07: «να στοιχίζονται σωστά και να μην υπάρχουν μισές γραμμές». Eight left two cards alone in a second row.
+        page = self.tree.pages["tools"]
+
+        def drawn(count: int) -> int:
+            kinds = {
+                kind.query: SimpleNamespace(pick=home_store.Pick(
+                    query=kind.query, kind=kind.name, link=f"See {kind.said}", title="A tool", price="£10.00", shop="Fixture Store",
+                    image="https://fixture.example.invalid/img/1.jpg",
+                ))
+                for kind in category_pages.open_children(page)[:count]
+            }
+            with mock.patch.object(category_view, "current_kind_facts", return_value=SimpleNamespace(prepared_at=None, kinds=kinds)):
+                return category_view.render_department_hub(page).count('<a class="pw-hs-pick"')
+
+        self.assertEqual([drawn(count) for count in (0, 4, 6, 8, 11, 12, 20)], [0, 4, 6, 6, 6, 12, 12])
 
     def test_a_hub_inside_a_department_holds_its_kinds(self) -> None:
         # Golf has no products of its own, as a department has none; its page leads to the clubs, the bags and the mats.

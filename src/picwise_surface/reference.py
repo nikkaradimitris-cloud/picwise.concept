@@ -18,7 +18,7 @@ from picwise_providers.decision_labels import (
 )
 from picwise_search import LiveSearchResolution
 from picwise_search.live_search_resolver import MAX_SHOWN_PRODUCTS
-from .browse_links import browse_html
+from .browse_links import browse_department_html, browse_departments_html, browse_html
 from .browser_lists import (
     BROWSER_LISTS_SCRIPT,
     BROWSER_LISTS_STYLES,
@@ -33,7 +33,7 @@ from .page_styles import _PAGE_STYLES
 from .price_bar import PRICE_BAR_SCRIPT, PRICE_BAR_STYLES, pounds
 from .photo_sizes import LARGE_WIDTH, at_width, card_photo, photo_attributes
 from .photo_viewer import PHOTO_VIEWER_SCRIPT, PHOTO_VIEWER_STYLES, photo_extras_html, photo_wrap_attributes
-from .price_notes import PRICE_NOTE_STYLES, price_note_html
+from .price_notes import PRICE_NOTE_STYLES, price_note_html, year_words
 from .search_script import _SEARCH_SCRIPT
 from .shop_names import shop_display_name
 from .legal import render_public_footer
@@ -60,12 +60,21 @@ _NO_PRODUCTS_FOUND = "No products found for \u201c{query}\u201d."
 _NO_PRODUCTS_EXAMPLES = ("wardrobe", "laptop")
 
 
-def _no_products_try_html(try_first: str = "") -> str:
+_NONE_IN_STOCK = "PicWise has none in stock from its UK shops today."
+_NOT_LISTED = "This kind of product is not on PicWise."
+
+
+def _no_products_try_html(try_first: str = "", *, kind_known: str = "") -> str:
     """The line under "No products found": two searches PicWise answers, as links; and, with
     the categories' list on (`category_scope`; the owner, 22/11: an honest line rather than
     an empty page), what PicWise covers. `try_first`, a narrower kind's broader kind when the
     narrower one has no product and its switch is on (`picwise_providers.narrower_none`):
-    the first of the two ("vacuum cleaner or laptop")."""
+    the first of the two ("vacuum cleaner or laptop"). `kind_known`: the kind, when the
+    search was its name and no more: its writer is not told to try one, but that there is
+    none, or that the categories' list closes it."""
+    covers = category_scope.site_words()
+    if kind_known:
+        return (_NOT_LISTED if category_scope.kind_closed(kind_known) else _NONE_IN_STOCK) + (f" {escape(covers)}" if covers else "")
     words = list(_NO_PRODUCTS_EXAMPLES)
     named = " ".join(str(try_first or "").split())
     if named:
@@ -73,7 +82,6 @@ def _no_products_try_html(try_first: str = "") -> str:
     first, second = (
         f'<a href="/search?q={quote(word, safe="")}">{escape(word)}</a>' for word in words
     )
-    covers = category_scope.site_words()
     return f"Try the name or the kind of the product, for example {first} or {second}." + (
         f" {escape(covers)}" if covers else ""
     )
@@ -1056,13 +1064,12 @@ def _price_first_more_html(
 
 
 def _offer_until(end: object) -> str:
-    """"until 31 Dec", with the year when it is not this year's."""
+    """"until 31 Dec", with the year when it would be taken for another's."""
     try:
         moment = datetime.fromisoformat(str(end or "").replace("Z", "+00:00"))
     except ValueError:
         return ""
-    year = "" if moment.year == datetime.now(timezone.utc).year else f" {moment.year}"
-    return f"until {moment.day} {moment:%b}{year}"
+    return f"until {moment.day} {moment:%b}{year_words(moment.date(), datetime.now(timezone.utc).date())}"
 
 
 def _offer_html(offer: dict[str, object]) -> str:
@@ -1511,9 +1518,14 @@ def render_picwise_reference_surface(
     else:
         # The page's own question ("which product do you mean?") stands alone; after
         # "No products found", two searches to try.
+        # A kind that none of the shops has leads on to its department, any other search to them all.
+        kind = str(resolution.understood_concept_id or "") if offer_examples and resolution is not None else ""
+        try_first = _try_first(resolution)
+        kind_known = "" if try_first or not kind or resolution.provider_feed_unmatched_query_terms else kind
         note_or_empty_html = (
             f'<section class="pw-empty-state">'
-            f'{_no_products_try_html(_try_first(resolution)) if offer_examples else ""}</section>'
+            f'{_no_products_try_html(try_first, kind_known=kind_known) if offer_examples else ""}</section>'
+            f'{(browse_department_html(kind) or browse_departments_html()) if offer_examples else ""}'
         )
     safe_note_html = f'<p class="pw-reference-disclaimer">{escape(safe_note_line)}</p>' if safe_note_line else ""
     kind_choices_html = (

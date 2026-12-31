@@ -299,6 +299,23 @@ class AComputersWholeRowsTests(unittest.TestCase):
         comfort = body.split(">Comfort at home<", 1)[1].split("</section>", 1)[0]
         self.assertIn('<a class="pw-hs-tile" href="/search?q=fan">', comfort)
 
+    def test_a_phones_grid_has_no_half_row(self) -> None:
+        def on_a_phone(body: str) -> list[int]:
+            grids = [part.split("</section>", 1)[0] for part in body.split('<div class="pw-hs-grid">')[1:]]
+            return [len(re.findall(r'<a class="pw-hs-tile(?: pw-hs-phone)?"', grid)) for grid in grids]
+
+        # A kind held in reserve takes the place of one with nothing in stock.
+        body = self._page(self._facts("vr headset", "tent"))
+        self.assertIn('href="/search?q=headphones"', body.split(">Gaming<", 1)[1].split("</section>", 1)[0])
+        self.assertIn('href="/search?q=trainers"', body.split(">Sports &amp; outdoors<", 1)[1].split("</section>", 1)[0])
+        self.assertNotIn('href="/search?q=headphones"', self._page(self._facts()).split(">Gaming<", 1)[1].split("</section>", 1)[0])
+        # Where there is none, or it is gone too, three are a row to swipe. Whichever kinds are missing, no grid holds an odd number.
+        for section in load_home_lists().sections:
+            queries = [tile.query for tile in section.tiles]
+            for missing in (queries[:1], queries[1:3], queries[-1:], queries[-2:], [queries[0], queries[-1]]):
+                with self.subTest(section=section.title, missing=missing):
+                    self.assertEqual([count for count in on_a_phone(self._page(self._facts(*missing))) if count % 2], [])
+
     def test_a_section_short_of_four_is_a_phone_s_and_the_last_odd_one_too(self) -> None:
         body = self._page(self._facts("air purifier", "fan"))
         sections = re.findall(r'<section class="pw-hs-sec(?: pw-hs-sec-row)?( pw-hs-phone)?"', body)

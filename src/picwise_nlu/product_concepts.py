@@ -377,7 +377,7 @@ thermal_camera|HT||thermal imaging camera,thermal imaging cameras,thermal camera
 inspection_camera|HT||inspection camera,inspection cameras,borescope,borescopes,endoscope,endoscopes|κάμερα επιθεώρησης
 spirit_level|HT||spirit level,spirit levels|αλφάδι,αλφάδια
 laser_level|HT||laser level,laser levels,cross line laser,cross line lasers,line laser level,line laser levels,rotary laser level,rotary laser levels,rotation laser level,rotation laser levels,laser spirit level,laser spirit levels|αλφάδι λέιζερ,αλφάδια λέιζερ
-utility_knife|HT||utility knife,cutter knife|κοπίδι,κοπίδια
+utility_knife|HT||utility knife,cutter knife,stanley knife,retractable knife,retractable blade knife,trimming knife,snap off knife,snap off blade knife,box cutter,carpet knife|κοπίδι,κοπίδια
 drill_bits|HT||drill bits,drill bit set|τρυπάνια,τρυπάνι,μύτες δραπάνου
 tool_box|HT||tool box,toolbox,tool case,tool boxes,toolboxes,tool cases|εργαλειοθήκη,εργαλειοθήκες
 tool_chest|HT||tool chest,tool chests,tool cabinet,tool cabinets,roller cabinet,roller cabinets,roll cab,roll cabs,tool trolley,tool trolleys|εργαλειοφόρος

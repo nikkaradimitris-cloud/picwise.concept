@@ -48,6 +48,7 @@ from .fonts import FONT_PRELOAD_HTML
 from .legal import SHORT_AFFILIATE_NOTICE, footer_meta
 from .page_styles import _PAGE_STYLES
 from .photo_sizes import at_width
+from .price_notes import year_words
 from .reference import (
     _HOME_TITLE,
     _MIC_ICON,
@@ -948,8 +949,7 @@ def offer_href(card: OfferCard) -> str:
 
 
 def _offer_end_words(end: datetime) -> str:
-    year = "" if end.year == datetime.now(end.tzinfo).year else f" {end.year}"
-    return OFFER_ENDS.format(day=f"{end.day} {end:%b}{year}")
+    return OFFER_ENDS.format(day=f"{end.day} {end:%b}{year_words(end.date(), datetime.now(end.tzinfo).date())}")
 
 
 def _offers_html(facts: HomeFacts | None, parts: frozenset[str]) -> str:
@@ -1186,9 +1186,12 @@ def _section_html(
     # the sections two side by side, so never one alone in its row (`render_home_store_page`).
     if on_pc is None:
         on_pc = _section_on_pc(section, facts)
-    on_phone = sum(p for _, p, _ in placed) >= MIN_TILES
+    phone_tiles = sum(p for _, p, _ in placed)
+    on_phone = phone_tiles >= MIN_TILES
     only = f" {PHONE_ONLY}" if not on_pc else (f" {PC_ONLY}" if not on_phone else "")
-    grid = section.layout == "grid"
+    # Three tiles in a phone's rows of two leave half a row: they are drawn as a row to swipe (owner, 2026-12-07; seen on
+    # 2026-12-31, with no VR headset and no tent in stock).
+    grid = section.layout == "grid" and (on_pc or phone_tiles % 2 == 0)
     ground, background, size = ("pw-hs-sand", "soft", 144) if grid else ("pw-hs-mist", "ring", 104)
 
     def where(tile_on_phone: bool, tile_on_pc: bool) -> str:

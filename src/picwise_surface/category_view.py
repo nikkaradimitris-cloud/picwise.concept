@@ -38,9 +38,12 @@ from .category_pages import (
     category_tree,
     is_open,
     known_count,
-    newest_first,
     open_children,
+    open_kin,
+    open_parts,
+    own_words,
     page_path,
+    pages_to_tell,
     path_to,
     stands,
 )
@@ -49,7 +52,7 @@ from .photo_sizes import at_width
 from .photo_viewer import PHOTO_VIEWER_SCRIPT, PHOTO_VIEWER_STYLES
 from .price_notes import PRICE_NOTE_STYLES
 from .reference import _PRICE_FIRST_DISCLOSURES, _build_price_first_cards, _render_choice_card
-from .seo import NOINDEX_META, PRICE_CHECK_PATH, SITE_NAME, canonical_url, icon_links_html, indexable_head_html
+from .seo import LARGE_PICTURE_META, NOINDEX_META, PRICE_CHECK_PATH, SITE_NAME, canonical_url, icon_links_html, indexable_head_html
 from .store_pages import STORE_PAGES_STYLES
 from .title_facts import Group
 from .page_guides import guide_of, joined
@@ -63,10 +66,21 @@ TOP_PARTS = 10
 SHOPS_NAMED = 8
 PARTS_SHOWN = 9
 BESIDE = 12
+# Of these, how many are the ones next to it in the tree's own order (17 inch beside 16 and 18, shelving beside bookcases); the largest fill the
+# rest. With the largest alone every page of a department led to the same twelve, and 137 of the 899 pages had no link but their parent's or one
+# more (31 December 2026), while a reader of bookcases was shown sofas and beds.
+NEAREST = 6
+# A page with fewer beside it than this is also shown what stands beside the page above it.
+FEW_BESIDE = 4
+# The headings whose words are said before any thing: "black lighting", "oak furniture"; not "with drawers furniture".
+_OF_A_THING = frozenset("colour material".split())
 # The fewest sizes of a bed among a page's parts for the table of them: a page of beds or mattresses, not of one kind of them.
 _SIZES = 3
 # The drawings of a department's kinds, a row of the computer's width at a time.
 TILES_IN_A_ROW = 4
+# The Recommended of a department's kinds, two rows of the computer's width or one, never one and a half (owner, 2026-12-07: «να
+# στοιχίζονται σωστά και να μην υπάρχουν μισές γραμμές»).
+PICKS_IN_A_ROW = 6
 # The page of video games, whose makers are named as their publishers.
 _GAMES = "video-games"
 
@@ -97,6 +111,7 @@ CATEGORY_STYLES = (
     ".pw-gp-sec .pw-hs-h2{margin:0;}"
     ".pw-gp-sec p{margin:10px 0 0;font-size:15px;line-height:1.55;color:#33425c;}"
     ".pw-gp-sec p.pw-gp-small{font-size:13px;color:var(--hs-muted);}"
+    ".pw-gp-sec p a{color:var(--hs-acc);}"
     ".pw-gp-ranges{list-style:none;margin:12px 0 0;padding:0;}"
     ".pw-gp-ranges a{display:grid;grid-template-columns:132px minmax(0,1fr) 44px;align-items:center;gap:12px;min-height:48px;border-top:1px solid var(--hs-line);color:var(--hs-ink);text-decoration:none;font-size:14px;}"
     ".pw-gp-range-name{font-weight:600;}"
@@ -358,10 +373,17 @@ def _sizes_html(page: CategoryPage, parts: Iterable[CategoryPage], facts: Catego
 
 
 def _guide_html(page: CategoryPage) -> str:
-    """What a shopper of this kind has to know first, when the page has a guide (`page_guides`), with who says so."""
+    """What a shopper of this kind has to know first, when the page has a guide (`page_guides`), with who says so; else the way
+    to that of the nearest page above it, by its question: the same words are not said again on every page under it."""
     guide = guide_of(page.slug)
     if guide is None:
-        return ""
+        above = next((one for one in reversed(path_to(page)[:-1]) if guide_of(one.slug) is not None), None)
+        return (
+            '<section class="pw-gp-sec" aria-labelledby="pw-gp-first"><h2 class="pw-hs-h2" id="pw-gp-first">Before you buy</h2>'
+            f'<div class="pw-gp-go">{hs._link(f"{page_path(above)}#pw-gp-guide", joined(guide_of(above.slug).heading))}</div></section>'
+            if above is not None
+            else ""
+        )
     head = "".join(f'<th scope="col">{escape(name)}</th>' for name in guide.head)
     rows = "".join(f"<tr>{''.join(f'<td>{escape(joined(cell))}</td>' for cell in row)}</tr>" for row in guide.rows)
     said_by = f" From {guide.read_at}, read on {guide.read_on}." if guide.read_at else ""
@@ -434,7 +456,7 @@ def _part_of_group(page: CategoryPage, name: str) -> CategoryPage | None:
     """The page of a group's products, when one of this page's parts is it: "Lenovo laptops" of "Lenovo", "27 inch
     monitors" of "27-inch"."""
     first = name.partition(",")[0].replace("-", " ").lower()
-    for part in _shown_parts(open_children(page)):
+    for part in _shown_parts(open_parts(page)):
         rest = part.name.lower().removeprefix(first)
         if rest != part.name.lower() and rest[:1] in {" ", ""} and part.by in {"memory", "storage", "size", "brand"}:
             return part
@@ -635,24 +657,42 @@ def _how_html(page: CategoryPage, facts: CategoryFacts) -> str:
     )
 
 
+def _beside(page: CategoryPage, above: CategoryPage) -> list[CategoryPage]:
+    """The parts of `above` beside this one: the nearest to it in the tree's order under the same heading, in that order, then the
+    largest, the same heading's first."""
+    family = open_children(above)
+    place = {other.slug: at for at, other in enumerate(family)}
+    others = _shown_parts(other for other in family if other.slug != page.slug)
+    same = [other for other in others if other.by == page.by]
+    nearest = sorted(same, key=lambda other: abs(place[other.slug] - place.get(page.slug, 0)))[:NEAREST]
+    near = {other.slug for other in nearest}
+    largest = _by_count(same) + _by_count(other for other in others if other.by != page.by)
+    return [*(other for other in same if other.slug in near), *(other for other in largest if other.slug not in near)][:BESIDE]
+
+
 def _beside_html(page: CategoryPage) -> str:
-    """The pages beside this one: the same page's other parts, the same heading's first."""
+    """The pages beside this one, under the name of the page above; then those that say the same of another kind ("More black
+    lighting" under black wall lights); where both are few, also those beside the page above."""
     tree = category_tree()
     above = tree.pages.get(page.under)
     if above is None or not is_open(above, tree):
         return ""
-    others = [other for other in open_children(above) if other.slug != page.slug]
-    others = _shown_parts(others)
-    same = _by_count(other for other in others if other.by == page.by)
-    rest = _by_count(other for other in others if other.by != page.by)
-    shown = (same + rest)[:BESIDE]
-    if not shown:
-        return ""
-    return (
+    shown = _beside(page, above)
+    alike = _by_count(_shown_parts(open_kin(page)))[:BESIDE]
+    blocks = [(f"More {above.said}", [above, *shown])] if shown else []
+    family = tree.pages.get(above.under)
+    if family is not None:
+        own = own_words(page.said, above.said)
+        # The other page it is a part of comes first: black wall lights, of black outdoor wall lights.
+        alike = [*(other for other in _shown_parts(open_children(family)) if (page.slug, above.by) in tree.also.get(other.slug, ())), *alike]
+        if alike:
+            blocks.append((f"More {own} {family.said}" if page.by in _OF_A_THING else "More like this", alike))
+    return "".join(
         '<section class="pw-gp-sec">'
-        f'<h2 class="pw-hs-h2">{escape(f"More {above.said}")}</h2>'
-        f'<ul class="pw-gp-links">{_links_html([above, *shown])}</ul></section>'
-    )
+        f'<h2 class="pw-hs-h2">{escape(heading)}</h2>'
+        f'<ul class="pw-gp-links">{_links_html(pages)}</ul></section>'
+        for heading, pages in blocks
+    ) + (_beside_html(above) if len(shown) + len(alike) < FEW_BESIDE else "")
 
 
 def _cards_html(page: CategoryPage, facts: CategoryFacts) -> str:
@@ -692,7 +732,7 @@ def _head(page: CategoryPage, facts: CategoryFacts | None, *, number: int, index
     title, description = page_title(page, facts, number), page_description(page, facts)
     address = page_path(page) + (f"?page={number}" if number > 1 else "")
     return (
-        ("" if indexed else NOINDEX_META)
+        (LARGE_PICTURE_META if indexed else NOINDEX_META)
         + f"<title>{escape(title)}</title>"
         f'<meta name="description" content="{escape(description, quote=True)}">'
         f"{icon_links_html()}"
@@ -711,7 +751,7 @@ def render_list_page(page: CategoryPage, *, number: int = 1, facts: CategoryFact
     if number < 1 or number > (pages_of_list(facts) if facts.count else 1):
         return None
     crumbs, data = _crumbs(page)
-    parts = _shown_parts(open_children(page))
+    parts = _shown_parts(open_parts(page))
     name = page.name if number == 1 else f"{page.name}, page {number}"
     if not facts.count or facts.first is None:
         main = (
@@ -770,6 +810,17 @@ def department_line(count: int) -> str:
     return f"{kinds} from UK shops, listed as in stock and updated every night."
 
 
+def hub_title(name: str, kinds: list[str]) -> str:
+    """A department's title with the first of its kinds in the tree's order, as many as it holds: "Garden from UK shops" said nothing of
+    what is there. By the tree, not by tonight's counts, so that it does not change from one night to the next."""
+    for many in (4, 3, 2):
+        if len(kinds) >= many:
+            title = f"{name}: {', '.join(kinds[:many - 1])} and {kinds[many - 1]} from UK shops — {SITE_NAME}"
+            if len(title) <= 72:
+                return title
+    return f"{name} from UK shops — {SITE_NAME}"
+
+
 def render_department_hub(page: CategoryPage) -> str:
     """A department's page: its kinds, each with its parts, and their Recommended. So is the page of golf, inside the
     sports: its kinds stand in the tree's order, the clubs first, not by how many hats there are."""
@@ -793,7 +844,8 @@ def render_department_hub(page: CategoryPage) -> str:
         facts.kinds[kind.query].pick
         for kind in ordered
         if facts is not None and kind.query in facts.kinds and facts.kinds[kind.query].pick is not None
-    )[:8]
+    )
+    picks = picks[: PICKS_IN_A_ROW * min(2, len(picks) // PICKS_IN_A_ROW) or len(picks)]
     band = hs._band_html(hs.HomeFacts(prepared_at=facts.prepared_at, picks=picks), hs.PARTS_BUILT) if picks and facts else ""
     blocks, alone = [], []
     for kind in kinds:
@@ -820,14 +872,14 @@ def render_department_hub(page: CategoryPage) -> str:
             f'<ul class="pw-gp-links">{_links_html(shown)}</ul></section>'
         )
         blocks.insert(0 if most else len(blocks), rows)
-    title = f"{page.name} from UK shops — {SITE_NAME}"
+    title = hub_title(page.name, [kind.said for kind in kinds])
     named = ", ".join(kind.said for kind in ordered[:6])
     description = (
         f"{page.name} from UK shops: {named} and more, listed as in stock, each kind cheapest first with one mid-priced "
         "choice Recommended. Updated every night."
     )
     head = (
-        f"<title>{escape(title)}</title>"
+        f"{LARGE_PICTURE_META}<title>{escape(title)}</title>"
         f'<meta name="description" content="{escape(description, quote=True)}">'
         f"{icon_links_html()}{indexable_head_html(page_path(page), title=title, description=description, department=page.department)}{data}"
     )
@@ -849,11 +901,11 @@ def render_category_page(page: CategoryPage, *, number: int = 1) -> str | None:
 
 
 def feed_rows() -> list[tuple[str, str, str, date]]:
-    """The open pages for the feed that tells search engines of them (`seo.new_pages_xml`), the ones opened last first: address, title, what the
+    """The pages for the feed that tells search engines of them (`category_pages.pages_to_tell`, `seo.new_pages_xml`): address, title, what the
     page holds in its own figures, and the later of the day it opened and the night its products last changed."""
     changed = last_changed()
     rows = []
-    for page, opened in newest_first():
+    for page, opened in pages_to_tell():
         path, facts = page_path(page), known_facts(page.slug)
         days = [day for day in (opened, changed.get(path)) if day is not None]
         if days:

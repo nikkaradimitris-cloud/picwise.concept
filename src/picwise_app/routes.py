@@ -40,7 +40,7 @@ from picwise_search.price_words import asked  # noqa: E402
 from picwise_surface.category_facts import last_changed  # noqa: E402
 from picwise_surface.category_pages import PREFIX, batches_told, department_href_of, indexed_paths, indexed_paths_of, open_page  # noqa: E402
 from picwise_surface.category_view import feed_rows, render_category_page  # noqa: E402
-from picwise_surface.price_check import asks_for_a_sale, current_price_check, price_check_now, price_check_row, render_price_check  # noqa: E402
+from picwise_surface.price_check import asks_for_a_sale, current_price_check, price_check_csv, price_check_now, price_check_row, render_price_check  # noqa: E402
 from picwise_surface import price_drops  # noqa: E402
 from picwise_surface.seo import (  # noqa: E402
     GOOGLE_PROOF_PATH,
@@ -51,6 +51,7 @@ from picwise_surface.seo import (  # noqa: E402
     NEW_PAGES_PATH,
     OLD_ICON_FILE,
     OLD_ICON_PATH,
+    PRICE_CHECK_FILE_PATH,
     PRICE_CHECK_PATH,
     SITEMAP_PATH,
     declares_to_google,
@@ -62,7 +63,7 @@ from picwise_surface.seo import (  # noqa: E402
     sitemap_xml,
 )
 from picwise_surface.home_store import PART_ADDRESSES, PARTS_BUILT, home_store_on  # noqa: E402
-from picwise_surface.store_pages import dress_info_page, offer_page, render_offer_products, store_page  # noqa: E402
+from picwise_surface.store_pages import dress_info_page, home_row, offer_page, render_offer_products, store_page  # noqa: E402
 from picwise_surface import (  # noqa: E402
     render_about_page,
     render_affiliate_disclosure_page,
@@ -89,7 +90,7 @@ CATEGORY_CACHE_CONTROL = "public, max-age=600"
 # The list of one batch of those pages (`seo.batch_sitemap_path`).
 _BATCH_SITEMAP_RE = re.compile(r"/sitemap-([1-9]\d?)\.xml")
 # Beside the categories' pages, what answers a request for its headers alone.
-_HEAD_PATHS = frozenset({"/", "/robots.txt", GOOGLE_PROOF_PATH, INDEXNOW_PATH, SITEMAP_PATH, NEW_PAGES_PATH, PRICE_CHECK_PATH, *INDEXABLE_PATHS, *METHOD_PATHS})
+_HEAD_PATHS = frozenset({"/", "/robots.txt", GOOGLE_PROOF_PATH, INDEXNOW_PATH, SITEMAP_PATH, NEW_PAGES_PATH, PRICE_CHECK_PATH, PRICE_CHECK_FILE_PATH, *INDEXABLE_PATHS, *METHOD_PATHS})
 
 
 def _response(
@@ -174,7 +175,7 @@ def answer(environ: dict[str, object], start_response: StartResponse, local_app:
         # categories' open ones with them; while nothing is declared to Google, a page not found.
         check = current_price_check() if home_store_on() else None
         more = (*indexed_paths(), *((PRICE_CHECK_PATH,) if check is not None else ())) if home_store_on() else ()
-        changed = {**last_changed(), **({PRICE_CHECK_PATH: check.night} if check is not None else {})} if more else {}
+        changed = {**last_changed(), **{path: night for path, _title, _says, night in (*price_check_row(), *home_row())}} if more else {}
         body = sitemap_xml(more, changed).encode("utf-8")
         return _response("200 OK", "application/xml; charset=utf-8", body, start_response)
 
@@ -185,14 +186,22 @@ def answer(environ: dict[str, object], start_response: StartResponse, local_app:
             body = sitemap_xml(paths, last_changed(), whole=False).encode("utf-8")
             return _response("200 OK", "application/xml; charset=utf-8", body, start_response)
 
-    if path == NEW_PAGES_PATH and declares_to_google() and home_store_on() and (feed := new_pages_xml([*price_check_row(), *feed_rows()])):
-        # The same pages as a feed, the ones opened last first after the night's price check, whose hub is told when it changes.
+    if path == NEW_PAGES_PATH and declares_to_google() and home_store_on() and (feed := new_pages_xml([*price_check_row(), *home_row(), *feed_rows()])):
+        # The same pages as a feed, the ones opened last first after the night's price check and the home page, whose hub is told when it changes.
         return _response("200 OK", "application/atom+xml; charset=utf-8", feed.encode("utf-8"), start_response)
 
     if path == PRICE_CHECK_PATH and home_store_on() and (check := price_check_now()) is not None:
         # What the prices of UK shops did in 30 nights; on a night without its figures, a page not found.
         body = render_price_check(check).encode("utf-8")
         return _response("200 OK", "text/html; charset=utf-8", body, start_response, cache_control=CATEGORY_CACHE_CONTROL)
+
+    if path == PRICE_CHECK_FILE_PATH and home_store_on() and (check := price_check_now()) is not None:
+        # Its figures by department, a file to keep: no page of Google's, which has the page itself.
+        body = price_check_csv(check).encode("utf-8")
+        name = f"picwise-uk-price-check-{check.night.isoformat()}.csv"
+        start_response("200 OK", [("Content-Type", "text/csv; charset=utf-8"), ("Content-Length", str(len(body))), ("Content-Disposition", f'attachment; filename="{name}"'),
+                                  ("Cache-Control", CATEGORY_CACHE_CONTROL), NOINDEX_HEADER, *SECURITY_HEADERS])
+        return [body]
 
     if path == "/":
         # Honour an inbound purchase-intent query: a visitor arriving from Google

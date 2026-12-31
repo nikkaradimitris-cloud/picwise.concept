@@ -13,11 +13,13 @@ no page: figures of a few nights say nothing.
 """
 from __future__ import annotations
 
+import csv
+import io
 import json
 import statistics
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from functools import lru_cache
 from html import escape
 from pathlib import Path
@@ -31,7 +33,7 @@ from . import home_store as hs
 from .category_facts import Listed, known_facts
 from .category_pages import CategoryPage, department_href_of, open_pages, page_path, path_to
 from .photo_sizes import at_width
-from .seo import PRICE_CHECK_PATH, canonical_url, declares_to_google, icon_links_html, indexable_head_html
+from .seo import LARGE_PICTURE_META, PRICE_CHECK_FILE_PATH, PRICE_CHECK_PATH, SITE_NAME, canonical_url, declares_to_google, icon_links_html, indexable_head_html
 from .shop_names import shop_display_name
 
 _ENOUGH = 200
@@ -278,7 +280,9 @@ def asks_for_a_sale(query: str) -> bool:
 
 # ---- the page ----
 _TITLE = "UK price check: what shops\u2019 prices did in 30 nights"
-_JANUARY_TITLE = "Are the January sales cheaper than Black Friday? UK price check"
+_NIGHTS_NAME = "UK price check: the last 30 nights"
+_JANUARY_QUESTION = "Are the January sales cheaper than Black Friday?"
+_JANUARY_TITLE = f"{_JANUARY_QUESTION} UK price check"
 
 
 def _share(part: int, whole: int) -> str:
@@ -348,14 +352,24 @@ def _sales_are_on(figures: Mapping[str, Any] | None, night: date) -> bool:
     return bool(figures and figures.get("products")) and (night - date.fromisoformat(str(figures["now"]))).days <= _JANUARY_NIGHTS
 
 
-def _january_html(figures: Mapping[str, Any] | None, night: date) -> str:
+def _january_answer_html(figures: Mapping[str, Any], cls: str = "") -> str:
+    """The answer to January's question in one paragraph, and its three parts drawn."""
+    whole, cheaper, dearer = int(figures["products"]), int(figures["cheaper"]), int(figures["dearer"])
+    lead = "For most things, no." if whole - cheaper - dearer > whole / 2 else "For some things."
+    return (
+        f"<p{cls}>{lead} On {_day('now', figures)} we checked {whole:,} products in {int(figures['shops']):,} shops against their lowest price from Black "
+        f"Friday to Cyber Monday. {_share(cheaper, whole)} cost less{_of_one_shop(figures, 'cheaper')}, and {_share(dearer, whole)} cost "
+        f"more{_of_one_shop(figures, 'dearer')}. The rest cost the same.</p>"
+        f"{_split_html(whole, cheaper, dearer)}"
+    )
+
+
+def _january_html(figures: Mapping[str, Any] | None, night: date, *, answered: bool = False) -> str:
     """Tonight's sales against Black Friday, the question of every January: figures of one count of the memory of prices, told
-    with their day, by department, with what they leave out."""
+    with their day, by department, with what they leave out. `answered`: the page's head has the question and its answer already."""
     if not figures or not figures.get("products"):
         return ""
-    whole, cheaper, dearer = int(figures["products"]), int(figures["cheaper"]), int(figures["dearer"])
     on = _sales_are_on(figures, night)
-    lead = "For most things, no." if whole - cheaper - dearer > whole / 2 else "For some things."
     since = figures.get("since_christmas") or {}
     still = int(since.get("shops_still") or 0)
     began = (
@@ -400,11 +414,8 @@ def _january_html(figures: Mapping[str, Any] | None, night: date) -> str:
     )
     return (
         '<section class="pw-gp-sec" aria-labelledby="pw-pc-january"><h2 class="pw-hs-h2" id="pw-pc-january">'
-        f'{"Are" if on else "Were"} the January sales cheaper than Black Friday?</h2>'
-        f"<p>{lead} On {_day('now', figures)} we checked {whole:,} products in {int(figures['shops']):,} shops against their lowest price from Black "
-        f"Friday to Cyber Monday. {_share(cheaper, whole)} cost less{_of_one_shop(figures, 'cheaper')}, and {_share(dearer, whole)} cost "
-        f"more{_of_one_shop(figures, 'dearer')}. The rest cost the same.</p>"
-        f"{_split_html(whole, cheaper, dearer)}{table}{began}"
+        + ("The January sales by department</h2>" if answered else f'{_JANUARY_QUESTION if on else _JANUARY_QUESTION.replace("Are", "Were", 1)}</h2>{_january_answer_html(figures)}')
+        + f"{table}{began}"
         '<p class="pw-gp-small">Products listed on all those days, each counted once whatever its sizes. Car tyres have their line but are '
         "not in the total: their prices move every day. One shop\u2019s sale can make a department\u2019s figure. Codes typed at the till are not "
         "in it, and the largest chains are not among the shops PicWise reads.</p></section>"
@@ -509,6 +520,68 @@ def price_check_row() -> list[tuple[str, str, str, date]]:
     return [(PRICE_CHECK_PATH, f"{title} — PicWise", description, check.night)]
 
 
+_FILE_COLUMNS = ("measure", "counted", "from", "to", "department", "followed", "lower", "higher", "median_fall_percent", "median_rise_percent", "source")
+
+
+def price_check_csv(check: PriceCheck) -> str:
+    """The page's figures by department as a table: for whoever writes of them and would rather count than copy. The page's own counts
+    under the page's own names, and on each row where it comes from; no shop and no product is named in it."""
+    source = f"PicWise UK price check, {check.night.day} {check.night:%B %Y}, {canonical_url(PRICE_CHECK_PATH)}"
+    rows: list[tuple[object, ...]] = []
+
+    def add(measure: str, counted: str, start: object, end: object, name: str, followed: int, lower: int, higher: int, fall: float | None = None, rise: float | None = None) -> None:
+        typical = ("" if percent is None else f"{percent:.0f}" for percent in (fall, rise))
+        rows.append((measure, counted, start, end, name, followed, lower, higher, *typical, source))
+
+    nights = ("Prices in the last 30 nights", "products", check.night - timedelta(days=29), check.night)
+    for row in check.departments:
+        add(*nights, row.name, row.products, row.down, row.up, row.fall, row.rise)
+    add(*nights, "All products", check.products, check.down, check.up)
+    january = _january_sales()
+    if january and january.get("products"):
+        _of_kinds, names = _departments()
+        sales = ("January sales against the lowest price from Black Friday to Cyber Monday", "products", january["friday"], january["now"])
+        for slug, followed, lower, higher in january.get("departments") or ():
+            if slug in names:
+                add(*sales, names[slug], followed, lower, higher)
+        add(*sales, "All but car tyres", int(january["products"]), int(january["cheaper"]), int(january["dearer"]))
+        since = january.get("since_christmas") or {}
+        shops = ("Shops that changed a price since the week before Christmas", "shops", january["before_christmas"], january["now"])
+        for slug, followed, lower, higher in since.get("trades") or ():
+            if slug in names:
+                add(*shops, names[slug], followed, lower, higher)
+        if since:
+            add(*shops, "All but car tyres", int(since["shops"]), int(since["shops_cheaper"]), int(since["shops_dearer"]))
+    written = io.StringIO()
+    table = csv.writer(written)
+    table.writerow(_FILE_COLUMNS)
+    table.writerows(rows)
+    return written.getvalue()
+
+
+def _said_to_google(check: PriceCheck, title: str, description: str) -> str:
+    """The page and its table, as schema.org writes them: what the search of data sets reads (Google's guide to `Dataset`)."""
+    page = {
+        "@type": "WebPage", "name": title, "url": canonical_url(PRICE_CHECK_PATH), "description": description,
+        "dateModified": check.prepared_at.isoformat(), "inLanguage": "en-GB",
+    }
+    table = {
+        "@type": "Dataset", "name": "UK price check: what the prices of UK shops did, by department", "url": canonical_url(PRICE_CHECK_PATH),
+        "description": (
+            f"How many of the {check.products:,} products that PicWise follows in {check.shops:,} UK shops cost less or more tonight than the last price their "
+            "shop kept for a week or more, by department, with the typical fall and rise in percent; and the January sales against the lowest price of the "
+            "Black Friday weekend. Counted every night from the prices the shops list."
+        ),
+        "creator": {"@type": "Organization", "name": SITE_NAME, "url": canonical_url("/")},
+        "dateModified": check.prepared_at.isoformat(), "isAccessibleForFree": True, "inLanguage": "en-GB", "spatialCoverage": "United Kingdom",
+        "temporalCoverage": f"{check.night - timedelta(days=29)}/{check.night}",
+        "variableMeasured": ["Products followed", "Prices that came down", "Prices that went up", "Median fall, percent", "Median rise, percent"],
+        "distribution": {"@type": "DataDownload", "encodingFormat": "text/csv", "contentUrl": canonical_url(PRICE_CHECK_FILE_PATH)},
+    }
+    said = json.dumps({"@context": "https://schema.org", "@graph": [page, table]}, ensure_ascii=False, separators=(",", ":"))
+    return said.replace("<", "\\u003c")
+
+
 def render_price_check(check: PriceCheck) -> str:
     """The page, of tonight's price check."""
     day = f"{check.night.day} {check.night:%B %Y}"
@@ -518,14 +591,29 @@ def render_price_check(check: PriceCheck) -> str:
     )
     falls = "".join(_fall_html(fall) for fall in check.falls)
     more = "more prices went up than came down" if check.up > check.down else "more prices came down than went up"
-    sales = _january_html(_january_sales(), check.night)
+    january = _january_sales()
+    asked = _sales_are_on(january, check.night)
+    sales = _january_html(january, check.night, answered=asked)
     title, description = _title_and_description(check)
+    if asked and january is not None:
+        # While the sales are on, the page opens with their question and its answer, as its title does: who comes to it asks that.
+        top = (
+            f'<header class="pw-gp-head"><h1 class="pw-hs-h1">{_JANUARY_QUESTION}</h1>'
+            + _january_answer_html(january, ' class="pw-gp-facts"')
+            + f'<p class="pw-gp-note">Updated {escape(day)}.</p></header>{sales}'
+            f'<section class="pw-gp-sec" aria-labelledby="pw-pc-nights"><h2 class="pw-hs-h2" id="pw-pc-nights">{_NIGHTS_NAME}</h2>'
+            f"<p>{escape(lead)} In short, {more}.</p>{_bars_html(check)}</section>"
+        )
+    else:
+        top = (
+            f'<header class="pw-gp-head"><h1 class="pw-hs-h1">{_NIGHTS_NAME}</h1>'
+            f'<p class="pw-gp-facts">{escape(lead)}</p><p class="pw-gp-note">Updated {escape(day)}. In short, {more}.</p></header>'
+            f"{_bars_html(check)}{sales}"
+        )
     main = (
         '<div class="pw-gp"><nav class="pw-gp-crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li>'
         '<li aria-current="page">UK price check</li></ol></nav>'
-        '<header class="pw-gp-head"><h1 class="pw-hs-h1">UK price check: the last 30 nights</h1>'
-        f'<p class="pw-gp-facts">{escape(lead)}</p><p class="pw-gp-note">Updated {escape(day)}. In short, {more}.</p></header>'
-        f"{_bars_html(check)}{sales}"
+        f"{top}"
         '<section class="pw-gp-sec" aria-labelledby="pw-pc-real"><h2 class="pw-hs-h2" id="pw-pc-real">Is the fall real?</h2>'
         f"<p>{check.back:,} of the {check.down:,} falls ({_share(check.back, check.down)}) only bring back a price the product already had "
         "earlier in the same 30 nights: it went up first, then came down. Before you trust a sale tag, look at the weeks before it. "
@@ -547,18 +635,14 @@ def render_price_check(check: PriceCheck) -> str:
         f"<li>\u201cTypical\u201d is the middle change of its department. In the list, no more than {_OF_A_SHOP} products of a shop and {_OF_A_KIND} of a "
         f"kind, none under £10, and no fall over {_TOO_GOOD:.0f}%: one that large is as likely a mistake as a sale.</li>"
         "<li>The shops are the ones PicWise reads, not every shop in the UK.</li></ul>"
-        f"<p>You may quote these figures with a link to this page, as \u201cPicWise UK price check, {escape(day)}\u201d. They change every night.</p></section></div>"
+        f"<p>You may quote these figures with a link to this page, as \u201cPicWise UK price check, {escape(day)}\u201d. They change every night. "
+        f'<a href="{PRICE_CHECK_FILE_PATH}" download>The figures by department for a spreadsheet (CSV)</a></p></section></div>'
     )
-    data = json.dumps(
-        {"@context": "https://schema.org", "@type": "WebPage", "name": title, "url": canonical_url(PRICE_CHECK_PATH),
-         "description": description, "dateModified": check.prepared_at.isoformat(), "inLanguage": "en-GB"},
-        ensure_ascii=False, separators=(",", ":"),
-    ).replace("<", "\\u003c")
     head = (
-        f"<title>{escape(title)} — PicWise</title>"
+        f"{LARGE_PICTURE_META}<title>{escape(title)} — PicWise</title>"
         f'<meta name="description" content="{escape(description, quote=True)}">'
         f"{icon_links_html()}{indexable_head_html(PRICE_CHECK_PATH, title=title, description=description)}"
-        f'<script type="application/ld+json">{data}</script>'
+        f'<script type="application/ld+json">{_said_to_google(check, title, description)}</script>'
         if declares_to_google()
         else ""
     )
@@ -585,6 +669,7 @@ PRICE_CHECK_STYLES = (
     ".pw-pc-table tbody th{height:48px;padding:0;border-top:1px solid var(--hs-line);font-size:14px;font-weight:600;color:var(--hs-ink);vertical-align:middle;}"
     ".pw-pc-table th+td,.pw-pc-table th+th{text-align:right;padding-left:8px;font-variant-numeric:tabular-nums;}"
     ".pw-pc-table thead th{white-space:normal;vertical-align:bottom;}"
+    ".pw-gp-sec .pw-pc-bars{margin-left:0;margin-right:0;}"
     "@media (max-width:699px){.pw-pc-bars{margin-left:14px;margin-right:14px;}.pw-pc-table{font-size:13px;}.pw-pc-table thead th{font-size:11px;}}"
     ".pw-pc-table a{color:inherit;}"
     ".pw-gp-item a.pw-pc-more{display:block;border:0;padding:0;margin:-6px 0 12px 92px;min-height:0;font-size:14px;line-height:24px;color:var(--hs-acc);}"

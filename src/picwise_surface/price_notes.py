@@ -36,8 +36,19 @@ def _money(pence: int, currency: str, *, whole: bool = False) -> str:
     return f"{sign}{amount}" if sign else f"{amount} {currency}".strip()
 
 
+# Nearer than this, a day needs no year beside it: "since 16 Dec", read on 2 January, is last month's. With the year said whenever it was
+# another, every price that moved in December would have carried "2026" all January, and the longest would have broken its chip in two lines
+# where four cards are narrowest (drawn on 31 December 2026 as the cards would look on 2 January).
+_YEAR_SAID_FROM_DAYS = 300
+
+
+def year_words(day: date, today: date) -> str:
+    """" 2027" where the day would be taken for another without it, else ""."""
+    return f" {day.year}" if day.year != today.year and abs((today - day).days) >= _YEAR_SAID_FROM_DAYS else ""
+
+
 def _day(day: date, night: date) -> str:
-    return f"{day.day} {day:%b}" + ("" if day.year == night.year else f" {day.year}")
+    return f"{day.day} {day:%b}{year_words(day, night)}"
 
 
 def _days(start: date, end: date, night: date) -> str:
@@ -97,10 +108,8 @@ def _extreme(runs: tuple[PriceRun, ...], pence: int, night: date) -> str:
 
 def _facts_html(note: PriceNote, price: str) -> str:
     if note.kind == SAME:
-        return (
-            f'<p class="pw-ph-f"><b>{escape(price)}</b> on each of the last {note.nights} '
-            f'{"night" if note.nights == 1 else "nights"} it was listed.</p>'
-        )
+        when = "the one night" if note.nights == 1 else f"each of the last {note.nights} nights"
+        return f'<p class="pw-ph-f"><b>{escape(price)}</b> on {when} it was listed.</p>'
     prices = [run.pence for run in note.runs]
     low, high = min(prices), max(prices)
     if low == high:
@@ -151,7 +160,7 @@ def price_note_html(note: PriceNote | None, *, shop: str, price: str, slot: bool
         'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>'
         "</summary>"
         '<div class="pw-ph-pop">'
-        f'<p class="pw-ph-h">Price {shop_words}, last {span} {"night" if span == 1 else "nights"}</p>'
+        f'<p class="pw-ph-h">Price {shop_words}, last {"night" if span == 1 else f"{span} nights"}</p>'
         f"{_chart_svg(note.runs, note.night, flat=note.kind == SAME)}"
         f"{_facts_html(note, price)}"
         + ('<p class="pw-ph-n">A gap is a night the shop did not list it.</p>' if gaps else "")

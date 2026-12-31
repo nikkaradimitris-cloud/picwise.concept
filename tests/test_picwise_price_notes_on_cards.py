@@ -34,7 +34,7 @@ for path in (HERE, ROOT, ROOT / "src"):
 
 import test_picwise_design_2026_10_31 as design  # noqa: E402
 from picwise_providers.price_history import DOWN, SAME, UP, WATCH, PriceNote, PriceNotes, PriceRun  # noqa: E402
-from picwise_surface import reference  # noqa: E402
+from picwise_surface import price_notes, reference  # noqa: E402
 from picwise_surface.price_notes import PRICE_NOTE_STYLES, price_note_html  # noqa: E402
 
 NIGHT = date(2026, 12, 13)
@@ -101,6 +101,14 @@ class ChipTests(unittest.TestCase):
         self.assertIn("£54.99 on each of the last 12 nights it was listed.", _text(html))
         self.assertIn("Price at Fixture Store One, last 12 nights", _text(html))
 
+    def test_a_price_of_one_night_is_said_in_plain_english(self) -> None:
+        note = PriceNote(kind=SAME, night=NIGHT, currency="GBP", nights=1, runs=(PriceRun(NIGHT, NIGHT, 1, 0, "GBP"),))
+        words = _text(price_note_html(note, shop="Fixture Store One", price="£149.00"))
+        self.assertIn("= Same price for 1 night", words)
+        self.assertIn("Price at Fixture Store One, last night", words)
+        self.assertIn("£149.00 on the one night it was listed.", words)
+        self.assertNotIn("last 1 night", words)
+
     def test_a_price_that_moved_with_none_kept_seven_nights_is_grey_with_no_arrow(self) -> None:
         note = PriceNote(kind=WATCH, night=NIGHT, currency="GBP", nights=5,
                          runs=(PriceRun(date(2026, 12, 9), date(2026, 12, 11), 3, 10000, "GBP"),
@@ -125,6 +133,25 @@ class ChipTests(unittest.TestCase):
         self.assertIn("A gap is a night the shop did not list it.", _text(html))
         self.assertIn("Price at the shop, last 14 nights", _text(html))
         self.assertEqual(_chart_path(html).count("M"), 2)
+
+    def test_in_january_a_december_night_is_said_without_its_year(self) -> None:
+        # Within 30 nights no day is taken for another year's.
+        night = date(2027, 1, 2)
+        note = PriceNote(
+            kind=DOWN, night=night, currency="GBP", change_pence=131642, since=date(2026, 12, 17),
+            runs=(PriceRun(date(2026, 12, 4), date(2026, 12, 16), 13, 292842, "GBP"), PriceRun(date(2026, 12, 17), night, 17, 161200, "GBP")),
+        )
+        html = price_note_html(note, shop="Fixture Store One", price="£1,612.00")
+        self.assertEqual(_text(re.search(r"<summary.*?</summary>", html, re.S).group(0)), "▼ Price down £1,316.42 since 17 Dec")
+        self.assertIn("Highest £2,928.42 (4–16 Dec)", _text(html))
+        self.assertNotIn("2026", html)
+        self.assertEqual(price_notes._days(date(2026, 12, 28), date(2027, 1, 2), night), "28 Dec – 2 Jan")
+
+    def test_the_year_is_said_where_a_day_would_be_taken_for_another(self) -> None:
+        today = date(2027, 1, 2)
+        for day, said in ((date(2027, 12, 31), ""), (date(2026, 12, 31), ""), (date(2026, 1, 5), " 2026"), (date(2028, 1, 1), " 2028"), (date(2099, 12, 31), " 2099")):
+            self.assertEqual(price_notes.year_words(day, today), said, day)
+        self.assertEqual(price_notes.year_words(date(2027, 1, 31), date(2026, 12, 31)), "")
 
     def test_no_note_is_nothing_or_the_line_kept(self) -> None:
         self.assertEqual(price_note_html(None, shop="x", price="£1"), "")
