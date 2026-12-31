@@ -685,6 +685,89 @@ def _contrast(words: str, behind: str) -> float:
     return (high + 0.05) / (low + 0.05)
 
 
+class BesideTests(unittest.TestCase):
+    """What a page leads to beside its own parts: its neighbours in the tree, not the same largest twelve under every page
+    of a department (31 December 2026: 137 of 899 pages had no link but their parent's or one more)."""
+
+    _SIZES = [f"{inch} inch tyres" for inch in range(13, 23)]
+    _MAKERS = ["Avon", "Barum", "Cooper", "Dunlop", "Falken", "General", "Hankook", "Kumho"]
+
+    def setUp(self) -> None:
+        def page(name: str, under: str = "", by: str = "type", **more: object) -> dict[str, object]:
+            slug = name.lower().replace(" ", "-")
+            return {"slug": slug, "name": name, "query": slug.replace("-", " "), "under": under, "by": by, **more}
+
+        category_pages.set_tree_for_tests(tree_from({"open": 1, "pages": [
+            {"slug": "tyres", "name": "Tyres", "department": "tyres"},
+            page("Winter tyres", "tyres"),
+            *(page(name, "tyres", "size") for name in self._SIZES),
+            *(page(f"{maker} tyres", "tyres", "brand") for maker in self._MAKERS),
+            {"slug": "lighting", "name": "Lighting", "department": "lighting"},
+            page("Wall lights", "lighting"), page("Table lamps", "lighting"), page("Floor lamps", "lighting"),
+            page("Desk lamps", "lighting"), page("Spotlights", "lighting"),
+            page("Black wall lights", "wall-lights", "colour"), page("White wall lights", "wall-lights", "colour"),
+            page("Black table lamps", "table-lamps", "colour"), page("LED wall lights", "wall-lights"),
+            page("LED table lamps", "table-lamps"), page("Black floor lamps", "floor-lamps", "colour", batch=2),
+        ]}))
+        self.addCleanup(category_pages.set_tree_for_tests, None)
+        category_pages.reset_counts_for_tests()
+        self.addCleanup(category_pages.reset_counts_for_tests)
+
+    def _blocks(self, slug: str) -> dict[str, list[str]]:
+        page = category_pages.open_page(slug)
+        blocks = category_view._beside_html(page).split("</section>")[:-1]
+        return {
+            html.unescape(re.search(r"<h2[^>]*>(.*?)</h2>", block).group(1)): re.findall(r'<li><a href="/uk/([^"]+)/">', block)
+            for block in blocks
+        }
+
+    def test_the_nearest_of_its_own_heading_come_first(self) -> None:
+        shown = self._blocks("16-inch-tyres")["More tyres"]
+        self.assertEqual(shown[:7], ["tyres", "13-inch-tyres", "14-inch-tyres", "15-inch-tyres", "17-inch-tyres", "18-inch-tyres", "19-inch-tyres"])
+        # Then the rest of the sizes and, up to twelve, the other headings.
+        self.assertEqual(shown[7:10], ["20-inch-tyres", "21-inch-tyres", "22-inch-tyres"])
+        self.assertEqual(len(shown), 1 + category_view.BESIDE)
+
+    def test_the_largest_fill_the_places_left(self) -> None:
+        for number, slug in enumerate(category_pages.category_tree().pages, start=5):
+            category_pages.note_count(slug, number, "tonight")
+        category_pages.note_count("hankook-tyres", 900, "tonight")
+        category_pages.note_count("kumho-tyres", 800, "tonight")
+        shown = self._blocks("avon-tyres")["More tyres"]
+        self.assertEqual(shown[:7], ["tyres", "barum-tyres", "cooper-tyres", "dunlop-tyres", "falken-tyres", "general-tyres", "hankook-tyres"])
+        self.assertEqual(shown[7], "kumho-tyres")
+
+    def test_every_page_is_led_to_by_several_of_those_beside_it(self) -> None:
+        led: dict[str, int] = {}
+        for page in category_pages.open_pages():
+            if page.under == "tyres":
+                for slug in self._blocks(page.slug)["More tyres"]:
+                    led[slug] = led.get(slug, 0) + 1
+        for page in category_pages.open_pages():
+            if page.under == "tyres":
+                self.assertGreaterEqual(led.get(page.slug, 0), 3, page.slug)
+
+    def test_a_page_leads_to_those_that_say_the_same_of_another_kind(self) -> None:
+        blocks = self._blocks("black-wall-lights")
+        self.assertEqual(blocks["More wall lights"], ["wall-lights", "white-wall-lights", "led-wall-lights"])
+        # Black floor lamps wait for their batch.
+        self.assertEqual(blocks["More black lighting"], ["black-table-lamps"])
+        # "More LED lighting" would do, "more with drawers furniture" not: a colour and a material alone are said so.
+        self.assertEqual(self._blocks("led-wall-lights")["More like this"], ["led-table-lamps"])
+        self.assertNotIn("More like this", self._blocks("white-wall-lights"))
+
+    def test_where_few_stand_beside_it_those_beside_the_page_above(self) -> None:
+        blocks = self._blocks("black-table-lamps")
+        self.assertEqual(list(blocks), ["More table lamps", "More black lighting", "More lighting"])
+        self.assertEqual(blocks["More lighting"], ["lighting", "wall-lights", "floor-lamps", "desk-lamps", "spotlights"])
+
+    def test_one_with_too_few_products_is_not_led_to(self) -> None:
+        category_pages.note_count("black-table-lamps", 2, "tonight")
+        category_pages.note_count("15-inch-tyres", 1, "tonight")
+        self.assertNotIn("More black lighting", self._blocks("black-wall-lights"))
+        self.assertNotIn("15-inch-tyres", self._blocks("16-inch-tyres")["More tyres"])
+
+
 class ReadableTests(unittest.TestCase):
     """Google's own test of `/uk/winter-tyres/` (26/12/2026) gave 97 of 100 for reading: the grey of "The shop
     gives no description of this product." was 3.5 to 1 on its white card and the green of "Price down" 4.49 on
