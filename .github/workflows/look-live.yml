@@ -1,7 +1,7 @@
 # What a visitor reads on the live site, asked from GitHub's runner: before and after a release. Read-only; no key, no
 # server, no shop's link. Run again: change the "Run" line and push claude/look-live.
 #
-# Run: 31/12 06:10: what people type in January
+# Run: 31/12 06:17: rings for whom
 name: The live site, as a visitor reads it (read-only)
 on:
   push:
@@ -18,4 +18,4 @@ jobs:
         with:
           persist-credentials: false
       - run: >-
-          python3 deployment/server/look_live.py "dehumidifier" "treadmill" "yoga mat" "dumbbells" "gym leggings" "2027 diary" "calendar 2027" "storage boxes" "bedding" "puffer jacket" "suitcase" "oil filled radiator" "gaming chair" "gaming laptop" "macbook air" "airpods pro" "ps5 controller" "xbox series x" "steam deck" "kindle" "ring doorbell" "security camera" "robot vacuum" "steam mop" "slow cooker" "blender" "microwave" "coffee table" "corner sofa" "bunk bed" "king size mattress" "chest of drawers" "bookcase" "tv unit" "curtains" "rug" "led strip lights" "lawn mower" "garden furniture" "hot tub" "trampoline" "electric scooter" "electric bike" "car seat" "pram" "school shoes" "wedding dress" "prom dress" "engagement ring" "gold chain" "omega watch" "apple watch" "fitbit" "garmin watch" "bluetooth speaker" "impact driver" "tool box" "ladder" "pressure washer" "winter tyres 205 55 r16" "mens gold ring" "silver necklace" "chanel perfume" "dior sauvage" "ugg slippers" "crocs" "vans trainers" "adidas samba" "nike air force 1" "new balance 530" "dr martens" "converse" "levis 501" "cargo trousers" "jumper" "winter coat women" "mens winter coat" "wellies" "ski jacket" "hot water bottle" "electric heater" "heated airer" "projector" "printer ink" "usb c charger" "iphone 17 case" "ssd 1tb" "graphics card" "gaming monitor" "standing desk" "desk lamp" "floor lamp" "ceiling light" "mirror" "bedside table" "ottoman bed" "single bed" "kids bed" "toy story" "lego technic" "jigsaw puzzle" "board games" "nerf gun" "paddling pool"
+          python3 deployment/server/look_live.py "mens ring" "mens gold ring" "mens wedding ring" "gold ring" "mens signet ring" "9ct gold ring" "womens gold ring" "gold wedding ring" "ring for men" "mens silver ring" "mens bracelet" "mens necklace" "mens watch" "womens watch" "mens shoes" "womens shoes" "mens perfume" "womens perfume" "kids shoes" "boys t shirt" "girls dress" "baby toys"
