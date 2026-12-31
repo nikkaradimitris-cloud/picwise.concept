@@ -194,12 +194,13 @@ class TheSearchTests(_Switched, price_first._PageMixin, unittest.TestCase):
         self.assertIn("Drum Vacuum Cleaner", page)
         self.assertIn("PicWise could not match: robot", _visible_text(page))
 
-    def test_on_a_broader_kind_with_none_either_offers_the_usual_searches(self) -> None:
+    def test_on_a_broader_kind_with_none_either_leads_to_its_department(self) -> None:
         self._serve(price_first._PageMixin._kettles(self, [20, 30, 40]))
         os.environ[SWITCH_ENV] = "on"
         page = self._page("robot vacuum")
-        self.assertIn("No products found for \u201crobot vacuum\u201d.", _visible_text(page))
-        self.assertEqual(_try_links(page), ["wardrobe", "laptop"])
+        self.assertIn("No products found for \u201crobot vacuum\u201d. PicWise has none in stock from its UK shops today.", _visible_text(page))
+        self.assertEqual(_try_links(page), [])
+        self.assertIn('href="/uk/home-appliances/"', page)
         self.assertEqual(resolve_live_search("robot vacuum").provider_feed_try_first, "")
 
     def test_the_file_turned_on_does_what_the_environment_s_word_does(self) -> None:
