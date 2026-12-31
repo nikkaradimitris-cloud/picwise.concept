@@ -170,9 +170,9 @@ def _found(answer: Any) -> bool:
 
 def _left_out_no_word(answer: Any) -> bool:
     """Whether no word of the search is said by a few of its products alone: "super mario 3 hat" was 456 hats, one of them Mario's, and the page
-    of "super mario 3" (look 202, 31 December 2026). A "golf vest" is a gilet that says "vest" or not."""
+    of "super mario 3" (look 202, 31 December 2026). A "golf vest" is a gilet that says "vest" or not: three of its sixteen do."""
     total = int(getattr(answer, "provider_feed_total_count", 0) or 0)
-    return all(4 * count >= total for _word, count in getattr(answer, "provider_feed_partially_matched_terms", ()) or ())
+    return all(10 * count >= total for _word, count in getattr(answer, "provider_feed_partially_matched_terms", ()) or ())
 
 
 def _is_the_maker_s(query: str, answer: Any) -> bool:

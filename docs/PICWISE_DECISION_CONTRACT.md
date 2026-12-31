@@ -965,7 +965,7 @@ could not ask well, "vitamins" showed perfume, and "quilt cover" and "car cover"
 50. **Which of a word's kinds comes first** (`several_kinds._first_kind_first`): those of the maker the search opens with ("intel core i5" is a
     processor before the laptops that have one), then the kind the shops have most rows of; but one or two products alone give way to a kind of
     four times as many: "super mario" had opened with one pair of shoes, listed in seventy sizes, before its twelve games. A kind of whose products
-    fewer than one in four say a word of the search is not offered ("super mario 3 hat": 456 hats, one of them Mario's); and a number that nothing
+    fewer than one in ten say a word of the search is not offered ("super mario 3 hat": 456 hats, one of them Mario's); and a number that nothing
     of the name has is left out and said so: "super mario 3" shows what "super mario" does, and "could not match: 3".
 
 Pinned by `tests/test_picwise_everyday_words.py` (37 too), `tests/test_picwise_first_cards.py`, `tests/test_picwise_whom_it_is_for.py` and
