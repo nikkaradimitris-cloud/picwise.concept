@@ -1019,3 +1019,10 @@ Since 2026-12-31 (seen on the live page as a phone draws it: with no VR headset 
 stock, Gaming and Sports & outdoors stood with three tiles and an empty half row) these two have a
 reserve as well, Headphones and Trainers, kinds the page names already; and a grid left with an odd
 number of tiles on a phone is drawn as a row to swipe, whatever is missing (`_section_html`).
+
+### 12.5 A page that is not there
+
+An address without a page answers 404 in the store's dress since 2026-12-31 (`store_pages.render_missing_page`): the
+header with the search box and the departments' row, its words as they were, and "Browse by department" with the open
+departments, as under a search that finds nothing. It was the one page left in the first design, with no way on but the
+home page. An address that names a file (`/wp-login.php`), which only scanners ask for, gets the small page as before.
