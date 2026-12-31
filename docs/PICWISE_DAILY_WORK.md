@@ -337,6 +337,13 @@ follows, what brings people, the pages Google has still to read, the letters to 
    theirs after one approval of the site, for a part of the commission. Read their terms (whether a site with Awin's own feeds may use them, what they ask of a
    site) when 200 visits a week come; the account, the disclosure's words and the money are his.
 
+9. **Pinterest publishing by itself from a feed of ours** (written 31/12; read that day in its own help, "Auto-publish Pins from your RSS feed"): for a business account whose site is
+   claimed it makes a pin of each new item of the site's RSS 2.0 feed (not Atom, so not `/new-pages.xml`) within 24 hours, the oldest first, up to 200 a day, as many feeds and boards as
+   we like, free, and outside Metricool's 20 a month; the picture is the item's `<enclosure>`, the link must be to the claimed site. What it needs: his claim (item 10 of «FOR HIS NEXT
+   MESSAGE»), a feed whose items come out a few a day, a picture for each page by the template of January's photo pins (`templates/build_pins.py`; photos of shops the account is joined
+   to, no price), his «ναι» to the pictures and one more step in his account. **Not before January's twelve photo pins say whether anyone sees them** (4 to 16/1, read in Metricool on
+   17/1): 50 views each or more, it is built; else the time goes to Google's pages.
+
 No paid advertising: his rule (never a campaign), and 84.5% of the products would earn nothing.
 
 ### The posts in batches
