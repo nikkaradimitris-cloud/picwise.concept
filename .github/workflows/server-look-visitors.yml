@@ -2,7 +2,7 @@
 # `deployment/server/look_visitors.py`, run on the server from its own log). Counts by the browser's name alone: the log keeps no
 # address of anyone, and no word searched is printed. The repository is public.
 #
-# Run: 10, 31/12 09:08: Google's pace since the hub was told
+# Run: 11, 31/12 09:46: Google after the light release and the hub's third telling
 name: What asks as a browser (read-only)
 on:
   push:
