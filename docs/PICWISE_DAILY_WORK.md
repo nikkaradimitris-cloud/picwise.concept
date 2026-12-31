@@ -41,33 +41,31 @@ and takes a question off it, with his words, the moment he answers.
 ανεβάσεις θα λύσεις το πρόβλημα αμέσως.. ... με δύο λόγια θέλω να δουλεύεις για μένα και σε κάποια σημεία χωρίς
 εμένα». From 29/12:
 
-- **He gets one short message a day, just before 12:00 Athens**, for PicWise and Taxi Hub together, from the
-  scheduled task «Μήνυμα ημέρας: PicWise και Taxi Hub» (`trig_01ARjRGWY6fckEdz44pdPv6W`, 11:36; it was Taxi Hub's
-  daily check, which it still does). He answers there, by number; its session does what he said and writes his words
-  in the handoff.
-- **PicWise's part is `docs/MESSAGE_TODAY.md`**, written anew by the day's work (`trig_01K23tJ72F12WJsyppL24qAE`,
-  now «PicWise: δουλειά ημέρας (παρασκήνιο)») by 11:20, its form in the file itself; its receipt in
-  `docs/DAILY_REPORT_SENT.md` as before. The day's work sends him nothing itself: no report, no notification. Its
-  hours: the night and the server 08:00, the posts 10:00, the emails and this file 10:45 to 11:20, the day's work
-  around them to 14:00. Where this document says "the report", from 29/12 it is this file, and the rest goes in the
-  records.
+- **He gets one short message a day, just before 12:00 Athens**, for PicWise and Taxi Hub together, in ONE conversation,
+  «Manager», of his Project «General manager» (from 1/1/2027; his words, 31/12, 12:17: «Δεν μπορώ να διαχειριστώ και να
+  ελέγξω είναι όλα αυτά εδώ δεν μπορούν να μπουν όλα μαζεμένα σε μία εργασία»; 12:38, to the plan: «Ναι σωστά έτσι»). He
+  answers there, by number; it does what he said and writes his words in the handoff.
+- **One scheduled task does all the rest: «Παρασκήνιο: PicWise, Taxi Hub, Φύλακας»** (`trig_01K23tJ72F12WJsyppL24qAE`,
+  01:00; until 31/12 «PicWise: δουλειά ημέρας (παρασκήνιο)»): the day's work to 14:00; Taxi Hub's daily check and the
+  whole message, written by 11:40 in the Project's doc `claude/Manager-simerino-minima.md` (how, in
+  `claude/Manager-minima-imeras.md`), which «Manager» sends at 11:45; and the watch at 16:00, 19:00, 21:00 and 23:00: the
+  site live, from GitHub, Taxi Hub's server asked whether it finds a fault, and at 16:00 that the message went. **It
+  never waits for his approval** (30/12, 23:34: «δεν είμαι πάνω απ το κινητό μ όλη μέρα για να του δώσω έγκριση»: two
+  watches had stood still, 13 and 18 minutes, most likely on WebFetch with an address made up on the spot): no web
+  address of its own making, no browser.
+- **Stopped, never on beside it:** the message's old task (`trig_01ARjRGWY6fckEdz44pdPv6W`, since 31/12, 12:52) and, from 1/1
+  after the first message, the two watchdogs (`trig_01Hxc2aTdaT8ppu9irdyw4iH`, `trig_01A38ixkS68iqMQjr5sg5jzf`), which keep the
+  evening of 31/12. The seven older ones, stopped by 30/12, are deleted by «Manager» on 1/1 at 12:15 if all ran well (his
+  word, 31/12, 00:21).
+- **PicWise's part is `docs/MESSAGE_TODAY.md`**, written anew by the day's work by 10:55 (11:20 until 31/12), its form in
+  the file itself; its receipt in `docs/DAILY_REPORT_SENT.md` as before. The day's work sends him nothing itself: no
+  report, no notification. Its hours: the night and the server 08:00, the posts 09:30, the emails and this file 10:30 to
+  10:55, Taxi Hub and the message to 11:40, the day's work around them to 14:00. Where this document says "the report",
+  from 29/12 it is this file, and the rest goes in the records.
 - **Every other session puts what it has for him on the list «FOR HIS NEXT MESSAGE» below**, never in a message of
   its own; the day's work carries at most two lines of it a day, the most useful first.
 - **A notification outside the message only for what only he can do and cannot wait:** a payment that failed, a
   service about to be cut off, a Google sign-in he may not have made, the site still down after 30 minutes of mending.
-- The watchdog («Φύλακας (παρασκήνιο)», `trig_01Hxc2aTdaT8ppu9irdyw4iH`, 16:00) looks that the message came and that
-  the site answers; it starts the message again, or mends the site, and writes to him only when neither helped.
-- **The site's evening watch** («Φύλακας του site», `trig_01A38ixkS68iqMQjr5sg5jzf`, 18:58, 20:58 and 22:58; since 30/12, in the same
-  Project since 31/12) looks only that the site opens. **No task waits for his approval** (his words, 30/12, 23:34: «δεν είμαι πάνω απ το
-  κινητό μ όλη μέρα για να του δώσω έγκριση»): on 30/12 both watches stood still, 13 and 18 minutes, most likely on WebFetch with an address
-  made up on the spot. Since 31/12 the watches and the message open only addresses written whole in their own texts, one for each day of the
-  month, and the day's work looks from GitHub. On 1/1 at 12:15 that Project's chat deletes the seven old, stopped tasks if the four ran well
-  (his word, 31/12, 00:21).
-- **Since 29/12, 21:03 Athens, the three run from his Project «General manager»** (his word there, 20:53: «Φέρε τις
-  τρεις αυτόματες εργασίες μου σε αυτό το Project»): made again with the same text, name, hours and notifications, the
-  message's new id in the texts of the other two. The old ones (the message `trig_01YDZCy1YGvHGjHG3iVHnoUN`, the day's
-  work `trig_01N5nhMgVRtua7mUYxzvEG4v`, the watchdog `trig_01E5haCx97w1hZoYmGXZWFTL`) are paused, not
-  deleted: never on beside the new ones, or he gets two messages and two sessions do the same day's work.
 
 **FOR HIS NEXT MESSAGE** (a line stays until he answers or it is overtaken; seven days without an answer, the general
 manager decides, unless it is money, an account or a legal text):
@@ -131,7 +129,7 @@ manager decides, unless it is money, an account or a legal text):
    they take press releases, one email each: the session of 1/1 or after reads them). «Να στείλω σε ελληνικά site για επιχειρήσεις την ιστορία σου, πώς έστησες από τον Πειραιά ένα site για την Αγγλία; Θα γράφει το
    όνομά σου και δύο δικές σου προτάσεις.» **The order of the lines, two a day:** 31/12 items 9 and 11; 1/1 items 12 and 10 (Pinterest before the pins of 4/1); 2/1 item 7; 3/1 item 6.
 
-**IF THE SITE IS DOWN** (his word above). Whoever sees it, the day's work, the day's message, the watchdog or any
+**IF THE SITE IS DOWN** (his word above). Whoever sees it, the day's work, the watch, «Manager» or any
 session, mends it at once, before anything else, without asking; he reads of it in the next message, one line.
 
 0. It is down when `https://picwise.subby.cloud/health` fails twice, a minute apart. Every look is a LIVE one (owner,
