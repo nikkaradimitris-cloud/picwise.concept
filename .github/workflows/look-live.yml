@@ -1,7 +1,7 @@
 # What a visitor reads on the live site, asked from GitHub's runner: before and after a release. Read-only; no key, no
 # server, no shop's link. Run again: change the "Run" line and push claude/look-live.
 #
-# Run: 2026-12-31 02:27, the feed once each page's figures are worked out
+# Run: 2026-12-31 02:43, how many products the shops mark as reduced
 name: The live site, as a visitor reads it (read-only)
 on:
   push:
@@ -18,4 +18,4 @@ jobs:
         with:
           persist-credentials: false
       - run: >-
-          python3 deployment/server/look_live.py /health /new-pages.xml /sitemap-2.xml
+          python3 deployment/server/look_live.py /health /prepared.json
