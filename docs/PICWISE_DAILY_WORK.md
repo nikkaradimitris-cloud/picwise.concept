@@ -108,7 +108,7 @@ manager decides, unless it is money, an account or a legal text):
 9. **Whether the shops' "was" prices were ever charged** (counted 31/12, run 52875346556, `claude/look-was-prices`; no shop named): at 30 shops whose
    pages cross a higher price out, of 6,089 products followed since before Black Friday 79 had cost it on any night since 12/11, 5,433 had never
    cost more than now, and the typical saving claimed was 38%. No one else has such a count, and it is what the press writes of in January. Built for
-   `/uk-price-check` on `claude/was-prices` (`19b1902a`, tests green, 52879228782; it prepares nothing), and as text Ε of January's letter. **His, because it is
+   `/uk-price-check` on `claude/was-prices` (`5a3c6039` since 11:17 of 31/12, a fast-forward of the site's `2c6d6e0f`, tests 52938153805; it prepares nothing; after the release of 1/1 01:10 the site's branch is merged into it again and the tests run once more), and as text Ε of January's letter. **His, because it is
    said of the shops, some of which pay us:** «Μετρήσαμε 6.089 προϊόντα που 30 καταστήματα δείχνουν με έκπτωση: μόνο 79 είχαν ποτέ την παλιά τιμή από τις
    12/11· να το γράψουμε στο site και στις εφημερίδες, χωρίς ονόματα;» in the message of 31/12. On his «ναι»: the branch up as a light release, and on 4/1 text Ε to
    the offices 1 to 3. The look reads the night's answers, kept only until 03:07 UTC: run it between 22:30 and 03:00 UTC (for 4/1: by 05:00 Athens of that day).
