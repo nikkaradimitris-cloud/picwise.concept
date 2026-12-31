@@ -35,7 +35,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import replace
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from html import escape
 from html import unescape as html_unescape
 from itertools import groupby
@@ -202,6 +202,16 @@ def render_department_page(slug: str, *, facts: DepartmentsFacts | None | Any = 
     return hs.render_store_page(
         title=f"{item.name} — PicWise", main_html=main, styles=STORE_PAGES_STYLES, nav_row=True, current=slug, parts=parts
     )
+
+
+def home_row() -> list[tuple[str, str, str, date]]:
+    """The home page's place in the feed that tells search engines of the site's pages (`category_view.feed_rows`): what it shows is of the
+    night, and it leads to every department, while Google's reader had last come to it on 28 December, before two of the four batches of
+    pages were open. None while its facts are not worked out."""
+    facts = current_home_facts()
+    if facts is None or facts.prepared_at is None:
+        return []
+    return [("/", hs._HOME_TITLE, hs._WHAT_IS_PICWISE, facts.prepared_at.date())]
 
 
 def render_departments_page(*, parts: frozenset[str] | None = None) -> str:
