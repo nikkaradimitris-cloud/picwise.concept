@@ -1,10 +1,12 @@
 """Pages of the live site as a phone and a computer draw them, whole: a read-only look (31/12/2026). look_shots.py 390:/uk/furniture/ 1280:/ ...
 The pictures go into the log as text (JPEG, base64), a line a piece: S|<n>|<piece>. Nothing is pressed, no shop's page is asked. Always exits 0."""
 import base64
+import site
 import subprocess
 import sys
 
 subprocess.run([sys.executable, "-m", "pip", "install", "-q", "playwright"], check=True)
+sys.path.append(site.getusersitepackages())  # made by this very install: the interpreter had not looked for it
 from playwright.sync_api import sync_playwright  # noqa: E402
 
 with sync_playwright() as play:
