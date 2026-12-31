@@ -2,7 +2,7 @@
 # minutes. The site's code (old) and a branch's (new, `ref:` below) read the same searches, written in the last step. Nothing on the
 # server changes; the copy holds the shops' links: never printed, removed at the end. The repository is public: counts and titles only.
 #
-# Run: 31/12 08:48: why a pillowcase answers "satin dress"
+# Run: 31/12 08:52: products whose title and type say one kind and that are held as another
 name: Why a search answers so (read-only)
 on:
   push:
@@ -100,8 +100,7 @@ jobs:
           PICWISE_PREPARED_CATALOGUE_FILE: ${{ runner.temp }}/look/catalogue.json.gz
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
-          python3 deployment/server/look_why.py "$PWD/new" "satin dress" "pillowcase" "satin pillowcase" "dress"
-          python3 "$PWD/deployment/server/look_product.py" "$PWD/new" "Satin Heart Pillowcase"
+          python3 "$PWD/deployment/server/look_type_and_title.py" "$PWD/new"
       - name: Remove the copies
         if: always()
         run: rm -rf "$RUNNER_TEMP/look"
