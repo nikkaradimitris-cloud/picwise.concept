@@ -2,7 +2,7 @@
 # minutes. The site's code (old) and a branch's (new, `ref:` below) read the same searches, written in the last step. Nothing on the
 # server changes; the copy holds the shops' links: never printed, removed at the end. The repository is public: counts and titles only.
 #
-# Run: 2026-12-31 13:16 Athens: searches with an age in them again, the shops' own ages asked of the toys
+# Run: 2026-12-31 13:21 Athens: what "stanley knife blades" finds on the branch for 1 January
 name: Why a search answers so (read-only)
 on:
   push:
@@ -93,20 +93,14 @@ jobs:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
-          ref: claude/age-in-a-search
+          ref: claude/search-mends-1-jan
           path: new
       - name: The searches asked
         env:
           PICWISE_PREPARED_CATALOGUE_FILE: ${{ runner.temp }}/look/catalogue.json.gz
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
-          at="$RUNNER_TEMP/look"
-          cat > "$at/list.json" <<'JSON'
-          ["toys for 3 year old", "toys for 1 year old", "toys for 5 year old boy", "toys for 6 year old girl", "3 year old toys", "gifts for 3 year old girl", "gifts for 5 year old boy", "gift for 10 year old girl", "gifts for 40 year old woman", "gift for 18 year old boy", "gifts for 60 year old man", "lego age 5", "lego for 7 year old", "puzzle for 4 year old", "jigsaw for 5 year old", "board games for 8 year old", "games for 6 year old", "paw patrol 3 year old", "bike for 6 year old", "scooter for 5 year old", "trampoline for 4 year old", "coat for 4 year old girl", "trainers for 6 year old boy", "dress for 5 year old", "desk for 8 year old", "bed for 3 year old", "watch for 8 year old", "headphones for 7 year old", "backpack for 5 year old", "football for 5 year old", "costume for 4 year old", "books for 7 year old", "dolls for 3 year old", "ps5 games for 7 year old", "mens shoes age 40", "kids bike", "kids bed", "kids desk", "kids trainers", "kids coat"]
-          JSON
-          for side in old new; do python3 deployment/server/look_page_candidates.py ask "$PWD/$side" "$at/list.json" "$at/$side.json" > /dev/null & done
-          wait
-          for side in old new; do echo "== $side"; python3 deployment/server/look_first_cards.py "$at/$side.json" "$at/list.json" --all --none; done
+          for side in old new; do echo "== $side"; (cd "$side" && python3 ../deployment/server/look_one_search.py "stanley knife blades" "box cutter blades" "utility knife blades" "knife blades" "stanley knife"); done
       - name: Remove the copies
         if: always()
         run: rm -rf "$RUNNER_TEMP/look"
