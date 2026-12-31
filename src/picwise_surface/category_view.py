@@ -41,6 +41,7 @@ from .category_pages import (
     newest_first,
     open_children,
     open_kin,
+    open_parts,
     own_words,
     page_path,
     path_to,
@@ -444,7 +445,7 @@ def _part_of_group(page: CategoryPage, name: str) -> CategoryPage | None:
     """The page of a group's products, when one of this page's parts is it: "Lenovo laptops" of "Lenovo", "27 inch
     monitors" of "27-inch"."""
     first = name.partition(",")[0].replace("-", " ").lower()
-    for part in _shown_parts(open_children(page)):
+    for part in _shown_parts(open_parts(page)):
         rest = part.name.lower().removeprefix(first)
         if rest != part.name.lower() and rest[:1] in {" ", ""} and part.by in {"memory", "storage", "size", "brand"}:
             return part
@@ -668,10 +669,13 @@ def _beside_html(page: CategoryPage) -> str:
     shown = _beside(page, above)
     alike = _by_count(_shown_parts(open_kin(page)))[:BESIDE]
     blocks = [(f"More {above.said}", [above, *shown])] if shown else []
-    if alike:
-        family = tree.pages[above.under]
+    family = tree.pages.get(above.under)
+    if family is not None:
         own = own_words(page.said, above.said)
-        blocks.append((f"More {own} {family.said}" if page.by in _OF_A_THING else "More like this", alike))
+        # The other page it is a part of comes first: black wall lights, of black outdoor wall lights.
+        alike = [*(other for other in _shown_parts(open_children(family)) if (page.slug, above.by) in tree.also.get(other.slug, ())), *alike]
+        if alike:
+            blocks.append((f"More {own} {family.said}" if page.by in _OF_A_THING else "More like this", alike))
     return "".join(
         '<section class="pw-gp-sec">'
         f'<h2 class="pw-hs-h2">{escape(heading)}</h2>'
@@ -736,7 +740,7 @@ def render_list_page(page: CategoryPage, *, number: int = 1, facts: CategoryFact
     if number < 1 or number > (pages_of_list(facts) if facts.count else 1):
         return None
     crumbs, data = _crumbs(page)
-    parts = _shown_parts(open_children(page))
+    parts = _shown_parts(open_parts(page))
     name = page.name if number == 1 else f"{page.name}, page {number}"
     if not facts.count or facts.first is None:
         main = (
