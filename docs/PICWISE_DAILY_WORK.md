@@ -114,7 +114,7 @@ manager decides, unless it is money, an account or a legal text):
    any of those nights; at 18 of the 27 shops with ten or more of them not one had. No table by department, no typical saving until it is counted again. No one else has such a count, and it is
    what the press writes of in January. Built for
    `/uk-price-check` on `claude/was-prices` (`cbf367af` since 13:37 of 31/12, in the true words, a fast-forward of the site's `2c6d6e0f`, tests 52957591007 green; it prepares nothing; after the release of 1/1 01:10 the site's branch is merged into it again and the tests run once more), and as text Ε of January's letter. **His, because it is
-   said of the shops, some of which pay us; asked so from now on:** «Μετρήσαμε 6.529 προϊόντα στα οποία 37 καταστήματα γράφουν και μια υψηλότερη «παλιά τιμή»: μόνο ένα στα 19 την είχε κοστίσει έστω
+   said of the shops, some of which pay us; asked so from now on (alone, in «Manager», 31/12, 15:50):** «Μετρήσαμε 6.529 προϊόντα στα οποία 37 καταστήματα γράφουν και μια υψηλότερη «παλιά τιμή»: μόνο ένα στα 19 την είχε κοστίσει έστω
    μία από τις νύχτες που το είδαμε από τον Νοέμβριο· να το γράψουμε στο site και στις εφημερίδες, χωρίς ονόματα;». On his «ναι» to that: the branch, with these words in it, up as a light release, and on 4/1 text Ε to
    the offices 1 to 3. The look reads the night's answers, kept only until 03:07 UTC: run it between 22:30 and 03:00 UTC (for 4/1: by 05:00 Athens of that day).
 10. **Pinterest: the site declared as ours** (his account, «Settings, Claimed accounts»; the proof is on the home page since 28/12, so it is a press or
@@ -123,14 +123,9 @@ manager decides, unless it is money, an account or a legal text):
    with the same Google account, «Import from Google Search Console» brings the site and its lists, a few presses, free): Bing had read 53 of our 900 pages in the five days since it was
    told of them, its index also answers DuckDuckGo, Yahoo and ChatGPT's search, and a new site is seen there sooner than on Google: «Να σου στείλω τα βήματα για να δηλώσεις το site
    σε Pinterest και Bing; Είναι δωρεάν, λίγα πατήματα στον λογαριασμό σου.».
-11. **An address of PicWise's own** (written 31/12; money and an account: his). The name, what is known of it, his two steps and ours, and the last changes ready as a patch are in the
-   Project's doc `claude/PicWise-diki-mas-diefthinsi.md`, not here: this repository is read by anyone, and the name is not ours until he has bought it. He chose the sub-domain on 30/10 and 11/11,
-   before the site was open to Google, and said that the name may change «αν αντιμετωπίσουμε πρόβλημα». Since then: hardly anybody comes; the letters of 4/1 carry the address to editors;
-   58 of Awin's 71 answers to our applications were no, and a shop looks at the address first: today's is that of another business, on an ending that says no country. Now a move costs nearly
-   nothing (9 showings in Google a week); later it costs positions (Google's page on moving a site: "a few weeks for most pages to move", the ranking may move meanwhile, the redirects kept
-   at least a year). **In the message of 31/12, among three questions at once, which he sent back («κάνε μου μία ερώτηση»); asked again alone in «Manager», 31/12, 15:50; a «όχι» closes it for good.** Next in the order, alone: 9, in its corrected words. The code: `claude/own-address` (`ac848c07` since 13:39 of 31/12, a fast-forward of the site's `2c6d6e0f`, tests 52957863545 green in both jobs; before the move the coming name stands in the file's `coming` for a day, so that the pages still open may search; every module that says the address was run with another one in the file; it
-   prepares nothing): the site's address is said in one file, `data/site_address.json`, and an address named there as an earlier one sends each page to the same page of the new; while none is
-   named nothing changes. On his «ναι»: the doc, step by step; before the letters of 4/1 if his two steps are done by then.
+11. **An address of PicWise's own: answered «Όχι», 31/12, 15:47, in «Manager». Closed for good: never asked, proposed or prepared again.** His words, dictated: «Όχι σε ιπποτομέα θα
+   βρίσκεται στο subic club και άμα τους αρέσει», that is, the site stays a sub-domain, on subby.cloud, whether the shops like it or not; the same as on 30/10 and 11/11. So the site is
+   `picwise.subby.cloud` (`PROJECT_RULES.md`, 8), in the letters of 4/1 too. `claude/own-address` never goes on the site for this purpose; the refusals of the shops are met by other means.
 12. **His own story, to Greek business sites** (written 31/12; his name and two sentences of his own, so his): a man from Piraeus with a site for British shoppers is news there as no 101-shop price count is
    in London, and a link from a known site counts with Google in any language. The text ΣΤ stands ready in `claude/PicWise-gramma-ianouarios.md`; the outlets are not chosen (only those whose own page says
    they take press releases, one email each: the session of 1/1 or after reads them). «Να στείλω σε ελληνικά site για επιχειρήσεις την ιστορία σου, πώς έστησες από τον Πειραιά ένα site για την Αγγλία; Θα γράφει το
