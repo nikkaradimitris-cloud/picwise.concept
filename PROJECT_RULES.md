@@ -82,7 +82,9 @@ All implementation must respect these 3 decision depths:
 
 ## 8) Domain Rule
 
-- Primary launch domain: `picwise.subby.cloud`
+- The site's domain: `picwise.co.uk`, on the owner's word (`docs/PICWISE_DAILY_WORK.md`, «FOR HIS NEXT MESSAGE», 11),
+  said in one file, `data/site_address.json`. `picwise.subby.cloud`, the one it opened with, sends each page's address
+  to the same page of the new one, and stays ours and open for good.
 - Do not use `picwise.cloud` as primary domain.
 - `picwise.cloud` is optional future standalone brand domain only.
 

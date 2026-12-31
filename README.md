@@ -136,8 +136,8 @@ See `docs/picwise_product_type_coverage_matrix.md`.
 
 ## Live Status Honesty
 
-- Primary domain: `picwise.subby.cloud`. `picwise.cloud` remains an optional future
-  standalone domain.
+- Primary domain: `picwise.co.uk`; `picwise.subby.cloud`, the first one, leads there page by page
+  (`data/site_address.json`).
 - Live, with proof recorded in `PROGRESS.md`: the site on PicWise's own server (its
   deployments and checks, the last run `42606594412` on 2026-11-09) and the real Awin
   feed (first live proof 2026-10-11).
