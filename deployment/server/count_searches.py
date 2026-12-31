@@ -219,10 +219,13 @@ NOT_A_PERSON = re.compile(
 # The readers of search engines, by the name they give, and the pages given to them.
 READERS = (("google", re.compile(r"googlebot|google-inspectiontool", re.IGNORECASE)), ("bing", re.compile(r"bingbot", re.IGNORECASE)))
 GIVEN = "/uk/"
+# Who asks for the site's lists beside them: the hub that is told when the feed changes, and the readers of feeds it tells (WebSub).
+LIST_READERS = (*READERS, ("the feed's hub", re.compile(r"pubsubhubbub", re.IGNORECASE)), ("a feeds' reader", re.compile(r"feedfetcher|feedburner|feedly", re.IGNORECASE)))
+A_LIST = re.compile(r"/(?:robots\.txt|sitemap(?:-\d+)?\.xml|new-pages\.xml)")
 # A line of gunicorn's access log: '127.0.0.1 - - [25/Dec/2026:22:58:20 +0000] "GET /search?q=kettle
 # HTTP/1.1" 200 51234 "referrer" "browser"'.
 ACCESS_LINE = re.compile(
-    r'\[(?P<day>\d{2}/[A-Za-z]{3}/\d{4}):[^\]]*\] "(?P<method>[A-Z]+) (?P<target>\S+) [^"]*" '
+    r'\[(?P<day>\d{2}/[A-Za-z]{3}/\d{4}):(?P<clock>\d{2}:\d{2})?[^\]]*\] "(?P<method>[A-Z]+) (?P<target>\S+) [^"]*" '
     r'(?P<status>\d{3}) \S+ "(?P<referrer>[^"]*)" "(?P<agent>[^"]*)"'
 )
 # Not pages a person reads: files, the page's own reports, the server's notes, the shops' button.
@@ -249,6 +252,20 @@ def read_access_log(since: date, until: date) -> list[str] | None:
     if done.returncode != 0:
         return None
     return done.stdout.splitlines()
+
+
+def read_google_log(since: date, until: date) -> list[str] | None:
+    """Of the same log, the lines of Google's reader alone: a few hundred a week, where all of them are half a million."""
+    try:
+        done = subprocess.run(
+            ["journalctl", "-u", "picwise-web.service", "-o", "cat", "--no-pager", "-g", "googlebot|google-inspectiontool",
+             "--since", f"{since.isoformat()} 00:00:00 UTC", "--until", f"{until.isoformat()} 00:00:00 UTC"],
+            capture_output=True, text=True, timeout=120, check=False,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return None
+    # It ends 1 when no line is his.
+    return done.stdout.splitlines() if done.returncode in (0, 1) else None
 
 
 def where_from(target: str, referrer: str) -> str:
@@ -364,7 +381,51 @@ def _new_each_day(by_day: dict[date, set[str]]) -> str:
     return ", ".join(told)
 
 
-def given_pages_summary(lines: Iterable[str], since: date, today: date) -> list[str]:
+def lists_asked(lines: Iterable[str], since: date, today: date) -> str:
+    """Which of the site's lists each search engine's reader took, how many times and when last (UTC): a page that is in no list it has taken
+    is one it may not know of."""
+    taken: dict[str, dict[str, list[datetime]]] = {name: {} for name, _mark in LIST_READERS}
+    for line in lines:
+        found = ACCESS_LINE.search(line)
+        path = urllib.parse.urlsplit(found.group("target")).path if found else ""
+        if not A_LIST.fullmatch(path) or found.group("status") not in ("200", "304"):
+            continue
+        reader = next((name for name, mark in LIST_READERS if mark.search(found.group("agent"))), "")
+        when = datetime.strptime(f"{found.group('day')} {found.group('clock') or '00:00'}", "%d/%b/%Y %H:%M")
+        if reader and since <= when.date() <= today:
+            taken[reader].setdefault(path, []).append(when)
+    return "; ".join(
+        f"{name} " + ", ".join(f"{path} {len(times)} (last {max(times):%-d/%-m %H:%M})" for path, times in sorted(held.items()))
+        for name, held in taken.items() if held
+    ) or "none"
+
+
+# The day the first batch of the categories' pages opened, and the tree of the release in use, which says each page's batch.
+GIVEN_SINCE = date(2026, 12, 26)
+TREE = Path("/srv/picwise/current/data/category_pages.json")
+
+
+def read_by_batch(lines: Iterable[str], since: date, today: date) -> str:
+    """How many pages of each open batch Google has read since the first one opened: the next opens once it has read most of the last."""
+    try:
+        tree = json.loads(TREE.read_text(encoding="utf-8"))
+        batch_of = {f"{GIVEN}{page['slug']}/": int(page["batch"]) for page in tree["pages"]}
+        last = int(tree["open"])
+    except (OSError, ValueError, KeyError, TypeError):
+        return "not told (the pages' tree could not be read)"
+    read: dict[int, set[str]] = {}
+    for line in lines:
+        found = ACCESS_LINE.search(line)
+        if not found or found.group("status") not in ("200", "304") or not READERS[0][1].search(found.group("agent")):
+            continue
+        path = urllib.parse.urlsplit(found.group("target")).path
+        if path in batch_of and since <= datetime.strptime(found.group("day"), "%d/%b/%Y").date() <= today:
+            read.setdefault(batch_of[path], set()).add(path)
+    sizes = Counter(batch for batch in batch_of.values() if batch <= last)
+    return ", ".join(f"batch {batch} {len(read.get(batch, ()))} of {sizes[batch]}" for batch in sorted(sizes)) or "no batch open"
+
+
+def given_pages_summary(lines: list[str], since: date, today: date) -> list[str]:
     """Of the pages given to Google (`GIVEN`), from `since` to this moment: how many different ones the
     search engines' readers have read, and the people who came to them, by source. Numbers only."""
     read: dict[str, set[str]] = {name: set() for name, _mark in READERS}
@@ -414,11 +475,12 @@ def given_pages_summary(lines: Iterable[str], since: date, today: date) -> list[
         ),
         f"google, day by day under {GIVEN}: " + (_new_each_day(by_day) or "none") + "; what else it asked: "
         + (", ".join(f"{name} {count}" for name, count in sorted(beside.items(), key=lambda row: (-row[1], row[0]))) or "nothing"),
+        f"the site's lists taken, {told}: {lists_asked(lines, since, today)}",
         f"the pages under {GIVEN}, {told}: {people} asked by browsers, {sum(came.values())} arrivals from outside" + (f" ({sources})" if sources else ""),
     ]
 
 
-def visits_summary(today: date, *, read: ReadLog = read_access_log, days: int = DAYS) -> list[str]:
+def visits_summary(today: date, *, read: ReadLog = read_access_log, read_google: ReadLog = read_google_log, days: int = DAYS) -> list[str]:
     """The lines to print: numbers only, the last whole day and the last `days`; then the pages given to
     Google, today so far too."""
     span = _days(today, days)
@@ -436,6 +498,8 @@ def visits_summary(today: date, *, read: ReadLog = read_access_log, days: int = 
         _visits_line(f"the {days} days {span[0].isoformat()} to {span[-1].isoformat()}", total)
         + (f" (the log holds them from {first.isoformat()})" if first is not None and first != span[0] else ""),
         *given_pages_summary(lines, span[0], today),
+        f"google has read since {GIVEN_SINCE.isoformat()}, of each open batch: "
+        + (read_by_batch(his, GIVEN_SINCE, today) if (his := read_google(GIVEN_SINCE, today + timedelta(days=1))) is not None else "not told (its lines could not be read)"),
     ]
 
 
@@ -455,7 +519,7 @@ def main(
     for line in summary(args.dir, today, do_check=args.check, fetch=fetch):
         print(line)
     if args.visits:
-        for line in visits_summary(today, read=read_log):
+        for line in visits_summary(today, read=read_log, read_google=read_google_log if read_log is read_access_log else read_log):
             print(line)
     return 0
 

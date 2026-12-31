@@ -2,6 +2,7 @@
  "_about": [
    "The categories' pages at /uk/<slug>/ (src/picwise_surface/category_pages.py; docs/PICWISE_GOOGLE_PAGES_SPEC.md): the owner, 2026-12-25 15:50 Athens.",
    "open: the last batch served, linked and given to Google; a page of a later batch is nowhere. Raising it needs no preparation of the catalogue.",
+   "opened: the day each batch opened, for the feed that tells search engines of the new pages (/new-pages.xml): written with `open`, the same day.",
    "moved: the address of a page that is no more and the page that holds its products now; the old address answers 301. White shoes, 2026-12-30: with the trainers read by their models it was the list of white trainers.",
    "Batch 2, written on 2026-12-26 from a look of 321 searches, their products read by eye: mattresses by firmness, watches and jewellery by kind, metal, stone and maker, perfumes by size and maker, ceiling lights and beds by kind.",
    "Batch 3, written from a look of 299 searches on 2026-12-27, their products read by eye: clothes and shoes by kind, by whom they are for and by colour (each of the first colour its title names), a hub for the garden with its furniture under it, more lights by material and place, gold rings and chains, perfumes by size; and from a look of 1,031 more searches that evening (look 119, two shops of one company counted as one), two departments more (home appliances, toys and games) and 39 pages: heaters, soft toys, cabinets, torches and work lights, jewellery by stone and shape, watches, eau de toilette and eau de parfum by whom they are for.",
@@ -13,6 +14,7 @@
    "A page is written here only after the look of its own search on the server's catalogue: 8 products or more, of 2 companies or more (picwise_surface.shop_names.company_of; before 2026-12-26, of 2 shops), none of its words unmatched, no twin of another page, no shop with more than 95% (80% under 20 products), and its first products read by eye. It stays with Google while it has 4."
  ],
  "open": 4,
+ "opened": {"1": "2026-12-26", "2": "2026-12-27", "3": "2026-12-30", "4": "2026-12-30"},
  "moved": {"white-shoes": "white-trainers"},
  "pages": [
   {"slug": "furniture", "name": "Furniture", "batch": 1, "department": "furniture"},

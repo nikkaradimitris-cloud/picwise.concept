@@ -20,3 +20,6 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 .github/scripts/indexnow.py
+      # The feed's hub, for Google (`seo.NEW_PAGES_PATH`), told apart: one failing leaves the other.
+      - if: always()
+        run: python3 .github/scripts/websub.py

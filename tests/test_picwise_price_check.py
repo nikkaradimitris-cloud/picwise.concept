@@ -218,6 +218,11 @@ class PageTests(unittest.TestCase):
         self.assertIn("Furniture 600 45 8% 3 <1% Car tyres 300 90 30% 120 40% Fashion & shoes 400 1 <1% 0 0%", words)
         self.assertNotIn("no-such", words)
         self.assertIn("The largest chains are not among the shops PicWise reads.".lower(), words.lower())
+        # How many shops stood still, and how many of each trade moved a price, where they were counted.
+        figures["since_christmas"].update(shops_still=30, trades=[["toys-games", 15, 0, 0], ["furniture", 17, 2, 3], ["no-such", 1, 1, 1]])
+        words = told(date(2026, 12, 30))
+        self.assertIn("a week before Christmas, 30 had not changed a single price by then. 12 had lowered one and 7 had raised one.", words)
+        self.assertIn("Shops, 18 December to 29 December Followed Lowered a price Raised a price Toys & games 15 0 0 Furniture 17 2 3", words)
         # Three weeks after they were counted last they are told as what they were.
         self.assertTrue(told(date(2027, 1, 19)).startswith("Are the January sales cheaper"))
         self.assertTrue(told(date(2027, 1, 20)).startswith("Were the January sales cheaper"))
@@ -247,7 +252,13 @@ class PageTests(unittest.TestCase):
         self.assertLessEqual(kept["dearer_first_shop"], kept["dearer"])
         since = kept["since_christmas"]
         self.assertLessEqual(max(since["shops_cheaper"], since["shops_dearer"]), since["shops"])
+        self.assertLessEqual(since["shops_still"] + max(since["shops_cheaper"], since["shops_dearer"]), since["shops"])
+        self.assertGreaterEqual(since["shops_still"] + since["shops_cheaper"] + since["shops_dearer"], since["shops"])
         _kinds, names = price_check._departments()
+        for slug, shops, lowered, raised in since["trades"]:
+            self.assertIn(slug, names)
+            self.assertLessEqual(max(lowered, raised), shops)
+            self.assertLessEqual(shops, since["shops"])
         for slug, whole, less, more in kept["departments"]:
             self.assertIn(slug, names)
             self.assertLessEqual(less + more, whole)

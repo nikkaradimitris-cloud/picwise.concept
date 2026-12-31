@@ -820,17 +820,39 @@ class CountVisitsTests(unittest.TestCase):
             f'127.0.0.1 - - [22/Nov/2026:01:00:03 +0000] "GET /uk/table-lamps/ HTTP/1.1" 200 5000 "https://picwise.subby.cloud/" {person}',
             '127.0.0.1 - - [22/Nov/2026:01:00:04 +0000] "GET /uk/table-lamps/ HTTP/1.1" 200 5000 "-" "curl/8.5.0"',
             f'127.0.0.1 - - [14/Nov/2026:01:00:00 +0000] "GET /uk/desks/ HTTP/1.1" 200 5000 "-" {google}',
+            f'127.0.0.1 - - [22/Nov/2026:02:40:00 +0000] "GET /new-pages.xml HTTP/1.1" 200 5000 "-" "Mozilla/5.0 (compatible; pubsubhubbub; hub)"',
+            f'127.0.0.1 - - [22/Nov/2026:02:41:00 +0000] "GET /sitemap-9.xml HTTP/1.1" 404 0 "-" {bing}',
         ])
         self.assertIn(
             "search engines' readers, 2026-11-15 to 2026-11-22 so far: google read 2 different pages under /uk/ (1 of them on "
             "the last day), asked 6 addresses in all, the sitemap 1, refused or failed 1; bing read 1 different pages under /uk/ "
-            "(1 of them on the last day), asked 1 addresses in all, the sitemap 0, refused or failed 0\n"
+            "(1 of them on the last day), asked 2 addresses in all, the sitemap 1, refused or failed 1\n"
             "google, day by day under /uk/: 21/11 1 (1 new), 22/11 1 (1 new); what else it asked: given pages moved or gone 2, the lists for robots 1\n"
+            "the site's lists taken, 2026-11-15 to 2026-11-22 so far: google /sitemap.xml 1 (last 21/11 09:00); the feed's hub /new-pages.xml 1 (last 22/11 02:40)\n"
             "the pages under /uk/, 2026-11-15 to 2026-11-22 so far: 2 asked by browsers, 1 arrivals from outside (google 1)\n",
             text,
         )
         for words in ("private", "wall-lights", "iphone", "127.0.0.1"):
             self.assertNotIn(words, text.casefold())
+
+    def test_how_much_of_each_batch_google_has_read(self) -> None:
+        # The next batch of pages opens once Google has read most of the last: counted since the first opened, by the release's own tree.
+        google = '"Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)"'
+        lines = [
+            f'127.0.0.1 - - [27/Dec/2026:09:00:00 +0000] "GET /uk/sofas/ HTTP/1.1" 200 5000 "-" {google}',
+            f'127.0.0.1 - - [28/Dec/2026:09:00:00 +0000] "GET /uk/sofas/?page=2 HTTP/1.1" 200 5000 "-" {google}',
+            f'127.0.0.1 - - [28/Dec/2026:09:00:01 +0000] "GET /uk/desks/ HTTP/1.1" 304 0 "-" {google}',
+            f'127.0.0.1 - - [28/Dec/2026:09:00:02 +0000] "GET /uk/watches/ HTTP/1.1" 500 0 "-" {google}',
+            '127.0.0.1 - - [28/Dec/2026:09:00:03 +0000] "GET /uk/watches/ HTTP/1.1" 200 5000 "-" "Mozilla/5.0 (compatible; bingbot/2.0)"',
+        ]
+        tree = Path(tempfile.mkdtemp()) / "category_pages.json"
+        tree.write_text(json.dumps({"open": 2, "pages": [{"slug": slug, "batch": batch} for slug, batch in (("sofas", 1), ("desks", 1), ("lamps", 1), ("watches", 2), ("boots", 3))]}), encoding="utf-8")
+        since, today = date(2026, 12, 26), date(2026, 12, 31)
+        with mock.patch.object(count_searches, "TREE", tree):
+            self.assertEqual(count_searches.read_by_batch(lines, since, today), "batch 1 2 of 3, batch 2 0 of 1")
+        with mock.patch.object(count_searches, "TREE", tree.with_name("none.json")):
+            self.assertIn("could not be read", count_searches.read_by_batch(lines, since, today))
+            self.assertIn("google has read since 2026-12-26, of each open batch: not told", self.printed(lines))
 
     def test_a_press_on_the_page_our_link_led_to_counts_for_that_link(self) -> None:
         person = '"Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X)"'

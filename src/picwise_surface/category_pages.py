@@ -26,6 +26,7 @@ from __future__ import annotations
 import json
 import os
 from dataclasses import dataclass, field
+from datetime import date
 from pathlib import Path
 from typing import Any, Iterable
 from urllib.parse import quote
@@ -75,6 +76,8 @@ class CategoryTree:
     by_department: dict[str, str] = field(default_factory=dict)
     # The address of a page that is no more, and the page that holds its products now.
     moved: dict[str, str] = field(default_factory=dict)
+    # The day each batch opened, where the file says it.
+    opened: dict[int, date] = field(default_factory=dict)
 
 
 _EMPTY = CategoryTree(open=0, pages={})
@@ -149,6 +152,12 @@ def tree_from(payload: Any) -> CategoryTree:
         if page.department:
             by_department.setdefault(page.department, slug)
     moved = payload.get("moved")
+    opened: dict[int, date] = {}
+    for batch, day in (payload.get("opened") or {}).items() if isinstance(payload.get("opened"), dict) else ():
+        try:
+            opened[int(batch)] = date.fromisoformat(str(day))
+        except ValueError:
+            continue
     return CategoryTree(
         open=last,
         pages=pages,
@@ -156,6 +165,7 @@ def tree_from(payload: Any) -> CategoryTree:
         by_query=by_query,
         by_department=by_department,
         moved={_text(old): _text(new) for old, new in moved.items() if _text(old) not in pages and _text(new) in pages} if isinstance(moved, dict) else {},
+        opened=opened,
     )
 
 
@@ -284,10 +294,10 @@ def indexed_paths(pages: Iterable[CategoryPage] | None = None) -> tuple[str, ...
     return tuple(page_path(page) for page in (open_pages() if pages is None else pages) if stands(page))
 
 
-# The batches opened since Google was given the sitemap (27 December 2026, batches 1 and 2 in it): each has a list of its own, named
-# in `robots.txt`. Google had read the sitemap once by 30 December, with 473 of the 911 pages, and asks `robots.txt` every day: an
-# address it does not know there is a list it comes for, where the one it knows waits for its own day.
-_TOLD_APART_FROM = 3
+# The batches opened since Google read the sitemap: each has a list of its own, named in `robots.txt`. Google had read it once by 31 December
+# 2026, on the 26th at 13:27 UTC, with 473 addresses (Search Console), so batch 2, opened the day after, was in no list it had read; and it asks
+# `robots.txt` every day: an address it does not know there is a list it comes for, where the one it knows waits for its own day.
+_TOLD_APART_FROM = 2
 
 
 def batches_told() -> tuple[int, ...]:
@@ -298,3 +308,10 @@ def batches_told() -> tuple[int, ...]:
 def indexed_paths_of(batch: int) -> tuple[str, ...]:
     """The addresses of one open batch's list; none for a batch that is not open or has no list."""
     return indexed_paths(page for page in open_pages() if page.batch == batch >= _TOLD_APART_FROM)
+
+
+def newest_first() -> tuple[tuple[CategoryPage, date | None], ...]:
+    """Every open page with enough products tonight and the day its batch opened, the batch opened last first (`seo.new_pages_xml`)."""
+    tree = category_tree()
+    pages = sorted((page for page in open_pages() if stands(page)), key=lambda page: -page.batch)
+    return tuple((page, tree.opened.get(page.batch)) for page in pages)

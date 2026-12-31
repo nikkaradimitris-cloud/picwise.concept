@@ -214,11 +214,11 @@ class BatchListsTests(_NoFeedMixin, unittest.TestCase):
         self.addCleanup(category_pages.reset_counts_for_tests)
 
     def test_each_batch_opened_since_google_was_given_the_sitemap_has_a_list_of_its_own(self) -> None:
-        # 30 December 2026: Google had read the sitemap once, with 473 pages of 911, and asks robots.txt every day.
+        # 30 December 2026: Google had read the sitemap once, with 473 pages of 911, before batch 2 opened, and asks robots.txt every day.
         from picwise_surface.category_pages import batches_told, category_tree, open_pages, page_path
 
         batches = batches_told()
-        self.assertEqual(batches, tuple(range(3, category_tree().open + 1)))
+        self.assertEqual(batches, tuple(range(2, category_tree().open + 1)))
         robots, whole = _call_wsgi("/robots.txt")[2], _call_wsgi("/sitemap.xml")[2]
         for batch in batches:
             with self.subTest(batch=batch):
@@ -230,9 +230,45 @@ class BatchListsTests(_NoFeedMixin, unittest.TestCase):
                 self.assertEqual(listed, [f"{_ORIGIN}{page_path(page)}" for page in open_pages() if page.batch == batch])
                 self.assertTrue(set(listed) <= set(re.findall(r"<loc>([^<]+)</loc>", whole)))
         # What Google was given in the one it read, a batch not open yet, and no batch at all: no such list.
-        for path in ("/sitemap-1.xml", "/sitemap-2.xml", f"/sitemap-{batches[-1] + 1}.xml", "/sitemap-0.xml", "/sitemap-buying.xml"):
+        for path in ("/sitemap-1.xml", f"/sitemap-{batches[-1] + 1}.xml", "/sitemap-0.xml", "/sitemap-buying.xml"):
             self.assertEqual(_call_wsgi(path)[0], "404 Not Found", path)
             self.assertNotIn(f"{path}\n", robots)
+
+    def test_the_new_pages_are_a_feed_whose_hub_is_told(self) -> None:
+        # Google takes an Atom feed as a sitemap, and is told of its changes through its hub (WebSub).
+        import importlib.util
+        from xml.etree import ElementTree
+
+        from picwise_surface.category_pages import category_tree, open_pages, page_path
+
+        tree, atom = category_tree(), "{http://www.w3.org/2005/Atom}"
+        self.assertEqual(set(tree.opened), set(range(1, tree.open + 1)), "the day a batch opens is written with `open`")
+        self.assertIn(f"Sitemap: {_ORIGIN}/new-pages.xml\n", _call_wsgi("/robots.txt")[2])
+        status, headers, body = _call_wsgi("/new-pages.xml")
+        self.assertEqual((status, headers["Content-Type"]), ("200 OK", "application/atom+xml; charset=utf-8"))
+        feed = ElementTree.fromstring(body)
+        links = {link.get("rel"): link.get("href") for link in feed.findall(f"{atom}link")}
+        self.assertEqual(links, {"self": f"{_ORIGIN}/new-pages.xml", "hub": seo.WEBSUB_HUB, "alternate": f"{_ORIGIN}/"})
+        entries = feed.findall(f"{atom}entry")
+        told = [entry.findtext(f"{atom}id") for entry in entries]
+        self.assertEqual(sorted(told), sorted(f"{_ORIGIN}{page_path(page)}" for page in open_pages()))
+        # The batch opened last comes first, each page with its own address, a title and the day it opened.
+        batch_of = {f"{_ORIGIN}{page_path(page)}": page.batch for page in open_pages()}
+        self.assertEqual([batch_of[address] for address in told], sorted(batch_of.values(), reverse=True))
+        for entry in (entries[0], entries[-1]):
+            address = entry.findtext(f"{atom}id")
+            self.assertEqual(entry.find(f"{atom}link").get("href"), address)
+            self.assertTrue(entry.findtext(f"{atom}title") and entry.findtext(f"{atom}summary"))
+            self.assertEqual(entry.findtext(f"{atom}updated"), f"{tree.opened[batch_of[address]].isoformat()}T00:00:00Z")
+        self.assertEqual(feed.findtext(f"{atom}updated"), max(entry.findtext(f"{atom}updated") for entry in entries))
+        spec = importlib.util.spec_from_file_location("websub", ROOT / ".github" / "scripts" / "websub.py")
+        websub = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(websub)
+        self.assertEqual(websub.body(), b"hub.mode=publish&hub.url=https%3A%2F%2Fpicwise.subby.cloud%2Fnew-pages.xml")
+
+    def test_a_feed_with_nothing_in_it_is_no_page(self) -> None:
+        self.assertEqual(seo.new_pages_xml([]), "")
+        self.assertNotIn("new-pages", seo.robots_txt())
 
 
 class IconTests(_NoFeedMixin, unittest.TestCase):

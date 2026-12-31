@@ -131,6 +131,7 @@ class DeploymentRoutesTests(_NoFeedMixin, unittest.TestCase):
                 "Disallow: /searched",
                 "Disallow: /subby-proof",
                 # Each batch of pages opened since Google was given the sitemap, in a list of its own (30 December 2026).
+                "Sitemap: https://picwise.subby.cloud/new-pages.xml",
                 *(f"Sitemap: https://picwise.subby.cloud/sitemap-{batch}.xml" for batch in batches_told()),
                 "Sitemap: https://picwise.subby.cloud/sitemap.xml",
             ],

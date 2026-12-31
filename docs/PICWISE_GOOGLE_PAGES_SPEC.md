@@ -60,13 +60,17 @@ search the page answers (`query`), the page above it (`under`), the heading that
   served, linked nor in the sitemap.
 - **What the site declares** (`seo.DECLARE_TO_GOOGLE`, on since his word of 25/12): `/sitemap.xml` with the
   open pages, its line in `robots.txt`, the home page's `Organization` and `WebSite` data. Nothing is
-  submitted in Google's own tools by Claude: Search Console is his.
+  submitted in Google's own tools by Claude: Search Console is his. Beside it, in `robots.txt`: a list of each batch
+  opened since Google read the sitemap (`/sitemap-2.xml` and on; it read it once, on 26/12), and since 31/12 the same
+  pages as an Atom feed, the ones opened last first (`/new-pages.xml`), whose hub is told when a batch opens or a night
+  changed the pages (`.github/scripts/websub.py`, with Bing's IndexNow on `claude/indexnow`): Google's own page on
+  sitemaps names WebSub as the way to broadcast changes to it.
 - **The rest of the site** leads to the pages: a tile, a chip or a menu's line that led to a kind's search
   leads to its page once it is open (`category_pages.page_href_of`).
 
 **To open the next batch:** the look on the day's catalogue again (its workflow's "Run" line and a push of
 `claude/look-google-pages`), the batch's first products read, `open` raised by one (or the batch's pages
-written, then `open`), the tests, one commit, the work branch's head to the site's. The catalogue is not
+written, then `open`), the day in `opened`, the tests, one commit, the work branch's head to the site's. The catalogue is not
 prepared again for it. **To take a page back:** its line goes and the address answers 404; to move one, a
 301 is written for it (none exists yet).
 
