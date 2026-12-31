@@ -9,6 +9,13 @@ subprocess.run([sys.executable, "-m", "pip", "install", "-q", "playwright"], che
 sys.path.append(site.getusersitepackages())
 from playwright.sync_api import sync_playwright  # noqa: E402
 
+# With "webkit" among the words asked: the iPhone's own engine in place of Chrome, fetched for the run.
+APPLE = "webkit" in sys.argv
+sys.argv = [word for word in sys.argv if word != "webkit"]
+if APPLE:
+    subprocess.run([sys.executable, "-m", "playwright", "install", "--with-deps", "webkit"], check=True, stdout=subprocess.DEVNULL)
+AGENT = "Mozilla/5.0 (iPhone; PicWise look; robot)" if APPLE else "Mozilla/5.0 (PicWise look; robot)"
+
 SITE = "https://picwise.subby.cloud"
 LIST = """() => [...document.querySelectorAll('button, summary, input, select, [role=button], [role=slider], dialog, a[href^="#"]')].map(e => {
   const r = e.getBoundingClientRect(); return [e.tagName.toLowerCase(), e.id, e.className && e.className.toString().slice(0, 60), e.type || '',
@@ -35,7 +42,7 @@ def seen(page, selector, most=260):
 def walk(browser, width, height):
     phone = width < 700
     context = browser.new_context(viewport={"width": width, "height": height}, is_mobile=phone, has_touch=phone, device_scale_factor=1,
-                                  user_agent="Mozilla/5.0 (PicWise look; robot)", locale="en-GB", timezone_id="Europe/London")
+                                  user_agent=AGENT, locale="en-GB", timezone_id="Europe/London")
     context.route("**/out/**", lambda route: route.abort())  # never a shop's link
     page = context.new_page()
     problems = []
@@ -163,7 +170,7 @@ def walk(browser, width, height):
 def fingers(browser):
     """What a finger does that a mouse does not: the price bar dragged, the lists swiped, small things pressed near one another."""
     context = browser.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True, device_scale_factor=1,
-                                  user_agent="Mozilla/5.0 (PicWise look; robot)", locale="en-GB", timezone_id="Europe/London")
+                                  user_agent=AGENT, locale="en-GB", timezone_id="Europe/London")
     context.route("**/out/**", lambda route: route.abort())
     page = context.new_page()
     touch = context.new_cdp_session(page)
@@ -221,7 +228,7 @@ def fingers(browser):
 
 
 with sync_playwright() as play:
-    browser = play.chromium.launch(channel="chrome")
+    browser = play.webkit.launch() if APPLE else play.chromium.launch(channel="chrome")
     if sys.argv[1:] == ["fingers"]:
         fingers(browser)
     elif sys.argv[1:] == ["walk"]:

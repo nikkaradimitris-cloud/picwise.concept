@@ -9,14 +9,21 @@ subprocess.run([sys.executable, "-m", "pip", "install", "-q", "playwright"], che
 sys.path.append(site.getusersitepackages())  # made by this very install: the interpreter had not looked for it
 from playwright.sync_api import sync_playwright  # noqa: E402
 
+# With "webkit" among the words asked: the iPhone's own engine in place of Chrome, fetched for the run.
+APPLE = "webkit" in sys.argv
+sys.argv = [word for word in sys.argv if word != "webkit"]
+if APPLE:
+    subprocess.run([sys.executable, "-m", "playwright", "install", "--with-deps", "webkit"], check=True, stdout=subprocess.DEVNULL)
+AGENT = "Mozilla/5.0 (iPhone; PicWise look; robot)" if APPLE else "Mozilla/5.0 (PicWise look; robot)"
+
 with sync_playwright() as play:
-    browser = play.chromium.launch(channel="chrome")
+    browser = play.webkit.launch() if APPLE else play.chromium.launch(channel="chrome")
     for number, asked in enumerate(sys.argv[1:]):
         width, path = asked.split(":", 1)
         phone = int(width) < 700
         context = browser.new_context(
             viewport={"width": int(width), "height": 844 if phone else 900}, is_mobile=phone, has_touch=phone, device_scale_factor=1,
-            user_agent="Mozilla/5.0 (PicWise look; robot)", locale="en-GB", timezone_id="Europe/London",
+            user_agent=AGENT, locale="en-GB", timezone_id="Europe/London",
         )
         page = context.new_page()
         problems: list[str] = []
