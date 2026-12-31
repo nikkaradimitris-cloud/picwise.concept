@@ -768,6 +768,55 @@ class BesideTests(unittest.TestCase):
         self.assertNotIn("15-inch-tyres", self._blocks("16-inch-tyres")["More tyres"])
 
 
+class TwoFactsTests(unittest.TestCase):
+    """A page of two facts stands under one of its two pages and is a part of the other too (31 December 2026)."""
+
+    def setUp(self) -> None:
+        def page(slug: str, under: str, by: str = "type", **more: object) -> dict[str, object]:
+            name = slug.replace("-", " ").replace("led", "LED")
+            return {"slug": slug, "name": name[:1].upper() + name[1:], "query": slug.replace("-", " "), "under": under, "by": by, **more}
+
+        category_pages.set_tree_for_tests(tree_from({"open": 1, "pages": [
+            {"slug": "lighting", "name": "Lighting", "department": "lighting"},
+            page("wall-lights", "lighting"),
+            page("outdoor-wall-lights", "wall-lights"), page("led-wall-lights", "wall-lights"),
+            page("glass-wall-lights", "wall-lights", "material"), page("black-wall-lights", "wall-lights", "colour"),
+            page("black-outdoor-wall-lights", "outdoor-wall-lights", "colour"),
+            page("led-outdoor-wall-lights", "outdoor-wall-lights"),
+            page("black-glass-wall-lights", "glass-wall-lights", "colour"),
+            page("black-led-wall-lights", "led-wall-lights", "colour", batch=2),
+        ]}))
+        self.addCleanup(category_pages.set_tree_for_tests, None)
+        category_pages.reset_counts_for_tests()
+        self.addCleanup(category_pages.reset_counts_for_tests)
+
+    def _parts(self, slug: str) -> list[tuple[str, str]]:
+        return [(part.slug, part.by) for part in category_pages.open_parts(category_pages.open_page(slug))]
+
+    def test_it_is_a_part_of_both(self) -> None:
+        self.assertEqual(self._parts("outdoor-wall-lights"), [("black-outdoor-wall-lights", "colour"), ("led-outdoor-wall-lights", "type")])
+        # Black LED wall lights wait for their batch.
+        self.assertEqual(self._parts("black-wall-lights"), [("black-outdoor-wall-lights", "type"), ("black-glass-wall-lights", "material")])
+        self.assertEqual(self._parts("led-wall-lights"), [("led-outdoor-wall-lights", "type")])
+        self.assertEqual(self._parts("black-outdoor-wall-lights"), [])
+        # Its own address, its path and its place in the lists are as they were.
+        page = category_pages.open_page("black-outdoor-wall-lights")
+        self.assertEqual((page.under, page.by), ("outdoor-wall-lights", "colour"))
+        self.assertEqual([one.slug for one in category_pages.path_to(page)], ["lighting", "wall-lights", "outdoor-wall-lights", "black-outdoor-wall-lights"])
+
+    def test_the_other_page_lists_it_under_the_heading_it_has_there(self) -> None:
+        page = category_pages.open_page("black-wall-lights")
+        drawn = category_view._parts_html(page, list(category_pages.open_parts(page)))
+        self.assertEqual(re.findall(r"<h2[^>]*>(.*?)</h2>", drawn), ["Black wall lights by type", "Black wall lights by material"])
+        self.assertEqual(re.findall(r'href="([^"]+)"', drawn), ["/uk/black-outdoor-wall-lights/", "/uk/black-glass-wall-lights/"])
+
+    def test_it_leads_back_to_both(self) -> None:
+        drawn = category_view._beside_html(category_pages.open_page("black-outdoor-wall-lights"))
+        block = drawn.split("More black wall lights</h2>", 1)[1].split("</section>", 1)[0]
+        self.assertEqual(re.findall(r'href="([^"]+)"', block), ["/uk/black-wall-lights/", "/uk/black-glass-wall-lights/"])
+        self.assertIn('More outdoor wall lights</h2><ul class="pw-gp-links"><li><a href="/uk/outdoor-wall-lights/">', drawn)
+
+
 class ReadableTests(unittest.TestCase):
     """Google's own test of `/uk/winter-tyres/` (26/12/2026) gave 97 of 100 for reading: the grey of "The shop
     gives no description of this product." was 3.5 to 1 on its white card and the green of "Price down" 4.49 on

@@ -47,7 +47,8 @@ search the page answers (`query`), the page above it (`under`), the heading that
   30 nights; every product, cheapest first, 24 a page, reached by plain links; its parts and the pages
   beside it (since 31/12/2026 the six nearest in the tree's order under the same heading, then the largest, twelve in
   all; and those that say the same of another kind, "More black lighting" under black wall lights:
-  `category_view._beside_html`); how the page is put together. A department without products of its own holds its kinds.
+  `category_view._beside_html`; a page of two facts, black outdoor wall lights, stands under one of its two pages and is
+  a part of the other as well: `category_pages.open_parts`); how the page is put together. A department without products of its own holds its kinds.
 - **What Google reads:** a title and a description of the page's own figures; its one address; the path's
   `BreadcrumbList` and no data of a product (section 3); that its pictures may be shown large
   (`max-image-preview:large`); page 2 and on `noindex`, and closed in `robots.txt`; links to the shops
