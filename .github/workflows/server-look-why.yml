@@ -2,7 +2,7 @@
 # minutes. The site's code (old) and a branch's (new, `ref:` below) read the same searches, written in the last step. Nothing on the
 # server changes; the copy holds the shops' links: never printed, removed at the end. The repository is public: counts and titles only.
 #
-# Run: 2, "super mario 3", "ventilation", "escape room" on claude/search-mends-1-jan
+# Run: 3, "golf vest" and the kinds of a few words more on claude/search-mends-1-jan
 name: Why a search answers so (read-only)
 on:
   push:
@@ -102,7 +102,7 @@ jobs:
         run: |
           for side in old new; do
             echo "== $side"
-            python3 deployment/server/look_why.py "$PWD/$side" "super mario 3" "super mario" "ventilation" "escape room" "rainbow" "bone inlay" "wooden" "mario kart 8" "opal turquoise"
+            python3 deployment/server/look_why.py "$PWD/$side" "golf vest" "super mario 3" "intel i7" "leopard print" "vintage style" "samsung galaxy" "rtx 5070" "midnight bloom"
           done
       - name: Remove the copies
         if: always()
