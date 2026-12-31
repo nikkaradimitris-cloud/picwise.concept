@@ -1,7 +1,7 @@
 # What a visitor reads on the live site, asked from GitHub's runner: before and after a release. Read-only; no key, no
 # server, no shop's link. Run again: change the "Run" line and push claude/look-live.
 #
-# Run: 31/12 05:58: what a search that finds nothing says (look_text.py)
+# Run: 31/12 06:00: makers of two words beside their thing
 name: The live site, as a visitor reads it (read-only)
 on:
   push:
@@ -18,4 +18,4 @@ jobs:
         with:
           persist-credentials: false
       - run: >-
-          python3 deployment/server/look_text.py '/search?q=washing+machine' '/search?q=north+face+jacket' '/search?q=duvet' '/search?q=dyson'
+          python3 deployment/server/look_live.py "north face jacket" "the north face jacket" "north face" "dr martens boots" "tag heuer watch" "le creuset pan" "michael kors bag" "canada goose jacket" "de longhi coffee machine" "morphy richards kettle" "russell hobbs kettle" "kate spade handbag" "casio watch" "barbour jacket" "timberland boots" "helly hansen jacket" "jack wolfskin jacket" "daniel wellington watch" "patagonia jacket" "north face coat" "stanley cup" "ugg boots" "ray ban sunglasses" "le creuset casserole dish" "levis jeans"
