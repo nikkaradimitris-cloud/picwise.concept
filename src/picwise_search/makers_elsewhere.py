@@ -110,8 +110,11 @@ def _is_worn(words: list[str]) -> bool:
 
 
 def known_for(search: str) -> str:
-    """The thing a maker is known for, when the search is the maker's name and nothing more; "" for any other search."""
-    return _THING_OF.get(" ".join(str(search or "").lower().replace("\u2019", "'").split()), "")
+    """The thing a maker is known for, when the search is the maker's name and nothing more, or a model's number with it ("dyson v15",
+    "levis 501"); "" for any other search. A model with a name of its own is not known here to be that thing ("dyson airwrap")."""
+    words = str(search or "").lower().replace("\u2019", "'").split()
+    named = [word for word in words if not any(letter.isdigit() for letter in word)]
+    return _THING_OF.get(" ".join(words), "") or _THING_OF.get(" ".join(named), "")
 
 
 def maker_beside(search: str) -> tuple[str, str]:

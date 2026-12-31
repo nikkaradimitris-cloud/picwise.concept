@@ -152,6 +152,9 @@ class SeveralKindsTests(_FeedMixin, unittest.TestCase):
         self.assertTrue(all("Kettle" in card for card in cards), cards)
         self.assertIn("PicWise could not match: russell hobbs", _text(page))
         self.assertIn("/search?q=russell%20hobbs&amp;shown=8", page)
+        page = _call("/search", {"q": "russell hobbs 20445"})
+        self.assertEqual(len(_cards(page)), 4)
+        self.assertIn("PicWise could not match: russell hobbs 20445", _text(page))
         # A maker the shops have, one whose thing they have none of, and a name with more beside it are answered as before.
         self.assertTrue(all("Fixturon" in _text(card) for card in _cards(_call("/search", {"q": "fixturon"}))))
         for query in ("dyson", "zorvex", "russell hobbs stand"):
@@ -245,6 +248,9 @@ class SeveralKindsTests(_FeedMixin, unittest.TestCase):
                 self.assertFalse(understand_product_query(name).exact)
         self.assertEqual((makers_elsewhere.known_for("Levi\u2019s"), makers_elsewhere.known_for("  Le  Creuset ")), ("jeans", "pan"))
         self.assertEqual((makers_elsewhere.known_for("ikea"), makers_elsewhere.known_for("casio watch"), makers_elsewhere.known_for("")), ("", "", ""))
+        # A model's number says no other thing of the maker; a model's name may.
+        self.assertEqual([makers_elsewhere.known_for(search) for search in ("Dyson V15", "levi's 501", "casio f91w", "concept 2", "dyson airwrap", "v15", "501")],
+                         ["vacuum cleaner", "jeans", "watch", "rowing machine", "", "", ""])
 
     def test_a_thing_of_its_own_is_not_what_has_a_place_for_one(self) -> None:
         table = replace(resolve_live_search("zetta 5070 laptop"), provider_feed_total_count=1)
