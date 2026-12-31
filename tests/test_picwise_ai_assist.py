@@ -340,7 +340,7 @@ class PrivacyPageTests(unittest.TestCase):
         self.assertIn("Complex searches: PicWise's legitimate interest in matching products to searches.", page)
         # Updated again on 7 November 2026, for the searches the server keeps
         # (`tests/test_picwise_search_log.py`).
-        self.assertIn("Last updated: 7 November 2026", page)
+        self.assertIn("Last updated: 31 December 2026", page)
         for name in ("Anthropic", "Claude", "Haiku", "OpenAI", " AI "):
             self.assertNotIn(name, page)
 

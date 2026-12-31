@@ -27,7 +27,13 @@ OPERATOR_VAT = "EL120948460"
 PUBLIC_CONTACT_EMAIL = "contact.picwise@subby.cloud"
 LAST_UPDATED = "19 November 2026"
 # The privacy policy changed on its own, with the complex searches (owner, 2026-11-06).
-PRIVACY_LAST_UPDATED = "7 November 2026"
+PRIVACY_LAST_UPDATED = "31 December 2026"
+COOKIES_LAST_UPDATED = "31 December 2026"
+# What the price-drop notice asks of the site (`price_drops`; the owner's word for the notice of 2026-12-09, its sentence his to allow).
+_FAVOURITES_LIST = (
+    "If you keep favourites, your browser asks PicWise once a day for the list of tonight\u2019s lower prices, the same list for everyone, "
+    "and compares them on your device; which products you keep is never sent."
+)
 
 SHORT_AFFILIATE_NOTICE = (
     "PicWise earns a commission from some shops, through Awin, when you buy after following "
@@ -215,6 +221,7 @@ def render_privacy_page() -> str:
         "you choose \u201cKeep my searches\u201d there. Nothing in these lists is sent to PicWise, which never sees them. "
         "You can remove them at any time with \u201cClear favourites\u201d, \u201cClear history\u201d or "
         "\u201cStop keeping history\u201d, or by clearing this site's data in your browser.</p>"
+        f"<p>{_FAVOURITES_LIST}</p>"
         "<h2>Emails</h2>"
         "<p>If you email PicWise, your email address and message are used to reply to you.</p>"
         "<h2>Voice search (microphone)</h2>"
@@ -286,6 +293,7 @@ def render_cookies_page() -> str:
         "in its local storage, on your device, because you asked for it. It is never sent to PicWise. You can clear it from the "
         "Favourites and History panels, or by clearing this site's data in your browser. Without it PicWise works the same; "
         "only these lists are not kept.</p>"
+        f"<p>{_FAVOURITES_LIST}</p>"
         "<h2>Cookies after you leave PicWise</h2>"
         "<p>When you follow a link to a shop, Awin, the affiliate network, and then the shop set their own cookies, so that the shop knows you came from PicWise and can pay its commission. These cookies belong to them and follow their own policies.</p>"
         "<h2>Consent</h2>"
@@ -294,7 +302,7 @@ def render_cookies_page() -> str:
         "<p>Your browser's settings let you see, block and delete cookies, including those of Awin and the shops.</p>"
         "<h2>Contact</h2>"
         f"<p>Email: {PUBLIC_CONTACT_EMAIL}</p>"
-        f"<p>Last updated: {LAST_UPDATED}</p>"
+        f"<p>Last updated: {COOKIES_LAST_UPDATED}</p>"
     )
     return _render_legal_page(
         path="/cookies",

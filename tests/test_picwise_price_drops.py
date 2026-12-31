@@ -148,10 +148,14 @@ class TonightsListTests(unittest.TestCase):
 
 
 class TheSwitchFileTests(unittest.TestCase):
-    def test_off_as_built(self) -> None:
-        data = json.loads(price_drops.SWITCH_FILE.read_text(encoding="utf-8"))
-        self.assertIs(data["on"], False)
-        self.assertFalse(price_drops.price_drops_on())
+    def test_on_with_its_sentence_in_the_two_pages(self) -> None:
+        # On only on the owner's word, and with the sentence of the privacy and the cookie page.
+        from picwise_surface.legal import render_cookies_page, render_privacy_page
+
+        self.assertTrue(price_drops.price_drops_on())
+        for page in (render_privacy_page(), render_cookies_page()):
+            self.assertIn("your browser asks PicWise once a day for the list of tonight\u2019s lower prices, the same list for everyone", page)
+            self.assertIn("which products you keep is never sent", page)
 
     def test_a_file_that_cannot_be_read_is_off(self) -> None:
         self.assertFalse(price_drops.price_drops_on(ROOT / "data" / "no_such_switch.json"))
@@ -180,7 +184,8 @@ def _ask(path: str) -> tuple[str, dict[str, str], bytes]:
 
 class TheAddressTests(unittest.TestCase):
     def test_off_like_any_unknown_address(self) -> None:
-        with mock.patch.object(price_drops, "tonights_body", side_effect=AssertionError("asked while off")):
+        with mock.patch.object(price_drops, "price_drops_on", return_value=False), \
+                mock.patch.object(price_drops, "tonights_body", side_effect=AssertionError("asked while off")):
             status, _headers, body = _ask(price_drops.PATH)
         self.assertTrue(status.startswith("404"))
         self.assertNotIn(b"drops", body)
@@ -210,7 +215,8 @@ class TheBrowsersPartTests(unittest.TestCase):
     def test_off_no_list_named_and_no_script_that_asks(self) -> None:
         from picwise_surface import browser_lists as lists
 
-        html = lists.header_buttons_html()
+        with mock.patch.object(price_drops, "price_drops_on", return_value=False):
+            html = lists.header_buttons_html()
         self.assertNotIn("data-drops", html)
         self.assertNotIn(lists.PRICE_DROPS_SCRIPT, html)
         self.assertNotIn("<script>", html)

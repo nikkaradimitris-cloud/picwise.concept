@@ -230,7 +230,7 @@ class PrivacyAndServerTests(unittest.TestCase):
         )
         self.assertIn("Searches: PicWise's legitimate interest in improving its search.", page)
         self.assertIn("the words of searches for 12 months", page)
-        self.assertIn("Last updated: 7 November 2026", page)
+        self.assertIn("Last updated: 31 December 2026", page)
 
     def test_the_server_gives_the_site_its_folder_and_makes_it(self) -> None:
         unit = (ROOT / "deployment" / "server" / "picwise-web.service").read_text(encoding="utf-8")
