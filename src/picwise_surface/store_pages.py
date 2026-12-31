@@ -45,6 +45,7 @@ from urllib.parse import quote
 from . import home_store as hs
 from .home_store_facts import DepartmentsFacts, KindFacts, current_home_facts, current_kind_facts
 from .home_store import Department, DeptKind, HomeFacts, OfferCard, Pick
+from .price_notes import year_words
 from .seo import declares_to_google, icon_links_html, indexable_head_html
 
 DEPARTMENTS_TITLE = "All departments"
@@ -414,9 +415,7 @@ OFFER_EVERY_SHOP = "See {kinds} from every shop"
 
 
 def _until(end: datetime) -> str:
-    now = datetime.now(end.tzinfo or timezone.utc)
-    year = "" if end.year == now.year else f" {end.year}"
-    return f"until {end.day} {end:%b}{year}"
+    return f"until {end.day} {end:%b}{year_words(end.date(), datetime.now(end.tzinfo or timezone.utc).date())}"
 
 
 def _offer_lines(card: OfferCard, *, link: str = "") -> str:

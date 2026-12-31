@@ -36,8 +36,19 @@ def _money(pence: int, currency: str, *, whole: bool = False) -> str:
     return f"{sign}{amount}" if sign else f"{amount} {currency}".strip()
 
 
+# Nearer than this, a day needs no year beside it: "since 16 Dec", read on 2 January, is last month's. With the year said whenever it was
+# another, every price that moved in December would have carried "2026" all January, and the longest would have broken its chip in two lines
+# where four cards are narrowest (drawn on 31 December 2026 as the cards would look on 2 January).
+_YEAR_SAID_FROM_DAYS = 300
+
+
+def year_words(day: date, today: date) -> str:
+    """" 2027" where the day would be taken for another without it, else ""."""
+    return f" {day.year}" if day.year != today.year and abs((today - day).days) >= _YEAR_SAID_FROM_DAYS else ""
+
+
 def _day(day: date, night: date) -> str:
-    return f"{day.day} {day:%b}" + ("" if day.year == night.year else f" {day.year}")
+    return f"{day.day} {day:%b}{year_words(day, night)}"
 
 
 def _days(start: date, end: date, night: date) -> str:

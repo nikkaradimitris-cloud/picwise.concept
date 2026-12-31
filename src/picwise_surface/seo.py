@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from datetime import date
 from html import escape
 from typing import Iterable, Mapping
+from urllib.parse import urlsplit
 
 from picwise_contracts import DecisionOutput
 
@@ -50,6 +51,8 @@ INDEXABLE_PATHS = ("/", "/about", "/terms", "/privacy", "/cookies", "/affiliate-
 METHOD_PATHS = ("/how-picwise-works", "/how-we-choose", "/our-checks", "/our-shops")
 # What the prices of UK shops did in 30 nights (`price_check`): in the sitemap and the footer on the nights it is there.
 PRICE_CHECK_PATH = "/uk-price-check"
+# The same figures by department as a table a spreadsheet opens (`price_check.price_check_csv`): for whoever writes of them.
+PRICE_CHECK_FILE_PATH = "/uk-price-check.csv"
 # Whether the site declares itself to Google: the sitemap of the pages Google may index
 # (`/sitemap.xml`), its line in `robots.txt`, and the home page's structured data. It was off on
 # the owner's word of 2026-11-12 («Δεν θέλω να δηλωθεί τίποτα στην google ακόμα») until his word of
@@ -107,6 +110,26 @@ _ROBOT = re.compile(
 def says_it_is_a_robot(agent: str | None) -> bool:
     """Whether the asker names itself a robot or a tool; one that calls itself a browser is not known."""
     return bool(_ROBOT.search(str(agent or "")))
+
+
+# A browser tells with every asking how it was asked (`Sec-Fetch-Site` and its like: Chrome since version 76, Firefox since 90, Safari since 16.4)
+# and names the page of ours that it leaves for another. Read with room to spare.
+_A_BROWSER = re.compile(r"\b(Chrome|Firefox|Version)/(\d+)")
+_TELLS_SINCE = {"Chrome": 80, "Firefox": 90, "Version": 17}
+
+
+def only_calls_itself_a_browser(environ: Mapping[str, object]) -> bool:
+    """Whether a press of a shop's button is a tool's that took a browser's name: a version of it that tells how it was asked, and here neither
+    that nor a page of ours before it. On 30 December 2026 one that called itself Chrome 131 read 138 pages and pressed 47 buttons in an hour,
+    and got no file of a page; a shop's network counts whoever follows a button as a visitor's click."""
+    named = _A_BROWSER.search(str(environ.get("HTTP_USER_AGENT") or ""))
+    if named is None or int(named.group(2)) < _TELLS_SINCE[named.group(1)]:
+        return False
+    if any(environ.get(f"HTTP_SEC_FETCH_{word}") for word in ("SITE", "MODE", "DEST", "USER")):
+        return False
+    before = (urlsplit(str(environ.get("HTTP_REFERER") or "")).hostname or "").lower()
+    ours = {(urlsplit(canonical_origin()).hostname or "").lower(), str(environ.get("HTTP_HOST") or "").split(":")[0].lower()} - {""}
+    return before not in ours
 
 
 def declares_to_google() -> bool:

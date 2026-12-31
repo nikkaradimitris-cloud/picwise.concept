@@ -40,7 +40,7 @@ from picwise_search.price_words import asked  # noqa: E402
 from picwise_surface.category_facts import last_changed  # noqa: E402
 from picwise_surface.category_pages import PREFIX, batches_told, department_href_of, indexed_paths, indexed_paths_of, open_page  # noqa: E402
 from picwise_surface.category_view import feed_rows, render_category_page  # noqa: E402
-from picwise_surface.price_check import asks_for_a_sale, current_price_check, price_check_now, render_price_check  # noqa: E402
+from picwise_surface.price_check import asks_for_a_sale, current_price_check, price_check_csv, price_check_now, price_check_row, render_price_check  # noqa: E402
 from picwise_surface import price_drops  # noqa: E402
 from picwise_surface.seo import (  # noqa: E402
     GOOGLE_PROOF_PATH,
@@ -51,12 +51,14 @@ from picwise_surface.seo import (  # noqa: E402
     NEW_PAGES_PATH,
     OLD_ICON_FILE,
     OLD_ICON_PATH,
+    PRICE_CHECK_FILE_PATH,
     PRICE_CHECK_PATH,
     SITEMAP_PATH,
     declares_to_google,
     google_proof,
     new_pages_xml,
     robots_txt,
+    only_calls_itself_a_browser,
     says_it_is_a_robot,
     sitemap_xml,
 )
@@ -88,7 +90,7 @@ CATEGORY_CACHE_CONTROL = "public, max-age=600"
 # The list of one batch of those pages (`seo.batch_sitemap_path`).
 _BATCH_SITEMAP_RE = re.compile(r"/sitemap-([1-9]\d?)\.xml")
 # Beside the categories' pages, what answers a request for its headers alone.
-_HEAD_PATHS = frozenset({"/", "/robots.txt", GOOGLE_PROOF_PATH, INDEXNOW_PATH, SITEMAP_PATH, NEW_PAGES_PATH, PRICE_CHECK_PATH, *INDEXABLE_PATHS, *METHOD_PATHS})
+_HEAD_PATHS = frozenset({"/", "/robots.txt", GOOGLE_PROOF_PATH, INDEXNOW_PATH, SITEMAP_PATH, NEW_PAGES_PATH, PRICE_CHECK_PATH, PRICE_CHECK_FILE_PATH, *INDEXABLE_PATHS, *METHOD_PATHS})
 
 
 def _response(
@@ -184,14 +186,22 @@ def answer(environ: dict[str, object], start_response: StartResponse, local_app:
             body = sitemap_xml(paths, last_changed(), whole=False).encode("utf-8")
             return _response("200 OK", "application/xml; charset=utf-8", body, start_response)
 
-    if path == NEW_PAGES_PATH and declares_to_google() and home_store_on() and (feed := new_pages_xml(feed_rows())):
-        # The same pages as a feed, the ones opened last first, whose hub is told when it changes.
+    if path == NEW_PAGES_PATH and declares_to_google() and home_store_on() and (feed := new_pages_xml([*price_check_row(), *feed_rows()])):
+        # The same pages as a feed, the ones opened last first after the night's price check, whose hub is told when it changes.
         return _response("200 OK", "application/atom+xml; charset=utf-8", feed.encode("utf-8"), start_response)
 
     if path == PRICE_CHECK_PATH and home_store_on() and (check := price_check_now()) is not None:
         # What the prices of UK shops did in 30 nights; on a night without its figures, a page not found.
         body = render_price_check(check).encode("utf-8")
         return _response("200 OK", "text/html; charset=utf-8", body, start_response, cache_control=CATEGORY_CACHE_CONTROL)
+
+    if path == PRICE_CHECK_FILE_PATH and home_store_on() and (check := price_check_now()) is not None:
+        # Its figures by department, a file to keep: no page of Google's, which has the page itself.
+        body = price_check_csv(check).encode("utf-8")
+        name = f"picwise-uk-price-check-{check.night.isoformat()}.csv"
+        start_response("200 OK", [("Content-Type", "text/csv; charset=utf-8"), ("Content-Length", str(len(body))), ("Content-Disposition", f'attachment; filename="{name}"'),
+                                  ("Cache-Control", CATEGORY_CACHE_CONTROL), NOINDEX_HEADER, *SECURITY_HEADERS])
+        return [body]
 
     if path == "/":
         # Honour an inbound purchase-intent query: a visitor arriving from Google
@@ -351,9 +361,9 @@ def answer(environ: dict[str, object], start_response: StartResponse, local_app:
                          cache_control=price_drops.CACHE_CONTROL)
 
     if path == "/out/feed":
-        if says_it_is_a_robot(environ.get("HTTP_USER_AGENT")):
-            # `robots.txt` asks every robot to stay off the shops' buttons; one that comes all the same is given
-            # no shop's address, and nothing is recorded: it is no visitor's click.
+        if says_it_is_a_robot(environ.get("HTTP_USER_AGENT")) or only_calls_itself_a_browser(environ):
+            # `robots.txt` asks every robot to stay off the shops' buttons; one that comes all the same, by its own name or by
+            # a browser's, is given no shop's address, and nothing is recorded: it is no visitor's click.
             body = b"This address takes a visitor to a shop. Robots are asked to stay off it: /robots.txt\n"
             start_response(
                 "403 Forbidden",

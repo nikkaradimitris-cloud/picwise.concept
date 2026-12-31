@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import datetime, timezone
 from html import unescape
 
 from .fonts import FONT_FACE_CSS
@@ -86,6 +87,11 @@ def _base_styles() -> str:
     )
 
 
+def footer_meta() -> str:
+    """The foot's last line, with the year of the day it is read (it had said 2026 for good)."""
+    return f"© {datetime.now(timezone.utc).year} PicWise. All rights reserved."
+
+
 def render_public_footer() -> str:
     links = "".join(
         f'<a class="pw-footer-link" href="{href}">{label}</a>' for label, href in FOOTER_LINKS
@@ -94,7 +100,7 @@ def render_public_footer() -> str:
         '<footer class="pw-footer">'
         f'<nav class="pw-footer-links" aria-label="PicWise public footer links">{links}</nav>'
         f'<p class="pw-footer-disclosure">{SHORT_AFFILIATE_NOTICE}</p>'
-        '<p class="pw-footer-meta">&copy; 2026 PicWise. All rights reserved.</p>'
+        f'<p class="pw-footer-meta">{footer_meta()}</p>'
         "</footer>"
     )
 
