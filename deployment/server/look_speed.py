@@ -1,83 +1,59 @@
-"""Google's Lighthouse on pages of the live site, as a phone sees them: scores, what is slow and what fails.
+"""How long the pages for Google take to answer, asked from outside: a read-only look (31/12/2026).
 
-Prints no address of a shop, no product's id: titles of the audits, figures, and the places in the page by their class.
+    look_speed.py [HOW_MANY]
+
+So many pages spread over the sitemap, each asked twice, half a second apart, compressed as Google asks them: the first byte and the
+whole answer. Google asks more of a site that answers quickly. Always exits 0.
 """
-import json
-import os
+from __future__ import annotations
+
+import http.client
+import re
+import ssl
 import statistics
-import subprocess
 import sys
-from collections import Counter
-from urllib.parse import urlsplit
+import time
+import urllib.parse
+import urllib.request
 
-SITE = os.environ.get("PICWISE_LOOK_SITE", "https://picwise.subby.cloud")
-METRICS = ("first-contentful-paint", "largest-contentful-paint", "total-blocking-time", "cumulative-layout-shift", "speed-index",
-           "server-response-time", "total-byte-weight", "dom-size", "dom-size-insight")
-
-
-def run(path: str, number: int) -> dict:
-    out = f"/tmp/lh{number}.json"
-    subprocess.run(
-        ["npx", "--yes", "lighthouse@12", SITE + path, "--quiet", "--chrome-flags=--headless=new --no-sandbox", "--output=json",
-         f"--output-path={out}", "--only-categories=performance,accessibility,best-practices,seo", *os.environ.get("PICWISE_LOOK_LIGHTHOUSE", "").split()],
-        check=False, capture_output=True, timeout=240)
-    with open(out, encoding="utf-8") as file:
-        return json.load(file)
+SITE = "https://picwise.subby.cloud"
+AGENT = "Mozilla/5.0 (compatible; PicWise's own look; +https://picwise.subby.cloud)"
 
 
-def main() -> None:
-    number = 0
-    for path in sys.argv[1:]:
-        reports = []
+def main(many: int) -> int:
+    with urllib.request.urlopen(urllib.request.Request(f"{SITE}/sitemap.xml", headers={"User-Agent": AGENT}), timeout=40) as answer:
+        pages = [urllib.parse.urlsplit(address).path for address in re.findall(r"<loc>([^<]+)</loc>", answer.read().decode("utf-8")) if "/uk/" in address]
+    print(len(pages), "pages in the sitemap")
+    chosen = pages[:: max(1, len(pages) // many)][:many]
+    link = http.client.HTTPSConnection("picwise.subby.cloud", timeout=40, context=ssl.create_default_context())
+    link.request("GET", "/health", headers={"User-Agent": AGENT})
+    link.getresponse().read()
+    rows = []
+    for path in chosen:
+        times = []
         for _ in range(2):
-            number += 1
-            try:
-                reports.append(run(path, number))
-            except Exception as error:  # noqa: BLE001
-                print(path, "did not run:", type(error).__name__)
-        if not reports:
-            continue
-        print(f"\n===== {path}")
-        report = reports[-1]
-        for name in ("performance", "accessibility", "best-practices", "seo"):
-            scores = [round(100 * (one["categories"][name]["score"] or 0)) for one in reports]
-            print(f"  {name:16s} {scores}")
-        for name in METRICS:
-            values = [one["audits"][name].get("numericValue") for one in reports if name in one["audits"]]
-            values = [value for value in values if value is not None]
-            if values:
-                print(f"  {name:28s} {statistics.mean(values):10.2f}  {report['audits'][name].get('displayValue', '')}")
-        for name, audit in report["audits"].items():
-            score = audit.get("score")
-            if name in METRICS or score is None or score >= 0.9 or audit.get("scoreDisplayMode") in ("informative", "notApplicable", "manual"):
-                continue
-            details = audit.get("details") or {}
-            items = details.get("items") or []
-            print(f"  - {name} ({score}): {audit['title']} {audit.get('displayValue', '')} [{len(items)}]")
-            places = Counter()
-            for item in items:
-                if not isinstance(item, dict):
-                    continue
-                node = item.get("node") if isinstance(item.get("node"), dict) else {}
-                if node.get("selector"):
-                    places[f"{node['selector'][-110:]} :: {(node.get('nodeLabel') or '')[:60]}"] += 1
-                elif isinstance(item.get("url"), str):
-                    places[f"{urlsplit(item['url']).netloc} {item.get('wastedMs') or ''} {item.get('wastedBytes') or item.get('totalBytes') or ''}"[:120]] += 1
-                elif item.get("label") or item.get("groupLabel"):
-                    places[str(item.get("label") or item.get("groupLabel"))[:100]] += 1
-            for place, times in places.most_common(6):
-                print(f"        {times} x {place}")
-        lcp = (report["audits"].get("lcp-breakdown-insight") or report["audits"].get("largest-contentful-paint-element") or {}).get("details") or {}
-        for item in lcp.get("items") or []:
-            for row in (item.get("items") if isinstance(item, dict) else None) or [item]:
-                if not isinstance(row, dict):
-                    continue
-                node = row.get("node") or (row if row.get("type") == "node" else {})
-                if node.get("selector"):
-                    print("  largest element:", node["selector"][-110:], "::", (node.get("nodeLabel") or "")[:80])
-                elif row.get("label") or row.get("phase"):
-                    print("    ", row.get("label") or row.get("phase"), row.get("duration") or row.get("timing"))
+            began = time.monotonic()
+            link.request("GET", path, headers={"User-Agent": AGENT, "Accept-Encoding": "gzip"})
+            answer = link.getresponse()
+            first = time.monotonic() - began
+            size = len(answer.read())
+            times.append((first, time.monotonic() - began, answer.status, size))
+            time.sleep(0.5)
+        rows.append((path, times))
+    link.request("GET", "/health", headers={"User-Agent": AGENT})
+    began = time.monotonic()
+    link.getresponse().read()
+    base = time.monotonic() - began
+    for path, times in sorted(rows, key=lambda row: -row[1][0][0]):
+        print(f"V|{path}|{times[0][2]}|{times[0][3] // 1024} KB|first asking: first byte {times[0][0]:.2f} s, whole {times[0][1]:.2f} s|again: {times[1][0]:.2f} s, {times[1][1]:.2f} s")
+    print(f"the first byte, first asking: the middle {statistics.median(row[1][0][0] for row in rows):.2f} s, the slowest {max(row[1][0][0] for row in rows):.2f} s; again: the middle "
+          f"{statistics.median(row[1][1][0] for row in rows):.2f} s, the slowest {max(row[1][1][0] for row in rows):.2f} s; /health {base:.2f} s")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        sys.exit(main(int(sys.argv[1]) if len(sys.argv) > 1 else 30))
+    except Exception as error:  # noqa: BLE001
+        print("the look stopped:", type(error).__name__, error)
+        sys.exit(0)
