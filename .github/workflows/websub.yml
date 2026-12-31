@@ -1,7 +1,7 @@
 # Tells the hub of the site's feed (/new-pages.xml) that it has changed, for Google (WebSub; `.github/scripts/websub.py`): free, no account, no
 # secret. Run by a push to its own branch: when a batch of pages has opened, and once a morning after the night's prices.
 #
-# Run: 4, 31/12 11:00: the feed holds first the pages a search is likeliest to find, and that Google has not read
+# Run: 5, 31/12 11:05: the same feed, the script waits now until it is whole
 name: Tell the feed's hub of the pages (WebSub)
 on:
   push:
@@ -12,7 +12,7 @@ permissions:
 jobs:
   tell:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
         with:
