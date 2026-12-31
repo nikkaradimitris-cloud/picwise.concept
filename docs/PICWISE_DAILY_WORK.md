@@ -295,9 +295,11 @@ follows, what brings people, the pages Google has still to read, the letters to 
    more of its products. **Batch 3, 226 pages, open since 30/12 (02:10 Athens)**: clothes and shoes, the garden, home
    appliances, toys and games, more lights and jewellery, scents. **Batch 4, 123 pages, open since 30/12 (03:54 Athens, `13b1901`)**: tools (a department of its own), golf and video
    games, safes: the shops that pay (his word of 25/12, 14:24). Nearly all their products are one company's, so the rule is another
-   there (the specification's section 0). **Batch 5, 90 pages, written and closed (`claude/pages-clothes-scents`, `93ce87a`): opens
-   when Google has read most of batch 3** (its count of the /uk/ pages read, in the health run; at the earliest 1 January, the
-   batch asked once more that night): clothes by whom they are for and by colour, more lights and jewellery, the perfume houses.
+   there (the specification's section 0). **Batch 5, 97 pages, written and closed (`claude/pages-batch-5`, on the mends of 1/1; until 31/12 `claude/pages-clothes-scents`): opens
+   when Google has read most of batch 3** (its count of the /uk/ pages read, in the health run): clothes by whom they are for and by colour, more lights and
+   jewellery, the perfume houses. Asked again on the night of 31/12 (look 208, 52916752018): four that one shop alone sells now went to batch 7, eleven searches
+   without a page came in (running shoes, navy trainers, blazers, midi skirts and the like). To open it: `open` 5 and the day in `opened` (tried so: the tests pass), the site's
+   branch merged in, the tests, a light release, then the hub and Bing told.
    **Batch 6 (4 until 30/12), 253, closed until a second shop of computers comes in whose prices are the ones a buyer pays**
    (GamingKit, left out on 27/12, was the second of nearly all of them). **Batch 7, 442, closed until a second company's products
    come in or Google has read the first ones well:** the 422 sizes and seasons of tyres, whose two shops are one company's
@@ -312,7 +314,8 @@ follows, what brings people, the pages Google has still to read, the letters to 
    answer is a limit. **Search Console can be read since 31/12, read only** (he connected Windsor.ai on 30/12, a trial, its last 30 days):
    `get_data` of `searchconsole` with `include_fresh_data`, `inspect_url`, `list_sitemaps`; nothing is given or asked there without his word. By it, on
    31/12, every page Google had read was in its index (8 of 8), and what is missing is Google's coming: 263 of our 900 pages read by 30/12, so **batch 5
-   does not open on 1/1**; its rule stands. **Told since 31/12:** the open pages are a feed too, `/new-pages.xml`, first the ones opened last, named in `robots.txt`, and
+   does not open on 1/1**; its rule stands. (31/12, 08:33: since the hub was told of the feed Google reads a page every five minutes, all of them new, and has what it read in its index within
+   hours; at that pace most of batch 3 is read by 2 or 3/1: look at the count each morning.) **Told since 31/12:** the open pages are a feed too, `/new-pages.xml`, first the ones opened last, named in `robots.txt`, and
    its hub is told that it changed (WebSub, the way Google's own page on sitemaps gives; a push of `claude/websub` with its "Run" line): with each batch that opens
    and each morning after a good night. A batch that opens writes its day in `opened` of `data/category_pages.json` beside `open`. **On trial from the light release of
    31/12:** half of the pages say in their title that they are cheapest first (`category_view.says_its_order`); read in Search Console by 28/1, with 200 showings
