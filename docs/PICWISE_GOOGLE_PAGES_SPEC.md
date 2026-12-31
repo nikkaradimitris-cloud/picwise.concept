@@ -45,9 +45,13 @@ search the page answers (`query`), the page above it (`under`), the heading that
   night from that answer: how many, of how many shops, from what price to what; the middle price and
   how many fall in each range of prices; each shop's number and lowest price; what came down in price in
   30 nights; every product, cheapest first, 24 a page, reached by plain links; its parts and the pages
-  beside it; how the page is put together. A department without products of its own holds its kinds.
+  beside it (since 31/12/2026 the six nearest in the tree's order under the same heading, then the largest, twelve in
+  all; and those that say the same of another kind, "More black lighting" under black wall lights:
+  `category_view._beside_html`; a page of two facts, black outdoor wall lights, stands under one of its two pages and is
+  a part of the other as well: `category_pages.open_parts`); how the page is put together. A department without products of its own holds its kinds.
 - **What Google reads:** a title and a description of the page's own figures; its one address; the path's
-  `BreadcrumbList` and no data of a product (section 3); page 2 and on `noindex, follow`; links to the shops
+  `BreadcrumbList` and no data of a product (section 3); that its pictures may be shown large
+  (`max-image-preview:large`); page 2 and on `noindex`, and closed in `robots.txt`; links to the shops
   `sponsored nofollow`, through `/out/`, which `robots.txt` keeps crawlers off.
 - **Which pages there are:** 3,624 candidates, every kind of the site and its parts by type, material, colour,
   size, shape, maker and season, each asked of the server's own catalogue
@@ -61,9 +65,11 @@ search the page answers (`query`), the page above it (`under`), the heading that
 - **What the site declares** (`seo.DECLARE_TO_GOOGLE`, on since his word of 25/12): `/sitemap.xml` with the
   open pages, its line in `robots.txt`, the home page's `Organization` and `WebSite` data. Nothing is
   submitted in Google's own tools by Claude: Search Console is his. Beside it, in `robots.txt`: a list of each batch
-  opened since Google read the sitemap (`/sitemap-2.xml` and on; it read it once, on 26/12), and since 31/12 the same
-  pages as an Atom feed, the ones opened last first (`/new-pages.xml`), whose hub is told when a batch opens or a night
-  changed the pages (`.github/scripts/websub.py`, with Bing's IndexNow on `claude/indexnow`): Google's own page on
+  opened since Google read the sitemap (`/sitemap-2.xml` and on; it read it once, on 26/12), and since 31/12 an Atom
+  feed (`/new-pages.xml`): the price check, the home page and the 150 pages Google has not read that a search is most
+  likely to find (`data/feed_first.json`, written by `tools/pages_to_tell.py`; with fewer than 20 of them left, every
+  open page), for it reads some forty of ours a day and about half of them from there. Its hub is told when a batch
+  opens or a night changed the pages (`.github/scripts/websub.py`, with Bing's IndexNow on `claude/indexnow`): Google's own page on
   sitemaps names WebSub as the way to broadcast changes to it.
 - **The rest of the site** leads to the pages: a tile, a chip or a menu's line that led to a kind's search
   leads to its page once it is open (`category_pages.page_href_of`).
@@ -124,7 +130,7 @@ never one wording. The wording of those files changes only on the owner's yes.
 |---|---|---|
 | Home | `/` | indexed |
 | Category, kind, facet (section 0) | `/uk/lighting/`, `/uk/wall-lights/`, `/uk/brass-wall-lights/` | indexed once past the gate and its batch open |
-| Page 2 and on of a page's list | `/uk/wall-lights/?page=2` | `noindex, follow`, its own address |
+| Page 2 and on of a page's list | `/uk/wall-lights/?page=2` | `noindex`, its own address; `Disallow` in `robots.txt` since 31 December 2026: one in five of the pages Google asked under /uk/ on the 30th was one of these, which lead only to the shops, while 611 pages waited |
 | Product | `/uk/p/<name>-<id>/` | indexed once past the gate |
 | Product unavailable (up to 30 days) | the same address | indexed, marked unavailable |
 | Product gone (after 30 days) | the same address | 410 |

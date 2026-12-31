@@ -440,7 +440,7 @@ class TheSectionsTests(unittest.TestCase):
     def test_the_month_s_ten_as_tiles(self) -> None:
         page = self._page()
         self.assertIn("Most popular in the UK", page)
-        self.assertIn('<p class="pw-hs-eyebrow">November 2026 · United Kingdom</p>', page)
+        self.assertIn(f'<p class="pw-hs-eyebrow">{load_trends_panel().period} · United Kingdom</p>', page)
         self.assertEqual(page.count('class="pw-hs-pop-item"'), 10)
         self.assertIn('data-more="Show all 10"', page)
         self.assertIn("Ranking: Google Ads Keyword Planner", page)

@@ -25,7 +25,7 @@ from __future__ import annotations
 
 import json
 import os
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import date
 from pathlib import Path
 from typing import Any, Iterable
@@ -34,6 +34,10 @@ from urllib.parse import quote
 PREFIX = "/uk/"
 TREE_PATH = Path(__file__).resolve().parents[2] / "data" / "category_pages.json"
 TREE_ENV = "PICWISE_CATEGORY_PAGES_FILE"
+# The pages the feed tells of first (`pages_to_tell`), written by `tools/pages_to_tell.py`; with fewer than this many of them left
+# standing, it tells of every open page.
+FIRST_PATH = TREE_PATH.with_name("feed_first.json")
+FIRST_LEAST = 20
 # A page stays with Google while it has this many products or more; under it the page says
 # `noindex` and leaves the sitemap until they are back. It was opened from many more
 # (the tree's `_about`), so that a shop leaving for a night does not take it out.
@@ -78,6 +82,12 @@ class CategoryTree:
     moved: dict[str, str] = field(default_factory=dict)
     # The day each batch opened, where the file says it.
     opened: dict[int, date] = field(default_factory=dict)
+    # The pages that say of another kind of the same family what a page says of its own, by its slug: black table lamps and black
+    # ceiling lights of black wall lights, single mattresses of single beds.
+    kin: dict[str, tuple[str, ...]] = field(default_factory=dict)
+    # The pages of two facts that stand under the other of the two, by the slug of the one they are also part of, each with the heading it
+    # is listed under there: "Black outdoor wall lights", a page under outdoor wall lights, of black wall lights by type.
+    also: dict[str, tuple[tuple[str, str], ...]] = field(default_factory=dict)
 
 
 _EMPTY = CategoryTree(open=0, pages={})
@@ -104,6 +114,34 @@ def _text(value: Any) -> str:
 
 def query_key(query: str) -> str:
     return _text(query).casefold()
+
+
+def own_words(name: str, above: str) -> str:
+    """What a page's name adds to the name of the page above it: "black" of "black wall lights" under "wall lights"."""
+    left, own = above.casefold().split(), []
+    for word in name.split():
+        if word.casefold() in left:
+            left.remove(word.casefold())
+        else:
+            own.append(word)
+    return " ".join(own)
+
+
+def _by_own_words(pages: dict[str, CategoryPage]) -> tuple[dict[str, tuple[str, ...]], dict[str, tuple[tuple[str, str], ...]]]:
+    """`CategoryTree.kin` and `CategoryTree.also`, by what each page's name adds to the one above it."""
+    own = {page.slug: own_words(page.name, pages[page.under].name).casefold() for page in pages.values() if page.under}
+    # The pages two steps under each page, by those words: under wall lights "black" are the black outdoor, the black LED, the black glass ones.
+    alike: dict[tuple[str, str], list[str]] = {}
+    for page in pages.values():
+        if own.get(page.slug) and pages[page.under].under:
+            alike.setdefault((pages[page.under].under, own[page.slug]), []).append(page.slug)
+    kin = {slug: tuple(other for other in slugs if pages[other].under != pages[slug].under) for slugs in alike.values() for slug in slugs}
+    also = {
+        page.slug: tuple((other, pages[pages[other].under].by) for other in alike.get((page.under, own.get(page.slug, "")), ()) if pages[other].under != page.slug)
+        for page in pages.values()
+        if own.get(page.slug)
+    }
+    return {slug: others for slug, others in kin.items() if others}, {slug: others for slug, others in also.items() if others}
 
 
 def tree_from(payload: Any) -> CategoryTree:
@@ -158,6 +196,7 @@ def tree_from(payload: Any) -> CategoryTree:
             opened[int(batch)] = date.fromisoformat(str(day))
         except ValueError:
             continue
+    kin, also = _by_own_words(pages)
     return CategoryTree(
         open=last,
         pages=pages,
@@ -166,6 +205,8 @@ def tree_from(payload: Any) -> CategoryTree:
         by_department=by_department,
         moved={_text(old): _text(new) for old, new in moved.items() if _text(old) not in pages and _text(new) in pages} if isinstance(moved, dict) else {},
         opened=opened,
+        kin=kin,
+        also=also,
     )
 
 
@@ -223,6 +264,21 @@ def open_children(page: CategoryPage) -> tuple[CategoryPage, ...]:
     tree = category_tree()
     found = (tree.pages[slug] for slug in tree.children.get(page.slug, ()))
     return tuple(child for child in found if is_open(child, tree))
+
+
+def open_parts(page: CategoryPage) -> tuple[CategoryPage, ...]:
+    """The open pages under this one, its own first, then those of two facts that are also part of it (`CategoryTree.also`), each `by` the
+    heading it is listed under here."""
+    tree = category_tree()
+    also = ((tree.pages[slug], by) for slug, by in tree.also.get(page.slug, ()))
+    return (*open_children(page), *(replace(other, by=by) for other, by in also if is_open(other, tree)))
+
+
+def open_kin(page: CategoryPage) -> tuple[CategoryPage, ...]:
+    """The open pages that say of another kind what this one says of its own (`CategoryTree.kin`), in the tree's order."""
+    tree = category_tree()
+    found = (tree.pages[slug] for slug in tree.kin.get(page.slug, ()))
+    return tuple(other for other in found if is_open(other, tree))
 
 
 def path_to(page: CategoryPage) -> tuple[CategoryPage, ...]:
@@ -315,3 +371,21 @@ def newest_first() -> tuple[tuple[CategoryPage, date | None], ...]:
     tree = category_tree()
     pages = sorted((page for page in open_pages() if stands(page)), key=lambda page: -page.batch)
     return tuple((page, tree.opened.get(page.batch)) for page in pages)
+
+
+def told_first(path: Path | None = None) -> frozenset[str]:
+    """The slugs of `data/feed_first.json`; none when it is missing or cannot be read."""
+    try:
+        held = json.loads((path or FIRST_PATH).read_text(encoding="utf-8"))
+        return frozenset(_text(slug) for slug in held["slugs"])
+    except (OSError, ValueError, KeyError, TypeError):
+        return frozenset()
+
+
+def pages_to_tell() -> tuple[tuple[CategoryPage, date | None], ...]:
+    """What the feed whose hub is told of our pages holds (`seo.new_pages_xml`): the ones search engines have not read that a search is
+    most likely to find, since Google reads some forty of ours a day and takes about half of them from it; every open page, as
+    `newest_first`, while few of those are left."""
+    every, wanted = newest_first(), told_first()
+    chosen = tuple(pair for pair in every if pair[0].slug in wanted)
+    return chosen if len(chosen) >= FIRST_LEAST else every

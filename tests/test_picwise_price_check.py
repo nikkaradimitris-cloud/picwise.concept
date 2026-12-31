@@ -4,7 +4,9 @@ Every product is a fixture: fictional brands and shops, `.invalid` addresses.
 """
 from __future__ import annotations
 
+import csv
 import io
+import json
 import re
 import sys
 import unittest
@@ -21,7 +23,7 @@ for path in (ROOT, ROOT / "src"):
         sys.path.insert(0, str(path))
 
 from picwise_providers.price_history import DOWN, SAME, UP, PriceNote, PriceRun  # noqa: E402
-from picwise_surface import price_check, site_address  # noqa: E402
+from picwise_surface import price_check, seo, site_address  # noqa: E402
 from picwise_surface.category_facts import Listed  # noqa: E402
 from picwise_surface.category_pages import open_page  # noqa: E402
 from picwise_surface.price_check import render_price_check, work_out  # noqa: E402
@@ -272,6 +274,60 @@ class PageTests(unittest.TestCase):
                 self.assertNotRegex(self.words.lower().split("picwise is")[0], rf"\b{word}\b")
 
 
+class FileTests(unittest.TestCase):
+    """The figures by department as a file (31/12/2026): what is on the page, for whoever would rather count than copy."""
+
+    def _rows(self, january: object = None) -> list[dict[str, str]]:
+        with patch.object(price_check, "_january_sales", return_value=january):
+            return list(csv.DictReader(io.StringIO(price_check.price_check_csv(_check()))))
+
+    def test_it_holds_the_pages_own_counts(self) -> None:
+        rows = self._rows()
+        self.assertEqual([row["department"] for row in rows], ["Furniture", "All products"])
+        first = {name: rows[0][name] for name in ("measure", "counted", "from", "to", "followed", "lower", "higher", "median_fall_percent", "median_rise_percent")}
+        self.assertEqual(first, {"measure": "Prices in the last 30 nights", "counted": "products", "from": "2026-11-29", "to": "2026-12-28", "followed": "300",
+                                 "lower": "120", "higher": "90", "median_fall_percent": "25", "median_rise_percent": "10"})
+        self.assertEqual((rows[1]["followed"], rows[1]["lower"], rows[1]["higher"], rows[1]["median_fall_percent"]), ("300", "120", "90", ""))
+        # Each row says where it comes from, so a table that was cut out of it still does.
+        for row in rows:
+            self.assertEqual(row["source"], f"PicWise UK price check, 28 December 2026, {seo.canonical_url('/uk-price-check')}")
+
+    def test_the_sales_and_the_shops_with_them(self) -> None:
+        january = json.loads(price_check._JANUARY.read_text(encoding="utf-8"))
+        rows = self._rows(january)
+        by = {(row["counted"], row["measure"].split()[0], row["department"]): row for row in rows}
+        _slug, followed, lower, higher = next(row for row in january["departments"] if row[0] == "furniture")
+        furniture = by["products", "January", "Furniture"]
+        self.assertEqual((furniture["followed"], furniture["lower"], furniture["higher"], furniture["from"], furniture["to"]),
+                         (str(followed), str(lower), str(higher), january["friday"], january["now"]))
+        whole = by["products", "January", "All but car tyres"]
+        self.assertEqual((whole["followed"], whole["lower"], whole["higher"]), tuple(str(january[name]) for name in ("products", "cheaper", "dearer")))
+        # The table's lines, the tyres' apart, add up to the line under them.
+        parts = [row for key, row in by.items() if key[:2] == ("products", "January") and key[2] not in ("All but car tyres", "Car tyres")]
+        self.assertLessEqual(sum(int(row["lower"]) for row in parts), int(whole["lower"]))
+        shops = by["shops", "Shops", "All but car tyres"]
+        self.assertEqual((shops["followed"], shops["lower"], shops["from"]), (str(january["since_christmas"]["shops"]), str(january["since_christmas"]["shops_cheaper"]), january["before_christmas"]))
+
+    def test_no_shop_and_no_product_is_named(self) -> None:
+        text = price_check.price_check_csv(_check())
+        self.assertNotIn("Fixture Store", text)
+        self.assertNotIn("Fixturon", text)
+        self.assertNotIn("\u00a3", text)
+
+    def test_the_page_leads_to_it_and_says_it_to_the_search_of_data_sets(self) -> None:
+        with patch.object(price_check, "declares_to_google", return_value=True):
+            html = render_price_check(_check())
+        self.assertIn('<a href="/uk-price-check.csv" download>The figures by department for a spreadsheet (CSV)</a>', html)
+        said = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', html, re.S).group(1))
+        page, table = said["@graph"]
+        self.assertEqual((page["@type"], table["@type"]), ("WebPage", "Dataset"))
+        self.assertEqual(table["distribution"]["contentUrl"], seo.canonical_url("/uk-price-check.csv"))
+        self.assertTrue(50 <= len(table["description"]) <= 5000)
+        self.assertEqual(table["temporalCoverage"], "2026-11-29/2026-12-28")
+        with patch.object(price_check, "declares_to_google", return_value=False):
+            self.assertNotIn("ld+json", render_price_check(_check()))
+
+
 class AddressTests(unittest.TestCase):
     """Its page, its line in the sitemap and its link in the footer: all three on the nights it is worked out, none on the others."""
 
@@ -301,6 +357,38 @@ class AddressTests(unittest.TestCase):
         title = re.search(r"<title>(.*?)</title>", site["/uk-price-check"][1]).group(1)
         self.assertIn(f"<title>{title}</title>", entry)
         self.assertNotIn("/uk-price-check", self._site(None)["/new-pages.xml"][1])
+
+    def test_the_home_page_is_second_in_the_feed_once_its_facts_are_worked_out(self) -> None:
+        # It leads to every department: Google's reader, told of the feed, comes to it again.
+        without = self._site(_check())["/new-pages.xml"][1]
+        self.assertNotIn(f"<id>{site_address.origin()}/</id>", without)
+        with patch("picwise_surface.store_pages.current_home_facts", return_value=SimpleNamespace(prepared_at=WHEN)):
+            site = self._site(_check())
+        entries = re.findall(r"<entry>(.*?)</entry>", site["/new-pages.xml"][1], re.S)
+        self.assertIn(f"<id>{site_address.origin()}/uk-price-check</id>", entries[0])
+        self.assertIn(f"<id>{site_address.origin()}/</id>", entries[1])
+        self.assertIn(f"<updated>{WHEN.date().isoformat()}T00:00:00Z</updated>", entries[1])
+        self.assertIn("<title>PicWise", entries[1])
+        # And in the sitemap with its night, which without its facts is not said.
+        self.assertIn(f"<loc>{site_address.origin()}/</loc><lastmod>{WHEN.date().isoformat()}</lastmod>", site["/sitemap.xml"][1])
+        self.assertIn(f"<loc>{site_address.origin()}/</loc></url>", self._site(_check())["/sitemap.xml"][1])
+
+    def test_the_file_is_one_to_keep_and_no_page_of_googles(self) -> None:
+        for check, method in ((_check(), "GET"), (_check(), "HEAD"), (None, "GET")):
+            said: dict = {}
+            with patch.dict(price_check._KEPT, {"when": WHEN if check else None, "check": check}), patch(
+                "picwise_providers.state.loaded_prepared_at", return_value=WHEN
+            ), patch("picwise_app.routes.home_store_on", return_value=True), patch("picwise_app.routes.price_check_now", return_value=check):
+                body = b"".join(app({"REQUEST_METHOD": method, "PATH_INFO": "/uk-price-check.csv", "QUERY_STRING": "", "wsgi.url_scheme": "https",
+                                     "SERVER_NAME": "localhost", "SERVER_PORT": "443", "wsgi.input": io.BytesIO(b"")},
+                                    lambda status, headers, said=said: said.update(status=status, headers=dict(headers))))
+            if check is None:
+                self.assertEqual(said["status"], "404 Not Found")
+                continue
+            self.assertEqual((said["status"], said["headers"]["Content-Type"]), ("200 OK", "text/csv; charset=utf-8"))
+            self.assertEqual(said["headers"]["Content-Disposition"], 'attachment; filename="picwise-uk-price-check-2026-12-28.csv"')
+            self.assertIn("noindex", said["headers"]["X-Robots-Tag"])
+            self.assertEqual(body.startswith(b"measure,counted,from,to,department,"), method == "GET")
 
     def test_a_search_for_the_sales_leads_here(self) -> None:
         for query, there in (("january sales", True), ("Boxing Day sale", True), ("deals", True), ("sofa sale", False), ("sale", True), ("sail", False)):
