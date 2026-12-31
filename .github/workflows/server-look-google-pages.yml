@@ -13,7 +13,7 @@
 # The repository is public and so is this log: secrets and links never printed; counts, kinds, words of
 # titles and shops' names only.
 #
-# Run: look 202, the branch for the release after once more, a word's kinds counted by their names
+# Run: look 202, the branch for the release after once more, a word's kinds counted by their names (2)
 name: The pages for Google, counted (read-only)
 on:
   push:
