@@ -2,7 +2,7 @@
 # `deployment/server/look_visitors.py`, run on the server from its own log). Counts by the browser's name alone: the log keeps no
 # address of anyone, and no word searched is printed. The repository is public.
 #
-# Run: 5, 31/12: which readers come besides Google (Bing after IndexNow, the assistants' readers), 21 days
+# Run: 6, 31/12: which addresses are asked that the site does not have, 21 days
 name: What asks as a browser (read-only)
 on:
   push:
@@ -75,7 +75,7 @@ jobs:
           echo "connected"
       - name: What Google's reader asks
         if: steps.connect.outcome == 'success'
-        run: ssh picwise "sudo python3 - 21" < deployment/server/look_other_readers.py
+        run: ssh picwise "sudo python3 - 21" < deployment/server/look_not_found.py
       - name: Remove the key from the runner
         if: always()
         run: rm -f ~/.ssh/deploy_key ~/.ssh/config
