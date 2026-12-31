@@ -247,11 +247,23 @@ class ThePageTests(_Switch, unittest.TestCase):
             "BACK TO TOP",
             "United Kingdom · Prices in £",
             "PicWise earns a commission from some shops, through Awin",
-            "© 2026 PicWise. All rights reserved.",
+            f"© {datetime.now(timezone.utc).year} PicWise. All rights reserved.",
         ):
             self.assertIn(words, text)
         # Never presented as price comparison (owner, 12/11 and 23/11).
         self.assertNotRegex(text.lower(), r"compar")
+
+    def test_the_foot_says_the_year_it_is_read_in(self) -> None:
+        from picwise_surface import legal
+
+        class NewYear(datetime):
+            @classmethod
+            def now(cls, tz=None):  # noqa: ANN001, ANN206
+                return datetime(2027, 1, 1, 0, 5, tzinfo=tz)
+
+        with mock.patch.object(legal, "datetime", NewYear):
+            self.assertIn("© 2027 PicWise. All rights reserved.", legal.render_public_footer())
+            self.assertEqual(legal.footer_meta(), "© 2027 PicWise. All rights reserved.")
 
     def test_every_link_stays_inside_the_site_and_none_leads_where_nothing_is_built(self) -> None:
         links = _links(self.page)

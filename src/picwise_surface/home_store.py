@@ -45,7 +45,7 @@ from .browser_lists import (
 )
 from .category_pages import department_href_of, page_href_of
 from .fonts import FONT_PRELOAD_HTML
-from .legal import SHORT_AFFILIATE_NOTICE
+from .legal import SHORT_AFFILIATE_NOTICE, footer_meta
 from .page_styles import _PAGE_STYLES
 from .photo_sizes import at_width
 from .reference import (
@@ -151,7 +151,6 @@ BACK_TO_TOP = "BACK TO TOP"
 FOOTER_PICWISE = "PicWise"
 FOOTER_HELP = "Help & legal"
 FOOTER_WHERE = "United Kingdom · Prices in £"
-FOOTER_META = "© 2026 PicWise. All rights reserved."
 # In the footer, in the place of the "Cookies" link (owner, 2026-11-24: «αντί για Cookie
 # Policy»). The cookies' page stays at its address and opens from the Privacy page.
 FOOTER_NO_COOKIES = "No Cookie Policy — because we don't use any."
@@ -1317,7 +1316,7 @@ def _footer_html(parts: frozenset[str]) -> str:
         f'<p class="pw-hs-foot-where">{escape(FOOTER_WHERE)}</p>'
         f'<p class="pw-hs-foot-notice">{escape(SHORT_AFFILIATE_NOTICE)}</p>'
         f'<p class="pw-hs-foot-cookies">{escape(FOOTER_NO_COOKIES)}</p>'
-        f'<p class="pw-hs-foot-meta">{escape(FOOTER_META)}</p>'
+        f'<p class="pw-hs-foot-meta">{escape(footer_meta())}</p>'
         "</div></footer>"
     )
 
