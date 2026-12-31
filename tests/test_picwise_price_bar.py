@@ -153,6 +153,14 @@ class PriceBarTests(_FeedMixin, unittest.TestCase):
                       'hidden("min")', 'hidden("max")'):
             self.assertIn(words, PRICE_BAR_SCRIPT)
 
+    def test_an_end_keeps_its_price_until_its_own_knob_is_moved(self) -> None:
+        # Read back from the bar's thousand places, "up to £1,150" became £1,200 when only the left knob was moved (the live site used
+        # by a real browser with a finger, 2026-12-31).
+        self.assertIn("var from=movedLow?chosenAt(at[0]):(chosen>low?chosen:0);", PRICE_BAR_SCRIPT)
+        self.assertIn("var to=movedTop?chosenTopAt(at[1]):(chosenTop&&chosenTop<high?chosenTop:0);", PRICE_BAR_SCRIPT)
+        self.assertEqual(PRICE_BAR_SCRIPT.count("var both=ends(),from=both[0],to=both[1];"), 2)
+        self.assertEqual((PRICE_BAR_SCRIPT.count("movedLow=true;"), PRICE_BAR_SCRIPT.count("movedTop=true;")), (1, 1))
+
     def test_a_page_whose_price_was_chosen_is_not_logged_as_a_new_search(self) -> None:
         self.assertIn("/[?&](shown|assist|min|max)=/.test(location.search)", _SEARCH_SCRIPT)
 
