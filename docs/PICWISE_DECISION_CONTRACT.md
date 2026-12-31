@@ -962,11 +962,11 @@ could not ask well, "vitamins" showed perfume, and "quilt cover" and "car cover"
 49. **A title that calls its product by the search's last words is that thing** (`_is_titled_so`): at the end of its first part, before a dash, a comma or a
     "with", where the products that say the words are of one kind or lie on one shelf. "Spider-Man Stress Ball – Fidget Toy" is a stress ball, "Pink Disco Ball
     Hoop Earrings" no disco ball, a "Ceiling Light with Remote Control" no remote control.
-50. **Which of a word's kinds comes first** (`several_kinds._first_kind_first`): what is called by the search before what has it inside ("intel core
-    i5" is a processor before the laptops that have one), then the kind the shops have most rows of, which gives way to one of four times its
-    products: "super mario" had opened with one pair of shoes, listed in seventy sizes, before its twelve games. A kind of whose products only some
-    say every word is not offered ("super mario 3 hat": 456 hats, one of them Mario's); and a number that nothing of the name has is left out and
-    said so: "super mario 3" shows what "super mario" does, and "could not match: 3".
+50. **Which of a word's kinds comes first** (`several_kinds._first_kind_first`): those of the maker the search opens with ("intel core i5" is a
+    processor before the laptops that have one), then the kind the shops have most rows of; but one or two products alone give way to a kind of
+    four times as many: "super mario" had opened with one pair of shoes, listed in seventy sizes, before its twelve games. A kind of whose products
+    fewer than one in four say a word of the search is not offered ("super mario 3 hat": 456 hats, one of them Mario's); and a number that nothing
+    of the name has is left out and said so: "super mario 3" shows what "super mario" does, and "could not match: 3".
 
 Pinned by `tests/test_picwise_everyday_words.py` (37 too), `tests/test_picwise_first_cards.py`, `tests/test_picwise_whom_it_is_for.py` and
 `tests/test_picwise_strict_kind_reading.py`; 24 to 27, 38, 39, 41 to 43, 45, 46, 48 and 49 by `tests/test_picwise_words_of_30_december.py`, 40, 44, 47 and 50 by `tests/test_picwise_several_kinds.py`, 28 to 30 by

@@ -101,19 +101,20 @@ class SeveralKindsTests(_FeedMixin, unittest.TestCase):
     def test_which_of_the_kinds_comes_first(self) -> None:
         # "Super mario" opened with one pair of shoes, a row for each of its seventy sizes, before twelve games.
         self._serve([
-            *({**_row(110 + i, f"Zorvex Quest Trainers - Blue - Size {36 + i}", "Trainers", 60), "brand": "Fixturon", "shop": "Fixture Store 1"} for i in range(9)),
-            *({**_row(120 + i, f"Zorvex Quest Watch {name}", "Watches", 40 + i), "brand": "Testmark"} for i, name in enumerate(("Ada", "Bo", "Cy", "Di", "Ed"))),
+            *({**_row(110 + i, f"Meadow Quest Trainers - Blue - Size {36 + i}", "Trainers", 60), "brand": "Fixturon", "shop": "Fixture Store 1"} for i in range(9)),
+            *({**_row(120 + i, f"Meadow Quest Watch {name}", "Watches", 40 + i), "brand": "Testmark"} for i, name in enumerate(("Ada", "Bo", "Cy", "Di", "Ed"))),
             *({**_row(130 + i, f"{maker} Laptop {i} - Zorvex Core Q5, 16GB RAM", "Laptops", 900 + i), "brand": maker} for i, maker in enumerate(("Testmark", "Sampleworks", "Fixturon", "Testmark"))),
-            *({**_row(140 + i, f"Zorvex Core Q5 {n}00 Processor", "Processors", 200 + i), "brand": "Quagmark"} for i, n in enumerate((12, 13))),
+            *({**_row(140 + i, f"Zorvex Core Q5 {n}00 Processor", "Processors", 200 + i), "brand": "Zorvex"} for i, n in enumerate((12, 13))),
+            *({**_row(150 + i, f"Meadow Print Dress {name}", "Dresses", 30 + i), "brand": "Fixturon"} for i, name in enumerate(("Ada", "Bo", "Cy"))),
+            *({**_row(160 + i, f"Meadow Print Mug {name}", "Mugs", 5 + i), "brand": "Testmark"} for i, name in enumerate(("Di", "Ed"))),
         ])
-        found = resolve_live_search("zorvex quest")
-        self.assertEqual(found.kind_choices, ("zorvex quest watches", "zorvex quest trainers"))
+        found = resolve_live_search("meadow quest")
+        self.assertEqual(found.kind_choices, ("meadow quest watches", "meadow quest trainers"))
         self.assertIn("Watch", str(found.provider_feed_selected_products[0].get("title")))
-        # A processor is what its name says, before the more laptops that have one.
-        found = resolve_live_search("zorvex core q5")
-        self.assertEqual(found.kind_choices, ("zorvex core q5 processors", "zorvex core q5 laptops"))
-        # The rest keep the shops' order: by their rows, the trainers' nine sizes among them.
-        self.assertEqual(resolve_live_search("zorvex").kind_choices, ("zorvex watches", "zorvex trainers", "zorvex laptops", "zorvex processors"))
+        # A processor is of the maker the search opens with, before the more laptops that have one.
+        self.assertEqual(resolve_live_search("zorvex core q5").kind_choices, ("zorvex core q5 processors", "zorvex core q5 laptops"))
+        # The rest keep the shops' order.
+        self.assertEqual(resolve_live_search("meadow print").kind_choices, ("meadow print dresses", "meadow print mug"))
 
     def test_a_number_that_none_of_a_name_s_things_has_is_said_back(self) -> None:
         # "Super mario 3" was 456 hats, one of them Mario's and a few of them in packs of three (look 202, 31 December 2026).
