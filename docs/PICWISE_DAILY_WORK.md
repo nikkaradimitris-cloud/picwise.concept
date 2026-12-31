@@ -116,25 +116,14 @@ manager decides, unless it is money, an account or a legal text):
    two). Our pins of November and December were seen 0 to 4 times each (Metricool, 31/12) and none was pressed; the pins of a claimed site carry the
    account's name and are counted for it. Before the first pins of January (4/1) if a line is free: «Να δηλώσεις στο Pinterest ότι το site είναι δικό μας; Είναι δύο πατήματα· να
    σου στείλω τα βήματα;».
-11. **An address of PicWise's own, `picwise.co.uk`** (written 31/12; money and an account: his). He chose the sub-domain on 30/10 and 11/11, before
-   the site was open to Google, and said that the name may change «αν αντιμετωπίσουμε πρόβλημα». What is known since: hardly anybody comes; the letters
-   of 4/1 carry the address to editors, and 56 of Awin's 69 answers to our applications were no: both look at the address first, and it is that of another
-   business, on an ending that says no country, while a `.co.uk` tells Google and a British shopper whom the site is for. `picwise.co.uk` and `picwise.uk` are free
-   (the registry, 31/12; `picwise.com`, `.net`, `.io`, `.app`, `.store` are others', and a Shopify app that makes pictures carries the same name: the free
-   search of the UK's register of trade marks before he pays; anyone may register a `.co.uk`, Nominet's policy of 03/2026). Now it costs nearly nothing (9
-   showings in Google a week); later it costs positions (Google's page on moving a site: "a few weeks for most pages to move", the ranking may move meanwhile,
-   the redirects kept at least a year). **In the message of 31/12, once; a «όχι» closes it for good.** «Το picwise.co.uk είναι ελεύθερο και δείχνει στους Άγγλους και
-   στη Google ότι είμαστε για την Αγγλία· να το αγοράσεις, και φέρνω εγώ το site εκεί πριν από τα γράμματα της 4/1;»
-   *On his «ναι», his two steps, one at a time:* (1) «Μπες στο Papaki, αγόρασε το picwise.co.uk για έναν χρόνο, χωρίς πρόσθετες υπηρεσίες, και γράψε «το πήρα».»
-   (2) «Στο Papaki, στο picwise.co.uk, άνοιξε τους Nameservers και βάλε τους δύο που έχει και το subby.cloud: ns1.vercel-dns.com και ns2.vercel-dns.com. Γράψε «έτοιμο».»
-   *Then ours, in a day; the code is ready since 31/12, 05:35, on two branches from `claude/light-3112b`, neither on the site:* `claude/own-address` (the site's address said in one file,
-   `data/site_address.json`; while it names no earlier one nothing changes, and it prepares nothing) and on it `claude/own-address-move`, two commits, one after the other:
-   (a) the name in Vercel's zone (`create_or_transfer_domain`, the same team as subby.cloud) with the A record that `picwise` has there, for `@` and `www`, copied by the tool, never written anywhere;
-   (b) the first commit up: the front door (`deployment/web/Caddyfile`) opens for both names, `server-web.yml` waits for the record, the certificate comes by itself, the pages are read from outside;
-   (c) only then the second: the site calls itself by the new name, and the old one sends each page's address to the same page of the new one (301, its `?s=` word kept), but for `/health`,
-   which the watches open, and the two proofs; the health run and a look; going back is that file as it was; (d) IndexNow and the hub told (their branches take the site's branch in first), the links of the
-   posts still to go out, the letters' address, the bot's name. The contact email stays. *His again, a press or two each:* the new name in Search Console with its "Change of address", in
-   Awin's profile, in Instagram's and Pinterest's.
+11. **An address of PicWise's own** (written 31/12; money and an account: his). The name, what is known of it, his two steps and ours, and the last changes ready as a patch are in the
+   Project's doc `claude/PicWise-diki-mas-diefthinsi.md`, not here: this repository is read by anyone, and the name is not ours until he has bought it. He chose the sub-domain on 30/10 and 11/11,
+   before the site was open to Google, and said that the name may change «αν αντιμετωπίσουμε πρόβλημα». Since then: hardly anybody comes; the letters of 4/1 carry the address to editors;
+   56 of Awin's 69 answers to our applications were no, and a shop looks at the address first: today's is that of another business, on an ending that says no country. Now a move costs nearly
+   nothing (9 showings in Google a week); later it costs positions (Google's page on moving a site: "a few weeks for most pages to move", the ranking may move meanwhile, the redirects kept
+   at least a year). **In the message of 31/12, once; a «όχι» closes it for good.** The code: `claude/own-address` (`9c2ad288`, tests green 52894734126; from `claude/light-3112b` at `7c1ba9c8`; it
+   prepares nothing): the site's address is said in one file, `data/site_address.json`, and an address named there as an earlier one sends each page to the same page of the new; while none is
+   named nothing changes. On his «ναι»: the doc, step by step; before the letters of 4/1 if his two steps are done by then.
 12. **His own story, to Greek business sites** (written 31/12; his name and two sentences of his own, so his): a man from Piraeus with a site for British shoppers is news there as no 101-shop price count is
    in London, and a link from a known site counts with Google in any language. The text ΣΤ stands ready in `claude/PicWise-gramma-ianouarios.md`; the outlets are not chosen (only those whose own page says
    they take press releases, one email each: the session of 1/1 or after reads them). «Να στείλω σε ελληνικά site για επιχειρήσεις την ιστορία σου, πώς έστησες από τον Πειραιά ένα site για την Αγγλία; Θα γράφει το
