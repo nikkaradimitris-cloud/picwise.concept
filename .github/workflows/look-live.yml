@@ -1,7 +1,7 @@
 # What a visitor reads on the live site, asked from GitHub's runner: before and after a release. Read-only; no key, no
 # server, no shop's link. Run again: change the "Run" line and push claude/look-live.
 #
-# Run: 2026-12-31 11:15 Athens: what could fill the home page's two rows left short on a phone (no VR headset and no tent in stock)
+# Run: 2026-12-31 11:15 Athens: more kinds of page as they are drawn: tyres, laptops, a tablet, a search that finds nothing, the shops
 name: The live site, as a visitor reads it (read-only)
 on:
   push:
@@ -18,4 +18,4 @@ jobs:
         with:
           persist-credentials: false
       - run: >-
-          python3 deployment/server/look_live.py "vr headset" "tent" "gaming headset" "gaming chair" "gaming monitor" "gaming laptop" "gaming mouse" "gaming keyboard" "racing wheel" "running shoes" "kettlebell" "golf clubs" "golf bag" "yoga mat" "exercise bike" "football boots" "bike helmet" "camping chair" "sleeping bag" "backpack" "boxing gloves" "trampoline"
+          python3 deployment/server/look_shots.py "390:/uk/winter-tyres/" "390:/uk/laptops/" "768:/uk/oak-tables/" "768:/" "390:/search?q=curtains" "390:/our-shops" "390:/how-picwise-works" "1280:/search?q=curtains" "390:/uk/tools/" "768:/uk/tools/"
