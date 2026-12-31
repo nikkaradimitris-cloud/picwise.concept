@@ -101,6 +101,14 @@ class ChipTests(unittest.TestCase):
         self.assertIn("£54.99 on each of the last 12 nights it was listed.", _text(html))
         self.assertIn("Price at Fixture Store One, last 12 nights", _text(html))
 
+    def test_a_price_of_one_night_is_said_in_plain_english(self) -> None:
+        note = PriceNote(kind=SAME, night=NIGHT, currency="GBP", nights=1, runs=(PriceRun(NIGHT, NIGHT, 1, 0, "GBP"),))
+        words = _text(price_note_html(note, shop="Fixture Store One", price="£149.00"))
+        self.assertIn("= Same price for 1 night", words)
+        self.assertIn("Price at Fixture Store One, last night", words)
+        self.assertIn("£149.00 on the one night it was listed.", words)
+        self.assertNotIn("last 1 night", words)
+
     def test_a_price_that_moved_with_none_kept_seven_nights_is_grey_with_no_arrow(self) -> None:
         note = PriceNote(kind=WATCH, night=NIGHT, currency="GBP", nights=5,
                          runs=(PriceRun(date(2026, 12, 9), date(2026, 12, 11), 3, 10000, "GBP"),

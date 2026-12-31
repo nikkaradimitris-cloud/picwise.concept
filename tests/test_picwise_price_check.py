@@ -384,6 +384,21 @@ class AddressTests(unittest.TestCase):
         self.assertIn(f"<title>{title}</title>", entry)
         self.assertNotIn("/uk-price-check", self._site(None)["/new-pages.xml"][1])
 
+    def test_the_home_page_is_second_in_the_feed_once_its_facts_are_worked_out(self) -> None:
+        # It leads to every department: Google's reader, told of the feed, comes to it again.
+        without = self._site(_check())["/new-pages.xml"][1]
+        self.assertNotIn("<id>https://picwise.subby.cloud/</id>", without)
+        with patch("picwise_surface.store_pages.current_home_facts", return_value=SimpleNamespace(prepared_at=WHEN)):
+            site = self._site(_check())
+        entries = re.findall(r"<entry>(.*?)</entry>", site["/new-pages.xml"][1], re.S)
+        self.assertIn("<id>https://picwise.subby.cloud/uk-price-check</id>", entries[0])
+        self.assertIn("<id>https://picwise.subby.cloud/</id>", entries[1])
+        self.assertIn(f"<updated>{WHEN.date().isoformat()}T00:00:00Z</updated>", entries[1])
+        self.assertIn("<title>PicWise", entries[1])
+        # And in the sitemap with its night, which without its facts is not said.
+        self.assertIn(f"<loc>https://picwise.subby.cloud/</loc><lastmod>{WHEN.date().isoformat()}</lastmod>", site["/sitemap.xml"][1])
+        self.assertIn("<loc>https://picwise.subby.cloud/</loc></url>", self._site(_check())["/sitemap.xml"][1])
+
     def test_the_file_is_one_to_keep_and_no_page_of_googles(self) -> None:
         for check, method in ((_check(), "GET"), (_check(), "HEAD"), (None, "GET")):
             said: dict = {}
