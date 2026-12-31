@@ -1,4 +1,4 @@
-# The site public on its own server: HTTPS on picwise.subby.cloud, Caddy in front of the
+# The site public on its own server: HTTPS on its domain, Caddy in front of the
 # site (owner, 2026-10-30: «Θέλω να βλέπω live το site από το καινούργιο server»; the
 # domain stays picwise.subby.cloud, PROJECT_RULES.md §8). The work on the server is
 # deployment/web/web_setup.sh, the front door's settings deployment/web/Caddyfile.
@@ -17,7 +17,8 @@
 # change the line below and push. The repository is public and so is this log: the
 # server's names and addresses are masked, and no address is printed.
 #
-# Opened: 2026-10-31, fourth wait (the record is added at Vercel)
+# Opened: 2027-01, picwise.co.uk (his word: docs/PICWISE_DAILY_WORK.md, «FOR HIS NEXT MESSAGE», 11), its
+# records at Vercel beside subby.cloud's; the old name goes on answering (deployment/web/Caddyfile)
 name: Server web (HTTPS on the domain)
 on:
   push:
@@ -28,8 +29,8 @@ on:
 permissions:
   contents: read
 env:
-  DOMAIN: picwise.subby.cloud
-  ZONE: subby.cloud
+  DOMAIN: picwise.co.uk
+  ZONE: picwise.co.uk
 jobs:
   look:
     runs-on: ubuntu-latest
