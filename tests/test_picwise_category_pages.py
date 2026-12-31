@@ -785,6 +785,10 @@ class TwoFactsTests(unittest.TestCase):
             page("led-outdoor-wall-lights", "outdoor-wall-lights"),
             page("black-glass-wall-lights", "glass-wall-lights", "colour"),
             page("black-led-wall-lights", "led-wall-lights", "colour", batch=2),
+            {"slug": "furniture", "name": "Furniture", "department": "furniture"},
+            page("mattresses", "furniture"),
+            page("memory-foam-mattresses", "mattresses", "material"), page("double-mattresses", "mattresses", "size"),
+            page("double-memory-foam-mattresses", "double-mattresses", "material"),
         ]}))
         self.addCleanup(category_pages.set_tree_for_tests, None)
         category_pages.reset_counts_for_tests()
@@ -809,6 +813,12 @@ class TwoFactsTests(unittest.TestCase):
         drawn = category_view._parts_html(page, list(category_pages.open_parts(page)))
         self.assertEqual(re.findall(r"<h2[^>]*>(.*?)</h2>", drawn), ["Black wall lights by type", "Black wall lights by material"])
         self.assertEqual(re.findall(r'href="([^"]+)"', drawn), ["/uk/black-outdoor-wall-lights/", "/uk/black-glass-wall-lights/"])
+
+    def test_the_table_of_what_each_size_costs_leads_to_it(self) -> None:
+        page = category_pages.open_page("memory-foam-mattresses")
+        self.assertEqual(category_view._part_of_group(page, "Double, 135 x 190 cm").slug, "double-memory-foam-mattresses")
+        self.assertIsNone(category_view._part_of_group(page, "King size"))
+        self.assertIsNone(category_view._part_of_group(category_pages.open_page("double-mattresses"), "Double"))
 
     def test_it_leads_back_to_both(self) -> None:
         drawn = category_view._beside_html(category_pages.open_page("black-outdoor-wall-lights"))

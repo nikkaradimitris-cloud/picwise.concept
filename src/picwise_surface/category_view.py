@@ -445,7 +445,7 @@ def _part_of_group(page: CategoryPage, name: str) -> CategoryPage | None:
     """The page of a group's products, when one of this page's parts is it: "Lenovo laptops" of "Lenovo", "27 inch
     monitors" of "27-inch"."""
     first = name.partition(",")[0].replace("-", " ").lower()
-    for part in _shown_parts(open_children(page)):
+    for part in _shown_parts(open_parts(page)):
         rest = part.name.lower().removeprefix(first)
         if rest != part.name.lower() and rest[:1] in {" ", ""} and part.by in {"memory", "storage", "size", "brand"}:
             return part
