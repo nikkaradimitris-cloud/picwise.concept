@@ -50,7 +50,7 @@ search the page answers (`query`), the page above it (`under`), the heading that
   `category_view._beside_html`); how the page is put together. A department without products of its own holds its kinds.
 - **What Google reads:** a title and a description of the page's own figures; its one address; the path's
   `BreadcrumbList` and no data of a product (section 3); that its pictures may be shown large
-  (`max-image-preview:large`); page 2 and on `noindex, follow`; links to the shops
+  (`max-image-preview:large`); page 2 and on `noindex`, and closed in `robots.txt`; links to the shops
   `sponsored nofollow`, through `/out/`, which `robots.txt` keeps crawlers off.
 - **Which pages there are:** 3,624 candidates, every kind of the site and its parts by type, material, colour,
   size, shape, maker and season, each asked of the server's own catalogue
@@ -127,7 +127,7 @@ never one wording. The wording of those files changes only on the owner's yes.
 |---|---|---|
 | Home | `/` | indexed |
 | Category, kind, facet (section 0) | `/uk/lighting/`, `/uk/wall-lights/`, `/uk/brass-wall-lights/` | indexed once past the gate and its batch open |
-| Page 2 and on of a page's list | `/uk/wall-lights/?page=2` | `noindex, follow`, its own address |
+| Page 2 and on of a page's list | `/uk/wall-lights/?page=2` | `noindex`, its own address; `Disallow` in `robots.txt` since 31 December 2026: one in five of the pages Google asked under /uk/ on the 30th was one of these, which lead only to the shops, while 611 pages waited |
 | Product | `/uk/p/<name>-<id>/` | indexed once past the gate |
 | Product unavailable (up to 30 days) | the same address | indexed, marked unavailable |
 | Product gone (after 30 days) | the same address | 410 |
