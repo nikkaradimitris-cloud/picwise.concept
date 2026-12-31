@@ -55,6 +55,7 @@ from picwise_providers.state import (
     search_kind_choices,
 )
 
+from .ages import for_an_age, is_a_grown_up_s, with_its_ages_in_words, without_an_age
 from .general_words import general_search, one_name_of_each
 from .makers_elsewhere import known_for, maker_beside
 from .plain_words import for_the_search
@@ -475,21 +476,43 @@ def resolve_live_search(
     (`several_kinds`, `general_words`)."""
 
     asked = str(query or "")
-    full = makers_in_full(_IN_QUOTES_RE.sub(r"\1", asked))
+    full = with_its_ages_in_words(makers_in_full(_IN_QUOTES_RE.sub(r"\1", asked)))
     as_words = normalize_understanding_text(full)
     spelt = well_spelt(as_words)
     # "Which drill should i buy", "sofa next day delivery": the words of asking and of buying are none of the thing's.
     wanted, asked_of_the_buying = without_shop_talk(spelt)
+    # "Toys for 3 year old": no title says the age, so it is left out and said back.
+    wanted, age, years, whom, played_with = without_an_age(wanted)
     if wanted != as_words:
         full = wanted
-    with for_the_search(full):
+    with for_the_search(full), for_an_age(years, whom, played_with) as asked_age:
         found = _resolve_live_search(full, shown=shown, min_price=min_price, max_price=max_price, fitting_for=fitting_for)
+    if is_a_grown_up_s(found.understood_concept_id, found.provider_feed_unmatched_query_terms):
+        found = _with_nothing_found(found)
+    if age and not (asked_age is not None and asked_age.said_by(list(found.provider_feed_selected_products))):
+        asked_of_the_buying = (*asked_of_the_buying, age)
     if asked_of_the_buying and found.provider_feed_selected_products:
         found = replace(
             found, provider_feed_unmatched_query_terms=(*found.provider_feed_unmatched_query_terms, *asked_of_the_buying)
         )
     # The page quotes what was typed: "ysl perfume", never the maker's name written out.
     return found if full == asked else replace(found, raw_query=asked, display_query=asked if found.display_query == full else found.display_query)
+
+
+def _with_nothing_found(found: LiveSearchResolution) -> LiveSearchResolution:
+    """An answer whose products are none of what is meant, as the page that says so."""
+    return replace(
+        found,
+        provider_feed_selected_products=(),
+        provider_feed_more_products=(),
+        provider_feed_selected_count=0,
+        provider_feed_matched_count=0,
+        provider_feed_total_count=0,
+        provider_feed_recommended_product_id=None,
+        provider_feed_cheapest_product_ids=(),
+        provider_feed_selection_status="insufficient_relevant_products",
+        provider_feed_unmatched_query_terms=(),
+    )
 
 
 def _nearest_of_the_maker_named(query: str, resolution: LiveSearchResolution) -> tuple[str, tuple[str, ...]] | None:
@@ -618,18 +641,7 @@ def _resolve_live_search(
         if general is not None and found.provider_feed_selected_products:
             # The shops have nothing of what is meant, and the word's letters found what only says it: "swimming" a pair
             # of cufflinks, "cricket" a lapel's pin.
-            found = replace(
-                found,
-                provider_feed_selected_products=(),
-                provider_feed_more_products=(),
-                provider_feed_selected_count=0,
-                provider_feed_matched_count=0,
-                provider_feed_total_count=0,
-                provider_feed_recommended_product_id=None,
-                provider_feed_cheapest_product_ids=(),
-                provider_feed_selection_status="insufficient_relevant_products",
-                provider_feed_unmatched_query_terms=(),
-            )
+            found = _with_nothing_found(found)
         return replace(found, provider_feed_ambiguous_product_families=())
     return replace(
         resolution,
