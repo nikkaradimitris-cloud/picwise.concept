@@ -93,7 +93,7 @@ def changes(old_path: Path, new_path: Path, out: Path) -> None:
     counts, samples, changed = Counter(), defaultdict(list), {}
     for place, (before, after) in enumerate(zip(old, new)):
         held = sorted(prepared.kinds[place])
-        if before == after and not ("lamp" in after and held == ["__uncertain_kind__"]):
+        if before == after:
             continue
         before, after = held, checked(place, after)
         if before == after:
