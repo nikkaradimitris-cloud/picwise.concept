@@ -52,6 +52,14 @@ def main(asked: list[str]) -> int:
                   + ", ".join(f"{day} {count}" for day, count in sorted(days.items(), reverse=True)[:12]))
             time.sleep(1.0)
             continue
+        if path == "/new-pages.xml":
+            entries = re.findall(r"<entry>.*?</entry>", page, re.S)
+            said = lambda entry, name: html.unescape((re.findall(rf"<{name}>(.*?)</{name}>", entry, re.S) or [""])[0])  # noqa: E731
+            print(f"L|{item}|{status}|{answer.headers.get('Content-Type')}|{len(page) // 1024} KB|{took:.2f} s|{len(entries)} pages, updated {said(page, 'updated')}, hub {'yes' if 'rel=\"hub\"' in page else 'no'}")
+            for entry in entries[:3] + entries[-2:]:
+                print(f"   {said(entry, 'updated')[:10]} | {said(entry, 'title')} | {said(entry, 'summary')[:140]}")
+            time.sleep(1.0)
+            continue
         words = _text(page)
         for wanted in ("Recommended", "January sales", "What to know"):
             if item in ("/how-we-choose", "/uk-price-check") and wanted in words:
