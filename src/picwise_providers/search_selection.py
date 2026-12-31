@@ -4645,16 +4645,16 @@ def _dominant_known_kind(rows: list[tuple[ProviderProduct, dict[str, str]]]) -> 
     return "video_game" if counts.get("video_game", 0) * 2 >= max(known, 1) else ""
 
 
-# A title's own name: its words up to the first number, bracket or dash, where its size, its colour and its code begin.
-_A_NAME_RE = re.compile(r"\s*((?:[^\W\d_][^\W\d_'\u2019&.-]*[\s'\u2019&.-]*)+)")
+# Where a title's own name ends and its size, its colour and its code begin: a dash, a bracket, a comma, a tyre's size.
+_AFTER_A_NAME_RE = re.compile(r"\s[-\u2013\u2014]\s|[(|,]|(?<!\S)\d{2,3}/\d{2}(?!\d)")
 
 
 def _name_of(title: str) -> str:
     """What a product is called, its sizes and codes apart: "Super Mario Classic - 36.5 / Blue" and "... - 37" are one name, as a line of tyres
-    is in all its sizes. The whole title where it opens with a number, or says one word before it."""
-    found = _A_NAME_RE.match(str(title or "").split(" - ", 1)[0].casefold())
-    name = " ".join(found.group(1).split()) if found else ""
-    return name if " " in name else " ".join(str(title or "").casefold().split())
+    is in all its sizes. The whole title where nothing, or one word alone, comes before them."""
+    whole = " ".join(str(title or "").casefold().split())
+    name = _AFTER_A_NAME_RE.split(whole, maxsplit=1)[0].strip()
+    return name if " " in name else whole
 
 
 def _families_of(rows: list[tuple[ProviderProduct, dict[str, str]]], words: tuple[str, ...] = ()) -> tuple[str, ...]:
@@ -4664,6 +4664,7 @@ def _families_of(rows: list[tuple[ProviderProduct, dict[str, str]]], words: tupl
     i5" is a processor before the laptops that have one."""
     names: dict[str, set[str]] = {}
     opened: dict[str, set[str]] = {}
+    rows_of: Counter = Counter()
     asked = " ".join(words) if len(words) > 1 else ""
     for product, fields in rows:
         kinds = _product_concepts(product, fields) - _KIND_MARKERS
@@ -4674,9 +4675,10 @@ def _families_of(rows: list[tuple[ProviderProduct, dict[str, str]]], words: tupl
         if name:
             called = _name_of(product.title)
             names.setdefault(name, set()).add(called)
+            rows_of[name] += 1
             if asked and normalize_spec_text(str(product.title or "").casefold()).startswith(asked):
                 opened.setdefault(name, set()).add(called)
-    return tuple(sorted(names, key=lambda name: (-len(opened.get(name, ())), -len(names[name]), name)))[:_AMBIGUOUS_FAMILIES_SHOWN]
+    return tuple(sorted(names, key=lambda name: (-len(opened.get(name, ())), -len(names[name]), -rows_of[name], name)))[:_AMBIGUOUS_FAMILIES_SHOWN]
 
 
 # Fewer products than these that say a search's words do not say what it is for: "lamb for bedroom" is no cat tree with "Lamb Fleece".

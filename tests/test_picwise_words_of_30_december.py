@@ -551,7 +551,8 @@ class ALineOfProductsTests(_Found):
     def test_the_kinds_of_a_word_are_counted_by_their_names(self) -> None:
         # "Super mario" opened with one pair of shoes, a row for each of its sizes, before twelve games; "cargo" is trousers before a tyre's line.
         for title, name in (("Super Mario Classic - 36.5 / Blue / Multi-Colour", "super mario classic"), ("Goodyear EfficientGrip Cargo ( 225/75 R16C 121/120R )", "goodyear efficientgrip cargo"),
-                            ("4/6/8 Lights Square Ceiling Light", "4/6/8 lights square ceiling light"), ("Rio 12", "rio 12"), ("Men's Ultimate Power Eau de Toilette 100ml", "men's ultimate power eau de toilette")):
+                            ("Continental EcoContact 6 145/65 R15 72T", "continental ecocontact 6"), ("Rio Wall 12 \u2013 Blue", "rio wall 12"), ("4/6/8 Lights Square Ceiling Light", "4/6/8 lights square ceiling light"),
+                            ("Cargo - 32", "cargo - 32"), ("Men's  Ultimate Power Eau de Toilette 100ml", "men's ultimate power eau de toilette 100ml")):
             with self.subTest(title=title):
                 self.assertEqual(_name_of(title), name)
         shoes, lamps, hats = "Apparel & Accessories > Shoes", LIGHTS, "Apparel & Accessories > Clothing Accessories > Hats"
