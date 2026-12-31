@@ -365,9 +365,15 @@ def _january_html(figures: Mapping[str, Any] | None, night: date) -> str:
         if since else ""
     )
     _of_kinds, names = _departments()
+
+    def named(slug: str) -> str:
+        """The department, a link to its page once it has one."""
+        href = department_href_of(slug)
+        return f'<a href="{escape(href, quote=True)}">{escape(names[slug])}</a>' if href else escape(names[slug])
+
     # How many shops of each trade moved a price: a sale is a shop's choice, and most made none.
     trades = "".join(
-        f'<tr><th scope="row">{escape(names[slug])}</th><td>{shops:,}</td><td>{lowered:,}</td><td>{raised:,}</td></tr>'
+        f'<tr><th scope="row">{named(slug)}</th><td>{shops:,}</td><td>{lowered:,}</td><td>{raised:,}</td></tr>'
         for slug, shops, lowered, raised in since.get("trades") or ()
         if slug in names
     )
@@ -382,7 +388,7 @@ def _january_html(figures: Mapping[str, Any] | None, night: date) -> str:
         return f"<td>{count:,}</td><td>{'&lt;1%' if count and share == '0%' else share}</td>"
 
     rows = "".join(
-        f'<tr><th scope="row">{escape(names[slug])}</th><td>{of_it:,}</td>{cell(less, of_it)}{cell(more, of_it)}</tr>'
+        f'<tr><th scope="row">{named(slug)}</th><td>{of_it:,}</td>{cell(less, of_it)}{cell(more, of_it)}</tr>'
         for slug, of_it, less, more in figures.get("departments") or ()
         if slug in names
     )

@@ -431,14 +431,14 @@ class PageTests(_TreeMixin, unittest.TestCase):
         # Four shops, two companies: said in the line at the top and under the shops' table, and the title counts no shops.
         self.assertIn("20 mattresses listed in stock by 4 UK shops of 2 companies, from \u00a351.00 to \u00a370.00.", text)
         self.assertIn("Extreme Comfort, Starlight Beds and The Sleep People belong to one company, The Sleep People.", text)
-        self.assertIn("<title>Mattresses: 20 in stock from \u00a351.00 \u2014 PicWise</title>", page)
+        self.assertIn("<title>Mattresses, cheapest first: 20 from \u00a351.00 \u2014 PicWise</title>", page)
 
     def test_one_shop_is_said_by_its_name(self) -> None:
         # The computers' pages once GamingKit was left out (27/12/2026): no table of shops to say whose they are.
         self._write_feed([_lamp(f"l{index}", f"Fixturon Wall Light {index}", 20.0 + index, "Fixture Home Store") for index in range(1, 13)])
         page = _call("/uk/wall-lights/")[2]
         self.assertIn("12 wall lights listed in stock by one UK shop, Fixture Home Store, from £21.00 to £32.00.", _text(page))
-        self.assertIn("<title>Wall lights: 12 in stock from £21.00 — PicWise</title>", page)
+        self.assertIn("<title>Wall lights, cheapest first: 12 from £21.00 — PicWise</title>", page)
         self.assertNotIn("Shops with wall lights", _text(page))
 
     def test_the_trades_table_of_loads(self) -> None:
@@ -452,7 +452,7 @@ class PageTests(_TreeMixin, unittest.TestCase):
 
     def test_what_it_says_of_itself_to_google(self) -> None:
         _status, headers, page = _call("/uk/wall-lights/")
-        self.assertIn("<title>Wall lights: 40 in stock at 3 UK shops — PicWise</title>", page)
+        self.assertIn("<title>Wall lights, cheapest first: 40 at 3 UK shops — PicWise</title>", page)
         self.assertEqual(_canonical(page), [f"{_ORIGIN}/uk/wall-lights/"])
         self.assertNotIn('name="robots"', page)
         self.assertNotIn("X-Robots-Tag", headers)
@@ -998,6 +998,32 @@ class TheSitesOwnTreeTests(unittest.TestCase):
             if above is None or not above.query or not page.query:
                 continue
             self.assertNotEqual(category_pages.query_key(page.query), category_pages.query_key(above.query))
+
+
+class TwoTitlesTests(unittest.TestCase):
+    """The site's own pages."""
+
+    def setUp(self) -> None:
+        category_pages.set_tree_for_tests(None)
+        category_pages.reset_counts_for_tests()
+
+    def test_half_of_the_pages_say_their_order_in_their_title(self) -> None:
+        # A test of two titles from 31 December 2026: every other page by its address, the same one each night, and about as many of each batch.
+        facts = SimpleNamespace(count=64, shops=("a", "b", "c", "d", "e", "f"), owned=False, low="£19.99")
+        told = {page.slug: category_view.page_title(page, facts) for page in category_pages.open_pages() if page.query}
+        ordered = [slug for slug, title in told.items() if ", cheapest first: 64 at 6 UK shops" in title]
+        plain = [slug for slug, title in told.items() if ": 64 in stock at 6 UK shops" in title]
+        self.assertEqual(set(ordered) & set(plain), set())
+        self.assertGreater(min(len(ordered), len(plain)), 0.4 * len(told))
+        for page in category_pages.open_pages():
+            title = category_view.page_title(page, facts)
+            self.assertLessEqual(len(title), 70, title)
+            if ", cheapest first" in title:
+                self.assertTrue(category_view.says_its_order(page))
+        page = category_pages.category_tree().pages["winter-tyres"]
+        self.assertEqual(category_view.page_title(page, facts), "Winter tyres, cheapest first: 64 at 6 UK shops — PicWise")
+        # A list's second page is no search result: it keeps the plain one.
+        self.assertEqual(category_view.page_title(page, facts, 2), "Winter tyres, page 2: 64 in stock at 6 UK shops — PicWise")
 
 
 if __name__ == "__main__":
