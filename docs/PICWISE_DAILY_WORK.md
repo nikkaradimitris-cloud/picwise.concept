@@ -113,7 +113,7 @@ manager decides, unless it is money, an account or a legal text):
    37 shops gave 6,529 products a higher price beside the one to pay; 348 of them, one in nineteen, had cost it on any night they were seen (266 at one shop); 5,567 had not cost more on
    any of those nights; at 18 of the 27 shops with ten or more of them not one had. No table by department, no typical saving until it is counted again. No one else has such a count, and it is
    what the press writes of in January. Built for
-   `/uk-price-check` on `claude/was-prices` (`5a3c6039` since 11:17 of 31/12, a fast-forward of the site's `2c6d6e0f`, tests 52938153805; it prepares nothing; after the release of 1/1 01:10 the site's branch is merged into it again and the tests run once more), and as text Ε of January's letter. **His, because it is
+   `/uk-price-check` on `claude/was-prices` (`cbf367af` since 13:37 of 31/12, in the true words, a fast-forward of the site's `2c6d6e0f`, tests 52957591007; it prepares nothing; after the release of 1/1 01:10 the site's branch is merged into it again and the tests run once more), and as text Ε of January's letter. **His, because it is
    said of the shops, some of which pay us; asked so from now on:** «Μετρήσαμε 6.529 προϊόντα στα οποία 37 καταστήματα γράφουν και μια υψηλότερη «παλιά τιμή»: μόνο ένα στα 19 την είχε κοστίσει έστω
    μία από τις νύχτες που το είδαμε από τον Νοέμβριο· να το γράψουμε στο site και στις εφημερίδες, χωρίς ονόματα;». On his «ναι» to that: the branch, with these words in it, up as a light release, and on 4/1 text Ε to
    the offices 1 to 3. The look reads the night's answers, kept only until 03:07 UTC: run it between 22:30 and 03:00 UTC (for 4/1: by 05:00 Athens of that day).
@@ -128,7 +128,7 @@ manager decides, unless it is money, an account or a legal text):
    before the site was open to Google, and said that the name may change «αν αντιμετωπίσουμε πρόβλημα». Since then: hardly anybody comes; the letters of 4/1 carry the address to editors;
    58 of Awin's 71 answers to our applications were no, and a shop looks at the address first: today's is that of another business, on an ending that says no country. Now a move costs nearly
    nothing (9 showings in Google a week); later it costs positions (Google's page on moving a site: "a few weeks for most pages to move", the ranking may move meanwhile, the redirects kept
-   at least a year). **In the message of 31/12, once; a «όχι» closes it for good.** The code: `claude/own-address` (`85ca0d90` since 12:20 of 31/12, a fast-forward of the site's `2c6d6e0f`, tests 52947060878 green in both jobs; every module that says the address was run with another one in the file; it
+   at least a year). **In the message of 31/12, once; a «όχι» closes it for good.** The code: `claude/own-address` (`ac848c07` since 13:39 of 31/12, a fast-forward of the site's `2c6d6e0f`, tests 52957863545; before the move the coming name stands in the file's `coming` for a day, so that the pages still open may search; every module that says the address was run with another one in the file; it
    prepares nothing): the site's address is said in one file, `data/site_address.json`, and an address named there as an earlier one sends each page to the same page of the new; while none is
    named nothing changes. On his «ναι»: the doc, step by step; before the letters of 4/1 if his two steps are done by then.
 12. **His own story, to Greek business sites** (written 31/12; his name and two sentences of his own, so his): a man from Piraeus with a site for British shoppers is news there as no 101-shop price count is
@@ -170,7 +170,8 @@ session, mends it at once, before anything else, without asking; he reads of it 
   read from outside; anything worse, the release before goes back the same hour and he is told;
 - it is written in PROGRESS.md and the handoff the same day.
 
-**An independent reading** (since 31/12), before any release that changes what the site answers or draws: one agent that has not seen the work written
+**An independent reading** (since 31/12), before any release that changes what the site answers or draws, and before any figure about others is put to him, on
+the site or in a letter (on 31/12 the day's question had said "79 of 6,089" of the shops' old prices where the count shows 348 of 6,529): one agent that has not seen the work written
 reads the difference between the live commit and the release, with the files named and what to look for (an exception, a wrong product, a cost that grows, text
 not escaped, a date), told to try it in a copy of its own, to write and send nothing, and to give at most eight findings with the input that shows each. About
 13 minutes. The first one found six in a release that 448 modules and a look of 15,977 searches had passed, one of them a search that asked itself again
