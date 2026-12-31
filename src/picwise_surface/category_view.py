@@ -38,12 +38,12 @@ from .category_pages import (
     category_tree,
     is_open,
     known_count,
-    newest_first,
     open_children,
     open_kin,
     open_parts,
     own_words,
     page_path,
+    pages_to_tell,
     path_to,
     stands,
 )
@@ -369,10 +369,17 @@ def _sizes_html(page: CategoryPage, parts: Iterable[CategoryPage], facts: Catego
 
 
 def _guide_html(page: CategoryPage) -> str:
-    """What a shopper of this kind has to know first, when the page has a guide (`page_guides`), with who says so."""
+    """What a shopper of this kind has to know first, when the page has a guide (`page_guides`), with who says so; else the way
+    to that of the nearest page above it, by its question: the same words are not said again on every page under it."""
     guide = guide_of(page.slug)
     if guide is None:
-        return ""
+        above = next((one for one in reversed(path_to(page)[:-1]) if guide_of(one.slug) is not None), None)
+        return (
+            '<section class="pw-gp-sec" aria-labelledby="pw-gp-first"><h2 class="pw-hs-h2" id="pw-gp-first">Before you buy</h2>'
+            f'<div class="pw-gp-go">{hs._link(f"{page_path(above)}#pw-gp-guide", joined(guide_of(above.slug).heading))}</div></section>'
+            if above is not None
+            else ""
+        )
     head = "".join(f'<th scope="col">{escape(name)}</th>' for name in guide.head)
     rows = "".join(f"<tr>{''.join(f'<td>{escape(joined(cell))}</td>' for cell in row)}</tr>" for row in guide.rows)
     said_by = f" From {guide.read_at}, read on {guide.read_on}." if guide.read_at else ""
@@ -799,6 +806,17 @@ def department_line(count: int) -> str:
     return f"{kinds} from UK shops, listed as in stock and updated every night."
 
 
+def hub_title(name: str, kinds: list[str]) -> str:
+    """A department's title with the first of its kinds in the tree's order, as many as it holds: "Garden from UK shops" said nothing of
+    what is there. By the tree, not by tonight's counts, so that it does not change from one night to the next."""
+    for many in (4, 3, 2):
+        if len(kinds) >= many:
+            title = f"{name}: {', '.join(kinds[:many - 1])} and {kinds[many - 1]} from UK shops — {SITE_NAME}"
+            if len(title) <= 72:
+                return title
+    return f"{name} from UK shops — {SITE_NAME}"
+
+
 def render_department_hub(page: CategoryPage) -> str:
     """A department's page: its kinds, each with its parts, and their Recommended. So is the page of golf, inside the
     sports: its kinds stand in the tree's order, the clubs first, not by how many hats there are."""
@@ -849,7 +867,7 @@ def render_department_hub(page: CategoryPage) -> str:
             f'<ul class="pw-gp-links">{_links_html(shown)}</ul></section>'
         )
         blocks.insert(0 if most else len(blocks), rows)
-    title = f"{page.name} from UK shops — {SITE_NAME}"
+    title = hub_title(page.name, [kind.said for kind in kinds])
     named = ", ".join(kind.said for kind in ordered[:6])
     description = (
         f"{page.name} from UK shops: {named} and more, listed as in stock, each kind cheapest first with one mid-priced "
@@ -878,11 +896,11 @@ def render_category_page(page: CategoryPage, *, number: int = 1) -> str | None:
 
 
 def feed_rows() -> list[tuple[str, str, str, date]]:
-    """The open pages for the feed that tells search engines of them (`seo.new_pages_xml`), the ones opened last first: address, title, what the
+    """The pages for the feed that tells search engines of them (`category_pages.pages_to_tell`, `seo.new_pages_xml`): address, title, what the
     page holds in its own figures, and the later of the day it opened and the night its products last changed."""
     changed = last_changed()
     rows = []
-    for page, opened in newest_first():
+    for page, opened in pages_to_tell():
         path, facts = page_path(page), known_facts(page.slug)
         days = [day for day in (opened, changed.get(path)) if day is not None]
         if days:

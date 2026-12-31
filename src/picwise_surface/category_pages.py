@@ -34,6 +34,10 @@ from urllib.parse import quote
 PREFIX = "/uk/"
 TREE_PATH = Path(__file__).resolve().parents[2] / "data" / "category_pages.json"
 TREE_ENV = "PICWISE_CATEGORY_PAGES_FILE"
+# The pages the feed tells of first (`pages_to_tell`), written by `tools/pages_to_tell.py`; with fewer than this many of them left
+# standing, it tells of every open page.
+FIRST_PATH = TREE_PATH.with_name("feed_first.json")
+FIRST_LEAST = 20
 # A page stays with Google while it has this many products or more; under it the page says
 # `noindex` and leaves the sitemap until they are back. It was opened from many more
 # (the tree's `_about`), so that a shop leaving for a night does not take it out.
@@ -367,3 +371,21 @@ def newest_first() -> tuple[tuple[CategoryPage, date | None], ...]:
     tree = category_tree()
     pages = sorted((page for page in open_pages() if stands(page)), key=lambda page: -page.batch)
     return tuple((page, tree.opened.get(page.batch)) for page in pages)
+
+
+def told_first(path: Path | None = None) -> frozenset[str]:
+    """The slugs of `data/feed_first.json`; none when it is missing or cannot be read."""
+    try:
+        held = json.loads((path or FIRST_PATH).read_text(encoding="utf-8"))
+        return frozenset(_text(slug) for slug in held["slugs"])
+    except (OSError, ValueError, KeyError, TypeError):
+        return frozenset()
+
+
+def pages_to_tell() -> tuple[tuple[CategoryPage, date | None], ...]:
+    """What the feed whose hub is told of our pages holds (`seo.new_pages_xml`): the ones search engines have not read that a search is
+    most likely to find, since Google reads some forty of ours a day and takes about half of them from it; every open page, as
+    `newest_first`, while few of those are left."""
+    every, wanted = newest_first(), told_first()
+    chosen = tuple(pair for pair in every if pair[0].slug in wanted)
+    return chosen if len(chosen) >= FIRST_LEAST else every
