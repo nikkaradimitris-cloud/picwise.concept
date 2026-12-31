@@ -123,7 +123,7 @@ manager decides, unless it is money, an account or a legal text):
    before the site was open to Google, and said that the name may change «αν αντιμετωπίσουμε πρόβλημα». Since then: hardly anybody comes; the letters of 4/1 carry the address to editors;
    58 of Awin's 71 answers to our applications were no, and a shop looks at the address first: today's is that of another business, on an ending that says no country. Now a move costs nearly
    nothing (9 showings in Google a week); later it costs positions (Google's page on moving a site: "a few weeks for most pages to move", the ranking may move meanwhile, the redirects kept
-   at least a year). **In the message of 31/12, once; a «όχι» closes it for good.** The code: `claude/own-address` (`9c2ad288`, tests green 52894734126; from `claude/light-3112b` at `7c1ba9c8`; it
+   at least a year). **In the message of 31/12, once; a «όχι» closes it for good.** The code: `claude/own-address` (`85ca0d90` since 12:20 of 31/12, a fast-forward of the site's `2c6d6e0f`, tests 52947060878; every module that says the address was run with another one in the file; it
    prepares nothing): the site's address is said in one file, `data/site_address.json`, and an address named there as an earlier one sends each page to the same page of the new; while none is
    named nothing changes. On his «ναι»: the doc, step by step; before the letters of 4/1 if his two steps are done by then.
 12. **His own story, to Greek business sites** (written 31/12; his name and two sentences of his own, so his): a man from Piraeus with a site for British shoppers is news there as no 101-shop price count is
