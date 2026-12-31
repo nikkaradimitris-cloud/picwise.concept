@@ -962,8 +962,9 @@ could not ask well, "vitamins" showed perfume, and "quilt cover" and "car cover"
 49. **A title that calls its product by the search's last words is that thing** (`_is_titled_so`): at the end of its first part, before a dash, a comma or a
     "with", where the products that say the words are of one kind or lie on one shelf. "Spider-Man Stress Ball – Fidget Toy" is a stress ball, "Pink Disco Ball
     Hoop Earrings" no disco ball, a "Ceiling Light with Remote Control" no remote control.
-50. **The kinds of a word are counted by the cards they make** (`_cards_of`), not by the shops' rows: "super mario" had opened with one pair of shoes,
-    listed in seventy sizes, before its twelve games.
+50. **The kinds of a word are counted by their names** (`_families_of`), not by the shops' rows: "super mario" had opened with one pair of shoes,
+    listed in seventy sizes, before its twelve games. And a thing that is called by the search comes before what has it inside: "intel core i5" is a
+    processor before the laptops that have one.
 
 Pinned by `tests/test_picwise_everyday_words.py` (37 too), `tests/test_picwise_first_cards.py`, `tests/test_picwise_whom_it_is_for.py` and
 `tests/test_picwise_strict_kind_reading.py`; 24 to 27, 38, 39, 41 to 43, 45, 46 and 48 to 50 by `tests/test_picwise_words_of_30_december.py`, 40, 44 and 47 by `tests/test_picwise_several_kinds.py`, 28 to 30 by

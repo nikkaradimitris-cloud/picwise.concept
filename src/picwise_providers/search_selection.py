@@ -4573,12 +4573,6 @@ def _kind_name(concept_id: str) -> str:
     return concept.english[0] if concept is not None and concept.english else concept_id
 
 
-def _cards_of(rows: list[tuple[ProviderProduct, dict[str, str]]]) -> list[tuple[ProviderProduct, dict[str, str]]]:
-    """The rows that a page would draw a card for: a product listed in seventy sizes is one."""
-    fields_of = {id(product): fields for product, fields in rows}
-    return [(card.product, fields_of[id(card.product)]) for card in _price_first_products([product for product, _fields in rows])]
-
-
 def _known_kind_counts(rows: list[tuple[ProviderProduct, dict[str, str]]]) -> dict[str, int]:
     counts: dict[str, int] = {}
     for product, fields in rows:
@@ -4636,8 +4630,7 @@ def _is_of_a_line(word: str, concept_id: str) -> bool:
 
 
 def _dominant_known_kind(rows: list[tuple[ProviderProduct, dict[str, str]]]) -> str:
-    """The one known kind most of these products are, or "" when there is none, each product counted once however many sizes it has."""
-    rows = _cards_of(rows)
+    """The one known kind most of these products are, or "" when there is none."""
     counts = _known_kind_counts(rows)
     if not counts:
         return ""
@@ -4652,20 +4645,38 @@ def _dominant_known_kind(rows: list[tuple[ProviderProduct, dict[str, str]]]) -> 
     return "video_game" if counts.get("video_game", 0) * 2 >= max(known, 1) else ""
 
 
-def _families_of(rows: list[tuple[ProviderProduct, dict[str, str]]]) -> tuple[str, ...]:
-    """The kinds a set of products falls into, largest first, as the page names them:
-    the broadest known kind of each, or its product type. Counted by the cards they make, not by the shops' rows: "super mario"
-    opened with one pair of shoes, listed in seventy sizes, before its twelve games (look 200, 31 December 2026)."""
-    counts: dict[str, int] = {}
-    for product, fields in _cards_of(rows):
+# A title's own name: its words up to the first number, bracket or dash, where its size, its colour and its code begin.
+_A_NAME_RE = re.compile(r"\s*((?:[^\W\d_][^\W\d_'\u2019&.-]*[\s'\u2019&.-]*)+)")
+
+
+def _name_of(title: str) -> str:
+    """What a product is called, its sizes and codes apart: "Super Mario Classic - 36.5 / Blue" and "... - 37" are one name, as a line of tyres
+    is in all its sizes. The whole title where it opens with a number, or says one word before it."""
+    found = _A_NAME_RE.match(str(title or "").split(" - ", 1)[0].casefold())
+    name = " ".join(found.group(1).split()) if found else ""
+    return name if " " in name else " ".join(str(title or "").casefold().split())
+
+
+def _families_of(rows: list[tuple[ProviderProduct, dict[str, str]]], words: tuple[str, ...] = ()) -> tuple[str, ...]:
+    """The kinds a set of products falls into, largest first, as the page names them: the broadest known kind of each, or its product type.
+    Counted by their names (`_name_of`), not by the shops' rows: "super mario" opened with one pair of shoes, listed in seventy sizes, before
+    its twelve games (look 200, 31 December 2026). First of all the kinds whose names open with a search of two `words` or more: "intel core
+    i5" is a processor before the laptops that have one."""
+    names: dict[str, set[str]] = {}
+    opened: dict[str, set[str]] = {}
+    asked = " ".join(words) if len(words) > 1 else ""
+    for product, fields in rows:
         kinds = _product_concepts(product, fields) - _KIND_MARKERS
         if kinds:
             name = _kind_name(min(broader_concepts(kind)[-1] for kind in kinds))
         else:
             name = _product_family(product).split(">")[-1].strip()
         if name:
-            counts[name] = counts.get(name, 0) + 1
-    return tuple(sorted(counts, key=lambda name: (-counts[name], name)))[:_AMBIGUOUS_FAMILIES_SHOWN]
+            called = _name_of(product.title)
+            names.setdefault(name, set()).add(called)
+            if asked and normalize_spec_text(str(product.title or "").casefold()).startswith(asked):
+                opened.setdefault(name, set()).add(called)
+    return tuple(sorted(names, key=lambda name: (-len(opened.get(name, ())), -len(names[name]), name)))[:_AMBIGUOUS_FAMILIES_SHOWN]
 
 
 # Fewer products than these that say a search's words do not say what it is for: "lamb for bedroom" is no cat tree with "Lamb Fleece".
@@ -4943,7 +4954,7 @@ def _select_products_by_words(
         chosen = _on_one_shelf([(i, *members[i]) for i in whole_at], filters)
     if not chosen:
         if not concept_id:
-            families = _families_of(carrying_all)
+            families = _families_of(carrying_all, filters)
             if len(families) > 1:
                 return _ambiguous_selection(families, tuple(), condition_request)
         else:
@@ -4987,7 +4998,7 @@ def _select_products_by_words(
         index_of = {id(members[i][0]): i for i in chosen}
         families = _head_names_several_kinds(head, kept, ordered, readings, index_of, members)
         if families:
-            return _ambiguous_selection(families, dropped, condition_request, _families_of([members[i] for i in chosen]))
+            return _ambiguous_selection(families, dropped, condition_request, _families_of([members[i] for i in chosen], filters))
     return _price_first_result(
         ordered,
         kept,
