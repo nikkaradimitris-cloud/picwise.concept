@@ -63,7 +63,7 @@ from picwise_surface.seo import (  # noqa: E402
     sitemap_xml,
 )
 from picwise_surface.home_store import PART_ADDRESSES, PARTS_BUILT, home_store_on  # noqa: E402
-from picwise_surface.store_pages import dress_info_page, offer_page, render_offer_products, store_page  # noqa: E402
+from picwise_surface.store_pages import dress_info_page, home_row, offer_page, render_offer_products, store_page  # noqa: E402
 from picwise_surface import (  # noqa: E402
     render_about_page,
     render_affiliate_disclosure_page,
@@ -175,7 +175,7 @@ def answer(environ: dict[str, object], start_response: StartResponse, local_app:
         # categories' open ones with them; while nothing is declared to Google, a page not found.
         check = current_price_check() if home_store_on() else None
         more = (*indexed_paths(), *((PRICE_CHECK_PATH,) if check is not None else ())) if home_store_on() else ()
-        changed = {**last_changed(), **({PRICE_CHECK_PATH: check.night} if check is not None else {})} if more else {}
+        changed = {**last_changed(), **{path: night for path, _title, _says, night in (*price_check_row(), *home_row())}} if more else {}
         body = sitemap_xml(more, changed).encode("utf-8")
         return _response("200 OK", "application/xml; charset=utf-8", body, start_response)
 
@@ -186,8 +186,8 @@ def answer(environ: dict[str, object], start_response: StartResponse, local_app:
             body = sitemap_xml(paths, last_changed(), whole=False).encode("utf-8")
             return _response("200 OK", "application/xml; charset=utf-8", body, start_response)
 
-    if path == NEW_PAGES_PATH and declares_to_google() and home_store_on() and (feed := new_pages_xml([*price_check_row(), *feed_rows()])):
-        # The same pages as a feed, the ones opened last first after the night's price check, whose hub is told when it changes.
+    if path == NEW_PAGES_PATH and declares_to_google() and home_store_on() and (feed := new_pages_xml([*price_check_row(), *home_row(), *feed_rows()])):
+        # The same pages as a feed, the ones opened last first after the night's price check and the home page, whose hub is told when it changes.
         return _response("200 OK", "application/atom+xml; charset=utf-8", feed.encode("utf-8"), start_response)
 
     if path == PRICE_CHECK_PATH and home_store_on() and (check := price_check_now()) is not None:
