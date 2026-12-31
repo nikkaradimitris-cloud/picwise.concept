@@ -2,7 +2,7 @@
 # minutes. The site's code (old) and a branch's (new, `ref:` below) read the same searches, written in the last step. Nothing on the
 # server changes; the copy holds the shops' links: never printed, removed at the end. The repository is public: counts and titles only.
 #
-# Run: 3, "golf vest" and the kinds of a few words more on claude/search-mends-1-jan
+# Run: 31/12 07:10: what a hundred typical searches show first, on the branch for 1 January
 name: Why a search answers so (read-only)
 on:
   push:
@@ -100,10 +100,7 @@ jobs:
           PICWISE_PREPARED_CATALOGUE_FILE: ${{ runner.temp }}/look/catalogue.json.gz
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
-          for side in old new; do
-            echo "== $side"
-            python3 deployment/server/look_why.py "$PWD/$side" "golf vest" "super mario 3" "intel i7" "leopard print" "vintage style" "samsung galaxy" "rtx 5070" "midnight bloom"
-          done
+          SHORT=1 python3 deployment/server/look_why.py "$PWD/new" "@deployment/server/typical_searches.json" | grep '^W|'
       - name: Remove the copies
         if: always()
         run: rm -rf "$RUNNER_TEMP/look"

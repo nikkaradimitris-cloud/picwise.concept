@@ -17,6 +17,10 @@ from pathlib import Path
 
 
 def main(root: str, queries: list[str]) -> int:
+    if queries and queries[0].startswith("@"):
+        import json
+
+        queries = json.loads(Path(queries[0][1:]).read_text(encoding="utf-8"))
     sys.path[:0] = [root, str(Path(root) / "src")]
     from picwise_providers import prepared_catalogue
 
@@ -38,6 +42,8 @@ def main(root: str, queries: list[str]) -> int:
         began = time.perf_counter()
         answer = R.resolve_live_search(query)
         print(f"\nW|{query}|{1000 * (time.perf_counter() - began):.0f} ms|{told(answer)}")
+        if os.environ.get("SHORT"):
+            continue
         reading = understand_product_query(query)
         print(f"  read: concept {reading.concept_id} filters {list(reading.filters)} tokens {list(reading.tokens)}")
         brand = R.search_brands().read(query)
