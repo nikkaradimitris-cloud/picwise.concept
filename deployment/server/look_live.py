@@ -52,6 +52,21 @@ def main(asked: list[str]) -> int:
                   + ", ".join(f"{day} {count}" for day, count in sorted(days.items(), reverse=True)[:12]))
             time.sleep(1.0)
             continue
+        if path == "/prepared.json":
+            import json
+
+            def sale(held, at=""):
+                if isinstance(held, dict):
+                    for name, value in held.items():
+                        if name == "sale_prices":
+                            print(f"   {at}.{name}: " + json.dumps(value)[:1500])
+                        elif isinstance(value, dict):
+                            sale(value, f"{at}.{name}")
+
+            note = json.loads(page)
+            print(f"L|{item}|{status}|{len(page) // 1024} KB|{took:.2f} s|prepared {note.get('prepared')} at {note.get('prepared_at')}")
+            sale(note)
+            continue
         if path == "/new-pages.xml":
             entries = re.findall(r"<entry>.*?</entry>", page, re.S)
             said = lambda entry, name: html.unescape((re.findall(rf"<{name}>(.*?)</{name}>", entry, re.S) or [""])[0])  # noqa: E731
