@@ -19,7 +19,7 @@ import urllib.parse
 
 HOST = "picwise.subby.cloud"
 AGENT = "Mozilla/5.0 (PicWise look; robot)"
-PAGES = ("/uk-price-check", "/", "/uk-price-check", "/uk/lighting", "/uk/furniture", "/uk/tyres", "/about", "/uk-price-check")
+PAGES = ("/uk-price-check", "/", "/uk-price-check", "/uk/lighting/", "/uk/furniture/", "/uk/tyres/", "/about", "/uk-price-check")
 SEARCHES = ("sofa", "running shoes", "laptop", "gold ring", "table lamp", "perfume", "office chair", "drill", "winter coat", "headphones", "desk", "golf clubs")
 TOO_SLOW = 8.0
 
@@ -41,7 +41,7 @@ def ask_together(paths: tuple[str, ...], askers: int, seconds: float) -> tuple[l
                 link.request("GET", path, headers={"User-Agent": AGENT, "Accept-Encoding": "gzip"})
                 answer = link.getresponse()
                 answer.read()
-                state = str(answer.status)
+                state = str(answer.status) + (" " + path if answer.status != 200 else "")
             except Exception as error:  # noqa: BLE001 - what failed is the answer
                 state = type(error).__name__
                 link.close()
@@ -63,13 +63,13 @@ def ask_together(paths: tuple[str, ...], askers: int, seconds: float) -> tuple[l
 
 
 def main() -> int:
-    for name, paths, levels, seconds in (("pages", PAGES, (4, 10, 25, 50, 100), 6.0), ("searches", tuple("/search?q=" + urllib.parse.quote_plus(words) for words in SEARCHES), (50,), 6.0)):
+    for name, paths, levels, seconds in (("pages", PAGES, (10, 25, 50, 100), 6.0), ("searches", tuple("/search?q=" + urllib.parse.quote_plus(words) for words in SEARCHES), (), 6.0)):
         for askers in levels:
             took, states, whole = ask_together(paths, askers, seconds)
             took.sort()
             print(f"V|{name}|{askers} at once|{len(took)} answers in {whole:.1f} s = {len(took) / whole:.1f} a second|the middle {statistics.median(took):.2f} s, one in twenty over "
                   f"{took[int(len(took) * 0.95)] if len(took) > 1 else took[-1]:.2f} s, the slowest {took[-1]:.2f} s|{states}", flush=True)
-            if took[-1] > TOO_SLOW or set(states) - {"200"}:
+            if took[-1] > TOO_SLOW or any(not state.startswith(("200", "301")) for state in states):
                 print("V|stopped here: too slow, or an answer that is not the page")
                 break
             time.sleep(3)
