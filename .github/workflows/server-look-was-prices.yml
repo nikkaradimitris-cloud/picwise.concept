@@ -3,7 +3,7 @@
 # It reads the checks' answers of the night, which are kept until the night is recorded (03:07 UTC): run it between 22:30 and
 # 03:00 UTC. The key is removed from the runner before anything is read, the copies after. The repository is public.
 #
-# Run: 1, 31/12: the night of 30 to 31 December
+# Run: 2, 31/12: how the shops' own pages show the higher price: crossed out, "was", "RRP"
 name: The "was" prices against the memory (read-only)
 on:
   push:
@@ -11,6 +11,7 @@ on:
     paths:
       - '.github/workflows/server-look-was-prices.yml'
       - 'deployment/server/look_was_prices.py'
+      - 'deployment/server/look_was_shown.py'
 permissions:
   contents: read
 concurrency:
@@ -99,7 +100,10 @@ jobs:
         env:
           PICWISE_PREPARED_CATALOGUE_FILE: ${{ runner.temp }}/look/catalogue.json.gz
           PYTHONDONTWRITEBYTECODE: "1"
+          SAMPLE: ${{ runner.temp }}/look/sample.json
         run: python3 deployment/server/look_was_prices.py "$PWD/site" "$RUNNER_TEMP/look/memory.sqlite" "$RUNNER_TEMP/look/answers"
+      - name: How the shops' own pages show the higher price
+        run: python3 deployment/server/look_was_shown.py "$PWD/site" "$RUNNER_TEMP/look/sample.json"
       - name: Remove the copy
         if: always()
         run: rm -rf "$RUNNER_TEMP/look"

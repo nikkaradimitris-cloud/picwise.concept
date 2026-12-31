@@ -191,6 +191,16 @@ def main(root: str, memory: str, folder: str) -> int:
             ways = Counter(way for _name, way, _cut in found)
             print(f"  shop {number}|{Counter(name for name, _way, _cut in found).most_common(1)[0][0]}|{len(found)}|at it {part(ways['charged'], len(found))}|never dearer {part(ways['never dearer'], len(found))}|between {ways['between']}"
                   f"|claimed {middle([cut for _name, _way, cut in found])}%")
+    # Up to three products of each, for `look_was_shown.py`: how their own pages show the higher price. Never printed.
+    if os.environ.get("SAMPLE"):
+        sample = []
+        for number, (shop, found) in enumerate(sorted(shops.items(), key=lambda item: -len(item[1])), 1):
+            mine = [one for _name, held_by, _way, one in whole if held_by == shop]
+            picked = mine[::max(1, len(mine) // 3)][:3]
+            sample.append({"number": number, "trade": Counter(name for name, _way, _cut in found).most_common(1)[0][0], "pages": [[rows[one[0]].address, one[3], one[4]] for one in picked if rows[one[0]].address]})
+        Path(os.environ["SAMPLE"]).write_text(json.dumps([shop for shop in sample if shop["pages"]]), encoding="utf-8")
+    at_it = [sum(1 for price in one[5].values() if moved(price, one[4]) <= 0) for _name, _shop, way, one in whole if way == "charged"]
+    print("of those at the \"was\" price on some night, the nights at it: the middle", middle(at_it), "| on 7 or more", sum(1 for count in at_it if count >= 7), "| on 28 or more", sum(1 for count in at_it if count >= 28))
     shares = sorted((marked_of[shop] / pages_of[shop] for shop in pages_of if pages_of[shop] >= 20), reverse=True)
     print(f"shops with 20 pages read or more: {len(shares)} | over 9 in 10 of their products marked as reduced: {sum(1 for share in shares if share > 0.9)} | over half: {sum(1 for share in shares if share > 0.5)}"
           f" | under 1 in 10: {sum(1 for share in shares if share < 0.1)} | none: {sum(1 for share in shares if not share)}")
