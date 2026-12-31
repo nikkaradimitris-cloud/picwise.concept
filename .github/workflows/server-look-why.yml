@@ -2,7 +2,7 @@
 # minutes. The site's code (old) and a branch's (new, `ref:` below) read the same searches, written in the last step. Nothing on the
 # server changes; the copy holds the shops' links: never printed, removed at the end. The repository is public: counts and titles only.
 #
-# Run: 2027-01-01 01:16 Athens: a child's age and the blades of a tool, what is left to mend
+# Run: 2027-01-01 01:25 Athens: how the shops say for what age a game is, and what a child under three is shown
 name: Why a search answers so (read-only)
 on:
   push:
@@ -100,10 +100,11 @@ jobs:
           PICWISE_PREPARED_CATALOGUE_FILE: ${{ runner.temp }}/look/catalogue.json.gz
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
-          TITLES=8 NAMED=5
+          TITLES=6 NAMED=0
           export TITLES NAMED
-          (cd old && python3 ../deployment/server/look_one_search.py "kids bike" "kids helmet" "kids desk" "kids scooter" "jigsaw blades" "lawn mower blade" "circular saw blade" "planer blades" "wiper blades" "razor blades")
-          (cd new && python3 ../deployment/server/look_one_search.py "bike for 6 year old" "childrens bike" "girls bike" "balance bike" "toys for 5 year old boy" "toys for 3 year old girl" "gifts for 5 year old boy" "games for 6 year old" "board games for 6 year old" "3+" "ages 3+" "toys 3+" "lego 8+" "puzzle 3+" "desk for 8 year old")
+          (cd old && python3 ../deployment/server/look_ages_said.py)
+          (cd old && python3 ../deployment/server/look_one_search.py "kids games" "family games" "games for kids" "toys for 1 year old" "toy for 2 year old" "gifts for 1 year old")
+          (cd new && python3 ../deployment/server/look_one_search.py "toys for 1 year old" "toy for 2 year old" "gifts for 1 year old" "video games for 8 year old" "switch games for 6 year old boy" "trampoline for 5 year old")
       - name: Remove the copies
         if: always()
         run: rm -rf "$RUNNER_TEMP/look"
