@@ -168,11 +168,12 @@ def _found(answer: Any) -> bool:
     return bool(answer.provider_feed_selected_products and answer.provider_feed_price_first and not answer.provider_feed_unmatched_query_terms)
 
 
-def _left_out_no_word(answer: Any) -> bool:
-    """Whether no word of the search is said by a few of its products alone: "super mario 3 hat" was 456 hats, one of them Mario's, and the page
-    of "super mario 3" (look 202, 31 December 2026). A "golf vest" is a gilet that says "vest" or not: three of its sixteen do."""
-    total = int(getattr(answer, "provider_feed_total_count", 0) or 0)
-    return all(10 * count >= total for _word, count in getattr(answer, "provider_feed_partially_matched_terms", ()) or ())
+def _left_out_no_word(query: str, answer: Any) -> bool:
+    """Whether no word of the search is said by a few of its products alone, fewer than one in ten: "super mario 3 hat" was 456 hats, one of
+    them Mario's, and the page of "super mario 3" (look 202, 31 December 2026). A word of the kind's own name may be: of the sixteen gilets
+    of "golf vest fleece vest" one is of fleece."""
+    asked, total = set(_words(query)), int(getattr(answer, "provider_feed_total_count", 0) or 0)
+    return all(10 * count >= total or asked.isdisjoint(_words(word)) for word, count in getattr(answer, "provider_feed_partially_matched_terms", ()) or ())
 
 
 def _is_the_maker_s(query: str, answer: Any) -> bool:
@@ -218,7 +219,7 @@ def largest_kind_first(
         held: list[tuple[str, Any]] = []
         for text in searches[:_TRIED]:
             answer = resolve(text)
-            if _found(answer) and (meant or (_left_out_no_word(answer) and _is_offered(text, query, answer))):
+            if _found(answer) and (meant or (_left_out_no_word(query, answer) and _is_offered(text, query, answer))):
                 held.append((text, answer))
             if len(held) == _OFFERED:
                 break

@@ -11,6 +11,7 @@ import sys
 import unittest
 from dataclasses import replace
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -23,7 +24,7 @@ from picwise_providers.state import nearest_of_a_maker  # noqa: E402
 from picwise_search import general_words, live_search_resolver, makers_elsewhere  # noqa: E402
 from picwise_search.general_words import general_search  # noqa: E402
 from picwise_search.live_search_resolver import LiveSearchResolution, resolve_live_search  # noqa: E402
-from picwise_search.several_kinds import _is_offered, asks_between, gift_searches, largest_kind_first, searches_of_kinds  # noqa: E402
+from picwise_search.several_kinds import _is_offered, _left_out_no_word, asks_between, gift_searches, largest_kind_first, searches_of_kinds  # noqa: E402
 from test_picwise_design_2026_10_31 import _FeedMixin, _call, _cards, _ean13, _kettles, _text  # noqa: E402
 
 
@@ -135,6 +136,12 @@ class SeveralKindsTests(_FeedMixin, unittest.TestCase):
         # The bracelets, of which one is of that name and another has the number, are none of the kinds offered for the two together.
         hats = resolve_live_search("zorvex quest 3 bracelet")
         self.assertTrue(hats.provider_feed_partially_matched_terms or hats.provider_feed_unmatched_query_terms)
+        told = lambda total, *terms: SimpleNamespace(provider_feed_total_count=total, provider_feed_partially_matched_terms=terms)  # noqa: E731
+        self.assertFalse(_left_out_no_word("super mario 3", told(456, ("super mario", 1), ("3", 2))))
+        self.assertTrue(_left_out_no_word("golf vest", told(16, ("vest", 3))))
+        # Of fleece is the kind's own name, not the search.
+        self.assertTrue(_left_out_no_word("golf vest", told(16, ("fleece", 1))))
+        self.assertTrue(_left_out_no_word("golf vest", told(16)))
 
     def test_a_maker_the_shops_have_nothing_of_shows_the_thing_it_is_known_for(self) -> None:
         # "Casio" and "dyson" ended on "No products found", while "casio watch" showed the watches with the note of what was not matched.
