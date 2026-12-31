@@ -14,7 +14,7 @@ from picwise_nlu import (
     normalize_greeklish_and_typos,
     normalize_query,
 )
-from picwise_nlu.ages import without_an_age
+from picwise_nlu.ages import for_an_age, without_an_age
 from picwise_nlu.concept_understanding import (
     greek_search_on,
     is_greek_word,
@@ -482,13 +482,13 @@ def resolve_live_search(
     # "Which drill should i buy", "sofa next day delivery": the words of asking and of buying are none of the thing's.
     wanted, asked_of_the_buying = without_shop_talk(spelt)
     # "Toys for 3 year old": no title says the age, so it is left out and said back.
-    wanted, age = without_an_age(wanted)
-    if age:
-        asked_of_the_buying = (*asked_of_the_buying, age)
+    wanted, age, years = without_an_age(wanted)
     if wanted != as_words:
         full = wanted
-    with for_the_search(full):
+    with for_the_search(full), for_an_age(years) as asked_age:
         found = _resolve_live_search(full, shown=shown, min_price=min_price, max_price=max_price, fitting_for=fitting_for)
+    if age and not (asked_age is not None and asked_age.matched):
+        asked_of_the_buying = (*asked_of_the_buying, age)
     if asked_of_the_buying and found.provider_feed_selected_products:
         found = replace(
             found, provider_feed_unmatched_query_terms=(*found.provider_feed_unmatched_query_terms, *asked_of_the_buying)
