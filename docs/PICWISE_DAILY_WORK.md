@@ -97,7 +97,7 @@ manager decides, unless it is money, an account or a legal text):
    free, from 31/12; its picture is what `tools/try_price_drops_notice.py` draws, the sentence is in
    `docs/PICWISE_PRICE_DROP_NOTICE_SPEC.md`, 4. **Ready since 31/12 on `claude/price-drops-on`** (the switch on, the sentence in the privacy and the cookie page
    with the day beside them, the tests; it prepares nothing); its picture for him: `2026-12-31-notice/price_drops_notice.png` on `claude/social-posts-files`. In the
-   message of 31/12. On his «ναι»: the site's branch merged into it, the day of the two pages put right, the tests green, up as a light release.
+   message of 1/1 or 2/1 (two lines a day: items 9 and 11 have a day to meet, this one has none). On his «ναι»: the site's branch merged into it, the day of the two pages put right, the tests green, up as a light release.
 8. Answered on 30/12, 10:27, before it was asked: January's figures as an email to British editorial offices on 4/1, 12:00, once
    each (**nine since 31/12**, the first three and six more whose own pages say they take press releases; the texts, one for each trade, and the reply
    if one answers: the Project's doc `claude/PicWise-gramma-ianouarios.md`). His word: «Στείλε τα e-mail που θέλεις όπου πιστεύεις ότι χρειάζεται».
@@ -108,7 +108,7 @@ manager decides, unless it is money, an account or a legal text):
 9. **Whether the shops' "was" prices were ever charged** (counted 31/12, run 52875346556, `claude/look-was-prices`; no shop named): at 30 shops whose
    pages cross a higher price out, of 6,089 products followed since before Black Friday 79 had cost it on any night since 12/11, 5,433 had never
    cost more than now, and the typical saving claimed was 38%. No one else has such a count, and it is what the press writes of in January. Built for
-   `/uk-price-check` on `claude/was-prices` (`9fa6f6b1`, tests green, 52876570765; it prepares nothing), and as text Ε of January's letter. **His, because it is
+   `/uk-price-check` on `claude/was-prices` (`19b1902a`, tests green, 52879228782; it prepares nothing), and as text Ε of January's letter. **His, because it is
    said of the shops, some of which pay us:** «Μετρήσαμε 6.089 προϊόντα που 30 καταστήματα δείχνουν με έκπτωση: μόνο 79 είχαν ποτέ την παλιά τιμή από τις
    12/11· να το γράψουμε στο site και στις εφημερίδες, χωρίς ονόματα;» in the message of 31/12. On his «ναι»: the branch up as a light release, and on 4/1 text Ε to
    the offices 1 to 3. The look reads the night's answers, kept only until 03:07 UTC: run it between 22:30 and 03:00 UTC (for 4/1: by 05:00 Athens of that day).
@@ -116,6 +116,21 @@ manager decides, unless it is money, an account or a legal text):
    two). Our pins of November and December were seen 0 to 4 times each (Metricool, 31/12) and none was pressed; the pins of a claimed site carry the
    account's name and are counted for it. Before the first pins of January (4/1) if a line is free: «Να δηλώσεις στο Pinterest ότι το site είναι δικό μας; Είναι δύο πατήματα· να
    σου στείλω τα βήματα;».
+11. **An address of PicWise's own, `picwise.co.uk`** (written 31/12; money and an account: his). He chose the sub-domain on 30/10 and 11/11, before
+   the site was open to Google, and said that the name may change «αν αντιμετωπίσουμε πρόβλημα». What is known since: hardly anybody comes; the letters
+   of 4/1 carry the address to editors, and 56 of Awin's 69 answers to our applications were no: both look at the address first, and it is that of another
+   business, on an ending that says no country, while a `.co.uk` tells Google and a British shopper whom the site is for. `picwise.co.uk` and `picwise.uk` are free
+   (the registry, 31/12; `picwise.com`, `.net`, `.io`, `.app`, `.store` are others', and a Shopify app that makes pictures carries the same name: the free
+   search of the UK's register of trade marks before he pays; anyone may register a `.co.uk`, Nominet's policy of 03/2026). Now it costs nearly nothing (9
+   showings in Google a week); later it costs positions (Google's page on moving a site: "a few weeks for most pages to move", the ranking may move meanwhile,
+   the redirects kept at least a year). **In the message of 31/12, once; a «όχι» closes it for good.** «Το picwise.co.uk είναι ελεύθερο και δείχνει στους Άγγλους και
+   στη Google ότι είμαστε για την Αγγλία· να το αγοράσεις, και φέρνω εγώ το site εκεί πριν από τα γράμματα της 4/1;»
+   *On his «ναι», his two steps, one at a time:* (1) «Μπες στο Papaki, αγόρασε το picwise.co.uk για έναν χρόνο, χωρίς πρόσθετες υπηρεσίες, και γράψε «το πήρα».»
+   (2) «Στο Papaki, στο picwise.co.uk, άνοιξε τους Nameservers και βάλε τους δύο που έχει και το subby.cloud: ns1.vercel-dns.com και ns2.vercel-dns.com. Γράψε «έτοιμο».»
+   *Then ours, in a day:* the name in Vercel's zone (the same team as subby.cloud) with the record that `picwise` has there, copied, never written anywhere; `deployment/web/Caddyfile` answers for
+   both names (its certificate comes by itself), and once the new one answers, the old one sends every address, `/health` apart, to the same address of the new one (301,
+   with its `?s=` word); `seo.DEFAULT_CANONICAL_ORIGIN`, the workflows', the bot's and the posts' addresses; the contact email stays; IndexNow and the hub told. *His again, a press or two each:*
+   the new name in Search Console with its "Change of address", in Awin's profile, in Instagram's and Pinterest's.
 
 **IF THE SITE IS DOWN** (his word above). Whoever sees it, the day's work, the day's message, the watchdog or any
 session, mends it at once, before anything else, without asking; he reads of it in the next message, one line.
