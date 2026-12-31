@@ -97,7 +97,7 @@ manager decides, unless it is money, an account or a legal text):
    free, from 31/12; its picture is what `tools/try_price_drops_notice.py` draws, the sentence is in
    `docs/PICWISE_PRICE_DROP_NOTICE_SPEC.md`, 4. **Ready since 31/12 on `claude/price-drops-on`** (the switch on, the sentence in the privacy and the cookie page
    with the day beside them, the tests; it prepares nothing); its picture for him: `2026-12-31-notice/price_drops_notice.png` on `claude/social-posts-files`. In the
-   message of 1/1 or 2/1 (two lines a day: items 9 and 11 have a day to meet, this one has none). On his «ναι»: the site's branch merged into it, the day of the two pages put right, the tests green, up as a light release.
+   message of 2/1 (the order of the lines: item 12). On his «ναι»: the site's branch merged into it, the day of the two pages put right, the tests green, up as a light release.
 8. Answered on 30/12, 10:27, before it was asked: January's figures as an email to British editorial offices on 4/1, 12:00, once
    each (**nine since 31/12**, the first three and six more whose own pages say they take press releases; the texts, one for each trade, and the reply
    if one answers: the Project's doc `claude/PicWise-gramma-ianouarios.md`). His word: «Στείλε τα e-mail που θέλεις όπου πιστεύεις ότι χρειάζεται».
@@ -127,10 +127,18 @@ manager decides, unless it is money, an account or a legal text):
    στη Google ότι είμαστε για την Αγγλία· να το αγοράσεις, και φέρνω εγώ το site εκεί πριν από τα γράμματα της 4/1;»
    *On his «ναι», his two steps, one at a time:* (1) «Μπες στο Papaki, αγόρασε το picwise.co.uk για έναν χρόνο, χωρίς πρόσθετες υπηρεσίες, και γράψε «το πήρα».»
    (2) «Στο Papaki, στο picwise.co.uk, άνοιξε τους Nameservers και βάλε τους δύο που έχει και το subby.cloud: ns1.vercel-dns.com και ns2.vercel-dns.com. Γράψε «έτοιμο».»
-   *Then ours, in a day:* the name in Vercel's zone (the same team as subby.cloud) with the record that `picwise` has there, copied, never written anywhere; `deployment/web/Caddyfile` answers for
-   both names (its certificate comes by itself), and once the new one answers, the old one sends every address, `/health` apart, to the same address of the new one (301,
-   with its `?s=` word); `seo.DEFAULT_CANONICAL_ORIGIN`, the workflows', the bot's and the posts' addresses; the contact email stays; IndexNow and the hub told. *His again, a press or two each:*
-   the new name in Search Console with its "Change of address", in Awin's profile, in Instagram's and Pinterest's.
+   *Then ours, in a day; the code is ready since 31/12, 05:35, on two branches from `claude/light-3112b`, neither on the site:* `claude/own-address` (the site's address said in one file,
+   `data/site_address.json`; while it names no earlier one nothing changes, and it prepares nothing) and on it `claude/own-address-move`, two commits, one after the other:
+   (a) the name in Vercel's zone (`create_or_transfer_domain`, the same team as subby.cloud) with the A record that `picwise` has there, for `@` and `www`, copied by the tool, never written anywhere;
+   (b) the first commit up: the front door (`deployment/web/Caddyfile`) opens for both names, `server-web.yml` waits for the record, the certificate comes by itself, the pages are read from outside;
+   (c) only then the second: the site calls itself by the new name, and the old one sends each page's address to the same page of the new one (301, its `?s=` word kept), but for `/health`,
+   which the watches open, and the two proofs; the health run and a look; going back is that file as it was; (d) IndexNow and the hub told (their branches take the site's branch in first), the links of the
+   posts still to go out, the letters' address, the bot's name. The contact email stays. *His again, a press or two each:* the new name in Search Console with its "Change of address", in
+   Awin's profile, in Instagram's and Pinterest's.
+12. **His own story, to Greek business sites** (written 31/12; his name and two sentences of his own, so his): a man from Piraeus with a site for British shoppers is news there as no 101-shop price count is
+   in London, and a link from a known site counts with Google in any language. The text ΣΤ stands ready in `claude/PicWise-gramma-ianouarios.md`; the outlets are not chosen (only those whose own page says
+   they take press releases, one email each: the session of 1/1 or after reads them). «Να στείλω σε ελληνικά site για επιχειρήσεις την ιστορία σου, πώς έστησες από τον Πειραιά ένα site για την Αγγλία; Θα γράφει το
+   όνομά σου και δύο δικές σου προτάσεις.» **The order of the lines, two a day:** 31/12 items 9 and 11; 1/1 items 12 and 10 (Pinterest before the pins of 4/1); 2/1 item 7; 3/1 item 6.
 
 **IF THE SITE IS DOWN** (his word above). Whoever sees it, the day's work, the day's message, the watchdog or any
 session, mends it at once, before anything else, without asking; he reads of it in the next message, one line.
