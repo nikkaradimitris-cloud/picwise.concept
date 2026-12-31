@@ -49,7 +49,7 @@ from .photo_sizes import at_width
 from .photo_viewer import PHOTO_VIEWER_SCRIPT, PHOTO_VIEWER_STYLES
 from .price_notes import PRICE_NOTE_STYLES
 from .reference import _PRICE_FIRST_DISCLOSURES, _build_price_first_cards, _render_choice_card
-from .seo import NOINDEX_META, PRICE_CHECK_PATH, SITE_NAME, canonical_url, icon_links_html, indexable_head_html
+from .seo import LARGE_PICTURE_META, NOINDEX_META, PRICE_CHECK_PATH, SITE_NAME, canonical_url, icon_links_html, indexable_head_html
 from .store_pages import STORE_PAGES_STYLES
 from .title_facts import Group
 from .page_guides import guide_of, joined
@@ -692,7 +692,7 @@ def _head(page: CategoryPage, facts: CategoryFacts | None, *, number: int, index
     title, description = page_title(page, facts, number), page_description(page, facts)
     address = page_path(page) + (f"?page={number}" if number > 1 else "")
     return (
-        ("" if indexed else NOINDEX_META)
+        (LARGE_PICTURE_META if indexed else NOINDEX_META)
         + f"<title>{escape(title)}</title>"
         f'<meta name="description" content="{escape(description, quote=True)}">'
         f"{icon_links_html()}"
@@ -827,7 +827,7 @@ def render_department_hub(page: CategoryPage) -> str:
         "choice Recommended. Updated every night."
     )
     head = (
-        f"<title>{escape(title)}</title>"
+        f"{LARGE_PICTURE_META}<title>{escape(title)}</title>"
         f'<meta name="description" content="{escape(description, quote=True)}">'
         f"{icon_links_html()}{indexable_head_html(page_path(page), title=title, description=description, department=page.department)}{data}"
     )

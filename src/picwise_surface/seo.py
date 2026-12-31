@@ -15,6 +15,9 @@ from picwise_contracts import DecisionOutput
 # of Google while the pages meant for it are built (owner, 2026-10-23;
 # docs/PICWISE_GOOGLE_PAGES_SPEC.md, section 2).
 NOINDEX_META = '<meta name="robots" content="noindex">'
+# On the pages of products Google may index: a picture of the page may be shown large beside its result ("standard", a small one, is what
+# it keeps to when a page says nothing; its own page, "Robots Meta Tags Specifications").
+LARGE_PICTURE_META = '<meta name="robots" content="max-image-preview:large">'
 
 # What every page Google may index says of itself (the audit, 2026-11-10; owner, the same
 # day: «Ζητώ διόρθωση και βελτίωση ... τις προδιαγραφές google»). The audit found, on the

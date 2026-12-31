@@ -454,7 +454,8 @@ class PageTests(_TreeMixin, unittest.TestCase):
         _status, headers, page = _call("/uk/wall-lights/")
         self.assertIn("<title>Wall lights, cheapest first: 40 at 3 UK shops — PicWise</title>", page)
         self.assertEqual(_canonical(page), [f"{_ORIGIN}/uk/wall-lights/"])
-        self.assertNotIn('name="robots"', page)
+        # Open to Google, its products' pictures at their full size beside the result.
+        self.assertEqual(re.findall(r'<meta name="robots" content="([^"]*)">', page), ["max-image-preview:large"])
         self.assertNotIn("X-Robots-Tag", headers)
         description = html.unescape(re.search(r'<meta name="description" content="([^"]*)">', page).group(1))
         self.assertTrue(description.startswith("40 wall lights listed in stock by 3 UK shops, from £23.00 to £140.00."))
@@ -500,7 +501,7 @@ class PageTests(_TreeMixin, unittest.TestCase):
         self.assertIn("/uk/wall-lights/?page=2#all", _links(first))
         self.assertIn("/uk/wall-lights/#all", _links(second))
         # The second page is no page for Google: its own address, `noindex`, and its links followed.
-        self.assertIn('<meta name="robots" content="noindex">', second)
+        self.assertEqual(re.findall(r'<meta name="robots" content="([^"]*)">', second), ["noindex"])
         self.assertEqual(_canonical(second), [f"{_ORIGIN}/uk/wall-lights/?page=2"])
         self.assertIn("<h1 class=\"pw-hs-h1\">Wall lights, page 2</h1>", second)
         self.assertEqual(_card_titles(second), [])
