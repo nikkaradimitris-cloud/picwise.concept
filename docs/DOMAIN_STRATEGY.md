@@ -2,8 +2,8 @@
 
 ## Primary Domain Rule
 
-The site's domain is `picwise.co.uk` (the owner's word; `PROJECT_RULES.md`, 8). It opened on
-`picwise.subby.cloud`, which now sends each page's address to the same page of the new one.
+Primary launch domain must be:
+- `picwise.subby.cloud`
 
 ## Restricted Domain Rule
 
