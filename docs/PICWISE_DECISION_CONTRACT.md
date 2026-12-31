@@ -962,12 +962,14 @@ could not ask well, "vitamins" showed perfume, and "quilt cover" and "car cover"
 49. **A title that calls its product by the search's last words is that thing** (`_is_titled_so`): at the end of its first part, before a dash, a comma or a
     "with", where the products that say the words are of one kind or lie on one shelf. "Spider-Man Stress Ball – Fidget Toy" is a stress ball, "Pink Disco Ball
     Hoop Earrings" no disco ball, a "Ceiling Light with Remote Control" no remote control.
-50. **The kinds of a word are counted by their names** (`_families_of`), not by the shops' rows: "super mario" had opened with one pair of shoes,
-    listed in seventy sizes, before its twelve games. And a thing that is called by the search comes before what has it inside: "intel core i5" is a
-    processor before the laptops that have one.
+50. **Which of a word's kinds comes first** (`several_kinds._first_kind_first`): what is called by the search before what has it inside ("intel core
+    i5" is a processor before the laptops that have one), then the kind the shops have most rows of, which gives way to one of four times its
+    products: "super mario" had opened with one pair of shoes, listed in seventy sizes, before its twelve games. A kind of whose products only some
+    say every word is not offered ("super mario 3 hat": 456 hats, one of them Mario's); and a number that nothing of the name has is left out and
+    said so: "super mario 3" shows what "super mario" does, and "could not match: 3".
 
 Pinned by `tests/test_picwise_everyday_words.py` (37 too), `tests/test_picwise_first_cards.py`, `tests/test_picwise_whom_it_is_for.py` and
-`tests/test_picwise_strict_kind_reading.py`; 24 to 27, 38, 39, 41 to 43, 45, 46 and 48 to 50 by `tests/test_picwise_words_of_30_december.py`, 40, 44 and 47 by `tests/test_picwise_several_kinds.py`, 28 to 30 by
+`tests/test_picwise_strict_kind_reading.py`; 24 to 27, 38, 39, 41 to 43, 45, 46, 48 and 49 by `tests/test_picwise_words_of_30_december.py`, 40, 44, 47 and 50 by `tests/test_picwise_several_kinds.py`, 28 to 30 by
 `tests/test_picwise_sizes_in_a_search.py`, 31, 33 and 34 by `tests/test_picwise_what_is_said_of_it.py`, 35 by `tests/test_picwise_own_names.py`, 36 by `tests/test_picwise_shoes_by_model.py`, 32 by
 `tests/test_picwise_shop_talk.py`.
 

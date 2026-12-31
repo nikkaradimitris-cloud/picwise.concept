@@ -168,6 +168,38 @@ def _found(answer: Any) -> bool:
     return bool(answer.provider_feed_selected_products and answer.provider_feed_price_first and not answer.provider_feed_unmatched_query_terms)
 
 
+def _of_every_word(answer: Any) -> bool:
+    """Whether all its products say the search's words, none of them only a few: "super mario 3 hat" was 456 hats, one of them Mario's, and the
+    page of "super mario 3" (look 202, 31 December 2026)."""
+    return not getattr(answer, "provider_feed_partially_matched_terms", ())
+
+
+# A kind takes the first place from the one the shops list most rows of when it has so many times its products: one pair of shoes in
+# seventy sizes came before the twelve games of "super mario", one jumper before the seven scents of "bad boy" (31 December 2026).
+_MANY_TIMES = 4
+
+
+def _called_so(query: str, answer: Any) -> bool:
+    """Whether the products an answer opens with are called by a search of two words or more, and do not only have it in them: "Intel Core i5
+    processor", and not a laptop with one."""
+    asked = _words(query)
+    titles = [_words(str(product.get("title") or "")) for product in answer.provider_feed_selected_products]
+    return len(asked) > 1 and 2 * sum(title[: len(asked)] == asked for title in titles) >= len(titles) > 0
+
+
+def _first_kind_first(query: str, held: list[tuple[str, Any]]) -> list[tuple[str, Any]]:
+    """The kinds with their products, in the order they are offered: what is called by the search first, then as the shops have them, the
+    first giving way to one of `_MANY_TIMES` as many."""
+    order = sorted(held, key=lambda pair: not _called_so(query, pair[1]))
+    many = lambda pair: int(getattr(pair[1], "provider_feed_total_count", 0) or 0)  # noqa: E731
+    beside = [pair for pair in order if _called_so(query, pair[1]) == _called_so(query, order[0][1])] if order else []
+    most = max(beside, key=many, default=None)
+    if most is not None and many(most) >= _MANY_TIMES * max(many(order[0]), 1):
+        order.remove(most)
+        order.insert(0, most)
+    return order
+
+
 def largest_kind_first(
     query: str,
     resolve: Callable[[str], Any],
@@ -190,10 +222,12 @@ def largest_kind_first(
         held: list[tuple[str, Any]] = []
         for text in searches[:_TRIED]:
             answer = resolve(text)
-            if _found(answer) and (meant or _is_offered(text, query, answer)):
+            if _found(answer) and (meant or (_of_every_word(answer) and _is_offered(text, query, answer))):
                 held.append((text, answer))
             if len(held) == _OFFERED:
                 break
+        if not meant:
+            held = _first_kind_first(query, held)
         offered, first = tuple(text for text, _answer in held), held[0][1] if held else None
         if catalogue is not None:
             if len(_KEPT) >= _MOST_KEPT:

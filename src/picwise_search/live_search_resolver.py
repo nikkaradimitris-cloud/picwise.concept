@@ -555,6 +555,14 @@ def _resolve_live_search(
             # "Casio", of whom the shops have nothing: the watches there are, and the note that no word of Casio was matched.
             return replace(beside, raw_query=raw_query, display_query=raw_query, provider_feed_unmatched_query_terms=(raw_query,))
         return of_the_maker_s_own(resolution) or resolution
+    numbers = () if resolution is None else tuple(term for term in resolution.provider_feed_unmatched_query_terms if term.isdigit())
+    if numbers and len(numbers) == len(resolution.provider_feed_unmatched_query_terms):
+        # "Super mario 3": things of several kinds are called so and none has the number. The search without it, and the note that says so.
+        rest = " ".join(word for word in raw_query.split() if word not in numbers)
+        found = _resolve_live_search(rest, shown=shown, min_price=min_price, max_price=max_price, fitting_for=fitting_for, _nearest=_nearest) if rest else None
+        if found is not None and found.provider_feed_selected_products:
+            unmatched = tuple(dict.fromkeys((*numbers, *found.provider_feed_unmatched_query_terms)))
+            return replace(found, raw_query=raw_query, display_query=raw_query, provider_feed_unmatched_query_terms=unmatched)
     if resolution is not None and "index_status_matched" in resolution.reason_codes:
         # The vocabulary knows it as a product of its own ("usb c hub") and the shops have none: a monitor with a hub in
         # it is no answer, and neither is a question between the kinds that have one.

@@ -19,7 +19,7 @@ from picwise_nlu.everyday_words import makers_in_full  # noqa: E402
 from picwise_nlu.names_of_others import words_in_other_names  # noqa: E402
 from picwise_nlu.typo_normalizer import normalize_greeklish_and_typos  # noqa: E402
 from picwise_providers.contracts import ProviderProduct  # noqa: E402
-from picwise_providers.search_selection import _is_titled_so, _name_of, build_search_catalogue, most_said_together, select_provider_products_for_query  # noqa: E402
+from picwise_providers.search_selection import _is_titled_so, build_search_catalogue, most_said_together, select_provider_products_for_query  # noqa: E402
 from test_picwise_price_first import _ean  # noqa: E402
 
 TOOLS = "Hardware > Tools"
@@ -548,27 +548,16 @@ class ALineOfProductsTests(_Found):
         self.assertTrue(answer.selected_products or answer.ambiguous_product_families)
         self.assertFalse([product.title for product in answer.selected_products if "Fleece" in product.title])
 
-    def test_the_kinds_of_a_word_are_counted_by_their_names(self) -> None:
-        # "Super mario" opened with one pair of shoes, a row for each of its sizes, before twelve games; "cargo" is trousers before a tyre's line.
-        for title, name in (("Super Mario Classic - 36.5 / Blue / Multi-Colour", "super mario classic"), ("Goodyear EfficientGrip Cargo ( 225/75 R16C 121/120R )", "goodyear efficientgrip cargo"),
-                            ("Continental EcoContact 6 145/65 R15 72T", "continental ecocontact 6"), ("Rio Wall 12 \u2013 Blue", "rio wall 12"), ("4/6/8 Lights Square Ceiling Light", "4/6/8 lights square ceiling light"),
-                            ("Cargo - 32", "cargo - 32"), ("Men's  Ultimate Power Eau de Toilette 100ml", "men's ultimate power eau de toilette 100ml")):
-            with self.subTest(title=title):
-                self.assertEqual(_name_of(title), name)
+    def test_the_kinds_of_a_name_with_a_number(self) -> None:
+        # Of "super mario 3" the kinds were told as if every one of its things had the number.
         shoes, lamps, hats = "Apparel & Accessories > Shoes", LIGHTS, "Apparel & Accessories > Clothing Accessories > Hats"
-        shop = _shop((*((f"Zorvex Quest Classic - {size} / Blue", shoes, "Shoes") for size in range(36, 42)),
-                      *((f"Zorvex Quest Table Lamp {name}", lamps, "Table Lamps") for name in ("Ada", "Bo", "Cy")),
-                      *((f"Zorvex Quest {name} Hat", hats, "Hats") for name in ("Bobble", "Bucket"))))
-        answer = select_provider_products_for_query("zorvex quest", shop, shown=12)
-        self.assertEqual((answer.status, answer.ambiguous_product_families), ("ambiguous_product_family", ("lamp", "hat", "shoes")))
-
-    def test_a_thing_called_by_the_search_comes_before_what_has_it_inside(self) -> None:
-        # "Intel core i5" is a processor before the laptops that have one, though more laptops do.
-        parts, laptops = "Electronics > Electronics Accessories > Computer Components > Computer Processors", "Electronics > Computers > Laptops"
-        shop = _shop((*((f"Zorvex Core Q5-{n}00 processor 18 MB", parts, "Processors") for n in (12, 13)),
-                      *((f"{maker} 14 Laptop - Zorvex Core Q5-{n}", laptops, "Laptops") for maker, n in (("Testmark Note", 1), ("Sampleworks Pro", 2), ("Fixturon Air", 3)))))
-        answer = select_provider_products_for_query("zorvex core", shop, shown=12)
-        self.assertEqual(answer.ambiguous_product_families[:2], ("processor", "laptop"))
+        rows = [*((f"Zorvex Quest Table Lamp {name}", lamps, "Table Lamps") for name in ("Ada", "Bo", "Cy")),
+                *((f"Zorvex Quest {name} Hat", hats, "Hats") for name in ("Bobble", "Bucket")), ("Zorvex Quest Runner", shoes, "Shoes")]
+        asked = lambda more=(): select_provider_products_for_query("zorvex quest 3", _shop((*rows, *more)), shown=12)  # noqa: E731
+        self.assertEqual((asked().ambiguous_product_families, asked().unmatched_query_terms), (("lamp", "hat", "shoes"), ("3",)))
+        # Where some have it, theirs alone.
+        named = asked((("Zorvex Quest 3 Trainers", shoes, "Shoes"), ("Zorvex Quest 3 Beanie Hat", hats, "Hats")))
+        self.assertEqual((set(named.ambiguous_product_families), named.unmatched_query_terms), ({"hat", "shoes"}, ()))
 
     def test_a_number_only_another_thing_has_is_said_back(self) -> None:
         # "Level 2" is told of a hard drive's locks: the spirit levels, and the note that none is a 2.

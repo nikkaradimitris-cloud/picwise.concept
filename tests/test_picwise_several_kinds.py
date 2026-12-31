@@ -98,6 +98,43 @@ class SeveralKindsTests(_FeedMixin, unittest.TestCase):
         self.assertEqual(found.understood_concept_name, "zetta 5070 laptop")
         self.assertTrue(found.provider_feed_selected_products)
 
+    def test_which_of_the_kinds_comes_first(self) -> None:
+        # "Super mario" opened with one pair of shoes, a row for each of its seventy sizes, before twelve games.
+        self._serve([
+            *({**_row(110 + i, f"Zorvex Quest Trainers - Blue - Size {36 + i}", "Trainers", 60), "brand": "Fixturon", "shop": "Fixture Store 1"} for i in range(9)),
+            *({**_row(120 + i, f"Zorvex Quest Watch {name}", "Watches", 40 + i), "brand": "Testmark"} for i, name in enumerate(("Ada", "Bo", "Cy", "Di", "Ed"))),
+            *({**_row(130 + i, f"{maker} Laptop {i} - Zorvex Core Q5, 16GB RAM", "Laptops", 900 + i), "brand": maker} for i, maker in enumerate(("Testmark", "Sampleworks", "Fixturon", "Testmark"))),
+            *({**_row(140 + i, f"Zorvex Core Q5 {n}00 Processor", "Processors", 200 + i), "brand": "Quagmark"} for i, n in enumerate((12, 13))),
+        ])
+        found = resolve_live_search("zorvex quest")
+        self.assertEqual(found.kind_choices, ("zorvex quest watches", "zorvex quest trainers"))
+        self.assertIn("Watch", str(found.provider_feed_selected_products[0].get("title")))
+        # A processor is what its name says, before the more laptops that have one.
+        found = resolve_live_search("zorvex core q5")
+        self.assertEqual(found.kind_choices, ("zorvex core q5 processors", "zorvex core q5 laptops"))
+        # The rest keep the shops' order: by their rows, the trainers' nine sizes among them.
+        self.assertEqual(resolve_live_search("zorvex").kind_choices, ("zorvex watches", "zorvex trainers", "zorvex laptops", "zorvex processors"))
+
+    def test_a_number_that_none_of_a_name_s_things_has_is_said_back(self) -> None:
+        # "Super mario 3" was 456 hats, one of them Mario's and a few of them in packs of three (look 202, 31 December 2026).
+        self._serve([
+            *({**_row(110 + i, f"Zorvex Quest Watch {name}", "Watches", 40 + i), "brand": "Fixturon"} for i, name in enumerate(("Ada", "Bo", "Cy", "Di", "Ed"))),
+            *({**_row(120 + i, f"Zorvex Quest Laptop {name}", "Laptops", 900 + i), "brand": "Testmark"} for i, name in enumerate(("Fay", "Gus", "Hal"))),
+            {**_row(130, "Zorvex Quest Rope Bracelet", "Bracelets", 9), "brand": "Sampleworks"},
+            *({**_row(140 + i, f"Meadow Bracelet {name}", "Bracelets", 10 + i), "brand": "Sampleworks"} for i, name in enumerate(("3 Pack", "Ivy", "Jet", "Kit", "Lou"))),
+        ])
+        with_it, without = resolve_live_search("zorvex quest 3"), resolve_live_search("zorvex quest")
+        titles = [str(product.get("title")) for product in with_it.provider_feed_selected_products]
+        self.assertTrue(titles and all("Zorvex Quest Watch" in title for title in titles), titles)
+        self.assertEqual((with_it.provider_feed_unmatched_query_terms, without.provider_feed_unmatched_query_terms), (("3",), ()))
+        self.assertEqual((with_it.display_query, with_it.kind_choices), ("zorvex quest 3", without.kind_choices))
+        self.assertIn("zorvex quest laptops", with_it.kind_choices)
+        page = _call("/search", {"q": "zorvex quest 3"})
+        self.assertIn("PicWise could not match: 3", _text(page))
+        # The bracelets, of which one is of that name and another has the number, are none of the kinds offered for the two together.
+        hats = resolve_live_search("zorvex quest 3 bracelet")
+        self.assertTrue(hats.provider_feed_partially_matched_terms or hats.provider_feed_unmatched_query_terms)
+
     def test_a_maker_the_shops_have_nothing_of_shows_the_thing_it_is_known_for(self) -> None:
         # "Casio" and "dyson" ended on "No products found", while "casio watch" showed the watches with the note of what was not matched.
         self._serve(_kettles())
