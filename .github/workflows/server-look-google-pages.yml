@@ -13,7 +13,7 @@
 # The repository is public and so is this log: secrets and links never printed; counts, kinds, words of
 # titles and shops' names only.
 #
-# Run: look 203, the branch for the release after once more, the kinds in the order the shops have them unless one has four times the products
+# Run: look 204, the branch for the release after once more: a kind gives way only when it is one product or two, the maker's own first
 name: The pages for Google, counted (read-only)
 on:
   push:
