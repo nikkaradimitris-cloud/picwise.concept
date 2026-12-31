@@ -14,6 +14,7 @@ from picwise_nlu import (
     normalize_greeklish_and_typos,
     normalize_query,
 )
+from picwise_nlu.ages import without_an_age
 from picwise_nlu.concept_understanding import (
     greek_search_on,
     is_greek_word,
@@ -480,6 +481,10 @@ def resolve_live_search(
     spelt = well_spelt(as_words)
     # "Which drill should i buy", "sofa next day delivery": the words of asking and of buying are none of the thing's.
     wanted, asked_of_the_buying = without_shop_talk(spelt)
+    # "Toys for 3 year old": no title says the age, so it is left out and said back.
+    wanted, age = without_an_age(wanted)
+    if age:
+        asked_of_the_buying = (*asked_of_the_buying, age)
     if wanted != as_words:
         full = wanted
     with for_the_search(full):
