@@ -35,6 +35,7 @@ import unittest
 from html import unescape
 from unittest import mock
 from urllib.error import HTTPError
+from datetime import date
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -269,6 +270,15 @@ class BatchListsTests(_NoFeedMixin, unittest.TestCase):
         websub = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(websub)
         self.assertEqual(websub.body(), b"hub.mode=publish&hub.url=https%3A%2F%2Fpicwise.subby.cloud%2Fnew-pages.xml")
+        # It waits until the feed's pages say their figures: for some minutes after a release they do not (31/12/2026).
+        night = date(2026, 12, 31)
+        check, home = ("/uk-price-check", "UK price check", "What 25,058 products did.", night), ("/", "PicWise", "Finds the product.", night)
+        page = ("/uk/oak-tables/", "Oak tables: 88 at 7 UK shops", "88 oak tables, from \u00a349.99 to \u00a31,200.", night)
+        bare = ("/uk/oak-tables/", "Oak tables from UK shops", "Oak tables, listed as in stock.", night)
+        self.assertEqual(websub.held(seo.new_pages_xml([check, home, page])), (3, 1, True))
+        self.assertTrue(websub.is_whole(seo.new_pages_xml([check, home, page])))
+        self.assertFalse(websub.is_whole(seo.new_pages_xml([check, home, bare])))
+        self.assertFalse(websub.is_whole(seo.new_pages_xml([home, page])))
 
     def test_a_feed_with_nothing_in_it_is_no_page(self) -> None:
         self.assertEqual(seo.new_pages_xml([]), "")
