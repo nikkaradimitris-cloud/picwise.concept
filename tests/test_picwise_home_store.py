@@ -45,7 +45,7 @@ import test_picwise_price_first as price_first  # noqa: E402
 from api.index import app as wsgi_app  # noqa: E402
 from picwise_providers.state import peek_search_catalogue_counts  # noqa: E402
 from picwise_search.live_search_resolver import empty_landing_search_resolution  # noqa: E402
-from picwise_surface import category_pages  # noqa: E402
+from picwise_surface import category_pages, site_address  # noqa: E402
 from picwise_surface import home_store, home_store_facts  # noqa: E402
 from picwise_surface.home_store import (  # noqa: E402
     HOME_STORE_STYLES,
@@ -221,7 +221,7 @@ class ThePageTests(_Switch, unittest.TestCase):
         )
         head, old_head = self.page.split("<style>")[0], old.split("<style>")[0]
         self.assertEqual(head, old_head)
-        self.assertIn('<link rel="canonical" href="https://picwise.subby.cloud/">', head)
+        self.assertIn(f'<link rel="canonical" href="{site_address.origin()}/">', head)
         self.assertNotIn('name="robots"', head)
         # Who publishes the site, for Google, since the site declares itself to it (owner, 2026-12-25).
         self.assertEqual(head.count('<script type="application/ld+json">'), 1)

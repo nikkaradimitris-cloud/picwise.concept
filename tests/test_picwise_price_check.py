@@ -21,7 +21,7 @@ for path in (ROOT, ROOT / "src"):
         sys.path.insert(0, str(path))
 
 from picwise_providers.price_history import DOWN, SAME, UP, PriceNote, PriceRun  # noqa: E402
-from picwise_surface import price_check  # noqa: E402
+from picwise_surface import price_check, site_address  # noqa: E402
 from picwise_surface.category_facts import Listed  # noqa: E402
 from picwise_surface.category_pages import open_page  # noqa: E402
 from picwise_surface.price_check import render_price_check, work_out  # noqa: E402
@@ -296,7 +296,7 @@ class AddressTests(unittest.TestCase):
         self.assertIn('href="/uk-price-check"', site["/uk-price-check"][1])
         # First in the feed that search engines are told of, by the title and the words of the page, with the night of its figures.
         entry = re.search(r"<entry>(.*?)</entry>", site["/new-pages.xml"][1], re.S).group(1)
-        self.assertIn("<id>https://picwise.subby.cloud/uk-price-check</id>", entry)
+        self.assertIn(f"<id>{site_address.origin()}/uk-price-check</id>", entry)
         self.assertIn("<updated>2026-12-28T00:00:00Z</updated>", entry)
         title = re.search(r"<title>(.*?)</title>", site["/uk-price-check"][1]).group(1)
         self.assertIn(f"<title>{title}</title>", entry)

@@ -45,6 +45,7 @@ from picwise_app.app import (  # noqa: E402
     INFO_PAGE_CACHE_CONTROL,
     SECURITY_HEADERS,
 )
+from picwise_surface import site_address  # noqa: E402
 from test_picwise_google_protection import _call_wsgi, _NoFeedMixin  # noqa: E402
 from test_picwise_prepared_catalogue import _PreparedMixin, _feed_rows  # noqa: E402
 
@@ -138,7 +139,7 @@ class EveryAnswerTests(_NoFeedMixin, unittest.TestCase):
                     [],
                 )
                 for address in re.findall(r'<link[^>]*href="([^"]*)"', body):
-                    self.assertTrue(address.startswith("/") or address.startswith("https://picwise.subby.cloud/"), address)
+                    self.assertTrue(address.startswith("/") or address.startswith(f"{site_address.origin()}/"), address)
 
     def test_what_may_be_kept_a_while_and_what_never_says_so(self) -> None:
         self.assertEqual(_call("/assets/picwise/favicon.svg")[1].get("Cache-Control"), ASSET_CACHE_CONTROL)

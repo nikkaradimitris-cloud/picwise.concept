@@ -11,6 +11,8 @@ from urllib.parse import urlsplit
 
 from picwise_contracts import DecisionOutput
 
+from . import site_address
+
 # Tells search engines not to index a page: the site's own search and its demo stay out
 # of Google while the pages meant for it are built (owner, 2026-10-23;
 # docs/PICWISE_GOOGLE_PAGES_SPEC.md, section 2).
@@ -25,9 +27,9 @@ NOINDEX_META = '<meta name="robots" content="noindex">'
 # are the same seven (`INDEXABLE_PATHS`), the site's own search still carries `noindex`.
 #
 # The one address the site is known by: its primary domain (`PROJECT_RULES.md` section
-# 8). Another origin, should the site ever move, is named here without changing code.
+# 8), said in one file (`site_address`). Another origin is named here for a trial, without changing it.
 CANONICAL_ORIGIN_ENV = "PICWISE_CANONICAL_ORIGIN"
-DEFAULT_CANONICAL_ORIGIN = "https://picwise.subby.cloud"
+DEFAULT_CANONICAL_ORIGIN = site_address.origin()
 SITE_NAME = "PicWise"
 # English as written for the United Kingdom: the site's market (`_HOME_HEADING`).
 SITE_LANGUAGE = "en-GB"
@@ -126,7 +128,7 @@ def only_calls_itself_a_browser(environ: Mapping[str, object]) -> bool:
     if any(environ.get(f"HTTP_SEC_FETCH_{word}") for word in ("SITE", "MODE", "DEST", "USER")):
         return False
     before = (urlsplit(str(environ.get("HTTP_REFERER") or "")).hostname or "").lower()
-    ours = {(urlsplit(canonical_origin()).hostname or "").lower(), str(environ.get("HTTP_HOST") or "").split(":")[0].lower()} - {""}
+    ours = {(urlsplit(canonical_origin()).hostname or "").lower(), str(environ.get("HTTP_HOST") or "").split(":")[0].lower(), *site_address.earlier_hosts()} - {""}
     return before not in ours
 
 
@@ -141,7 +143,7 @@ def canonical_origin() -> str:
     configured = str(os.environ.get(CANONICAL_ORIGIN_ENV) or "").strip().rstrip("/")
     if re.fullmatch(r"https://[a-z0-9.-]+", configured):
         return configured
-    return DEFAULT_CANONICAL_ORIGIN
+    return site_address.origin()
 
 
 def canonical_url(path: str) -> str:

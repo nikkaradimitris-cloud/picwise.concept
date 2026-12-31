@@ -1,0 +1,5 @@
+{
+  "_about": "The site's one address (picwise_surface.site_address; docs/PICWISE_DAILY_WORK.md, «FOR HIS NEXT MESSAGE», 11). host: the name everything of ours says and asks: the canonical address of each page, the sitemap, the feed, the health run, the server's own watch. earlier: the names the site had before; an asker of one of them is sent to the same page of the new one, for good (301), but for what watches and proves the old name. To move the site: first the front door answers for the new name (deployment/web/Caddyfile and the DOMAIN and ZONE of .github/workflows/server-web.yml), and only once it does, the new name in host and the old one in earlier. To go back: this file as it was. Not frozen with the catalogue: changing it prepares nothing again. Changed only on the owner's word (PROJECT_RULES.md, 8).",
+  "host": "picwise.subby.cloud",
+  "earlier": []
+}

@@ -53,6 +53,7 @@ from picwise_surface import (
     render_privacy_page,
     render_terms_page,
 )
+from picwise_surface import site_address
 from picwise_surface.seo import robots_txt
 from picwise_surface.home_store import home_store_on, render_home_store_page
 from picwise_surface.store_pages import dress_search_page
@@ -175,7 +176,7 @@ class PicwiseLocalApp:
             "status": "ok",
             "app": "picwise_local_app",
             "mode": "local_non_live",
-            "domain_plan_primary": "picwise.subby.cloud",
+            "domain_plan_primary": site_address.host(),
             "search_runtime_artifact": get_search_runtime_artifact_status(),
         }
 

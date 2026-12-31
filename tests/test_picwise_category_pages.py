@@ -49,7 +49,7 @@ for path in (HERE, ROOT, ROOT / "src"):
 from api.index import app as wsgi_app  # noqa: E402
 from picwise_nlu.concept_understanding import understand_product_query  # noqa: E402
 from picwise_providers.price_history import SAME, PriceNote, PriceRun  # noqa: E402
-from picwise_surface import category_facts, category_pages, category_view, home_store, seo  # noqa: E402
+from picwise_surface import category_facts, category_pages, category_view, home_store, seo, site_address  # noqa: E402
 from picwise_surface.bed_sizes import said_of  # noqa: E402
 from picwise_surface.category_pages import CategoryPage, tree_from  # noqa: E402
 from picwise_surface.page_guides import GUIDES, guide_of  # noqa: E402
@@ -60,7 +60,7 @@ from picwise_surface.tyre_marks import load_of, marks_of  # noqa: E402
 from test_picwise_prepared_catalogue import _PreparedMixin  # noqa: E402
 from test_picwise_price_first import _ean  # noqa: E402
 
-_ORIGIN = "https://picwise.subby.cloud"
+_ORIGIN = site_address.origin()
 _SHOPS = ("Fixture Lamp House", "Fixture Lights Direct", "Fixture Home Store")
 _TREE = {
     "open": 1,
@@ -870,7 +870,7 @@ class TheSitesOwnTreeTests(unittest.TestCase):
             path = f"{category_pages.PREFIX}{old}/"
             self.assertNotIn(path, category_pages.indexed_paths())
             status, headers = [], []
-            b"".join(wsgi_app({"REQUEST_METHOD": "GET", "PATH_INFO": path, "QUERY_STRING": "", "HTTP_HOST": "picwise.subby.cloud", "wsgi.input": io.BytesIO(b"")},
+            b"".join(wsgi_app({"REQUEST_METHOD": "GET", "PATH_INFO": path, "QUERY_STRING": "", "HTTP_HOST": site_address.host(), "wsgi.input": io.BytesIO(b"")},
                               lambda said, sent, *_more: (status.append(said), headers.extend(sent))))
             self.assertEqual((status[0], dict(headers).get("Location")), ("301 Moved Permanently", f"{category_pages.PREFIX}{new}/"), old)
 

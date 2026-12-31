@@ -43,12 +43,12 @@ for path in (HERE, ROOT, ROOT / "src"):
     if str(path) not in sys.path:
         sys.path.insert(0, str(path))
 
-from picwise_surface import category_pages, home_store, seo  # noqa: E402
+from picwise_surface import category_pages, home_store, seo, site_address  # noqa: E402
 import test_picwise_google_protection as protection  # noqa: E402
 from test_picwise_google_protection import _NOINDEX, _SEARCH_PAGES, _call_wsgi, _NoFeedMixin  # noqa: E402
 from test_picwise_prepared_catalogue import _PreparedMixin, _feed_rows  # noqa: E402
 
-_ORIGIN = "https://picwise.subby.cloud"
+_ORIGIN = site_address.origin()
 _INDEXABLE = ("/", "/about", "/terms", "/privacy", "/cookies", "/affiliate-disclosure", "/contact")
 # The store's pages that say how PicWise works, each its own page since the categories' pages.
 _METHOD = ("/how-picwise-works", "/how-we-choose", "/our-checks", "/our-shops")
@@ -164,7 +164,7 @@ class SitemapTests(_NoCategoriesMixin, _NoFeedMixin, unittest.TestCase):
         told = indexnow.addresses(f"<loc>{origin}/</loc><loc> {origin}/uk/tvs/ </loc><loc>{origin}/</loc><loc>https://other.example.invalid/x</loc>")
         self.assertEqual(told, [f"{origin}/", f"{origin}/uk/tvs/"])
         said = json.loads(indexnow.body(told))
-        self.assertEqual(said, {"host": "picwise.subby.cloud", "key": seo.INDEXNOW_KEY, "keyLocation": origin + seo.INDEXNOW_PATH, "urlList": told})
+        self.assertEqual(said, {"host": site_address.host(), "key": seo.INDEXNOW_KEY, "keyLocation": origin + seo.INDEXNOW_PATH, "urlList": told})
 
     def test_pinterests_proof_is_on_the_home_page_alone(self) -> None:
         from picwise_surface.home_store import render_home_store_page
@@ -264,7 +264,7 @@ class BatchListsTests(_NoFeedMixin, unittest.TestCase):
         spec = importlib.util.spec_from_file_location("websub", ROOT / ".github" / "scripts" / "websub.py")
         websub = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(websub)
-        self.assertEqual(websub.body(), b"hub.mode=publish&hub.url=https%3A%2F%2Fpicwise.subby.cloud%2Fnew-pages.xml")
+        self.assertEqual(websub.body(), f"hub.mode=publish&hub.url=https%3A%2F%2F{site_address.host()}%2Fnew-pages.xml".encode())
 
     def test_a_feed_with_nothing_in_it_is_no_page(self) -> None:
         self.assertEqual(seo.new_pages_xml([]), "")

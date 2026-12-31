@@ -20,7 +20,7 @@ for path in (ROOT, ROOT / "src", HERE):
         sys.path.insert(0, str(path))
 
 from api.index import app as wsgi_app  # noqa: E402
-from picwise_surface import category_pages  # noqa: E402
+from picwise_surface import category_pages, site_address  # noqa: E402
 from picwise_surface import home_store, home_store_facts, store_pages  # noqa: E402
 from picwise_surface.home_store import Pick  # noqa: E402
 from picwise_surface.home_store_facts import DepartmentsFacts, KindFacts  # noqa: E402
@@ -266,7 +266,7 @@ class TheFourPagesTests(_On, unittest.TestCase):
             # Open to Google, each as the one page it is: what a reader of a category's page is
             # sent to for how the choices are made.
             self.assertNotIn('name="robots"', page)
-            self.assertIn(f'<link rel="canonical" href="https://picwise.subby.cloud{path}">', page)
+            self.assertIn(f'<link rel="canonical" href="{site_address.origin()}{path}">', page)
             self.assertEqual(page.count("<title>"), 1)
             self.assertRegex(page, r'<meta name="description" content="[^"]{60,200}">')
             text = _text(page)

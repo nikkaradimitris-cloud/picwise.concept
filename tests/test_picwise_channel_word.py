@@ -25,6 +25,7 @@ for path in (ROOT, ROOT / "src", ROOT / "deployment" / "server"):
         sys.path.insert(0, str(path))
 
 from picwise_app import channel_word  # noqa: E402
+from picwise_surface import site_address  # noqa: E402
 
 PRODUCT = "https://www.awin1.com/pclick.php?p=101&a=9&m=77"
 LINK = "https://www.awin1.com/cread.php?awinmid=77&awinaffid=9&ued=https%3A%2F%2Fshop.example.invalid%2Fp%3Fid%3D5"
@@ -103,7 +104,7 @@ class TheSwitchFileTests(unittest.TestCase):
         self.assertFalse(any("picwise_app" in package for package in prepared_catalogue._FROZEN_PACKAGES))
 
 
-def _press(referrer: str | None, host: str = "picwise.subby.cloud") -> tuple[str, dict[str, str]]:
+def _press(referrer: str | None, host: str = site_address.host()) -> tuple[str, dict[str, str]]:
     from api.index import app
 
     holder: dict[str, object] = {}
@@ -150,7 +151,7 @@ class TheButtonTests(unittest.TestCase):
         self.addCleanup(recorded.stop)
 
     def test_off_every_press_answers_with_the_shops_address(self) -> None:
-        for referrer in ("https://picwise.subby.cloud/uk/laptops/?s=pin", "https://picwise.subby.cloud/search?q=laptop", None):
+        for referrer in (f"{site_address.origin()}/uk/laptops/?s=pin", f"{site_address.origin()}/search?q=laptop", None):
             with self.subTest(referrer=referrer):
                 status, headers = _press(referrer)
                 self.assertEqual(status, "302 Found")
@@ -158,12 +159,12 @@ class TheButtonTests(unittest.TestCase):
 
     def test_on_a_press_on_the_page_a_post_led_to_carries_its_word(self) -> None:
         with mock.patch.object(channel_word, "channel_word_on", return_value=True):
-            status, headers = _press("https://picwise.subby.cloud/uk/laptops/?s=pin")
+            status, headers = _press(f"{site_address.origin()}/uk/laptops/?s=pin")
             self.assertEqual(status, "302 Found")
             self.assertEqual(headers["Location"], PRODUCT + "&clickref=pin")
             self.assertEqual(headers["Cache-Control"], "no-store")
-            for referrer in ("https://picwise.subby.cloud/search?q=laptop", "https://www.pinterest.com/?s=pin",
-                             "https://picwise.subby.cloud/?s=07700900123", None):
+            for referrer in (f"{site_address.origin()}/search?q=laptop", "https://www.pinterest.com/?s=pin",
+                             f"{site_address.origin()}/?s=07700900123", None):
                 with self.subTest(referrer=referrer):
                     self.assertEqual(_press(referrer)[1]["Location"], PRODUCT)
         # What is recorded of the click is the shop's address, as before: the word is no record of anyone.

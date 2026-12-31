@@ -62,7 +62,22 @@ from typing import Callable, Iterable
 
 SEARCHES_DIR = Path("/srv/picwise/shared/searches")
 SITE = "http://127.0.0.1:8016"
-SITE_HOST = "picwise.subby.cloud"
+# The site's name and the ones it had before (`data/site_address.json` of the release in use): this file is read from the standard input, so
+# it has no folder of its own to look in.
+ADDRESS_FILE = Path("/srv/picwise/current/data/site_address.json")
+
+
+def site_hosts(path: Path = ADDRESS_FILE) -> tuple[str, ...]:
+    """The site's names, today's first."""
+    try:
+        told = json.loads(path.read_text(encoding="utf-8"))
+        return tuple(dict.fromkeys(str(name).strip().lower() for name in (told["host"], *(told.get("earlier") or []))))
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return ("picwise.subby.cloud",)
+
+
+OWN_HOSTS = site_hosts()
+SITE_HOST = OWN_HOSTS[0]
 DAYS = 7
 MAX_CHECKED = 200
 MAX_CHECK_SECONDS = 180.0
@@ -234,7 +249,6 @@ NOT_A_PAGE = (
     "/assets", "/static", "/searched", "/health", "/prepared.json", "/out/", "/assist", "/api",
     "/cron", "/ai", "/favicon", "/robots.txt", "/sitemap", "/subby-proof", "/.well-known",
 )
-OWN_HOST = SITE_HOST
 # Reads the site's access log of the days from `since` to `until` (UTC, `until` left out).
 ReadLog = Callable[[date, date], "list[str] | None"]
 
@@ -269,6 +283,10 @@ def read_google_log(since: date, until: date) -> list[str] | None:
     return done.stdout.splitlines() if done.returncode in (0, 1) else None
 
 
+def _is_ours(host: str) -> bool:
+    return any(host == name or host.endswith("." + name) for name in OWN_HOSTS)
+
+
 def where_from(target: str, referrer: str) -> str:
     """A visit's source: our link's word ("our link ig"), else the referring site's name, "the
     site itself" for a page reached from another of PicWise's, "none" without a referrer, else
@@ -280,7 +298,7 @@ def where_from(target: str, referrer: str) -> str:
     host = (urllib.parse.urlsplit(referrer).hostname or "").lower() if referrer not in ("", "-") else ""
     if not host:
         return "none"
-    if host == OWN_HOST or host.endswith("." + OWN_HOST):
+    if _is_ours(host):
         return "the site itself"
     for name, marks in SITES:
         if any(mark in host for mark in marks):
@@ -298,7 +316,7 @@ def page_word(referrer: str) -> str:
         return ""
     parts = urllib.parse.urlsplit(referrer)
     host = (parts.hostname or "").lower()
-    if not (host == OWN_HOST or host.endswith("." + OWN_HOST)):
+    if not _is_ours(host):
         return ""
     word = (urllib.parse.parse_qs(parts.query).get("s") or [""])[0].strip().lower()
     if not word:

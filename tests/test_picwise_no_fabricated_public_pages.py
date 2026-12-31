@@ -27,6 +27,7 @@ from picwise_app.buying_routes import (  # noqa: E402
     render_buying_sitemap_xml,
 )
 from picwise_buying_pages import load_seed_buying_pages  # noqa: E402
+from picwise_surface import site_address  # noqa: E402
 
 _FABRICATED_RATING_RE = re.compile(r"Rating:\s*\d", flags=re.IGNORECASE)
 
@@ -43,7 +44,7 @@ def _call_wsgi(path: str) -> tuple[str, str]:
                 "REQUEST_METHOD": "GET",
                 "PATH_INFO": path,
                 "QUERY_STRING": "",
-                "HTTP_HOST": "picwise.subby.cloud",
+                "HTTP_HOST": site_address.host(),
                 "wsgi.url_scheme": "https",
                 "wsgi.input": io.BytesIO(b""),
             },

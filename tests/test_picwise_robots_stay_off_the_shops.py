@@ -24,6 +24,7 @@ for path in (ROOT, ROOT / "src"):
     if str(path) not in sys.path:
         sys.path.insert(0, str(path))
 
+from picwise_surface import site_address  # noqa: E402
 from picwise_surface.seo import robots_txt, says_it_is_a_robot  # noqa: E402
 
 FIXTURE = ROOT / "tests" / "fixtures" / "provider_feed_local_test_fixture.csv"
@@ -56,7 +57,7 @@ VISITORS = (
 
 
 # What a browser tells of a link pressed on a page of ours, and the page it leaves.
-FROM_OURS = {"HTTP_SEC_FETCH_SITE": "same-origin", "HTTP_SEC_FETCH_MODE": "navigate", "HTTP_REFERER": "https://picwise.subby.cloud/uk/laptops/"}
+FROM_OURS = {"HTTP_SEC_FETCH_SITE": "same-origin", "HTTP_SEC_FETCH_MODE": "navigate", "HTTP_REFERER": f"{site_address.origin()}/uk/laptops/"}
 
 
 def _call(path: str, query_string: str = "", agent: str | None = None, told: dict[str, str] | None = None) -> tuple[str, dict[str, str], str]:
@@ -133,7 +134,7 @@ class RobotsStayOffTheShopsTests(unittest.TestCase):
             (firefox, {}, True),
             (VISITORS[1], {}, True),
             # The page before it is ours, by its own name or by the one the visitor asked for; or it was typed, and the browser says so.
-            (_CHROME, {"HTTP_REFERER": "https://picwise.subby.cloud/search?q=laptop"}, False),
+            (_CHROME, {"HTTP_REFERER": f"{site_address.origin()}/search?q=laptop"}, False),
             (_CHROME, {"HTTP_REFERER": "http://localhost:8000/search?q=laptop", "HTTP_HOST": "localhost:8000"}, False),
             (_CHROME, {"HTTP_SEC_FETCH_SITE": "none", "HTTP_SEC_FETCH_USER": "?1"}, False),
             # A browser from before they told it, and a maker's own application, which gives no version of a browser.

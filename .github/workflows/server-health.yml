@@ -46,8 +46,10 @@ jobs:
           # Each page's first byte, and of it the part after the secure connection was made:
           # the server's own time and one trip across the network. A page whose part is over
           # 1 s is asked once more, so that one slow moment is told apart from a slow site.
+          # The site's address is said in one file (picwise_surface.site_address).
+          host=$(python3 -c 'import json; print(json.load(open("data/site_address.json", encoding="utf-8"))["host"])')
           measure() {
-            curl -s -o /dev/null -w '%{http_code} %{time_appconnect} %{time_starttransfer}' --max-time 20 "https://picwise.subby.cloud$1" || true
+            curl -s -o /dev/null -w '%{http_code} %{time_appconnect} %{time_starttransfer}' --max-time 20 "https://$host$1" || true
           }
           seconds() { awk -v a="${1:-0}" -v b="${2:-0}" 'BEGIN {printf "%.2f", a - b}'; }
           for path in /health '/search?q=kettle' '/search?q=hoodie' '/search?q=laptop' '/search?q=sofa'; do

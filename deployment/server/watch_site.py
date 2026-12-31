@@ -29,7 +29,18 @@ from typing import Any, Callable
 STATE = Path("/run/picwise-watch/state.json")
 STARTS = Path("/srv/picwise/shared/watch/starts.jsonl")
 
-DOMAIN = "picwise.subby.cloud"
+# The name the site is known by (`data/site_address.json`), of the release this file is in.
+ADDRESS_FILE = Path(__file__).resolve().parents[2] / "data" / "site_address.json"
+
+
+def site_host(path: Path = ADDRESS_FILE) -> str:
+    try:
+        return str(json.loads(path.read_text(encoding="utf-8"))["host"])
+    except (OSError, ValueError, KeyError, TypeError):
+        return "picwise.subby.cloud"
+
+
+DOMAIN = site_host()
 SECONDS = "25"
 SITE = ["curl", "-fs", "-m", SECONDS, "-o", "/dev/null", "http://127.0.0.1:8016/health"]
 # Through the front door, with its certificate, without leaving the server.

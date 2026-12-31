@@ -45,7 +45,11 @@ from pathlib import Path
 from typing import Any, Callable
 
 SITE = "http://127.0.0.1:8016"
-LIVE_HOST = "picwise.subby.cloud"
+# The site's name (`data/site_address.json` of the release in use).
+try:
+    LIVE_HOST = str(json.loads(Path("/srv/picwise/current/data/site_address.json").read_text(encoding="utf-8"))["host"])
+except (OSError, ValueError, KeyError, TypeError):
+    LIVE_HOST = "picwise.subby.cloud"
 USER_AGENT = "PicWise-look-home-store/1 (the owner's own look; read-only)"
 # The site's own settings (deployment/server/picwise-web.service), but: no folder for the
 # searches (none is kept) and no key of any AI (none is in this unit: nothing can be asked).

@@ -26,14 +26,14 @@ import check_site_pages as pages  # noqa: E402
 NOW = datetime(2026, 12, 3, 14, 0, tzinfo=timezone.utc)
 HOME = """<html><body>
 <a href="/search?q=laptop">Laptops</a>
-<a href="https://picwise.subby.cloud/department/home#top">Home</a>
+<a href="THE_SITE/department/home#top">Home</a>
 <a href="/department/home">Home again</a>
 <a href="/out/feed/123?x=1">Buy at a shop</a>
 <a href="https://shop.example.invalid/p/1">A shop</a>
 <a href="mailto:hello@example.invalid">Mail</a>
 <a href="tel:+440000">Phone</a>
 <footer><a href="/about">About</a><a href="/sitemap-for-people">Every kind</a></footer>
-</body></html>"""
+</body></html>""".replace("THE_SITE", pages.SITE)
 
 
 GIVEN = [f"/uk/kind-{number}/" for number in range(100)]

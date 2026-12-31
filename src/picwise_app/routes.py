@@ -41,7 +41,7 @@ from picwise_surface.category_facts import last_changed  # noqa: E402
 from picwise_surface.category_pages import PREFIX, batches_told, department_href_of, indexed_paths, indexed_paths_of, open_page  # noqa: E402
 from picwise_surface.category_view import feed_rows, render_category_page  # noqa: E402
 from picwise_surface.price_check import asks_for_a_sale, current_price_check, price_check_now, price_check_row, render_price_check  # noqa: E402
-from picwise_surface import price_drops  # noqa: E402
+from picwise_surface import price_drops, site_address  # noqa: E402
 from picwise_surface.seo import (  # noqa: E402
     GOOGLE_PROOF_PATH,
     INDEXABLE_PATHS,
@@ -131,12 +131,18 @@ def answer(environ: dict[str, object], start_response: StartResponse, local_app:
     (`app.PicwiseRequestHandler`) alike."""
     method = str(environ.get("REQUEST_METHOD", "GET")).upper()
     path = str(environ.get("PATH_INFO", "/"))
+    if method in {"GET", "HEAD"}:
+        moved = site_address.moved_to(environ, kept=(GOOGLE_PROOF_PATH, INDEXNOW_PATH))
+        if moved:
+            # An address the site had before (`data/site_address.json`): the same page at the one it has now.
+            start_response("301 Moved Permanently", [("Location", moved), ("Content-Length", "0"), ("Cache-Control", site_address.MOVED_CACHE_CONTROL), *SECURITY_HEADERS])
+            return [b""]
     if method == "HEAD" and (path.startswith(PREFIX) or path in _HEAD_PATHS or _BATCH_SITEMAP_RE.fullmatch(path)):
         # What a page would answer, without its words: asked by crawlers and link checkers of the
         # pages Google may index. Never of the redirect to a shop, which records a click.
         answer({**environ, "REQUEST_METHOD": "GET"}, start_response, local_app)
         return [b""]
-    host = str(environ.get("HTTP_HOST") or environ.get("SERVER_NAME") or "picwise.subby.cloud")
+    host = str(environ.get("HTTP_HOST") or environ.get("SERVER_NAME") or site_address.host())
     scheme = str(environ.get("wsgi.url_scheme", "https"))
 
     if method != "GET":
@@ -148,7 +154,7 @@ def answer(environ: dict[str, object], start_response: StartResponse, local_app:
             "status": "ok",
             "app": "picwise",
             "mode": "production",
-            "domain_plan_primary": "picwise.subby.cloud",
+            "domain_plan_primary": site_address.host(),
         }
         body = json.dumps(payload, ensure_ascii=True).encode("utf-8")
         return _response("200 OK", "application/json; charset=utf-8", body, start_response)

@@ -23,7 +23,7 @@ if str(SRC) not in sys.path:
 from api.index import app as deployment_app  # noqa: E402
 from picwise_integrations.subby_dashboard import UrllibSubbyBridgeEventSender  # noqa: E402
 from wsgi import app as wsgi_app  # noqa: E402
-from picwise_surface import home_store  # noqa: E402
+from picwise_surface import home_store, site_address  # noqa: E402
 
 
 def _call_wsgi(path: str, query_string: str = "") -> tuple[str, dict[str, str], str]:
@@ -101,7 +101,7 @@ class DeploymentEntrypointTests(unittest.TestCase):
         self.assertEqual(status, "200 OK")
         self.assertEqual(headers["Content-Type"], "application/json; charset=utf-8")
         self.assertIn('"status": "ok"', body)
-        self.assertIn('"domain_plan_primary": "picwise.subby.cloud"', body)
+        self.assertIn(f'"domain_plan_primary": "{site_address.host()}"', body)
 
     def test_demo_route_works_through_deployment_entrypoint(self) -> None:
         query = "power bank 20000mah for iphone"

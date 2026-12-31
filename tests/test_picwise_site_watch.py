@@ -124,7 +124,7 @@ class LookTests(unittest.TestCase):
     def test_it_opens_the_health_page_alone(self) -> None:
         self._look()
         opened = [part for command in self.asked for part in command if part.startswith("http")]
-        self.assertEqual(set(opened), {"http://127.0.0.1:8016/health", "https://picwise.subby.cloud/health"})
+        self.assertEqual(set(opened), {"http://127.0.0.1:8016/health", f"https://{watch_site.DOMAIN}/health"})
 
 
 class HealthLineTests(unittest.TestCase):
@@ -191,7 +191,8 @@ class DeploymentTests(unittest.TestCase):
         self.assertIn("OnUnitInactiveSec=1min", (SERVER / "picwise-watch.timer").read_text(encoding="utf-8"))
         # The port and the domain are the deployment's own.
         self.assertIn(watch_site.SITE[-1], self.deploy)
-        self.assertIn(watch_site.DOMAIN + " {", (ROOT / "deployment" / "web" / "Caddyfile").read_text(encoding="utf-8"))
+        # Alone, or among the names the front door opens (`test_picwise_site_address`).
+        self.assertRegex((ROOT / "deployment" / "web" / "Caddyfile").read_text(encoding="utf-8"), rf"(?m)^(?:\S+, )*{re.escape(watch_site.DOMAIN)}(?:, \S+)* \{{$")
 
 
 if __name__ == "__main__":

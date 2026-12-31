@@ -16,11 +16,12 @@ Printed: each page that does not answer 200, or answers empty or with an error p
 were asked; the certificate's last day; each limit passed as "over the limit: ...", else
 "within every limit". Links are printed as the site's own paths only. Always exits 0.
 
-    python3 deployment/server/check_site_pages.py [--site https://picwise.subby.cloud] [--given 60]
+    python3 deployment/server/check_site_pages.py [--site https://...] [--given 60]
 """
 from __future__ import annotations
 
 import argparse
+import json
 import re
 import socket
 import ssl
@@ -31,9 +32,12 @@ import urllib.request
 from collections.abc import Callable, Iterable
 from datetime import datetime, timezone
 from html.parser import HTMLParser
+from pathlib import Path
 from urllib.parse import urldefrag, urljoin, urlsplit
 
-SITE = "https://picwise.subby.cloud"
+# The site's address: said in one file of this commit's (`picwise_surface.site_address`).
+ADDRESS_FILE = Path(__file__).resolve().parents[2] / "data" / "site_address.json"
+SITE = "https://" + str(json.loads(ADDRESS_FILE.read_text(encoding="utf-8"))["host"])
 # The monthly check's pages (the scheduled task's part C.2).
 PAGES = ("/", "/about", "/privacy", "/terms", "/cookies", "/contact", "/affiliate-disclosure", "/robots.txt", "/health")
 # The home page's links asked, at most.

@@ -35,6 +35,7 @@ for path in (ROOT, SRC):
 from api.index import app as deployment_app  # noqa: E402
 from picwise_app import run_local_server  # noqa: E402
 from picwise_search import search_warmup  # noqa: E402
+from picwise_surface import site_address  # noqa: E402
 from picwise_surface.category_pages import batches_told  # noqa: E402
 
 _NOINDEX = '<meta name="robots" content="noindex">'
@@ -131,9 +132,9 @@ class DeploymentRoutesTests(_NoFeedMixin, unittest.TestCase):
                 "Disallow: /searched",
                 "Disallow: /subby-proof",
                 # Each batch of pages opened since Google was given the sitemap, in a list of its own (30 December 2026).
-                "Sitemap: https://picwise.subby.cloud/new-pages.xml",
-                *(f"Sitemap: https://picwise.subby.cloud/sitemap-{batch}.xml" for batch in batches_told()),
-                "Sitemap: https://picwise.subby.cloud/sitemap.xml",
+                f"Sitemap: {site_address.origin()}/new-pages.xml",
+                *(f"Sitemap: {site_address.origin()}/sitemap-{batch}.xml" for batch in batches_told()),
+                f"Sitemap: {site_address.origin()}/sitemap.xml",
             ],
         )
 
