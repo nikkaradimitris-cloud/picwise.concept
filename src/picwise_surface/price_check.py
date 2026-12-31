@@ -54,7 +54,6 @@ _JANUARY = Path(__file__).resolve().parents[2] / "data" / "january_sales_2027.js
 # The higher prices the shops' pages cross out, against what the products cost on our nights: counted once too, and the page tells it only
 # while the file is there.
 _WAS = Path(__file__).resolve().parents[2] / "data" / "was_prices_2027.json"
-_GUIDANCE = "https://www.businesscompanion.info/sites/default/files/Guidance-for-Traders-on-Pricing-Practices-Apr-2026.pdf"
 # The sales are told as today's for so many nights after they were counted last, then as what they were.
 _JANUARY_NIGHTS = 21
 
@@ -435,48 +434,34 @@ def _january_html(figures: Mapping[str, Any] | None, night: date, *, answered: b
 
 
 def _was_html(figures: Mapping[str, Any] | None) -> str:
-    """The prices the shops' pages cross out, and whether the products ever cost them: one count, told with its day, what it leaves out and
-    what it cannot see. No shop is named."""
+    """The higher prices the shops give beside today's, and whether the products had cost them on the nights they were seen: one count, told
+    with its day, what it leaves out and what it cannot see. No shop is named, and no department has a line of its own: in most of them one
+    shop holds most of the products, and a line would point at it."""
     if not figures or not figures.get("products"):
         return ""
     whole, charged, never = int(figures["products"]), int(figures["charged"]), int(figures["never_dearer"])
     between = whole - charged - never
-    _of_kinds, names = _departments()
-    since, weeks = _day("from", figures), round((date.fromisoformat(str(figures["now"])) - date.fromisoformat(str(figures["from"]))).days / 7)
-    lead = "Hardly ever" if charged < whole / 20 else "Mostly not" if charged < whole / 2 else "Mostly, yes"
+    lead = "Hardly ever" if charged < whole / 20 else "Seldom" if charged < whole / 5 else "Mostly not" if charged < whole / 2 else "Mostly, yes"
+    one_in = f", one in {round(whole / charged):,}," if charged and whole >= 2 * charged else ""
+    of_one = int(figures.get("charged_most_of_one") or 0)
+    at_one = f" One shop accounts for {of_one:,} of them." if 2 * of_one > charged else ""
     big, none = int(figures.get("shops_of_10") or 0), int(figures.get("shops_none_ever") or 0)
-    by_shop = f" At {none:,} of the {big:,} shops with ten or more of them, not one had cost it." if none and big else ""
-    parts = (("up", never, "never cost more than that night"), ("same", between, "had cost more, never the \u201cwas\u201d price"), ("down", charged, "had cost the \u201cwas\u201d price"))
+    by_shop = f" At {none:,} of the {big:,} shops with ten or more of these products, not one had." if none and big else ""
+    parts = (("up", never, "not dearer on any night we saw it"), ("same", between, "dearer on some night, never at the \u201cwas\u201d price"),
+             ("down", charged, "at the \u201cwas\u201d price on some night"))
     bar = "".join(f'<i class="pw-pc-{way}" style="flex:{count} 1 0"></i>' for way, count, _words in parts)
     said = "".join(f'<li><i class="pw-pc-{way}"></i>{_share(count, whole)} {words}</li>' for way, count, words in parts)
-
-    def named(slug: str) -> str:
-        href = department_href_of(slug)
-        return f'<a href="{escape(href, quote=True)}">{escape(names[slug])}</a>' if href else escape(names[slug])
-
-    rows = "".join(
-        f'<tr><th scope="row">{named(slug)}</th><td>{of_it:,}</td><td>{at_it:,}</td><td>{never_of_it:,}</td><td>{claimed}%</td></tr>'
-        for slug, of_it, _shops, at_it, _between, never_of_it, claimed in figures.get("departments") or ()
-        if slug in names
-    )
-    table = (
-        '<table class="pw-gp-table pw-pc-table"><thead><tr><th scope="col">Department</th><th scope="col">Shown as reduced</th>'
-        '<th scope="col">Had cost the \u201cwas\u201d price</th><th scope="col">Never cost more</th><th scope="col">Typical saving claimed</th></tr></thead>'
-        f"<tbody>{rows}</tbody></table>"
-        if rows else ""
-    )
     return (
         '<section class="pw-gp-sec" aria-labelledby="pw-pc-was"><h2 class="pw-hs-h2" id="pw-pc-was">Did it really cost the \u201cwas\u201d price?</h2>'
-        f"<p>{lead}, in the {weeks} weeks we could see. On {_day('now', figures)}, {int(figures['shops']):,} of the UK shops PicWise reads showed {whole:,} products, all followed since before Black "
-        f"Friday, with a higher price crossed out beside the one to pay. Only {charged:,} of them had cost that much on any night since {since}, when we began to keep "
-        f"prices.{by_shop} {never:,} had never cost more than they did that night. The typical saving claimed was {int(figures['claimed'])}%.</p>"
-        f'<div class="pw-pc-split" aria-hidden="true">{bar}</div><ul class="pw-pc-key">{said}</ul>{table}'
-        "<p>What a product cost last month says more than the price crossed out beside it. PicWise shows a fall only when it saw the higher price "
-        f'itself. <a href="{escape(_GUIDANCE, quote=True)}" rel="noopener">Trading Standards\u2019 guidance</a> asks how long a product was on sale at the higher price '
-        "before a shop compares with it.</p>"
-        f'<p class="pw-gp-small">Each product is counted once whatever its sizes. The higher prices are read from each shop\u2019s own product data; a few pages of each '
-        f'were opened to see that it does cross them out. A shop may have charged the higher price before {since}: this count cannot see that. '
-        "Makers\u2019 recommended prices (RRP) are not in it. One shop can make most of a department\u2019s figure. The largest chains are not among the shops PicWise reads, and no shop is named.</p></section>"
+        f"<p>{lead}, on the nights we saw it. On {_day('now', figures)}, {int(figures['shops']):,} of the UK shops PicWise reads gave a higher price beside the one to pay for "
+        f"{whole:,} products, all followed since before Black Friday. {charged:,} of them{one_in} had cost that much on any of those nights.{at_one}{by_shop} "
+        f"{never:,} had not cost more on any of them than they did on {_day('now', figures)}.</p>"
+        f'<div class="pw-pc-split" aria-hidden="true">{bar}</div><ul class="pw-pc-key">{said}</ul>'
+        "<p>What a product cost last month says more than the higher price beside it. PicWise shows a fall only when it saw the higher price itself.</p>"
+        f'<p class="pw-gp-small">Each product is counted once whatever its sizes, from the first night we saw it, {_day("from", figures)} to {_day("seen_by", figures)}: a shop may have '
+        "charged the higher price before that, and this count cannot see it. A difference under \u00a31 or 1% is not counted. The higher prices are read from each shop\u2019s own "
+        f'product data; at {int(figures["shops_seen"]):,} of the shops a few pages were opened and show it crossed out. Makers\u2019 recommended prices (RRP) are not in it. '
+        "The largest chains are not among the shops PicWise reads, and no shop is named.</p></section>"
     )
 
 
