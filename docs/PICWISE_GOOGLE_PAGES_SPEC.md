@@ -65,9 +65,11 @@ search the page answers (`query`), the page above it (`under`), the heading that
 - **What the site declares** (`seo.DECLARE_TO_GOOGLE`, on since his word of 25/12): `/sitemap.xml` with the
   open pages, its line in `robots.txt`, the home page's `Organization` and `WebSite` data. Nothing is
   submitted in Google's own tools by Claude: Search Console is his. Beside it, in `robots.txt`: a list of each batch
-  opened since Google read the sitemap (`/sitemap-2.xml` and on; it read it once, on 26/12), and since 31/12 the same
-  pages as an Atom feed, the ones opened last first (`/new-pages.xml`), whose hub is told when a batch opens or a night
-  changed the pages (`.github/scripts/websub.py`, with Bing's IndexNow on `claude/indexnow`): Google's own page on
+  opened since Google read the sitemap (`/sitemap-2.xml` and on; it read it once, on 26/12), and since 31/12 an Atom
+  feed (`/new-pages.xml`): the price check, the home page and the 150 pages Google has not read that a search is most
+  likely to find (`data/feed_first.json`, written by `tools/pages_to_tell.py`; with fewer than 20 of them left, every
+  open page), for it reads some forty of ours a day and about half of them from there. Its hub is told when a batch
+  opens or a night changed the pages (`.github/scripts/websub.py`, with Bing's IndexNow on `claude/indexnow`): Google's own page on
   sitemaps names WebSub as the way to broadcast changes to it.
 - **The rest of the site** leads to the pages: a tile, a chip or a menu's line that led to a kind's search
   leads to its page once it is open (`category_pages.page_href_of`).

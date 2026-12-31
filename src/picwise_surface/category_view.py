@@ -38,12 +38,12 @@ from .category_pages import (
     category_tree,
     is_open,
     known_count,
-    newest_first,
     open_children,
     open_kin,
     open_parts,
     own_words,
     page_path,
+    pages_to_tell,
     path_to,
     stands,
 )
@@ -885,11 +885,11 @@ def render_category_page(page: CategoryPage, *, number: int = 1) -> str | None:
 
 
 def feed_rows() -> list[tuple[str, str, str, date]]:
-    """The open pages for the feed that tells search engines of them (`seo.new_pages_xml`), the ones opened last first: address, title, what the
+    """The pages for the feed that tells search engines of them (`category_pages.pages_to_tell`, `seo.new_pages_xml`): address, title, what the
     page holds in its own figures, and the later of the day it opened and the night its products last changed."""
     changed = last_changed()
     rows = []
-    for page, opened in newest_first():
+    for page, opened in pages_to_tell():
         path, facts = page_path(page), known_facts(page.slug)
         days = [day for day in (opened, changed.get(path)) if day is not None]
         if days:
