@@ -1,7 +1,7 @@
 # What a visitor reads on the live site, asked from GitHub's runner: before and after a release. Read-only; no key, no
 # server, no shop's link. Run again: change the "Run" line and push claude/look-live.
 #
-# Run: 31/12 09:34: after the light release, what every page says of itself, and a visitor's looks
+# Run: 31/12 10:01: the guides' links after the second light release
 name: The live site, as a visitor reads it (read-only)
 on:
   push:
@@ -18,6 +18,4 @@ jobs:
         with:
           persist-credentials: false
       - run: >-
-          python3 deployment/server/look_heads.py && python3 deployment/server/look_links.py &&
-          python3 deployment/server/look_live.py "washing machine" "curtains" "sofa" "wall light" / /uk-price-check /uk/oak-tables/ /uk/bookcases/ /uk/black-wall-lights/ /uk/memory-foam-mattresses/ &&
-          python3 deployment/server/look_text.py /uk/memory-foam-mattresses/ /uk/oak-tables/
+          python3 deployment/server/look_text.py /uk/black-pendant-lights/ /uk/oak-tables/
