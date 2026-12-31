@@ -1,7 +1,7 @@
 # The tests run as if the new year had come: a look before 1 January 2027 (31/12/2026). What reads or writes a day without its year, or
 # compares with today, shows itself here and not on the first morning of the year. Nothing is deployed; no secret is used.
 #
-# Run: 1, 31/12: 2 January 2027, 09:00
+# Run: 2, 31/12: the six modules that failed, with the machine's own clock moved (so the files' times move too)
 name: Tests in the new year (a look)
 on:
   push:
@@ -22,9 +22,18 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Install the clock
-        run: sudo apt-get install -y -q faketime
-      - name: The day it is for them
-        run: faketime -f '@2027-01-02 09:00:00' python -c "from datetime import datetime; print(datetime.now())"
-      - name: Each test module on its own
-        run: faketime -f '@2027-01-02 09:00:00' python tools/run_test_modules.py --skip-slow
+      - name: What the tests need
+        run: python -m pip --version
+      - name: The six modules on 2 January 2027, the machine's own clock moved and put back
+        run: |
+          sudo systemctl stop systemd-timesyncd chrony ntp 2>/dev/null || true
+          before=$(date +%s); up=$(cut -d. -f1 /proc/uptime)
+          sudo date -s '2027-01-02 09:00:00'
+          status=0
+          for module in test_picwise_ai_page test_picwise_awin_feed_url_cache test_picwise_eligible_store test_picwise_joined_shops test_picwise_live_photos test_picwise_offers_first; do
+            python -m unittest "tests.$module" > out.txt 2>&1 || status=1
+            echo "R| $module: $(tail -1 out.txt), $(grep -c '^FAIL\|^ERROR' out.txt) failed; $(date -u '+%F %H:%M')"
+            grep '^FAIL\|^ERROR' out.txt || true
+          done
+          sudo date -s "@$((before + $(cut -d. -f1 /proc/uptime) - up))"
+          exit $status
