@@ -2,7 +2,7 @@
 # `deployment/server/look_visitors.py`, run on the server from its own log). Counts by the browser's name alone: the log keeps no
 # address of anyone, and no word searched is printed. The repository is public.
 #
-# Run: 3, 31/12: what Google's reader asks, by day and by kind of address
+# Run: 4, 31/12: and which addresses it did not find, and when it took each list
 name: What asks as a browser (read-only)
 on:
   push:

@@ -41,6 +41,9 @@ def main(days: int) -> int:
     readers: Counter = Counter()
     searches: Counter = Counter()
     hours: dict = defaultdict(Counter)
+    missed: Counter = Counter()
+    other: Counter = Counter()
+    lists: list = []
     for line in done.stdout.splitlines():
         found = LINE.search(line)
         if not found:
@@ -50,6 +53,13 @@ def main(days: int) -> int:
         readers[who] += 1
         day = datetime.strptime(found.group("day"), "%d/%b/%Y").date().isoformat()
         by_day[(who, day)][kind(found.group("target")) + ("" if found.group("status") in ("200", "304") else " " + found.group("status"))] += 1
+        path = urllib.parse.urlsplit(found.group("target")).path
+        if found.group("status") not in ("200", "304", "204") and not path.startswith("/search"):
+            missed[f"{day[5:]} {who} {path[:70]} {found.group('status')}"] += 1
+        if kind(found.group("target")) == "other":
+            other[path[:60]] += 1
+        if re.search(r"robots|sitemap|new-pages", path):
+            lists.append(f"{day[5:]} {found.group('clock')}h {who} {path} {found.group('status')}")
         if who == "googlebot":
             hours[day][found.group("clock")] += 1
             if found.group("target").startswith("/search"):
@@ -59,6 +69,9 @@ def main(days: int) -> int:
         print(f"  {who} {day}: {sum(counted.values())} | " + ", ".join(f"{name} {count}" for name, count in counted.most_common(14)))
     for day, counted in sorted(hours.items()):
         print(f"  the hours of {day}: " + " ".join(f"{hour}:{count}" for hour, count in sorted(counted.items())))
+    print("answered with something else than the page:", "; ".join(f"{name} x{count}" for name, count in sorted(missed.items())))
+    print("the other pages:", "; ".join(f"{name} x{count}" for name, count in other.most_common(30)))
+    print("the lists, one by one:", "; ".join(lists[-30:]))
     print("the searches it asked:", len(searches), "different of", sum(searches.values()), "|", "; ".join(f"{words} {count}" for words, count in searches.most_common(40)))
     return 0
 
