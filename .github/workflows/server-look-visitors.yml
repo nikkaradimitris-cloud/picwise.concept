@@ -2,7 +2,7 @@
 # `deployment/server/look_visitors.py`, run on the server from its own log). Counts by the browser's name alone: the log keeps no
 # address of anyone, and no word searched is printed. The repository is public.
 #
-# Run: 7, 31/12: which addresses the named readers ask that the site does not have, 21 days
+# Run: 8, 31/12: in what order Google reads our pages, and which it comes back to, 7 days
 name: What asks as a browser (read-only)
 on:
   push:
@@ -75,7 +75,7 @@ jobs:
           echo "connected"
       - name: What Google's reader asks
         if: steps.connect.outcome == 'success'
-        run: ssh picwise "sudo python3 - 21" < deployment/server/look_not_found.py
+        run: ssh picwise "sudo python3 - 7" < deployment/server/look_google_order.py
       - name: Remove the key from the runner
         if: always()
         run: rm -f ~/.ssh/deploy_key ~/.ssh/config
