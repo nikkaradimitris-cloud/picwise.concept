@@ -84,6 +84,8 @@ _BY_NAMES: tuple[tuple[str, tuple[str, ...], str], ...] = (
     ("jigsaw, jigsaws", ("jigsaw puzzle", "cordless jigsaw", "corded jigsaw"), "What kind of jigsaw?"),
     ("slide, slides", ("kids slide", "sliders"), "What kind of slide?"),
     ("games, game", ("video game", "board game", "card game", "jigsaw puzzle"), "What kind of games?"),
+    # At a table first: a console's cheapest are for grown-ups.
+    ("kids games, games for kids, childrens games, games for children", ("board game", "card game", "jigsaw puzzle", "video game"), "What kind of games?"),
     ("sports, sport, sports equipment, sporting goods, fitness, fitness equipment, gym, gym equipment, home gym, exercise equipment, "
      "workout equipment, home gym equipment", ("dumbbells", "weight bench", "exercise bike", "treadmill", "kettlebell", "boxing gloves"), _LOOKING_FOR),
     # A sport by its name alone: its cheapest is a grip or a box of balls, whatever is looked for.
