@@ -13,7 +13,7 @@
 # The repository is public and so is this log: secrets and links never printed; counts, kinds, words of
 # titles and shops' names only.
 #
-# Run: look 208, the fifth batch of pages on the night of 31/12, and the candidates that meet the rule now (pages alone, no other search)
+# Run: look 209, pages of two facts together ("black outdoor wall lights"): which the catalogue of 31/12 can carry
 name: The pages for Google, counted (read-only)
 on:
   push:
@@ -189,63 +189,21 @@ jobs:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
-          ref: claude/pages-batch-5
+          ref: claude/search-mends-1-jan
           path: new
-      - name: Every search and page before and after
+      - name: The pages' own searches, then the pairs of their parts
         env:
           PICWISE_PREPARED_CATALOGUE_FILE: ${{ runner.temp }}/look/catalogue.json.gz
-          PICWISE_LOOK_FIRST: "4"
-          PICWISE_LOOK_GROUPS: "500"
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
-          kinds=deployment/server/look_kinds_changed.py; look=deployment/server/look_page_candidates.py; at="$RUNNER_TEMP/look"
-          echo "old $(git -C old rev-parse --short HEAD), new $(git -C new rev-parse --short HEAD)"
+          at="$RUNNER_TEMP/look"
+          kinds=deployment/server/look_kinds_changed.py
           for side in old new; do python3 $kinds read "$PWD/$side" "$at/kinds-$side.json" & done
           wait
-          echo "== the products another kind now"
-          (cd new && python3 ../$kinds changes "$at/kinds-old.json" "$at/kinds-new.json" "$at/changed-new.json")
-          echo '{}' > "$at/changed-old.json"
-          python3 - "$at" <<'PY2'
-          import json, sys
-          at = sys.argv[1]
-          read = lambda name: json.load(open(f"deployment/server/{name}.json"))
-          pages = [page["query"] for page in json.load(open("new/data/category_pages.json"))["pages"] if page.get("query")]
-          more = ["leather suit", "leathers", "motorcycle suit", "1/4 router", "1/2 inch router", "rain jacket", "raincoat", "video doorbell", "doorbell", "key safe", "key box", "safe", "f1 game", "racing games", "mario kart world", "funny t shirt", "funny t shirts for men", "stag do t shirt", "camping t shirt", "camping hoodie", "funny christmas t shirt", "funny christmas jumper", "christmas t shirt", "christmas jumper", "novelty t shirt", "running t shirt", "mens running top", "knitted vest", "mens knitted vest", "track pants", "adidas track pants", "football shirt", "keeper jersey", "basketball shorts", "adidas shorts", "camping bed", "camping chair", "adidas handball spezial", "gazelles", "adidas gazelles", "adidas gazelle", "sambas", "adidas sambas", "adidas samba", "jordans", "air jordans", "jordan 1", "jordan 4", "air force 1", "air force ones", "af1", "air max", "air max 90", "airmax", "airmax 95", "dunks", "nike dunks", "panda dunks", "chuck taylors", "converse chuck taylor", "converse all star", "converse", "uggs", "ugg", "doc martens", "dr martens", "dms", "nikes", "new balances", "hokas", "birkenstocks", "crocs", "vans", "timberlands", "stan smiths", "horse rug", "horse blanket", "rocking horse", "house number", "house numbers", "dolls house", "chain necklace", "chain lock", "chainsaw chain", "bike chain", "poker chips", "poker table", "powder brush", "powder", "setting powder", "blank canvas", "clarinet", "handball", "handbag", "chess board", "cheese board", "chopping board", "surf board", "beard trimmer", "beard oil", "stroller", "hose", "garden hose", "power bank", "machinery", "sewing machine", "bloom", "gucci bloom", "stronger with you", "blood pressure monitor", "horse", "unicorn", "dragon", "butterfly", "tiger", "lion", "bear", "panda", "elephant", "owl", "fox", "hedgehog", "robin", "penguin", "flamingo", "dinosaur", "mermaid", "fairy", "angel", "skull", "star", "moon", "sun", "heart", "rose", "lavender", "daisy", "tulip", "lotus", "oak", "pine", "marble", "leopard", "zebra", "tartan", "rainbow", "galaxy", "space", "rocket", "pirate", "princess", "superhero", "batman", "spiderman", "superman", "marvel", "disney", "pokemon", "minecraft", "star wars", "harry potter", "stitch", "hello kitty", "barbie", "snoopy", "grinch", "santa", "reindeer", "snowman", "elf", "christmas", "halloween", "easter", "football", "rugby", "cricket", "tennis", "golf", "darts", "fishing", "cycling", "running", "swimming", "yoga", "boxing", "camping", "hiking", "gym", "music", "piano", "drum", "powder", "poker", "blank", "board", "horse rug", "crystal", "pearl", "diamond", "emerald", "ruby", "sapphire", "opal", "amethyst", "turquoise", "jade", "amber", "coral", "skeleton", "anchor", "nautical", "union jack", "london", "scotland", "england", "ireland", "wales", "paris", "new york", "japan"]
-          every = list(dict.fromkeys(read("phrases_lines") + read("phrases_nothing") + read("phrases_everyday") + read("searches_trainers") + read("names_british") + read("searches_families") + read("searches_colours") + read("searches_needs") + read("searches_sizes") + more + read("searches_3112") + pages + read("all_searches_0") + read("all_searches_1") + read("january_searches") + read("makers_beside")))
-          every = list(dict.fromkeys(pages + [row["query"] for row in read("page_candidates")]))
-          print(len(every), "searches")
-          for half in (0, 1):
-              json.dump(every[half::2], open(f"{at}/list-{half}.json", "w"))
-          PY2
-          for half in 0 1; do for side in old new; do
-            PICWISE_LOOK_KINDS="$at/changed-$side.json" python3 $look ask "$PWD/$side" "$at/list-$half.json" "$at/$side-$half.json" > /dev/null &
-          done; done
-          wait
-          for side in old new; do python3 -c "import json,sys; a,b,o=sys.argv[1:]; json.dump({**json.load(open(a)),**json.load(open(b))},open(o,'w'))" "$at/$side-0.json" "$at/$side-1.json" "$at/$side.json"; done
-          echo "== the searches answered differently"
-          python3 $look changes "$at/old.json" "$at/new.json"
-          echo "== the pages answered differently, or that fail a page's rule"
-          (cd new && python3 ../$look standing "$at/old.json" "$at/new.json")
-          echo "== what each changed search shows first now"
-          python3 - "$at/new.json" "$at/old.json" <<'PY2'
-          import json, sys
-          new, old = (json.load(open(path)) for path in sys.argv[1:])
-          told = lambda row: f"{row.get('total', 0)}" + (f" not {','.join(row['unmatched'])}" if row.get("unmatched") else "")
-          for query, row in new.items():
-              was = old.get(query) or {}
-              if (row.get("ids") or []) != (was.get("ids") or []):
-                  print(f"Q|{query}|{told(was)} -> {told(row)}|" + (" ¦ ".join((row.get("first") or [])[:4]) or str(row.get("state", ""))))
-          PY2
-
-      - name: The time a search by words takes, before and after
-        env:
-          PICWISE_PREPARED_CATALOGUE_FILE: ${{ runner.temp }}/look/catalogue.json.gz
-          PYTHONDONTWRITEBYTECODE: "1"
-        run: |
-          for side in old new; do
-            echo "== $side"
-            python3 deployment/server/look_times.py "$PWD/$side" samsung nike adidas "new balance" draper dewalt "super mario" "super mario 3" expert black gold vintage christmas oak led machine tree switch pro "air max" "galaxy" disney "star wars" lego "stress ball" "golf vest" "remote control" "level 2" "mario games" "black and decker" "living and home" "original penguin" "sale" "xl" "blue" "wall" "bosch" "tommy" "intel core i5" "cargo" "power" "bad boy" "barbie" "soil" "parasol base" "super mario 7" "escape room" "tiger" "indoor" "ventilation" "wooden" "rainbow"
-          done
+          (cd new && python3 ../$kinds changes "$at/kinds-old.json" "$at/kinds-new.json" "$at/changed-new.json") > /dev/null
+          python3 -c "import json,sys; json.dump([p['query'] for p in json.load(open('new/data/category_pages.json'))['pages'] if p.get('query') and p.get('batch', 1) <= 5], open(sys.argv[1], 'w'))" "$at/list.json"
+          PICWISE_LOOK_KINDS="$at/changed-new.json" python3 deployment/server/look_page_candidates.py ask "$PWD/new" "$at/list.json" "$at/new.json"
+          python3 "$PWD/deployment/server/look_two_facts.py" "$PWD/new" "$at/new.json"
 
       - name: Remove the copies
         if: always()
