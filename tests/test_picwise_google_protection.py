@@ -130,6 +130,8 @@ class DeploymentRoutesTests(_NoFeedMixin, unittest.TestCase):
                 "Disallow: /search?*shown=",
                 "Disallow: /searched",
                 "Disallow: /subby-proof",
+                # The later pages of a list, which say `noindex` (31 December 2026).
+                "Disallow: /uk/*?page=",
                 # Each batch of pages opened since Google was given the sitemap, in a list of its own (30 December 2026).
                 "Sitemap: https://picwise.subby.cloud/new-pages.xml",
                 *(f"Sitemap: https://picwise.subby.cloud/sitemap-{batch}.xml" for batch in batches_told()),

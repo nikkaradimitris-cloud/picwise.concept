@@ -108,10 +108,8 @@ def _extreme(runs: tuple[PriceRun, ...], pence: int, night: date) -> str:
 
 def _facts_html(note: PriceNote, price: str) -> str:
     if note.kind == SAME:
-        return (
-            f'<p class="pw-ph-f"><b>{escape(price)}</b> on each of the last {note.nights} '
-            f'{"night" if note.nights == 1 else "nights"} it was listed.</p>'
-        )
+        when = "the one night" if note.nights == 1 else f"each of the last {note.nights} nights"
+        return f'<p class="pw-ph-f"><b>{escape(price)}</b> on {when} it was listed.</p>'
     prices = [run.pence for run in note.runs]
     low, high = min(prices), max(prices)
     if low == high:
@@ -162,7 +160,7 @@ def price_note_html(note: PriceNote | None, *, shop: str, price: str, slot: bool
         'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>'
         "</summary>"
         '<div class="pw-ph-pop">'
-        f'<p class="pw-ph-h">Price {shop_words}, last {span} {"night" if span == 1 else "nights"}</p>'
+        f'<p class="pw-ph-h">Price {shop_words}, last {"night" if span == 1 else f"{span} nights"}</p>'
         f"{_chart_svg(note.runs, note.night, flat=note.kind == SAME)}"
         f"{_facts_html(note, price)}"
         + ('<p class="pw-ph-n">A gap is a night the shop did not list it.</p>' if gaps else "")

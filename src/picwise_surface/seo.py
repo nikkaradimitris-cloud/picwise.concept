@@ -15,6 +15,9 @@ from picwise_contracts import DecisionOutput
 # of Google while the pages meant for it are built (owner, 2026-10-23;
 # docs/PICWISE_GOOGLE_PAGES_SPEC.md, section 2).
 NOINDEX_META = '<meta name="robots" content="noindex">'
+# On the pages of products Google may index: a picture of the page may be shown large beside its result ("standard", a small one, is what
+# it keeps to when a page says nothing; its own page, "Robots Meta Tags Specifications").
+LARGE_PICTURE_META = '<meta name="robots" content="max-image-preview:large">'
 
 # What every page Google may index says of itself (the audit, 2026-11-10; owner, the same
 # day: «Ζητώ διόρθωση και βελτίωση ... τις προδιαγραφές google»). The audit found, on the
@@ -85,7 +88,9 @@ WEBSUB_HUB = "https://pubsubhubbub.appspot.com/"
 # price band or a "More" makes of it (`min`, `max`, `shown`): the same products cut
 # again, without end, which Google had begun to read in place of new pages (62 of the 250
 # pages it asked on 28 December 2026, `nofollow` or not). "Use robots.txt to disallow
-# crawling of faceted navigation URLs" (developers.google.com/crawling/docs/faceted-navigation).
+# crawling of faceted navigation URLs" (developers.google.com/crawling/docs/faceted-navigation). And, since 31 December, the
+# later pages of a list (`?page=2`): they say `noindex` and lead only to the shops, and took 42 of the 283 pages Google asked
+# under /uk/ in its first five days, one in five on the 30th, while 611 pages waited to be read.
 _ROBOTS_RULES = (
     "User-agent: *",
     "Disallow: /out/",
@@ -95,6 +100,7 @@ _ROBOTS_RULES = (
     "Disallow: /search?*max=",
     "Disallow: /search?*shown=",
     "Disallow: /searched",
+    "Disallow: /uk/*?page=",
 )
 # What a robot, a link's preview or a tool says it is, in the line where a browser names itself. Not every
 # robot listens to `robots.txt`: on 2026-12-26, hours after the categories' pages opened, one asked 1,750 of the
