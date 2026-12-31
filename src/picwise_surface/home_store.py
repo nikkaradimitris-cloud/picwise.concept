@@ -1186,9 +1186,12 @@ def _section_html(
     # the sections two side by side, so never one alone in its row (`render_home_store_page`).
     if on_pc is None:
         on_pc = _section_on_pc(section, facts)
-    on_phone = sum(p for _, p, _ in placed) >= MIN_TILES
+    phone_tiles = sum(p for _, p, _ in placed)
+    on_phone = phone_tiles >= MIN_TILES
     only = f" {PHONE_ONLY}" if not on_pc else (f" {PC_ONLY}" if not on_phone else "")
-    grid = section.layout == "grid"
+    # Three tiles in a phone's rows of two leave half a row: they are drawn as a row to swipe (owner, 2026-12-07; seen on
+    # 2026-12-31, with no VR headset and no tent in stock).
+    grid = section.layout == "grid" and (on_pc or phone_tiles % 2 == 0)
     ground, background, size = ("pw-hs-sand", "soft", 144) if grid else ("pw-hs-mist", "ring", 104)
 
     def where(tile_on_phone: bool, tile_on_pc: bool) -> str:

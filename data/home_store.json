@@ -271,7 +271,8 @@
         {"name": "Games consoles", "query": "games console", "drawing": "console"},
         {"name": "Game controllers", "query": "game controller", "drawing": "gamepad"},
         {"name": "Video games", "query": "video game", "drawing": "video_game"},
-        {"name": "VR headsets", "query": "vr headset", "drawing": "vr_headset"}
+        {"name": "VR headsets", "query": "vr headset", "drawing": "vr_headset"},
+        {"name": "Headphones", "query": "headphones", "drawing": "headphones", "reserve": true}
       ]
     },
     {
@@ -289,7 +290,8 @@
         {"name": "Bikes", "query": "bike", "drawing": "bike"},
         {"name": "Treadmills", "query": "treadmill", "drawing": "treadmill"},
         {"name": "Dumbbells", "query": "dumbbells", "drawing": "dumbbell"},
-        {"name": "Tents", "query": "tent", "drawing": "tent"}
+        {"name": "Tents", "query": "tent", "drawing": "tent"},
+        {"name": "Trainers", "query": "trainers", "drawing": "sneaker", "reserve": true}
       ]
     },
     {

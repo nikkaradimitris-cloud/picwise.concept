@@ -1015,3 +1015,7 @@ products), so the section had three. Air purifiers come back by themselves the n
 
 Unchanged, but a phone's grid of four left short also takes the tile in reserve (Comfort at
 home's hole filled by Fans).
+Since 2026-12-31 (seen on the live page as a phone draws it: with no VR headset and no tent in
+stock, Gaming and Sports & outdoors stood with three tiles and an empty half row) these two have a
+reserve as well, Headphones and Trainers, kinds the page names already; and a grid left with an odd
+number of tiles on a phone is drawn as a row to swipe, whatever is missing (`_section_html`).
