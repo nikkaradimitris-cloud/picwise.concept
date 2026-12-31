@@ -41,7 +41,8 @@ def main(days: int) -> int:
         paths[path] += 1
         who[path][name] += 1
     print("R| since", since.isoformat(), "| other addresses not found:", sum(paths.values()), "of", len(paths), "paths | guesses of attackers:", attacks)
-    for path, count in paths.most_common(90):
+    read = [(path, count) for path, count in paths.most_common() if any(not name.startswith(("a ", "no ", "picwise")) for name in who[path])]
+    for path, count in read[:90]:
         print(f"R| {count} {path} | " + ", ".join(f"{name} {times}" for name, times in who[path].most_common(4)))
     return 0
 

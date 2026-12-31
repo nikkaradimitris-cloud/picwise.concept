@@ -2,7 +2,7 @@
 # `deployment/server/look_visitors.py`, run on the server from its own log). Counts by the browser's name alone: the log keeps no
 # address of anyone, and no word searched is printed. The repository is public.
 #
-# Run: 6, 31/12: which addresses are asked that the site does not have, 21 days
+# Run: 7, 31/12: which addresses the named readers ask that the site does not have, 21 days
 name: What asks as a browser (read-only)
 on:
   push:
