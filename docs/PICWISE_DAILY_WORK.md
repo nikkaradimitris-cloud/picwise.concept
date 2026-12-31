@@ -124,7 +124,7 @@ manager decides, unless it is money, an account or a legal text):
    before the site was open to Google, and said that the name may change «αν αντιμετωπίσουμε πρόβλημα». Since then: hardly anybody comes; the letters of 4/1 carry the address to editors;
    58 of Awin's 71 answers to our applications were no, and a shop looks at the address first: today's is that of another business, on an ending that says no country. Now a move costs nearly
    nothing (9 showings in Google a week); later it costs positions (Google's page on moving a site: "a few weeks for most pages to move", the ranking may move meanwhile, the redirects kept
-   at least a year). **In the message of 31/12, once; a «όχι» closes it for good.** The code: `claude/own-address` (`85ca0d90` since 12:20 of 31/12, a fast-forward of the site's `2c6d6e0f`, tests 52947060878; every module that says the address was run with another one in the file; it
+   at least a year). **In the message of 31/12, once; a «όχι» closes it for good.** The code: `claude/own-address` (`85ca0d90` since 12:20 of 31/12, a fast-forward of the site's `2c6d6e0f`, tests 52947060878 green in both jobs; every module that says the address was run with another one in the file; it
    prepares nothing): the site's address is said in one file, `data/site_address.json`, and an address named there as an earlier one sends each page to the same page of the new; while none is
    named nothing changes. On his «ναι»: the doc, step by step; before the letters of 4/1 if his two steps are done by then.
 12. **His own story, to Greek business sites** (written 31/12; his name and two sentences of his own, so his): a man from Piraeus with a site for British shoppers is news there as no 101-shop price count is
@@ -165,6 +165,12 @@ session, mends it at once, before anything else, without asking; he reads of it 
 - its run is followed to the end, the health look is within every limit, and what a visitor sees is
   read from outside; anything worse, the release before goes back the same hour and he is told;
 - it is written in PROGRESS.md and the handoff the same day.
+
+**An independent reading** (since 31/12), before any release that changes what the site answers or draws: one agent that has not seen the work written
+reads the difference between the live commit and the release, with the files named and what to look for (an exception, a wrong product, a cost that grows, text
+not escaped, a date), told to try it in a copy of its own, to write and send nothing, and to give at most eight findings with the input that shows each. About
+13 minutes. The first one found six in a release that 448 modules and a look of 15,977 searches had passed, one of them a search that asked itself again
+without end. What it finds is mended, tested and looked at again before the release goes up; the odd inputs it tried go into a test.
 
 **To see it as a visitor does** (since 31/12; it showed that day eight things no test and no text had): the last line of the workflow on
 `claude/look-live` with `look_shots.py 390:/uk/furniture/ 1280:/ ...` (pages drawn whole by a real browser, a phone's 360 and 320 px too) or
