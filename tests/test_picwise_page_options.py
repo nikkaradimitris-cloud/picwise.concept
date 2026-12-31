@@ -115,6 +115,15 @@ class ChoicesTests(unittest.TestCase):
         self.assertEqual(variant_names.merged_variants(titles, P.choices([json.dumps([["Print", ["Snake", "Zebra"]]])])),
                          (("option:Print", ("Snake", "Zebra")),))
 
+    def test_the_titles_options_that_are_the_pages_sizes_are_said_once(self) -> None:
+        # A perfume's card said "10ml Travel Spray, 30ml Extrait" as options and again as sizes (the live site, 2026-12-31).
+        titles = (("options", ("10ml Travel Spray", "30ml Extrait", "50ml Extrait")),)
+        pages = P.choices([json.dumps([["Size", ["5ml", "10ml Travel Spray", "30ml Extrait", "50ml Extrait"]]])])
+        self.assertEqual([kind for kind, _values in variant_names.merged_variants(titles, pages)], ["sizes"])
+        # One that is not among them is a choice of its own, and both are said.
+        titles = (("options", ("10ml Travel Spray", "Gift Box")),)
+        self.assertEqual([kind for kind, _values in variant_names.merged_variants(titles, pages)], ["options", "sizes"])
+
 
 class PricesTests(unittest.TestCase):
     """A size named beside one price would be read as sold at it (a mattress at £80 that is £160 in King size)."""
