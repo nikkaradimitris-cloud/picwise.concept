@@ -33,7 +33,7 @@ from .page_styles import _PAGE_STYLES
 from .price_bar import PRICE_BAR_SCRIPT, PRICE_BAR_STYLES, pounds
 from .photo_sizes import LARGE_WIDTH, at_width, card_photo, photo_attributes
 from .photo_viewer import PHOTO_VIEWER_SCRIPT, PHOTO_VIEWER_STYLES, photo_extras_html, photo_wrap_attributes
-from .price_notes import PRICE_NOTE_STYLES, price_note_html
+from .price_notes import PRICE_NOTE_STYLES, price_note_html, year_words
 from .search_script import _SEARCH_SCRIPT
 from .shop_names import shop_display_name
 from .legal import render_public_footer
@@ -1056,13 +1056,12 @@ def _price_first_more_html(
 
 
 def _offer_until(end: object) -> str:
-    """"until 31 Dec", with the year when it is not this year's."""
+    """"until 31 Dec", with the year when it would be taken for another's."""
     try:
         moment = datetime.fromisoformat(str(end or "").replace("Z", "+00:00"))
     except ValueError:
         return ""
-    year = "" if moment.year == datetime.now(timezone.utc).year else f" {moment.year}"
-    return f"until {moment.day} {moment:%b}{year}"
+    return f"until {moment.day} {moment:%b}{year_words(moment.date(), datetime.now(timezone.utc).date())}"
 
 
 def _offer_html(offer: dict[str, object]) -> str:

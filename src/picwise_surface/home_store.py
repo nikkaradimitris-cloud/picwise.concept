@@ -48,6 +48,7 @@ from .fonts import FONT_PRELOAD_HTML
 from .legal import SHORT_AFFILIATE_NOTICE, footer_meta
 from .page_styles import _PAGE_STYLES
 from .photo_sizes import at_width
+from .price_notes import year_words
 from .reference import (
     _HOME_TITLE,
     _MIC_ICON,
@@ -948,8 +949,7 @@ def offer_href(card: OfferCard) -> str:
 
 
 def _offer_end_words(end: datetime) -> str:
-    year = "" if end.year == datetime.now(end.tzinfo).year else f" {end.year}"
-    return OFFER_ENDS.format(day=f"{end.day} {end:%b}{year}")
+    return OFFER_ENDS.format(day=f"{end.day} {end:%b}{year_words(end.date(), datetime.now(end.tzinfo).date())}")
 
 
 def _offers_html(facts: HomeFacts | None, parts: frozenset[str]) -> str:
