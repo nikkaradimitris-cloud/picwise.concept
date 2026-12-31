@@ -1,7 +1,7 @@
 # The tests run as if the new year had come: a look before 1 January 2027 (31/12/2026). What reads or writes a day without its year, or
 # compares with today, shows itself here and not on the first morning of the year. Nothing is deployed; no secret is used.
 #
-# Run: 3, 31/12: every module as if it were 1 March 2027 (the four the tool's clock breaks are known: ai_page, awin_feed_url_cache, eligible_store, joined_shops)
+# Run: 4, 31/12 11:25: every module of the release of 1 January (claude/search-mends-1-jan, cff61d0d) as if it were 2 January 2027
 name: Tests in the new year (a look)
 on:
   push:
@@ -24,5 +24,5 @@ jobs:
           python-version: '3.12'
       - name: Install the clock
         run: sudo apt-get install -y -q faketime
-      - name: Each test module on its own, on 1 March 2027
-        run: faketime -f '@2027-03-01 09:00:00' python tools/run_test_modules.py --skip-slow
+      - name: Each test module on its own, on 2 January 2027
+        run: faketime -f '@2027-01-02 09:00:00' python tools/run_test_modules.py --skip-slow
