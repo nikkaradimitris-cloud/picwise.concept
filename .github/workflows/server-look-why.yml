@@ -2,7 +2,7 @@
 # minutes. The site's code (old) and a branch's (new, `ref:` below) read the same searches, written in the last step. Nothing on the
 # server changes; the copy holds the shops' links: never printed, removed at the end. The repository is public: counts and titles only.
 #
-# Run: 2026-12-31 12:30 Athens: how many cards said one choice twice, as options and as sizes
+# Run: 2026-12-31 13:01 Athens: how the shops say for what age a child's thing is
 name: Why a search answers so (read-only)
 on:
   push:
@@ -100,7 +100,7 @@ jobs:
           PICWISE_PREPARED_CATALOGUE_FILE: ${{ runner.temp }}/look/catalogue.json.gz
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
-          python3 "$PWD/deployment/server/look_said_twice.py" "$PWD/new"
+          python3 "$PWD/deployment/server/look_ages.py" "$PWD/new"
       - name: Remove the copies
         if: always()
         run: rm -rf "$RUNNER_TEMP/look"
