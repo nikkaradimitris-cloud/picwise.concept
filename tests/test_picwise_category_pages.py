@@ -1112,6 +1112,23 @@ class TheSitesOwnTreeTests(unittest.TestCase):
             self.assertLessEqual(len(title), 72, slug)
             self.assertIn(": ", title, slug)
 
+    def test_a_departments_recommended_stand_in_whole_rows(self) -> None:
+        # Owner, 2026-12-07: «να στοιχίζονται σωστά και να μην υπάρχουν μισές γραμμές». Eight left two cards alone in a second row.
+        page = self.tree.pages["tools"]
+
+        def drawn(count: int) -> int:
+            kinds = {
+                kind.query: SimpleNamespace(pick=home_store.Pick(
+                    query=kind.query, kind=kind.name, link=f"See {kind.said}", title="A tool", price="£10.00", shop="Fixture Store",
+                    image="https://fixture.example.invalid/img/1.jpg",
+                ))
+                for kind in category_pages.open_children(page)[:count]
+            }
+            with mock.patch.object(category_view, "current_kind_facts", return_value=SimpleNamespace(prepared_at=None, kinds=kinds)):
+                return category_view.render_department_hub(page).count('<a class="pw-hs-pick"')
+
+        self.assertEqual([drawn(count) for count in (0, 4, 6, 8, 11, 12, 20)], [0, 4, 6, 6, 6, 12, 12])
+
     def test_a_hub_inside_a_department_holds_its_kinds(self) -> None:
         # Golf has no products of its own, as a department has none; its page leads to the clubs, the bags and the mats.
         golf = self.tree.pages["golf"]

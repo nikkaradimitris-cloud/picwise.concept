@@ -78,6 +78,9 @@ _OF_A_THING = frozenset("colour material".split())
 _SIZES = 3
 # The drawings of a department's kinds, a row of the computer's width at a time.
 TILES_IN_A_ROW = 4
+# The Recommended of a department's kinds, two rows of the computer's width or one, never one and a half (owner, 2026-12-07: «να
+# στοιχίζονται σωστά και να μην υπάρχουν μισές γραμμές»).
+PICKS_IN_A_ROW = 6
 # The page of video games, whose makers are named as their publishers.
 _GAMES = "video-games"
 
@@ -108,6 +111,7 @@ CATEGORY_STYLES = (
     ".pw-gp-sec .pw-hs-h2{margin:0;}"
     ".pw-gp-sec p{margin:10px 0 0;font-size:15px;line-height:1.55;color:#33425c;}"
     ".pw-gp-sec p.pw-gp-small{font-size:13px;color:var(--hs-muted);}"
+    ".pw-gp-sec p a{color:var(--hs-acc);}"
     ".pw-gp-ranges{list-style:none;margin:12px 0 0;padding:0;}"
     ".pw-gp-ranges a{display:grid;grid-template-columns:132px minmax(0,1fr) 44px;align-items:center;gap:12px;min-height:48px;border-top:1px solid var(--hs-line);color:var(--hs-ink);text-decoration:none;font-size:14px;}"
     ".pw-gp-range-name{font-weight:600;}"
@@ -840,7 +844,8 @@ def render_department_hub(page: CategoryPage) -> str:
         facts.kinds[kind.query].pick
         for kind in ordered
         if facts is not None and kind.query in facts.kinds and facts.kinds[kind.query].pick is not None
-    )[:8]
+    )
+    picks = picks[: PICKS_IN_A_ROW * min(2, len(picks) // PICKS_IN_A_ROW) or len(picks)]
     band = hs._band_html(hs.HomeFacts(prepared_at=facts.prepared_at, picks=picks), hs.PARTS_BUILT) if picks and facts else ""
     blocks, alone = [], []
     for kind in kinds:
