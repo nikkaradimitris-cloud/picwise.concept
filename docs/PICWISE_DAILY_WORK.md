@@ -165,6 +165,11 @@ session, mends it at once, before anything else, without asking; he reads of it 
   read from outside; anything worse, the release before goes back the same hour and he is told;
 - it is written in PROGRESS.md and the handoff the same day.
 
+**To see it as a visitor does** (since 31/12; it showed that day eight things no test and no text had): the last line of the workflow on
+`claude/look-live` with `look_shots.py 390:/uk/furniture/ 1280:/ ...` (pages drawn whole by a real browser, a phone's 360 and 320 px too) or
+`look_use.py walk` and `look_use.py fingers` (searched, pressed, dragged, no shop's button); its "Run" line changed and pushed; the pictures out of the
+log with `shots_from_log.py`. After each release that changes what is seen, and once a week of pages not looked at lately.
+
 **His word for Google, 25/12, 15:50 Athens:** «Δεν με ενδιαφέρει να μάθω τώρα βγάλε live σελίδες των
 κατηγοριών τα καταστήματα αλλάζουν κατά καιρούς η σελίδες είναι η υποδομή στο google φτιάξε με τα
 κριτήρια της google το καλύτερο δυνατό αποτέλεσμα που πρέπει να έχουμε για να κερδίσουμε το σεο στα
