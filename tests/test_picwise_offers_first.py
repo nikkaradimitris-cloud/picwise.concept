@@ -62,6 +62,10 @@ from picwise_providers.state import clear_provider_feed_pipeline_cache  # noqa: 
 from picwise_surface.legal import render_about_page, render_affiliate_disclosure_page  # noqa: E402
 
 NOW = datetime(2026, 11, 1, 12, 0, tzinfo=timezone.utc)
+# The pages below read today's own clock: an offer of theirs must not end on a day that comes. With
+# 31 December 2026 here, six tests would have failed from the first minute of 2027, and with them
+# every release (found on 2026-12-31 by running the tests as if it were 2 January).
+NEVER_ENDS = "2099-12-31T23:59:59+00:00"
 
 
 def _shop(name: str, offers: list[dict], *, joined: bool = False) -> dict:
@@ -69,7 +73,7 @@ def _shop(name: str, offers: list[dict], *, joined: bool = False) -> dict:
 
 
 def _offer(number: int, title: str, *, code: str = "", start: str | None = "2026-10-01T00:00:00+00:00",
-           end: str = "2026-12-31T23:59:59+00:00", terms: str = "") -> dict:
+           end: str = NEVER_ENDS, terms: str = "") -> dict:
     row = {"id": number, "type": "voucher" if code else "promotion", "title": title, "description": "",
            "terms": terms, "start": start, "end": end, "regions_all": True}
     if code:
@@ -179,7 +183,7 @@ class OfferForProductTests(unittest.TestCase):
         # Geepas's real voucher of 01/11, without its code: the account is not joined to
         # the programme, so Awin gave none, and a shopper could not have the discount.
         voucher = {"id": 1, "type": "voucher", "title": "Kettle & Toaster Set 10 OFF", "description": "",
-                   "terms": "", "start": None, "end": "2026-12-31T23:59:59+00:00", "regions_all": True}
+                   "terms": "", "start": None, "end": NEVER_ENDS, "regions_all": True}
         product = _product("a", "Geefix 1.7L Electric Kettle & 2 Slice Bread Toaster Set", "101")
         set_offers_document({"shops": {"101": _shop("Geefix", [voucher])}})
         self.assertIsNone(offer_for_product(product, now=NOW))
@@ -417,7 +421,7 @@ class OffersFirstPageTests(unittest.TestCase):
     def test_a_voucher_without_its_code_changes_nothing(self) -> None:
         set_offers_document({"shops": {"1003": _shop("Fixture Store Three", [
             {"id": 15, "type": "voucher", "title": "10% off kettles", "description": "", "terms": "",
-             "start": None, "end": "2026-12-31T23:59:59+00:00", "regions_all": True},
+             "start": None, "end": NEVER_ENDS, "regions_all": True},
         ])}})
         page = self._page()
         cards = self._cards(page)
@@ -471,7 +475,7 @@ class PriceHistoryBesideAnOfferTests(unittest.TestCase):
             "name": "Fixturon Running Trainers", "choice_id": "s7", "image": "https://fixture.example.invalid/s7.png",
             "price": "£70.00", "shop": "Fixture Store Two", "price_note": note,
             "role_label": "", "description": "", "stock_line": "", "cta": "View", "recommended": False,
-            "offer": {"title": "£10 off trainers over £50", "end": "2026-12-31T23:59:59+00:00"},
+            "offer": {"title": "£10 off trainers over £50", "end": NEVER_ENDS},
         }
         html_text = " ".join(html.unescape(re.sub(r"<[^>]+>", " ", reference._render_choice_card(card, 1))).split())
         self.assertIn("£70.00 on each of the last 13 nights it was listed.", html_text)
