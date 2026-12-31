@@ -1,24 +1,24 @@
-# Why a search answers as it does, on the server's catalogue: a read-only look (31/12/2026; `deployment/server/look_why.py`), three
-# minutes. The site's code (old) and a branch's (new, `ref:` below) read the same searches, written in the last step. Nothing on the
-# server changes; the copy holds the shops' links: never printed, removed at the end. The repository is public: counts and titles only.
+# What asks for the site's pages and presses the shops' buttons as a browser would: a read-only look (31/12/2026;
+# `deployment/server/look_visitors.py`, run on the server from its own log). Counts by the browser's name alone: the log keeps no
+# address of anyone, and no word searched is printed. The repository is public.
 #
-# Run: 2, "super mario 3", "ventilation", "escape room" on claude/search-mends-1-jan
-name: Why a search answers so (read-only)
+# Run: 1, 31/12: the three days to now
+name: What asks as a browser (read-only)
 on:
   push:
-    branches: [claude/look-why]
+    branches: [claude/look-visitors]
     paths:
-      - '.github/workflows/server-look-why.yml'
+      - '.github/workflows/server-look-visitors.yml'
 permissions:
   contents: read
 concurrency:
-  group: look-why
+  group: look-visitors
   cancel-in-progress: false
 jobs:
-  why:
-    name: The searches asked
+  visitors:
+    name: What asks as a browser
     runs-on: ubuntu-latest
-    timeout-minutes: 70
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
         with:
@@ -73,37 +73,9 @@ jobs:
           names=$(ssh -n picwise 'hostname; hostname -f; hostname -I')
           for name in $names; do echo "::add-mask::$name"; done
           echo "connected"
-      - name: Copy the server's prepared catalogue and its public note
+      - name: By the browsers' names
         if: steps.connect.outcome == 'success'
-        run: |
-          mkdir -p "$RUNNER_TEMP/look/run"
-          ssh -n picwise 'sudo cat /srv/picwise/shared/prepared/catalogue.json.gz' > "$RUNNER_TEMP/look/catalogue.json.gz"
-          ssh -n picwise 'sudo cat /srv/picwise/shared/public/prepared.json' > "$RUNNER_TEMP/look/prepared.json"
-          ssh -n picwise 'sudo cat /srv/picwise/shared/prepared/price_notes.json.gz' > "$RUNNER_TEMP/look/price_notes.json.gz"
-          ssh -n picwise 'sudo cat /srv/picwise/shared/checks/ledger.json.gz' > "$RUNNER_TEMP/look/ledger.json.gz"
-          echo "the catalogue: $(( $(stat -c %s "$RUNNER_TEMP/look/catalogue.json.gz") / 1048576 )) MB"
+        run: ssh picwise "sudo python3 - 3" < deployment/server/look_visitors.py
       - name: Remove the key from the runner
         if: always()
         run: rm -f ~/.ssh/deploy_key ~/.ssh/config
-      - uses: actions/checkout@v5
-        with:
-          persist-credentials: false
-          ref: ccr-1361f1a7-dcpo60
-          path: old
-      - uses: actions/checkout@v5
-        with:
-          persist-credentials: false
-          ref: claude/search-mends-1-jan
-          path: new
-      - name: The searches asked
-        env:
-          PICWISE_PREPARED_CATALOGUE_FILE: ${{ runner.temp }}/look/catalogue.json.gz
-          PYTHONDONTWRITEBYTECODE: "1"
-        run: |
-          for side in old new; do
-            echo "== $side"
-            python3 deployment/server/look_why.py "$PWD/$side" "super mario 3" "super mario" "ventilation" "escape room" "rainbow" "bone inlay" "wooden" "mario kart 8" "opal turquoise"
-          done
-      - name: Remove the copies
-        if: always()
-        run: rm -rf "$RUNNER_TEMP/look"
