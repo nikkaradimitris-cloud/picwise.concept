@@ -80,6 +80,10 @@ PicWise"). It is true of both: after the Recommended every page is cheapest firs
 showings, places and presses by page, of the pages Google read after 31 December), and every page takes the one that did better; with fewer than 200
 showings in each half the test goes on. Nothing else of a page differs.
 
+**The price check in January** (`price_check.render_price_check`, 31/12/2026): while the season's question is one ("Are the January sales cheaper
+than Black Friday?", its title since 31/12, until 21 nights after its last count) it is the page's heading too, with its answer right under it, the
+departments' table next and the thirty nights after that: whoever comes from a search or from an article asks that. Then as before.
+
 **To open the next batch:** the look on the day's catalogue again (its workflow's "Run" line and a push of
 `claude/look-google-pages`), the batch's first products read, `open` raised by one (or the batch's pages
 written, then `open`), the day in `opened`, the tests, one commit, the work branch's head to the site's. The catalogue is not

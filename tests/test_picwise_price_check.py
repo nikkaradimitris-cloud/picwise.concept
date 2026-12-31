@@ -230,6 +230,25 @@ class PageTests(unittest.TestCase):
         self.assertTrue(told(date(2027, 1, 20)).startswith("Were the January sales cheaper"))
         self.assertEqual(price_check._january_html(None, date(2026, 12, 30)), "")
 
+    def test_the_page_opens_with_the_seasons_question_while_it_is_one(self) -> None:
+        def read(night: date) -> tuple[list[str], str]:
+            page = render_price_check(replace(_check(), night=night)).split("</style>", 1)[1]
+            page = page[page.index('<header class="pw-gp-head">'):]
+            headings = [unescape(re.sub(r"<[^>]+>", "", found)) for found in re.findall(r"<h[12]\b[^>]*>(.*?)</h[12]>", page, re.S)]
+            head = page.split("</header>", 1)[0]
+            return headings, " ".join(unescape(re.sub(r"<[^>]+>", " ", head)).split())
+
+        counted = date.fromisoformat(price_check._january_sales()["now"])
+        headings, head = read(counted)
+        # Its answer is right under it, once; the thirty nights come after it, whole.
+        self.assertEqual(headings[:3], ["Are the January sales cheaper than Black Friday?", "The January sales by department", "UK price check: the last 30 nights"])
+        self.assertRegex(head, r"^Are the January sales cheaper than Black Friday\? For (most|some) things.* cost less .* the same .* cost more Updated ")
+        self.assertEqual(self.html.count("against their lowest price from Black Friday to Cyber Monday"), 1)
+        self.assertEqual(self.html.count('class="pw-pc-bars"'), 1)
+        headings, head = read(counted + timedelta(days=60))
+        self.assertEqual(headings[:2], ["UK price check: the last 30 nights", "Were the January sales cheaper than Black Friday?"])
+        self.assertIn("cost less than the last price their shop kept", head)
+
     def test_the_title_asks_the_seasons_question_while_it_is_one(self) -> None:
         def head(night: date) -> tuple[str, str]:
             page = render_price_check(replace(_check(), night=night))

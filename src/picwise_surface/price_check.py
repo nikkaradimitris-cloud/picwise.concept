@@ -280,7 +280,9 @@ def asks_for_a_sale(query: str) -> bool:
 
 # ---- the page ----
 _TITLE = "UK price check: what shops\u2019 prices did in 30 nights"
-_JANUARY_TITLE = "Are the January sales cheaper than Black Friday? UK price check"
+_NIGHTS_NAME = "UK price check: the last 30 nights"
+_JANUARY_QUESTION = "Are the January sales cheaper than Black Friday?"
+_JANUARY_TITLE = f"{_JANUARY_QUESTION} UK price check"
 
 
 def _share(part: int, whole: int) -> str:
@@ -350,14 +352,24 @@ def _sales_are_on(figures: Mapping[str, Any] | None, night: date) -> bool:
     return bool(figures and figures.get("products")) and (night - date.fromisoformat(str(figures["now"]))).days <= _JANUARY_NIGHTS
 
 
-def _january_html(figures: Mapping[str, Any] | None, night: date) -> str:
+def _january_answer_html(figures: Mapping[str, Any], cls: str = "") -> str:
+    """The answer to January's question in one paragraph, and its three parts drawn."""
+    whole, cheaper, dearer = int(figures["products"]), int(figures["cheaper"]), int(figures["dearer"])
+    lead = "For most things, no." if whole - cheaper - dearer > whole / 2 else "For some things."
+    return (
+        f"<p{cls}>{lead} On {_day('now', figures)} we checked {whole:,} products in {int(figures['shops']):,} shops against their lowest price from Black "
+        f"Friday to Cyber Monday. {_share(cheaper, whole)} cost less{_of_one_shop(figures, 'cheaper')}, and {_share(dearer, whole)} cost "
+        f"more{_of_one_shop(figures, 'dearer')}. The rest cost the same.</p>"
+        f"{_split_html(whole, cheaper, dearer)}"
+    )
+
+
+def _january_html(figures: Mapping[str, Any] | None, night: date, *, answered: bool = False) -> str:
     """Tonight's sales against Black Friday, the question of every January: figures of one count of the memory of prices, told
-    with their day, by department, with what they leave out."""
+    with their day, by department, with what they leave out. `answered`: the page's head has the question and its answer already."""
     if not figures or not figures.get("products"):
         return ""
-    whole, cheaper, dearer = int(figures["products"]), int(figures["cheaper"]), int(figures["dearer"])
     on = _sales_are_on(figures, night)
-    lead = "For most things, no." if whole - cheaper - dearer > whole / 2 else "For some things."
     since = figures.get("since_christmas") or {}
     still = int(since.get("shops_still") or 0)
     began = (
@@ -402,11 +414,8 @@ def _january_html(figures: Mapping[str, Any] | None, night: date) -> str:
     )
     return (
         '<section class="pw-gp-sec" aria-labelledby="pw-pc-january"><h2 class="pw-hs-h2" id="pw-pc-january">'
-        f'{"Are" if on else "Were"} the January sales cheaper than Black Friday?</h2>'
-        f"<p>{lead} On {_day('now', figures)} we checked {whole:,} products in {int(figures['shops']):,} shops against their lowest price from Black "
-        f"Friday to Cyber Monday. {_share(cheaper, whole)} cost less{_of_one_shop(figures, 'cheaper')}, and {_share(dearer, whole)} cost "
-        f"more{_of_one_shop(figures, 'dearer')}. The rest cost the same.</p>"
-        f"{_split_html(whole, cheaper, dearer)}{table}{began}"
+        + ("The January sales by department</h2>" if answered else f'{_JANUARY_QUESTION if on else _JANUARY_QUESTION.replace("Are", "Were", 1)}</h2>{_january_answer_html(figures)}')
+        + f"{table}{began}"
         '<p class="pw-gp-small">Products listed on all those days, each counted once whatever its sizes. Car tyres have their line but are '
         "not in the total: their prices move every day. One shop\u2019s sale can make a department\u2019s figure. Codes typed at the till are not "
         "in it, and the largest chains are not among the shops PicWise reads.</p></section>"
@@ -582,14 +591,29 @@ def render_price_check(check: PriceCheck) -> str:
     )
     falls = "".join(_fall_html(fall) for fall in check.falls)
     more = "more prices went up than came down" if check.up > check.down else "more prices came down than went up"
-    sales = _january_html(_january_sales(), check.night)
+    january = _january_sales()
+    asked = _sales_are_on(january, check.night)
+    sales = _january_html(january, check.night, answered=asked)
     title, description = _title_and_description(check)
+    if asked and january is not None:
+        # While the sales are on, the page opens with their question and its answer, as its title does: who comes to it asks that.
+        top = (
+            f'<header class="pw-gp-head"><h1 class="pw-hs-h1">{_JANUARY_QUESTION}</h1>'
+            + _january_answer_html(january, ' class="pw-gp-facts"')
+            + f'<p class="pw-gp-note">Updated {escape(day)}.</p></header>{sales}'
+            f'<section class="pw-gp-sec" aria-labelledby="pw-pc-nights"><h2 class="pw-hs-h2" id="pw-pc-nights">{_NIGHTS_NAME}</h2>'
+            f"<p>{escape(lead)} In short, {more}.</p>{_bars_html(check)}</section>"
+        )
+    else:
+        top = (
+            f'<header class="pw-gp-head"><h1 class="pw-hs-h1">{_NIGHTS_NAME}</h1>'
+            f'<p class="pw-gp-facts">{escape(lead)}</p><p class="pw-gp-note">Updated {escape(day)}. In short, {more}.</p></header>'
+            f"{_bars_html(check)}{sales}"
+        )
     main = (
         '<div class="pw-gp"><nav class="pw-gp-crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li>'
         '<li aria-current="page">UK price check</li></ol></nav>'
-        '<header class="pw-gp-head"><h1 class="pw-hs-h1">UK price check: the last 30 nights</h1>'
-        f'<p class="pw-gp-facts">{escape(lead)}</p><p class="pw-gp-note">Updated {escape(day)}. In short, {more}.</p></header>'
-        f"{_bars_html(check)}{sales}"
+        f"{top}"
         '<section class="pw-gp-sec" aria-labelledby="pw-pc-real"><h2 class="pw-hs-h2" id="pw-pc-real">Is the fall real?</h2>'
         f"<p>{check.back:,} of the {check.down:,} falls ({_share(check.back, check.down)}) only bring back a price the product already had "
         "earlier in the same 30 nights: it went up first, then came down. Before you trust a sale tag, look at the weeks before it. "
@@ -645,6 +669,7 @@ PRICE_CHECK_STYLES = (
     ".pw-pc-table tbody th{height:48px;padding:0;border-top:1px solid var(--hs-line);font-size:14px;font-weight:600;color:var(--hs-ink);vertical-align:middle;}"
     ".pw-pc-table th+td,.pw-pc-table th+th{text-align:right;padding-left:8px;font-variant-numeric:tabular-nums;}"
     ".pw-pc-table thead th{white-space:normal;vertical-align:bottom;}"
+    ".pw-gp-sec .pw-pc-bars{margin-left:0;margin-right:0;}"
     "@media (max-width:699px){.pw-pc-bars{margin-left:14px;margin-right:14px;}.pw-pc-table{font-size:13px;}.pw-pc-table thead th{font-size:11px;}}"
     ".pw-pc-table a{color:inherit;}"
     ".pw-gp-item a.pw-pc-more{display:block;border:0;padding:0;margin:-6px 0 12px 92px;min-height:0;font-size:14px;line-height:24px;color:var(--hs-acc);}"
