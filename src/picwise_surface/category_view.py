@@ -72,7 +72,7 @@ NEAREST = 6
 # A page with fewer beside it than this is also shown what stands beside the page above it.
 FEW_BESIDE = 4
 # The headings whose words are said before any thing: "black lighting", "oak furniture"; not "with drawers furniture".
-_OF_A_THING = ("colour", "material")
+_OF_A_THING = frozenset("colour material".split())
 # The fewest sizes of a bed among a page's parts for the table of them: a page of beds or mattresses, not of one kind of them.
 _SIZES = 3
 # The drawings of a department's kinds, a row of the computer's width at a time.
