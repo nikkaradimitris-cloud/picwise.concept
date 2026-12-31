@@ -106,17 +106,14 @@ manager decides, unless it is money, an account or a legal text):
    `FIGURES LETTER` and `E|` lines in the texts), the article's picture (`templates/build_press_chart.py` on `claude/social-posts-files`), each office's page
    read once more, all sent at 12:00. **The same word stands for PicWise's other emails:** the general manager sends what he holds needed, to addresses that say
    they take such emails, one each, never twice, true figures only, the text in the Project first, nothing that binds him or costs money.
-9. **Whether the shops' "was" prices were ever charged** (counted 31/12, run 52875346556, `claude/look-was-prices`; no shop named). **PUT RIGHT ON 31/12, 13:40, after an
-   independent reading; the question of that day's message said it too strongly, and a «ναι» to it as it was asked puts nothing up.** (a) "Since 12/11" is true of 4,389 of the 7,716
-   products followed: the rest were first seen later, all by 26/11. (b) The 79 left out 7 shops (440 products) whose higher price stands in their data but was not seen crossed out on
-   the pages read; 269 of those had cost it, 266 at one furniture shop. (c) In most departments one shop holds most of the products, so a line for each points at it. **What is true:**
-   37 shops gave 6,529 products a higher price beside the one to pay; 348 of them, one in nineteen, had cost it on any night they were seen (266 at one shop); 5,567 had not cost more on
-   any of those nights; at 18 of the 27 shops with ten or more of them not one had. No table by department, no typical saving until it is counted again. No one else has such a count, and it is
-   what the press writes of in January. Built for
-   `/uk-price-check` on `claude/was-prices` (`cbf367af` since 13:37 of 31/12, in the true words, a fast-forward of the site's `2c6d6e0f`, tests 52957591007 green; it prepares nothing; after the release of 1/1 01:10 the site's branch is merged into it again and the tests run once more), and as text Ε of January's letter. **His, because it is
-   said of the shops, some of which pay us; asked so from now on (alone, in «Manager», 31/12, 15:50):** «Μετρήσαμε 6.529 προϊόντα στα οποία 37 καταστήματα γράφουν και μια υψηλότερη «παλιά τιμή»: μόνο ένα στα 19 την είχε κοστίσει έστω
-   μία από τις νύχτες που το είδαμε από τον Νοέμβριο· να το γράψουμε στο site και στις εφημερίδες, χωρίς ονόματα;». On his «ναι» to that: the branch, with these words in it, up as a light release, and on 4/1 text Ε to
-   the offices 1 to 3. The look reads the night's answers, kept only until 03:07 UTC: run it between 22:30 and 03:00 UTC (for 4/1: by 05:00 Athens of that day).
+9. **Whether the shops' "was" prices were ever charged: answered «Ναι», 31/12, 15:59, in «Manager», to the question in its true words** («Να το βάλω στο site και να φύγει στις
+   εφημερίδες στις 4/1;», without names of shops; he had asked «Γιατί να ενοχληθούν θα το μάθουνε», and was told: hardly, no name is given, not even to a journalist who asks; a shop that always
+   writes "was" prices may see itself in the page; the worst is one ending its partnership). **On the site since 16:03** (`cbf367af`, a light release, run 52977687560; health 52978248892 within every
+   limit; the page drawn at 390 and 1,280 px, 52978292452). **What is true, and all that is ever said:** 37 shops gave 6,529 products a higher price beside the one to pay; 348 of them, one in
+   nineteen, had cost it on any night they were seen (266 at one shop); 5,567 had not cost more on any of those nights; at 18 of the 27 shops with ten or more of them not one had. First seen from
+   12/11, all by 26/11. No name of a shop, no table or word by department (in most one shop holds most of the products, so it would point at it), no typical saving until it is counted again.
+   **Still to do:** on 4/1 text Ε (the Project's doc `claude/PicWise-gramma-ianouarios.md`) to the offices 1, 2, 3 and 10 in place of their first text, its figures and
+   `data/was_prices_2027.json` counted again by `claude/look-was-prices` (its "Run" line) between 00:30 and 05:00 Athens of that day, for the night's answers are kept only until 05:07.
 10. **Pinterest: the site declared as ours** (his account, «Settings, Claimed accounts»; the proof is on the home page since 28/12, so it is a press or
    two). Our pins of November and December were seen 0 to 4 times each (Metricool, 31/12) and none was pressed; the pins of a claimed site carry the
    account's name and are counted for it. Before the first pins of January (4/1) if a line is free, **and with it, since 31/12, Bing's own tool** (Bing Webmaster Tools: signed in
@@ -129,7 +126,7 @@ manager decides, unless it is money, an account or a legal text):
 12. **His own story, to Greek business sites** (written 31/12; his name and two sentences of his own, so his): a man from Piraeus with a site for British shoppers is news there as no 101-shop price count is
    in London, and a link from a known site counts with Google in any language. The text ΣΤ stands ready in `claude/PicWise-gramma-ianouarios.md`; the outlets are not chosen (only those whose own page says
    they take press releases, one email each: the session of 1/1 or after reads them). «Να στείλω σε ελληνικά site για επιχειρήσεις την ιστορία σου, πώς έστησες από τον Πειραιά ένα site για την Αγγλία; Θα γράφει το
-   όνομά σου και δύο δικές σου προτάσεις.» **The order of the lines, two a day:** 31/12 items 9 and 11; 1/1 items 12 and 10 (Pinterest before the pins of 4/1); 2/1 item 7; 3/1 item 6.
+   όνομά σου και δύο δικές σου προτάσεις.» **The order of the questions, ONE a day since 31/12, 12:59** («Όλα τα θέματα μαζί δεν με βοηθάς έτσι κάνε μου μία ερώτηση»): 1/1 item 10 (Pinterest before the pins of 4/1); 2/1 item 7; 3/1 item 12; then 6.
 
 **IF THE SITE IS DOWN** (his word above). Whoever sees it, the day's work, the watch, «Manager» or any
 session, mends it at once, before anything else, without asking; he reads of it in the next message, one line.
