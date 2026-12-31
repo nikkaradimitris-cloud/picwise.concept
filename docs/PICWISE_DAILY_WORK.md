@@ -106,12 +106,16 @@ manager decides, unless it is money, an account or a legal text):
    `FIGURES LETTER` and `E|` lines in the texts), the article's picture (`templates/build_press_chart.py` on `claude/social-posts-files`), each office's page
    read once more, all sent at 12:00. **The same word stands for PicWise's other emails:** the general manager sends what he holds needed, to addresses that say
    they take such emails, one each, never twice, true figures only, the text in the Project first, nothing that binds him or costs money.
-9. **Whether the shops' "was" prices were ever charged** (counted 31/12, run 52875346556, `claude/look-was-prices`; no shop named): at 30 shops whose
-   pages cross a higher price out, of 6,089 products followed since before Black Friday 79 had cost it on any night since 12/11, 5,433 had never
-   cost more than now, and the typical saving claimed was 38%. No one else has such a count, and it is what the press writes of in January. Built for
+9. **Whether the shops' "was" prices were ever charged** (counted 31/12, run 52875346556, `claude/look-was-prices`; no shop named). **PUT RIGHT ON 31/12, 13:40, after an
+   independent reading; the question of that day's message said it too strongly, and a «ναι» to it as it was asked puts nothing up.** (a) "Since 12/11" is true of 4,389 of the 7,716
+   products followed: the rest were first seen later, all by 26/11. (b) The 79 left out 7 shops (440 products) whose higher price stands in their data but was not seen crossed out on
+   the pages read; 269 of those had cost it, 266 at one furniture shop. (c) In most departments one shop holds most of the products, so a line for each points at it. **What is true:**
+   37 shops gave 6,529 products a higher price beside the one to pay; 348 of them, one in nineteen, had cost it on any night they were seen (266 at one shop); 5,567 had not cost more on
+   any of those nights; at 18 of the 27 shops with ten or more of them not one had. No table by department, no typical saving until it is counted again. No one else has such a count, and it is
+   what the press writes of in January. Built for
    `/uk-price-check` on `claude/was-prices` (`5a3c6039` since 11:17 of 31/12, a fast-forward of the site's `2c6d6e0f`, tests 52938153805; it prepares nothing; after the release of 1/1 01:10 the site's branch is merged into it again and the tests run once more), and as text Ε of January's letter. **His, because it is
-   said of the shops, some of which pay us:** «Μετρήσαμε 6.089 προϊόντα που 30 καταστήματα δείχνουν με έκπτωση: μόνο 79 είχαν ποτέ την παλιά τιμή από τις
-   12/11· να το γράψουμε στο site και στις εφημερίδες, χωρίς ονόματα;» in the message of 31/12. On his «ναι»: the branch up as a light release, and on 4/1 text Ε to
+   said of the shops, some of which pay us; asked so from now on:** «Μετρήσαμε 6.529 προϊόντα στα οποία 37 καταστήματα γράφουν και μια υψηλότερη «παλιά τιμή»: μόνο ένα στα 19 την είχε κοστίσει έστω
+   μία από τις νύχτες που το είδαμε από τον Νοέμβριο· να το γράψουμε στο site και στις εφημερίδες, χωρίς ονόματα;». On his «ναι» to that: the branch, with these words in it, up as a light release, and on 4/1 text Ε to
    the offices 1 to 3. The look reads the night's answers, kept only until 03:07 UTC: run it between 22:30 and 03:00 UTC (for 4/1: by 05:00 Athens of that day).
 10. **Pinterest: the site declared as ours** (his account, «Settings, Claimed accounts»; the proof is on the home page since 28/12, so it is a press or
    two). Our pins of November and December were seen 0 to 4 times each (Metricool, 31/12) and none was pressed; the pins of a claimed site carry the

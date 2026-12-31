@@ -1,6 +1,6 @@
 2026-12-31 10:48, Athens
 PicWise: δουλεύει κανονικά· η Google διάβασε ως τώρα 305 από τις 900 σελίδες μας, 42 σήμερα.
-Για σένα: Από 6.089 προϊόντα που 30 καταστήματα δείχνουν με έκπτωση, μόνο 79 είχαν έστω μία νύχτα την «παλιά τιμή» από τις 12/11· να το γράψουμε στο site και στις εφημερίδες, χωρίς ονόματα;
+Για σένα: Μετρήσαμε 6.529 προϊόντα στα οποία 37 καταστήματα γράφουν και μια υψηλότερη «παλιά τιμή»: μόνο ένα στα 19 την είχε κοστίσει έστω μία από τις νύχτες που το είδαμε από τον Νοέμβριο· να το γράψουμε στο site και στις εφημερίδες, χωρίς ονόματα;
 Για σένα: Το site έχει διεύθυνση άλλης επιχείρησης· να αγοράσεις μια δική του, με τα βήματα που σου έγραψα στο Project, και να το μεταφέρω εκεί πριν φύγουν τα γράμματα της 4/1;
 
 <!--
@@ -15,6 +15,9 @@ Its form, nothing else above this note:
            Για σένα: <one sentence he can answer with «ναι»: what, and what a «ναι» does>
   and, only for a batch of posts
            Εικόνα: <path on the branch claude/social-posts-files of the one picture that shows them all>
+
+31/12, 13:40: the first line for him was put right after the message had gone (it said 79 of 6,089 since 12/11; why: item 9 of
+«FOR HIS NEXT MESSAGE»). Whoever asks him asks it as it stands here now.
 
 The repository is public: no secret, no link, no person's name, no sum of money, no shop's address.
 -->
