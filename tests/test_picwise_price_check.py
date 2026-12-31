@@ -266,6 +266,32 @@ class PageTests(unittest.TestCase):
         # What the prices did since Black Friday is told once: above, not again under Black Friday's own figures.
         self.assertNotIn("Waiting cost little", self.words)
 
+    def test_the_was_prices_are_one_count_told_with_what_it_cannot_see(self) -> None:
+        told = lambda held: " ".join(unescape(re.sub(r"<[^>]+>", " ", price_check._was_html(held))).split())  # noqa: E731
+        held = {"from": "2026-11-12", "now": "2026-12-31", "products": 1000, "shops": 12, "charged": 20, "between": 80, "never_dearer": 900, "claimed": 35,
+                "shops_of_10": 9, "shops_none_ever": 6, "departments": [["lighting", 600, 4, 5, 45, 550, 40], ["no-such", 9, 1, 0, 0, 9, 10]]}
+        words = told(held)
+        for said in ("Did it really cost the \u201cwas\u201d price? Hardly ever, in the 7 weeks we could see. On 31 December, 12 of the UK shops PicWise reads showed 1,000 products",
+                     "Only 20 of them had cost that much on any night since 12 November", "At 6 of the 9 shops with ten or more of them, not one had cost it.",
+                     "900 had never cost more than they did that night. The typical saving claimed was 35%.", "90% never cost more than that night", "2% had cost the \u201cwas\u201d price",
+                     "Lighting 600 5 550 40%", "A shop may have charged the higher price before 12 November: this count cannot see that.", "no shop is named"):
+            with self.subTest(said=said):
+                self.assertIn(said, words)
+        self.assertNotIn("no-such", words)
+        self.assertIn("Mostly not, in the 7 weeks", told({**held, "charged": 300, "never_dearer": 620}))
+        self.assertEqual((price_check._was_html(None), price_check._was_html({"products": 0})), ("", ""))
+
+    def test_the_kept_was_prices_add_up(self) -> None:
+        kept = price_check._was_prices()
+        self.assertEqual(kept["products"], kept["charged"] + kept["between"] + kept["never_dearer"])
+        for _slug, products, _shops, charged, between, never_dearer, claimed in kept["departments"]:
+            self.assertEqual(products, charged + between + never_dearer)
+            self.assertTrue(0 < claimed < 100)
+        self.assertLessEqual(sum(line[1] for line in kept["departments"]), kept["products"])
+        self.assertLessEqual(kept["shops_none_ever"], kept["shops_of_10"])
+        self.assertLessEqual(kept["shops_of_10"], kept["shops"])
+        self.assertLess(date.fromisoformat(kept["from"]), date.fromisoformat(kept["now"]))
+
     def test_the_kept_january_figures_add_up(self) -> None:
         kept = price_check._january_sales()
         self.assertLessEqual(kept["cheaper"] + kept["dearer"], kept["products"])
