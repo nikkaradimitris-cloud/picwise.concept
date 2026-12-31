@@ -463,7 +463,8 @@ def _was_html(figures: Mapping[str, Any] | None) -> str:
         "<p>What a product cost last month says more than the price crossed out beside it. PicWise shows a fall only when it saw the higher price "
         f'itself. <a href="{escape(_GUIDANCE, quote=True)}" rel="noopener">Trading Standards\u2019 guidance</a> asks how long a product was on sale at the higher price '
         "before a shop compares with it.</p>"
-        f'<p class="pw-gp-small">Each product is counted once whatever its sizes. A shop may have charged the higher price before {since}: this count cannot see that. '
+        f'<p class="pw-gp-small">Each product is counted once whatever its sizes. The higher prices are read from each shop\u2019s own product data; a few pages of each '
+        f'were opened to see that it does cross them out. A shop may have charged the higher price before {since}: this count cannot see that. '
         "Makers\u2019 recommended prices (RRP) are not in it. One shop can make most of a department\u2019s figure. The largest chains are not among the shops PicWise reads, and no shop is named.</p></section>"
     )
 
