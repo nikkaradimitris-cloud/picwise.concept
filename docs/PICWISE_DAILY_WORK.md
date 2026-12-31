@@ -33,6 +33,9 @@ registrar Registrar.eu; no email of the registrar comes to this account): read a
 ones together, each a line or two with what is proposed; a question keeps its number until he answers it. The list
 as it stands is in the handoff («THE OPEN QUESTIONS TO HIM»): every session puts that list, never one of its own,
 and takes a question off it, with his words, the moment he answers.
+**Since 31/12, 12:59, ONE AT A TIME** (his words in «Manager», when three were put to him together: «Όλα τα θέματα μαζί δεν
+με βοηθάς έτσι κάνε μου μία ερώτηση»): «Manager» puts one question, alone, and the next only after his answer. The list is
+kept for the sessions, never shown to him.
 
 **ONE MESSAGE A DAY, AND WORK WITHOUT HIM: his words, 28/12, 19:48 and 20:00 Athens**, in his PicWise Project:
 «εργασίες είναι πολλές η κάθε μία τρέχει σε διαφορετική ώρα μου έρχονται διάφορα φορές αναφορές που είναι
