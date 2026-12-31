@@ -25,6 +25,9 @@ shops on the site are not asked again.
 
 **The server's renewal of 24/01/2027** (asked by him on 27/12 whether we had said we would pay OVHcloud one last time to keep the price data: no such word is in the records; on 25/12 he first chose to leave OVHcloud, then the same day to stay and renew it). Paid to 24/01/2027, the panel on "Automatic, every month"; it failed twice (25/11, 25/12: suspended at expiry, back whole once paid). The price history (from 12/11), the checks' ledger and the AI's paid answers live only at OVHcloud, on the server and in its daily backup. **On 21/01 the daily session reads the account's email for the coming charge and, if nothing shows it will go through, tells him (money: only he can pay); on 24/01 and 25/01 it reads that the renewal came.** Proposed to him on 27/12: a nightly copy of the price history outside OVHcloud, in a private repository of his GitHub, made only on his yes (a new repository and a new secret: his); its size measured first. **Measured 28/12** (look 52193888211, `claude/look-data-sizes`): the price history `catalogue_memory.sqlite` 268 MB, 58 MB gzipped; the checks' folder 137 MB; the photos' checks 175 MB, 9 MB gzipped: each file under GitHub's 100 MB once compressed, so a release asset replaced each night in a private repository (not a commit a night, which would grow the repository by every copy) holds it; the server's token to it is the secret his yes gives.
 
+**The domain subby.cloud ends 06/11/2027** (its registry, read 31/12 by `deployment/server/look_domain.py` on `claude/look-live`: registered 06/11/2025, renewed 26/10/2026,
+registrar Registrar.eu; no email of the registrar comes to this account): read again on 1/10/2027.
+
 **His word on questions, 26/12, 14:16 Athens:** «μου όμως της ερωτήσεις με τη μορφή λίστας για να μπορώ να
 τις έχω μαζεμένες και να τις απαντάω μία-μία». Whatever waits for him is put as one numbered list, all the open
 ones together, each a line or two with what is proposed; a question keeps its number until he answers it. The list
@@ -92,7 +95,9 @@ manager decides, unless it is money, an account or a legal text):
    behind its switch, off, in the site's code. Its words, its look and one sentence of the privacy page are his: «Η ειδοποίηση
    πτώσης τιμής που ζήτησες στις 9/12 είναι έτοιμη· να ανάψει, με μία πρόταση στη σελίδα απορρήτου;», on a day with a line
    free, from 31/12; its picture is what `tools/try_price_drops_notice.py` draws, the sentence is in
-   `docs/PICWISE_PRICE_DROP_NOTICE_SPEC.md`, 4. On his «ναι»: `"on": true` in `data/price_drops_switch.json` and the sentence.
+   `docs/PICWISE_PRICE_DROP_NOTICE_SPEC.md`, 4. **Ready since 31/12 on `claude/price-drops-on`** (the switch on, the sentence in the privacy and the cookie page
+   with the day beside them, the tests; it prepares nothing); its picture for him: `2026-12-31-notice/price_drops_notice.png` on `claude/social-posts-files`. In the
+   message of 31/12. On his «ναι»: the site's branch merged into it, the day of the two pages put right, the tests green, up as a light release.
 8. Answered on 30/12, 10:27, before it was asked: January's figures as an email to British editorial offices on 4/1, 12:00, once
    each (**nine since 31/12**, the first three and six more whose own pages say they take press releases; the texts, one for each trade, and the reply
    if one answers: the Project's doc `claude/PicWise-gramma-ianouarios.md`). His word: «Στείλε τα e-mail που θέλεις όπου πιστεύεις ότι χρειάζεται».
@@ -190,6 +195,9 @@ products of 101 shops; 15 of 15 pages and 12 of 12 searches the same; health 518
 limit, 91 pages answered).
 
 **The order, the first not done first:**
+
+(Read with this since 31/12: hardly anybody comes yet, some 40 pages a day with our own looks among them and nine showings on Google in a week. So of what
+follows, what brings people, the pages Google has still to read, the letters to the press and his accounts, comes before what makes better what they find.)
 
 1. **A shop that pays comes in by itself** (question (4) of 25/12, answered by the role). Built and
    tried on 25/12 (`4d21121` to `4c2049e`; `picwise_providers.joined_shops`), its switch on
@@ -308,6 +316,9 @@ limit, 91 pages answered).
 7. **The next round of applications at Awin,** when step 1 is on the site and step 3 counts 200
    visits a week: his yes is given (25/12). Of the 67 answers to the first, 54 were no, and by his
    rule of 21/11 a shop that says no leaves the site: so not before.
+8. **A second network, for the shops Awin's programmes refuse us at** (written 31/12, not looked into yet): Skimlinks and Sovrn pay for a link to any shop of
+   theirs after one approval of the site, for a part of the commission. Read their terms (whether a site with Awin's own feeds may use them, what they ask of a
+   site) when 200 visits a week come; the account, the disclosure's words and the money are his.
 
 No paid advertising: his rule (never a campaign), and 84.5% of the products would earn nothing.
 
