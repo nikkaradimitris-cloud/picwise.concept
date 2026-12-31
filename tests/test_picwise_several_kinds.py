@@ -182,6 +182,14 @@ class SeveralKindsTests(_FeedMixin, unittest.TestCase):
             with self.subTest(query=query):
                 self.assertFalse(resolve_live_search(query).provider_feed_selected_products)
 
+    def test_what_a_knife_is_called_by_names_no_other_thing(self) -> None:
+        # "Snap off knife" and "retractable knife" are utility knives since this branch, and "snap on drill" had lost its 146 drills to it (look 206).
+        self._serve(_kettles())
+        for query, word in (("snap on kettle", "snap"), ("retractable kettle", "retractable")):
+            with self.subTest(query=query):
+                found = resolve_live_search(query)
+                self.assertEqual((len(found.provider_feed_selected_products), found.provider_feed_unmatched_query_terms), (4, (word,)))
+
     def test_whose_name_is_in_a_search_and_what_is_asked_of_it(self) -> None:
         for search, found in (
             ("The North Face jacket", ("The North Face", "jacket")),
