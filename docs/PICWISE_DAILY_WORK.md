@@ -119,7 +119,7 @@ manager decides, unless it is money, an account or a legal text):
 11. **An address of PicWise's own** (written 31/12; money and an account: his). The name, what is known of it, his two steps and ours, and the last changes ready as a patch are in the
    Project's doc `claude/PicWise-diki-mas-diefthinsi.md`, not here: this repository is read by anyone, and the name is not ours until he has bought it. He chose the sub-domain on 30/10 and 11/11,
    before the site was open to Google, and said that the name may change «αν αντιμετωπίσουμε πρόβλημα». Since then: hardly anybody comes; the letters of 4/1 carry the address to editors;
-   56 of Awin's 69 answers to our applications were no, and a shop looks at the address first: today's is that of another business, on an ending that says no country. Now a move costs nearly
+   58 of Awin's 71 answers to our applications were no, and a shop looks at the address first: today's is that of another business, on an ending that says no country. Now a move costs nearly
    nothing (9 showings in Google a week); later it costs positions (Google's page on moving a site: "a few weeks for most pages to move", the ranking may move meanwhile, the redirects kept
    at least a year). **In the message of 31/12, once; a «όχι» closes it for good.** The code: `claude/own-address` (`9c2ad288`, tests green 52894734126; from `claude/light-3112b` at `7c1ba9c8`; it
    prepares nothing): the site's address is said in one file, `data/site_address.json`, and an address named there as an earlier one sends each page to the same page of the new; while none is
