@@ -53,14 +53,15 @@ class AgesTests(_FeedMixin, unittest.TestCase):
                 self.assertEqual(said_ages(text), ages)
 
     def test_what_says_that_it_suits_the_age_is_the_answer(self) -> None:
-        thing = lambda title, text="": SimpleNamespace(title=title, raw={"description": text})  # noqa: E731
+        thing = lambda title, text="": SimpleNamespace(title=title, raw={"description": text}, provider_key="feed", provider_product_id=title)  # noqa: E731
+        shown = lambda *things: [{"provider_key": "feed", "provider_product_id": one.title} for one in things]  # noqa: E731
         small, older, silent = [thing(f"Bear {i}", "Ages 3+") for i in range(8)], [thing("Figure", "Ages 14+"), thing("Bricks", "Age: 9-12 years")], [thing("Ball")]
         with for_an_age(3) as asked:
             self.assertEqual(suited_to_the_age(small + older + silent), small)
-            self.assertTrue(asked.matched)
+            self.assertTrue(asked.said_by(shown(*small[:4])))
+            self.assertFalse(asked.said_by(shown(*small[:3], *silent)) or asked.said_by([]))
             # Too few that say so: only what says it is for older children goes.
             self.assertEqual(suited_to_the_age(small[:2] + older + silent), small[:2] + silent)
-            self.assertFalse(asked.matched)
         for years in (None, 40):
             with self.subTest(years=years), for_an_age(years):
                 self.assertEqual(suited_to_the_age(small + older + silent), small + older + silent)

@@ -487,7 +487,7 @@ def resolve_live_search(
         full = wanted
     with for_the_search(full), for_an_age(years) as asked_age:
         found = _resolve_live_search(full, shown=shown, min_price=min_price, max_price=max_price, fitting_for=fitting_for)
-    if age and not (asked_age is not None and asked_age.matched):
+    if age and not (asked_age is not None and asked_age.said_by(list(found.provider_feed_selected_products))):
         asked_of_the_buying = (*asked_of_the_buying, age)
     if asked_of_the_buying and found.provider_feed_selected_products:
         found = replace(

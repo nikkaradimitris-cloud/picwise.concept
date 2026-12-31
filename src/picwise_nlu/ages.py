@@ -106,8 +106,15 @@ _ENOUGH = 8
 
 
 class _Asked:
+    """A child's age that is asked for, and the products found to say that they suit it."""
+
     def __init__(self, years: int) -> None:
-        self.years, self.matched = years, False
+        self.years = years
+        self.suited: set[tuple[str, str]] = set()
+
+    def said_by(self, shown: list[dict[str, Any]]) -> bool:
+        """Do the products a page shows all say so? Of the kinds tried for one search each has an answer of its own."""
+        return bool(shown) and all((str(product.get("provider_key") or ""), str(product.get("provider_product_id") or "")) in self.suited for product in shown)
 
 
 _FOR_AN_AGE: ContextVar[_Asked | None] = ContextVar("picwise_answer_for_an_age", default=None)
@@ -115,7 +122,7 @@ _FOR_AN_AGE: ContextVar[_Asked | None] = ContextVar("picwise_answer_for_an_age",
 
 @contextmanager
 def for_an_age(years: int | None) -> Iterator[_Asked | None]:
-    """The answers made inside are for a child of so many years; `matched` is then whether the products themselves say that they suit it."""
+    """The answers made inside are for a child of so many years; what is given back knows then which products say that they suit it."""
     asked = _Asked(years) if years is not None and years <= _A_CHILD_UNTIL else None
     token = _FOR_AN_AGE.set(asked)
     try:
@@ -132,7 +139,6 @@ def suited_to_the_age(products: list[Any]) -> list[Any]:
     said = [said_ages(f"{product.title}. {(product.raw if isinstance(product.raw, dict) else {}).get('description') or ''}") for product in products]
     suited = [product for product, ages in zip(products, said) if ages is not None and _suits(ages, asked.years)]
     if len(suited) >= _ENOUGH:
-        asked.matched = True
+        asked.suited.update((str(product.provider_key or "").strip(), str(product.provider_product_id or "").strip()) for product in suited)
         return suited
-    asked.matched = False
     return [product for product, ages in zip(products, said) if ages is None or ages[0] <= asked.years]
