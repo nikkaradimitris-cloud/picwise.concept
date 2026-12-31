@@ -174,6 +174,7 @@ def main(root: str, memory: str, folder: str) -> int:
                 "shops_none_ever": sum(1 for count in big if not count["charged"])}
 
     lengths = [len(one[5]) for *_x, one in whole]
+    print("the first night of each:", " ".join(f"{night[5:]}:{count}" for night, count in sorted(Counter(nights[min(one[5])] for *_x, one in whole).items())))
     print("nights each was seen on: the middle", middle(lengths), "the fewest", min(lengths, default=0), "the most", max(lengths, default=0))
     figures = told("ALL", whole)
     told("without car tyres", [line for line in whole if line[0] != apart])
@@ -198,7 +199,12 @@ def main(root: str, memory: str, folder: str) -> int:
             mine = [one for _name, held_by, _way, one in whole if held_by == shop]
             picked = mine[::max(1, len(mine) // 3)][:3]
             sample.append({"number": number, "trade": Counter(name for name, _way, _cut in found).most_common(1)[0][0], "pages": [[rows[one[0]].address, one[3], one[4]] for one in picked if rows[one[0]].address]})
-        Path(os.environ["SAMPLE"]).write_text(json.dumps([shop for shop in sample if shop["pages"]]), encoding="utf-8")
+        numbers = {shop: number for number, (shop, _found) in enumerate(sorted(shops.items(), key=lambda item: -len(item[1])), 1)}
+        slug_of = {name: slug for slug, name in names.items()}
+        Path(os.environ["SAMPLE"]).write_text(json.dumps({
+            "from": nights[0], "now": nights[-1], "read": len(said), "shops_read": len(pages_of), "marked": marked, "shops_marked": len(marked_of),
+            "shops": [shop for shop in sample if shop["pages"]],
+            "products": [[numbers[shop], slug_of.get(name, ""), way, one[3], one[4], nights[min(one[5])]] for name, shop, way, one in whole]}), encoding="utf-8")
     at_it = [sum(1 for price in one[5].values() if moved(price, one[4]) <= 0) for _name, _shop, way, one in whole if way == "charged"]
     print("of those at the \"was\" price on some night, the nights at it: the middle", middle(at_it), "| on 7 or more", sum(1 for count in at_it if count >= 7), "| on 28 or more", sum(1 for count in at_it if count >= 28))
     shares = sorted((marked_of[shop] / pages_of[shop] for shop in pages_of if pages_of[shop] >= 20), reverse=True)

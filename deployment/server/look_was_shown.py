@@ -5,7 +5,8 @@
 `compare_at_price` is what a shop writes in its product's data; what a visitor reads is the page. Of up to three products of each
 shop counted, the page is asked once, as the checks' bot asks it (its name, its robots.txt, one request at a time a shop, 3 seconds
 apart), and the higher price is looked for in the text a visitor sees: crossed out or not, and the words beside it ("was", "RRP",
-"regular price", "save"). The public log says a shop's number and trade, never its name, an address or a product's title: of the
+"regular price", "save"). Then the figures of the shops whose pages do show it, a maker's recommended price (RRP) apart: what the
+site's page may tell (`FILE`). The public log says a shop's number and trade, never its name, an address or a product's title: of the
 words beside a price only those of `WORDS` are printed. Always exits 0.
 """
 from __future__ import annotations
@@ -14,11 +15,13 @@ import json
 import re
 import sys
 import time
+import urllib.error
+import urllib.request
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from html.parser import HTMLParser
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import quote, unquote, urlsplit, urlunsplit
 
 WORDS = frozenset("""was rrp r.r.p srp msrp regular price prices sale save saving savings saved off now from compare compared at list original originally retail recommended
  unit tax vat inc included incl ex you old usual usually previous previously before discount discounted reduced clearance offer deal today only our per special final
@@ -88,47 +91,89 @@ def shown(page: str, was: int) -> tuple[str, str, str]:
     return ("in its data only" if amount.search(page) or re.search(rf"(?<!\d){was}(?!\d)", page) else "not there"), "", ""
 
 
+RECOMMENDED = re.compile(r"(?:\brrp\b|r\.r\.p|\bmsrp\b|\bsrp\b|recommended)", re.I)
+
+
+def fetch(url: str, limit: int, agent: str) -> tuple[int, bytes, str]:
+    """One page as the checks' bot asks it, for the United Kingdom: a shop that sells abroad shows another money to a visitor from there."""
+    parts = urlsplit(url)
+    plain = urlunsplit((parts.scheme, parts.netloc, quote(unquote(parts.path), safe="/%:@!$&'()*+,;=~-._"), quote(unquote(parts.query), safe="=&%:@!$'()*+,;~-._/?"), ""))
+    request = urllib.request.Request(plain, headers={"User-Agent": agent, "Accept": "text/html,application/xhtml+xml;q=0.9,*/*;q=0.5", "Accept-Language": "en-GB,en;q=0.8", "Cookie": "localization=GB; cart_currency=GBP"})
+    try:
+        with urllib.request.urlopen(request, timeout=30) as response:
+            return response.status, response.read(limit), response.headers.get("Content-Type", "")
+    except urllib.error.HTTPError as error:
+        return error.code, b"", ""
+    except Exception as error:  # noqa: BLE001 - no answer: told by its kind
+        return 0, type(error).__name__.encode(), ""
+
+
 def main(root: str, sample: str) -> int:
     sys.path[:0] = [root, str(Path(root) / "src"), str(Path(root) / "deployment" / "bot")]
     import shop_catalogue_test as look
-    import shop_checks_bot as bot
 
-    shops = json.loads(Path(sample).read_text(encoding="utf-8"))
+    held = json.loads(Path(sample).read_text(encoding="utf-8"))
+    shops = held["shops"]
 
-    def ask(shop: dict) -> list[str]:
-        lines, rules = [], []
+    def ask(shop: dict) -> list[tuple[str, str]]:
+        """What each page asked of a shop shows: ("was", "rrp", "not seen", "not asked"), and its line."""
+        told, rules, name = [], [], f"shop {shop['number']}|{shop['trade']}"
         for at, (address, now, was) in enumerate(shop["pages"]):
             parts = urlsplit(address)
             if not at:
-                robots = bot.fetch(f"{parts.scheme}://{parts.netloc}/robots.txt", 500 * 1024)
-                if robots.status == 200:
-                    rules, _delay = look.robots_rules(bot._text(robots))
-                elif robots.status not in (404, 410):
-                    return [f"shop {shop['number']}|{shop['trade']}|robots.txt answered {robots.status or robots.error}: not asked"]
+                status, body, _kind = fetch(f"{parts.scheme}://{parts.netloc}/robots.txt", 500 * 1024, look.USER_AGENT)
+                if status == 200:
+                    rules, _delay = look.robots_rules(body.decode("utf-8", "replace"))
+                elif status not in (404, 410):
+                    return [("not asked", f"{name}|robots.txt answered {status or body.decode()}: not asked")]
             if not look.robots_allows(rules, parts.path or "/"):
-                lines.append(f"shop {shop['number']}|{shop['trade']}|not allowed by its robots.txt")
+                told.append(("not asked", f"{name}|not allowed by its robots.txt"))
                 continue
             time.sleep(3)
-            answer = bot.fetch(address, 6 * 1024 * 1024)
-            if answer.status != 200:
-                lines.append(f"shop {shop['number']}|{shop['trade']}|answered {answer.status or answer.error}")
+            status, body, _kind = fetch(address, 6 * 1024 * 1024, look.USER_AGENT)
+            if status != 200:
+                told.append(("not asked", f"{name}|answered {status or body.decode()}"))
                 continue
-            page = bot._text(answer)
+            page = body.decode("utf-8", "replace")
             how, words, tag = shown(page, was)
-            today = shown(page, now)[0]
-            lines.append(f"shop {shop['number']}|{shop['trade']}|was {was / 100:.2f} now {now / 100:.2f}|{how}|{words}|{tag}|now: {today}")
-        return lines
+            beside = words.split("[WAS]")
+            near = " ".join((beside[0].split()[-5:] + beside[-1].split()[:3])) if words else ""
+            seen = how == "crossed out" or (how == "plain" and re.search(r"original|was|regular|before|save|sale", near, re.I))
+            verdict = "rrp" if seen and RECOMMENDED.search(near) else "was" if seen else "not seen"
+            told.append((verdict, f"{name}|was {was / 100:.2f} now {now / 100:.2f}|{verdict}|{how}|{words}|{tag}|now: {shown(page, now)[0]}"))
+        return told
 
     with ThreadPoolExecutor(8) as pool:
-        told = list(pool.map(ask, shops))
-    ways, by_shop = Counter(), Counter()
-    for shop, lines in zip(shops, told):
-        for line in lines:
+        answers = list(pool.map(ask, shops))
+    verdict_of = {}
+    for shop, told in zip(shops, answers):
+        for _verdict, line in told:
             print(line)
-        hows = [line.split("|")[3] for line in lines if line.count("|") >= 6]
-        ways.update(hows)
-        by_shop[("crossed out" if "crossed out" in hows else "plain" if "plain" in hows else "in its data only" if "in its data only" in hows else "not there" if hows else "not read")] += 1
-    print("FIGURES SHOWN", json.dumps({"pages": dict(ways), "shops": dict(by_shop)}))
+        said = Counter(verdict for verdict, _line in told)
+        verdict_of[shop["number"]] = "rrp" if said["rrp"] else "was" if said["was"] else "not seen" if said["not seen"] else "not asked"
+    print("the shops:", dict(Counter(verdict_of.values())), "| their products:", dict(Counter(verdict_of.get(line[0], "not asked") for line in held["products"])))
+
+    def figures(lines: list) -> dict:
+        by_shop: dict = {}
+        for number, _slug, way, *_rest in lines:
+            by_shop.setdefault(number, Counter())[way] += 1
+        ways = Counter(line[2] for line in lines)
+        claimed = sorted(100 * (was - now) / was for _number, _slug, _way, now, was, _first in lines)
+        big = [count for count in by_shop.values() if sum(count.values()) >= 10]
+        return {"products": len(lines), "shops": len(by_shop), "charged": ways["charged"], "between": ways["between"], "never_dearer": ways["never dearer"], "claimed": round(claimed[len(claimed) // 2]) if claimed else 0,
+                "first_shop": max((sum(count.values()) for count in by_shop.values()), default=0), "shops_of_10": len(big), "shops_none_ever": sum(1 for count in big if not count["charged"])}
+
+    for verdict in ("was", "rrp", "not seen", "not asked"):
+        print("FIGURES", verdict, json.dumps(figures([line for line in held["products"] if verdict_of.get(line[0], "not asked") == verdict])))
+    told = [line for line in held["products"] if verdict_of.get(line[0]) == "was"]
+    lines = []
+    for slug in sorted({line[1] for line in told} - {""}):
+        mine = figures([line for line in told if line[1] == slug])
+        print(f"  {slug}: {json.dumps(mine)}")
+        if mine["products"] >= 50 and mine["shops"] >= 2:
+            lines.append([slug, mine["products"], mine["shops"], mine["charged"], mine["between"], mine["never_dearer"], mine["claimed"]])
+    # The page's own file, ready to be kept as it is (`data/was_prices_2027.json`, its `about` and `run` apart).
+    print("FILE", json.dumps({"from": held["from"], "now": held["now"], **figures(told), "departments": sorted(lines, key=lambda line: -line[1])}))
     return 0
 
 

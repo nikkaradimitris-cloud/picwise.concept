@@ -3,7 +3,7 @@
 # It reads the checks' answers of the night, which are kept until the night is recorded (03:07 UTC): run it between 22:30 and
 # 03:00 UTC. The key is removed from the runner before anything is read, the copies after. The repository is public.
 #
-# Run: 2, 31/12: how the shops' own pages show the higher price: crossed out, "was", "RRP"
+# Run: 3, 31/12: the figures of the shops whose pages show the higher price crossed out, a maker's recommended price apart
 name: The "was" prices against the memory (read-only)
 on:
   push:
