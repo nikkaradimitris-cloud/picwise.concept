@@ -937,7 +937,9 @@ could not ask well, "vitamins" showed perfume, and "quilt cover" and "car cover"
     of what was left out. A word that names its kind only alone asks nothing beside others: a "bbq cover" is not asked "Did you mean: phone case?".
 44. **A maker the shops have nothing of, its name alone, is answered with the thing it is known for** (`makers_elsewhere`): "casio" with the watches there
     are, "dyson" with the vacuum cleaners, and the note "PicWise could not match: casio", as "casio watch" already was. Only when the search has
-    found nothing; never for the name of a shop, nor for one that is a word or another maker's line ("omega", "ninja").
+    found nothing; never for the name of a shop, nor for one that is a word or another maker's line ("omega", "ninja"). A maker's name of everyday words is its own
+    beside a thing (`maker_beside`): "north face jacket", "river island dress" and "hugo boss t shirt" show the jackets, dresses and T-shirts there are, with the note
+    "could not match: north face", as "canada goose jacket" did; a "life jacket" is still no jacket, a "diesel heater" no maker's.
 45. **A line of products is no thing** (`_select_products_by_words`): the last word of a search names what it is for only where one in four of the products
     that say every word of it is that thing. "Michelin pilot sport 4" and "goodyear eagle f1" ended on "No products found", a pair of headphones
     being called "... Sport", with 230 of these tyres in stock; "draper expert" showed one in seven of its tools. They are answered with the

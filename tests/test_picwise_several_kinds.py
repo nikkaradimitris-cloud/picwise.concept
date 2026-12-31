@@ -158,6 +158,44 @@ class SeveralKindsTests(_FeedMixin, unittest.TestCase):
             with self.subTest(query=query):
                 self.assertFalse(resolve_live_search(query).provider_feed_selected_products)
 
+    def test_a_maker_s_name_of_everyday_words_is_its_own_beside_a_thing(self) -> None:
+        # "North face jacket" and "hugo boss t shirt" ended on "No products found": a "face" and a "boss" are words a jacket cannot explain.
+        self._serve([*_kettles(), *_STOCK])
+        for query, thing, said in (
+            ("north face kettle", "Kettle", "north face"),
+            ("Kettle by Ted Baker", "Kettle", "ted baker"),
+            ("the north face mens watch", "Watch", "the north face"),
+            ("hugo boss mens watch", "Watch", "hugo boss"),
+            ("diesel mens watch", "Watch", "diesel"),
+        ):
+            with self.subTest(query=query):
+                page = _call("/search", {"q": query})
+                cards = [_text(card) for card in _cards(page)]
+                self.assertEqual(len(cards), 4)
+                self.assertTrue(all(thing in card for card in cards), cards)
+                self.assertIn(f"PicWise could not match: {said}", _text(page))
+        # A word of its own is no maker's before what is not worn, and a word that is no maker's is as unexplained as it was.
+        for query in ("diesel kettle", "gap kettle", "face kettle", "island mens watch", "north face wardrobe"):
+            with self.subTest(query=query):
+                self.assertFalse(resolve_live_search(query).provider_feed_selected_products)
+
+    def test_whose_name_is_in_a_search_and_what_is_asked_of_it(self) -> None:
+        for search, found in (
+            ("The North Face jacket", ("The North Face", "jacket")),
+            ("dress by ted baker", ("ted baker", "dress")),
+            ("Jack & Jones jeans", ("Jack & Jones", "jeans")),
+            ("victorias secret perfume", ("victorias secret", "perfume")),
+            ("diesel jeans", ("diesel", "jeans")),
+            ("diesel heater", ("", "")),
+            ("sea salt grinder", ("", "")),
+            ("life jacket", ("", "")),
+            ("casio watch", ("", "")),
+            ("river island", ("", "")),
+            ("", ("", "")),
+        ):
+            with self.subTest(search=search):
+                self.assertEqual(makers_elsewhere.maker_beside(search), found)
+
     def test_a_maker_with_a_model_the_shops_do_not_have_shows_what_is_nearest_of_it(self) -> None:
         # "Dell xps" and "hankook kinergy 4s2" ended on an empty page with 40 and 90 of their makers' products in stock (30 December 2026).
         self._serve([*_STOCK, *(_row(60 + i, f"Meadow Rope Bracelet {i}", "Bracelets", 12 + i) for i in range(1, 4)),
