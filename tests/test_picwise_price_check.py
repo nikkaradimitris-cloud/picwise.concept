@@ -280,7 +280,7 @@ class AddressTests(unittest.TestCase):
         with patch.dict(price_check._KEPT, {"when": WHEN if check else None, "check": check}), patch(
             "picwise_providers.state.loaded_prepared_at", return_value=WHEN
         ), patch("picwise_app.routes.home_store_on", return_value=True):
-            for path in ("/uk-price-check", "/sitemap.xml", "/about"):
+            for path in ("/uk-price-check", "/sitemap.xml", "/about", "/new-pages.xml"):
                 said: list[str] = []
                 body = b"".join(app({"REQUEST_METHOD": "GET", "PATH_INFO": path, "QUERY_STRING": "", "wsgi.url_scheme": "https",
                                      "SERVER_NAME": "localhost", "SERVER_PORT": "443", "wsgi.input": io.BytesIO(b"")},
@@ -294,6 +294,13 @@ class AddressTests(unittest.TestCase):
         self.assertIn("UK price check: the last 30 nights", site["/uk-price-check"][1])
         self.assertIn("/uk-price-check</loc><lastmod>2026-12-28</lastmod>", site["/sitemap.xml"][1])
         self.assertIn('href="/uk-price-check"', site["/uk-price-check"][1])
+        # First in the feed that search engines are told of, by the title and the words of the page, with the night of its figures.
+        entry = re.search(r"<entry>(.*?)</entry>", site["/new-pages.xml"][1], re.S).group(1)
+        self.assertIn("<id>https://picwise.subby.cloud/uk-price-check</id>", entry)
+        self.assertIn("<updated>2026-12-28T00:00:00Z</updated>", entry)
+        title = re.search(r"<title>(.*?)</title>", site["/uk-price-check"][1]).group(1)
+        self.assertIn(f"<title>{title}</title>", entry)
+        self.assertNotIn("/uk-price-check", self._site(None)["/new-pages.xml"][1])
 
     def test_a_search_for_the_sales_leads_here(self) -> None:
         for query, there in (("january sales", True), ("Boxing Day sale", True), ("deals", True), ("sofa sale", False), ("sale", True), ("sail", False)):

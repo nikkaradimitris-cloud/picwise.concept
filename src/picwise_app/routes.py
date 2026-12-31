@@ -40,7 +40,7 @@ from picwise_search.price_words import asked  # noqa: E402
 from picwise_surface.category_facts import last_changed  # noqa: E402
 from picwise_surface.category_pages import PREFIX, batches_told, department_href_of, indexed_paths, indexed_paths_of, open_page  # noqa: E402
 from picwise_surface.category_view import feed_rows, render_category_page  # noqa: E402
-from picwise_surface.price_check import asks_for_a_sale, current_price_check, price_check_now, render_price_check  # noqa: E402
+from picwise_surface.price_check import asks_for_a_sale, current_price_check, price_check_now, price_check_row, render_price_check  # noqa: E402
 from picwise_surface import price_drops  # noqa: E402
 from picwise_surface.seo import (  # noqa: E402
     GOOGLE_PROOF_PATH,
@@ -185,8 +185,8 @@ def answer(environ: dict[str, object], start_response: StartResponse, local_app:
             body = sitemap_xml(paths, last_changed(), whole=False).encode("utf-8")
             return _response("200 OK", "application/xml; charset=utf-8", body, start_response)
 
-    if path == NEW_PAGES_PATH and declares_to_google() and home_store_on() and (feed := new_pages_xml(feed_rows())):
-        # The same pages as a feed, the ones opened last first, whose hub is told when it changes.
+    if path == NEW_PAGES_PATH and declares_to_google() and home_store_on() and (feed := new_pages_xml([*price_check_row(), *feed_rows()])):
+        # The same pages as a feed, the ones opened last first after the night's price check, whose hub is told when it changes.
         return _response("200 OK", "application/atom+xml; charset=utf-8", feed.encode("utf-8"), start_response)
 
     if path == PRICE_CHECK_PATH and home_store_on() and (check := price_check_now()) is not None:

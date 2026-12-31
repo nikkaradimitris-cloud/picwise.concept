@@ -483,6 +483,32 @@ def _fall_html(fall: Fall) -> str:
     )
 
 
+def _title_and_description(check: PriceCheck) -> tuple[str, str]:
+    """What the page is called and what it holds, in its own figures: January's while its sales are on."""
+    january = _january_sales()
+    if _sales_are_on(january, check.night):
+        whole = int(january["products"])
+        return _JANUARY_TITLE, (
+            f"On {_day('now', january)}, {_share(int(january['cheaper']), whole)} of {whole:,} products in {int(january['shops']):,} UK shops cost less than on "
+            f"Black Friday and {_share(int(january['dearer']), whole)} cost more. What prices did in the last 30 nights, counted every night."
+        )
+    return _TITLE, (
+        f"{check.down:,} prices came down and {check.up:,} went up among {check.products:,} products in {check.shops:,} UK shops, "
+        f"{check.night.day} {check.night:%B %Y}. Counted every night."
+    )
+
+
+def price_check_row() -> list[tuple[str, str, str, date]]:
+    """The page's place in the feed that tells search engines of the site's pages (`category_view.feed_rows`): its figures are new every night, and
+    Google's reader, which takes the feed when its hub is told, had last read it on 28 December, before January's question was its title. None
+    while it is not worked out."""
+    check = current_price_check()
+    if check is None:
+        return []
+    title, description = _title_and_description(check)
+    return [(PRICE_CHECK_PATH, f"{title} — PicWise", description, check.night)]
+
+
 def render_price_check(check: PriceCheck) -> str:
     """The page, of tonight's price check."""
     day = f"{check.night.day} {check.night:%B %Y}"
@@ -492,18 +518,8 @@ def render_price_check(check: PriceCheck) -> str:
     )
     falls = "".join(_fall_html(fall) for fall in check.falls)
     more = "more prices went up than came down" if check.up > check.down else "more prices came down than went up"
-    january = _january_sales()
-    sales = _january_html(january, check.night)
-    title, description = _TITLE, (
-        f"{check.down:,} prices came down and {check.up:,} went up among {check.products:,} products in {check.shops:,} UK shops, {day}. Counted every night."
-    )
-    if sales and _sales_are_on(january, check.night):
-        title = _JANUARY_TITLE
-        whole = int(january["products"])
-        description = (
-            f"On {_day('now', january)}, {_share(int(january['cheaper']), whole)} of {whole:,} products in {int(january['shops']):,} UK shops cost less than on "
-            f"Black Friday and {_share(int(january['dearer']), whole)} cost more. What prices did in the last 30 nights, counted every night."
-        )
+    sales = _january_html(_january_sales(), check.night)
+    title, description = _title_and_description(check)
     main = (
         '<div class="pw-gp"><nav class="pw-gp-crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li>'
         '<li aria-current="page">UK price check</li></ol></nav>'
