@@ -43,9 +43,19 @@ def main(root: str) -> int:
     found: dict[str, list[str]] = defaultdict(list)
     as_what: dict[str, Counter] = defaultdict(Counter)
     seen = 0
+    mixed: dict[tuple[str, str], list[str]] = defaultdict(list)
     for product, kinds, condition in zip(held.products, held.kinds, held.non_new):
         real = {kind for kind in kinds if not kind.startswith("__")}
-        if condition or real & closed:
+        if condition:
+            continue
+        if real & closed:
+            # Held as a kind the list closes and an open one beside it, so it stayed: which of the two its title says.
+            said_words = " " + " ".join(normalize_understanding_text(re.split(r"\s[-\u2013\u2014|]\s", str(product.title or ""))[0]).split()) + " "
+            says = {kind for name, kinds_named in by_name.items() if f" {' '.join(name)} " in said_words for kind in kinds_named}
+            if not says & (real - closed):
+                raw = product.raw or {}
+                mixed[(",".join(sorted(real & closed)), ",".join(sorted(real - closed)) or "-")].append(
+                    f"{str(product.title)[:90]} [{str(product.merchant_name if hasattr(product, 'merchant_name') else raw.get('merchant_name') or '?')[:20]}] says {','.join(sorted(says)) or 'none'} | {','.join(sorted(k for k in kinds if k.startswith('__')))}")
             continue
         seen += 1
         words = normalize_understanding_text(re.split(r"\s[-\u2013\u2014|]\s", str(product.title or ""))[0]).split()
@@ -65,6 +75,11 @@ def main(root: str) -> int:
                     at += size - 1
                     break
             at += 1
+    print("held as a closed kind and an open one, the title saying no open one:", sum(map(len, mixed.values())), "of", len(mixed), "pairs")
+    for (shut, open_), texts in sorted(mixed.items(), key=lambda pair: -len(pair[1])):
+        print(f"M|{shut}|{open_}|{len(texts)}")
+        for text in list(dict.fromkeys(texts))[:6]:
+            print("   ", text)
     print("products looked at", seen, "| titles that say a closed kind and are held as others", sum(map(len, found.values())), "of", len(found), "kinds")
     for kind, texts in sorted(found.items(), key=lambda pair: -len(pair[1])):
         distinct = list(dict.fromkeys(texts))
