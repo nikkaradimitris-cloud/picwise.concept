@@ -1,7 +1,7 @@
 # What a visitor reads on the live site, asked from GitHub's runner: before and after a release. Read-only; no key, no
 # server, no shop's link. Run again: change the "Run" line and push claude/look-live.
 #
-# Run: 2026-12-31 11:52 Athens: the pages as an iPhone and a Mac draw them (WebKit)
+# Run: 2026-12-31 11:56 Athens: do the pictures asked for near the screen come in time on an iPhone (the home page, a list, a department)
 name: The live site, as a visitor reads it (read-only)
 on:
   push:
@@ -18,4 +18,4 @@ jobs:
         with:
           persist-credentials: false
       - run: >-
-          python3 deployment/server/look_shots.py "webkit" "390:/" "390:/uk-price-check" "390:/uk/furniture/" "390:/uk/winter-tyres/" "1280:/" "1280:/uk/tools/" "1280:/uk/black-pendant-lights/"
+          python3 deployment/server/look_lazy.py webkit / /uk/oak-tables/ /uk/furniture/
