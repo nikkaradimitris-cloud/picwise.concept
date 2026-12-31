@@ -1,7 +1,7 @@
 # What a visitor reads on the live site, asked from GitHub's runner: before and after a release. Read-only; no key, no
 # server, no shop's link. Run again: change the "Run" line and push claude/look-live.
 #
-# Run: 2026-12-31 11:15 Athens: more kinds of page as they are drawn: tyres, laptops, a tablet, a search that finds nothing, the shops
+# Run: 2026-12-31 11:28 Athens: what there is to press on a search and on a page of a kind
 name: The live site, as a visitor reads it (read-only)
 on:
   push:
@@ -18,4 +18,4 @@ jobs:
         with:
           persist-credentials: false
       - run: >-
-          python3 deployment/server/look_shots.py "390:/uk/winter-tyres/" "390:/uk/laptops/" "768:/uk/oak-tables/" "768:/" "390:/search?q=curtains" "390:/our-shops" "390:/how-picwise-works" "1280:/search?q=curtains" "390:/uk/tools/" "768:/uk/tools/"
+          python3 deployment/server/look_use.py list
