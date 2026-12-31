@@ -45,7 +45,7 @@ def main() -> int:
         wrong = [] if canonical == SITE + path else [f"canonical {canonical}"]
         wrong += [f"answers {state}"] if state != "200" else []
         wrong += ["noindex"] if any("noindex" in one for one in robots) else []
-        print(f"T|{path}|{title}|{len(title)}|{len(description)}|{','.join(robots) or '-'}|{len(led)}" + (f"|WRONG {'; '.join(wrong)}" if wrong else ""))
+        print(f"T|{path}|{title}|{len(title)}|{description[:110]}|{','.join(robots) or '-'}|{len(led)}" + (f"|WRONG {'; '.join(wrong)}" if wrong else ""))
     print("pages", len(paths), "with a day in the sitemap", dated)
     print("one title on several:", [title for title, count in titles.items() if count > 1][:20])
     print("one description on several:", [text[:80] for text, count in words.items() if count > 1][:20])
