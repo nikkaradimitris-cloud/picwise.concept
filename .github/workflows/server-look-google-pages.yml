@@ -13,7 +13,7 @@
 # The repository is public and so is this log: secrets and links never printed; counts, kinds, words of
 # titles and shops' names only.
 #
-# Run: look 209, pages of two facts together ("black outdoor wall lights"): which the catalogue of 31/12 can carry
+# Run: look 210, the pages of two facts chosen by eye, each asked by its own search
 name: The pages for Google, counted (read-only)
 on:
   push:
@@ -203,7 +203,7 @@ jobs:
           (cd new && python3 ../$kinds changes "$at/kinds-old.json" "$at/kinds-new.json" "$at/changed-new.json") > /dev/null
           python3 -c "import json,sys; json.dump([p['query'] for p in json.load(open('new/data/category_pages.json'))['pages'] if p.get('query') and p.get('batch', 1) <= 5], open(sys.argv[1], 'w'))" "$at/list.json"
           PICWISE_LOOK_KINDS="$at/changed-new.json" python3 deployment/server/look_page_candidates.py ask "$PWD/new" "$at/list.json" "$at/new.json"
-          python3 "$PWD/deployment/server/look_two_facts.py" "$PWD/new" "$at/new.json"
+          python3 "$PWD/deployment/server/look_two_facts_asked.py" "$PWD/new" "$at/new.json" "$PWD/deployment/server/two_facts.json"
 
       - name: Remove the copies
         if: always()
