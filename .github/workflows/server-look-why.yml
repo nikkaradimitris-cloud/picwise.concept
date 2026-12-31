@@ -2,7 +2,7 @@
 # minutes. The site's code (old) and a branch's (new, `ref:` below) read the same searches, written in the last step. Nothing on the
 # server changes; the copy holds the shops' links: never printed, removed at the end. The repository is public: counts and titles only.
 #
-# Run: 2026-12-31 13:12 Athens: searches with an age in them, live and on claude/age-in-a-search
+# Run: 2026-12-31 13:16 Athens: searches with an age in them again, the shops' own ages asked of the toys
 name: Why a search answers so (read-only)
 on:
   push:
