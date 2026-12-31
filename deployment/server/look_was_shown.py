@@ -165,15 +165,19 @@ def main(root: str, sample: str) -> int:
 
     for verdict in ("was", "rrp", "not seen", "not asked"):
         print("FIGURES", verdict, json.dumps(figures([line for line in held["products"] if verdict_of.get(line[0], "not asked") == verdict])))
-    told = [line for line in held["products"] if verdict_of.get(line[0]) == "was"]
-    lines = []
+    # Both the shops whose pages show the higher price crossed out and those that give it in their data alone (31/12/2026, an independent reading: left
+    # out, one shop that had charged it for most of its own was not told of). A maker's recommended price stays out.
+    told = [line for line in held["products"] if verdict_of.get(line[0]) in ("was", "not seen")]
     for slug in sorted({line[1] for line in told} - {""}):
-        mine = figures([line for line in told if line[1] == slug])
-        print(f"  {slug}: {json.dumps(mine)}")
-        if mine["products"] >= 50 and mine["shops"] >= 2:
-            lines.append([slug, mine["products"], mine["shops"], mine["charged"], mine["between"], mine["never_dearer"], mine["claimed"]])
-    # The page's own file, ready to be kept as it is (`data/was_prices_2027.json`, its `about` and `run` apart).
-    print("FILE", json.dumps({"from": held["from"], "now": held["now"], **figures(told), "departments": sorted(lines, key=lambda line: -line[1])}))
+        # For our own reading: in most departments one shop holds most of the products, so no line of these is ever shown.
+        print(f"  {slug}: {json.dumps(figures([line for line in told if line[1] == slug]))}")
+    at_one = Counter(line[0] for line in told if line[2] == "charged")
+    kept = figures(told)
+    # The page's own file, ready to be kept as it is (`data/was_prices_2027.json`, its `about` and `run` apart), and the letter's figures.
+    print("FILE", json.dumps({
+        "from": held["from"], "seen_by": max((line[5] for line in told), default=held["from"]), "now": held["now"], "products": kept["products"], "shops": kept["shops"],
+        "shops_seen": len({line[0] for line in told if verdict_of.get(line[0]) == "was"}), "charged": kept["charged"], "charged_most_of_one": max(at_one.values(), default=0),
+        "between": kept["between"], "never_dearer": kept["never_dearer"], "shops_of_10": kept["shops_of_10"], "shops_none_ever": kept["shops_none_ever"]}))
     return 0
 
 
