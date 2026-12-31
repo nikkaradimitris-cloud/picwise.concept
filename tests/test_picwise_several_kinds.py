@@ -6,6 +6,7 @@ Every product is a fixture: fictional brands and shops, `.invalid` addresses.
 """
 from __future__ import annotations
 
+import random
 import re
 import sys
 import unittest
@@ -157,6 +158,26 @@ class SeveralKindsTests(_FeedMixin, unittest.TestCase):
         # Of fleece is the kind's own name, not the search.
         self.assertTrue(_left_out_no_word("golf vest", told(16, ("fleece", 1))))
         self.assertTrue(_left_out_no_word("golf vest", told(16)))
+
+    def test_whatever_is_typed_a_search_ends(self) -> None:
+        # "Zorvex quest 3+" asked itself again without end: a search runs a few others at most, whatever stands in it.
+        self._serve([
+            *({**_row(110 + i, f"Zorvex Quest Watch {name}", "Watches", 40 + i), "brand": "Fixturon"} for i, name in enumerate(("Ada", "Bo", "Cy", "Di", "Ed"))),
+            *({**_row(120 + i, f"Zorvex Quest Laptop {name}", "Laptops", 900 + i), "brand": "Testmark"} for i, name in enumerate(("Fay", "Gus", "Hal"))),
+            *({**_row(140 + i, f"Meadow Bracelet {name}", "Bracelets", 10 + i), "brand": "Sampleworks"} for i, name in enumerate(("3 Pack", "Ivy", "Jet", "Kit", "Lou"))),
+        ])
+        words = ("zorvex", "quest", "zorvex quest", "meadow", "watch", "fixturon", "north face", "jacket", "size", "pack", "for", "of", "gift")
+        numbers = ("3", "3+", "(3)", "#3", "3,", '"3"', "3-5", "x2", "2024!", "\u00bd", "\uff13", "3 3")
+        signs = ("", "", "", "", "!", "&", "+", "-", '"', "'", "(", ")", "<b>", "%", "\u201c", "\u2019", "\\", "\u200b", "\U0001f600")
+        pick = random.Random(31)
+        with patch.object(live_search_resolver, "_resolve_one_search", side_effect=live_search_resolver._resolve_one_search) as asked:
+            for _ in range(300):
+                parts = [pick.choice(numbers if pick.random() < 0.35 else words) for _ in range(pick.randint(1, 5))]
+                query = " ".join(pick.choice(signs) + part + pick.choice(signs) for part in parts)
+                asked.reset_mock()
+                with self.subTest(query=query):
+                    self.assertIsNotNone(resolve_live_search(query))
+                    self.assertLessEqual(asked.call_count, 12)
 
     def test_a_maker_the_shops_have_nothing_of_shows_the_thing_it_is_known_for(self) -> None:
         # "Casio" and "dyson" ended on "No products found", while "casio watch" showed the watches with the note of what was not matched.
