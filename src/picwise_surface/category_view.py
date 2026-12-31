@@ -806,6 +806,17 @@ def department_line(count: int) -> str:
     return f"{kinds} from UK shops, listed as in stock and updated every night."
 
 
+def hub_title(name: str, kinds: list[str]) -> str:
+    """A department's title with the first of its kinds in the tree's order, as many as it holds: "Garden from UK shops" said nothing of
+    what is there. By the tree, not by tonight's counts, so that it does not change from one night to the next."""
+    for many in (4, 3, 2):
+        if len(kinds) >= many:
+            title = f"{name}: {', '.join(kinds[:many - 1])} and {kinds[many - 1]} from UK shops — {SITE_NAME}"
+            if len(title) <= 72:
+                return title
+    return f"{name} from UK shops — {SITE_NAME}"
+
+
 def render_department_hub(page: CategoryPage) -> str:
     """A department's page: its kinds, each with its parts, and their Recommended. So is the page of golf, inside the
     sports: its kinds stand in the tree's order, the clubs first, not by how many hats there are."""
@@ -856,7 +867,7 @@ def render_department_hub(page: CategoryPage) -> str:
             f'<ul class="pw-gp-links">{_links_html(shown)}</ul></section>'
         )
         blocks.insert(0 if most else len(blocks), rows)
-    title = f"{page.name} from UK shops — {SITE_NAME}"
+    title = hub_title(page.name, [kind.said for kind in kinds])
     named = ", ".join(kind.said for kind in ordered[:6])
     description = (
         f"{page.name} from UK shops: {named} and more, listed as in stock, each kind cheapest first with one mid-priced "

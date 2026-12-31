@@ -672,7 +672,7 @@ class PageTests(_TreeMixin, unittest.TestCase):
         self.assertGreater(category_pages.known_count("wall-lights"), category_pages.known_count("table-lamps"))
         status, _headers, page = _call("/uk/lamps-to-carry/")
         self.assertEqual(status, "200 OK")
-        self.assertIn("<title>Lamps to carry from UK shops — PicWise</title>", page)
+        self.assertIn("<title>Lamps to carry: table lamps and wall lights from UK shops — PicWise</title>", page)
         self.assertEqual(_canonical(page), [f"{_ORIGIN}/uk/lamps-to-carry/"])
         body = _markup(page).split("pw-gp-head", 1)[1]
         listed = body[body.index("All kinds in lamps to carry"):]
@@ -1101,6 +1101,16 @@ class TheSitesOwnTreeTests(unittest.TestCase):
         for drive, millimetres, _what in GUIDES["socket-sets"].rows:
             above, below = drive.split()[0].split("/")
             self.assertAlmostEqual(float(millimetres), 25.4 * int(above) / int(below), delta=0.051)
+
+    def test_a_departments_title_says_what_is_in_it(self) -> None:
+        said = {page.slug: category_view.hub_title(page.name, [kind.said for kind in category_pages.open_children(page)])
+                for page in category_pages.open_pages() if not page.query}
+        self.assertEqual(said["furniture"], "Furniture: sofas, sofa beds, chairs and tables from UK shops — PicWise")
+        self.assertEqual(said["golf"], "Golf equipment: golf club sets and golf drivers from UK shops — PicWise")
+        self.assertEqual(category_view.hub_title("Garden", ["garden furniture"]), "Garden from UK shops — PicWise")
+        for slug, title in said.items():
+            self.assertLessEqual(len(title), 72, slug)
+            self.assertIn(": ", title, slug)
 
     def test_a_hub_inside_a_department_holds_its_kinds(self) -> None:
         # Golf has no products of its own, as a department has none; its page leads to the clubs, the bags and the mats.
