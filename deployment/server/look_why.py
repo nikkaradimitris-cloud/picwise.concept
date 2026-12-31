@@ -24,7 +24,6 @@ def main(root: str, queries: list[str]) -> int:
         stated = re.search(r'"code": "([0-9a-f]{64})"', handle.read(4000))
     prepared_catalogue.code_fingerprint = lambda **_kwargs: stated.group(1)
     from picwise_nlu.concept_understanding import understand_product_query
-    from picwise_providers.brand_list import search_brands
     from picwise_search import live_search_resolver as R
     from picwise_search import several_kinds as K
 
@@ -41,7 +40,7 @@ def main(root: str, queries: list[str]) -> int:
         print(f"\nW|{query}|{1000 * (time.perf_counter() - began):.0f} ms|{told(answer)}")
         reading = understand_product_query(query)
         print(f"  read: concept {reading.concept_id} filters {list(reading.filters)} tokens {list(reading.tokens)}")
-        brand = search_brands().read(query)
+        brand = R.search_brands().read(query)
         print(f"  brands: corrected {brand.corrected!r} to {brand.corrected_to!r}")
         one = R._resolve_one_search(query)
         print(f"  once: {told(one)}")
