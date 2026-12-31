@@ -1,7 +1,7 @@
 # What a visitor reads on the live site, asked from GitHub's runner: before and after a release. Read-only; no key, no
 # server, no shop's link. Run again: change the "Run" line and push claude/look-live.
 #
-# Run: 2026-12-31 10:57 Athens: the third light release, the feed and the departments
+# Run: 2026-12-31 11:00 Athens: the feed again, the price check in it?
 name: The live site, as a visitor reads it (read-only)
 on:
   push:
@@ -18,4 +18,4 @@ jobs:
         with:
           persist-credentials: false
       - run: >-
-          python3 deployment/server/look_feed.py /uk/furniture/ /uk/garden/ /uk/computers/ /uk/jewellery-watches/ /uk/sports/ /uk/fashion/ /uk/home-appliances/ /uk/toys-games/ /uk/tools/ /uk/golf/ /health /
+          python3 deployment/server/look_feed.py /uk-price-check /uk/computers-tech/ /uk/jewellery/ /uk/toys/
