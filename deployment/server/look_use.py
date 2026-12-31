@@ -160,9 +160,71 @@ def walk(browser, width, height):
     context.close()
 
 
+def fingers(browser):
+    """What a finger does that a mouse does not: the price bar dragged, the lists swiped, small things pressed near one another."""
+    context = browser.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True, device_scale_factor=1,
+                                  user_agent="Mozilla/5.0 (PicWise look; robot)", locale="en-GB", timezone_id="Europe/London")
+    context.route("**/out/**", lambda route: route.abort())
+    page = context.new_page()
+    touch = context.new_cdp_session(page)
+    number = [700]
+
+    def drag(x, y, to_x, to_y, steps=12):
+        touch.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [{"x": x, "y": y, "radiusX": 12, "radiusY": 12}]})
+        for step in range(1, steps + 1):
+            touch.send("Input.dispatchTouchEvent", {"type": "touchMove", "touchPoints": [
+                {"x": x + (to_x - x) * step / steps, "y": y + (to_y - y) * step / steps, "radiusX": 12, "radiusY": 12}]})
+            page.wait_for_timeout(16)
+        touch.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+        page.wait_for_timeout(1800)
+
+    def told(name, said):
+        number[0] += 1
+        print(f"W|finger|{name}|{page.url.replace(SITE, '')}|{said}")
+        shot(page, number[0])
+
+    knobs = """() => ['#pw-pricebar-range', '#pw-pricebar-range-max'].map(one => { const e = document.querySelector(one), r = e.getBoundingClientRect();
+        const share = (e.value - e.min) / (e.max - e.min); return {x: r.left + 24 + share * (r.width - 48), y: r.top + r.height / 2, value: e.value, min: e.min, max: e.max, left: r.left, width: r.width}; })"""
+    page.goto(SITE + "/search?q=oak%20table", wait_until="load", timeout=45000)
+    page.wait_for_timeout(700)
+    low, high = page.evaluate(knobs)
+    told("the bar as it stands", f"{low} {high}")
+    drag(high["x"], high["y"], high["x"] - 110, high["y"])
+    told("the right knob dragged left", seen(page, ".pw-pricebar", 120) + f"; {page.evaluate(CARDS)} cards; " + seen(page, "h1, .pw-results-title, .pw-result-heading", 120))
+    low, high = page.evaluate(knobs)
+    drag(low["x"], low["y"], low["x"] + 40, low["y"])
+    told("the left knob dragged right", seen(page, ".pw-pricebar", 120) + f"; {page.evaluate(CARDS)} cards")
+    low, high = page.evaluate(knobs)
+    drag(high["x"], high["y"], high["x"] + 200, high["y"])
+    told("the right knob back to its end", seen(page, ".pw-pricebar", 120) + f"; {page.evaluate(CARDS)} cards")
+    # The page still scrolls when a finger goes up over the bar.
+    page.goto(SITE + "/search?q=oak%20table", wait_until="load", timeout=45000)
+    page.wait_for_timeout(500)
+    low, high = page.evaluate(knobs)
+    drag((low["x"] + high["x"]) / 2, low["y"], (low["x"] + high["x"]) / 2, low["y"] - 160)
+    told("a swipe up over the bar", f"scrolled to {page.evaluate('Math.round(scrollY)')}; {page.url.replace(SITE, '')}")
+    # The swiped rows of the home page and of a department.
+    page.goto(SITE + "/", wait_until="load", timeout=45000)
+    page.wait_for_timeout(500)
+    rows = page.evaluate("""() => [...document.querySelectorAll('*')].filter(e => e.scrollWidth > e.clientWidth + 8 && ['auto', 'scroll'].includes(getComputedStyle(e).overflowX))
+        .map(e => e.className.toString().slice(0, 40) + ' ' + e.clientWidth + '/' + e.scrollWidth)""")
+    told("what is swiped on the home page", f"{rows}")
+    # A tap in the middle of a card's photo, by a wide finger.
+    page.goto(SITE + "/uk/oak-tables/", wait_until="load", timeout=45000)
+    page.wait_for_timeout(700)
+    box = page.locator(".pw-zoomable").first.bounding_box()
+    touch.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [{"x": box["x"] + 48, "y": box["y"] + 48, "radiusX": 16, "radiusY": 16}]})
+    touch.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+    page.wait_for_timeout(700)
+    told("a tap in the middle of a photo", "the photo opened" if page.evaluate("!!document.querySelector('.pw-viewer:not([hidden])')") else "the photo did not open; the heart " + str(page.locator(".pw-fav").first.get_attribute("aria-pressed")))
+    context.close()
+
+
 with sync_playwright() as play:
     browser = play.chromium.launch(channel="chrome")
-    if sys.argv[1:] == ["walk"]:
+    if sys.argv[1:] == ["fingers"]:
+        fingers(browser)
+    elif sys.argv[1:] == ["walk"]:
         walk(browser, 390, 844)
         walk(browser, 1280, 900)
     else:
