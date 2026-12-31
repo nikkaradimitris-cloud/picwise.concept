@@ -78,6 +78,9 @@ class CategoryTree:
     moved: dict[str, str] = field(default_factory=dict)
     # The day each batch opened, where the file says it.
     opened: dict[int, date] = field(default_factory=dict)
+    # The pages that say of another kind of the same family what a page says of its own, by its slug: black table lamps and black
+    # ceiling lights of black wall lights, single mattresses of single beds.
+    kin: dict[str, tuple[str, ...]] = field(default_factory=dict)
 
 
 _EMPTY = CategoryTree(open=0, pages={})
@@ -104,6 +107,28 @@ def _text(value: Any) -> str:
 
 def query_key(query: str) -> str:
     return _text(query).casefold()
+
+
+def own_words(name: str, above: str) -> str:
+    """What a page's name adds to the name of the page above it: "black" of "black wall lights" under "wall lights"."""
+    left, own = above.casefold().split(), []
+    for word in name.split():
+        if word.casefold() in left:
+            left.remove(word.casefold())
+        else:
+            own.append(word)
+    return " ".join(own)
+
+
+def _kin(pages: dict[str, CategoryPage]) -> dict[str, tuple[str, ...]]:
+    alike: dict[tuple[str, str], list[str]] = {}
+    for page in pages.values():
+        above = pages.get(page.under)
+        own = own_words(page.name, above.name).casefold() if above is not None and above.under else ""
+        if own:
+            alike.setdefault((above.under, own), []).append(page.slug)
+    found = {slug: tuple(other for other in slugs if pages[other].under != pages[slug].under) for slugs in alike.values() for slug in slugs}
+    return {slug: others for slug, others in found.items() if others}
 
 
 def tree_from(payload: Any) -> CategoryTree:
@@ -166,6 +191,7 @@ def tree_from(payload: Any) -> CategoryTree:
         by_department=by_department,
         moved={_text(old): _text(new) for old, new in moved.items() if _text(old) not in pages and _text(new) in pages} if isinstance(moved, dict) else {},
         opened=opened,
+        kin=_kin(pages),
     )
 
 
@@ -223,6 +249,13 @@ def open_children(page: CategoryPage) -> tuple[CategoryPage, ...]:
     tree = category_tree()
     found = (tree.pages[slug] for slug in tree.children.get(page.slug, ()))
     return tuple(child for child in found if is_open(child, tree))
+
+
+def open_kin(page: CategoryPage) -> tuple[CategoryPage, ...]:
+    """The open pages that say of another kind what this one says of its own (`CategoryTree.kin`), in the tree's order."""
+    tree = category_tree()
+    found = (tree.pages[slug] for slug in tree.kin.get(page.slug, ()))
+    return tuple(other for other in found if is_open(other, tree))
 
 
 def path_to(page: CategoryPage) -> tuple[CategoryPage, ...]:

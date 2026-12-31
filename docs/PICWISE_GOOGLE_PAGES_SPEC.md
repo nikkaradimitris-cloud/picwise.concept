@@ -45,9 +45,12 @@ search the page answers (`query`), the page above it (`under`), the heading that
   night from that answer: how many, of how many shops, from what price to what; the middle price and
   how many fall in each range of prices; each shop's number and lowest price; what came down in price in
   30 nights; every product, cheapest first, 24 a page, reached by plain links; its parts and the pages
-  beside it; how the page is put together. A department without products of its own holds its kinds.
+  beside it (since 31/12/2026 the six nearest in the tree's order under the same heading, then the largest, twelve in
+  all; and those that say the same of another kind, "More black lighting" under black wall lights:
+  `category_view._beside_html`); how the page is put together. A department without products of its own holds its kinds.
 - **What Google reads:** a title and a description of the page's own figures; its one address; the path's
-  `BreadcrumbList` and no data of a product (section 3); page 2 and on `noindex, follow`; links to the shops
+  `BreadcrumbList` and no data of a product (section 3); that its pictures may be shown large
+  (`max-image-preview:large`); page 2 and on `noindex, follow`; links to the shops
   `sponsored nofollow`, through `/out/`, which `robots.txt` keeps crawlers off.
 - **Which pages there are:** 3,624 candidates, every kind of the site and its parts by type, material, colour,
   size, shape, maker and season, each asked of the server's own catalogue

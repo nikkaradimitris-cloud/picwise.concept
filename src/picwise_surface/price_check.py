@@ -33,7 +33,7 @@ from . import home_store as hs
 from .category_facts import Listed, known_facts
 from .category_pages import CategoryPage, department_href_of, open_pages, page_path, path_to
 from .photo_sizes import at_width
-from .seo import PRICE_CHECK_FILE_PATH, PRICE_CHECK_PATH, SITE_NAME, canonical_url, declares_to_google, icon_links_html, indexable_head_html
+from .seo import LARGE_PICTURE_META, PRICE_CHECK_FILE_PATH, PRICE_CHECK_PATH, SITE_NAME, canonical_url, declares_to_google, icon_links_html, indexable_head_html
 from .shop_names import shop_display_name
 
 _ENOUGH = 200
@@ -615,7 +615,7 @@ def render_price_check(check: PriceCheck) -> str:
         f'<a href="{PRICE_CHECK_FILE_PATH}" download>The figures by department for a spreadsheet (CSV)</a></p></section></div>'
     )
     head = (
-        f"<title>{escape(title)} — PicWise</title>"
+        f"{LARGE_PICTURE_META}<title>{escape(title)} — PicWise</title>"
         f'<meta name="description" content="{escape(description, quote=True)}">'
         f"{icon_links_html()}{indexable_head_html(PRICE_CHECK_PATH, title=title, description=description)}"
         f'<script type="application/ld+json">{_said_to_google(check, title, description)}</script>'

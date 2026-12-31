@@ -40,6 +40,8 @@ from .category_pages import (
     known_count,
     newest_first,
     open_children,
+    open_kin,
+    own_words,
     page_path,
     path_to,
     stands,
@@ -49,7 +51,7 @@ from .photo_sizes import at_width
 from .photo_viewer import PHOTO_VIEWER_SCRIPT, PHOTO_VIEWER_STYLES
 from .price_notes import PRICE_NOTE_STYLES
 from .reference import _PRICE_FIRST_DISCLOSURES, _build_price_first_cards, _render_choice_card
-from .seo import NOINDEX_META, PRICE_CHECK_PATH, SITE_NAME, canonical_url, icon_links_html, indexable_head_html
+from .seo import LARGE_PICTURE_META, NOINDEX_META, PRICE_CHECK_PATH, SITE_NAME, canonical_url, icon_links_html, indexable_head_html
 from .store_pages import STORE_PAGES_STYLES
 from .title_facts import Group
 from .page_guides import guide_of, joined
@@ -63,6 +65,14 @@ TOP_PARTS = 10
 SHOPS_NAMED = 8
 PARTS_SHOWN = 9
 BESIDE = 12
+# Of these, how many are the ones next to it in the tree's own order (17 inch beside 16 and 18, shelving beside bookcases); the largest fill the
+# rest. With the largest alone every page of a department led to the same twelve, and 137 of the 899 pages had no link but their parent's or one
+# more (31 December 2026), while a reader of bookcases was shown sofas and beds.
+NEAREST = 6
+# A page with fewer beside it than this is also shown what stands beside the page above it.
+FEW_BESIDE = 4
+# The headings whose words are said before any thing: "black lighting", "oak furniture"; not "with drawers furniture".
+_OF_A_THING = ("colour", "material")
 # The fewest sizes of a bed among a page's parts for the table of them: a page of beds or mattresses, not of one kind of them.
 _SIZES = 3
 # The drawings of a department's kinds, a row of the computer's width at a time.
@@ -635,24 +645,39 @@ def _how_html(page: CategoryPage, facts: CategoryFacts) -> str:
     )
 
 
+def _beside(page: CategoryPage, above: CategoryPage) -> list[CategoryPage]:
+    """The parts of `above` beside this one: the nearest to it in the tree's order under the same heading, in that order, then the
+    largest, the same heading's first."""
+    family = open_children(above)
+    place = {other.slug: at for at, other in enumerate(family)}
+    others = _shown_parts(other for other in family if other.slug != page.slug)
+    same = [other for other in others if other.by == page.by]
+    nearest = sorted(same, key=lambda other: abs(place[other.slug] - place.get(page.slug, 0)))[:NEAREST]
+    near = {other.slug for other in nearest}
+    largest = _by_count(same) + _by_count(other for other in others if other.by != page.by)
+    return [*(other for other in same if other.slug in near), *(other for other in largest if other.slug not in near)][:BESIDE]
+
+
 def _beside_html(page: CategoryPage) -> str:
-    """The pages beside this one: the same page's other parts, the same heading's first."""
+    """The pages beside this one, under the name of the page above; then those that say the same of another kind ("More black
+    lighting" under black wall lights); where both are few, also those beside the page above."""
     tree = category_tree()
     above = tree.pages.get(page.under)
     if above is None or not is_open(above, tree):
         return ""
-    others = [other for other in open_children(above) if other.slug != page.slug]
-    others = _shown_parts(others)
-    same = _by_count(other for other in others if other.by == page.by)
-    rest = _by_count(other for other in others if other.by != page.by)
-    shown = (same + rest)[:BESIDE]
-    if not shown:
-        return ""
-    return (
+    shown = _beside(page, above)
+    alike = _by_count(_shown_parts(open_kin(page)))[:BESIDE]
+    blocks = [(f"More {above.said}", [above, *shown])] if shown else []
+    if alike:
+        family = tree.pages[above.under]
+        own = own_words(page.said, above.said)
+        blocks.append((f"More {own} {family.said}" if page.by in _OF_A_THING else "More like this", alike))
+    return "".join(
         '<section class="pw-gp-sec">'
-        f'<h2 class="pw-hs-h2">{escape(f"More {above.said}")}</h2>'
-        f'<ul class="pw-gp-links">{_links_html([above, *shown])}</ul></section>'
-    )
+        f'<h2 class="pw-hs-h2">{escape(heading)}</h2>'
+        f'<ul class="pw-gp-links">{_links_html(pages)}</ul></section>'
+        for heading, pages in blocks
+    ) + (_beside_html(above) if len(shown) + len(alike) < FEW_BESIDE else "")
 
 
 def _cards_html(page: CategoryPage, facts: CategoryFacts) -> str:
@@ -692,7 +717,7 @@ def _head(page: CategoryPage, facts: CategoryFacts | None, *, number: int, index
     title, description = page_title(page, facts, number), page_description(page, facts)
     address = page_path(page) + (f"?page={number}" if number > 1 else "")
     return (
-        ("" if indexed else NOINDEX_META)
+        (LARGE_PICTURE_META if indexed else NOINDEX_META)
         + f"<title>{escape(title)}</title>"
         f'<meta name="description" content="{escape(description, quote=True)}">'
         f"{icon_links_html()}"
@@ -827,7 +852,7 @@ def render_department_hub(page: CategoryPage) -> str:
         "choice Recommended. Updated every night."
     )
     head = (
-        f"<title>{escape(title)}</title>"
+        f"{LARGE_PICTURE_META}<title>{escape(title)}</title>"
         f'<meta name="description" content="{escape(description, quote=True)}">'
         f"{icon_links_html()}{indexable_head_html(page_path(page), title=title, description=description, department=page.department)}{data}"
     )
