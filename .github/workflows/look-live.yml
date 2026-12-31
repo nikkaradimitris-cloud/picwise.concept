@@ -1,7 +1,7 @@
 # What a visitor reads on the live site, asked from GitHub's runner: before and after a release. Read-only; no key, no
 # server, no shop's link. Run again: change the "Run" line and push claude/look-live.
 #
-# Run: 31/12 05:28: how many visitors at once the site bears, the pages, 10 to 100 (look_load.py)
+# Run: 31/12 05:45: what a reader of a newspaper would try first
 name: The live site, as a visitor reads it (read-only)
 on:
   push:
@@ -18,4 +18,4 @@ jobs:
         with:
           persist-credentials: false
       - run: >-
-          python3 deployment/server/look_load.py
+          python3 deployment/server/look_live.py "iphone 17" "air fryer" "dyson" "lego" "ps5" "nintendo switch 2" "nike trainers" "55 inch tv" "airpods" "kettle" "washing machine" "hoover" "mattress" "north face jacket" "barbie" "coffee machine" "electric blanket" "ninja air fryer" "stanley cup" "samsung galaxy s26" "sofa bed" "duvet" "vacuum cleaner" "smart watch" "ipad" "tumble dryer" "fridge freezer" "bike" "perfume for women" "garden shed"
