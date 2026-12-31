@@ -13,7 +13,7 @@
 # The repository is public and so is this log: secrets and links never printed; counts, kinds, words of
 # titles and shops' names only.
 #
-# Run: look 207, the branch for 1 January as it goes up, today's light release in it: "snap on drill" keeps its drills
+# Run: look 208, the fifth batch of pages on the night of 31/12, and the candidates that meet the rule now (pages alone, no other search)
 name: The pages for Google, counted (read-only)
 on:
   push:
@@ -189,7 +189,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
-          ref: claude/search-mends-1-jan
+          ref: claude/pages-batch-5
           path: new
       - name: Every search and page before and after
         env:
@@ -212,6 +212,7 @@ jobs:
           pages = [page["query"] for page in json.load(open("new/data/category_pages.json"))["pages"] if page.get("query")]
           more = ["leather suit", "leathers", "motorcycle suit", "1/4 router", "1/2 inch router", "rain jacket", "raincoat", "video doorbell", "doorbell", "key safe", "key box", "safe", "f1 game", "racing games", "mario kart world", "funny t shirt", "funny t shirts for men", "stag do t shirt", "camping t shirt", "camping hoodie", "funny christmas t shirt", "funny christmas jumper", "christmas t shirt", "christmas jumper", "novelty t shirt", "running t shirt", "mens running top", "knitted vest", "mens knitted vest", "track pants", "adidas track pants", "football shirt", "keeper jersey", "basketball shorts", "adidas shorts", "camping bed", "camping chair", "adidas handball spezial", "gazelles", "adidas gazelles", "adidas gazelle", "sambas", "adidas sambas", "adidas samba", "jordans", "air jordans", "jordan 1", "jordan 4", "air force 1", "air force ones", "af1", "air max", "air max 90", "airmax", "airmax 95", "dunks", "nike dunks", "panda dunks", "chuck taylors", "converse chuck taylor", "converse all star", "converse", "uggs", "ugg", "doc martens", "dr martens", "dms", "nikes", "new balances", "hokas", "birkenstocks", "crocs", "vans", "timberlands", "stan smiths", "horse rug", "horse blanket", "rocking horse", "house number", "house numbers", "dolls house", "chain necklace", "chain lock", "chainsaw chain", "bike chain", "poker chips", "poker table", "powder brush", "powder", "setting powder", "blank canvas", "clarinet", "handball", "handbag", "chess board", "cheese board", "chopping board", "surf board", "beard trimmer", "beard oil", "stroller", "hose", "garden hose", "power bank", "machinery", "sewing machine", "bloom", "gucci bloom", "stronger with you", "blood pressure monitor", "horse", "unicorn", "dragon", "butterfly", "tiger", "lion", "bear", "panda", "elephant", "owl", "fox", "hedgehog", "robin", "penguin", "flamingo", "dinosaur", "mermaid", "fairy", "angel", "skull", "star", "moon", "sun", "heart", "rose", "lavender", "daisy", "tulip", "lotus", "oak", "pine", "marble", "leopard", "zebra", "tartan", "rainbow", "galaxy", "space", "rocket", "pirate", "princess", "superhero", "batman", "spiderman", "superman", "marvel", "disney", "pokemon", "minecraft", "star wars", "harry potter", "stitch", "hello kitty", "barbie", "snoopy", "grinch", "santa", "reindeer", "snowman", "elf", "christmas", "halloween", "easter", "football", "rugby", "cricket", "tennis", "golf", "darts", "fishing", "cycling", "running", "swimming", "yoga", "boxing", "camping", "hiking", "gym", "music", "piano", "drum", "powder", "poker", "blank", "board", "horse rug", "crystal", "pearl", "diamond", "emerald", "ruby", "sapphire", "opal", "amethyst", "turquoise", "jade", "amber", "coral", "skeleton", "anchor", "nautical", "union jack", "london", "scotland", "england", "ireland", "wales", "paris", "new york", "japan"]
           every = list(dict.fromkeys(read("phrases_lines") + read("phrases_nothing") + read("phrases_everyday") + read("searches_trainers") + read("names_british") + read("searches_families") + read("searches_colours") + read("searches_needs") + read("searches_sizes") + more + read("searches_3112") + pages + read("all_searches_0") + read("all_searches_1") + read("january_searches") + read("makers_beside")))
+          every = list(dict.fromkeys(pages + [row["query"] for row in read("page_candidates")]))
           print(len(every), "searches")
           for half in (0, 1):
               json.dump(every[half::2], open(f"{at}/list-{half}.json", "w"))
@@ -224,7 +225,7 @@ jobs:
           echo "== the searches answered differently"
           python3 $look changes "$at/old.json" "$at/new.json"
           echo "== the pages answered differently, or that fail a page's rule"
-          (cd new && python3 ../$look standing "$at/old.json" "$at/new.json" | grep -v "^N|")
+          (cd new && python3 ../$look standing "$at/old.json" "$at/new.json")
           echo "== what each changed search shows first now"
           python3 - "$at/new.json" "$at/old.json" <<'PY2'
           import json, sys
