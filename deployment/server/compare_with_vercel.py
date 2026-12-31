@@ -30,8 +30,10 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-LIVE_SITE = "https://picwise.subby.cloud"
-LIVE_HOST = "picwise.subby.cloud"
+# The name the site is known by (`data/site_address.json` of the release this file is in): asked under another, a site that has moved answers every
+# page with "moved", and a release whose pages all fail would pass.
+LIVE_HOST = json.loads((Path(__file__).resolve().parents[2] / "data" / "site_address.json").read_text(encoding="utf-8"))["host"]
+LIVE_SITE = f"https://{LIVE_HOST}"
 PATHS = (
     "/",
     "/terms",

@@ -103,11 +103,16 @@ NOINDEX_HEADER = ("X-Robots-Tag", "noindex")
 # sends a form nowhere but here. A photo's address is the shop's, http or https, as the
 # feed gives it. The microphone is for the search by voice, asked for only when the
 # visitor presses its button; nothing else of the device is used.
-CONTENT_SECURITY_POLICY = (
-    "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; "
-    "img-src 'self' https: http: data:; connect-src 'self'; manifest-src 'self'; "
-    "object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
-)
+def content_security_policy(coming: tuple[str, ...] = ()) -> str:
+    """`coming`: the names a form may be sent to besides, while the site is about to move (`site_address.coming_hosts`)."""
+    return (
+        "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; "
+        "img-src 'self' https: http: data:; connect-src 'self'; manifest-src 'self'; "
+        f"object-src 'none'; base-uri 'none'; form-action 'self'{''.join(f' https://{name}' for name in coming)}; frame-ancestors 'none'"
+    )
+
+
+CONTENT_SECURITY_POLICY = content_security_policy(site_address.coming_hosts())
 SECURITY_HEADERS = (
     ("Content-Security-Policy", CONTENT_SECURITY_POLICY),
     ("X-Content-Type-Options", "nosniff"),

@@ -50,6 +50,17 @@ def origin() -> str:
     return f"https://{host()}"
 
 
+def coming_hosts(path: Path | None = None) -> tuple[str, ...]:
+    """The names the site is about to have, `coming` in the file: from the release before a move, so that the pages a visitor still has open
+    when it happens may send their search there. A browser refuses a form that is sent on to a name its page did not allow."""
+    try:
+        told = json.loads((path or ADDRESS_FILE).read_text(encoding="utf-8")).get("coming") or []
+        names = tuple(dict.fromkeys(str(each).strip().lower() for each in told))
+    except (OSError, ValueError, AttributeError, TypeError):
+        return ()
+    return tuple(name for name in names if _A_NAME.fullmatch(name))
+
+
 def earlier_hosts() -> tuple[str, ...]:
     """The names the site had before, which send on."""
     return _read(str(ADDRESS_FILE))[1]

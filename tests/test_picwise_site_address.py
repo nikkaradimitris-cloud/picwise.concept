@@ -130,6 +130,27 @@ class AnOldNameTests(_Moved):
         for host in (OLD.upper(), f"{OLD}:443", f"{OLD}."):
             self.assertEqual(site_address.moved_to({"HTTP_HOST": host, "PATH_INFO": "/about"}), f"https://{NEW}/about")
 
+    def test_a_page_left_open_may_send_its_search_to_the_name_that_is_coming(self) -> None:
+        # A browser refuses a form that is sent on to a name its page did not allow: at a move the search box of every open page would have stopped.
+        from picwise_app.app import CONTENT_SECURITY_POLICY, content_security_policy
+
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "site_address.json"
+            for held, names in (({"host": "a.example", "coming": ["B.example ", "b.example", "no name", "b.example/evil"]}, ("b.example",)), ({"host": "a.example"}, ()), ([], ())):
+                with self.subTest(held=held):
+                    path.write_text(json.dumps(held), encoding="utf-8")
+                    self.assertEqual(site_address.coming_hosts(path), names)
+            self.assertEqual(site_address.coming_hosts(Path(folder) / "none.json"), ())
+        self.assertIn("form-action 'self' https://b.example; ", content_security_policy(("b.example",)))
+        # None is coming: what the live site says.
+        self.assertEqual(site_address.coming_hosts(), ())
+        self.assertIn("form-action 'self'; frame-ancestors 'none'", CONTENT_SECURITY_POLICY)
+
+    def test_a_release_is_checked_under_the_name_the_site_has(self) -> None:
+        script = (ROOT / "deployment" / "server" / "compare_with_vercel.py").read_text(encoding="utf-8")
+        self.assertNotIn('"picwise.subby.cloud"', script)
+        self.assertIn('"site_address.json"', script)
+
     def test_what_watches_the_old_name_and_what_proves_it_ours_stays(self) -> None:
         for path, query in (("/health", ""), ("/health", "day=31"), (seo.GOOGLE_PROOF_PATH, ""), (seo.INDEXNOW_PATH, "")):
             self.assertEqual(_ask(OLD, path, query)[0], "200 OK", path)
