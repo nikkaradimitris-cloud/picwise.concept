@@ -54,7 +54,7 @@ def main() -> int:
         except Exception as error:  # noqa: BLE001
             print(f"   ({type(error).__name__}: {error})")
         print(f"   asks between {families}; choices {tuple(getattr(answer, 'kind_choices', ()) or ())}")
-        for product in tuple(answer.provider_feed_selected_products)[:4]:
+        for product in tuple(answer.provider_feed_selected_products)[: int(os.environ.get("TITLES", "4"))]:
             print(f"   > {str(product.get('title'))[:90]} [{product.get('price_text')} {product.get('merchant_name')}]")
         words = [word for word in re.findall(r"\w+", query.lower())]
         shown = 0
@@ -69,7 +69,7 @@ def main() -> int:
                     why = type(error).__name__
                 print(f"   . {title[:90]} | {why} | {sorted(prepared.kinds[place])} | {product.price_text} {product.availability_text} | {raw.get('merchant_name')} | {str(raw.get('product_type'))[:40]}")
                 shown += 1
-                if shown >= 8:
+                if shown >= int(os.environ.get("NAMED", "8")):
                     break
     return 0
 
