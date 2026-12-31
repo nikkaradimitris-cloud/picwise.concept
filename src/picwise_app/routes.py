@@ -57,6 +57,7 @@ from picwise_surface.seo import (  # noqa: E402
     google_proof,
     new_pages_xml,
     robots_txt,
+    only_calls_itself_a_browser,
     says_it_is_a_robot,
     sitemap_xml,
 )
@@ -351,9 +352,9 @@ def answer(environ: dict[str, object], start_response: StartResponse, local_app:
                          cache_control=price_drops.CACHE_CONTROL)
 
     if path == "/out/feed":
-        if says_it_is_a_robot(environ.get("HTTP_USER_AGENT")):
-            # `robots.txt` asks every robot to stay off the shops' buttons; one that comes all the same is given
-            # no shop's address, and nothing is recorded: it is no visitor's click.
+        if says_it_is_a_robot(environ.get("HTTP_USER_AGENT")) or only_calls_itself_a_browser(environ):
+            # `robots.txt` asks every robot to stay off the shops' buttons; one that comes all the same, by its own name or by
+            # a browser's, is given no shop's address, and nothing is recorded: it is no visitor's click.
             body = b"This address takes a visitor to a shop. Robots are asked to stay off it: /robots.txt\n"
             start_response(
                 "403 Forbidden",

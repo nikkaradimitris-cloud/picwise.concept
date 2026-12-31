@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from datetime import date
 from html import escape
 from typing import Iterable, Mapping
+from urllib.parse import urlsplit
 
 from picwise_contracts import DecisionOutput
 
@@ -107,6 +108,26 @@ _ROBOT = re.compile(
 def says_it_is_a_robot(agent: str | None) -> bool:
     """Whether the asker names itself a robot or a tool; one that calls itself a browser is not known."""
     return bool(_ROBOT.search(str(agent or "")))
+
+
+# A browser tells with every asking how it was asked (`Sec-Fetch-Site` and its like: Chrome since version 76, Firefox since 90, Safari since 16.4)
+# and names the page of ours that it leaves for another. Read with room to spare.
+_A_BROWSER = re.compile(r"\b(Chrome|Firefox|Version)/(\d+)")
+_TELLS_SINCE = {"Chrome": 80, "Firefox": 90, "Version": 17}
+
+
+def only_calls_itself_a_browser(environ: Mapping[str, object]) -> bool:
+    """Whether a press of a shop's button is a tool's that took a browser's name: a version of it that tells how it was asked, and here neither
+    that nor a page of ours before it. On 30 December 2026 one that called itself Chrome 131 read 138 pages and pressed 47 buttons in an hour,
+    and got no file of a page; a shop's network counts whoever follows a button as a visitor's click."""
+    named = _A_BROWSER.search(str(environ.get("HTTP_USER_AGENT") or ""))
+    if named is None or int(named.group(2)) < _TELLS_SINCE[named.group(1)]:
+        return False
+    if any(environ.get(f"HTTP_SEC_FETCH_{word}") for word in ("SITE", "MODE", "DEST", "USER")):
+        return False
+    before = (urlsplit(str(environ.get("HTTP_REFERER") or "")).hostname or "").lower()
+    ours = {(urlsplit(canonical_origin()).hostname or "").lower(), str(environ.get("HTTP_HOST") or "").split(":")[0].lower()} - {""}
+    return before not in ours
 
 
 def declares_to_google() -> bool:

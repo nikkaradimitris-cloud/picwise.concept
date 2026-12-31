@@ -883,6 +883,20 @@ class CountVisitsTests(unittest.TestCase):
         for words in ("private", "laptop", "07700", "iphone", "example", "page=2"):
             self.assertNotIn(words, text.casefold())
 
+    def test_a_tool_with_a_browsers_name_is_no_visitor(self) -> None:
+        # 30 December 2026: 3,396 pages "asked by browsers" and 47 presses, 3,262 of them and every press by two such tools.
+        tool, person = '"Mozilla/5.0 (Windows NT 10.0) Chrome/131.0.0.0 Safari/537.36"', '"Mozilla/5.0 (Windows NT 10.0) Chrome/157.0.0.0 Safari/537.36"'
+        ask = lambda path, agent, status=200: f'127.0.0.1 - - [21/Nov/2026:10:00:00 +0000] "GET {path} HTTP/1.1" {status} 5000 "-" {agent}'  # noqa: E731
+        lines = [
+            *(ask(f"/uk/page-{n}/", tool) for n in range(120)), *(ask(f"/out/feed?pid={n}", tool, 302) for n in range(7)),
+            # A person who reads a hundred pages gets their files too.
+            *(ask(f"/uk/page-{n}/", person) for n in range(110)), *(ask(f"/assets/picwise/share/{n}.png", person) for n in range(5)), ask("/out/feed?pid=1", person, 302),
+        ]
+        text = self.printed(lines)
+        self.assertIn("visits, yesterday (2026-11-21): 110 pages asked by browsers (0 of them searches), 110 arrivals from outside (none 110); the shops' buttons pressed 1; "
+                      "asked by robots and tools that say so 0, by tools with a browser's name 120, with 7 presses\n", text)
+        self.assertNotIn("Chrome", text)
+
     def test_the_word_of_the_page_a_button_was_pressed_on(self) -> None:
         self.assertEqual(count_searches.page_word("https://picwise.subby.cloud/uk/laptops/?s=pin"), "our link pin")
         self.assertEqual(count_searches.page_word("https://picwise.subby.cloud/?s=Ig&x=1"), "our link ig")
