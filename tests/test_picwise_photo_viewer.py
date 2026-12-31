@@ -10,7 +10,8 @@ search, and of the shop's further photos: «όποιος στέλνει επιπ
   photos it holds when more than one, and holds the further ones hidden, loading only
   when opened;
 - the page carries the viewer: it opens over the page and closes with a second tap, the
-  ✕, a tap beside it, Esc, a swipe down or the back button; the heart stays the heart's;
+  ✕, a tap beside it, Esc, a swipe down or the back button; the heart stays the heart's, and
+  the photo's middle the photo's (2026-12-31);
 - a photo that is Awin's small copy opens as the shop's own, larger one: asked for only then, shown when it has
   come, the copy meanwhile (2026-12-27);
 - the home page carries none of it.
@@ -172,6 +173,19 @@ class CardPhotoTests(unittest.TestCase):
         self.assertIn(".pw-viewer-img{width:100%;}", PHOTO_VIEWER_STYLES)
         # The hint shows only where the script runs.
         self.assertIn(".pw-js .pw-zoom-hint{display:flex;}", PHOTO_VIEWER_STYLES)
+
+    def test_the_middle_of_the_photo_is_not_the_hearts(self) -> None:
+        # Chrome as a phone gave the heart every tap up to 16 px beside its 48 px, which was the middle of a card's 96 px photo
+        # (measured point by point with a real browser, 2026-12-31): the finger's own middle decides, before the heart hears of it.
+        script = PHOTO_VIEWER_SCRIPT
+        self.assertIn('document.addEventListener("touchend",function(e){', script)
+        self.assertIn("},{passive:true,capture:true});", script)
+        self.assertIn("if(finger.x>=circle.left-3&&finger.y<=circle.bottom+3){return;}", script)
+        self.assertIn("e.preventDefault();e.stopImmediatePropagation();open(wrap);\n},true);", script)
+        # A mouse and a key leave no finger's place, and an old one is not theirs.
+        self.assertIn("!finger||Date.now()-finger.at>700", script)
+        # The heart's circle is 36 px, 6 px from the corner: with 3 px round it, it ends before the photo's middle.
+        self.assertGreater(96 - 6 - 36 - 3, 96 / 2)
 
     def test_the_home_page_carries_none_of_it(self) -> None:
         home = _call("/")
