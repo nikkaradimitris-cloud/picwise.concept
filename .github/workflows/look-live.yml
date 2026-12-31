@@ -1,7 +1,7 @@
 # What a visitor reads on the live site, asked from GitHub's runner: before and after a release. Read-only; no key, no
 # server, no shop's link. Run again: change the "Run" line and push claude/look-live.
 #
-# Run: 2026-12-31 11:41 Athens: the narrowest phones: 360 and 320 px
+# Run: 2026-12-31 11:52 Athens: the pages not looked at yet: a page that is not there, the offers, the perfumes, golf, trainers
 name: The live site, as a visitor reads it (read-only)
 on:
   push:
@@ -18,4 +18,4 @@ jobs:
         with:
           persist-credentials: false
       - run: >-
-          python3 deployment/server/look_shots.py "360:/" "360:/uk/laptops/" "360:/uk-price-check" "360:/search?q=oak%20table" "320:/uk/winter-tyres/" "320:/uk-price-check" "320:/" "320:/search?q=oak%20table" "320:/uk/tools/"
+          python3 deployment/server/look_shots.py "390:/uk/no-such-page/" "390:/offers" "390:/uk/perfume/" "390:/uk/golf/" "1280:/departments" "390:/how-we-choose" "390:/our-checks" "390:/search?q=trainers" "1280:/search?q=trainers"
