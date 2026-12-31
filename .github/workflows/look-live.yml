@@ -1,7 +1,7 @@
 # What a visitor reads on the live site, asked from GitHub's runner: before and after a release. Read-only; no key, no
 # server, no shop's link. Run again: change the "Run" line and push claude/look-live.
 #
-# Run: 31/12 08:42: what fourteen searches without a page hold
+# Run: 31/12 09:34: after the light release, what every page says of itself, and a visitor's looks
 name: The live site, as a visitor reads it (read-only)
 on:
   push:
@@ -18,4 +18,6 @@ jobs:
         with:
           persist-credentials: false
       - run: >-
-          python3 deployment/server/look_text.py '/search?q=running%20shoes&shown=68' '/search?q=navy%20trainers&shown=24' '/search?q=cream%20shoes&shown=12' '/search?q=yellow%20shoes&shown=12' '/search?q=pink%20sweatshirt&shown=12' '/search?q=white%20jacket&shown=12' '/search?q=green%20jacket&shown=12' '/search?q=blazer&shown=16' '/search?q=satin%20dress&shown=12' '/search?q=midi%20skirt&shown=12' '/search?q=flared%20leggings&shown=12' '/search?q=white%20joggers&shown=12' '/search?q=wide%20leg%20trousers&shown=12' '/search?q=red%20shorts&shown=12' '/search?q=gloves&shown=52'
+          python3 deployment/server/look_heads.py && python3 deployment/server/look_links.py &&
+          python3 deployment/server/look_live.py "washing machine" "curtains" "sofa" "wall light" / /uk-price-check /uk/oak-tables/ /uk/bookcases/ /uk/black-wall-lights/ /uk/memory-foam-mattresses/ &&
+          python3 deployment/server/look_text.py /uk/memory-foam-mattresses/ /uk/oak-tables/
