@@ -12,7 +12,8 @@ for path in (ROOT, ROOT / "src", ROOT / "tests"):
     if str(path) not in sys.path:
         sys.path.insert(0, str(path))
 
-from picwise_surface.browse_links import browse_html, page_of_search  # noqa: E402
+from picwise_surface import browse_links  # noqa: E402
+from picwise_surface.browse_links import browse_department_html, browse_html, page_of_search  # noqa: E402
 from picwise_surface.category_pages import note_count, reset_counts_for_tests, set_tree_for_tests, tree_from  # noqa: E402
 from test_picwise_design_2026_10_31 import _FeedMixin, _call, _ean13  # noqa: E402
 
@@ -75,7 +76,38 @@ class BrowseLinksTests(_FeedMixin, unittest.TestCase):
         page = _call("/search", {"q": "oak coffee table"})
         self.assertNotEqual(_links(page), [])
         self.assertLess(page.index('class="pw-more-button"'), page.index("pw-kind-choices pw-browse"))
-        self.assertEqual(_links(_call("/search", {"q": "zzz unknown thing"})), [])
+
+    def test_a_kind_that_no_shop_has_leads_to_its_department(self) -> None:
+        # "Washing machine" had ended on "Try the name or the kind of the product", which is what had been typed.
+        self._serve([{"pid": f"t{i}", "title": f"Fixturon Oak Coffee Table {i}", "type": "Coffee Tables", "price": f"{80 + i}.00",
+                      "ean": _ean13(f"77{i:010d}")} for i in range(1, 8)])
+        department = [("All computers and tech", "/uk/computers/"), ("Tech stands", "/uk/tech-stands/")]
+        page = unescape(_call("/search", {"q": "printer"}))
+        self.assertIn("No products found for \u201cprinter\u201d.", page)
+        self.assertIn("PicWise has none in stock from its UK shops today. PicWise covers home & garden", page)
+        self.assertNotIn("Try the name or the kind", page)
+        self.assertEqual(_links(page), department)
+        # A word beside the kind may be what was not found: nothing is said of the kind, and the way on is the same.
+        page = unescape(_call("/search", {"q": "zorvex printer"}))
+        self.assertIn("Try the name or the kind of the product", page)
+        self.assertNotIn("none in stock", page)
+        self.assertEqual(_links(page), department)
+        # A kind whose department has no page, and a search that is no kind's: every department.
+        for query in ("kettle", "zzz unknown thing"):
+            page = unescape(_call("/search", {"q": query}))
+            self.assertIn("Try the name or the kind of the product", page)
+            self.assertEqual(_links(page), [("Furniture", "/uk/furniture/"), ("Computers & tech", "/uk/computers/")])
+            self.assertIn("Browse by department", page)
+        # The home page has them already.
+        self.assertEqual(_links(_call("/")), [])
+
+    def test_every_open_department_can_be_led_to(self) -> None:
+        set_tree_for_tests(None)
+        leads = {slug: browse_department_html(kind) for kind, slug in browse_links._department_of_a_kind().items()}
+        self.assertIn('href="/uk/home-appliances/"', leads["home-appliances"])
+        self.assertIn('href="/uk/sports/"', leads["sports"])
+        self.assertEqual(browse_department_html(""), "")
+        self.assertEqual(browse_department_html("no_such_kind"), "")
 
 
 if __name__ == "__main__":

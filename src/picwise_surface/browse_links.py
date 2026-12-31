@@ -6,17 +6,24 @@ stand "All grey sofas" and "All sofas"; under those of "sofa" "All sofas" and it
 
 A page is found by the search's words, whatever their order and number ("sofas grey"), else by the kind the search was
 read as ("l shaped sofa": sofas). Only pages that are open and have enough products tonight are linked.
+
+A search that finds nothing leads on too, instead of ending there (31 December 2026): of a kind that no shop here has, as one in five of
+the first searches a newspaper's reader would make ("washing machine", "tumble dryer"), to its department; any other, to them all.
 """
 from __future__ import annotations
 
+import json
 import re
+from functools import lru_cache
 from html import escape
+from pathlib import Path
 
 from picwise_nlu.product_concepts import get_product_concepts_by_id
 
 from .category_pages import CategoryPage, CategoryTree, category_tree, is_open, known_count, open_children, page_path, stands
 
 _PARTS = 5
+_DEPARTMENTS = Path(__file__).resolve().parents[2] / "data" / "home_departments.json"
 _TABLE: dict[str, object] = {"tree": None, "pages": {}}
 
 
@@ -69,9 +76,38 @@ def browse_html(query: str, concept_id: str = "") -> str:
     if not parts and above is not None:
         links.append((f"All {above.said}", above))
         parts = [part for part in open_children(above) if stands(part) and part is not page]
-    parts.sort(key=lambda part: -(known_count(part.slug) or 0))
-    links += [(part.name, part) for part in parts[:_PARTS]]
-    heading = f"Browse {(above if above is not None and len(links) > 1 and links[1][1] is above else page).said}"
+    links += _largest(parts)
+    return _nav(f"Browse {(above if above is not None and len(links) > 1 and links[1][1] is above else page).said}", links)
+
+
+@lru_cache(maxsize=1)
+def _department_of_a_kind() -> dict[str, str]:
+    listed = json.loads(_DEPARTMENTS.read_text(encoding="utf-8"))["kinds"]
+    return {str(kind["kind"]): slug for slug, kinds in listed.items() for kind in kinds}
+
+
+def browse_department_html(concept_id: str) -> str:
+    """Where a search goes on whose kind none of the shops has: its department's page and the largest parts of it; "" when the kind is of
+    no department with an open page."""
+    tree = category_tree()
+    page = tree.pages.get(tree.by_department.get(_department_of_a_kind().get(str(concept_id or ""), ""), ""))
+    if page is None or not is_open(page, tree) or not stands(page):
+        return ""
+    return _nav(f"Browse {page.said}", [(f"All {page.said}", page), *_largest([part for part in open_children(page) if stands(part)])])
+
+
+def browse_departments_html() -> str:
+    """The open departments, for a search of which nothing is known."""
+    tree = category_tree()
+    pages = [tree.pages[slug] for slug in tree.by_department.values() if is_open(tree.pages[slug], tree)]
+    return _nav("Browse by department", [(page.name, page) for page in pages]) if pages else ""
+
+
+def _largest(parts: list[CategoryPage]) -> list[tuple[str, CategoryPage]]:
+    return [(part.name, part) for part in sorted(parts, key=lambda part: -(known_count(part.slug) or 0))[:_PARTS]]
+
+
+def _nav(heading: str, links: list[tuple[str, CategoryPage]]) -> str:
     chips = "".join(f'<a class="pw-kind-choice" href="{page_path(part)}">{escape(words)}</a>' for words, part in links)
     return (
         f'<nav class="pw-kind-choices pw-browse" aria-label="{escape(heading, quote=True)}">'

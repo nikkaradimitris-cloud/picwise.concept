@@ -18,7 +18,7 @@ from picwise_providers.decision_labels import (
 )
 from picwise_search import LiveSearchResolution
 from picwise_search.live_search_resolver import MAX_SHOWN_PRODUCTS
-from .browse_links import browse_html
+from .browse_links import browse_department_html, browse_departments_html, browse_html
 from .browser_lists import (
     BROWSER_LISTS_SCRIPT,
     BROWSER_LISTS_STYLES,
@@ -60,12 +60,19 @@ _NO_PRODUCTS_FOUND = "No products found for \u201c{query}\u201d."
 _NO_PRODUCTS_EXAMPLES = ("wardrobe", "laptop")
 
 
-def _no_products_try_html(try_first: str = "") -> str:
+_NONE_IN_STOCK = "PicWise has none in stock from its UK shops today."
+
+
+def _no_products_try_html(try_first: str = "", *, none_of_it: bool = False) -> str:
     """The line under "No products found": two searches PicWise answers, as links; and, with
     the categories' list on (`category_scope`; the owner, 22/11: an honest line rather than
     an empty page), what PicWise covers. `try_first`, a narrower kind's broader kind when the
     narrower one has no product and its switch is on (`picwise_providers.narrower_none`):
-    the first of the two ("vacuum cleaner or laptop")."""
+    the first of the two ("vacuum cleaner or laptop"). `none_of_it`: the search was a kind's
+    name and no more, so its writer is not told to try one."""
+    covers = category_scope.site_words()
+    if none_of_it:
+        return _NONE_IN_STOCK + (f" {escape(covers)}" if covers else "")
     words = list(_NO_PRODUCTS_EXAMPLES)
     named = " ".join(str(try_first or "").split())
     if named:
@@ -73,7 +80,6 @@ def _no_products_try_html(try_first: str = "") -> str:
     first, second = (
         f'<a href="/search?q={quote(word, safe="")}">{escape(word)}</a>' for word in words
     )
-    covers = category_scope.site_words()
     return f"Try the name or the kind of the product, for example {first} or {second}." + (
         f" {escape(covers)}" if covers else ""
     )
@@ -1510,9 +1516,14 @@ def render_picwise_reference_surface(
     else:
         # The page's own question ("which product do you mean?") stands alone; after
         # "No products found", two searches to try.
+        # A kind that none of the shops has leads on to its department, any other search to them all.
+        its_department = browse_department_html(resolution.understood_concept_id or "") if offer_examples and resolution is not None else ""
+        try_first = _try_first(resolution)
+        none_of_it = bool(its_department) and not (try_first or resolution.provider_feed_unmatched_query_terms)
         note_or_empty_html = (
             f'<section class="pw-empty-state">'
-            f'{_no_products_try_html(_try_first(resolution)) if offer_examples else ""}</section>'
+            f'{_no_products_try_html(try_first, none_of_it=none_of_it) if offer_examples else ""}</section>'
+            f'{(its_department or browse_departments_html()) if offer_examples else ""}'
         )
     safe_note_html = f'<p class="pw-reference-disclaimer">{escape(safe_note_line)}</p>' if safe_note_line else ""
     kind_choices_html = (
