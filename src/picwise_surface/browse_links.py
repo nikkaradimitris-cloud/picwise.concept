@@ -7,8 +7,8 @@ stand "All grey sofas" and "All sofas"; under those of "sofa" "All sofas" and it
 A page is found by the search's words, whatever their order and number ("sofas grey"), else by the kind the search was
 read as ("l shaped sofa": sofas). Only pages that are open and have enough products tonight are linked.
 
-A search that finds nothing leads on too, instead of ending there (31 December 2026): of a kind that no shop here has, as one in five of
-the first searches a newspaper's reader would make ("washing machine", "tumble dryer"), to its department; any other, to them all.
+A search that finds nothing leads on too, instead of ending there (31 December 2026): of a kind that no shop here has ("washing machine",
+"tumble dryer"), to its department; any other, to them all. One in five of the first searches a newspaper's reader would make ends so.
 """
 from __future__ import annotations
 

@@ -61,18 +61,20 @@ _NO_PRODUCTS_EXAMPLES = ("wardrobe", "laptop")
 
 
 _NONE_IN_STOCK = "PicWise has none in stock from its UK shops today."
+_NOT_LISTED = "This kind of product is not on PicWise."
 
 
-def _no_products_try_html(try_first: str = "", *, none_of_it: bool = False) -> str:
+def _no_products_try_html(try_first: str = "", *, kind_known: str = "") -> str:
     """The line under "No products found": two searches PicWise answers, as links; and, with
     the categories' list on (`category_scope`; the owner, 22/11: an honest line rather than
     an empty page), what PicWise covers. `try_first`, a narrower kind's broader kind when the
     narrower one has no product and its switch is on (`picwise_providers.narrower_none`):
-    the first of the two ("vacuum cleaner or laptop"). `none_of_it`: the search was a kind's
-    name and no more, so its writer is not told to try one."""
+    the first of the two ("vacuum cleaner or laptop"). `kind_known`: the kind, when the
+    search was its name and no more: its writer is not told to try one, but that there is
+    none, or that the categories' list closes it."""
     covers = category_scope.site_words()
-    if none_of_it:
-        return _NONE_IN_STOCK + (f" {escape(covers)}" if covers else "")
+    if kind_known:
+        return (_NOT_LISTED if category_scope.kind_closed(kind_known) else _NONE_IN_STOCK) + (f" {escape(covers)}" if covers else "")
     words = list(_NO_PRODUCTS_EXAMPLES)
     named = " ".join(str(try_first or "").split())
     if named:
@@ -1517,13 +1519,13 @@ def render_picwise_reference_surface(
         # The page's own question ("which product do you mean?") stands alone; after
         # "No products found", two searches to try.
         # A kind that none of the shops has leads on to its department, any other search to them all.
-        its_department = browse_department_html(resolution.understood_concept_id or "") if offer_examples and resolution is not None else ""
+        kind = str(resolution.understood_concept_id or "") if offer_examples and resolution is not None else ""
         try_first = _try_first(resolution)
-        none_of_it = bool(its_department) and not (try_first or resolution.provider_feed_unmatched_query_terms)
+        kind_known = "" if try_first or not kind or resolution.provider_feed_unmatched_query_terms else kind
         note_or_empty_html = (
             f'<section class="pw-empty-state">'
-            f'{_no_products_try_html(try_first, none_of_it=none_of_it) if offer_examples else ""}</section>'
-            f'{(its_department or browse_departments_html()) if offer_examples else ""}'
+            f'{_no_products_try_html(try_first, kind_known=kind_known) if offer_examples else ""}</section>'
+            f'{(browse_department_html(kind) or browse_departments_html()) if offer_examples else ""}'
         )
     safe_note_html = f'<p class="pw-reference-disclaimer">{escape(safe_note_line)}</p>' if safe_note_line else ""
     kind_choices_html = (
