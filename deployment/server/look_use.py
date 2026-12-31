@@ -227,10 +227,74 @@ def fingers(browser):
     context.close()
 
 
+def lists(browser):
+    """What the browser keeps for its visitor: the searches, once asked for, and the favourites; and that they are there the next time."""
+    context = browser.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True, device_scale_factor=1,
+                                  user_agent=AGENT, locale="en-GB", timezone_id="Europe/London")
+    context.route("**/out/**", lambda route: route.abort())
+    page = context.new_page()
+    problems = []
+    page.on("pageerror", lambda error: problems.append(str(error)[:160]))
+
+    def go(path):
+        page.goto(SITE + path, wait_until="load", timeout=45000)
+        page.wait_for_timeout(600)
+
+    def open_list(which):
+        page.locator(which).tap()
+        page.wait_for_timeout(500)
+        return seen(page, ".pw-panel:not([hidden])", 420)
+
+    def told(name, said):
+        print(f"W|lists|{name}|{page.url.replace(SITE, '')}|{said}" + (f"|errors {problems}" if problems else ""))
+
+    go("/search?q=oak%20table")
+    told("the searches before they are asked for", open_list("#pw-history-button"))
+    page.locator("button:has-text('Keep my searches')").first.tap()
+    page.wait_for_timeout(500)
+    told("asked for", seen(page, ".pw-panel:not([hidden])", 300))
+    for query in ("lamp", "winter tyres"):
+        go("/search?q=" + query.replace(" ", "%20"))
+    told("after two more searches", open_list("#pw-history-button"))
+    shot(page, 801)
+    first = page.locator(".pw-panel:not([hidden]) a").first
+    if first.count():
+        first.tap()
+        page.wait_for_load_state("load")
+        page.wait_for_timeout(700)
+        told("the first of them pressed", page.title())
+    go("/uk/oak-tables/")
+    hearts = page.locator("button.pw-fav")
+    for number in (0, 2):
+        box = hearts.nth(number).bounding_box()
+        page.touchscreen.tap(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
+        page.wait_for_timeout(300)
+    told("two hearts pressed", str([hearts.nth(number).get_attribute("aria-pressed") for number in range(4)]))
+    told("the favourites", open_list("#pw-favourites-button"))
+    shot(page, 802)
+    page.locator(".pw-panel:not([hidden]) button:has-text('Remove')").first.tap()
+    page.wait_for_timeout(400)
+    told("one removed", seen(page, ".pw-panel:not([hidden])", 300))
+    again = context.new_page()
+    again.goto(SITE + "/", wait_until="load", timeout=45000)
+    again.wait_for_timeout(600)
+    print("W|lists|the next page in the same browser|/|favourites " + str(again.evaluate("(document.getElementById('pw-favourites-count') || {}).textContent")))
+    go("/")
+    told("the searches from the home page", open_list("#pw-history-button"))
+    clear = page.locator(".pw-panel:not([hidden]) button:has-text('Clear')").first
+    if clear.count():
+        clear.tap()
+        page.wait_for_timeout(400)
+        told("cleared", seen(page, ".pw-panel:not([hidden])", 300))
+    context.close()
+
+
 with sync_playwright() as play:
     browser = play.webkit.launch() if APPLE else play.chromium.launch(channel="chrome")
     if sys.argv[1:] == ["fingers"]:
         fingers(browser)
+    elif sys.argv[1:] == ["lists"]:
+        lists(browser)
     elif sys.argv[1:] == ["walk"]:
         walk(browser, 390, 844)
         walk(browser, 1280, 900)
