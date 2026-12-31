@@ -1,7 +1,7 @@
 # What a visitor reads on the live site, asked from GitHub's runner: before and after a release. Read-only; no key, no
 # server, no shop's link. Run again: change the "Run" line and push claude/look-live.
 #
-# Run: 31/12 05:25: how many visitors at once the site bears (look_load.py)
+# Run: 31/12 05:26: how many visitors at once the site bears, the pages (look_load.py)
 name: The live site, as a visitor reads it (read-only)
 on:
   push:

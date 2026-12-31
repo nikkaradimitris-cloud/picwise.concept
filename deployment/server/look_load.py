@@ -19,7 +19,7 @@ import urllib.parse
 
 HOST = "picwise.subby.cloud"
 AGENT = "Mozilla/5.0 (PicWise look; robot)"
-PAGES = ("/uk-price-check", "/", "/uk-price-check", "/uk/lighting/", "/uk/furniture/", "/uk/tyres", "/about", "/uk-price-check")
+PAGES = ("/uk-price-check", "/", "/uk-price-check", "/uk/lighting", "/uk/furniture", "/uk/tyres", "/about", "/uk-price-check")
 SEARCHES = ("sofa", "running shoes", "laptop", "gold ring", "table lamp", "perfume", "office chair", "drill", "winter coat", "headphones", "desk", "golf clubs")
 TOO_SLOW = 8.0
 
@@ -63,7 +63,7 @@ def ask_together(paths: tuple[str, ...], askers: int, seconds: float) -> tuple[l
 
 
 def main() -> int:
-    for name, paths, levels, seconds in (("pages", PAGES, (1, 4, 10, 25, 50), 6.0), ("searches", tuple("/search?q=" + urllib.parse.quote_plus(words) for words in SEARCHES), (1, 4, 10, 25), 6.0)):
+    for name, paths, levels, seconds in (("pages", PAGES, (4, 10, 25, 50, 100), 6.0), ("searches", tuple("/search?q=" + urllib.parse.quote_plus(words) for words in SEARCHES), (50,), 6.0)):
         for askers in levels:
             took, states, whole = ask_together(paths, askers, seconds)
             took.sort()
