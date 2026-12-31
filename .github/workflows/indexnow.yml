@@ -3,7 +3,7 @@
 # θεωρείς μετά από δική σου έρευνα ότι στέκει και είναι σωστό»). Run by a push to its own branch when a batch of pages
 # has opened on the live site, never every night.
 #
-# Run: 2026-12-30 03:58 Athens: batch 4 of the pages (123: tools, golf, video games, safes).
+# Run: 2026-12-31 09:40 Athens: the pages lead to one another anew, and say their titles anew on half of them (the light release).
 name: Tell Bing of the open pages (IndexNow)
 on:
   push:
