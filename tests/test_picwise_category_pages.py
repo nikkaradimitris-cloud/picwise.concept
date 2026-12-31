@@ -586,11 +586,28 @@ class PageTests(_TreeMixin, unittest.TestCase):
         self.assertEqual(_markup(page).count('id="pw-gp-guide"'), 1)
         for words in (guide.heading, "60 W 800 lumens", f"{guide.then} From the Energy Saving Trust, read on 26 December 2026."):
             self.assertIn(words, _text(page))
-        self.assertNotIn("pw-gp-guide", _markup(_call("/uk/brass-wall-lights/")[2]))
+        # The page under it says none of its words again: it leads to them.
+        under = _markup(_call("/uk/brass-wall-lights/")[2])
+        self.assertNotIn('id="pw-gp-guide"', under)
+        self.assertEqual(under.count("#pw-gp-guide"), 1)
         # A table of words reads from the left, one of figures from the right.
         self.assertNotIn("pw-gp-words", _markup(page))
         self.assertIn('class="pw-gp-table pw-gp-guide pw-gp-words"', _markup(_call("/uk/wall-lights/")[2]))
         self.assertNotIn("pw-gp-guide", _markup(_call("/uk/wall-lights/", "page=2")[2]))
+
+    def test_a_page_without_a_guide_leads_to_the_one_above_it(self) -> None:
+        category_pages.set_tree_for_tests(None)
+        draw = lambda slug: category_view._guide_html(category_pages.open_page(slug))  # noqa: E731
+        said = draw("black-pendant-lights")
+        self.assertEqual(re.findall(r'href="([^"]+)"', said), ["/uk/pendant-lights/#pw-gp-guide"])
+        self.assertIn("Before you buy", said)
+        self.assertIn("How high to hang a pendant light", said)
+        # Two steps up: the page above it has none of its own.
+        self.assertIn("/uk/sofas/#pw-gp-guide", draw("grey-3-seater-sofas"))
+        self.assertIn('id="pw-gp-guide"', draw("pendant-lights"))
+        self.assertNotIn("Before you buy", draw("pendant-lights"))
+        # None above it has one.
+        self.assertEqual(draw("vacuum-cleaners"), "")
 
     def test_an_answer_that_left_out_a_word_of_the_search_is_not_the_pages(self) -> None:
         facts = category_facts.work_out_page(category_pages.open_page("rattan-wall-lights"))

@@ -369,10 +369,17 @@ def _sizes_html(page: CategoryPage, parts: Iterable[CategoryPage], facts: Catego
 
 
 def _guide_html(page: CategoryPage) -> str:
-    """What a shopper of this kind has to know first, when the page has a guide (`page_guides`), with who says so."""
+    """What a shopper of this kind has to know first, when the page has a guide (`page_guides`), with who says so; else the way
+    to that of the nearest page above it, by its question: the same words are not said again on every page under it."""
     guide = guide_of(page.slug)
     if guide is None:
-        return ""
+        above = next((one for one in reversed(path_to(page)[:-1]) if guide_of(one.slug) is not None), None)
+        return (
+            '<section class="pw-gp-sec" aria-labelledby="pw-gp-first"><h2 class="pw-hs-h2" id="pw-gp-first">Before you buy</h2>'
+            f'<div class="pw-gp-go">{hs._link(f"{page_path(above)}#pw-gp-guide", joined(guide_of(above.slug).heading))}</div></section>'
+            if above is not None
+            else ""
+        )
     head = "".join(f'<th scope="col">{escape(name)}</th>' for name in guide.head)
     rows = "".join(f"<tr>{''.join(f'<td>{escape(joined(cell))}</td>' for cell in row)}</tr>" for row in guide.rows)
     said_by = f" From {guide.read_at}, read on {guide.read_on}." if guide.read_at else ""
