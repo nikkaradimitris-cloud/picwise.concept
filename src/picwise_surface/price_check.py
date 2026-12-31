@@ -461,7 +461,7 @@ def _was_html(figures: Mapping[str, Any] | None) -> str:
         f'<p class="pw-gp-small">Each product is counted once whatever its sizes, from the first night we saw it, {_day("from", figures)} to {_day("seen_by", figures)}: a shop may have '
         "charged the higher price before that, and this count cannot see it. A difference under \u00a31 or 1% is not counted. The higher prices are read from each shop\u2019s own "
         f'product data; at {int(figures["shops_seen"]):,} of the shops a few pages were opened and show it crossed out. Makers\u2019 recommended prices (RRP) are not in it. '
-        "The largest chains are not among the shops PicWise reads, and no shop is named.</p></section>"
+        "The largest chains are not among the shops PicWise reads. This count names no shop.</p></section>"
     )
 
 

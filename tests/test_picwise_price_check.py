@@ -275,7 +275,7 @@ class PageTests(unittest.TestCase):
                      "pay for 1,000 products, all followed since before Black Friday.", "20 of them, one in 50, had cost that much on any of those nights. One shop accounts for 15 of them.",
                      "At 6 of the 9 shops with ten or more of these products, not one had.", "900 had not cost more on any of them than they did on 31 December.",
                      "90% not dearer on any night we saw it", "2% at the \u201cwas\u201d price on some night", "from the first night we saw it, 12 November to 26 November: a shop may have charged the "
-                     "higher price before that, and this count cannot see it.", "at 10 of the shops a few pages were opened and show it crossed out", "no shop is named"):
+                     "higher price before that, and this count cannot see it.", "at 10 of the shops a few pages were opened and show it crossed out", "This count names no shop."):
             with self.subTest(said=said):
                 self.assertIn(said, words)
         # No line for a department, where one shop may hold most of it, and no link to one.
