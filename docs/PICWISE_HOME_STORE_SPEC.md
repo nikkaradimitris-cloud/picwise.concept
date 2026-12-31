@@ -1004,6 +1004,10 @@ A section on a computer shows its first four tiles that are not a phone's (`PC_T
 not drawn; the sections stand two side by side, so an odd last one is a phone's alone
 (`_sections_html`). Until then a section with three tiles stood beside one with four.
 
+The four banners and the six Recommended too stand in whole rows at every width since 2026-12-31: at 1,024 px (a small
+laptop, a tablet on its side) they had stood three and one, five and one. From 1,000 px four banners in one row and six
+Recommended in one; from 700 px the Recommended three and three, the banners a row to swipe.
+
 ### 12.3 A tile in reserve
 
 `"reserve": true` (`Tile.reserve`): drawn only to fill a section left short of its four tiles

@@ -299,6 +299,16 @@ class AComputersWholeRowsTests(unittest.TestCase):
         comfort = body.split(">Comfort at home<", 1)[1].split("</section>", 1)[0]
         self.assertIn('<a class="pw-hs-tile" href="/search?q=fan">', comfort)
 
+    def test_the_banners_and_the_band_stand_in_whole_rows_at_every_width(self) -> None:
+        # Seen on the live page at 1,024 px (a small laptop, a tablet on its side; 2026-12-31): three banners and one, five Recommended and one.
+        from picwise_surface.home_store import HOME_STORE_STYLES
+
+        middle, wide = HOME_STORE_STYLES.split("@media (min-width:700px){", 1)[1].split("@media (min-width:1000px){", 1)
+        self.assertIn(".pw-hs-band-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));", middle)
+        self.assertIn(".pw-hs-band-row{grid-template-columns:repeat(6,minmax(0,1fr));}", wide)
+        least, gap = map(int, re.search(r"\.pw-hs-banner-row\{display:grid;grid-template-columns:repeat\(auto-fit,minmax\((\d+)px,1fr\)\);gap:(\d+)px;", wide).groups())
+        self.assertGreaterEqual((1000 - 2 * 22 + gap) // (least + gap), 4)
+
     def test_a_phones_grid_has_no_half_row(self) -> None:
         def on_a_phone(body: str) -> list[int]:
             grids = [part.split("</section>", 1)[0] for part in body.split('<div class="pw-hs-grid">')[1:]]
