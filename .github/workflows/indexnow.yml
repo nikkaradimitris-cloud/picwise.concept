@@ -14,7 +14,8 @@ permissions:
 jobs:
   tell:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    # The hub waits until the feed is whole, some minutes after a release (`websub.py`).
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
         with:

@@ -1344,6 +1344,8 @@ def _understand_product_query(query: str, greek: bool) -> ConceptReading:
             )
             # A "cast iron radiator" presses no clothes, "mickey mouse" is of no computer.
             and not names_another_thing(tokens, span.start, span.end)
+            # "Stanley knife blades", "box cutter blades": what goes in the knife, and no knife whose title says that it has a blade.
+            and not (span.concept_id == "utility_knife" and tokens[span.end:span.end + 1] in (("blade",), ("blades",)))
         ],
         later=True,
     )

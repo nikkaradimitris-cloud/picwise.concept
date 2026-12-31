@@ -34,7 +34,7 @@ import sys
 import unittest
 from html import unescape
 from unittest import mock
-from urllib.error import HTTPError
+from urllib.error import HTTPError, URLError
 from datetime import date
 from pathlib import Path
 
@@ -279,6 +279,11 @@ class BatchListsTests(_NoFeedMixin, unittest.TestCase):
         self.assertTrue(websub.is_whole(seo.new_pages_xml([check, home, page])))
         self.assertFalse(websub.is_whole(seo.new_pages_xml([check, home, bare])))
         self.assertFalse(websub.is_whole(seo.new_pages_xml([home, page])))
+        # A reading that failed while the site started again is one that is not whole, and is made again.
+        for error in (HTTPError(websub.FEED, 502, "Bad Gateway", None, None), URLError("refused"), TimeoutError("timed out")):
+            with self.subTest(error=str(error)), mock.patch.object(websub.urllib.request, "urlopen", side_effect=error), mock.patch("builtins.print"):
+                self.assertEqual(websub.read_feed(), "")
+        self.assertFalse(websub.is_whole(""))
 
     def test_a_feed_with_nothing_in_it_is_no_page(self) -> None:
         self.assertEqual(seo.new_pages_xml([]), "")

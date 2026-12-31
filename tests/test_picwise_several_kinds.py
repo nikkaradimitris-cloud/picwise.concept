@@ -133,6 +133,21 @@ class SeveralKindsTests(_FeedMixin, unittest.TestCase):
         self.assertIn("zorvex quest laptops", with_it.kind_choices)
         page = _call("/search", {"q": "zorvex quest 3"})
         self.assertIn("PicWise could not match: 3", _text(page))
+        # However the number is typed: with a sign on it, it stayed in the search that was to be without it, which asked itself again without end.
+        for query in ("zorvex quest 3+", "zorvex quest 3!", "zorvex quest 3,", "zorvex quest (3)", "zorvex quest #3", '"zorvex quest 3"', "\u201czorvex quest 3\u201d"):
+            with self.subTest(query=query):
+                typed = resolve_live_search(query)
+                self.assertEqual([product.get("title") for product in typed.provider_feed_selected_products][:1], titles[:1])
+                self.assertEqual((typed.display_query, typed.kind_choices), (query, without.kind_choices))
+        for query in ("zorvex quest-3", "zorvex quest 3/5", "zorvex quest 3 3", "zorvex quest 3 - 5 years", "zorvex 3+ quest 5!", "3+ zorvex quest", "3", "3+", "zorvex 3rd quest", '"', '""', '"3"', '3" zorvex quest 5"'):
+            with self.subTest(query=query):
+                self.assertIsNotNone(resolve_live_search(query))
+        # Words in quotes are the words, and the page says them back as they were typed; the inches keep their mark.
+        quoted = resolve_live_search('"zorvex quest"')
+        self.assertEqual((quoted.raw_query, quoted.kind_choices, len(quoted.provider_feed_selected_products)), ('"zorvex quest"', without.kind_choices, len(without.provider_feed_selected_products)))
+        for typed, read in (('"oak table"', "oak table"), ('24" x 36" frame', '24" x 36" frame'), ('55" tv', '55" tv'), ('"55" tv', '55 tv'), ('sofa "corner" grey', "sofa corner grey")):
+            with self.subTest(typed=typed):
+                self.assertEqual(live_search_resolver._IN_QUOTES_RE.sub(r"\1", typed), read)
         # The bracelets, of which one is of that name and another has the number, are none of the kinds offered for the two together.
         hats = resolve_live_search("zorvex quest 3 bracelet")
         self.assertTrue(hats.provider_feed_partially_matched_terms or hats.provider_feed_unmatched_query_terms)
@@ -152,9 +167,16 @@ class SeveralKindsTests(_FeedMixin, unittest.TestCase):
         self.assertTrue(all("Kettle" in card for card in cards), cards)
         self.assertIn("PicWise could not match: russell hobbs", _text(page))
         self.assertIn("/search?q=russell%20hobbs&amp;shown=8", page)
-        page = _call("/search", {"q": "russell hobbs 20445"})
-        self.assertEqual(len(_cards(page)), 4)
-        self.assertIn("PicWise could not match: russell hobbs 20445", _text(page))
+        # A number of one that makes many machines says none of them; of one that makes jeans, the jeans.
+        self.assertFalse(resolve_live_search("russell hobbs 20445").provider_feed_selected_products)
+        for query, thing in (("levis 501", "jeans"), ("nokia 3310", "smartphone"), ("dyson v15", "vacuum cleaner"), ("dyson hd08", ""), ("casio f-91w", "watch"),
+                             ("casio fx-83gtx", ""), ("smeg fab28", ""), ("toshiba 2tb", ""), ("concept 2", "rowing machine"), ("dyson airwrap", ""), ("501", "")):
+            with self.subTest(query=query):
+                self.assertEqual(makers_elsewhere.known_for(query), thing)
+        # What is asked beside a thing of a maker's has to fit it: no other's charger is shown for it.
+        for query in ("echo dot charger", "google nest wall mount", "google pixel case", "stanley cup lid"):
+            with self.subTest(query=query):
+                self.assertEqual(makers_elsewhere.maker_beside(query), ("", ""))
         # A maker the shops have, one whose thing they have none of, and a name with more beside it are answered as before.
         self.assertTrue(all("Fixturon" in _text(card) for card in _cards(_call("/search", {"q": "fixturon"}))))
         for query in ("dyson", "zorvex", "russell hobbs stand"):

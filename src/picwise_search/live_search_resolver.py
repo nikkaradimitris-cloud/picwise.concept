@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import logging
+import re
 import time
 from dataclasses import dataclass, field, replace
 from collections.abc import Callable, Iterable
@@ -456,6 +457,11 @@ def _query_eligible_for_feed_opportunity_attempt(
     return True
 
 
+# Words typed in quotes are the words: '"paw patrol"' had asked which kind was meant, where paw patrol shows the first one's. A mark after a number
+# is its inches ('24" x 36" frame') and stays.
+_IN_QUOTES_RE = re.compile(r"(?<!\S)[\"\u201c\u201d\u00ab](?=\S)([^\"\u201c\u201d\u00ab\u00bb]+)[\"\u201c\u201d\u00bb](?!\w)")
+
+
 def resolve_live_search(
     query: str,
     *,
@@ -469,7 +475,7 @@ def resolve_live_search(
     (`several_kinds`, `general_words`)."""
 
     asked = str(query or "")
-    full = makers_in_full(asked)
+    full = makers_in_full(_IN_QUOTES_RE.sub(r"\1", asked))
     as_words = normalize_understanding_text(full)
     spelt = well_spelt(as_words)
     # "Which drill should i buy", "sofa next day delivery": the words of asking and of buying are none of the thing's.
@@ -569,8 +575,12 @@ def _resolve_live_search(
         return of_the_maker_s_own(resolution) or the_thing_of_a_maker(resolution) or resolution
     numbers = () if resolution is None else tuple(term for term in resolution.provider_feed_unmatched_query_terms if term.isdigit())
     if numbers and len(numbers) == len(resolution.provider_feed_unmatched_query_terms):
-        # "Super mario 3": things of several kinds are called so and none has the number. The search without it, and the note that says so.
-        rest = " ".join(word for word in raw_query.split() if word not in numbers)
+        # "Super mario 3": things of several kinds are called so and none has the number. The search without it, and the note that says so. The
+        # number is known by what it is read as, "3" in "paw patrol 3+", "(3)" and "#3"; one that stays in the text is not asked of again, for
+        # that would be the same search without end.
+        words = raw_query.split()
+        left = [word for word in words if normalize_query(word) not in numbers]
+        rest = " ".join(left) if len(left) < len(words) else ""
         found = _resolve_live_search(rest, shown=shown, min_price=min_price, max_price=max_price, fitting_for=fitting_for, _nearest=_nearest) if rest else None
         if found is not None and found.provider_feed_selected_products:
             unmatched = tuple(dict.fromkeys((*numbers, *found.provider_feed_unmatched_query_terms)))

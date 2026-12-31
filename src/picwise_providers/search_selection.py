@@ -731,13 +731,27 @@ def _tokenize_query(query: str) -> tuple[str, ...]:
     )
 
 
+# What a digit alone measures or counts, by the word before it or the one after: no number of a line. "Converse size 5", "stress ball 3 pack",
+# "ravensburger 4 in a box".
+_BEFORE_A_SIZE = frozenset("size sizes age ages aged uk eu us".split())
+_AFTER_A_COUNT = frozenset(
+    """
+    pack packs pk pcs pc piece pieces pair pairs set sets litre litres liter liters l ml inch inches in ft feet foot cm mm m metre metres meter meters
+    kg g lb lbs oz tog seater seaters seat seats person people man door doors drawer drawers tier tiers shelf shelves burner burners way gang step steps
+    panel panels slot slots slice slices port ports zone zones speed speeds hob hobs year years yr yrs month months hour hours day days week weeks x
+    """.split()
+)
+
+
 def _numbers_of_a_line(query: str) -> tuple[tuple[str, str], ...]:
     """The digits alone of a search, each with the word it stands right after: the 4 of "pilot sport 4" and of "jordan 4". The words of a search
-    are cut without them (`_tokenize_query`), for a digit is somewhere in every title; right after its word it says which of the line."""
+    are cut without them (`_tokenize_query`), for a digit is somewhere in every title; right after its word it says which of the line, unless it
+    is a size or a count (`_BEFORE_A_SIZE`, `_AFTER_A_COUNT`) or follows a word that only joins ("gifts for 2")."""
     words = normalize_query(str(query or "")).split()
     return tuple(
-        (before, word) for before, word in zip(words, words[1:])
+        (before, word) for before, word, after in zip(words, words[1:], [*words[2:], ""])
         if len(word) == 1 and word.isdigit() and len(before) >= _MIN_TOKEN_LEN and not before.isdigit()
+        and before not in _BEFORE_A_SIZE and before not in _CONNECTIVE_TOKENS and after not in _AFTER_A_COUNT
     )
 
 

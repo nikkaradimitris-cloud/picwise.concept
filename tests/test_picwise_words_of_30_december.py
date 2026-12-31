@@ -19,7 +19,9 @@ from picwise_nlu.everyday_words import makers_in_full  # noqa: E402
 from picwise_nlu.names_of_others import words_in_other_names  # noqa: E402
 from picwise_nlu.typo_normalizer import normalize_greeklish_and_typos  # noqa: E402
 from picwise_providers.contracts import ProviderProduct  # noqa: E402
-from picwise_providers.search_selection import _is_titled_so, build_search_catalogue, most_said_together, select_provider_products_for_query  # noqa: E402
+from picwise_providers.search_selection import (  # noqa: E402
+    _is_titled_so, _numbers_of_a_line, build_search_catalogue, most_said_together, select_provider_products_for_query,
+)
 from test_picwise_price_first import _ean  # noqa: E402
 
 TOOLS = "Hardware > Tools"
@@ -501,6 +503,22 @@ class ALineOfProductsTests(_Found):
                 self.assertTrue(all(titles in product.title for product in answer.selected_products), [product.title for product in answer.selected_products])
                 self.assertEqual(answer.unmatched_query_terms, left)
 
+    def test_a_size_and_a_count_are_no_number_of_a_line(self) -> None:
+        # "Stress ball 3 pack" lost what says "3 Pack" first, and "converse size 5" said that no 5 was matched beside a size 5.
+        toys = "Toys & Games > Toys"
+        shop = _shop((
+            ("Fixturon 3 Pack Stress Ball Ada", toys, "Fidget Toys"), ("Fixturon Stress Ball 3 Pack", toys, "Fidget Toys"), ("Fixturon Stress Balls (3 Pack)", toys, "Fidget Toys"),
+        ))
+        answer = select_provider_products_for_query("stress ball 3 pack", shop, shown=12)
+        self.assertEqual((len(answer.selected_products), answer.unmatched_query_terms), (3, ()))
+        for query, numbers in (
+            ("pilot sport 4", (("sport", "4"),)), ("jordan 4 retro", (("jordan", "4"),)), ("mario kart 8 game", (("kart", "8"),)), ("chanel no 5 perfume", (("no", "5"),)),
+            ("converse size 5", ()), ("trainers uk 5", ()), ("boys coat age 5", ()), ("stress ball 3 pack", ()), ("ravensburger 4 in a box", ()), ("corner sofa 5 seater", ()),
+            ("gifts for 2", ()), ("batteries pack of 4", ()), ("toy for 3 year old", ()),
+        ):
+            with self.subTest(query=query):
+                self.assertEqual(_numbers_of_a_line(query), numbers)
+
     def test_a_title_that_calls_itself_so_is_that_thing(self) -> None:
         # "Stress ball" found nothing with five in stock, since a football is what "ball" names; a pair of earrings is no disco ball.
         toys, balls, earrings = "Toys & Games > Toys", "Sporting Goods > Athletics > Soccer > Soccer Balls", "Apparel & Accessories > Jewelry > Earrings"
@@ -603,6 +621,15 @@ class NamesThatAreSaidOtherwiseTests(unittest.TestCase):
                             ("Fixturon 5 Piece Kitchen Knife Set", "knife_set")):
             with self.subTest(title=title):
                 self.assertEqual("utility_knife" in annotate_product_concepts("", "", title), kind == "utility_knife")
+        # The blades asked for are the blades, and no knife whose title says that it has one.
+        for query in ("stanley knife blades", "box cutter blades", "utility knife blade"):
+            with self.subTest(query=query):
+                self.assertIsNone(understand_product_query(query).concept_id)
+        shop = _shop(tuple((title, TOOLS) for title in ("Stanley 99E Original Retractable Blade Knife", "Draper Retractable Trimming Knife", "Stanley Knife Blades (Pack of 10)",
+                                                        "Fixturon Box Cutter Blades 100 Pack")))
+        for query, title in (("stanley knife blades", "Stanley Knife Blades (Pack of 10)"), ("box cutter blades", "Fixturon Box Cutter Blades 100 Pack")):
+            with self.subTest(query=query):
+                self.assertIn(title, [product.title for product in select_provider_products_for_query(query, shop, shown=12).selected_products])
         self.assertEqual(understand_product_query("usb cable").concept_id, "charging_cable")
         # A lamp named by half; a coffee table and a mirror with lights in them are what they are.
         for query, kind in (("led ceiling", "lamp"), ("rechargeable table", "lamp"), ("under cabinet", "lamp"), ("solar garden", "lamp"),
