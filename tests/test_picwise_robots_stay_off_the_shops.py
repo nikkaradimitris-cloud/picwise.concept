@@ -5,7 +5,8 @@ categories' pages opened to Google, Meta's `meta-externalagent` came all the sam
 buttons in two hours: each was answered with the shop's address through Awin, where whoever follows it is
 counted as a visitor's click. Pinned here: whoever names itself a robot, a link's preview or a tool is
 refused, with no address and nothing recorded; a visitor is taken to the shop as before, whatever the
-browser or the application the page is opened in, a phone of the maker "Cubot" too.
+browser or the application the page is opened in, a phone of the maker "Cubot" too. And on 2026-12-30 a tool that
+called itself Chrome pressed 47 buttons in an hour: a browser's name without what that browser tells is refused too.
 
 Every row is local test data (the fixture feed of the local pipeline).
 """
@@ -54,7 +55,11 @@ VISITORS = (
 )
 
 
-def _call(path: str, query_string: str = "", agent: str | None = None) -> tuple[str, dict[str, str], str]:
+# What a browser tells of a link pressed on a page of ours, and the page it leaves.
+FROM_OURS = {"HTTP_SEC_FETCH_SITE": "same-origin", "HTTP_SEC_FETCH_MODE": "navigate", "HTTP_REFERER": "https://picwise.subby.cloud/uk/laptops/"}
+
+
+def _call(path: str, query_string: str = "", agent: str | None = None, told: dict[str, str] | None = None) -> tuple[str, dict[str, str], str]:
     from api.index import app
 
     holder: dict[str, object] = {}
@@ -68,6 +73,7 @@ def _call(path: str, query_string: str = "", agent: str | None = None) -> tuple[
                "SERVER_PORT": "80", "wsgi.url_scheme": "https"}
     if agent is not None:
         environ["HTTP_USER_AGENT"] = agent
+    environ.update(told or {})
     body = b"".join(app(environ, start_response)).decode("utf-8")
     return str(holder["status"]), holder["headers"], body  # type: ignore[return-value]
 
@@ -112,11 +118,33 @@ class RobotsStayOffTheShopsTests(unittest.TestCase):
         addresses = set()
         for agent in VISITORS:
             with self.subTest(agent=str(agent)[:80]):
-                status, headers, _body = _call("/out/feed", self.BUTTON, agent)
+                status, headers, _body = _call("/out/feed", self.BUTTON, agent, FROM_OURS)
                 self.assertEqual(status, "302 Found")
                 addresses.add(headers["Location"])
         self.assertEqual(len(addresses), 1)
         self.assertNotIn("picwise", addresses.pop())
+
+    def test_a_browser_s_name_alone_is_no_visitor(self) -> None:
+        old_phone = "Mozilla/5.0 (iPhone; CPU iPhone OS 15_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/15.6 Mobile/15E148 Safari/604.1"
+        firefox = VISITORS[-2]
+        for agent, told, refused in (
+            (_CHROME, {}, True),
+            (_CHROME, {"HTTP_REFERER": "https://example.invalid/list"}, True),
+            (firefox, {}, True),
+            (VISITORS[1], {}, True),
+            # The page before it is ours, by its own name or by the one the visitor asked for; or it was typed, and the browser says so.
+            (_CHROME, {"HTTP_REFERER": "https://picwise.subby.cloud/search?q=laptop"}, False),
+            (_CHROME, {"HTTP_REFERER": "http://localhost:8000/search?q=laptop", "HTTP_HOST": "localhost:8000"}, False),
+            (_CHROME, {"HTTP_SEC_FETCH_SITE": "none", "HTTP_SEC_FETCH_USER": "?1"}, False),
+            # A browser from before they told it, and a maker's own application, which gives no version of a browser.
+            (old_phone, {}, False),
+            (VISITORS[2], {}, False),
+        ):
+            with self.subTest(agent=str(agent)[:60], told=told):
+                status, headers, body = _call("/out/feed", self.BUTTON, agent, told)
+                self.assertEqual(status, "403 Forbidden" if refused else "302 Found")
+                self.assertEqual("Location" in headers, not refused)
+                self.assertNotIn("http", body)
 
     def test_the_pages_stay_open_to_robots_and_the_buttons_are_asked_to_be_left(self) -> None:
         self.assertIn("Disallow: /out/", robots_txt().splitlines())

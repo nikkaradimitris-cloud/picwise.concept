@@ -68,6 +68,12 @@ search the page answers (`query`), the page above it (`under`), the heading that
 - **The rest of the site** leads to the pages: a tile, a chip or a menu's line that led to a kind's search
   leads to its page once it is open (`category_pages.page_href_of`).
 
+**Two titles, tried from 31 December 2026** (`category_view.says_its_order`): half of the pages, chosen by their address, say their order in their
+title ("Winter tyres, cheapest first: 1,204 from £41.90 — PicWise"), the other half as before ("Grey wall lights: 64 in stock at 6 UK shops —
+PicWise"). It is true of both: after the Recommended every page is cheapest first. By 28 January the two are read apart in Search Console (its
+showings, places and presses by page, of the pages Google read after 31 December), and every page takes the one that did better; with fewer than 200
+showings in each half the test goes on. Nothing else of a page differs.
+
 **To open the next batch:** the look on the day's catalogue again (its workflow's "Run" line and a push of
 `claude/look-google-pages`), the batch's first products read, `open` raised by one (or the batch's pages
 written, then `open`), the day in `opened`, the tests, one commit, the work branch's head to the site's. The catalogue is not

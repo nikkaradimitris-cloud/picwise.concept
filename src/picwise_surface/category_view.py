@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import json
 import math
+import zlib
 from datetime import date, datetime, timezone
 from html import escape
 from typing import Any, Iterable
@@ -222,12 +223,23 @@ def facts_line(page: CategoryPage, facts: CategoryFacts) -> str:
     return f"{counted} listed in stock{shops}, {prices}."
 
 
+def says_its_order(page: CategoryPage) -> bool:
+    """Whether a page's title says that it is cheapest first: every other page, by its address, from 31 December 2026. The first searches that
+    showed our pages were "cheap winter tyres", "winter tyres price" and "winter tyres sale" (Search Console, 29 and 30 December), and no title
+    said a word of it. Which half is shown and pressed more is read by the end of January, and all take that one
+    (docs/PICWISE_GOOGLE_PAGES_SPEC.md, section 0, "Two titles")."""
+    return zlib.crc32(page.slug.encode("utf-8")) % 2 == 1
+
+
 def page_title(page: CategoryPage, facts: CategoryFacts | None, number: int = 1) -> str:
     """The page's title for a browser and a search result: its own name first, then what makes it
     PicWise's; the count left out where the title would be cut."""
     name = page.name if number <= 1 else f"{page.name}, page {number}"
     if facts is not None and facts.count >= KEEP_PRODUCTS and facts.shops:
         where = f"from {facts.low}" if facts.owned or len(facts.shops) == 1 else f"at {len(facts.shops):,} UK shops"
+        ordered = f"{name}, cheapest first: {facts.count:,} {where} — {SITE_NAME}"
+        if number <= 1 and len(ordered) <= 70 and says_its_order(page):
+            return ordered
         longer = f"{name}: {facts.count:,} in stock {where} — {SITE_NAME}"
         if len(longer) <= 70:
             return longer

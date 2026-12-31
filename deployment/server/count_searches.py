@@ -31,8 +31,9 @@ counted.
   counted under that link's word too (`page_word`, the second half of step 3, 2026-12-28: what a
   post brought is told by its presses as well as its arrivals, the plan's measure of whether to
   go on with the posts). Robots, tools and PicWise's own looks are left out
-  by what they say they are; a robot that says it is a browser is not, so the pages asked
-  by browsers are more than the people who read them (on 26/12: 188 searches in 7 days,
+  by what they say they are; one that says it is a browser is known only by reading a hundred
+  pages of a day without their files (`_tools`), so the pages asked
+  by browsers are still more than the people who read them (on 26/12: 188 searches in 7 days,
   where the pages' own script, which only a browser runs, reported 5). The arrivals from
   our links and from Instagram or Pinterest are the posts' measure. Numbers only, and only
   the words of `CHANNELS` and `SITES`: nothing of a visitor is kept or printed, nothing new
@@ -305,12 +306,37 @@ def page_word(referrer: str) -> str:
     return f"our link {word}" if word in CHANNELS else "our link, another word"
 
 
+# So many pages in a day by one browser's name, and next to no file with them (a font, an icon, a picture of ours, which a browser fetches with
+# its first page): a tool that calls itself a browser. On 30/12 one read 3,124 pages in an hour and another 138, with 47 presses: 1 file in all.
+TOOL_PAGES, TOOL_FILES = 100, 0.02
+A_FILE = ("/assets", "/static", "/favicon")
+
+
+def _tools(lines: Iterable[str]) -> set[tuple[str, str]]:
+    """The names of browsers that were tools' on a day: (the day as the log writes it, the name)."""
+    pages: Counter = Counter()
+    files: Counter = Counter()
+    for line in lines:
+        found = ACCESS_LINE.search(line)
+        if not found or found.group("method") != "GET" or NOT_A_PERSON.search(found.group("agent")):
+            continue
+        path = urllib.parse.urlsplit(found.group("target")).path or "/"
+        name = (found.group("day"), found.group("agent"))
+        if path.startswith(A_FILE):
+            files[name] += 1
+        elif not path.startswith(NOT_A_PAGE):
+            pages[name] += 1
+    return {name for name, count in pages.items() if count >= TOOL_PAGES and files[name] < TOOL_FILES * count}
+
+
 def _visit_days(lines: Iterable[str], days: set[date]) -> dict[date, dict[str, Counter]]:
     """Per day: the pages browsers asked and the arrivals by source, the buttons pressed, what
-    robots and tools that say so asked."""
+    robots and tools that say so asked, and what tools with a browser's name did."""
     counted: dict[date, dict[str, Counter]] = {
-        day: {"pages": Counter(), "from": Counter(), "pressed": Counter(), "not people": Counter()} for day in days
+        day: {"pages": Counter(), "from": Counter(), "pressed": Counter(), "not people": Counter(), "tools": Counter()} for day in days
     }
+    lines = list(lines)
+    tools = _tools(lines)
     for line in lines:
         found = ACCESS_LINE.search(line)
         if not found or found.group("method") != "GET":
@@ -327,6 +353,9 @@ def _visit_days(lines: Iterable[str], days: set[date]) -> dict[date, dict[str, C
             continue
         target, status = found.group("target"), found.group("status")
         path = urllib.parse.urlsplit(target).path or "/"
+        if (found.group("day"), found.group("agent")) in tools:
+            held["tools"]["pressed" if path.startswith("/out/feed") else "asked"] += 1
+            continue
         source = where_from(target, found.group("referrer"))
         if path.startswith("/out/feed"):
             if status in ("200", "302"):
@@ -351,7 +380,8 @@ def _visits_line(label: str, held: dict[str, Counter]) -> str:
     return (f"visits, {label}: {held['pages']['all']} pages asked by browsers ({held['pages']['searches']} of them searches), "
             f"{arrivals} arrivals from outside" + (f" ({sources})" if sources else "")
             + f"; the shops' buttons pressed {pressed}" + (f" (on pages reached by {under})" if under else "")
-            + f"; asked by robots and tools that say so {held['not people']['asked']}")
+            + f"; asked by robots and tools that say so {held['not people']['asked']}"
+            + (f", by tools with a browser's name {held['tools']['asked']}, with {held['tools']['pressed']} presses" if held["tools"] else ""))
 
 
 def _what_it_is(path: str) -> str:
@@ -488,7 +518,7 @@ def visits_summary(today: date, *, read: ReadLog = read_access_log, read_google:
     if lines is None:
         return ["visits: not read (the site's access log could not be read)"]
     counted = _visit_days(lines, set(span))
-    total: dict[str, Counter] = {"pages": Counter(), "from": Counter(), "pressed": Counter(), "not people": Counter()}
+    total: dict[str, Counter] = {"pages": Counter(), "from": Counter(), "pressed": Counter(), "not people": Counter(), "tools": Counter()}
     for held in counted.values():
         for name, counter in held.items():
             total[name].update(counter)
