@@ -55,7 +55,9 @@ kept for the sessions, never shown to him.
   site live, from GitHub, Taxi Hub's server asked whether it finds a fault, and at 16:00 that the message went. **It
   never waits for his approval** (30/12, 23:34: «δεν είμαι πάνω απ το κινητό μ όλη μέρα για να του δώσω έγκριση»: two
   watches had stood still, 13 and 18 minutes, most likely on WebFetch with an address made up on the spot): no web
-  address of its own making, no browser.
+  address of its own making, no browser. **Nor the new address of a page that has moved** (1/1/2027: WebFetch answered "redirect", the
+  new address asked for his approval and the session stood still five minutes): only an address a search has returned; a page
+  that sends on is searched for again or left.
 - **Stopped, never on beside it:** the message's old task (`trig_01ARjRGWY6fckEdz44pdPv6W`, since 31/12, 12:52) and, from 1/1
   after the first message, the two watchdogs (`trig_01Hxc2aTdaT8ppu9irdyw4iH`, `trig_01A38ixkS68iqMQjr5sg5jzf`), which keep the
   evening of 31/12. The seven older ones, stopped by 30/12, are deleted by «Manager» on 1/1 at 12:15 if all ran well (his
