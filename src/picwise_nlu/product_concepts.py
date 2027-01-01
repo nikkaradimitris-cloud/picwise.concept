@@ -340,7 +340,7 @@ wheel_wrench|HT|spanner|wheel wrench,wheel wrenches,lug wrench,lug wrenches,whee
 pliers|HT||pliers,~plier,~mole grips,~mole grip,~mole wrench,~vise grips,~vise grip,~locking plier,crimping tool,crimping tools,crimping pliers,~crimper,~crimpers|πένσα,πένσες,μυτοτσίμπιδο
 hammer|HT||hammer,hammers,mallet,mallets,rubber mallet,rubber mallets,sledge hammer,sledge hammers,sledgehammer,sledgehammers,claw hammer,claw hammers,club hammer,club hammers|σφυρί,σφυριά
 ratchet|HT||~ratchet,~ratchets,ratchet handle,ratchet handles,socket ratchet,socket ratchets|καστάνια,καστάνιες
-cordless_ratchet|PT|ratchet,spanner|cordless ratchet,cordless ratchets,cordless ratchet wrench,cordless ratchet wrenches,air ratchet,air ratchets,air ratchet wrench,air ratchet wrenches,power ratchet,power ratchets|καστάνια μπαταρίας,καστάνιες μπαταρίας,καστάνια αέρος,καστάνιες αέρος
+cordless_ratchet|PT|ratchet,spanner|cordless ratchet,cordless ratchets,cordless ratchet wrench,cordless ratchet wrenches,air ratchet,air ratchets,air ratchet wrench,air ratchet wrenches,power ratchet,power ratchets,electric ratchet,electric ratchets,electric ratchet wrench,electric ratchet wrenches,battery ratchet,battery ratchets|καστάνια μπαταρίας,καστάνιες μπαταρίας,καστάνια αέρος,καστάνιες αέρος
 breaker_bar|HT||breaker bar,breaker bars|μανέλα καρυδάκια
 pry_bar|HT||pry bar,pry bars,pry bar set,pry bar sets,crowbar,crowbars,crow bar,crow bars,wrecking bar,wrecking bars|λοστός,λοστοί
 tap_and_die|HT||tap and die set,tap and die sets,tap die set,tap die sets,tap and die,taps and dies,thread tap,thread taps,thread tap set,thread tap sets,threading die,threading dies,die nut,die nuts,split die,split dies,tap and split die set|κολαούζα,κολαούζο,φιλιέρες
