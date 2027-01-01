@@ -150,6 +150,7 @@ bed|FU||bed,beds,bed frame,bed frames,divan,divans,divan bed,divan beds,divan ba
 mid_sleeper|FU|bed|mid sleeper,mid sleepers,midsleeper,midsleepers,mid sleeper bed,mid sleeper beds,midsleeper bed,midsleeper beds|υπερυψωμένο κρεβάτι
 high_sleeper|FU|bed|high sleeper,high sleepers,highsleeper,highsleepers,high sleeper bed,high sleeper beds,highsleeper bed,highsleeper beds,loft bed,loft beds|κρεβάτι σοφίτα
 mattress|FU||mattress,mattresses|στρώμα,στρώματα
+caravan_mattress|FU|mattress|caravan mattress,caravan mattresses,static caravan mattress,static caravan mattresses,campervan mattress,campervan mattresses,motorhome mattress,motorhome mattresses,boat mattress,boat mattresses,truck mattress,truck mattresses,lorry mattress,lorry mattresses|στρώμα τροχόσπιτου,στρώματα τροχόσπιτου,στρώμα φορτηγού,στρώμα σκάφους
 mattress_topper|FU||mattress topper,mattress toppers,foam topper,foam toppers,memory foam topper,memory foam toppers,bed topper,bed toppers|ανώστρωμα,ανωστρώματα
 wardrobe|FU||wardrobe,wardrobes,armoire,armoires,~closet,~closets,wardrobe cabinet,wardrobe cabinets,wardrobe storage cabinet,wardrobe storage cabinets|ντουλάπα,ντουλάπες
 shelving|FU||shelving unit,shelving units,shelf,shelves,shelving|ραφιέρα,ραφιέρες,ράφι,ράφια
@@ -1047,6 +1048,7 @@ drill | drill driver: driver; combi drill: combi; impact drill: impact; hammer d
 rotary_hammer | sds drill: sds; demolition hammer: demolition
 sander | orbital sander: orbital; belt sander: belt
 strap_wrench | strap wrench: strap; chain wrench: chain
+caravan_mattress | truck mattress: truck; lorry mattress: truck
 cordless_ratchet | cordless ratchet: cordless; cordless ratchet wrench: cordless; air ratchet: air; air ratchet wrench: air
 laser_level | cross line laser: cross; line laser level: line; rotary laser level: rotary; rotation laser level: rotation
 hand_saw | pruning saw: pruning; hacksaw; hack saw: hacksaw

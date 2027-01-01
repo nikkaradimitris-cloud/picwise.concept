@@ -13,6 +13,7 @@ sys.path[:0] = [str(ROOT / "src"), str(ROOT), str(ROOT / "tests")]
 
 from picwise_nlu.concept_understanding import annotate_product_concepts, understand_product_query  # noqa: E402
 from picwise_providers.search_selection import select_provider_products_for_query  # noqa: E402
+from picwise_providers.title_colours import without_the_colours_it_comes_in  # noqa: E402
 from picwise_surface.title_facts import LEADING, facts_of_title  # noqa: E402
 from test_picwise_words_of_30_december import _Found, _shop  # noqa: E402
 
@@ -129,6 +130,8 @@ class OnAnotherThingsShelfTests(unittest.TestCase):
         for title in ("Testa Open Country M/T 31x10.50 R15 109P", "Testa MT-764 Bighorn rwl 27x8.50 R14 95Q", "Testa Van CW-25 ( 145 R12C 86/84N )", "Testa EcoContact 6 205/55 R16 91V"):
             with self.subTest(title=title):
                 self.assertEqual(_kinds(title, shelf, "Tyres"), {"tyres"})
+        # A scooter's, by the wheel it is for.
+        self.assertEqual(_kinds("Testa S1 ( 100/90-10 TT/TL 56J Rear wheel, Front wheel )", "Vehicles & Parts", "Tyres"), {"motorcycle_tyres"})
         self.assertEqual(understand_product_query("quad bike tyres").concept_id, "quad_tyres")
         self.assertEqual(understand_product_query("mud terrain tyres").concept_id, "tyres")
 
@@ -141,7 +144,7 @@ class WhatIsSaidOfARoomTests(_Found):
         self.finds(shop, "chair", "Accent Chair", "Oak Chair", "Armchair")
         self.finds(shop, "chaise longue", "Chaise")
         self.finds(shop, "chaise lounge", "Chaise")
-        self.assertIn("sofa", _kinds("L-Shaped Sofa and Chaise Lounge Set with Wooden Legs - Blue", "Furniture > Chairs", "Chairs"))
+        self.assertEqual(_kinds("L-Shaped Sofa and Chaise Lounge Set with Wooden Legs - Blue", "Furniture > Furniture Sets > Living Room Furniture Sets", ""), {"sofa"})
 
     def test_a_cabinet_among_the_sideboards(self) -> None:
         shelf = "Furniture > Cabinets & Storage > Buffets & Sideboards"
@@ -156,6 +159,52 @@ class WhatIsSaidOfARoomTests(_Found):
             "Testa Woven Rattan Pendant Light for Dining Room, Reading Corner & Bedroom", "Testa Brass Reading Lamp", "Testa LED Reading Light Black", "Testa Floor Lamp with Reading Arm",
         )))
         self.finds(shop, "reading lamp", "Reading Lamp", "Reading Light", "Reading Arm")
+
+    def test_a_mattress_for_a_caravan_or_cut_to_a_shape(self) -> None:
+        shop = _shop(tuple((title, "Furniture > Beds & Accessories > Mattresses", "Mattresses") for title in (
+            'Cut Out Gradual Curve Corner - Any Size up to Super King | 6FT (183cm) Wide / 10 - 7" Reflex Foam', "Testa Caravan, Boat & Motorhome Memory Foam Mattress - 2ft / 5ft",
+            "Standard Rectangle Truck Mattress with Black Hard Wearing Cover - Any Size up to 75cm Wide", "Testa Memory Foam Mattress - 6ft Super King Mattress (180cm by 200cm)",
+            "Testb Reflex Foam Mattress - 4ft6 Double Mattress (135cm x 190cm)",
+        )))
+        self.finds(shop, "mattress", "Testa Memory", "Testb")
+        self.finds(shop, "super king mattress", "Testa Memory")
+        self.finds(shop, "memory foam mattress", "Testa Memory")
+        self.finds(shop, "caravan mattress", "Cut Out", "Caravan", "Truck")
+        self.finds(shop, "truck mattress", "Truck")
+
+
+class WhatColourItIsTests(_Found):
+    def test_the_white_of_a_light(self) -> None:
+        shop = _shop(tuple((title, "Home & Garden > Lighting > Lighting Fixtures > Ceiling Light Fixtures", "Lighting") for title in (
+            "Testa Bude LED Downlight 12W Cool White in Black Outdoor", "Testb LED Downlight 12W Warm White in White", "Testc Downlight White GU10", "Testd LED Downlight 6W Warm White with Opal Glass in Chrome",
+        )))
+        self.finds(shop, "white downlight", "Testb", "Testc")
+        self.finds(shop, "black downlight", "Testa")
+        # Said in the search, it is the light's.
+        self.finds(shop, "warm white downlight", "Testb", "Testd")
+
+    def test_the_one_of_the_colours_it_comes_in(self) -> None:
+        shop = _shop(tuple((title, "Furniture > Sofas", "Sofas") for title in (
+            "Testa Naples 3 Seater Sofa \u2013 Mocha, Grey & Beige Living Room Seating - Grey", "Testa Naples 3 Seater Sofa \u2013 Mocha, Grey & Beige Living Room Seating - Beige",
+            "Testa Montana Sofa \u2013 Beige & Grey Left & Right Hand Living Room Seating - Beige / Left Hand Corner", "Testb Grey and Beige Patchwork Sofa",
+        )))
+        self.finds(shop, "grey sofa", "Seating - Grey", "Patchwork")
+        self.finds(shop, "beige sofa", "Seating - Beige", "Patchwork")
+        for title, left in (
+            ("naples sofa \u2013 mocha, grey & beige living room seating - grey", "naples sofa \u2013   living room seating - grey"),
+            # Of two colours at once, or of none at its end: as it is.
+            ("grey and beige patchwork sofa", None), ("trainers - core black / cloud white - 8", None), ("black & white striped top - 12", None), ("oak & black table - 2 seater", None),
+            ("red and white rug - blue", None),
+        ):
+            with self.subTest(title=title):
+                self.assertEqual(without_the_colours_it_comes_in(title), title if left is None else left)
+
+    def test_an_emerald_cut_of_another_stone(self) -> None:
+        shop = _shop(tuple((title, "Apparel & Accessories > Jewelry > Bracelets", "Bracelets") for title in (
+            "Emerald Lab-Grown Blue Sapphire Bezel-Set Line Bracelet In Gold", "Green Emerald & Diamond Tennis Bracelet 9K Gold", "Emerald Diamond Halo Bracelet", "Emerald Natural Sky Blue Topaz Line Bracelet In Gold",
+        )))
+        self.finds(shop, "emerald bracelet", "Green Emerald", "Emerald Diamond")
+        self.finds(shop, "sapphire bracelet", "Sapphire")
 
 
 if __name__ == "__main__":

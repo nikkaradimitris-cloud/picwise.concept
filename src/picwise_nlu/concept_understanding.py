@@ -1992,7 +1992,8 @@ _NAMED_ALIKE = {
 _A_STORAGE_ARCH_RE = re.compile(r"(?<!\w)(?:storage arch|(?:bike|storage) tent)(?!\w)", flags=re.IGNORECASE)
 # A motorcycle's tyre a shop files with the cars': "M/C", "Scooter" and a cross-ply size ("100/90 D19") say so,
 # and two of the three cheapest "19 inch tyres" were such (2026-12-26).
-_A_MOTORCYCLE_S_TYRE_RE = re.compile(r"(?<!\w)(?:m/c|scooter|\d{2,3}/\d{2,3}\s?d\s?\d{2})(?!\w)", flags=re.IGNORECASE)
+# And so does the wheel it is for: of 353 tyres that say it none is a car's.
+_A_MOTORCYCLE_S_TYRE_RE = re.compile(r"(?<!\w)(?:m/c|scooter|(?:front|rear) wheel|\d{2,3}/\d{2,3}\s?d\s?\d{2})(?!\w)", flags=re.IGNORECASE)
 # A quad's or a mower's, filed there too, by its size: two whole numbers of inches on a rim of 14 or less, "26x9.00 D14", "25x10.00-12". The
 # page "Mud terrain tyres" recommended one (1 January 2027). A 4x4's says the half of an inch: "31x10.50 R15", "27x8.50 R14".
 _A_QUAD_S_TYRE_RE = re.compile(
@@ -2170,6 +2171,9 @@ _TOLD_APART = _told_apart(
     ("chair", r"(?<!\w)sofa (?:and|&) chaise(?!\w)", "sofa"),
     ("sideboard", r"(?<!\w)tall cabinets?(?!\w)", "storage_cabinet"),
     ("sideboard", r"(?<!\w)cabinets? with glazed doors?(?!\w)", "display_cabinet"),
+    # Made for a caravan, a boat or a lorry's cab, or cut to a shape of one's own: 700 of the 1,863 mattresses, and the Recommended of the pages
+    # "Super king mattresses" and "Reflex foam mattresses" ("Cut Out Gradual Curve Corner - Any Size up to Super King").
+    ("mattress", r"(?<!\w)(?:caravans?|motorhomes?|camper ?vans?|boats?|trucks?|lorr(?:y|ies)|any size up to|cut ?outs?|corner cut off)(?!\w)", "caravan_mattress"),
     # A light on a shelf of chairs: "600x600 Backlit Ceiling Panel 28W 3000K".
     ("chair", r"(?<!\w)ceiling panels?(?!\w)", "lamp"),
     # What holds a car's door while it is painted, filed with the guns that dry it.

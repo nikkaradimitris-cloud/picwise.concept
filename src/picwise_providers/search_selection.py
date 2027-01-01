@@ -85,7 +85,7 @@ from .variant_names import (
 )
 from .product_identity import same_product_key
 from .own_names import CARRIED, NO_LEATHER, NOT_OF_IT, OF_LEATHER, TONES_OF_A_COLOUR, own_names, own_names_of_two
-from .title_colours import COLOURS, first_colours, maker_with_a_colour
+from .title_colours import COLOURS, first_colours, maker_with_a_colour, without_the_colours_it_comes_in
 from .product_condition import (
     non_new_condition,
     product_text_for_condition,
@@ -1586,6 +1586,7 @@ _NOT_MEANT_BY: dict[str, frozenset[str]] = {
     # A hand on a handle turns a bolt by its flats: "spanner" recommended a torque wrench, among 76 of them and 67 for pipes (1 January 2027).
     "spanner": frozenset({"torque_wrench", "pipe_wrench", "strap_wrench", "oil_filter_wrench", "basin_wrench", "tap_wrench", "wheel_wrench"}),
     "ratchet": frozenset({"cordless_ratchet"}),
+    "mattress": frozenset({"caravan_mattress"}),
     # Lain on, not sat at: "chair" recommended one.
     "chair": frozenset({"chaise_longue"}),
 }
@@ -1890,13 +1891,21 @@ _NOT_AFTER = {
     "king": ("super", "european", "euro", "eu"),
     "firm": ("medium",),
 }
+# The white a light gives is none of its own: "LED Downlight 12W Cool White in Black" was the Recommended of "White downlights" (1 January 2027).
+_WHITE_LIGHT = ("cool", "warm", "daylight", "day", "natural", "neutral", "soft", "bright")
+_GIVE_LIGHT = frozenset({"lamp", "ceiling_fan", "torch", "head_torch", "work_light"})
 _BED_SIZES = frozenset({"single", "double", "king", "queen", "twin"})
 # What a title says right after a word and so says another thing with it: the "emerald cut" of a
 # diamond is no emerald, a dress of "long sleeves" no long dress, a mattress with a "soft quilted
 # cover" no soft one. Asked together, they are read together ("long sleeve dress"). By word: what
 # follows it, and the kinds it is read so for (all, when none are named).
 _NOT_THEN: dict[str, tuple[str, frozenset[str]]] = {
-    "emerald": ("cuts?", frozenset()),
+    # And so is its name before another stone: "Emerald Lab-Grown Blue Sapphire Line Bracelet", the Recommended of "Emerald bracelets".
+    "emerald": (
+        r"cuts?|(?:(?:lab[\s-]?grown|natural)[\s-]+)?(?:(?:sky|royal|light|deep|blue|pink|yellow)[\s-]+)*(?:sapphires?|rub(?:y|ies)|topaz|tanzanites?|amethysts?"
+        r"|aquamarines?|morganites?|moissanites?)",
+        frozenset(),
+    ),
     "long": ("sleeves?|sleeved", frozenset({"dress", "skirt", "jumpsuit", "coat"})),
     "short": ("sleeves?|sleeved", frozenset({"dress", "skirt", "jumpsuit", "coat"})),
     "soft": ("quilted|cool|touch|finish|covers?|knit|sprung", frozenset({"mattress"})),
@@ -2738,7 +2747,9 @@ def _filter_units(
         # once answered with a pair of folding chairs.
         not_a_count = r"(?!\s+of\b)" if word in {"set", "sets"} else ""
         # A "double" is no "small double".
-        other_size = "".join(rf"(?<!{before}[\s-])" for before in _NOT_AFTER.get(word, ()))
+        # Nor is the white of a light a white lamp, unless the search says which white ("warm white wall light").
+        white_light = _WHITE_LIGHT if word == "white" and kind in _GIVE_LIGHT and not set(_WHITE_LIGHT) & set(filters) else ()
+        other_size = "".join(rf"(?<!{before}[\s-])" for before in (*_NOT_AFTER.get(word, ()), *white_light))
         # "Oak" for "wooden", "navy" for "blue".
         own = own_names(word, kind, filters, kinds_worn())
         by_its_own_name = rf"|(?<!\w){not_non}(?:{own})(?!\w)" if own else ""
@@ -2801,6 +2812,10 @@ def _carries(unit: _FilterUnit, texts: dict[str, str]) -> bool:
         return False
     text = texts.get(unit.fields, "")
     if unit.a_colour_among:
+        title = texts.get(_TITLE_ALONE, "")
+        own = without_the_colours_it_comes_in(title)
+        if own != title and text.startswith(title):
+            text = own + text[len(title) :]
         maker = maker_with_a_colour(texts.get(_BRAND_ALONE, ""))
         if maker is not None:
             words, name = maker
