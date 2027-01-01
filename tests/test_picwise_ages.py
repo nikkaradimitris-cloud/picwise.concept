@@ -143,11 +143,16 @@ class AChildSAnswerTests(unittest.TestCase):
         self.assertEqual(self._fit("toys for 3 year old", [*colours, *silent]), [*colours, *silent])
         # A console's game is called "Ages" and "1-7 Years": its age is its number.
         named, rated = [_thing("Rock of Ages 3"), _thing("Harry Potter Collection 1-7 Years")], [_thing("Farm", "PEGI 3"), _thing("War", "Rated PEGI 18.")]
-        self.assertEqual(self._fit("harry potter video game for 6 year old", [*named, *rated], "harry potter video game"), [*named, rated[0]])
+        self.assertEqual(self._fit("harry potter video game for 6 year old", [*named, *rated], "harry potter video game"), [named[1], rated[0]])
+        self.assertEqual(self._fit("rock of ages video game for 6 year old", [*named, *rated], "rock ages video game"), [named[0], rated[0]])
         # "Ps4 games for 8 year old" had opened with those of the grown: where no game is named, only what says its rating.
         self.assertEqual(self._fit("video games for 6 year old", [*named, *rated], "video games"), [rated[0]])
         self.assertEqual(self._fit("video games for 6 year old boy", [*named, *rated], "video games for boy"), [rated[0]])
         self.assertEqual(self._fit("video games for 1 year old", [*named, *rated, _thing("My First Gran Turismo")], "video games"), [])
+        # A word that no title carries names nothing.
+        horror = [_thing("Blood Night PS4"), _thing("Racing Kart PS4"), _thing("Farm PS4", "PEGI 3")]
+        self.assertEqual(self._fit("racing ps4 games for 8 year old", horror, "racing ps4 games"), horror[1:])
+        self.assertEqual(self._fit("fun ps4 games for 8 year old", horror, "fun ps4 games"), horror[2:])
         # And where the search is of no known kind, by what the product is.
         on_a_console = [_thing("Harry Potter Collection 1-7 Years - PlayStation 4", shelf="Video games"), _thing("My First Gran Turismo - PS5", "PEGI 3", "Video games")]
         bear = _thing("Harry Potter Soft Toy", "Ages 1+")
@@ -190,6 +195,15 @@ class AChildSAnswerTests(unittest.TestCase):
         told = [_thing("Robot Kit", "With tiny screws. Warranty 24 months+."), _thing("Bricks", "Our 2 year old loves it."), _thing("Figures", "They follow a T-Rex from birth to adulthood"),
                 _thing("Beads", "Ages 1+. Contains small parts."), _thing("Bear", "Ages 1+. No small parts."), _thing("Cubes", "Battery life of 12 months+. 18 months+ warranty")]
         self.assertEqual(self._fit("toys for 2 year old", told), [told[4]])
+        told = [_thing("Toddler Craft Set", "Contains small, detachable parts."), _thing("Newborn Baby Girl 14 inch with Dummy and Bottle"), _thing("Toddler Maze", "With tiny magnets inside.")]
+        self.assertEqual(self._fit("toys for 2 year old", told), [])
+        # What its shop says for one so small stays, beside a battery, a guarantee, a bag or a test.
+        said = [_thing(f"Thing {number}", text) for number, text in enumerate((
+            "Battery operated walker 18 months+", "Age: 18 months+ Battery type: AA", "Ages 2 years+ battery included", "A sensory experience for 6 months+", "Recommended age 1 year+ Warranty 1 year",
+            "Suitable from birth. Remove all packaging before giving to a child: choking hazard.", "Ages 1+. Passed the small parts test", "Suitable from 12 months+. Drop the three small balls down the ramp",
+            "Ages 1+. Designed without any loose or small parts",
+        ))]
+        self.assertEqual(self._fit("toys for 2 year old", said), said)
         # Of no known kind it is the same ("paw patrol 1 year old"); a blanket has no small parts; three is old enough for what says nothing.
         self.assertEqual(self._fit("paw patrol 1 year old", [figure, small, ring], "paw patrol"), [ring])
         self.assertEqual(self._fit("coat for 1 year old", [figure, small], "coat"), [figure])

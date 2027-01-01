@@ -247,9 +247,9 @@ _FROM_BIRTH_RE = re.compile(
 _BIRTH_TO_RE = re.compile(r"\b(?:birth|newborn) (?:up )?to(?= \d)")
 # What lasts so long, and whose child is told of, is no age a thing is for: "warranty 24 months+", "our 2 year old loves it".
 _SO_LITTLE = r"(?:[12] ?(?:years?|yrs?)|(?:[1-9]|[12]\d|3[0-5]) ?(?:months?|mths?))"
-_LASTING = r"(?:warranty|guaranteed?|battery(?: life)?|shelf life|lasts?|experience|subscription|membership)"
 _NOBODY_S_AGE_RE = re.compile(
-    rf"\b{_LASTING}\b[^.;!?\d]{{0,20}}{_SO_LITTLE}\b ?\+?|(?<![\w.]){_SO_LITTLE} ?\+? (?:\w+ ){{0,2}}{_LASTING}\b"
+    rf"\b(?:warranty|guarantee(?:d for)?|battery life|shelf life|lasts?|subscription|membership)\b(?:(?!\bage)[^.;!?\d]){{0,20}}{_SO_LITTLE}\b ?\+?"
+    rf"|(?<!age )(?<!ages )(?<!aged )(?<!age: )(?<!ages: )(?<![\w.]){_SO_LITTLE} ?\+? (?:\w+ )?(?:warranty|guarantee|battery life|shelf life)\b(?!:? ?\d)"
     r"|\b(?:our|my) (?:\w+ ){0,2}(?:[12][ -]?(?:years?|yrs?)|\d{1,2}[ -]?(?:months?|mths?))[ -]?olds?\b"
 )
 _NOT_FROM_BIRTH_RE = re.compile(rf"{_NOT}\bfrom (?:birth|newborn)\b")
@@ -320,18 +320,26 @@ def _rating_in(title: str, *texts: str) -> tuple[int, int | None] | None:
     return (max(numbers) * _YEAR, _GROWN) if numbers else None
 
 
-# Said of a toy with any: none for one under three, whatever else it says. "No small parts" is a welcome.
-_SMALL_PARTS_RE = re.compile(r"(?<!\w)(?:small|tiny) (?:\w+ )?(?:parts?|pieces?|components?|beads?|magnets?|balls?|screws?)(?!\w)|choking hazard", re.IGNORECASE)
+# What a shop must say of a toy that is none for one under three. "No small parts" and "passed the small parts test" are a welcome, and a bag that may choke
+# is the packaging's.
+_SMALL_PARTS_RE = re.compile(
+    r"(?<!\w)(?:small|tiny),? (?:[\w-]+,? ){0,2}?parts?(?! (?:test|cylinder|regulation|requirement))(?!\w)|choking hazard", re.IGNORECASE
+)
 _NO_SMALL_PARTS_RE = re.compile(
-    r"(?<!\w)(?:no|without|free (?:of|from)|zero|(?:not|n['\u2019]t) (?:contain|have|include)(?: any)?) (?:\w+ ){0,2}?(?:(?:small|tiny) (?:\w+ )?(?:parts?|pieces?|components?)|choking hazards?)",
+    r"(?<!\w)(?:no|without|free (?:of|from)|zero|(?:not|n['\u2019]t) (?:contain|have|include)(?: any)?) (?:\w+ ){0,4}?(?:(?:small|tiny),? (?:[\w-]+,? ){0,2}?parts?|choking hazards?)"
+    r"|\b(?:packag\w*|plastic bags?|poly ?bags?|wrapping)\b(?:(?!small)[^.;!?]){0,120}?choking hazard",
     re.IGNORECASE,
 )
+# And what may be small enough, where its shop says no age at all.
+_SMALL_THINGS_RE = re.compile(r"(?<!\w)(?:small|tiny) (?:\w+ )?(?:pieces?|components?|beads?|magnets?|balls?|screws?|buttons?|batter(?:y|ies))(?!\w)|button cells?", re.IGNORECASE)
 
 
 @lru_cache(maxsize=16384)
 def _small_parts_in(title: str, *texts: str) -> bool:
     said = f"{title}. {product_description_text(dict(zip(DESCRIPTION_KEYS, texts)), title=title)}"[:_MOST_READ]
-    return _SMALL_PARTS_RE.search(_NO_SMALL_PARTS_RE.sub(" ", said)) is not None
+    if _SMALL_PARTS_RE.search(_NO_SMALL_PARTS_RE.sub(" ", said)):
+        return True
+    return _ages_in(title, *texts) is None and _SMALL_THINGS_RE.search(said) is not None
 
 
 def _is_a_console_s(kind: str | None) -> bool:
@@ -369,8 +377,8 @@ _A_BABY_S_RE = re.compile(
     r"|rattles?|teethers?)(?!\w)",
     re.IGNORECASE,
 )
-# "Newborn Baby Doll with Dummy and Bottle": on a doll these words are the doll's, unless it is "for babies".
-_A_DOLL_RE = re.compile(r"(?<!\w)(?:dolls?|reborns?)(?!\w)", re.IGNORECASE)
+# "Newborn Baby Doll with Dummy and Bottle", "Newborn Baby Girl 14 inch": on a doll these words are the doll's, unless it is "for babies".
+_A_DOLL_RE = re.compile(r"(?<!\w)(?:dolls?|reborns?|(?:newborn|baby|toddler|infant) (?:baby )?(?:girl|boy|twin)s?|with (?:a )?(?:dummy|pacifier))(?!\w)", re.IGNORECASE)
 _A_DOLL_S_WORDS_RE = re.compile(r"(?<!for )(?<!for a )(?<!for the )(?<!for your )(?<!\w)(?:newborn|toddler|infant|nursery|baby|babie)'?s?(?!\w)", re.IGNORECASE)
 
 
@@ -405,8 +413,8 @@ class _Asked:
 
 
 _ASKED: ContextVar[_Asked | None] = ContextVar("picwise_child_asked_for", default=None)
-# The kind a search names, and whether it names anything beside it ("mario switch game").
-_KIND: ContextVar[tuple[str | None, bool]] = ContextVar("picwise_kind_asked_for", default=(None, True))
+# The kind a search names, and what it names beside it ("mario switch game").
+_KIND: ContextVar[tuple[str | None, frozenset[str]]] = ContextVar("picwise_kind_asked_for", default=(None, frozenset()))
 
 
 @contextmanager
@@ -426,7 +434,7 @@ def for_a_child(query: str, aged: ForAnAge | None = None) -> Iterator[_Asked | N
 def of_the_kind(text: str) -> Iterator[None]:
     """The answer made inside is of the kind this one search names: what is made in a child's size and what is played with are told by it."""
     read = understand_product_query(text) if _ASKED.get() is not None else None
-    token = _KIND.set((None, True) if read is None or read.concept_id is None else (read.concept_id, bool(set(read.filters) - _A_CHILD_S)))
+    token = _KIND.set((None, frozenset()) if read is None or read.concept_id is None else (read.concept_id, frozenset(read.filters) - _A_CHILD_S))
     try:
         yield
     finally:
@@ -466,7 +474,7 @@ def fit_for_the_child(products: list[Any]) -> list[Any]:
     asked = _ASKED.get()
     if asked is None or not products:
         return products
-    kind, named = _KIND.get()
+    kind, names = _KIND.get()
     if kind in _IN_A_CHILD_S_SIZE:
         products = [product for product in products if _is_a_child_s(product, str(kind))]
     played_with = kind is None or _is_played_with(kind)
@@ -479,9 +487,6 @@ def fit_for_the_child(products: list[Any]) -> list[Any]:
         # "Kids games": none that says it is for the grown.
         return [product for product, ages in zip(products, said) if ages is None or ages[0] < _GROWN_FROM]
     small = asked.youngest < _SMALL_BEFORE and played_with
-    # Hardly any shop says a game's rating, and a page of "ps4 games for 8 year old" had opened with those of the grown: only what says it, unless the
-    # search names a game ("mario switch game for 6 year old").
-    only_what_says_so = small or (_is_a_console_s(kind) and not named)
     suited = [
         product for product, ages, its in zip(products, said, of_a_console)
         # "My First Gran Turismo" is a console's game still.
@@ -489,9 +494,16 @@ def fit_for_the_child(products: list[Any]) -> list[Any]:
         and not (small and _small_parts_in(*_words_of(product)))
     ]
     asked.suited.update((str(product.provider_key or "").strip(), str(product.provider_product_id or "").strip()) for product in suited)
-    if only_what_says_so or len({_what_it_is(product) for product in suited}) >= _ENOUGH:
+    if small or len({_what_it_is(product) for product in suited}) >= _ENOUGH:
         return suited
-    return [product for product, ages in zip(products, said) if asked.may_be_for(ages)]
+    # Hardly any shop says a game's rating, and a page of "ps4 games for 8 year old" had opened with those of the grown: of the silent ones only what is
+    # called by a name the search says ("mario switch game for 6 year old").
+    named = re.compile(rf"(?<!\w)(?:{'|'.join(map(re.escape, sorted(names)))})(?:'?s)?(?!\w)", re.IGNORECASE) if names else None
+    its_kind_is_rated = _is_a_console_s(kind)
+    return [
+        product for product, ages in zip(products, said)
+        if asked.may_be_for(ages) and (not its_kind_is_rated or ages is not None or (named is not None and named.search(str(product.title or ""))))
+    ]
 
 
 def _what_it_is(product: Any) -> tuple[str, ...]:
