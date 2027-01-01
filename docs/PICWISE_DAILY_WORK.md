@@ -371,9 +371,12 @@ follows, what brings people, the pages Google has still to read, the letters to 
 10. **A count a month that only we can make, for the press** (written 1/1): the letters of January (30/12 to 4/1) go to twelve offices, and a second letter to an office needs something
    new to say. The nights keep every price since 12/11, so each count is a question asked of them, ten days before the day it is about, and sent four working days before it:
    **February:** do perfume and jewellery cost more before Valentine's Day (14/2) than on 15/1? Counted on the nights of 9/2, sent on 10/2, 12:00. **March:** Mother's Day is 7/3: the same of
-   flowers, jewellery and perfume, sent on 3/3 if they stand apart from February's. **April:** in which month garden furniture cost least, January to April, sent on 28/4, before the bank
-   holiday of 3/5.
-   Each: a script like `look_january_sales.py` of `claude/look-january-sales`, an independent reading of the figures before they are said to anyone, a section on `/uk-price-check` in the
+   jewellery and perfume, sent on 3/3 if they stand apart from February's (flowers: two products of one shop here, no count). **April:** in which month garden furniture cost least, January to
+   April, sent on 28/4, before the bank holiday of 3/5.
+   **Ready since 1/1: `look_prices_between.py` on `claude/look-prices-between`** (FROM, TO and KINDS in its workflow, then a push; half a minute): of each group of kinds the products seen on both
+   nights, how many cost more or less and by how much, how many shops, and everything else beside them. Its trial, 15/11 to 18/12 (53105282844): before Christmas perfume's basket +0.2% (269
+   products of 4 shops), jewellery's +0.4% (383 of 6), toys' 0 (81 of 5), everything else, tyres apart, -6.2% (14,796 of 51): prices that stood still, as January's did.
+   Each: an independent reading of the figures before they are said to anyone, a section on `/uk-price-check` in the
    form January's has, the same offices once each, and never one that has answered no. Nothing in the figures, no letter: that prices stood still is said only where it surprises (January's did).
 
 No paid advertising: his rule (never a campaign), and 84.5% of the products would earn nothing.
