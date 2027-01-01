@@ -1,7 +1,7 @@
 # What a visitor reads on the live site, asked from GitHub's runner: before and after a release. Read-only; no key, no
 # server, no shop's link. Run again: change the "Run" line and push claude/look-live.
 #
-# Run: 2027-01-01 02:12 Athens: after the release of c1fbbd86: the searches it changes, and the tyres
+# Run: 2027-01-01 02:27 Athens: the live site used by a browser after the release of c1fbbd86, and the pages it changes drawn
 name: The live site, as a visitor reads it (read-only)
 on:
   push:
@@ -17,6 +17,9 @@ jobs:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
-      - run: >-
-          python3 deployment/server/look_live.py "michelin pilot sport 4" "super mario" "super mario 3" "stress ball" "tie neck" "golf vest" "level 2" "intel core i5"
-          "super mario 3+" "paw patrol 3+" "stress ball 3 pack" "north face jacket" "hugo boss t shirt" "dyson v15" "snap on drill" /uk/tyres/ /uk-price-check /health
+      - run: python3 deployment/server/look_use.py fingers
+        if: always()
+      - run: python3 deployment/server/look_use.py walk
+        if: always()
+      - run: python3 deployment/server/look_shots.py "390:/uk/no-such-page/" "390:/uk-price-check" "390:/search?q=michelin%20pilot%20sport%204" "1280:/"
+        if: always()
