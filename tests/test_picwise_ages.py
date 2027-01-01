@@ -101,7 +101,8 @@ class TheAgeAShopSaysTests(unittest.TestCase):
             ("A soft bear, safe for use from birth", (0, None)), ("From birth onwards", (0, None)), ("Ages: from birth to 3 years", (0, 47)), ("For babies, newborn up to 18 months", (0, 18)),
             ("Not suitable for under 3s", (36, None)), ("Not suitable for children aged 0-3 years", (36, None)), ("Ages 10-99", (120, None)), ("Ages 8+, 2-4 players", (96, None)),
             ("age 6-12m", (6, 12)), ("12-36 months", (12, 36)), ("18m+ toy", (18, None)), ("for 3 Year Old Girls", (36, None)),
-            ("Not recommended for children under 3, may contain small parts", (36, None)), ("age rating: 10+ dimensions", (120, None)), ("Ages" + " " * 5000 + "8+", (96, None)),
+            ("Not recommended for children under 3, may contain small parts", (36, None)), ("age rating: 10+ dimensions", (120, None)), ("Recommended Age: 3-6 Package Content 1 x Swing", (36, 83)),
+            ("Ages 3-6 Packaged in a box", (36, 83)), ("6 years+ including batteries", (72, None)), ("Suitable for children from 3 years official", (36, None)), ("Ages" + " " * 5000 + "8+", (96, None)),
         ):
             with self.subTest(text=text[:60]):
                 self.assertEqual(said_ages(text), ages)
@@ -142,7 +143,10 @@ class AChildSAnswerTests(unittest.TestCase):
         self.assertEqual(self._fit("toys for 3 year old", [*colours, *silent]), [*colours, *silent])
         # A console's game is called "Ages" and "1-7 Years": its age is its number.
         named, rated = [_thing("Rock of Ages 3"), _thing("Harry Potter Collection 1-7 Years")], [_thing("Farm", "PEGI 3"), _thing("War", "Rated PEGI 18.")]
-        self.assertEqual(self._fit("video games for 6 year old", [*named, *rated], "video games"), [*named, rated[0]])
+        self.assertEqual(self._fit("harry potter video game for 6 year old", [*named, *rated], "harry potter video game"), [*named, rated[0]])
+        # "Ps4 games for 8 year old" had opened with those of the grown: where no game is named, only what says its rating.
+        self.assertEqual(self._fit("video games for 6 year old", [*named, *rated], "video games"), [rated[0]])
+        self.assertEqual(self._fit("video games for 6 year old boy", [*named, *rated], "video games for boy"), [rated[0]])
         self.assertEqual(self._fit("video games for 1 year old", [*named, *rated, _thing("My First Gran Turismo")], "video games"), [])
         # And where the search is of no known kind, by what the product is.
         on_a_console = [_thing("Harry Potter Collection 1-7 Years - PlayStation 4", shelf="Video games"), _thing("My First Gran Turismo - PS5", "PEGI 3", "Video games")]
@@ -152,7 +156,11 @@ class AChildSAnswerTests(unittest.TestCase):
         grown = [_thing("War One", "Age Rating: 18+"), _thing("War Two", "Suitable for ages 18 and over."), _thing("War Three (18+)"), _thing("War Four", "PEGI Rating - 18"), _thing("War Five", "<b>PEGI Rating:</b> 18"),
                  _thing("War Six", "PEGI (16)"), _thing("War Seven", "Rated 16")]
         racing = [_thing("Racing", "18+ tracks and 16+ hours of play"), _thing("Farm 3", "PEGI 3")]
-        self.assertEqual(self._fit("video games for 8 year old", [*grown, *racing], "video games"), racing)
+        self.assertEqual(self._fit("racing video games for 8 year old", [*grown, *racing], "racing video games"), racing)
+        # "Kids games" says no age, and what its shop keeps for the grown is none of them.
+        party = [_thing("Party Cards", "For ages 17+"), _thing("Snap", "Ages 4+"), _thing("Farm Cards")]
+        self.assertEqual(self._fit("kids card games", party, "card games"), party[1:])
+        self.assertEqual(self._fit("girls night card games", party, "card games"), party)
         # Seven toys of one shop's text are seven.
         same = [_thing(f"Rollo {name} Toy", "Officially licensed. Ages 3+.") for name in ("Garage", "Castle", "Farm", "Train")]
         self.assertEqual(self._fit("toys for 3 year old", [*same, *silent]), same)

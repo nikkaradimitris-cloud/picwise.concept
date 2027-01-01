@@ -86,6 +86,8 @@ _OF_THE_GROWN_FIRST = frozenset({"clothes", "clothing", "outfit", "outfits", "fa
 # Made in a child's size beside the grown-ups': a mountain bike of 27 inches stood under "kids bike".
 _IN_A_CHILD_S_SIZE = frozenset({"bicycle", "e_bike", "scooter", "e_scooter", "helmet", "bicycle_helmet", "life_jacket"})
 _A_CHILD_S = frozenset("kids kid children childrens child boy boys girl girls toddler toddlers baby babies junior juniors youth nursery".split())
+# "Girls night in" and a "baby shower" are the grown-ups'.
+_SURELY_A_CHILD_S = frozenset("kids kid children childrens child toddler toddlers junior juniors".split())
 _A_BOY = "boy son grandson nephew brother lad"
 _A_GIRL = "girl daughter granddaughter niece sister"
 _WHOM = {**dict.fromkeys(_A_BOY.split(), "boy"), **dict.fromkeys(_A_GIRL.split(), "girl")}
@@ -212,9 +214,9 @@ _N = r"(\d{1,2})"
 _U = r"(years?|yrs?|months?|mths?)"
 # "36m+" is an age, "3 m" a cable's length.
 _UP = r"(?:\+|plus\b|(?:and|or|&) (?:up|over|above|older|upwards)\b|upwards\b)"
-_NOT_OF_AN_AGE = r"(?! ?(?:warranty|guarantee|of|ago|in|experience|later))"
-# "2-4 players", "3 to 5 cm".
-_NOT_A_COUNT = r"(?! ?(?:players?|people|persons?|pieces?|pcs|packs?|cm|mm|m\b|inch|\"|x\b|%|hours?|minutes?|days?|weeks?))"
+_NOT_OF_AN_AGE = r"(?! ?(?:warranty|guaranteed?|of|ago|in|experience|later)\b)"
+# "2-4 players", "3 to 5 cm"; "Recommended Age: 3-6 Package Content" is no pack.
+_NOT_A_COUNT = r"(?! ?(?:(?:players?|people|persons?|pieces?|pcs|packs?|cm|mm|m|inch(?:es)?|x|hours?|hrs?|minutes?|mins?|days?|weeks?)\b|\"|%))"
 _NOT = r"\b(?:not|unsuitable|never|isn't|keep (?:away|out of reach)|choking hazard)\b[^.;!?]{0,70}?"
 _NOT_FOR_THE_YOUNGER_RES = (
     re.compile(rf"{_NOT}\b(?:under|below|younger than|less than|up to)(?: the age of)? {_N}(?:'?s\b| ?{_U}\b|(?![\w.]))"),
@@ -375,8 +377,9 @@ _A_DOLL_S_WORDS_RE = re.compile(r"(?<!for )(?<!for a )(?<!for the )(?<!for your 
 class _Asked:
     """A child that is asked for, its age where the search says it, and the products found to say that they suit it."""
 
-    def __init__(self, aged: ForAnAge | None = None) -> None:
+    def __init__(self, aged: ForAnAge | None = None, words: frozenset[str] = frozenset()) -> None:
         self.youngest = aged.youngest if aged is not None and aged.is_a_child_s else None
+        self.by_a_word = not words.isdisjoint(_SURELY_A_CHILD_S)
         self.whom = aged.whom if self.youngest is not None and aged is not None else ""
         self.suited: set[tuple[str, str]] = set()
 
@@ -402,15 +405,16 @@ class _Asked:
 
 
 _ASKED: ContextVar[_Asked | None] = ContextVar("picwise_child_asked_for", default=None)
-_KIND: ContextVar[str | None] = ContextVar("picwise_kind_asked_for", default=None)
+# The kind a search names, and whether it names anything beside it ("mario switch game").
+_KIND: ContextVar[tuple[str | None, bool]] = ContextVar("picwise_kind_asked_for", default=(None, True))
 
 
 @contextmanager
 def for_a_child(query: str, aged: ForAnAge | None = None) -> Iterator[_Asked | None]:
     """The answers made inside are for the child the search names, by its age or by a word ("kids bike"); what is given back knows then which
     products say that they suit it. None, and nothing changes, where no child is named."""
-    a_child = (aged is not None and aged.is_a_child_s) or bool((_A_CHILD_S | {"balance"}) & set(re.findall(r"[a-z]+", query.lower().replace("'", ""))))
-    asked = _Asked(aged) if a_child else None
+    words = frozenset(re.findall(r"[a-z]+", query.lower().replace("'", "")))
+    asked = _Asked(aged, words) if (aged is not None and aged.is_a_child_s) or not words.isdisjoint(_A_CHILD_S | {"balance"}) else None
     token = _ASKED.set(asked)
     try:
         yield asked
@@ -421,7 +425,8 @@ def for_a_child(query: str, aged: ForAnAge | None = None) -> Iterator[_Asked | N
 @contextmanager
 def of_the_kind(text: str) -> Iterator[None]:
     """The answer made inside is of the kind this one search names: what is made in a child's size and what is played with are told by it."""
-    token = _KIND.set(understand_product_query(text).concept_id if _ASKED.get() is not None else None)
+    read = understand_product_query(text) if _ASKED.get() is not None else None
+    token = _KIND.set((None, True) if read is None or read.concept_id is None else (read.concept_id, bool(set(read.filters) - _A_CHILD_S)))
     try:
         yield
     finally:
@@ -432,7 +437,7 @@ def child_asked_for() -> tuple[Any, ...] | None:
     """Whom the answers are made for now, for what is kept of them (`several_kinds`): the kinds that have something for a child of two are not those
     that have something for anybody."""
     asked = _ASKED.get()
-    return None if asked is None else (asked.youngest, asked.whom)
+    return None if asked is None else (asked.youngest, asked.whom, asked.by_a_word)
 
 
 def is_in_a_child_s_size(kind: str | None) -> bool:
@@ -461,23 +466,28 @@ def fit_for_the_child(products: list[Any]) -> list[Any]:
     asked = _ASKED.get()
     if asked is None or not products:
         return products
-    kind = _KIND.get()
+    kind, named = _KIND.get()
     if kind in _IN_A_CHILD_S_SIZE:
         products = [product for product in products if _is_a_child_s(product, str(kind))]
-    if asked.youngest is None:
+    played_with = kind is None or _is_played_with(kind)
+    if asked.youngest is None and not (asked.by_a_word and played_with):
         return products
     products = [product for product in products if not asked.is_the_other_s(str(product.title or ""))]
     of_a_console = [_is_a_console_s(kind) or (kind is None and _is_a_game_of_a_console(product)) for product in products]
     said = [(_rating_in if its else _ages_in)(*_words_of(product)) for product, its in zip(products, of_a_console)]
-    only_what_says_so = asked.youngest < _SMALL_BEFORE and (kind is None or _is_played_with(kind))
-    if only_what_says_so:
-        suited = [
-            product for product, ages, its in zip(products, said, of_a_console)
-            # "My First Gran Turismo" is a console's game still.
-            if (asked.suits(ages) or (ages is None and not its and _is_titled_for_the_smallest(product, kind, asked.youngest))) and not _small_parts_in(*_words_of(product))
-        ]
-    else:
-        suited = [product for product, ages in zip(products, said) if asked.suits(ages)]
+    if asked.youngest is None:
+        # "Kids games": none that says it is for the grown.
+        return [product for product, ages in zip(products, said) if ages is None or ages[0] < _GROWN_FROM]
+    small = asked.youngest < _SMALL_BEFORE and played_with
+    # Hardly any shop says a game's rating, and a page of "ps4 games for 8 year old" had opened with those of the grown: only what says it, unless the
+    # search names a game ("mario switch game for 6 year old").
+    only_what_says_so = small or (_is_a_console_s(kind) and not named)
+    suited = [
+        product for product, ages, its in zip(products, said, of_a_console)
+        # "My First Gran Turismo" is a console's game still.
+        if (asked.suits(ages) or (small and ages is None and not its and _is_titled_for_the_smallest(product, kind, asked.youngest)))
+        and not (small and _small_parts_in(*_words_of(product)))
+    ]
     asked.suited.update((str(product.provider_key or "").strip(), str(product.provider_product_id or "").strip()) for product in suited)
     if only_what_says_so or len({_what_it_is(product) for product in suited}) >= _ENOUGH:
         return suited
