@@ -1,7 +1,7 @@
 # What a visitor reads on the live site, asked from GitHub's runner: before and after a release. Read-only; no key, no
 # server, no shop's link. Run again: change the "Run" line and push claude/look-live.
 #
-# Run: 2027-01-01 05:00 Athens: the hour's look
+# Run: 2027-01-01 05:25 Athens, the hour's look
 name: The live site, as a visitor reads it (read-only)
 on:
   push:
@@ -17,4 +17,4 @@ jobs:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
-      - run: python3 deployment/server/look_live.py /health "mallet putter" "blade putter" "gray cushion" "comforter for baby"
+      - run: python3 deployment/server/look_live.py /health "garden bench" "outdoor bench" "bench" "garden benches" "office table" "pet bed" "dog bed" "baby hat" "bath toys" "desk organiser" "football games" "laptop under 500" "pc graphics card" "knee high boots" "pencil skirt"
