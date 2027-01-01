@@ -102,8 +102,8 @@ manager decides, unless it is money, an account or a legal text):
    with the day beside them, the tests; it prepares nothing); its picture for him: `2026-12-31-notice/price_drops_notice.png` on `claude/social-posts-files`. In the
    message of 2/1 (the order of the lines: item 12). On his «ναι»: the site's branch merged into it, the day of the two pages put right, the tests green, up as a light release.
 8. Answered on 30/12, 10:27, before it was asked: January's figures as an email to British editorial offices on 4/1, 12:00, once
-   each (**nine since 31/12**, the first three and six more whose own pages say they take press releases; the texts, one for each trade, and the reply
-   if one answers: the Project's doc `claude/PicWise-gramma-ianouarios.md`). His word: «Στείλε τα e-mail που θέλεις όπου πιστεύεις ότι χρειάζεται».
+   each (**twelve since 1/1**, every one of them an office whose own page says it takes press releases; the texts, one for each trade (text Ζ, of 760 words, for the one
+   that asks for a whole article), and the reply if one answers: the Project's doc `claude/PicWise-gramma-ianouarios.md`). His word: «Στείλε τα e-mail που θέλεις όπου πιστεύεις ότι χρειάζεται».
    On 4/1 the day's work: from 08:30 `claude/look-january-sales` again (its "Run" line; its `FILE` line kept as `data/january_sales_2027.json`, its
    `FIGURES LETTER` and `E|` lines in the texts), the article's picture (`templates/build_press_chart.py` on `claude/social-posts-files`), each office's page
    read once more, all sent at 12:00. **The same word stands for PicWise's other emails:** the general manager sends what he holds needed, to addresses that say
