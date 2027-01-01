@@ -36,6 +36,7 @@ from picwise_nlu.concept_understanding import (
     read_kind_word,
     product_text_names_concept,
     kinds_named_by_word,
+    names_of_the_kinds,
     is_known_english_word,
     query_allows_context,
     read_condition_request,
@@ -4083,6 +4084,42 @@ def _unexplained_words(
     return tuple(found)
 
 
+# How many words may stand between two of a name's: "Wine and Glass Rack", "Basketball Hoop and Backboard", never "Pet Friendly Bamboo Design Sofa Bed".
+_BETWEEN_TWO_WORDS = 2
+# What follows a name with nothing between: " Golf Headcover", "-Shirt"; a dash between spaces, a comma or a bracket ends the name.
+_AFTER_A_NAME_RE = re.compile(r"[\s-]?((?:[^\W\d_]+(?:[\s'-](?=\w))?){0,3})")
+
+
+def _named_together(units: tuple[_FilterUnit, ...], fields: dict[str, str]) -> tuple[bool, bool]:
+    """Does the title, or one step of the type, say these words as one name, in the order they were typed; and is that name the thing itself,
+    with no other thing's after it?
+
+    All the words somewhere in a title name nothing: "pet bed" was answered with a sofa bed at £830 ("Pet Friendly Bamboo Design Sofa Bed"),
+    "baby hat" with a lamp, "bath toys" with a perfume ("Toy Boy Gift Set ... Bath & Shower Gel") and "desk organiser" with a dressing table,
+    each "the only product PicWise found" (1 January 2027). Nor is a thing what its name only goes before: "Door Knocker Earrings"."""
+    together = False
+    for text in (fields.get("title") or "", *str(fields.get("product_type") or "").split(">")):
+        ends = {match.end() for match in units[0].pattern.finditer(text)}
+        for unit in units[1:]:
+            ends = {
+                match.end()
+                for match in unit.pattern.finditer(text)
+                if any(end <= match.start() and len(_WORD_RE.findall(text[end : match.start()])) <= _BETWEEN_TWO_WORDS for end in ends)
+            }
+        together = together or bool(ends)
+        if any(not _names_another_thing(text[end:]) for end in ends):
+            return True, True
+    return together, False
+
+
+def _names_another_thing(after: str) -> bool:
+    """Is what follows a name in a title another thing's name, which the first only describes: the earrings of "Door Knocker Earrings"?"""
+    words = _AFTER_A_NAME_RE.match(after).group(1).lower().replace("-", " ").split()[:3]
+    words = words[: next((at for at, word in enumerate(words) if word in _CONNECTIVE_TOKENS), len(words))]
+    names = names_of_the_kinds()
+    return any(" ".join(words[start:end]) in names for start in range(min(2, len(words))) for end in range(start + 1, len(words) + 1))
+
+
 def _unsure_reading_selection(
     reading: ConceptReading,
     unexplained: tuple[str, ...],
@@ -4106,7 +4143,13 @@ def _unsure_reading_selection(
     units = _filter_units(filters, {}, spec_values=spec_values)
     # No product carrying every word: the words search could only drop one, and its answer
     # would not be taken (below), so it is not run ("bth rugs" took 9 s on the server).
-    if units and not _carrying_every(units, eligible_fields):
+    # And they have to stand together, as a name does (`_named_together`).
+    said = {place: _named_together(units, eligible_fields[place]) for place in _carrying_every(units, eligible_fields)} if units else {}
+    named = [place for place, (_together, itself) in said.items() if itself]
+    before_others = not named
+    if before_others:
+        named = [place for place, (together, _itself) in said.items() if together]
+    if units and not named:
         return ProviderProductSelectionResult(
             status="unsure_reading",
             reason_codes=("unsure_reading",),
@@ -4123,6 +4166,7 @@ def _unsure_reading_selection(
         shown=shown,
         min_price=min_price,
         max_price=max_price,
+        among=named if units else None,
     )
     # Every word, or no answer: a words answer that had to drop one of them is a guess.
     # The debugging's server measure (2026-11-07) found "fire pots" answered with pen
@@ -4132,6 +4176,7 @@ def _unsure_reading_selection(
         by_words.status == "selected"
         and by_words.selected_products
         and by_words.strong_matched_count == by_words.matched_count
+        and not (units and before_others)
     ):
         return replace(
             by_words,
@@ -4849,8 +4894,9 @@ def _select_products_by_words(
     min_price: float | None = None,
     max_price: float | None = None,
     numbers: tuple[tuple[str, str], ...] = (),
+    among: list[int] | None = None,
 ) -> ProviderProductSelectionResult:
-    """Price first for a search whose product PicWise did not understand (part 3b).
+    """Price first for a search whose product PicWise did not understand (part 3b), `among` the products at these places when given.
 
     The answer is every product carrying the search's words, cheapest first, read as
     an understood search reads its filters (`_filter_units`). The kind is tested as
@@ -4865,17 +4911,16 @@ def _select_products_by_words(
     - a search that names several kinds is not guessed at: "machine" and "samsung"
       ask which product is meant.
     """
-    members = list(zip(eligible, eligible_fields))
     # The place in `eligible_fields` of each member, when they are not all of them.
-    member_places: list[int] | None = None
+    member_places: list[int] | None = among
     condition_unmatched: tuple[str, ...] = tuple()
     if condition_request:
-        asked_for = [place for place, product in enumerate(eligible) if product_non_new_condition(product)]
+        asked_for = [place for place in (range(len(eligible)) if among is None else among) if product_non_new_condition(eligible[place])]
         if asked_for:
             member_places = asked_for
-            members = [members[place] for place in asked_for]
         else:
             condition_unmatched = (condition_request[0],)
+    members = list(zip(eligible, eligible_fields)) if member_places is None else [(eligible[place], eligible_fields[place]) for place in member_places]
     filters = tuple(token for token in tokens if token not in _CONNECTIVE_TOKENS)
     spec_values = frozenset(spec.token for spec in reading.specs) | frozenset(
         token for token in filters if any(char.isdigit() for char in token)

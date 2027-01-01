@@ -116,6 +116,42 @@ class TheShopsOwnNamesForItTests(_Found):
         self.assertEqual(understand_product_query("forged iron fence").concept_id, "fence")
 
 
+class TheWordsOfAnUnsureSearchStandTogetherTests(_Found):
+    """One word of the search says another thing than its kind: the answer is what the whole name names, or nothing. The live site had answered "pet bed"
+    with a sofa bed at £830, "baby hat" with a lamp and "bath toys" with a perfume, each "the only product PicWise found for this search"."""
+
+    SHOP = _shop((
+        ("Testa Vintage Pet Friendly Bamboo Design Sofa Bed with Storage", "Furniture > Sofas", "Sofa Beds"), ("Testa Grey Double Bed Frame", "Furniture > Beds & Accessories > Beds & Bed Frames", "Beds"),
+        ("Testa Dressing Table Desk Grey Gloss Modern Makeup Organiser", "Furniture > Tables", "Dressing Tables"), ("Testa Oak Desk", "Furniture > Office Furniture > Desks", "Desks"),
+        ("Trestle Table Office Desk White Modern Workstation", "Furniture > Office Furniture > Desks", "Desks"), ("The Football Drinking Game T-Shirt - Charcoal / 3XL", "Apparel & Accessories > Clothing > Shirts & Tops", "T-Shirts"),
+        ("Testa Football Size 5", "Sporting Goods > Athletics > Soccer > Soccer Balls", "Footballs"), ("1980s Vintage Testa Door Knocker Earrings", "Apparel & Accessories > Jewelry > Earrings", "Earrings"),
+        ("Testa 2 Seater Garden Bench Natural Patio Furniture Outdoor", "Furniture > Outdoor Furniture > Outdoor Seating > Outdoor Benches", "Garden Furniture"), ("Testa Slatted Hallway Bench", "Furniture > Benches", "Benches"),
+        ("Testa Rattan Garden Table", "Furniture > Outdoor Furniture > Outdoor Tables", "Garden Furniture"), ("Testa Oak Dining Table", "Furniture > Tables", "Dining Tables"),
+        ("Testa Wall Mounted Wine And Glass Rack", "Home & Garden > Kitchen & Dining > Food Storage > Wine Racks", "Wine Racks"), ("Testa Wooden Kitchen Paper Towel Holder", "Home & Garden > Kitchen & Dining", "Paper Towel Holders"),
+        ("Testa Sand and Water Table Kids Outdoor Play", "Toys & Games > Outdoor Play Equipment", "Sandpits"), ("Testa Basketball Hoop and Backboard Outdoor", "Sporting Goods", "Basketball Hoops"),
+    ))
+
+    def test_words_scattered_in_a_title_name_nothing(self) -> None:
+        for query in ("pet bed", "desk organiser", "football games"):
+            self.finds(self.SHOP, query)
+
+    def test_nor_does_a_name_that_goes_before_another_things(self) -> None:
+        self.finds(self.SHOP, "door knockers")
+
+    def test_the_whole_name_is_found_with_a_word_or_two_between(self) -> None:
+        for query, word in (("wine racks", "Wine And Glass Rack"), ("paper towel holders", "Paper Towel"), ("water tables", "Water Table"), ("basketball backboards", "Backboard")):
+            self.finds(self.SHOP, query, word)
+
+    def test_what_stands_outdoors_is_the_gardens(self) -> None:
+        for query in ("garden bench", "outdoor bench", "garden benches", "patio bench"):
+            self.finds(self.SHOP, query, "Garden Bench")
+        self.finds(self.SHOP, "outdoor table", "Garden Table")
+        self.finds(self.SHOP, "bench", "Hallway Bench")
+
+    def test_the_table_of_an_office_is_a_desk(self) -> None:
+        self.finds(self.SHOP, "office table", "Oak Desk", "Office Desk")
+
+
 class WhatIsAskedOfTheShopTests(unittest.TestCase):
     def test_a_special_deal_is_no_thing(self) -> None:
         for query, left in (("special prices on sofas", "on sofas"), ("tv special deals", "tv"), ("special price laptop", "laptop"), ("special occasion dresses", "special occasion dresses")):

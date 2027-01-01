@@ -4597,7 +4597,9 @@ _SAID_IN_OTHER_WORDS = tuple(
         # "High tops" are trainers and no tops, the patio is the garden, a "three piece suite" a sofa set.
         (r"hi(?:gh)? tops?(?: (?:trainers?|shoes?|sneakers?))?(?= |\Z)", "high top trainers"),
         (r"patio (?:lights?|lighting)", "outdoor lights"),
-        (r"patio (tables?|chairs?|benches|bench|furniture)", r"garden \1"),
+        # What stands outdoors is the garden's: "outdoor bench" was answered with hallway benches. The table of an office is a desk.
+        (r"(?:patio|outdoor) (tables?|chairs?|benches|bench|sofas?|furniture)", r"garden \1"),
+        (r"office tables?", "office desk"),
         (r"(?:3|three) piece suites?", "sofa set"),
         (r"cardis?", "cardigan"),
         # Combats are cargo trousers, a "standard lamp" stands on the floor, an "occasional table" at the side; a "wardrobe light" is a light.
@@ -4648,7 +4650,7 @@ _SAID_AFTER_ITS_NAME = frozenset(
 
 
 @lru_cache(maxsize=1)
-def _names_of_the_kinds() -> dict[str, str]:
+def names_of_the_kinds() -> dict[str, str]:
     """Every English name of a kind: the kind it names."""
     return {name: kind for kind, concept in get_product_concepts_by_id().items() for name in concept.english}
 
@@ -4656,7 +4658,7 @@ def _names_of_the_kinds() -> dict[str, str]:
 def _name_turned_round(query: str) -> str:
     """A search whose last two words are a kind's name turned round, as that name; any other as it is."""
     *before, thing, use = query.split() if query.count(" ") else ("", "", "")
-    names = _names_of_the_kinds()
+    names = names_of_the_kinds()
     if use in _SAID_AFTER_ITS_NAME and f"{use} {thing}" in names and f"{thing} {use}" not in names:
         return " ".join((*before, use, thing))
     return query
