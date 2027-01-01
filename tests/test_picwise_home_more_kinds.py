@@ -299,6 +299,33 @@ class AComputersWholeRowsTests(unittest.TestCase):
         comfort = body.split(">Comfort at home<", 1)[1].split("</section>", 1)[0]
         self.assertIn('<a class="pw-hs-tile" href="/search?q=fan">', comfort)
 
+    def test_the_banners_and_the_band_stand_in_whole_rows_at_every_width(self) -> None:
+        # Seen on the live page at 1,024 px (a small laptop, a tablet on its side; 2026-12-31): three banners and one, five Recommended and one.
+        from picwise_surface.home_store import HOME_STORE_STYLES
+
+        middle, wide = HOME_STORE_STYLES.split("@media (min-width:700px){", 1)[1].split("@media (min-width:1000px){", 1)
+        self.assertIn(".pw-hs-band-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));", middle)
+        self.assertIn(".pw-hs-band-row{grid-template-columns:repeat(6,minmax(0,1fr));}", wide)
+        least, gap = map(int, re.search(r"\.pw-hs-banner-row\{display:grid;grid-template-columns:repeat\(auto-fit,minmax\((\d+)px,1fr\)\);gap:(\d+)px;", wide).groups())
+        self.assertGreaterEqual((1000 - 2 * 22 + gap) // (least + gap), 4)
+
+    def test_a_phones_grid_has_no_half_row(self) -> None:
+        def on_a_phone(body: str) -> list[int]:
+            grids = [part.split("</section>", 1)[0] for part in body.split('<div class="pw-hs-grid">')[1:]]
+            return [len(re.findall(r'<a class="pw-hs-tile(?: pw-hs-phone)?"', grid)) for grid in grids]
+
+        # A kind held in reserve takes the place of one with nothing in stock.
+        body = self._page(self._facts("vr headset", "tent"))
+        self.assertIn('href="/search?q=headphones"', body.split(">Gaming<", 1)[1].split("</section>", 1)[0])
+        self.assertIn('href="/search?q=trainers"', body.split(">Sports &amp; outdoors<", 1)[1].split("</section>", 1)[0])
+        self.assertNotIn('href="/search?q=headphones"', self._page(self._facts()).split(">Gaming<", 1)[1].split("</section>", 1)[0])
+        # Where there is none, or it is gone too, three are a row to swipe. Whichever kinds are missing, no grid holds an odd number.
+        for section in load_home_lists().sections:
+            queries = [tile.query for tile in section.tiles]
+            for missing in (queries[:1], queries[1:3], queries[-1:], queries[-2:], [queries[0], queries[-1]]):
+                with self.subTest(section=section.title, missing=missing):
+                    self.assertEqual([count for count in on_a_phone(self._page(self._facts(*missing))) if count % 2], [])
+
     def test_a_section_short_of_four_is_a_phone_s_and_the_last_odd_one_too(self) -> None:
         body = self._page(self._facts("air purifier", "fan"))
         sections = re.findall(r'<section class="pw-hs-sec(?: pw-hs-sec-row)?( pw-hs-phone)?"', body)

@@ -706,6 +706,24 @@ def dress_info_page(page: str, *, strip_line: bool = False) -> str:
     )
 
 
+def render_missing_page() -> str:
+    """What an address without a page answers (404), in the store's dress as every other page is: its words as they were (`legal`), the
+    search box over them and the departments under them, as under a search that finds nothing. It had been a white card of the first
+    design with no way on but the home page (seen on the live site, 2026-12-31)."""
+    from .browse_links import browse_departments_html
+
+    return hs.render_store_page(
+        title="Page not found — PicWise",
+        main_html=(
+            '<article class="pw-hs-doc" aria-labelledby="pw-hs-h1"><h1 class="pw-hs-h1" id="pw-hs-h1">Page not found</h1>'
+            '<p class="pw-hs-doc-intro">The page you requested could not be found.</p>'
+            f'{hs._link("/", "Return to PicWise home")}</article>{browse_departments_html()}'
+        ),
+        styles=STORE_PAGES_STYLES + INFO_PAGE_STYLES,
+        nav_row=True,
+    )
+
+
 _PAGES = {
     "how_picwise_works": render_how_picwise_works_page,
     "how_we_choose": render_how_we_choose_page,

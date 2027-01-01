@@ -230,6 +230,25 @@ class PageTests(unittest.TestCase):
         self.assertTrue(told(date(2027, 1, 20)).startswith("Were the January sales cheaper"))
         self.assertEqual(price_check._january_html(None, date(2026, 12, 30)), "")
 
+    def test_the_page_opens_with_the_seasons_question_while_it_is_one(self) -> None:
+        def read(night: date) -> tuple[list[str], str]:
+            page = render_price_check(replace(_check(), night=night)).split("</style>", 1)[1]
+            page = page[page.index('<header class="pw-gp-head">'):]
+            headings = [unescape(re.sub(r"<[^>]+>", "", found)) for found in re.findall(r"<h[12]\b[^>]*>(.*?)</h[12]>", page, re.S)]
+            head = page.split("</header>", 1)[0]
+            return headings, " ".join(unescape(re.sub(r"<[^>]+>", " ", head)).split())
+
+        counted = date.fromisoformat(price_check._january_sales()["now"])
+        headings, head = read(counted)
+        # Its answer is right under it, once; the thirty nights come after it, whole.
+        self.assertEqual(headings[:3], ["Are the January sales cheaper than Black Friday?", "The January sales by department", "UK price check: the last 30 nights"])
+        self.assertRegex(head, r"^Are the January sales cheaper than Black Friday\? For (most|some) things.* cost less .* the same .* cost more Updated ")
+        self.assertEqual(self.html.count("against their lowest price from Black Friday to Cyber Monday"), 1)
+        self.assertEqual(self.html.count('class="pw-pc-bars"'), 1)
+        headings, head = read(counted + timedelta(days=60))
+        self.assertEqual(headings[:2], ["UK price check: the last 30 nights", "Were the January sales cheaper than Black Friday?"])
+        self.assertIn("cost less than the last price their shop kept", head)
+
     def test_the_title_asks_the_seasons_question_while_it_is_one(self) -> None:
         def head(night: date) -> tuple[str, str]:
             page = render_price_check(replace(_check(), night=night))
@@ -246,6 +265,38 @@ class PageTests(unittest.TestCase):
         self.assertIn("120 prices came down and 90 went up", says)
         # What the prices did since Black Friday is told once: above, not again under Black Friday's own figures.
         self.assertNotIn("Waiting cost little", self.words)
+
+    def test_the_was_prices_are_one_count_told_with_what_it_cannot_see(self) -> None:
+        told = lambda held: " ".join(unescape(re.sub(r"<[^>]+>", " ", price_check._was_html(held))).split())  # noqa: E731
+        held = {"from": "2026-11-12", "seen_by": "2026-11-26", "now": "2026-12-31", "products": 1000, "shops": 12, "shops_seen": 10, "charged": 20, "charged_most_of_one": 15,
+                "between": 80, "never_dearer": 900, "shops_of_10": 9, "shops_none_ever": 6}
+        words = told(held)
+        for said in ("Did it really cost the \u201cwas\u201d price? Hardly ever, on the nights we saw it. On 31 December, 12 of the UK shops PicWise reads gave a higher price beside the one to "
+                     "pay for 1,000 products, all followed since before Black Friday.", "20 of them, one in 50, had cost that much on any of those nights. One shop accounts for 15 of them.",
+                     "At 6 of the 9 shops with ten or more of these products, not one had.", "900 had not cost more on any of them than they did on 31 December.",
+                     "90% not dearer on any night we saw it", "2% at the \u201cwas\u201d price on some night", "from the first night we saw it, 12 November to 26 November: a shop may have charged the "
+                     "higher price before that, and this count cannot see it.", "at 10 of the shops a few pages were opened and show it crossed out", "This count names no shop."):
+            with self.subTest(said=said):
+                self.assertIn(said, words)
+        # No line for a department, where one shop may hold most of it, and no link to one.
+        self.assertNotIn("<table", price_check._was_html(held))
+        self.assertNotIn("<a ", price_check._was_html(held))
+        self.assertNotIn("accounts for", told({**held, "charged_most_of_one": 9}))
+        for charged, lead in ((60, "Seldom"), (300, "Mostly not"), (700, "Mostly, yes")):
+            with self.subTest(charged=charged):
+                self.assertIn(f"{lead}, on the nights we saw it.", told({**held, "charged": charged, "never_dearer": 1000 - charged}))
+        self.assertIn("0 of them had cost", told({**held, "charged": 0, "charged_most_of_one": 0, "never_dearer": 920}))
+        self.assertEqual((price_check._was_html(None), price_check._was_html({"products": 0})), ("", ""))
+
+    def test_the_kept_was_prices_add_up(self) -> None:
+        kept = price_check._was_prices()
+        self.assertEqual(kept["products"], kept["charged"] + kept["between"] + kept["never_dearer"])
+        self.assertLessEqual(kept["charged_most_of_one"], kept["charged"])
+        self.assertLessEqual(kept["shops_none_ever"], kept["shops_of_10"])
+        self.assertLessEqual(kept["shops_of_10"], kept["shops"])
+        self.assertLessEqual(kept["shops_seen"], kept["shops"])
+        self.assertLess(date.fromisoformat(kept["from"]), date.fromisoformat(kept["seen_by"]))
+        self.assertLess(date.fromisoformat(kept["seen_by"]), date.fromisoformat(kept["now"]))
 
     def test_the_kept_january_figures_add_up(self) -> None:
         kept = price_check._january_sales()

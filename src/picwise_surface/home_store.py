@@ -1186,9 +1186,12 @@ def _section_html(
     # the sections two side by side, so never one alone in its row (`render_home_store_page`).
     if on_pc is None:
         on_pc = _section_on_pc(section, facts)
-    on_phone = sum(p for _, p, _ in placed) >= MIN_TILES
+    phone_tiles = sum(p for _, p, _ in placed)
+    on_phone = phone_tiles >= MIN_TILES
     only = f" {PHONE_ONLY}" if not on_pc else (f" {PC_ONLY}" if not on_phone else "")
-    grid = section.layout == "grid"
+    # Three tiles in a phone's rows of two leave half a row: they are drawn as a row to swipe (owner, 2026-12-07; seen on
+    # 2026-12-31, with no VR headset and no tent in stock).
+    grid = section.layout == "grid" and (on_pc or phone_tiles % 2 == 0)
     ground, background, size = ("pw-hs-sand", "soft", 144) if grid else ("pw-hs-mist", "ring", 104)
 
     def where(tile_on_phone: bool, tile_on_pc: bool) -> str:
@@ -1611,7 +1614,8 @@ HOME_STORE_STYLES = (
     ".pw-hs-more{width:auto;min-width:240px;margin:18px auto 0;padding:0 28px;}"
     ".pw-hs-band{margin-top:20px;border-radius:22px;padding:26px 0 18px;}"
     ".pw-hs-band-head,.pw-hs-band-link{padding:0 24px;margin-left:0;margin-right:0;}"
-    ".pw-hs-band-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));overflow:visible;padding:16px 24px 4px;}"
+    # Six of them (`on_pc`): three and three, or six where there is room, never five and one (seen at 1,024 px, 31/12/2026).
+    ".pw-hs-band-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible;padding:16px 24px 4px;}"
     ".pw-hs-pick{flex:none;}"
     ".pw-hs-depts{padding-top:26px;}"
     ".pw-hs-depts .pw-hs-scroll{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));overflow:visible;padding:12px 20px 0;}"
@@ -1643,7 +1647,9 @@ HOME_STORE_STYLES = (
     # Where there is room: the banners side by side, two sections side by side.
     "@media (min-width:1000px){"
     ".pw-hs-h1{font-size:38px;}"
-    ".pw-hs-banner-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;overflow:visible;}"
+    # The four a computer shows in one row from 1,000 px, never three and one (seen at 1,024 px, 31/12/2026).
+    ".pw-hs-banner-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;overflow:visible;}"
+    ".pw-hs-band-row{grid-template-columns:repeat(6,minmax(0,1fr));}"
     ".pw-hs-banner{width:auto;}"
     ".pw-js .pw-hs-dots{display:none!important;}"
     ".pw-hs-secs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:20px;}"
@@ -1652,6 +1658,8 @@ HOME_STORE_STYLES = (
     ".pw-hs-sec .pw-hs-tile-pic,.pw-hs-scroll .pw-hs-tile-pic{height:120px;}"
     ".pw-hs-sec .pw-hs-art{width:96px;height:96px;}"
     "}"
+    # Four banners in a small laptop's or a tablet's width: their words smaller, so that the button stays clear of the drawings.
+    "@media (min-width:1000px) and (max-width:1131px){.pw-hs-banner-title{font-size:21px;letter-spacing:-.3px;}.pw-hs-banner-big{width:134px;height:152px;}}"
     # A phone's own and a computer's own (`PHONE_ONLY`, `PC_ONLY`; owner, 2026-11-27): the
     # only rules added to the styles of 24/11, after them.
     "@media (max-width:699px){.pw-hs-pc{display:none!important;}}"

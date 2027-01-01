@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import logging
+import re
 import time
 from dataclasses import dataclass, field, replace
 from collections.abc import Callable, Iterable
@@ -54,8 +55,9 @@ from picwise_providers.state import (
     search_kind_choices,
 )
 
+from .ages import ForAnAge, for_a_child, is_in_a_child_s_size, of_the_kind, titles_say_it, with_its_ages_in_words, without_a_child_s_words, without_an_age
 from .general_words import general_search, one_name_of_each
-from .makers_elsewhere import known_for
+from .makers_elsewhere import known_for, maker_beside
 from .plain_words import for_the_search
 from .index_resolver_adapter import get_cached_offline_search_index, resolve_query_with_search_index
 from .several_kinds import asked_for_a_gift, asks_between, gift_searches, largest_kind_first, searches_of_kinds
@@ -456,6 +458,11 @@ def _query_eligible_for_feed_opportunity_attempt(
     return True
 
 
+# Words typed in quotes are the words: '"paw patrol"' had asked which kind was meant, where paw patrol shows the first one's. A mark after a number
+# is its inches ('24" x 36" frame') and stays.
+_IN_QUOTES_RE = re.compile(r"(?<!\S)[\"\u201c\u201d\u00ab](?=\S)([^\"\u201c\u201d\u00ab\u00bb]+)[\"\u201c\u201d\u00bb](?!\w)")
+
+
 def resolve_live_search(
     query: str,
     *,
@@ -469,19 +476,34 @@ def resolve_live_search(
     (`several_kinds`, `general_words`)."""
 
     asked = str(query or "")
-    full = makers_in_full(asked)
+    full = makers_in_full(_IN_QUOTES_RE.sub(r"\1", asked))
     as_words = normalize_understanding_text(full)
-    spelt = well_spelt(as_words)
     # "Which drill should i buy", "sofa next day delivery": the words of asking and of buying are none of the thing's.
-    wanted, asked_of_the_buying = without_shop_talk(spelt)
+    wanted, asked_of_the_buying = without_shop_talk(well_spelt(as_words))
+    # "Toys for 3 year old", "toys 3+": the age, in words, before the marks are lost.
+    with_its_age = with_its_ages_in_words(full)
+    aged = without_an_age(wanted if with_its_age == full else without_shop_talk(well_spelt(normalize_understanding_text(with_its_age)))[0])
     if wanted != as_words:
         full = wanted
-    with for_the_search(full):
-        found = _resolve_live_search(full, shown=shown, min_price=min_price, max_price=max_price, fitting_for=fitting_for)
-    if asked_of_the_buying and found.provider_feed_selected_products:
-        found = replace(
-            found, provider_feed_unmatched_query_terms=(*found.provider_feed_unmatched_query_terms, *asked_of_the_buying)
-        )
+
+    def answer(text: str, age: ForAnAge | None = None) -> LiveSearchResolution:
+        with for_the_search(text), for_a_child(text, age) as child:
+            found = _resolve_live_search(text, shown=shown, min_price=min_price, max_price=max_price, fitting_for=fitting_for)
+        if not found.provider_feed_selected_products:
+            return found
+        if child is not None and is_in_a_child_s_size(found.understood_concept_id):
+            found = replace(found, provider_feed_unmatched_query_terms=without_a_child_s_words(found.provider_feed_unmatched_query_terms))
+        said_back = (age.said,) if age is not None and not (child is not None and child.said_by(list(found.provider_feed_selected_products))) else ()
+        if asked_of_the_buying or said_back:
+            found = replace(
+                found, provider_feed_unmatched_query_terms=(*found.provider_feed_unmatched_query_terms, *asked_of_the_buying, *said_back)
+            )
+        return found
+
+    found = answer(full)
+    if aged.said and not titles_say_it((product.get("title") for product in found.provider_feed_selected_products), aged):
+        # No title says the age: it is left out, asked of what the shops' own descriptions say, and said back where they do not.
+        full, found = aged.query, answer(aged.query, aged)
     # The page quotes what was typed: "ysl perfume", never the maker's name written out.
     return found if full == asked else replace(found, raw_query=asked, display_query=asked if found.display_query == full else found.display_query)
 
@@ -529,7 +551,8 @@ def _resolve_live_search(
     raw_query = str(query or "")
 
     def resolve(text: str, reading: Callable[[str], Iterable[str] | None] | None = None) -> LiveSearchResolution:
-        return _resolve_one_search(text, shown=shown, min_price=min_price, max_price=max_price, fitting_for=reading)
+        with of_the_kind(text):
+            return _resolve_one_search(text, shown=shown, min_price=min_price, max_price=max_price, fitting_for=reading)
 
     def of_the_maker_s_own(answer: LiveSearchResolution) -> LiveSearchResolution | None:
         """The products of the maker the search names that are nearest to it, with the note of the words none of them says ("dell xps",
@@ -544,6 +567,18 @@ def _resolve_live_search(
         unmatched = tuple(dict.fromkeys((*left, *found.provider_feed_unmatched_query_terms)))
         return replace(found, raw_query=raw_query, display_query=raw_query, provider_feed_unmatched_query_terms=unmatched)
 
+    def the_thing_of_a_maker(answer: LiveSearchResolution) -> LiveSearchResolution | None:
+        """"North face jacket", of whom the shops have nothing and whose name is made of everyday words: the jackets there are, and the note
+        that the maker was not matched. None where something was found, no such maker is named, or the thing is not there either."""
+        maker, rest = ("", "") if answer.provider_feed_selected_products else maker_beside(raw_query)
+        if not maker:
+            return None
+        found = _resolve_live_search(rest, shown=shown, min_price=min_price, max_price=max_price, fitting_for=fitting_for, _nearest=False)
+        if not found.provider_feed_selected_products:
+            return None
+        unmatched = tuple(dict.fromkeys((maker.lower(), *found.provider_feed_unmatched_query_terms)))
+        return replace(found, raw_query=raw_query, display_query=raw_query, provider_feed_unmatched_query_terms=unmatched)
+
     general = general_search(raw_query)
     meant = general.searches if general is not None else gift_searches(raw_query)
     resolution = None if meant else resolve(raw_query, fitting_for)
@@ -554,7 +589,19 @@ def _resolve_live_search(
         if beside is not None and beside.provider_feed_selected_products:
             # "Casio", of whom the shops have nothing: the watches there are, and the note that no word of Casio was matched.
             return replace(beside, raw_query=raw_query, display_query=raw_query, provider_feed_unmatched_query_terms=(raw_query,))
-        return of_the_maker_s_own(resolution) or resolution
+        return of_the_maker_s_own(resolution) or the_thing_of_a_maker(resolution) or resolution
+    numbers = () if resolution is None else tuple(term for term in resolution.provider_feed_unmatched_query_terms if term.isdigit())
+    if numbers and len(numbers) == len(resolution.provider_feed_unmatched_query_terms):
+        # "Super mario 3": things of several kinds are called so and none has the number. The search without it, and the note that says so. The
+        # number is known by what it is read as, "3" in "paw patrol 3+", "(3)" and "#3"; one that stays in the text is not asked of again, for
+        # that would be the same search without end.
+        words = raw_query.split()
+        left = [word for word in words if normalize_query(word) not in numbers]
+        rest = " ".join(left) if len(left) < len(words) else ""
+        found = _resolve_live_search(rest, shown=shown, min_price=min_price, max_price=max_price, fitting_for=fitting_for, _nearest=_nearest) if rest else None
+        if found is not None and found.provider_feed_selected_products:
+            unmatched = tuple(dict.fromkeys((*numbers, *found.provider_feed_unmatched_query_terms)))
+            return replace(found, raw_query=raw_query, display_query=raw_query, provider_feed_unmatched_query_terms=unmatched)
     if resolution is not None and "index_status_matched" in resolution.reason_codes:
         # The vocabulary knows it as a product of its own ("usb c hub") and the shops have none: a monitor with a hub in
         # it is no answer, and neither is a question between the kinds that have one.
@@ -647,9 +694,9 @@ def _resolve_one_search(
             _brand_read=True,
         )
         # Products of several kinds that say every word are found too: "super mario" had been read as Marvo, and ended on an empty page.
-        found_whole = (
-            bool(as_typed.provider_feed_selected_products or as_typed.provider_feed_ambiguous_product_families)
-            and not as_typed.provider_feed_unmatched_query_terms
+        # A digit alone that none of them has ("super mario 3") says nothing of how the words were spelt.
+        found_whole = bool(as_typed.provider_feed_selected_products or as_typed.provider_feed_ambiguous_product_families) and all(
+            len(term) == 1 and term.isdigit() for term in as_typed.provider_feed_unmatched_query_terms
         )
         if found_whole and int(as_typed.provider_feed_total_count or 0) >= _NO_SLIP_FROM:
             return as_typed

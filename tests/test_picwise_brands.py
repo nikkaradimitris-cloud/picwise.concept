@@ -461,6 +461,11 @@ class BrandSearchOnThePageTests(unittest.TestCase):
         self.assertNotIn("Understood as: Testline", page)
         titles = self._titles(page)
         self.assertTrue(titles and all("Testlina Kart" in title for title in titles), titles)
+        # Nor a number that none of them has: "super mario 3" was read as Marvo, and showed 457 hats (look 199).
+        page = self._get("testlina%20kart%203")
+        self.assertNotIn("Understood as: Testline", page)
+        self.assertIn("could not match: 3", page)
+        self.assertEqual(self._titles(page), titles)
         page = self._get("testlina%20kettle")
         self.assertIn("Understood as: Testline", page)
 

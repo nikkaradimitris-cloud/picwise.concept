@@ -937,7 +937,11 @@ could not ask well, "vitamins" showed perfume, and "quilt cover" and "car cover"
     of what was left out. A word that names its kind only alone asks nothing beside others: a "bbq cover" is not asked "Did you mean: phone case?".
 44. **A maker the shops have nothing of, its name alone, is answered with the thing it is known for** (`makers_elsewhere`): "casio" with the watches there
     are, "dyson" with the vacuum cleaners, and the note "PicWise could not match: casio", as "casio watch" already was. Only when the search has
-    found nothing; never for the name of a shop, nor for one that is a word or another maker's line ("omega", "ninja").
+    found nothing; never for the name of a shop, nor for one that is a word or another maker's line ("omega", "ninja"). A model's number beside the name ("dyson v15",
+    "levis 501") is left out and said with it, where it says that thing: who makes many machines gives each a number of its own ("casio fx-83gtx" is a
+    calculator, "smeg fab28" a fridge), and nothing is shown for it; a model's name is not ("dyson airwrap" is no vacuum cleaner). A maker's name of everyday words is its own
+    beside a thing (`maker_beside`): "north face jacket", "river island dress" and "hugo boss t shirt" show the jackets, dresses and T-shirts there are, with the note
+    "could not match: north face", as "canada goose jacket" did; a "life jacket" is still no jacket, a "diesel heater" no maker's.
 45. **A line of products is no thing** (`_select_products_by_words`): the last word of a search names what it is for only where one in four of the products
     that say every word of it is that thing. "Michelin pilot sport 4" and "goodyear eagle f1" ended on "No products found", a pair of headphones
     being called "... Sport", with 230 of these tyres in stock; "draper expert" showed one in seven of its tools. They are answered with the
@@ -955,9 +959,33 @@ could not ask well, "vitamins" showed perfume, and "quilt cover" and "car cover"
     kinergy 4s2", "puma suede classic", "nike blazer mid". A person's first name is no maker ("laura ashley" is not Laura Biagiotti), and where nothing but
     that name is left, only when it opens the search ("union jack") and no other word names a thing of its own: "shark costume" is no vacuum
     cleaner. A word that products of several kinds say is no slip of a maker's name ("super mario", read as Marvo).
+48. **The number of a line is read right after its word** (`_numbers_of_a_line`): "pilot sport 4" shows the Pilot Sport 4 and no 3 or 5; where none of the
+    answer's titles has it, the line without it and the note "could not match: 4". A digit alone is somewhere in every title, and had been left out in
+    silence; one that only another thing has ("level 2", told of a hard drive's locks) says nothing, nor does one no game has ("super mario 3") make
+    the word before it a slip of a maker's name. A size and a count are no number of a line ("converse size 5", "stress ball 3 pack").
+49. **A title that calls its product by the search's last words is that thing** (`_is_titled_so`): at the end of its first part, before a dash, a comma or a
+    "with", where the products that say the words are of one kind or lie on one shelf. "Spider-Man Stress Ball – Fidget Toy" is a stress ball, "Pink Disco Ball
+    Hoop Earrings" no disco ball, a "Ceiling Light with Remote Control" no remote control.
+50. **Which of a word's kinds comes first** (`several_kinds._first_kind_first`): those of the maker the search opens with ("intel core i5" is a
+    processor before the laptops that have one), then the kind the shops have most rows of; but one or two products alone give way to a kind of
+    four times as many: "super mario" had opened with one pair of shoes, listed in seventy sizes, before its twelve games. A kind of whose products
+    fewer than one in ten say a word of the search is not offered ("super mario 3 hat": 456 hats, one of them Mario's); and a number that nothing
+    of the name has is left out and said so: "super mario 3" shows what "super mario" does, and "could not match: 3".
+51. **For whom, by their age** (`picwise_search.ages`): "toys for 3 year old", "lego 8+", "gifts for 40 year old man" are asked as they were typed; where the
+    titles found do not say that age (of a child's toys and gifts, four of them at least), without it, with the note "could not match: 3 year old" unless the
+    shop of each product shown says that it suits. A child's age is asked of what each shop says of its product ("Ages 3+", "not suitable for children under
+    36 months"), in months: where four different things or more say that they suit it, those are the answer (one toy in six colours is one thing); else what
+    is for older children, or for younger ones alone, is left out. Under three, of a toy or of what is of no known kind, only what says that it is for one so
+    small is shown, and nothing that says it has small parts: one may be swallowed. On a doll "newborn" and "toddler" are the doll's. A console's game says its
+    age by its rating ("PEGI 12", "18+"), never by its name ("1-7 Years"); hardly any shop says it, so "ps4 games for 8 year old" shows only those whose shop
+    does, and "mario switch game for 8 year old" the games it names. "Kids games", with no age, shows nothing its shop keeps for the grown ("17+"). A toy
+    "for girls" is none for a boy, nor the other way round; what is made in a
+    child's size beside the grown-ups' (a bike, a scooter, a helmet, a life jacket) is a child's by its own words, or it is no answer to "kids bike". An
+    animal's age ("dog coat for 2 year old"), a drink's, a car's ("tyres for 5 year old car"), an anniversary's, a size ("football kit age 9-10") and a number
+    of players are no child's.
 
 Pinned by `tests/test_picwise_everyday_words.py` (37 too), `tests/test_picwise_first_cards.py`, `tests/test_picwise_whom_it_is_for.py` and
-`tests/test_picwise_strict_kind_reading.py`; 24 to 27, 38, 39, 41 to 43, 45 and 46 by `tests/test_picwise_words_of_30_december.py`, 40, 44 and 47 by `tests/test_picwise_several_kinds.py`, 28 to 30 by
+`tests/test_picwise_strict_kind_reading.py`; 51 by `tests/test_picwise_ages.py`, 24 to 27, 38, 39, 41 to 43, 45, 46, 48 and 49 by `tests/test_picwise_words_of_30_december.py`, 40, 44, 47 and 50 by `tests/test_picwise_several_kinds.py`, 28 to 30 by
 `tests/test_picwise_sizes_in_a_search.py`, 31, 33 and 34 by `tests/test_picwise_what_is_said_of_it.py`, 35 by `tests/test_picwise_own_names.py`, 36 by `tests/test_picwise_shoes_by_model.py`, 32 by
 `tests/test_picwise_shop_talk.py`.
 

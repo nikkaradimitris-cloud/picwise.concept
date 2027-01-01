@@ -105,7 +105,8 @@ _PAGE_STYLES = (
     ".pw-role{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:46px;margin:10px 0 4px;}"
     ".pw-rec-badge{display:inline-flex;align-items:center;min-height:24px;padding:0 10px;border-radius:999px;background:var(--blue-2);color:#fff;font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;}"
     ".pw-role-label{margin:0;display:inline-flex;align-items:center;max-width:100%;min-height:22px;padding:0 9px;border-radius:999px;background:#eef3fb;color:var(--ink-2);font-size:11px;font-weight:800;letter-spacing:.03em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}"
-    ".pw-card-recommended .pw-role-label{height:auto;min-height:0;padding:0;background:none;color:var(--blue);font-size:12px;letter-spacing:0;text-transform:none;}"
+    # No ground, so no round corners: on two lines (a narrow phone, larger letters) they cut the first letters of both.
+    ".pw-card-recommended .pw-role-label{height:auto;min-height:0;padding:0;border-radius:0;background:none;color:var(--blue);font-size:12px;letter-spacing:0;text-transform:none;}"
     ".pw-card-title{margin:0;font-size:15px;line-height:1.35;font-weight:650;color:var(--ink);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;min-height:4.05em;}"
     ".pw-card-shop{margin:6px 0 0;font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}"
     ".pw-price{margin:8px 0 2px;font-size:24px;line-height:1.15;font-weight:800;letter-spacing:-.02em;color:var(--ink);}"

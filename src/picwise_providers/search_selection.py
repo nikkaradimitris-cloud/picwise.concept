@@ -731,6 +731,30 @@ def _tokenize_query(query: str) -> tuple[str, ...]:
     )
 
 
+# What a digit alone measures or counts, by the word before it or the one after: no number of a line. "Converse size 5", "stress ball 3 pack",
+# "ravensburger 4 in a box".
+_BEFORE_A_SIZE = frozenset("size sizes age ages aged uk eu us".split())
+_AFTER_A_COUNT = frozenset(
+    """
+    pack packs pk pcs pc piece pieces pair pairs set sets litre litres liter liters l ml inch inches in ft feet foot cm mm m metre metres meter meters
+    kg g lb lbs oz tog seater seaters seat seats person people man door doors drawer drawers tier tiers shelf shelves burner burners way gang step steps
+    panel panels slot slots slice slices port ports zone zones speed speeds hob hobs year years yr yrs month months hour hours day days week weeks x
+    """.split()
+)
+
+
+def _numbers_of_a_line(query: str) -> tuple[tuple[str, str], ...]:
+    """The digits alone of a search, each with the word it stands right after: the 4 of "pilot sport 4" and of "jordan 4". The words of a search
+    are cut without them (`_tokenize_query`), for a digit is somewhere in every title; right after its word it says which of the line, unless it
+    is a size or a count (`_BEFORE_A_SIZE`, `_AFTER_A_COUNT`) or follows a word that only joins ("gifts for 2")."""
+    words = normalize_query(str(query or "")).split()
+    return tuple(
+        (before, word) for before, word, after in zip(words, words[1:], [*words[2:], ""])
+        if len(word) == 1 and word.isdigit() and len(before) >= _MIN_TOKEN_LEN and not before.isdigit()
+        and before not in _BEFORE_A_SIZE and before not in _CONNECTIVE_TOKENS and after not in _AFTER_A_COUNT
+    )
+
+
 def _is_condition_request_token(token: str, condition_words: set[str]) -> bool:
     """Was this feed-facing token read as (part of) a request for a non-new item?
 
@@ -3295,6 +3319,10 @@ def _price_first_products(products: list[ProviderProduct]) -> list[_PricedProduc
       one shop here.
     - Equal prices are ordered by title, then id, so the order is the same every time.
     """
+    from picwise_search.ages import fit_for_the_child
+
+    # "Toys for 3 year old", "kids bike": of a brand alone and of a kind the same.
+    products = fit_for_the_child(products)
     priced: list[tuple[ProviderProduct, float, str]] = []
     for product in products:
         price = parse_price_amount(product.price_text)
@@ -3924,7 +3952,7 @@ _DESCRIBING_WORDS = frozenset(
     denim fleece knitted thermal zip cropped sleeveless scented rose slate dark plain satin lace striped padded quilted lined
     stretch gym yoga running training workout sport sports ladies womens mens childrens boys girls toddler christmas xmas vertical
     hybrid wedge bundle off musical magnetic bubble picnic laundry breakfast acoustic artificial school
-    stovetop tabletop floating rotary foam solid
+    stovetop tabletop floating rotary foam solid retractable snap
     """.split()
 )
 # Words of a size or a count: "shoes size 9", "batteries pack of 4".
@@ -4592,6 +4620,23 @@ def _maker_is_said(product: ProviderProduct, tokens: tuple[str, ...]) -> bool:
     return first in said and len(first) > 1 and not is_known_english_word(first) and not first.isdigit()
 
 
+# Where the name of a title's product ends: "Spider-Man Stress Ball \u2013 Fidget Toy", "Golf Vest - Navy", "Ceiling Light, white, remote control".
+_A_NAME_S_END_RE = re.compile(r"\s[-\u2013\u2014]\s|[\u2013\u2014|,:;(\[]|-\s")
+_COMES_WITH_RE = re.compile(r"(?<!\w)(?:with|for|incl|includes|including)(?!\w)", re.IGNORECASE)
+
+
+def _is_titled_so(title: str, words: tuple[str, ...]) -> bool:
+    """Whether a title calls its product by the last two words of a search, at the end of its first part: "Spider-Man Stress Ball \u2013 Marvel
+    Fidget Toy" is a stress ball, "Pink Disco Ball Hoop Earrings" no disco ball and a "Golf Cart Bag - Black" no golf cart. What comes with
+    the product, or is told of it after its name, is not its name: a "LED Ceiling Light with Remote Control" is no remote control."""
+    if len(words) < 2:
+        return False
+    before, last = ("|".join(map(re.escape, _word_forms(word))) for word in words[-2:])
+    name = _A_NAME_S_END_RE.split(title, maxsplit=1)[0]
+    said = re.search(rf"(?<!\w)(?:{before})[\s-]+(?:{last})(?!\w)(?:\s*\Z|\s+(?:in|with|for)\s)", name, re.IGNORECASE)
+    return said is not None and not _COMES_WITH_RE.search(name[: said.start()])
+
+
 def _is_of_a_line(word: str, concept_id: str) -> bool:
     """Whether the last word of a search is surely said of the products that say it whole, though other products are named by it: a tyre's line,
     or what the products are called themselves ("exercise equipment mats"). "Expert" and "eagle", which name no thing, may be so; "glasses",
@@ -4784,6 +4829,7 @@ def _select_products_by_words(
     shown: int = 0,
     min_price: float | None = None,
     max_price: float | None = None,
+    numbers: tuple[tuple[str, str], ...] = (),
 ) -> ProviderProductSelectionResult:
     """Price first for a search whose product PicWise did not understand (part 3b).
 
@@ -4890,7 +4936,13 @@ def _select_products_by_words(
         # names, but the products that say all the words are tyres, 150 of them, and the page had said that nothing was found. "Draper
         # expert" and "stanley fatmax" showed one in seven of theirs, those whose shop gives no type: a line of tools is no thing either.
         # "Hp smart tank", "logitech mx master 3s": a maker's line may end in a thing's name, and be of two products.
-        sure = _is_of_a_line(head.terms[0], concept_id) or 2 * sum(_maker_is_said(product, tokens) for product, _fields in carrying_all) > len(carrying_all)
+        named = sum(_is_titled_so(str(product.title or ""), filters) for product, _fields in carrying_all)
+        sure = (
+            _is_of_a_line(head.terms[0], concept_id)
+            or 2 * sum(_maker_is_said(product, tokens) for product, _fields in carrying_all) > len(carrying_all)
+            # Of several kinds the word before is asked of the thing: a "golf vest" may be a gilet, a top or a sweatshirt.
+            or (named > 1 and 3 * named >= len(carrying_all) and bool(concept_id or _on_one_shelf([(i, *members[i]) for i in whole_at], filters)))
+        )
         if sure or not names_a_thing(head.terms[0]):
             whole = sum(1 for i in readings if all(_carries(unit, haystack_at(i)) for unit in units))
             enough = len(carrying_all) >= _A_LINE
@@ -4899,11 +4951,24 @@ def _select_products_by_words(
     chosen = chosen or sorted(readings)
     if not chosen and not concept_id:
         chosen = _on_one_shelf([(i, *members[i]) for i in whole_at], filters)
+    numbered = tuple(
+        _FilterUnit(
+            display=number,
+            terms=(number,),
+            pattern=re.compile(rf"(?<!\w)(?:{'|'.join(map(re.escape, _word_forms(before)))})[\s-]*{number}(?![\w.,/])", flags=re.IGNORECASE),
+            known=True,
+            fields=_TITLE_ALONE,
+            by_words=False,
+        )
+        for before, number in numbers
+    )
     if not chosen:
         if not concept_id:
-            families = _families_of(carrying_all)
+            # The kinds of those that have the number too, where some do; else of them all, and the number said to be in none.
+            with_number = [members[i] for i in whole_at if all(_carries(unit, haystack_at(i)) for unit in numbered)] if numbered else []
+            families = _families_of(with_number or carrying_all)
             if len(families) > 1:
-                return _ambiguous_selection(families, tuple(), condition_request)
+                return _ambiguous_selection(families, () if with_number else numbered, condition_request)
         else:
             understood_concept = concept_id
             # A shoe for golf is no answer to "shoes", but it is to its own name with its maker's: "footjoy premiere series" had shown 799 shoes,
@@ -4918,6 +4983,12 @@ def _select_products_by_words(
             ]
     answer_members = [members[i] for i in chosen]
     answer_haystacks = [haystack_at(i) for i in chosen]
+    if numbered and any(all(_carries(unit, haystack) for unit in units + numbered) for haystack in answer_haystacks):
+        units += numbered
+    else:
+        # None of the answer's titles has the number after its word: the line without it, and the note that says so. Another thing's title
+        # that has it says nothing: "level 2" is told of a hard drive's locks, and the answer is spirit levels.
+        condition_unmatched += tuple(number for _before, number in numbers)
     kept, dropped, ordered = _price_first_answer(
         answer_members, answer_haystacks, units, page_size=safe_max
     )
@@ -5105,6 +5176,7 @@ def select_provider_products_for_query(
         shown=shown,
         min_price=min_price,
         max_price=max_price,
+        numbers=_numbers_of_a_line(query),
     )
 
 

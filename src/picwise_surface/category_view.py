@@ -38,12 +38,12 @@ from .category_pages import (
     category_tree,
     is_open,
     known_count,
-    newest_first,
     open_children,
     open_kin,
     open_parts,
     own_words,
     page_path,
+    pages_to_tell,
     path_to,
     stands,
 )
@@ -55,7 +55,7 @@ from .reference import _PRICE_FIRST_DISCLOSURES, _build_price_first_cards, _rend
 from .seo import LARGE_PICTURE_META, NOINDEX_META, PRICE_CHECK_PATH, SITE_NAME, canonical_url, icon_links_html, indexable_head_html
 from .store_pages import STORE_PAGES_STYLES
 from .title_facts import Group
-from .page_guides import guide_of, joined
+from .page_guides import guide_led_to, guide_of, joined
 from .tyre_marks import Mark
 
 # How many products a page of the list holds.
@@ -78,6 +78,9 @@ _OF_A_THING = frozenset("colour material".split())
 _SIZES = 3
 # The drawings of a department's kinds, a row of the computer's width at a time.
 TILES_IN_A_ROW = 4
+# The Recommended of a department's kinds, two rows of the computer's width or one, never one and a half (owner, 2026-12-07: «να
+# στοιχίζονται σωστά και να μην υπάρχουν μισές γραμμές»).
+PICKS_IN_A_ROW = 6
 # The page of video games, whose makers are named as their publishers.
 _GAMES = "video-games"
 
@@ -108,6 +111,7 @@ CATEGORY_STYLES = (
     ".pw-gp-sec .pw-hs-h2{margin:0;}"
     ".pw-gp-sec p{margin:10px 0 0;font-size:15px;line-height:1.55;color:#33425c;}"
     ".pw-gp-sec p.pw-gp-small{font-size:13px;color:var(--hs-muted);}"
+    ".pw-gp-sec p a{color:var(--hs-acc);}"
     ".pw-gp-ranges{list-style:none;margin:12px 0 0;padding:0;}"
     ".pw-gp-ranges a{display:grid;grid-template-columns:132px minmax(0,1fr) 44px;align-items:center;gap:12px;min-height:48px;border-top:1px solid var(--hs-line);color:var(--hs-ink);text-decoration:none;font-size:14px;}"
     ".pw-gp-range-name{font-weight:600;}"
@@ -369,10 +373,18 @@ def _sizes_html(page: CategoryPage, parts: Iterable[CategoryPage], facts: Catego
 
 
 def _guide_html(page: CategoryPage) -> str:
-    """What a shopper of this kind has to know first, when the page has a guide (`page_guides`), with who says so."""
+    """What a shopper of this kind has to know first, when the page has a guide (`page_guides`), with who says so; else the way
+    to that of the nearest page above it, by its question: the same words are not said again on every page under it."""
     guide = guide_of(page.slug)
     if guide is None:
-        return ""
+        led_to = guide_led_to([one.slug for one in path_to(page)])
+        above = category_tree().pages.get(led_to) if led_to else None
+        return (
+            '<section class="pw-gp-sec" aria-labelledby="pw-gp-first"><h2 class="pw-hs-h2" id="pw-gp-first">Before you buy</h2>'
+            f'<div class="pw-gp-go">{hs._link(f"{page_path(above)}#pw-gp-guide", joined(guide_of(above.slug).heading))}</div></section>'
+            if above is not None
+            else ""
+        )
     head = "".join(f'<th scope="col">{escape(name)}</th>' for name in guide.head)
     rows = "".join(f"<tr>{''.join(f'<td>{escape(joined(cell))}</td>' for cell in row)}</tr>" for row in guide.rows)
     said_by = f" From {guide.read_at}, read on {guide.read_on}." if guide.read_at else ""
@@ -799,6 +811,17 @@ def department_line(count: int) -> str:
     return f"{kinds} from UK shops, listed as in stock and updated every night."
 
 
+def hub_title(name: str, kinds: list[str]) -> str:
+    """A department's title with the first of its kinds in the tree's order, as many as it holds: "Garden from UK shops" said nothing of
+    what is there. By the tree, not by tonight's counts, so that it does not change from one night to the next."""
+    for many in (4, 3, 2):
+        if len(kinds) >= many:
+            title = f"{name}: {', '.join(kinds[:many - 1])} and {kinds[many - 1]} from UK shops — {SITE_NAME}"
+            if len(title) <= 72:
+                return title
+    return f"{name} from UK shops — {SITE_NAME}"
+
+
 def render_department_hub(page: CategoryPage) -> str:
     """A department's page: its kinds, each with its parts, and their Recommended. So is the page of golf, inside the
     sports: its kinds stand in the tree's order, the clubs first, not by how many hats there are."""
@@ -822,7 +845,8 @@ def render_department_hub(page: CategoryPage) -> str:
         facts.kinds[kind.query].pick
         for kind in ordered
         if facts is not None and kind.query in facts.kinds and facts.kinds[kind.query].pick is not None
-    )[:8]
+    )
+    picks = picks[: PICKS_IN_A_ROW * min(2, len(picks) // PICKS_IN_A_ROW) or len(picks)]
     band = hs._band_html(hs.HomeFacts(prepared_at=facts.prepared_at, picks=picks), hs.PARTS_BUILT) if picks and facts else ""
     blocks, alone = [], []
     for kind in kinds:
@@ -849,7 +873,7 @@ def render_department_hub(page: CategoryPage) -> str:
             f'<ul class="pw-gp-links">{_links_html(shown)}</ul></section>'
         )
         blocks.insert(0 if most else len(blocks), rows)
-    title = f"{page.name} from UK shops — {SITE_NAME}"
+    title = hub_title(page.name, [kind.said for kind in kinds])
     named = ", ".join(kind.said for kind in ordered[:6])
     description = (
         f"{page.name} from UK shops: {named} and more, listed as in stock, each kind cheapest first with one mid-priced "
@@ -878,11 +902,11 @@ def render_category_page(page: CategoryPage, *, number: int = 1) -> str | None:
 
 
 def feed_rows() -> list[tuple[str, str, str, date]]:
-    """The open pages for the feed that tells search engines of them (`seo.new_pages_xml`), the ones opened last first: address, title, what the
+    """The pages for the feed that tells search engines of them (`category_pages.pages_to_tell`, `seo.new_pages_xml`): address, title, what the
     page holds in its own figures, and the later of the day it opened and the night its products last changed."""
     changed = last_changed()
     rows = []
-    for page, opened in newest_first():
+    for page, opened in pages_to_tell():
         path, facts = page_path(page), known_facts(page.slug)
         days = [day for day in (opened, changed.get(path)) if day is not None]
         if days:

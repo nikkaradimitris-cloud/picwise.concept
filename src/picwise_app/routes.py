@@ -63,7 +63,7 @@ from picwise_surface.seo import (  # noqa: E402
     sitemap_xml,
 )
 from picwise_surface.home_store import PART_ADDRESSES, PARTS_BUILT, home_store_on  # noqa: E402
-from picwise_surface.store_pages import dress_info_page, home_row, offer_page, render_offer_products, store_page  # noqa: E402
+from picwise_surface.store_pages import dress_info_page, home_row, offer_page, render_missing_page, render_offer_products, store_page  # noqa: E402
 from picwise_surface import (  # noqa: E402
     render_about_page,
     render_affiliate_disclosure_page,
@@ -535,7 +535,8 @@ def answer(environ: dict[str, object], start_response: StartResponse, local_app:
             body = page.encode("utf-8")
             return _response("200 OK", "text/html; charset=utf-8", body, start_response, cache_control="no-store")
 
-    html = render_branded_not_found_page()
+    # A visitor's address names no file: those are asked by scanners, thousands a day, and get the small page.
+    html = render_missing_page() if home_store_on() and "." not in path.rsplit("/", 1)[-1] else render_branded_not_found_page()
     body = html.encode("utf-8")
     return _response("404 Not Found", "text/html; charset=utf-8", body, start_response)
 

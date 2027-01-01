@@ -6,11 +6,13 @@ Every product is a fixture: fictional brands and shops, `.invalid` addresses.
 """
 from __future__ import annotations
 
+import random
 import re
 import sys
 import unittest
 from dataclasses import replace
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -23,7 +25,7 @@ from picwise_providers.state import nearest_of_a_maker  # noqa: E402
 from picwise_search import general_words, live_search_resolver, makers_elsewhere  # noqa: E402
 from picwise_search.general_words import general_search  # noqa: E402
 from picwise_search.live_search_resolver import LiveSearchResolution, resolve_live_search  # noqa: E402
-from picwise_search.several_kinds import _is_offered, asks_between, gift_searches, largest_kind_first, searches_of_kinds  # noqa: E402
+from picwise_search.several_kinds import _is_offered, _left_out_no_word, asks_between, gift_searches, largest_kind_first, searches_of_kinds  # noqa: E402
 from test_picwise_design_2026_10_31 import _FeedMixin, _call, _cards, _ean13, _kettles, _text  # noqa: E402
 
 
@@ -98,6 +100,85 @@ class SeveralKindsTests(_FeedMixin, unittest.TestCase):
         self.assertEqual(found.understood_concept_name, "zetta 5070 laptop")
         self.assertTrue(found.provider_feed_selected_products)
 
+    def test_which_of_the_kinds_comes_first(self) -> None:
+        # "Super mario" opened with one pair of shoes, a row for each of its seventy sizes, before twelve games.
+        self._serve([
+            *({**_row(110 + i, f"Meadow Quest Trainers - Blue - Size {36 + i}", "Trainers", 60), "brand": "Fixturon", "shop": "Fixture Store 1"} for i in range(9)),
+            *({**_row(120 + i, f"Meadow Quest Watch {name}", "Watches", 40 + i), "brand": "Testmark"} for i, name in enumerate(("Ada", "Bo", "Cy", "Di", "Ed"))),
+            *({**_row(130 + i, f"{maker} Laptop {i} - Zorvex Core Q5, 16GB RAM", "Laptops", 900 + i), "brand": maker} for i, maker in enumerate(("Testmark", "Sampleworks", "Fixturon", "Testmark"))),
+            *({**_row(140 + i, f"Zorvex Core Q5 {n}00 Processor", "Processors", 200 + i), "brand": "Zorvex"} for i, n in enumerate((12, 13))),
+            *({**_row(150 + i, f"Meadow Print Dress {name}", "Dresses", 30 + i), "brand": "Fixturon"} for i, name in enumerate(("Ada", "Bo", "Cy"))),
+            *({**_row(160 + i, f"Meadow Print Mug {name}", "Mugs", 5 + i), "brand": "Testmark"} for i, name in enumerate(("Di", "Ed"))),
+        ])
+        found = resolve_live_search("meadow quest")
+        self.assertEqual(found.kind_choices, ("meadow quest watches", "meadow quest trainers"))
+        self.assertIn("Watch", str(found.provider_feed_selected_products[0].get("title")))
+        # A processor is of the maker the search opens with, before the more laptops that have one.
+        self.assertEqual(resolve_live_search("zorvex core q5").kind_choices, ("zorvex core q5 processors", "zorvex core q5 laptops"))
+        # The rest keep the shops' order.
+        self.assertEqual(resolve_live_search("meadow print").kind_choices, ("meadow print dresses", "meadow print mug"))
+
+    def test_a_number_that_none_of_a_name_s_things_has_is_said_back(self) -> None:
+        # "Super mario 3" was 456 hats, one of them Mario's and a few of them in packs of three (look 202, 31 December 2026).
+        self._serve([
+            *({**_row(110 + i, f"Zorvex Quest Watch {name}", "Watches", 40 + i), "brand": "Fixturon"} for i, name in enumerate(("Ada", "Bo", "Cy", "Di", "Ed"))),
+            *({**_row(120 + i, f"Zorvex Quest Laptop {name}", "Laptops", 900 + i), "brand": "Testmark"} for i, name in enumerate(("Fay", "Gus", "Hal"))),
+            {**_row(130, "Zorvex Quest Rope Bracelet", "Bracelets", 9), "brand": "Sampleworks"},
+            *({**_row(140 + i, f"Meadow Bracelet {name}", "Bracelets", 10 + i), "brand": "Sampleworks"} for i, name in enumerate(("3 Pack", "Ivy", "Jet", "Kit", "Lou"))),
+        ])
+        with_it, without = resolve_live_search("zorvex quest 3"), resolve_live_search("zorvex quest")
+        titles = [str(product.get("title")) for product in with_it.provider_feed_selected_products]
+        self.assertTrue(titles and all("Zorvex Quest Watch" in title for title in titles), titles)
+        self.assertEqual((with_it.provider_feed_unmatched_query_terms, without.provider_feed_unmatched_query_terms), (("3",), ()))
+        self.assertEqual((with_it.display_query, with_it.kind_choices), ("zorvex quest 3", without.kind_choices))
+        self.assertIn("zorvex quest laptops", with_it.kind_choices)
+        page = _call("/search", {"q": "zorvex quest 3"})
+        self.assertIn("PicWise could not match: 3", _text(page))
+        # However the number is typed: with a sign on it, it stayed in the search that was to be without it, which asked itself again without end.
+        for query in ("zorvex quest 3+", "zorvex quest 3!", "zorvex quest 3,", "zorvex quest (3)", "zorvex quest #3", '"zorvex quest 3"', "\u201czorvex quest 3\u201d"):
+            with self.subTest(query=query):
+                typed = resolve_live_search(query)
+                self.assertEqual([product.get("title") for product in typed.provider_feed_selected_products][:1], titles[:1])
+                self.assertEqual((typed.display_query, typed.kind_choices), (query, without.kind_choices))
+        for query in ("zorvex quest-3", "zorvex quest 3/5", "zorvex quest 3 3", "zorvex quest 3 - 5 years", "zorvex 3+ quest 5!", "3+ zorvex quest", "3", "3+", "zorvex 3rd quest", '"', '""', '"3"', '3" zorvex quest 5"'):
+            with self.subTest(query=query):
+                self.assertIsNotNone(resolve_live_search(query))
+        # Words in quotes are the words, and the page says them back as they were typed; the inches keep their mark.
+        quoted = resolve_live_search('"zorvex quest"')
+        self.assertEqual((quoted.raw_query, quoted.kind_choices, len(quoted.provider_feed_selected_products)), ('"zorvex quest"', without.kind_choices, len(without.provider_feed_selected_products)))
+        for typed, read in (('"oak table"', "oak table"), ('24" x 36" frame', '24" x 36" frame'), ('55" tv', '55" tv'), ('"55" tv', '55 tv'), ('sofa "corner" grey', "sofa corner grey")):
+            with self.subTest(typed=typed):
+                self.assertEqual(live_search_resolver._IN_QUOTES_RE.sub(r"\1", typed), read)
+        # The bracelets, of which one is of that name and another has the number, are none of the kinds offered for the two together.
+        hats = resolve_live_search("zorvex quest 3 bracelet")
+        self.assertTrue(hats.provider_feed_partially_matched_terms or hats.provider_feed_unmatched_query_terms)
+        told = lambda total, *terms: SimpleNamespace(provider_feed_total_count=total, provider_feed_partially_matched_terms=terms)  # noqa: E731
+        self.assertFalse(_left_out_no_word("super mario 3", told(456, ("super mario", 1), ("3", 2))))
+        self.assertTrue(_left_out_no_word("golf vest", told(16, ("vest", 3))))
+        # Of fleece is the kind's own name, not the search.
+        self.assertTrue(_left_out_no_word("golf vest", told(16, ("fleece", 1))))
+        self.assertTrue(_left_out_no_word("golf vest", told(16)))
+
+    def test_whatever_is_typed_a_search_ends(self) -> None:
+        # "Zorvex quest 3+" asked itself again without end: a search runs a few others at most, whatever stands in it.
+        self._serve([
+            *({**_row(110 + i, f"Zorvex Quest Watch {name}", "Watches", 40 + i), "brand": "Fixturon"} for i, name in enumerate(("Ada", "Bo", "Cy", "Di", "Ed"))),
+            *({**_row(120 + i, f"Zorvex Quest Laptop {name}", "Laptops", 900 + i), "brand": "Testmark"} for i, name in enumerate(("Fay", "Gus", "Hal"))),
+            *({**_row(140 + i, f"Meadow Bracelet {name}", "Bracelets", 10 + i), "brand": "Sampleworks"} for i, name in enumerate(("3 Pack", "Ivy", "Jet", "Kit", "Lou"))),
+        ])
+        words = ("zorvex", "quest", "zorvex quest", "meadow", "watch", "fixturon", "north face", "jacket", "size", "pack", "for", "of", "gift")
+        numbers = ("3", "3+", "(3)", "#3", "3,", '"3"', "3-5", "x2", "2024!", "\u00bd", "\uff13", "3 3")
+        signs = ("", "", "", "", "!", "&", "+", "-", '"', "'", "(", ")", "<b>", "%", "\u201c", "\u2019", "\\", "\u200b", "\U0001f600")
+        pick = random.Random(31)
+        with patch.object(live_search_resolver, "_resolve_one_search", side_effect=live_search_resolver._resolve_one_search) as asked:
+            for _ in range(300):
+                parts = [pick.choice(numbers if pick.random() < 0.35 else words) for _ in range(pick.randint(1, 5))]
+                query = " ".join(pick.choice(signs) + part + pick.choice(signs) for part in parts)
+                asked.reset_mock()
+                with self.subTest(query=query):
+                    self.assertIsNotNone(resolve_live_search(query))
+                    self.assertLessEqual(asked.call_count, 12)
+
     def test_a_maker_the_shops_have_nothing_of_shows_the_thing_it_is_known_for(self) -> None:
         # "Casio" and "dyson" ended on "No products found", while "casio watch" showed the watches with the note of what was not matched.
         self._serve(_kettles())
@@ -107,11 +188,67 @@ class SeveralKindsTests(_FeedMixin, unittest.TestCase):
         self.assertTrue(all("Kettle" in card for card in cards), cards)
         self.assertIn("PicWise could not match: russell hobbs", _text(page))
         self.assertIn("/search?q=russell%20hobbs&amp;shown=8", page)
+        # A number of one that makes many machines says none of them; of one that makes jeans, the jeans.
+        self.assertFalse(resolve_live_search("russell hobbs 20445").provider_feed_selected_products)
+        for query, thing in (("levis 501", "jeans"), ("nokia 3310", "smartphone"), ("dyson v15", "vacuum cleaner"), ("dyson hd08", ""), ("casio f-91w", "watch"),
+                             ("casio fx-83gtx", ""), ("smeg fab28", ""), ("toshiba 2tb", ""), ("concept 2", "rowing machine"), ("dyson airwrap", ""), ("501", "")):
+            with self.subTest(query=query):
+                self.assertEqual(makers_elsewhere.known_for(query), thing)
+        # What is asked beside a thing of a maker's has to fit it: no other's charger is shown for it.
+        for query in ("echo dot charger", "google nest wall mount", "google pixel case", "stanley cup lid"):
+            with self.subTest(query=query):
+                self.assertEqual(makers_elsewhere.maker_beside(query), ("", ""))
         # A maker the shops have, one whose thing they have none of, and a name with more beside it are answered as before.
         self.assertTrue(all("Fixturon" in _text(card) for card in _cards(_call("/search", {"q": "fixturon"}))))
         for query in ("dyson", "zorvex", "russell hobbs stand"):
             with self.subTest(query=query):
                 self.assertFalse(resolve_live_search(query).provider_feed_selected_products)
+
+    def test_a_maker_s_name_of_everyday_words_is_its_own_beside_a_thing(self) -> None:
+        # "North face jacket" and "hugo boss t shirt" ended on "No products found": a "face" and a "boss" are words a jacket cannot explain.
+        self._serve([*_kettles(), *_STOCK])
+        for query, thing, said in (
+            ("north face kettle", "Kettle", "north face"),
+            ("Kettle by Ted Baker", "Kettle", "ted baker"),
+            ("the north face mens watch", "Watch", "the north face"),
+            ("hugo boss mens watch", "Watch", "hugo boss"),
+            ("diesel mens watch", "Watch", "diesel"),
+        ):
+            with self.subTest(query=query):
+                page = _call("/search", {"q": query})
+                cards = [_text(card) for card in _cards(page)]
+                self.assertEqual(len(cards), 4)
+                self.assertTrue(all(thing in card for card in cards), cards)
+                self.assertIn(f"PicWise could not match: {said}", _text(page))
+        # A word of its own is no maker's before what is not worn, and a word that is no maker's is as unexplained as it was.
+        for query in ("diesel kettle", "gap kettle", "face kettle", "island mens watch", "north face wardrobe"):
+            with self.subTest(query=query):
+                self.assertFalse(resolve_live_search(query).provider_feed_selected_products)
+
+    def test_what_a_knife_is_called_by_names_no_other_thing(self) -> None:
+        # "Snap off knife" and "retractable knife" are utility knives since this branch, and "snap on drill" had lost its 146 drills to it (look 206).
+        self._serve(_kettles())
+        for query, word in (("snap on kettle", "snap"), ("retractable kettle", "retractable")):
+            with self.subTest(query=query):
+                found = resolve_live_search(query)
+                self.assertEqual((len(found.provider_feed_selected_products), found.provider_feed_unmatched_query_terms), (4, (word,)))
+
+    def test_whose_name_is_in_a_search_and_what_is_asked_of_it(self) -> None:
+        for search, found in (
+            ("The North Face jacket", ("The North Face", "jacket")),
+            ("dress by ted baker", ("ted baker", "dress")),
+            ("Jack & Jones jeans", ("Jack & Jones", "jeans")),
+            ("victorias secret perfume", ("victorias secret", "perfume")),
+            ("diesel jeans", ("diesel", "jeans")),
+            ("diesel heater", ("", "")),
+            ("sea salt grinder", ("", "")),
+            ("life jacket", ("", "")),
+            ("casio watch", ("", "")),
+            ("river island", ("", "")),
+            ("", ("", "")),
+        ):
+            with self.subTest(search=search):
+                self.assertEqual(makers_elsewhere.maker_beside(search), found)
 
     def test_a_maker_with_a_model_the_shops_do_not_have_shows_what_is_nearest_of_it(self) -> None:
         # "Dell xps" and "hankook kinergy 4s2" ended on an empty page with 40 and 90 of their makers' products in stock (30 December 2026).
@@ -162,6 +299,9 @@ class SeveralKindsTests(_FeedMixin, unittest.TestCase):
                 self.assertFalse(understand_product_query(name).exact)
         self.assertEqual((makers_elsewhere.known_for("Levi\u2019s"), makers_elsewhere.known_for("  Le  Creuset ")), ("jeans", "pan"))
         self.assertEqual((makers_elsewhere.known_for("ikea"), makers_elsewhere.known_for("casio watch"), makers_elsewhere.known_for("")), ("", "", ""))
+        # A model's number says no other thing of the maker; a model's name may.
+        self.assertEqual([makers_elsewhere.known_for(search) for search in ("Dyson V15", "levi's 501", "casio f91w", "concept 2", "dyson airwrap", "v15", "501")],
+                         ["vacuum cleaner", "jeans", "watch", "rowing machine", "", "", ""])
 
     def test_a_thing_of_its_own_is_not_what_has_a_place_for_one(self) -> None:
         table = replace(resolve_live_search("zetta 5070 laptop"), provider_feed_total_count=1)

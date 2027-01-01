@@ -1,0 +1,16 @@
+{
+ "about": "The higher prices that shops give beside today's in their own product data, against what PicWise saw the same products cost, for the page of the price check (picwise_surface.price_check). Counted by deployment/server/look_was_prices.py and look_was_shown.py of claude/look-was-prices, from the pages' prices the checks' bots read that night and the memory of prices the nights keep (picwise_providers.catalogue_memory): new products only, each once whatever its sizes, whose page's price is the memory's, first seen from `from` to `seen_by` and on four nights in five since. Of up to three products of each shop the page was read as a visitor sees it: `shops_seen` show the higher price crossed out, or as an \"original price\"; the others give it in their data and were not seen to; the two shops whose higher price is a maker's recommended one (RRP) are left out. `charged`: at the higher price on some night (within 1 pound or 1%, as on the cards), `charged_most_of_one` of them at one shop; `between`: dearer than on `now` on some night, never at the higher price; `never_dearer`: not dearer than on `now` on any night. `shops_of_10`: the shops with ten or more, `shops_none_ever`: those of them with none ever at its higher price. No shop is named, and no department: in most of them one shop holds most of the products. The nights' answers are kept until 03:07 UTC only: counted again between 22:30 and 03:00 UTC.",
+ "run": "GitHub Actions run 52875346556, 31 December 2026 (its FIGURES was and FIGURES not seen together)",
+ "from": "2026-11-12",
+ "seen_by": "2026-11-26",
+ "now": "2026-12-31",
+ "products": 6529,
+ "shops": 37,
+ "shops_seen": 30,
+ "charged": 348,
+ "charged_most_of_one": 266,
+ "between": 614,
+ "never_dearer": 5567,
+ "shops_of_10": 27,
+ "shops_none_ever": 18
+}

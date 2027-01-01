@@ -52,7 +52,7 @@ from picwise_providers.price_history import SAME, PriceNote, PriceRun  # noqa: E
 from picwise_surface import category_facts, category_pages, category_view, home_store, seo  # noqa: E402
 from picwise_surface.bed_sizes import said_of  # noqa: E402
 from picwise_surface.category_pages import CategoryPage, tree_from  # noqa: E402
-from picwise_surface.page_guides import GUIDES, guide_of  # noqa: E402
+from picwise_surface.page_guides import GUIDES, guide_led_to, guide_of  # noqa: E402
 from picwise_surface.page_styles import _PAGE_STYLES  # noqa: E402
 from picwise_surface.price_notes import PRICE_NOTE_STYLES  # noqa: E402
 from picwise_surface.title_facts import facts_of_title, groups_by_fact  # noqa: E402
@@ -586,11 +586,28 @@ class PageTests(_TreeMixin, unittest.TestCase):
         self.assertEqual(_markup(page).count('id="pw-gp-guide"'), 1)
         for words in (guide.heading, "60 W 800 lumens", f"{guide.then} From the Energy Saving Trust, read on 26 December 2026."):
             self.assertIn(words, _text(page))
-        self.assertNotIn("pw-gp-guide", _markup(_call("/uk/brass-wall-lights/")[2]))
+        # The page under it says none of its words again: it leads to them.
+        under = _markup(_call("/uk/brass-wall-lights/")[2])
+        self.assertNotIn('id="pw-gp-guide"', under)
+        self.assertEqual(under.count("#pw-gp-guide"), 1)
         # A table of words reads from the left, one of figures from the right.
         self.assertNotIn("pw-gp-words", _markup(page))
         self.assertIn('class="pw-gp-table pw-gp-guide pw-gp-words"', _markup(_call("/uk/wall-lights/")[2]))
         self.assertNotIn("pw-gp-guide", _markup(_call("/uk/wall-lights/", "page=2")[2]))
+
+    def test_a_page_without_a_guide_leads_to_the_one_above_it(self) -> None:
+        category_pages.set_tree_for_tests(None)
+        draw = lambda slug: category_view._guide_html(category_pages.open_page(slug))  # noqa: E731
+        said = draw("black-pendant-lights")
+        self.assertEqual(re.findall(r'href="([^"]+)"', said), ["/uk/pendant-lights/#pw-gp-guide"])
+        self.assertIn("Before you buy", said)
+        self.assertIn("How high to hang a pendant light", said)
+        # Two steps up: the page above it has none of its own.
+        self.assertIn("/uk/sofas/#pw-gp-guide", draw("grey-3-seater-sofas"))
+        self.assertIn('id="pw-gp-guide"', draw("pendant-lights"))
+        self.assertNotIn("Before you buy", draw("pendant-lights"))
+        # None above it has one.
+        self.assertEqual(draw("vacuum-cleaners"), "")
 
     def test_an_answer_that_left_out_a_word_of_the_search_is_not_the_pages(self) -> None:
         facts = category_facts.work_out_page(category_pages.open_page("rattan-wall-lights"))
@@ -655,7 +672,7 @@ class PageTests(_TreeMixin, unittest.TestCase):
         self.assertGreater(category_pages.known_count("wall-lights"), category_pages.known_count("table-lamps"))
         status, _headers, page = _call("/uk/lamps-to-carry/")
         self.assertEqual(status, "200 OK")
-        self.assertIn("<title>Lamps to carry from UK shops — PicWise</title>", page)
+        self.assertIn("<title>Lamps to carry: table lamps and wall lights from UK shops — PicWise</title>", page)
         self.assertEqual(_canonical(page), [f"{_ORIGIN}/uk/lamps-to-carry/"])
         body = _markup(page).split("pw-gp-head", 1)[1]
         listed = body[body.index("All kinds in lamps to carry"):]
@@ -1081,9 +1098,55 @@ class TheSitesOwnTreeTests(unittest.TestCase):
             inches = int(trousers[1:]) + 2
             self.assertEqual(belt, f"{inches} in, {inches * 2.54:.0f} cm")
 
+        for _bed, mattress, room in GUIDES["beds"].rows:
+            self.assertEqual(room, f"{int(mattress.split()[0]) + 2 * 60} cm")
+
         for drive, millimetres, _what in GUIDES["socket-sets"].rows:
             above, below = drive.split()[0].split("/")
             self.assertAlmostEqual(float(millimetres), 25.4 * int(above) / int(below), delta=0.051)
+
+    def test_a_kinds_question_is_led_to_where_it_is_answered(self) -> None:
+        for path, there in (
+            (("furniture", "beds", "grey-ottoman-beds"), "beds"), (("fashion", "sweatshirts"), "hoodies"), (("fashion", "sweatshirts", "grey-sweatshirts"), "hoodies"),
+            (("fashion", "polo-shirts", "black-polo-shirts"), "t-shirts"), (("fashion", "t-shirts", "mens-t-shirts"), "t-shirts"), (("tyres", "michelin-tyres"), "tyres"),
+            # An armchair is not chosen by a dining table's height, nor a stud by a hoop's width.
+            (("furniture", "chairs", "armchairs"), None), (("furniture", "chairs", "dining-chairs", "oak-dining-chairs"), "dining-chairs"),
+            (("jewellery-and-watches", "earrings", "stud-earrings"), None), (("jewellery-and-watches", "earrings", "huggie-earrings"), "hoop-earrings"),
+            # A man's chest says nothing to a woman's T-shirt.
+            (("fashion", "t-shirts", "womens-t-shirts"), None), (("furniture", "sideboards"), None), (("furniture",), None), ((), None),
+        ):
+            with self.subTest(path=path):
+                self.assertEqual(guide_led_to(path), there)
+        draw = lambda slug: category_view._guide_html(self.tree.pages[slug])  # noqa: E731
+        self.assertIn('href="/uk/hoodies/#pw-gp-guide"', draw("grey-sweatshirts"))
+        self.assertEqual(draw("womens-t-shirts"), "")
+
+    def test_a_departments_title_says_what_is_in_it(self) -> None:
+        said = {page.slug: category_view.hub_title(page.name, [kind.said for kind in category_pages.open_children(page)])
+                for page in category_pages.open_pages() if not page.query}
+        self.assertEqual(said["furniture"], "Furniture: sofas, sofa beds, chairs and tables from UK shops — PicWise")
+        self.assertEqual(said["golf"], "Golf equipment: golf club sets and golf drivers from UK shops — PicWise")
+        self.assertEqual(category_view.hub_title("Garden", ["garden furniture"]), "Garden from UK shops — PicWise")
+        for slug, title in said.items():
+            self.assertLessEqual(len(title), 72, slug)
+            self.assertIn(": ", title, slug)
+
+    def test_a_departments_recommended_stand_in_whole_rows(self) -> None:
+        # Owner, 2026-12-07: «να στοιχίζονται σωστά και να μην υπάρχουν μισές γραμμές». Eight left two cards alone in a second row.
+        page = self.tree.pages["tools"]
+
+        def drawn(count: int) -> int:
+            kinds = {
+                kind.query: SimpleNamespace(pick=home_store.Pick(
+                    query=kind.query, kind=kind.name, link=f"See {kind.said}", title="A tool", price="£10.00", shop="Fixture Store",
+                    image="https://fixture.example.invalid/img/1.jpg",
+                ))
+                for kind in category_pages.open_children(page)[:count]
+            }
+            with mock.patch.object(category_view, "current_kind_facts", return_value=SimpleNamespace(prepared_at=None, kinds=kinds)):
+                return category_view.render_department_hub(page).count('<a class="pw-hs-pick"')
+
+        self.assertEqual([drawn(count) for count in (0, 4, 6, 8, 11, 12, 20)], [0, 4, 6, 6, 6, 12, 12])
 
     def test_a_hub_inside_a_department_holds_its_kinds(self) -> None:
         # Golf has no products of its own, as a department has none; its page leads to the clubs, the bags and the mats.

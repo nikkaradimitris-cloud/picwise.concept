@@ -127,9 +127,9 @@ class _FeedMixin:
                 pid = row["pid"]
                 writer.writerow(
                     [pid, row["title"], row.get("brand", row["title"].split()[0]), row.get("type", "Kettles"),
-                     "Kitchen Appliances", f"https://fixture.example.invalid/out/{pid}",
+                     row.get("category", "Kitchen Appliances"), f"https://fixture.example.invalid/out/{pid}",
                      f"https://fixture.example.invalid/img/{pid}.jpg", row["price"], "GBP", "1",
-                     row.get("shop", "Fixture Store One"), fixture_description(), "local_test_fixture",
+                     row.get("shop", "Fixture Store One"), f"{row.get('description', '')} {fixture_description()}".strip(), "local_test_fixture",
                      row.get("ean", ""), row.get("mpn", "")]
                 )
         previous = os.environ.get("AWIN_FEED_FILE")

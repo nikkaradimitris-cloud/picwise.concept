@@ -22,6 +22,8 @@ from typing import Any
 from picwise_nlu.concept_understanding import understand_product_query
 from picwise_nlu.product_nouns import product_nouns, words_of as _words
 
+from .ages import child_asked_for
+
 # At most so many searches are tried for one page, about a tenth of a second each, and so many offered.
 _TRIED = 7
 _OFFERED = 5
@@ -116,7 +118,7 @@ _ENOUGH = 8
 # What a thing is made of, printed with, cut or used for, though Google's list has it as a thing of its own too: "leopard print", "acacia
 # wood", "cushion cut" and "wire stripping" had ended on an empty page with their dresses, sideboards, rings and pliers in stock (looks 192
 # and 193, 30 December 2026). Only beside another word: "climbing" alone is no plant's arch.
-_SAID_OF_THINGS = frozenset("print pattern wood leather living player cut link cooking cutting lifting stripping".split())
+_SAID_OF_THINGS = frozenset("print pattern wood leather living player cut neck link cooking cutting lifting stripping".split())
 
 
 def _is_a_thing(asked: Sequence[str]) -> bool:
@@ -168,6 +170,35 @@ def _found(answer: Any) -> bool:
     return bool(answer.provider_feed_selected_products and answer.provider_feed_price_first and not answer.provider_feed_unmatched_query_terms)
 
 
+def _left_out_no_word(query: str, answer: Any) -> bool:
+    """Whether no word of the search is said by a few of its products alone, fewer than one in ten: "super mario 3 hat" was 456 hats, one of
+    them Mario's, and the page of "super mario 3" (look 202, 31 December 2026). A word of the kind's own name may be: of the sixteen gilets
+    of "golf vest fleece vest" one is of fleece."""
+    asked, total = set(_words(query)), int(getattr(answer, "provider_feed_total_count", 0) or 0)
+    return all(10 * count >= total or asked.isdisjoint(_words(word)) for word, count in getattr(answer, "provider_feed_partially_matched_terms", ()) or ())
+
+
+def _is_the_maker_s(query: str, answer: Any) -> bool:
+    """Whether the products an answer opens with are made by the maker a search opens with: of "intel core i5" the processors, and not the
+    laptops with one."""
+    asked = _words(query)
+    makers = [_words(str(product.get("brand") or "")) for product in answer.provider_feed_selected_products]
+    return len(asked) > 1 and 2 * sum(bool(maker) and asked[: len(maker)] == maker for maker in makers) > len(makers)
+
+
+def _first_kind_first(query: str, held: list[tuple[str, Any]]) -> list[tuple[str, Any]]:
+    """The kinds with their products, in the order they are offered: the maker's own first, then as the shops have rows of them. A kind of one
+    product or two gives the first place to one of four times as many: one pair of shoes in seventy sizes had come before the twelve games
+    of "super mario", one jumper before the seven scents of "bad boy" (31 December 2026)."""
+    order = sorted(held, key=lambda pair: not _is_the_maker_s(query, pair[1]))
+    many = lambda pair: int(getattr(pair[1], "provider_feed_total_count", 0) or 0)  # noqa: E731
+    most = max(order, key=many, default=None)
+    if most is not None and many(order[0]) <= 2 and many(most) >= 4 * many(order[0]):
+        order.remove(most)
+        order.insert(0, most)
+    return order
+
+
 def largest_kind_first(
     query: str,
     resolve: Callable[[str], Any],
@@ -183,17 +214,20 @@ def largest_kind_first(
     choose from, under `ask` or "What kind of ...?"; None when none has. `meant`: the searches are what people look for
     by a word of their own, not the names the products gave (`_is_offered`). `catalogue`: which one is asked, when known."""
     # Searches that are meant are the same whatever name asked for them: "home furniture" finds what "furniture" kept.
-    key = (catalogue, "" if meant else query, tuple(searches), low, high)
+    # What has something for a child of two is kept apart from what has something for anybody.
+    key = (catalogue, "" if meant else query, tuple(searches), low, high, child_asked_for())
     offered = _KEPT.get(key) if catalogue is not None else None
     first = resolve(offered[0]) if offered else None
     if offered is None or (first is not None and not _found(first)):
         held: list[tuple[str, Any]] = []
         for text in searches[:_TRIED]:
             answer = resolve(text)
-            if _found(answer) and (meant or _is_offered(text, query, answer)):
+            if _found(answer) and (meant or (_left_out_no_word(query, answer) and _is_offered(text, query, answer))):
                 held.append((text, answer))
             if len(held) == _OFFERED:
                 break
+        if not meant:
+            held = _first_kind_first(query, held)
         offered, first = tuple(text for text, _answer in held), held[0][1] if held else None
         if catalogue is not None:
             if len(_KEPT) >= _MOST_KEPT:

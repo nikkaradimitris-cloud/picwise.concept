@@ -103,6 +103,16 @@ function roundUp(p){
 function chosenAt(place){var p=round(priceAt(place));return place<=0||p<=low?0:p;}
 function chosenTopAt(place){var p=roundUp(priceAt(place));return place>=1000||p>=high?0:p;}
 function places(){return [parseInt(range.value,10)||0,parseInt(top.value,10)||0];}
+/* An end keeps the price it came with until its own knob is moved: read back from the bar's thousand places, "up to £1,150" had
+   become £1,200 when only the other knob was moved. */
+var movedLow=false,movedTop=false;
+function ends(){
+  var at=places();
+  var from=movedLow?chosenAt(at[0]):(chosen>low?chosen:0);
+  var to=movedTop?chosenTopAt(at[1]):(chosenTop&&chosenTop<high?chosenTop:0);
+  if(from&&to&&from>to){if(movedTop){to=from;}else{from=to;}}
+  return [from,to];
+}
 function paint(){
   var at=places();
   track.style.setProperty("--pos",(at[0]/10).toFixed(1)+"%");
@@ -114,21 +124,21 @@ function paint(){
 }
 function money(p){return "£"+p.toLocaleString("en-GB");}
 function say(){
-  var at=places(),from=chosenAt(at[0]),to=chosenTopAt(at[1]);
+  var both=ends(),from=both[0],to=both[1];
   var words=from&&to?money(from)+" – "+money(to):from?"From "+money(from):to?"Up to "+money(to):"Any price";
   out.textContent=words;
   range.setAttribute("aria-valuetext",words);top.setAttribute("aria-valuetext",words);
 }
 range.addEventListener("input",function(){
-  var at=places();if(at[0]>at[1]){range.value=String(at[1]);}
+  movedLow=true;var at=places();if(at[0]>at[1]){range.value=String(at[1]);}
   paint();say();
 });
 top.addEventListener("input",function(){
-  var at=places();if(at[1]<at[0]){top.value=String(at[0]);}
+  movedTop=true;var at=places();if(at[1]<at[0]){top.value=String(at[0]);}
   paint();say();
 });
 function show(){
-  var at=places(),from=chosenAt(at[0]),to=chosenTopAt(at[1]);
+  var both=ends(),from=both[0],to=both[1];
   price.value=from?String(from):"";price.disabled=!from;
   priceTop.value=to?String(to):"";priceTop.disabled=!to;
   var scan=document.getElementById("pw-scan");

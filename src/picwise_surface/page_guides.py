@@ -13,12 +13,14 @@ To add one: read two sources or more, write what they agree on in our own words,
 from __future__ import annotations
 
 import re
+from collections.abc import Sequence
 from dataclasses import dataclass
 
 READ_ON = "26 December 2026"
 _READ_LATER = "27 December 2026"
 _READ_LAST = "28 December 2026"
 _READ_30 = "30 December 2026"
+_READ_2027 = "1 January 2027"
 
 
 @dataclass(frozen=True)
@@ -33,6 +35,8 @@ class Guide:
     # A table of words reads from the left; one of figures from the right.
     figures: bool = False
     read_on: str = READ_ON
+    # The pages under it that it says nothing to: a man's sizes, under women's T-shirts.
+    not_for: tuple[str, ...] = ()
 
 
 GUIDES: dict[str, Guide] = {
@@ -934,6 +938,269 @@ GUIDES: dict[str, Guide] = {
         read_at="the Ladder Association and Zarges",
         read_on=_READ_30,
     ),
+    "tyres": Guide(
+        heading="How to read a tyre\u2019s size",
+        says="It is on the side of the tyres you have now, after the maker\u2019s name, and in your car\u2019s handbook. Take 205/55 R16 91V:",
+        head=("On the tyre", "What it says"),
+        rows=(
+            ("205", "How wide the tyre is, in millimetres"),
+            ("55", "How high its side is: 55% of the width"),
+            ("R", "Radial, the commonest way a tyre is built"),
+            ("16", "The wheel it goes on, in inches"),
+            ("91", "The most it can carry: 615 kg"),
+            ("V", "The fastest it is made for: 149 mph"),
+        ),
+        then="The first four have to match. Of the last two take no less than the handbook gives: tyres of one size differ there, and each "
+        "size\u2019s own page says what its tyres carry.",
+        read_at="Auto Express and Kwik Fit",
+        read_on=_READ_2027,
+    ),
+    "beds": Guide(
+        heading="How wide a room a bed needs",
+        says="Leave about 60 cm at each side you get out of, to walk and to make the bed, and 50 to 55 cm at its foot.",
+        head=("Bed", "Its mattress", "Wall to wall"),
+        rows=(
+            ("Single (3ft)", "90 cm", "210 cm"),
+            ("Small double (4ft)", "120 cm", "240 cm"),
+            ("Double (4ft6)", "135 cm", "255 cm"),
+            ("King size (5ft)", "150 cm", "270 cm"),
+            ("Super king (6ft)", "180 cm", "300 cm"),
+        ),
+        then="Worked out as the mattress and 60 cm at both sides; the frame adds a few centimetres. With one side against the wall take 60 cm "
+        "off. Drawers under a bed need room to pull out.",
+        read_at="Bensons for Beds and Houzz",
+        figures=True,
+        read_on=_READ_2027,
+    ),
+    "dining-chairs": Guide(
+        heading="What height of dining chair goes with your table",
+        says="Measure from the floor to the underside of the table\u2019s top and take away 25 to 30 cm. That is how high the seat should be, "
+        "with room left for your legs.",
+        head=("What", "How much"),
+        rows=(
+            ("A dining table", "74 to 76 cm high"),
+            ("A dining chair\u2019s seat", "43 to 48 cm high"),
+            ("From the seat to the underside of the top", "25 to 30 cm"),
+            ("Along the table, for each person", "About 60 cm"),
+        ),
+        then="A chair with arms goes under only if they are lower than the top\u2019s underside, with a few centimetres to spare.",
+        read_at="Argos and Lakeland Furniture",
+        read_on=_READ_2027,
+    ),
+    "mattresses": Guide(
+        heading="How firm a mattress suits your weight",
+        says="Go by your weight first, then by how you sleep: a little softer if you lie on your side, so that your shoulder and hip sink in, "
+        "firmer on your back or your front.",
+        head=("Your weight", "Firmness", "Out of 10"),
+        rows=(
+            ("Under 57 kg (9 st)", "Medium soft to medium firm", "3\u20136"),
+            ("57 to 101 kg (9 to 16 st)", "Medium firm", "5\u20137"),
+            ("Over 101 kg (16 st)", "Firm", "7\u20139"),
+        ),
+        then="An indication, not a rule. Most mattresses are due to be replaced after 7 to 10 years.",
+        read_at="Bensons for Beds and John Lewis",
+        read_on=_READ_2027,
+    ),
+    "side-tables": Guide(
+        heading="How high a side table should be",
+        says="It should meet what stands beside it, so that you put a cup down without reaching up or bending over. Measure from the floor.",
+        head=("Where it stands", "Its height"),
+        rows=(
+            ("Beside a sofa or an armchair", "Level with the arm, or within 5 cm of it"),
+            ("The same, for a lamp", "Up to 5 cm over the arm"),
+            ("Beside a bed", "About level with the top of the mattress"),
+        ),
+        then="For most sofas that is 50 to 60 cm, but arms can be as high as 80: measure yours. If none is close enough, take the lower one.",
+        read_at="Ideal Home and OKA",
+        read_on=_READ_2027,
+    ),
+    "ceiling-lights": Guide(
+        heading="What size of ceiling light suits a room",
+        says="Under a ceiling of 2.3 m or less take one that sits flat against it. At 2.4 m it may drop a little; from 2.6 m there is room for a "
+        "pendant.",
+        head=("The room", "The light, across"),
+        rows=(
+            ("Up to 3 m by 3 m", "30 to 45 cm"),
+            ("3 to 5 m wide", "45 to 60 cm"),
+            ("Larger, or open plan", "Over 60 cm, or several"),
+        ),
+        then="A rule of thumb. Another gives a larger light: the room\u2019s length and width in feet, added up and read as inches, so 56 cm for 10 ft "
+        "by 12 ft. Too small is the commoner mistake.",
+        read_at="Universal Lighting and Homes & Gardens",
+        read_on=_READ_2027,
+        not_for=("ceiling-spotlights", "outdoor-ceiling-lights"),
+    ),
+    "hoop-earrings": Guide(
+        heading="What size of hoop is small, and what is large",
+        says="Hoops are sold by how wide they are across, in millimetres. Small and large do not mean the same at every jeweller.",
+        head=("Across", "Called", "Where it hangs"),
+        rows=(
+            ("8 to 14 mm", "Huggie", "Close round the lobe"),
+            ("15 to 20 mm", "Small", "Just under the lobe"),
+            ("20 to 35 mm", "Medium", "Clear of the ear"),
+            ("Over 35 mm", "Large", "Well below the ear"),
+        ),
+        then="Two jewellers\u2019 sizes put together; they differ by a few millimetres. For a second hole in the lobe take a huggie.",
+        read_at="Monica Vinader and Blue Nile",
+        read_on=_READ_2027,
+    ),
+    "garden-furniture": Guide(
+        heading="Which garden furniture can stay out all winter",
+        says="Hardwood can. Everything else lasts longer in a shed, or under a cover that lets the damp out.",
+        head=("Made of", "In winter", "Through the year"),
+        rows=(
+            ("Hardwood, such as teak", "Can stay out, its feet off wet ground", "Wash once a year. It turns silver grey"),
+            ("Softwood, such as pine", "Under shelter", "Preservative stain or paint, once a year"),
+            ("Iron and steel", "Under shelter: rusts where its coat is broken", "Treat any rust; repaint every 2 to 3 years"),
+            ("Aluminium", "Covered. No rust, but a wind can carry it off", "Wash with soapy water"),
+            ("Plastic", "In a shed: left out, it turns brittle", "Wash with soap and water"),
+            ("Rattan and its likes", "Under shelter or a cover", "Hose down, scrub with warm soapy water"),
+        ),
+        then="Tilt what stays out, so that the rain runs off it.",
+        read_at="the RHS and Which?",
+        read_on=_READ_2027,
+    ),
+    "shoes": Guide(
+        heading="UK shoe sizes in European ones and in centimetres",
+        says="Stand on a sheet of paper with your heel against a wall, mark the end of your longest toe and measure from the paper\u2019s edge. "
+        "Measure both feet and go by the longer.",
+        head=("UK", "Men\u2019s EU", "Women\u2019s EU", "Your foot"),
+        rows=(
+            ("4", "\u2013", "36\u201337", "22.5 cm"),
+            ("5", "38\u201339", "37\u201338", "23.1\u201323.5 cm"),
+            ("6", "39\u201340", "38\u201339", "24.1 cm"),
+            ("7", "40\u201341", "39\u201340", "24.8\u201325.1 cm"),
+            ("8", "41\u201342", "40\u201341", "25.7\u201325.9 cm"),
+            ("9", "42\u201343", "41\u201342", "26.7 cm"),
+            ("10", "43\u201344", "42\u201343", "27.3\u201327.6 cm"),
+            ("11", "44\u201345", "43\u201344", "28.3\u201328.8 cm"),
+        ),
+        then="Two shops\u2019 charts put together. Trainers run to higher European numbers than these: their makers\u2019 own charts are on the page of "
+        "trainers.",
+        read_at="Foot Locker and Primark",
+        figures=True,
+        read_on=_READ_2027,
+    ),
+    "t-shirts": Guide(
+        heading="What chest a man\u2019s S, M, L and XL are made for",
+        says="The same letter is not the same size in two shops. Measure round your chest and go by the centimetres.",
+        head=("Size", "At ASOS", "At Primark"),
+        rows=(
+            ("S", "91\u201396 cm", "91\u201396 cm"),
+            ("M", "96\u2013101 cm", "96.5\u2013101.5 cm"),
+            ("L", "101\u2013106 cm", "104\u2013109 cm"),
+            ("XL", "106\u2013111 cm", "112\u2013117 cm"),
+            ("XXL", "111\u2013116 cm", "119.5\u2013124.5 cm"),
+        ),
+        then="The shop\u2019s own page has the chart of the shirt you are looking at.",
+        read_at="the two shops\u2019 own charts",
+        figures=True,
+        read_on=_READ_2027,
+        not_for=("womens-t-shirts", "womens-polo-shirts", "womens-track-tops"),
+    ),
+    "hoodies": Guide(
+        heading="What the gsm of a hoodie tells you",
+        says="It is how much a square metre of its cloth weighs, in grams. As a rule, the heavier the cloth, the warmer the hoodie.",
+        head=("Cloth", "gsm", "What for"),
+        rows=(
+            ("Light", "Up to 280", "Sport and mild days"),
+            ("Middle", "280\u2013350", "Most hoodies and sweatshirts, and under a jacket"),
+            ("Heavy", "350 and over", "Cold weather"),
+        ),
+        then="Makers draw the lines a little differently: one calls 320 heavy. The thickest are 400 to 500 and over.",
+        read_at="Printful and Gymshark",
+        read_on=_READ_2027,
+    ),
+    "trousers": Guide(
+        heading="Men\u2019s trouser sizes in inches and in centimetres",
+        says="Trousers are sold by the waist in inches, or by a letter. Measure round your waist where you wear them.",
+        head=("Size", "Waist", "In cm"),
+        rows=(
+            ("XS", "28\u201330 in", "71\u201376 cm"),
+            ("S", "30\u201332 in", "76\u201381 cm"),
+            ("M", "33\u201335 in", "84\u201389 cm"),
+            ("L", "36\u201339 in", "91\u201399 cm"),
+            ("XL", "40\u201342 in", "102\u2013107 cm"),
+        ),
+        then="The leg is measured on its inside: short is 30 in (76 cm), regular 32 in (81 cm), long 34 in (86 cm). Shops differ a little: see the "
+        "chart on the shop\u2019s page.",
+        read_at="Primark and ASOS",
+        figures=True,
+        read_on=_READ_2027,
+        not_for=("womens-trousers", "womens-joggers", "womens-shorts"),
+    ),
+    "floor-lamps": Guide(
+        heading="How tall a floor lamp should be",
+        says="Sit down where the lamp will stand: the bottom of the shade should be level with your eyes, or above them.",
+        head=("What", "How much"),
+        rows=(
+            ("Most floor lamps, without the shade", "About 160 cm"),
+            ("Small ones, without the shade", "About 100 cm"),
+            ("What the shade adds", "About 40 cm"),
+            ("A shade in proportion", "A quarter of the height up to the bulb"),
+        ),
+        then="Under a low ceiling a very tall lamp looks out of proportion. For a living room take a bulb of 2,700K to 3,000K, a warm white.",
+        read_at="Pooky and Jim Lawrence",
+        read_on=_READ_2027,
+    ),
+    "spanners": Guide(
+        heading="Which spanner fits which bolt",
+        says="The M number of a bolt is how thick its thread is, in millimetres. A spanner is sold by the width of the head it grips, and that is more.",
+        head=("Bolt", "Spanner"),
+        rows=(
+            ("M4", "7 mm"), ("M5", "8 mm"), ("M6", "10 mm"), ("M8", "13 mm"), ("M10", "16 or 17 mm"), ("M12", "18 or 19 mm"), ("M16", "24 mm"), ("M20", "30 mm"),
+        ),
+        then="Of two sizes, the smaller fits bolts made to the newer standard (ISO), the larger those of the older one (DIN). Both are still sold.",
+        read_at="Rapid Electronics and Heamar",
+        figures=True,
+        read_on=_READ_2027,
+        not_for=("adjustable-spanners",),
+    ),
+    "angle-grinders": Guide(
+        heading="115, 125 or 230 mm: which angle grinder to buy",
+        says="The size is that of its disc. A larger one cuts deeper, and is heavier, slower and less precise.",
+        head=("Disc", "Cuts to", "What for"),
+        rows=(
+            ("115 mm", "30 mm", "Trimming, sharpening, small areas"),
+            ("125 mm", "38 mm", "Regular small jobs, cutting and sanding metal"),
+            ("230 mm", "70 mm", "Brick, masonry, dense metal"),
+        ),
+        then="Hold it with both hands, leave its guard on and wear goggles, and a dust mask for brick or stone. Take a disc made for what you cut, of the "
+        "grinder\u2019s own size, and marked with a speed (RPM) no lower than the grinder\u2019s: the wrong one can shatter.",
+        read_at="Screwfix, Toolstation and Bosch",
+        read_on=_READ_2027,
+    ),
+    "screwdrivers": Guide(
+        heading="Which screwdriver fits which screw",
+        says="Look into the head of the screw. Phillips and Pozidriv are both a cross and not the same: each slips in the other\u2019s screws.",
+        head=("In the screw\u2019s head", "Screwdriver"),
+        rows=(
+            ("One straight slot", "Slotted, or flat"),
+            ("A cross", "Phillips"),
+            ("A cross with fine lines between its arms", "Pozidriv (PZ)"),
+            ("A star of six points", "Torx, by its number: T20"),
+            ("A hole of six sides", "Hex"),
+        ),
+        then="For work near electricity take one marked VDE: it is tested for up to 1,000 volts. Turn the power off all the same.",
+        read_at="Screwfix and Toolstation",
+        read_on=_READ_2027,
+    ),
+    "video-games": Guide(
+        heading="What the PEGI number on a game means",
+        says="It is the youngest age a game is meant for. A UK shop may not sell one marked 12, 16 or 18 to a child who is younger.",
+        head=("Number", "What may be in it"),
+        rows=(
+            ("3", "For everyone: comical violence at most"),
+            ("7", "Sounds or scenes that may frighten, mild and unrealistic violence"),
+            ("12", "Fantasy violence that looks real, mild swearing"),
+            ("16", "Blood, strong language, drugs, crime"),
+            ("18", "Killing and injury shown as horror, sexual violence"),
+        ),
+        then="Since June 2026 a new game can be given its number for what it sells too: 16 at least where you pay for a prize without knowing what "
+        "it is (a loot box).",
+        read_at="Parent Zone, GOV.UK and the law firm RPC",
+        read_on=_READ_2027,
+    ),
 }
 
 
@@ -945,3 +1212,20 @@ def joined(text: str) -> str:
 def guide_of(slug: str) -> Guide | None:
     """The guide of a page, by its address; None for the pages that have none."""
     return GUIDES.get(slug)
+
+
+# Kinds whose question another kind's guide answers: a sweatshirt is of a hoodie's cloth.
+_ANSWERED_AT = {
+    "sweatshirts": "hoodies", "polo-shirts": "t-shirts", "quarter-zips": "t-shirts", "track-tops": "t-shirts", "end-tables": "side-tables",
+    "nesting-tables": "side-tables", "huggie-earrings": "hoop-earrings", "joggers": "trousers", "shorts": "trousers",
+}
+
+
+def guide_led_to(path: Sequence[str]) -> str | None:
+    """The page whose guide a page without its own leads to, by the addresses of the pages from its department down to itself: the nearest above
+    it that has one, or that is answered at another kind's; None where that guide says nothing to it."""
+    for slug in reversed(path):
+        there = slug if slug in GUIDES and slug != path[-1] else _ANSWERED_AT.get(slug)
+        if there is not None:
+            return None if set(GUIDES[there].not_for) & set(path) else there
+    return None

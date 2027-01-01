@@ -1004,6 +1004,10 @@ A section on a computer shows its first four tiles that are not a phone's (`PC_T
 not drawn; the sections stand two side by side, so an odd last one is a phone's alone
 (`_sections_html`). Until then a section with three tiles stood beside one with four.
 
+The four banners and the six Recommended too stand in whole rows at every width since 2026-12-31: at 1,024 px (a small
+laptop, a tablet on its side) they had stood three and one, five and one. From 1,000 px four banners in one row and six
+Recommended in one; from 700 px the Recommended three and three, the banners a row to swipe.
+
 ### 12.3 A tile in reserve
 
 `"reserve": true` (`Tile.reserve`): drawn only to fill a section left short of its four tiles
@@ -1015,3 +1019,14 @@ products), so the section had three. Air purifiers come back by themselves the n
 
 Unchanged, but a phone's grid of four left short also takes the tile in reserve (Comfort at
 home's hole filled by Fans).
+Since 2026-12-31 (seen on the live page as a phone draws it: with no VR headset and no tent in
+stock, Gaming and Sports & outdoors stood with three tiles and an empty half row) these two have a
+reserve as well, Headphones and Trainers, kinds the page names already; and a grid left with an odd
+number of tiles on a phone is drawn as a row to swipe, whatever is missing (`_section_html`).
+
+### 12.5 A page that is not there
+
+An address without a page answers 404 in the store's dress since 2026-12-31 (`store_pages.render_missing_page`): the
+header with the search box and the departments' row, its words as they were, and "Browse by department" with the open
+departments, as under a search that finds nothing. It was the one page left in the first design, with no way on but the
+home page. An address that names a file (`/wp-login.php`), which only scanners ask for, gets the small page as before.

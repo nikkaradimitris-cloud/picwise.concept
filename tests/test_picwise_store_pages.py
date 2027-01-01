@@ -507,6 +507,34 @@ class TheOtherPagesTests(price_first._PageMixin, unittest.TestCase):
             self.assertIn(words, article, path)
 
 
+class AMissingPageTests(_On, unittest.TestCase):
+    def setUp(self) -> None:
+        super().setUp()
+        # The site's own departments, open.
+        category_pages.set_tree_for_tests(None)
+        self.addCleanup(category_pages.set_tree_for_tests, category_pages.NO_PAGES)
+
+    def test_it_is_dressed_as_the_others_and_leads_on(self) -> None:
+        for path in ("/no-such-page", "/uk/no-such-kind/", "/department/no-such"):
+            with self.subTest(path=path):
+                status, headers, page = _call(path)
+                self.assertEqual(status, "404 Not Found")
+                self.assertIn("<title>Page not found — PicWise</title>", page)
+                self.assertIn('name="robots" content="noindex', page)
+                markup = _markup(page)
+                self.assertIn("pw-search-input", markup)
+                self.assertIn("The page you requested could not be found.", _text(page))
+                self.assertIn("Browse by department", _text(page))
+                self.assertIn('class="pw-kind-choice" href="/uk/furniture/"', markup)
+                self.assertNotIn("pw-legal", markup)
+
+    def test_a_file_a_scanner_asks_for_gets_the_small_page(self) -> None:
+        for path in ("/wp-login.php", "/.env", "/uk/x.html"):
+            status, _headers, page = _call(path)
+            self.assertEqual(status, "404 Not Found", path)
+            self.assertLess(len(page), 8000, path)
+
+
 class TheKindFactsTests(unittest.TestCase):
     def test_link_words(self) -> None:
         self.assertEqual(home_store_facts._link_words("Kettles"), "See kettles")

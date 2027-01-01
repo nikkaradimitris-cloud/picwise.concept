@@ -140,6 +140,21 @@ function close(fromHistory){
   pushed=false;
   if(opener){try{opener.focus({preventScroll:true});}catch(err){}}
 }
+/* Chrome gives a finger's tap to the heart from as far as 16 px beside its area, since the heart lies inside the photo: on a card's
+   96 px photo that was the photo's own middle. Where the finger's middle was decides: on the heart's circle, or 3 px round it, the
+   heart; beside it the photo. A mouse and a key press what they are on. */
+var finger=null;
+document.addEventListener("touchend",function(e){
+  var point=e.changedTouches&&e.changedTouches[0];
+  finger=point?{x:point.clientX,y:point.clientY,at:Date.now()}:null;
+},{passive:true,capture:true});
+document.addEventListener("click",function(e){
+  var heart=e.target&&e.target.closest?e.target.closest(".pw-fav"):null,wrap=heart?heart.closest(".pw-zoomable"):null;
+  if(!wrap||!finger||Date.now()-finger.at>700||(viewer&&!viewer.hidden)){return;}
+  var circle=heart.getBoundingClientRect();
+  if(finger.x>=circle.left-3&&finger.y<=circle.bottom+3){return;}
+  e.preventDefault();e.stopImmediatePropagation();open(wrap);
+},true);
 document.addEventListener("click",function(e){
   var target=e.target;
   if(!target||!target.closest||target.closest(".pw-fav")){return;}

@@ -342,12 +342,17 @@ def merged_variants(
     in stock, where they name them, else as its titles do; its colours from both, the titles'
     first (a product joined from a shop's colour pages has one colour on each page); the
     pages' other options under the shop's own names, and the titles' only where the pages name
-    neither these nor colours. Two lines at most (`picwise_checks.page_options.kept`)."""
+    neither these nor colours, nor say the same as its sizes ("10ml Travel Spray, 30ml Extrait"
+    had stood twice on a perfume's card, 2026-12-31). Two lines at most (`picwise_checks.page_options.kept`)."""
     from picwise_checks.page_options import NAMED, kept
 
     pages = dict(from_pages)
     titles = dict(from_titles)
     named = [(kind, values) for kind, values in from_pages if kind.startswith(NAMED)]
+    measured = {_key(value) for kind in (SIZES, CAPACITIES, POWER) for value in pages.get(kind) or ()}
+    of_titles = tuple(titles.get(OPTIONS) or ())
+    if of_titles and {_key(value) for value in of_titles} <= measured:
+        of_titles = ()
     kinds: list[tuple[str, tuple[str, ...]]] = []
     for kind in KINDS:
         if kind == COLOURS:
@@ -356,7 +361,7 @@ def merged_variants(
                 seen.setdefault(_key(value), value)
             kinds.append((kind, tuple(seen.values())))
         elif kind == OPTIONS:
-            kinds.extend(named or ([] if pages.get(COLOURS) else [(kind, tuple(titles.get(kind) or ()))]))
+            kinds.extend(named or ([] if pages.get(COLOURS) else [(kind, of_titles)]))
         else:
             kinds.append((kind, tuple(pages.get(kind) or titles.get(kind) or ())))
     return kept(kinds)
