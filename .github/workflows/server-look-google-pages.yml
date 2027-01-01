@@ -13,7 +13,7 @@
 # The repository is public and so is this log: secrets and links never printed; counts, kinds, words of
 # titles and shops' names only.
 #
-# Run: 2027-01-01 08:04 Athens, look 221: the searches' mends, `68ea33ce`
+# Run: 2027-01-01 08:28 Athens, look 222: the searches' mends, `6c50b8c6`, after the third reading
 name: The pages for Google, counted (read-only)
 on:
   push:
