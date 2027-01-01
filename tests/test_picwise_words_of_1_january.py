@@ -259,6 +259,17 @@ class WhatStandsOutdoorsIsTheGardensTests(_Found):
         ):
             self.finds(shop, query, word)
 
+    def test_a_step_of_the_shops_list_says_it_where_the_title_does_not(self) -> None:
+        for title, shelf, listed, query in (
+            ("Testb Teak Slatted Coffee Table 100cm", "Furniture > Tables", "Outdoor Coffee Tables", "outdoor coffee table"), ("Testb Teak Bench 4ft", "Furniture > Benches", "Wooden Garden Benches", "garden bench"),
+            ("Testb Teak Bench 4ft", "Furniture > Benches", "Garden Benches & Seats", "garden bench"), ("Testb Stacking Chair Grey", "Furniture > Chairs", "Garden & Outdoor > Chairs", "outdoor chairs"),
+            # Said of a grown-up's: no child's piece.
+            ("Testb Outdoor Dining Chair Kid Friendly Grey", "Furniture > Chairs", "Chairs", "outdoor dining chair"), ("Testb La-Z-Boy Outdoor Sofa Grey", "Furniture > Sofas", "Sofas", "outdoor sofa"),
+            ("Testb Outdoor Sofa Pet Friendly Fabric Grey", "Furniture > Sofas", "Sofas", "outdoor sofa"), ("Testb Outdoor Bench for Adults and Kids", "Furniture > Benches", "Benches", "outdoor bench"),
+        ):
+            other = ("Testa Rattan Garden Hammock", "Furniture > Outdoor Furniture", "Garden Furniture")
+            self.finds(_shop(((title, shelf, listed), other)), query, title)
+
     def test_its_make_and_shape_may_be_said_between(self) -> None:
         for query, words in (("outdoor folding chair", ("folding", "chair")), ("garden round table", ("round", "table")), ("garden 3 seater bench", ("3", "seater", "bench")), ("outdoor corner bench", ("corner", "bench"))):
             with self.subTest(query=query):

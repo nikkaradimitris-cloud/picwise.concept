@@ -3686,21 +3686,27 @@ def _called_so_by_their_shop(
 # ("folding table"), and is the answer to "outdoor table" too.
 _PIECES = {"chair": "chair", "chairs": "chair", "table": "table", "tables": "table", "sofa": "sofa", "sofas": "sofa", "bench": "bench", "benches": "bench"}
 _OUTDOORS_RE = re.compile(r"(?<!\w)(?:garden|outdoors?|patio)(?!\w)", flags=re.IGNORECASE)
-# A step of a shop's own list says so when it names nothing else: "Garden & Outdoor", "Outdoor Tables". Under "Home & Garden" stand the office's
-# chairs and the living room's sofas, under "Sports & Outdoors" the camper's.
-_A_STEP_OUTDOORS = frozenset("garden outdoor outdoors patio furniture living seating dining and table tables chair chairs sofa sofas bench benches set sets".split())
+# A step of a shop's own list says so when it names a piece of furniture too ("Wooden Garden Benches", "Outdoor Coffee Tables") or nothing else
+# ("Garden & Outdoor"). Under "Home & Garden" stand the office's chairs and the living room's sofas, under "Sports & Outdoors" the camper's.
+_A_STEP_OUTDOORS_RE = re.compile(
+    r"(?=.*(?<!\w)(?:garden|outdoors?|patio)(?!\w))(?!.*(?<!\w)(?:home|house|household|indoors?)(?!\w))"
+    r"(?:.*(?<!\w)(?:tables?|chairs?|sofas?|bench(?:es)?|furniture|seats?|seating|dining)(?!\w)|(?:\W|(?<!\w)(?:garden|outdoors?|patio|living|and)(?!\w))*\Z)",
+    flags=re.IGNORECASE,
+)
 _A_GARDEN_SET_RE = re.compile(_GARDEN_SET_NAMES, flags=re.IGNORECASE)
-_A_CHILDS_RE = re.compile(rf"(?<!\w)(?:{_A_CHILD}|child|nursery)(?!\w)", flags=re.IGNORECASE)
+# A child's by its title or its shop's list; no "Kid Friendly" sofa, no "La-Z-Boy", no bench "for Adults and Kids".
+_A_CHILDS_RE = re.compile(
+    r"\A(?!.*(?<!\w)adults?(?!\w)).*(?<!\w)(?<!z-)(?<!lazy )(?:kids?|child|children|childrens|boys?|girls?|juniors?|toddlers?|infants?|nursery|dolls?)(?![\w-])(?!\s+friendly)",
+    flags=re.IGNORECASE | re.DOTALL,
+)
 
 
 def _stands_outdoors(fields: dict[str, str]) -> bool:
     """Does a title, or a step of the shop's own list, say garden, outdoor or patio of a piece of furniture?"""
     if _OUTDOORS_RE.search(fields.get("title") or ""):
         return True
-    listed = str(fields.get("product_type") or "").lower()
-    return _OUTDOORS_RE.search(listed) is not None and any(
-        _OUTDOORS_RE.search(step) and _A_STEP_OUTDOORS.issuperset(_WORD_RE.findall(step)) for step in re.split(r"[>/|]", listed)
-    )
+    listed = str(fields.get("product_type") or "")
+    return _OUTDOORS_RE.search(listed) is not None and any(_A_STEP_OUTDOORS_RE.match(step) for step in re.split(r"[>/|]", listed))
 
 
 def _the_gardens_pieces(
