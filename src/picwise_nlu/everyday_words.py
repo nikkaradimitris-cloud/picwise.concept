@@ -376,6 +376,7 @@ _ON_THE_SHELF: dict[str, tuple[tuple[re.Pattern[str], str], ...]] = {
     "mice & trackballs": _rules((r"(?<!\w)(?:mouse|trackball)(?!\w)", "mouse")),
     "general purpose battery chargers": _rules((r"(?<!\w)safe(?!\w)", "safe")),
     "security safe accessories": _rules((r"(?<!\w)safe body(?!\w)", "safe")),
+    "suspenders": _rules((r"(?<!\w)braces(?!\w)", "trouser_braces")),
     # Tools.
     "tool sets": _rules((r"(?<!\w)(?:socket|ratchet)(?!\w).*(?<!\w)set(?!\w)", "socket_set"), (r"(?<!\w)screwdriver(?!\w).*(?<!\w)set(?!\w)", "screwdriver_set")),
     "hand tool sets": _rules((r"(?<!\w)(?:socket|ratchet)(?!\w).*(?<!\w)set(?!\w)", "socket_set"), (r"(?<!\w)screwdriver(?!\w).*(?<!\w)set(?!\w)", "screwdriver_set"),

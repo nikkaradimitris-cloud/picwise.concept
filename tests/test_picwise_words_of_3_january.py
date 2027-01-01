@@ -64,7 +64,9 @@ class AWrenchForAnotherPurposeTests(_Found):
         ):
             with self.subTest(title=title):
                 self.assertEqual(_kinds(title), kinds)
-        for title in ("Testa HT3 Torque Multiplier", "Testa Pro 200 Adjustable Dual Scale Torque Handle 16mm Spigot 40-200Nm", "Testa 40v Max Cordless Brushless Shear Wrench"):
+        # A torque wrench without its head.
+        self.assertEqual(_kinds("Testa Pro 200 Adjustable Dual Scale Torque Handle 16mm Spigot 40-200Nm"), {"spanner", "torque_wrench"})
+        for title in ("Testa HT3 Torque Multiplier", "Testa 40v Max Cordless Brushless Shear Wrench"):
             with self.subTest(title=title):
                 self.assertFalse({kind for kind in _kinds(title) if not kind.startswith("__")})
 
@@ -91,6 +93,7 @@ class AWrenchForAnotherPurposeTests(_Found):
                 self.assertEqual(select_provider_products_for_query(query, shop, shown=12).selected_products, ())
         self.finds(shop, "wheel brace", "Wheel")
         self.assertEqual(understand_product_query("knee braces").concept_id, "joint_support")
+        self.assertEqual(_kinds("Testa Mens Navy Y-Back Braces", "Apparel & Accessories > Clothing Accessories > Suspenders", "Braces"), {"trouser_braces"})
 
     def test_what_it_is_for_changes_no_name(self) -> None:
         for query, kind in (
@@ -109,6 +112,15 @@ class AWrenchForAnotherPurposeTests(_Found):
         self.finds(shop, "ratchet", "Handle")
         self.finds(shop, "18v ratchet wrench", "18v")
         self.finds(shop, "spanner", "Spanner")
+        # What a hand is kept from is no battery.
+        self.assertEqual(_kinds('Testa 1/2" VDE Insulated Ratchet 1000V'), {"ratchet"})
+        self.assertEqual(_kinds("Testa 1000V Insulated Ratchet Spanner 13mm"), {"spanner"})
+
+    def test_whose_it_is_ends_no_search(self) -> None:
+        shop = _shop((("Testa Full Face Motorcycle Helmet", "Vehicles & Parts > Vehicle Parts & Accessories > Vehicle Safety & Security > Motorcycle Protective Gear > Motorcycle Helmets", "Helmets"),
+                      ("Testb Leather Work Gloves", "Apparel & Accessories > Clothing Accessories > Gloves & Mittens", "Gloves")))
+        self.finds(shop, "quad helmet", "Helmet")
+        self.finds(shop, "lorry gloves", "Gloves")
 
     def test_a_wrench_is_any_of_them(self) -> None:
         for query in ("wrench", "wrenches"):
@@ -176,6 +188,14 @@ class OnAnotherThingsShelfTests(_Found):
         self.finds(shop, "tyres", "Testc", "Testd")
         self.finds(shop, "18x8.50-8 tyre", "Testa")
         self.finds(shop, "roadtour tyres", "Testb")
+        # Never by a word that any tyre is asked for with, nor by a rim whose inches were left out.
+        for query in ("front tyres", "rain tyres", "wheels and tyres", "touring tyres", "lorry tyres", "golf tyres"):
+            self.finds(shop, query, "Testc", "Testd")
+        for query in ("tyres 16", "size 16 tyres", "r16 tyres"):
+            self.finds(shop, query, "Testc")
+        for query, filters in (("winter tyres 17", ("17inch", "winter")), ("set of 4 tyres", ("set", "4")), ("motorcycle tyres 17", ("17",))):
+            with self.subTest(query=query):
+                self.assertEqual(sorted(understand_product_query(query).filters), sorted(filters))
         self.assertEqual(understand_product_query("quad bike tyres").concept_id, "quad_tyres")
         self.assertEqual(understand_product_query("mud terrain tyres").concept_id, "tyres")
 
@@ -223,6 +243,7 @@ class WhatIsSaidOfARoomTests(_Found):
         for title, kind in (
             ("Testa Kids Fire Truck Bed Mattress Single 90 x 190cm", "mattress"), ("Testb Bunk Bed Mattress Single 3ft - Ideal for Bunks, Caravans and Guest Beds", "mattress"),
             ("Testa Caravan Mattress Topper 4ft Memory Foam", "mattress_topper"),
+            ("Testa Static Caravan Mattress Topper 2ft6", "mattress_topper"), ("Testa Motorhome Mattress Topper", "mattress_topper"),
         ):
             with self.subTest(title=title):
                 self.assertEqual(_kinds(title, "Furniture > Beds & Accessories > Mattresses", ""), {kind})
@@ -256,7 +277,7 @@ class WhatColourItIsTests(_Found):
             # Of two colours at once, or of none at its end: as it is.
             ("grey and beige patchwork sofa", None), ("trainers - core black / cloud white - 8", None), ("black & white striped top - 12", None), ("oak & black table - 2 seater", None),
             ("black & white checked rug 120x170cm - black", None), ("navy & gold velvet dining chair - gold legs", None), ("sofa \u2013 grey & beige fabric - gold legs", None),
-            ("rug \u2013 red and white - blue", None),
+            ("rug \u2013 red and white - blue", None), ("checked rug - black & white - black", None),
         ):
             with self.subTest(title=title):
                 self.assertEqual(without_the_colours_it_comes_in(title), title if left is None else left)

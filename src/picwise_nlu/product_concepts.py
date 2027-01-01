@@ -151,7 +151,7 @@ mid_sleeper|FU|bed|mid sleeper,mid sleepers,midsleeper,midsleepers,mid sleeper b
 high_sleeper|FU|bed|high sleeper,high sleepers,highsleeper,highsleepers,high sleeper bed,high sleeper beds,highsleeper bed,highsleeper beds,loft bed,loft beds|κρεβάτι σοφίτα
 mattress|FU||mattress,mattresses|στρώμα,στρώματα
 caravan_mattress|FU|mattress|caravan mattress,caravan mattresses,static caravan mattress,static caravan mattresses,campervan mattress,campervan mattresses,motorhome mattress,motorhome mattresses,boat mattress,boat mattresses,truck mattress,truck mattresses,lorry mattress,lorry mattresses|στρώμα τροχόσπιτου,στρώματα τροχόσπιτου,στρώμα φορτηγού,στρώμα σκάφους
-mattress_topper|FU||mattress topper,mattress toppers,caravan mattress topper,caravan mattress toppers,foam topper,foam toppers,memory foam topper,memory foam toppers,bed topper,bed toppers|ανώστρωμα,ανωστρώματα
+mattress_topper|FU||mattress topper,mattress toppers,caravan mattress topper,caravan mattress toppers,static caravan mattress topper,static caravan mattress toppers,motorhome mattress topper,motorhome mattress toppers,campervan mattress topper,campervan mattress toppers,boat mattress topper,boat mattress toppers,truck mattress topper,truck mattress toppers,lorry mattress topper,lorry mattress toppers,foam topper,foam toppers,memory foam topper,memory foam toppers,bed topper,bed toppers|ανώστρωμα,ανωστρώματα
 wardrobe|FU||wardrobe,wardrobes,armoire,armoires,~closet,~closets,wardrobe cabinet,wardrobe cabinets,wardrobe storage cabinet,wardrobe storage cabinets|ντουλάπα,ντουλάπες
 shelving|FU||shelving unit,shelving units,shelf,shelves,shelving|ραφιέρα,ραφιέρες,ράφι,ράφια
 wall_shelf|FU|shelving|wall shelf,wall shelves,floating shelf,floating shelves,picture ledge,picture ledges,wall mounted shelf,wall mounted shelves|ράφι τοίχου,ράφια τοίχου
@@ -758,7 +758,7 @@ makeup_bag|JW|bag|makeup bag,makeup bags,make up bag,make up bags,cosmetic bag,c
 vase|FU||vase,vases,flower vase,flower vases|βάζο,βάζα
 umbrella|JW||~umbrella,~umbrellas,golf umbrella,golf umbrellas,folding umbrella,folding umbrellas,walking umbrella,walking umbrellas|ομπρέλα βροχής,ομπρέλες βροχής
 tie|CL||~tie,~ties,necktie,neckties,neck tie,neck ties,silk tie,silk ties,bow tie,bow ties|γραβάτα,γραβάτες,παπιγιόν
-trouser_braces|CL||trouser braces,~braces,~suspenders,clip on braces|τιράντες
+trouser_braces|CL||trouser braces,~braces,clip on braces|τιράντες
 sink|FU||~sink,~sinks,kitchen sink,kitchen sinks,belfast sink,belfast sinks,bathroom sink,bathroom sinks,wash basin,wash basins|νεροχύτης,νεροχύτες,νιπτήρας,νιπτήρες
 generator|PT||~generator,~generators,inverter generator,inverter generators,petrol generator,petrol generators,diesel generator,diesel generators,portable generator,portable generators|γεννήτρια,γεννήτριες
 axe|HT||~axe,~axes,hand axe,hand axes,felling axe,felling axes,splitting axe,splitting axes,hatchet,hatchets,splitting maul,splitting mauls|τσεκούρι,τσεκούρια

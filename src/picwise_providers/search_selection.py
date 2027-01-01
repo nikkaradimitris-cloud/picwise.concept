@@ -1592,8 +1592,17 @@ _NOT_MEANT_BY: dict[str, frozenset[str]] = {
     "chair": frozenset({"chaise_longue"}),
 }
 # Kinds apart that a plain word may still mean by a maker's name, a model or a size: "heidenau tyres" are a motorcycle's, "18x8.50-8 tyre" a mower's.
-# They answer as what is set apart does, when none of the kind itself does.
+# They answer as what is set apart does, when none of the kind itself does: never by a word any tyre is asked for with ("front tyres", "tyres 17").
 _MAY_BE_MEANT: dict[str, tuple[str, ...]] = {"tyres": ("motorcycle_tyres", "quad_tyres")}
+_A_SIZE_OF_THEIRS_RE = re.compile(r"(?<![\d./])(?:\d{2}x\d|\d\.\d{2}(?!\d))")
+_ASKED_OF_ANY_TYRE = frozenset(
+    """
+    front rear back wheel wheels rain wet dry snow mud ice racing race track touring tour sport sports sporty street road roads town city country trail
+    off-road offroad grip long distance life budget premium quality best good cheap part worn used new fitted fitting fit local near delivered delivery
+    tread tube tubeless tubed trailer caravan van vans truck trucks lorry car cars mower lawn lawnmower lawnmowers wheelbarrow barrow tractor bike bikes bicycle scooter moped
+    golf polo mini smart beetle land rover range defender ranger transit transporter jeep electric hybrid
+    """.split()
+)
 # A name of the broader kind that means every one of them, typed alone: each of those is a wrench, and none is a spanner.
 _MEANS_EVERY_ONE: dict[str, frozenset[str]] = {"spanner": frozenset({"wrench", "wrenches"})}
 
@@ -3815,6 +3824,8 @@ def _select_products_for_concept(
     # search does not ask for. It answers only when nothing else does:
     # no other product of the kind, of the maker it names, or with all of its words ("ridewell jacket", "leather trousers").
     set_apart: list[tuple[ProviderProduct, dict[str, str]]] = []
+    # What is of a kind apart that its words may still mean (`_MAY_BE_MEANT`).
+    of_another: list[tuple[ProviderProduct, dict[str, str]]] = []
 
     def members_for(concept_id: str) -> list[tuple[ProviderProduct, dict[str, str]]]:
         rows = []
@@ -3834,9 +3845,7 @@ def _select_products_for_concept(
                 fields, reading.feed_terms, concept_id
             ):
                 rows.append((product, fields))
-        if rows:
-            # Never in place of a kind that has none itself.
-            set_apart.extend((eligible[place], eligible_fields[place]) for other in _MAY_BE_MEANT.get(concept_id, ()) for place in index.by_kind.get(other) or ())
+        of_another[:] = [(eligible[place], eligible_fields[place]) for other in _MAY_BE_MEANT.get(concept_id, ()) for place in index.by_kind.get(other) or ()]
         return rows
 
     from . import category_scope
@@ -3896,12 +3905,13 @@ def _select_products_for_concept(
         not_meant = _NOT_MEANT_BY.get(concept_id, frozenset())
         range_of = [*members, *(row for row in set_apart if not not_meant.isdisjoint(_product_concepts(*row)))] if not_meant else members
         own = _brand_members(brand, brand_words, range_of, eligible, eligible_fields)
-        if own is None and set_apart:
-            own = _brand_members(brand, brand_words, set_apart, eligible, eligible_fields)
+        if own is None and (set_apart or of_another):
+            own = _brand_members(brand, brand_words, [*set_apart, *of_another], eligible, eligible_fields)
         if own is not None:
             members = own
             # Of what is set apart its own alone: "hoka black trainers" was answered with another maker's riding shoes (30 December 2026).
             set_apart = _brand_members(brand, brand_words, set_apart, eligible, eligible_fields) or []
+            of_another = _brand_members(brand, brand_words, of_another, eligible, eligible_fields) or []
             named = set(brand_words)
             filters = tuple(term for term in filters if term not in named)
     brand_words = frozenset(
@@ -3946,9 +3956,13 @@ def _select_products_for_concept(
             _carries(unit, haystack) for unit in units if unit.first_colour for haystack in haystacks
         ):
             in_turn, units = False, anywhere
-    if set_apart and units and not any(all(_carries(unit, haystack) for unit in units) for haystack in haystacks):
+    if of_another and not (_A_SIZE_OF_THEIRS_RE.search(" ".join(filters)) or any(
+        len(term) > 3 and term.isalpha() and term not in _ASKED_OF_ANY_TYRE and term not in _DESCRIBING_WORDS for term in filters
+    )):
+        of_another = []
+    if (set_apart or of_another) and units and not any(all(_carries(unit, haystack) for unit in units) for haystack in haystacks):
         held = {id(product) for product, _fields in members}
-        for row in set_apart:
+        for row in (*set_apart, *of_another):
             haystack = _haystack(row[1])
             if id(row[0]) not in held and all(_carries(unit, haystack) for unit in units):
                 members, haystacks = [*members, row], [*haystacks, haystack]
@@ -4075,9 +4089,11 @@ _SAID_OF_A_KIND = {
         ("shoes", "platform court"),
         ("hat", "sun bobble"),
         ("clamp", "quick grip"),
+        ("tyres", " ".join(sorted(_ASKED_OF_ANY_TYRE))),
     )
 }
 _SAID_AFTER_A_KIND = {"soldering_iron": frozenset({"kit", "kits"})}
+_FOR_A_VEHICLE = frozenset("quad quads atv atvs utv lorry lorries truck trucks trucker".split())
 # Words of a size or a count: "shoes size 9", "batteries pack of 4".
 _MEASURE_WORDS = frozenset(
     "size sizes pack packs pcs piece pieces pair pairs count litre litres liter liters ml inch inches".split()
@@ -4170,6 +4186,8 @@ def _unexplained_words(
             continue
         if word in _ROOMS and (word, concept_id) != ("garage", "door"):
             continue
+        if word in _FOR_A_VEHICLE:
+            continue  # "Quad helmet", "lorry gloves": whose it is, though some kinds are named by it.
         of_a_kind = _SAID_AFTER_A_KIND if word in after else _SAID_OF_A_KIND
         if any(set(" ".join(unit.terms).split()) <= of_a_kind.get(kind, frozenset()) for kind in broader_concepts(concept_id)):
             continue

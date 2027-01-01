@@ -2132,8 +2132,8 @@ def _told_apart(*rows: tuple[str, str, str]) -> tuple[tuple[str, re.Pattern[str]
 # Two things on one shelf that a title tells apart: the kind it was read as, the words, and what it is ("" where no kind here is it;
 # `_NONE_KNOWN` where it is a thing of another name, still found by its words; with "+", what it is besides).
 _NONE_KNOWN = "-"
-# What turns by a motor or by air.
-_DRIVEN = r"cordless|brushless|air|pneumatic|\d+(?:\.\d+)?v"
+# What turns by a motor or by air; "1000V" is what a hand is kept from.
+_DRIVEN = r"cordless|brushless|air|pneumatic|(?:3\.6|7\.2|10\.8|12|14\.4|18|20|24|36|40|54|60)v"
 # From the quality meter's wrong cards of the week to 28 December 2026.
 _TOLD_APART = _told_apart(
     # "Bell Birthstone Pendant Charm", 24 of them among the cheapest of "necklace"; "Bow Hoop Earrings - Charms Only (No Hoops)".
@@ -2178,10 +2178,13 @@ _TOLD_APART = _told_apart(
     ("spanner", rf"(?<!\w)(?:{_DRIVEN}).*(?<!\w)ratchet(?:ing)? (?:wrench|spanner)(?!\w)", "cordless_ratchet"),
     ("ratchet", r"(?<!\w)torque wrench set(?!\w)", "torque_wrench"),
     ("ratchet", rf"(?<!\w)(?:{_DRIVEN})(?!\w)", "cordless_ratchet"),
-    ("spanner", r"(?<!\w)(?:torque (?:multiplier|handle)s?|shear wrench)(?!\w)", _NONE_KNOWN),
+    ("spanner", r"(?<!\w)torque handles?(?!\w)", "torque_wrench"),
+    ("spanner", r"(?<!\w)(?:torque multipliers?|shear wrench)(?!\w)", _NONE_KNOWN),
     ("spanner", r"(?<!\w)filter (?:\w+ ){1,2}wrench(?!\w)", "oil_filter_wrench"),
     ("spanner", r"(?<!\w)basin (?:\w+ )wrench(?!\w)", "basin_wrench"),
     ("spanner", r"(?<!\w)tap wrench(?!\w)", "tap_wrench"),
+    # What holds trousers up, by the cut of its back.
+    ("joint_support", r"(?<!\w)(?:[xyh][- ]back|trouser|clip[- ]on) braces(?!\w)", "trouser_braces"),
     # A sofa with its chaise among the chairs; what stands tall, or shows through glass, among the sideboards.
     ("chair", r"(?<!\w)sofa (?:and|&) chaise(?!\w)", "sofa"),
     ("sideboard", r"\A(?!.*(?<!\w)sideboards?(?!\w)).*(?<!\w)tall cabinets?(?!\w)", "storage_cabinet"),
@@ -2189,7 +2192,7 @@ _TOLD_APART = _told_apart(
     # Made for a caravan, a boat or a lorry's cab, or cut to a shape of one's own: 700 of the 1,863 mattresses, and the Recommended of the pages
     # "Super king mattresses" and "Reflex foam mattresses" ("Cut Out Gradual Curve Corner - Any Size up to Super King"). Said of the mattress
     # itself, before its name: one "ideal for bunks, caravans and guest beds" is anybody's, and a fire truck is a child's bed.
-    ("mattress", r"(?<!\w)(?:caravans?|motorhomes?|camper ?vans?|boats?|lorr(?:y|ies)|(?<!fire )trucks?)(?! beds?(?!\w))(?!\w)(?:[^\w|]+[\w\"]+){0,7}?[^\w|]+mattress(?:es)?(?!\w)"
+    ("mattress", r"(?<!\w)(?:caravans?|motorhomes?|camper ?vans?|boats?|lorr(?:y|ies)|(?<!fire )trucks?)(?! beds?(?!\w))(?!\w)(?:[^\w|]+[\w\"]+){0,7}?[^\w|]+mattress(?:es)?(?!\w)(?! (?:toppers?|protectors?|covers?|pads?))"
                  r"|(?<!\w)(?:any size up to|cut ?outs?|corner cut off)(?!\w)", "caravan_mattress"),
     # A light on a shelf of chairs: "600x600 Backlit Ceiling Panel 28W 3000K".
     ("chair", r"(?<!\w)ceiling panels?(?!\w)", "lamp"),
@@ -4803,6 +4806,21 @@ def _kind_its_maker_says(concept_id: str, tokens: tuple[str, ...]) -> str:
     return concept_id
 
 
+# "Tyres 17", "size 18 tyres", "winter tyres r16": a car's rim, its inches left out. A plate's year, a speed and a count are none.
+_A_RIM_ALONE_RE = re.compile(r"(?<![\w./x-])(?:size |r ?)?(1[2-9]|2[0-4])(?![\w./x%-]| ?(?:inch|inches|in|\"|plate|reg|ply|mph|psi|mm|cm|pcs|pieces|pack|years?|months?|weeks?|days?)(?!\w))")
+
+
+def _with_its_rim_in_inches(query: str) -> str:
+    words = query.split()
+    if _TYRE_WORDS.isdisjoint(words) or not _MOTORCYCLE_WORDS.isdisjoint(words):
+        return query
+    numbers = re.findall(r"\d+", query)
+    rims = _A_RIM_ALONE_RE.findall(query)
+    if len(rims) != 1 or any(int(number) > 8 for number in numbers if number != rims[0]) or numbers.count(rims[0]) != 1:
+        return query
+    return _A_RIM_ALONE_RE.sub(r"\1 inch", query)
+
+
 def _search_with_tyre_size(query: str) -> str:
     """A search with its tyre size written the one way and the tyre named: "205 55 16" asks for
     "205/55r16 tyres", "tyres 120/70 zr17" for "motorcycle tyres 120/70r17". Three numbers that say
@@ -4811,7 +4829,7 @@ def _search_with_tyre_size(query: str) -> str:
     match = _TYRE_SIZE_RE.search(query)
     size = _tyre_size_of(match) if match else ""
     if not size:
-        return query
+        return _with_its_rim_in_inches(query)
     before, after = query[: match.start()].strip(), query[match.end():].strip()
     words = f"{before} {after}".split()
     named = [word for word in words if word in _TYRE_WORDS]
