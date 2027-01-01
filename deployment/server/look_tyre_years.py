@@ -37,7 +37,7 @@ def main() -> int:
         if found is None:
             continue
         years[found.group(1)] += 1
-        shops[str(product.merchant_name or "")] += 1
+        shops[str(dict(product.raw or {}).get("merchant_name") or "")] += 1
         size, price = SIZE.search(str(product.title or "")), product_price(product)
         of_size = by_size.get(size.groups(), []) if size else []
         if price and of_size:
