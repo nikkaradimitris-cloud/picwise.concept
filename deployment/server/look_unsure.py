@@ -46,7 +46,7 @@ def main() -> int:
             if kind and of_kind[kind] >= 4:
                 nothing[(kind, " ".join(unmatched) or state)].append(query)
             continue
-        if "unsure_reading_answered_by_words" in found.reason_codes and kind:
+        if any("unsure_reading_answered_by_words" in str(code) for code in found.reason_codes) and kind:
             family = {kind, *broader_concepts(kind)}
             strangers = []
             for product in found.provider_feed_selected_products[:4]:
