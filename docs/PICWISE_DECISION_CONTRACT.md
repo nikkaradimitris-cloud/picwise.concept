@@ -1008,6 +1008,9 @@ could not ask well, "vitamins" showed perfume, and "quilt cover" and "car cover"
     charge, part of a size or half of a model's name; a maker, a model or a size that only motorcycles or quads have answers with theirs ("metzeler tyres",
     "road 6 tyres", "18x8.50-8 tyre"; `_of_another_by_name`), a word that any tyre is asked for with never ("front tyres"); and who makes no car ("yamaha
     tyres") asks for a motorcycle's (`_with_the_motorcycle_meant`). A mattress is a bed's: "double bed mattress" asks for a double one.
+    One word of a maker's longer name is not the maker where it says something else: a word that describes ("basic tops" are no "Basic Pleasure Mode"), or the
+    first name of who is named beside it ("taylor swift perfume" is no "Taylor of London"; `_said_of_no_maker`, `BrandReader._somebody_s_first_name`), unless
+    the house goes by it ("calvin"). Alone it is ("dolce perfume"). What stands at home anyway asks for no home: "home lights" are lights (`_wishes`).
 
 Pinned by `tests/test_picwise_everyday_words.py` (37 too), `tests/test_picwise_first_cards.py`, `tests/test_picwise_whom_it_is_for.py` and
 `tests/test_picwise_strict_kind_reading.py`; 53 by `tests/test_picwise_words_of_3_january.py`, 52 by `tests/test_picwise_words_of_1_january.py`, 51 by `tests/test_picwise_ages.py`, 24 to 27, 38, 39, 41 to 43, 45, 46, 48 and 49 by `tests/test_picwise_words_of_30_december.py`, 40, 44, 47 and 50 by `tests/test_picwise_several_kinds.py`, 28 to 30 by
