@@ -54,7 +54,7 @@ li i{{width:18px;height:18px;flex:none}}
 li b{{font-size:21px;font-weight:750;width:76px;text-align:right;margin-right:11px;font-variant-numeric:tabular-nums}}
 footer{{position:absolute;left:40px;bottom:16px;font-size:14px;color:{SOFT}}}
 </style><h1>{held["charged"]:,} of {held["products"]:,} \u201cwas\u201d prices had been charged in {said} weeks</h1>
-<p>Each square is one in a hundred of the products that {held["shops"]} small online shops showed as reduced on {day("now")}.</p>
+<p>Each square: one in a hundred of the products {held["shops"]} small online shops gave a \u201cwas\u201d price on {day("now")}.</p>
 <main><div class="g">{squares}</div><ul>{key}</ul></main><footer>Prices recorded every night since {day("from")}. Source: PicWise, picwise.subby.cloud/uk-price-check</footer>"""
     with sync_playwright() as play:
         browser = play.chromium.launch()
