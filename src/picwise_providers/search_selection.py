@@ -1594,15 +1594,40 @@ _NOT_MEANT_BY: dict[str, frozenset[str]] = {
 # Kinds apart that a plain word may still mean by a maker's name, a model or a size: "heidenau tyres" are a motorcycle's, "18x8.50-8 tyre" a mower's.
 # They answer as what is set apart does, when none of the kind itself does: never by a word any tyre is asked for with ("front tyres", "tyres 17").
 _MAY_BE_MEANT: dict[str, tuple[str, ...]] = {"tyres": ("motorcycle_tyres", "quad_tyres")}
-_A_SIZE_OF_THEIRS_RE = re.compile(r"(?<![\d./])(?:\d{2}x\d|\d\.\d{2}(?!\d))")
+# "18x8.50-8", "200x50", "4.00-18", and a rim no car has.
+_A_SIZE_OF_THEIRS_RE = re.compile(r"(?<![\d./])(?:\d{2,3}x\d|\d\.\d{2}(?!\d)|(?:[4-9]|1[01])inch(?!\w))")
+# A model's name in letters and figures: "S22", "TT100", "M6029".
+_A_MODEL_S_NAME_RE = re.compile(r"(?!\d+inch)(?=\w*[a-z])(?=\w*\d)\w{2,}")
 _ASKED_OF_ANY_TYRE = frozenset(
     """
     front rear back wheel wheels rain wet dry snow mud ice racing race track touring tour sport sports sporty street road roads town city country trail
-    off-road offroad grip long distance life budget premium quality best good cheap part worn used new fitted fitting fit local near delivered delivery
+    day days off-road offroad grip long distance life budget premium quality best good cheap part worn used new fitted fitting fit local near delivered
+    delivery
     tread tube tubeless tubed trailer caravan van vans truck trucks lorry car cars
     golf polo mini smart beetle land rover range defender ranger transit transporter jeep electric hybrid
     """.split()
 )
+# Where on its machine a tyre goes, which is no name of one.
+_WHERE_A_TYRE_GOES = frozenset("front rear back wheel wheels and or".split())
+
+
+def _of_another_by_name(
+    filters: tuple[str, ...], rows: list[tuple[ProviderProduct, dict[str, str]]]
+) -> list[tuple[ProviderProduct, dict[str, str]]]:
+    """Of what is of another kind (`_MAY_BE_MEANT`) what a search may mean by its words: any, by a size or a name no tyre at large is asked for with
+    ("battlax", "s22"); by ordinary words only what says them together, as a model's name does ("Road 6", "City Grip", "TKC 80")."""
+    if not rows or _A_SIZE_OF_THEIRS_RE.search(" ".join(filters)) or any(
+        term not in _ASKED_OF_ANY_TYRE and term not in _DESCRIBING_WORDS and (len(term) > 3 and term.isalpha() or _A_MODEL_S_NAME_RE.fullmatch(term))
+        for term in filters
+    ):
+        return rows
+    words = [word for term in filters if not term.endswith("inch") for word in term.split() if word not in _WHERE_A_TYRE_GOES]
+    if len(words) < 2 or not any(word.isalpha() for word in words):
+        return []
+    together = re.compile(rf"(?<!\w){'[ -]?'.join(map(re.escape, words))}(?!\w)")
+    return [row for row in rows if together.search(row[1].get("title", ""))]
+
+
 # A name of the broader kind that means every one of them, typed alone: each of those is a wrench, and none is a spanner.
 _MEANS_EVERY_ONE: dict[str, frozenset[str]] = {"spanner": frozenset({"wrench", "wrenches"})}
 
@@ -3956,10 +3981,7 @@ def _select_products_for_concept(
             _carries(unit, haystack) for unit in units if unit.first_colour for haystack in haystacks
         ):
             in_turn, units = False, anywhere
-    if of_another and not (_A_SIZE_OF_THEIRS_RE.search(" ".join(filters)) or any(
-        len(term) > 3 and term.isalpha() and term not in _ASKED_OF_ANY_TYRE and term not in _DESCRIBING_WORDS for term in filters
-    )):
-        of_another = []
+    of_another = _of_another_by_name(filters, of_another)
     if (set_apart or of_another) and units and not any(all(_carries(unit, haystack) for unit in units) for haystack in haystacks):
         held = {id(product) for product, _fields in members}
         for row in (*set_apart, *of_another):
@@ -4093,7 +4115,9 @@ _SAID_OF_A_KIND = {
     )
 }
 _SAID_AFTER_A_KIND = {"soldering_iron": frozenset({"kit", "kits"})}
-_FOR_A_VEHICLE = frozenset("quad quads atv atvs utv lorry lorries truck trucks trucker".split())
+# Whose a thing is, or how it stands, though it stands in a kind's name too: "quad helmet", "lorry clock", "swivel lamp" ("quad tyres", "lorry
+# mattress", "swivel wrench"). A "quad bike" is no bicycle.
+_SAID_OF_ANY_KIND = frozenset("quad quads atv atvs utv lorry lorries boat boats static swivel".split())
 # Words of a size or a count: "shoes size 9", "batteries pack of 4".
 _MEASURE_WORDS = frozenset(
     "size sizes pack packs pcs piece pieces pair pairs count litre litres liter liters ml inch inches".split()
@@ -4186,8 +4210,8 @@ def _unexplained_words(
             continue
         if word in _ROOMS and (word, concept_id) != ("garage", "door"):
             continue
-        if word in _FOR_A_VEHICLE:
-            continue  # "Quad helmet", "lorry gloves": whose it is, though some kinds are named by it.
+        if word in _SAID_OF_ANY_KIND and word not in after and "bicycle" not in related | {concept_id}:
+            continue
         of_a_kind = _SAID_AFTER_A_KIND if word in after else _SAID_OF_A_KIND
         if any(set(" ".join(unit.terms).split()) <= of_a_kind.get(kind, frozenset()) for kind in broader_concepts(concept_id)):
             continue

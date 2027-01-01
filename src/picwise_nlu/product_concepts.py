@@ -278,7 +278,7 @@ wiper_blades|CP||wiper blades,wiper blade,wipers|υαλοκαθαριστήρε�
 coolant|CP||coolant,antifreeze|αντιψυκτικό,ψυκτικό υγρό
 spark_plugs|CP||spark plug,spark plugs|μπουζί
 tyres|TY||tyre,tyres,tire,tires,car tyre,car tyres,car tire,car tires,winter tyre,winter tyres,winter tire,winter tires,snow tyre,snow tyres,summer tyre,summer tyres,summer tire,summer tires,all season tyre,all season tyres,all season tire,all season tires,all seasons tyres,all weather tyre,all weather tyres,4 season tyre,4 season tyres,4 seasons tyres,four season tyre,four season tyres,run flat tyre,run flat tyres,runflat tyre,runflat tyres,run flats,van tyre,van tyres|λάστιχα,λάστιχο,λάστιχα αυτοκινήτου,ελαστικά,ελαστικό,ελαστικά αυτοκινήτου,χειμερινά λάστιχα,λάστιχα χειμερινά,χειμερινά ελαστικά,ελαστικά χειμερινά,καλοκαιρινά λάστιχα,λάστιχα καλοκαιρινά,θερινά ελαστικά
-motorcycle_tyres|TY||motorcycle tyres,motorcycle tyre,motorcycle tires,motorcycle tire,motorbike tyres,motorbike tyre,motorbike tires,motorbike tire,scooter tyres,scooter tyre,scooter tires,scooter tire|λάστιχα μηχανής,λάστιχο μηχανής,ελαστικά μηχανής,ελαστικά μοτοσυκλέτας
+motorcycle_tyres|TY||motorcycle tyres,motorcycle tyre,motorcycle tires,motorcycle tire,motorbike tyres,motorbike tyre,motorbike tires,motorbike tire,scooter tyres,scooter tyre,scooter tires,scooter tire,moped tyres,moped tyre|λάστιχα μηχανής,λάστιχο μηχανής,ελαστικά μηχανής,ελαστικά μοτοσυκλέτας
 quad_tyres|TY||quad tyres,quad tyre,quad bike tyres,quad bike tyre,atv tyres,atv tyre,atv tires,atv tire,utv tyres,utv tyre|λάστιχα γουρούνας,ελαστικά γουρούνας
 alloy_wheels|TY||alloy wheels,alloy wheel,rims|ζάντες,ζάντα,ζάντες αλουμινίου
 dash_cam|TY||dash cam,dash cams,dashcam,car camera|κάμερα αυτοκινήτου,κάμερες αυτοκινήτου
@@ -471,7 +471,7 @@ punching_bag|BK||punching bag,punching bags,punch bag,punch bags,punchbag,punchb
 dog_food|BK||dog food|τροφή σκύλου,τροφή για σκύλους
 cat_food|BK||cat food|τροφή γάτας,τροφή για γάτες
 treadmill|BK||treadmill,treadmills,running machine,running machines|διάδρομος γυμναστικής,διάδρομος
-exercise_bike|BK||exercise bike,exercise bikes,spin bike,spin bikes,spinning bike,spinning bikes,stationary bike,stationary bikes|στατικό ποδήλατο
+exercise_bike|BK||exercise bike,exercise bikes,spin bike,spin bikes,spinning bike,spinning bikes,stationary bike,stationary bikes,static bike,static bikes|στατικό ποδήλατο
 elliptical_trainer|BK||cross trainer,cross trainers,elliptical trainer,elliptical trainers,elliptical cross trainer,elliptical cross trainers,~elliptical,~ellipticals|ελλειπτικό μηχάνημα,ελλειπτικό γυμναστικής,ελλειπτικά μηχανήματα
 dumbbells|BK||dumbbells,dumbbell,hand weight,hand weights|αλτήρες,βαράκια
 barbell|BK||barbell,barbells,barbell set,barbell sets,barbell bar,curl bar|μπάρα,μπάρες

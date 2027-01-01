@@ -4809,19 +4809,62 @@ def _kind_its_maker_says(concept_id: str, tokens: tuple[str, ...]) -> str:
     return concept_id
 
 
-# "Tyres 17", "size 18 tyres", "winter tyres r16": a car's rim, its inches left out. A plate's year, a speed and a count are none.
-_A_RIM_ALONE_RE = re.compile(r"(?<![\w./x-])(?:size |r ?)?(1[2-9]|2[0-4])(?![\w./x%-]| ?(?:inch|inches|in|\"|plate|reg|ply|mph|psi|mm|cm|pcs|pieces|pack|years?|months?|weeks?|days?)(?!\w))")
+# "Tyres 17", "size 18 tyres", "winter tyres r16": a car's rim, its inches left out.
+_A_RIM_RE = re.compile(r"r?(1[2-9]|2[0-4])")
+# What makes of such a number a count, a plate's year, a charge, a speed: "12 volt", "22 reg", "pack of 12".
+_NO_RIM_AFTER = frozenset(
+    """
+    x inch inches in plate reg ply mph psi bar mm cm oz kg tonne tonnes ton tons volt volts v watt watts w amp amps ah pc pcs piece pieces pack packs
+    hour hours hr hrs day days week weeks month months year years percent wheeler
+    """.split()
+)
+# "4.00-18", "25x10-12", "205/55 16": the rim stands in a size already. A "4x4" is a car.
+_A_SIZE_BEGUN_RE = re.compile(r"\d[./]\d|\d\dx\d|\dx\d\d")
+_NO_RIM_BEFORE = frozenset("of x pack packs under over below above than".split())
+# What rolls on wheels of its own sizes.
+_ON_OTHER_WHEELS = _MOTORCYCLE_WORDS | frozenset(
+    """
+    bikes bicycle bicycles bmx mtb cycle cycles cycling pushchair pushchairs pram prams buggy stroller wheelchair wheelchairs mobility trolley barrow
+    wheelbarrow mower mowers lawnmower tractor tractors kart karts karting cart quad quads atv atvs utv trike
+    """.split()
+)
+# The short words a rim may follow. Any other of three letters or fewer is half of a model's name: "Nankang NS-20", "Pirelli MT-21".
+_SHORT_BEFORE_A_RIM = frozenset("kia bmw vw mg gti gtd gts tt ka rio up zs hs van suv ev car mud ice all the my new for in".split())
+
+
+# Who makes what is ridden, and no car, and what is ridden on it: "yamaha tyres" showed a car's.
+_OF_A_MOTORCYCLE = frozenset("yamaha kawasaki ducati vespa harley ktm aprilia piaggio lambretta motocross supermoto trials".split())
+
+
+def _with_the_motorcycle_meant(query: str) -> str:
+    words = query.split()
+    tyre = next((place for place, word in enumerate(words) if word in _TYRE_WORDS), None)
+    if tyre is None or _OF_A_MOTORCYCLE.isdisjoint(words) or not _ON_OTHER_WHEELS.isdisjoint(words):
+        return query
+    return " ".join([*words[:tyre], "motorcycle", *words[tyre:]])
 
 
 def _with_its_rim_in_inches(query: str) -> str:
+    """The search with the rim of the tyre it asks for in inches, as the titles say it: "tyres 17" showed every tyre (1 January 2027)."""
     words = query.split()
-    if _TYRE_WORDS.isdisjoint(words) or not _MOTORCYCLE_WORDS.isdisjoint(words):
+    tyre = max((place for place, word in enumerate(words) if word in _TYRE_WORDS), default=None)
+    rims = [place for place, word in enumerate(words) if _A_RIM_RE.fullmatch(word)]
+    if tyre is None or len(rims) != 1 or not _ON_OTHER_WHEELS.isdisjoint(words) or _A_SIZE_BEGUN_RE.search(query):
         return query
-    numbers = re.findall(r"\d+", query)
-    rims = _A_RIM_ALONE_RE.findall(query)
-    if len(rims) != 1 or any(int(number) > 8 for number in numbers if number != rims[0]) or numbers.count(rims[0]) != 1:
+    place = start = rims[0]
+    if place and words[place - 1] in ("size", "r"):
+        start -= 1
+    before, after = words[start - 1] if start else "", words[place + 1] if place + 1 < len(words) else ""
+    # "Tyre inflator 12", "tyre valve caps": what is for a tyre has numbers of its own.
+    itself = words[tyre] in ("tyres", "tires") or tyre == len(words) - 1 or start == tyre + 1
+    named = start == place and before.isalpha() and len(before) <= 3 and before not in _SHORT_BEFORE_A_RIM
+    # A second number leaves it open which is the rim, but a count ("4 tyres 17") and a car's name ("fiat 500 tyres 16").
+    others = [int(word) for other, word in enumerate(words) if other != place and word.isdigit()]
+    if not itself or named or before in _NO_RIM_BEFORE or after in _NO_RIM_AFTER or any(
+        number > 8 and not (number > 99 and start == tyre + 1) for number in others
+    ):
         return query
-    return _A_RIM_ALONE_RE.sub(r"\1 inch", query)
+    return " ".join([*words[:start], words[place].lstrip("r"), "inch", *words[place + 1:]])
 
 
 def _search_with_tyre_size(query: str) -> str:
@@ -4832,7 +4875,7 @@ def _search_with_tyre_size(query: str) -> str:
     match = _TYRE_SIZE_RE.search(query)
     size = _tyre_size_of(match) if match else ""
     if not size:
-        return _with_its_rim_in_inches(query)
+        return _with_its_rim_in_inches(_with_the_motorcycle_meant(query))
     before, after = query[: match.start()].strip(), query[match.end():].strip()
     words = f"{before} {after}".split()
     named = [word for word in words if word in _TYRE_WORDS]

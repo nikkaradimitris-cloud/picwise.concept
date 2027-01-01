@@ -121,8 +121,8 @@ def without_the_colours_it_comes_in(title: str) -> str:
     if listed is None:
         return title
     shades = _SHADES & set(re.findall(r"[a-z]+", listed["list"]))
-    if not shades.intersection(own) or shades == {"black", "white"}:
-        # Black and white is how one thing looks: "Checked Rug - Black & White - Black".
+    if not shades.intersection(own) or shades == {"black", "white"} and "," not in listed["list"]:
+        # Black and white is how one thing looks: "Checked Rug - Black & White - Black"; "Desk - Black, White - Black" comes in both.
         return title
     return f"{title[: listed.start('list')]}{title[listed.end('list') :].lstrip()}"
 

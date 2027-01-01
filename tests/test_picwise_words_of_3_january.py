@@ -121,6 +121,16 @@ class AWrenchForAnotherPurposeTests(_Found):
                       ("Testb Leather Work Gloves", "Apparel & Accessories > Clothing Accessories > Gloves & Mittens", "Gloves")))
         self.finds(shop, "quad helmet", "Helmet")
         self.finds(shop, "lorry gloves", "Gloves")
+        others = _shop((
+            ("Testa Mountain Bike 27.5in", "Sporting Goods > Outdoor Recreation > Cycling > Bicycles", "Bikes"), ("Testb Round Wall Mirror", "Home & Garden > Decor > Mirrors", "Mirrors"),
+            ("Testc Oak Table Lamp", "Home & Garden > Lighting > Lamps", "Lamps"), ("Testd Cement Mixer 120L Electric", "Hardware > Tools > Masonry Tools > Cement Mixers", "Cement mixers"),
+        ))
+        for query, word in (("lorry mirror", "Mirror"), ("boat mirror", "Mirror"), ("swivel lamp", "Lamp"), ("mountain bike", "Bike")):
+            self.finds(others, query, word)
+        # Another thing altogether: none of these is shown in its place.
+        for query in ("quad bike", "kids quad bike", "cement mixer lorry", "cement mixer truck"):
+            self.finds(others, query)
+        self.assertEqual(understand_product_query("static bike").concept_id, "exercise_bike")
 
     def test_a_wrench_is_any_of_them(self) -> None:
         for query in ("wrench", "wrenches"):
@@ -197,8 +207,43 @@ class OnAnotherThingsShelfTests(_Found):
         for query, filters in (("winter tyres 17", ("17inch", "winter")), ("set of 4 tyres", ("set", "4")), ("motorcycle tyres 17", ("17",))):
             with self.subTest(query=query):
                 self.assertEqual(sorted(understand_product_query(query).filters), sorted(filters))
+        # Nor by what is for a tyre, half of a model's name, or a wheel that is no car's.
+        for typed, filters in (
+            ("12 volt tyre inflator", ("12v", "inflator")), ("tyre inflator 12 volt", ("12v", "inflator")), ("12 bar tyre pressure gauge", ("12", "bar", "gauge", "pressure")),
+            ("tyre repair kit 12 piece", ("12", "kit", "piece", "repair")), ("testa ns-20 tyres", ("20", "ns", "testa")), ("testa mt-21 tyre", ("21", "mt", "testa")),
+            ("4.00-18 tyre", ("18", "4.00")), ("25x10-12 tyres", ("12", "25x10")), ("4x4 tyres 16", ("16inch", "4x4")), ("bmx tyre 20", ("20", "bmx")), ("bicycle tyre 20", ("20", "bicycle")), ("pushchair tyre 12", ("12", "pushchair")),
+            ("22 reg kia tyres", ("22", "kia", "reg")), ("fiat 500 tyres 16", ("16inch", "500", "fiat")), ("kia 17 tyres", ("17inch", "kia")), ("tyre size 17", ("17inch",)),
+        ):
+            with self.subTest(typed=typed):
+                self.assertEqual(sorted(understand_product_query(typed).filters), sorted(filters))
         self.assertEqual(understand_product_query("quad bike tyres").concept_id, "quad_tyres")
         self.assertEqual(understand_product_query("mud terrain tyres").concept_id, "tyres")
+
+    def test_a_model_only_motorcycles_have(self) -> None:
+        shelf = "Vehicles & Parts > Vehicle Parts & Accessories > Motor Vehicle Parts > Motor Vehicle Wheel Systems > Motor Vehicle Tyres"
+        shop = _shop(tuple((title, shelf, "Tyres") for title in (
+            "Testa Turanza ( 205/55 R16 91V )", "Testa Potenza ( 225/45 R17 91Y )", "Testa Road Comfort 5 ( 205/55 R16 91V )",
+            "Testa S22 ( 120/70 ZR17 TL 58W M/C, Front wheel )", "Testa BT-46 ( 110/90-18 TL 61V M/C, Rear wheel )", "Testa TKC 80 Twinduro ( 150/70 B17 TL 69Q M/C, Rear wheel )",
+            "Testa Road 6 ( 180/55 ZR17 TL 73W M/C, Rear wheel )", "Testa City Grip 2 ( 120/70-12 TL 58S M/C, Front wheel )", "Testa MC20 ( 100/80-10 TL 53L Rear wheel, Front wheel )",
+            "Testa Offroad ( 200x50 TT, Scooter )",
+        )))
+        for query, word in (
+            ("s22 tyres", "S22"), ("bt-46 tyres", "BT-46"), ("tkc 80 tyres", "TKC 80"), ("road 6 tyres", "Road 6"), ("city grip tyres", "City Grip"), ("200x50 tyre", "200x50"),
+            ("tyres 10 inch", "MC20"),
+        ):
+            self.finds(shop, query, word)
+        # Ordinary words that stand in such a title, but not together.
+        for query in ("front tyres", "city tyres", "track day tyres", "front wheel tyres"):
+            self.finds(shop, query, "Turanza", "Potenza", "Comfort")
+        self.finds(shop, "road tyres", "Comfort")
+        # Who makes no car, and what no car does.
+        for query in ("yamaha tyres", "ducati tyres", "harley davidson tyres", "motocross tyres", "trials tyres", "moped tyres"):
+            with self.subTest(query=query):
+                answer = select_provider_products_for_query(query, shop, shown=12)
+                self.assertEqual({product.title for product in (*answer.selected_products, *answer.more_products)}, {product.title for product in shop[3:]})
+        for query, kind in (("honda tyres", "tyres"), ("triumph tyres", "tyres"), ("yamaha quad tyres", "quad_tyres")):
+            with self.subTest(query=query):
+                self.assertEqual(understand_product_query(query).concept_id, kind)
 
 
 class WhatIsSaidOfARoomTests(_Found):
@@ -280,6 +325,7 @@ class WhatColourItIsTests(_Found):
             ("grey and beige patchwork sofa", None), ("trainers - core black / cloud white - 8", None), ("black & white striped top - 12", None), ("oak & black table - 2 seater", None),
             ("black & white checked rug 120x170cm - black", None), ("navy & gold velvet dining chair - gold legs", None), ("sofa \u2013 grey & beige fabric - gold legs", None),
             ("rug \u2013 red and white - blue", None), ("checked rug - black & white - black", None),
+            ("gaming desk - black, white - black", "gaming desk - - black"),
         ):
             with self.subTest(title=title):
                 self.assertEqual(without_the_colours_it_comes_in(title), title if left is None else left)
