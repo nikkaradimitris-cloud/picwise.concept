@@ -4604,6 +4604,8 @@ _SAID_IN_OTHER_WORDS = tuple(
         (r"patio (?:lights?|lighting)", "outdoor lights"),
         (r"patio (tables?|chairs?|benches|bench|furniture)", r"garden \1"),
         # "Garden cast iron bench", "outdoor folding chair": what it is made of or its shape, said between.
+        # The top a golfer wears is a polo shirt.
+        (r"golf tops?", "golf polo shirt"),
         (rf"(garden|outdoor) ((?:(?:{_MADE_OR_SHAPED}) )+)(bench(?:es)?|chairs?|tables?|sofas?)(?= with | for |\Z)", r"\2\1 \3"),
         (r"(garden|outdoor) ((?:corner|memorial|picnic|storage) )(bench(?:es)?)(?= with | for |\Z)", r"\2\1 \3"),
         (r"(?:3|three) piece suites?", "sofa set"),
@@ -4655,7 +4657,14 @@ _WHOLE_SEARCHES = {
     "light": "lamp", "lights": "lamps", "lighting": "lamps", "weights": "dumbbells", "free weights": "dumbbells", "wedge": "golf wedge", "runners": "running shoes",
     # What a shop calls a "Roll Neck", a jumper or a top.
     "turtle neck": "roll neck", "turtle necks": "roll neck", "turtleneck": "roll neck", "turtlenecks": "roll neck", "roll necks": "roll neck",
+    # Whose kit it is says nothing of what is in it.
+    **{f"{whose} tool {kit}": "tool kit" for whose in ("mechanic", "mechanics", "mechanic's", "home", "household", "diy", "basic", "starter") for kit in ("kit", "kits", "set", "sets")},
 }
+
+
+def as_the_shops_name_it(query: str) -> str:
+    """A whole search by the shops' own word for it ("turtle neck": "roll neck"), for the search by its words alone; any other as it is."""
+    return _WHOLE_SEARCHES.get(" ".join(normalize_understanding_text(query).split()), query)
 
 
 # "New balance trainers", "new era cap": a maker's name, where "new laptop" says nothing a shop would.

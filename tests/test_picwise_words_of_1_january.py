@@ -224,6 +224,22 @@ class AnotherNameOnlyWhereNoneIsCalledSoTests(_Found):
         self.finds(_shop((long_ones, others, ("Testa Needle Nose Pliers 150mm", "Hardware > Tools > Pliers", "Pliers"))), "needle nose pliers", "Needle Nose")
 
 
+class AWholeSearchByTheShopsWordTests(_Found):
+    def test_it_is_looked_for_by_that_word(self) -> None:
+        # "Turtle neck" was read as "roll neck" and then looked for by the words typed.
+        tops = "Apparel & Accessories > Clothing > Shirts & Tops"
+        shop = _shop((
+            ("Testa Cropped Roll Neck Top", tops, "Tops"), ("Testa Crew Neck Top", tops, "Tops"), ("Testa 12 Piece Tool Kit", "Hardware > Tools > Tool Sets", "Tool Kits"),
+            ("Testa Navy Golf Polo", tops, "Golf Polo Shirts"), ("Testb Ladies Golf Polo Shirt", tops, "Golf Polo Shirts"),
+        ))
+        for query in ("turtle neck", "Turtleneck", "roll neck"):
+            self.finds(shop, query, "Roll Neck")
+        for query in ("mechanics tool kit", "mechanic's tool set", "home tool kit"):
+            self.finds(shop, query, "Tool Kit")
+        self.finds(shop, "golf top", "Golf Polo")
+        self.finds(shop, "ladies golf tops", "Ladies Golf Polo")
+
+
 class WhatIsAskedOfTheShopTests(unittest.TestCase):
     def test_a_special_deal_is_no_thing(self) -> None:
         for query, left in (("special prices on sofas", "on sofas"), ("tv special deals", "tv"), ("special price laptop", "laptop"), ("special occasion dresses", "special occasion dresses")):

@@ -37,6 +37,7 @@ from picwise_nlu.concept_understanding import (
     product_text_names_concept,
     kinds_named_by_word,
     another_name_of,
+    as_the_shops_name_it,
     is_known_english_word,
     query_allows_context,
     read_condition_request,
@@ -5232,7 +5233,7 @@ def select_provider_products_for_query(
     condition_words = {word for phrase in condition_request for word in phrase.split()}
     tokens = tuple(
         token
-        for token in _tokenize_query(query)
+        for token in _tokenize_query(as_the_shops_name_it(query))
         if not _is_condition_request_token(token, condition_words)
     )
     if not tokens and not reading.understood:

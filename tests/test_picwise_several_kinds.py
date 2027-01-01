@@ -225,6 +225,24 @@ class SeveralKindsTests(_FeedMixin, unittest.TestCase):
             with self.subTest(query=query):
                 self.assertFalse(resolve_live_search(query).provider_feed_selected_products)
 
+    def test_a_gift_set_of_a_house_that_has_none_is_its_perfume(self) -> None:
+        # "Gucci gift set" ended on "No products found" beside sixteen of its perfumes and 172 gift sets of other houses (1 January 2027).
+        self._serve([
+            *({**_row(310 + i, f"Fixturon {name} Eau de Parfum {size}ml Spray", "Perfume", 40 + i), "brand": "Fixturon"} for i, (name, size) in enumerate((("Ada", 30), ("Bo", 50), ("Cy", 75), ("Di", 100)))),
+            *({**_row(320 + i, f"Sampleworks {name} Gift Set 50ml EDT + 100ml Shower Gel", "Perfume Gift Sets", 30 + i), "brand": "Sampleworks"} for i, name in enumerate(("Ed", "Fay", "Gus"))),
+            *_kettles(),
+        ])
+        for query, word in (("fixturon gift set", "Fixturon"), ("Fixturon Gift Sets", "Fixturon"), ("sampleworks gift set", "Sampleworks")):
+            with self.subTest(query=query):
+                found = resolve_live_search(query)
+                titles = [str(product.get("title")) for product in found.provider_feed_selected_products]
+                self.assertTrue(titles and all(word in title for title in titles), titles)
+                self.assertEqual(found.display_query, query)
+        self.assertIn("could not match: gift", _text(_call("/search", {"q": "fixturon gift set"})))
+        for query in ("zorvex gift set", "kettle gift set"):
+            with self.subTest(query=query):
+                self.assertFalse(any("Eau de" in str(product.get("title")) for product in resolve_live_search(query).provider_feed_selected_products))
+
     def test_what_a_knife_is_called_by_names_no_other_thing(self) -> None:
         # "Snap off knife" and "retractable knife" are utility knives since this branch, and "snap on drill" had lost its 146 drills to it (look 206).
         self._serve(_kettles())
