@@ -121,7 +121,9 @@ manager decides, unless it is money, an account or a legal text):
    account's name and are counted for it. Before the first pins of January (4/1) if a line is free, **and with it, since 31/12, Bing's own tool** (Bing Webmaster Tools: signed in
    with the same Google account, «Import from Google Search Console» brings the site and its lists, a few presses, free): Bing had read 53 of our 900 pages in the five days since it was
    told of them, its index also answers DuckDuckGo, Yahoo and ChatGPT's search, and a new site is seen there sooner than on Google: «Να σου στείλω τα βήματα για να δηλώσεις το site
-   σε Pinterest και Bing; Είναι δωρεάν, λίγα πατήματα στον λογαριασμό σου.».
+   σε Pinterest και Bing; Είναι δωρεάν, λίγα πατήματα στον λογαριασμό σου.». **The steps stand written, in Greek, one at a time, in the Project's doc `claude/PicWise-vimata-Pinterest-Bing.md`
+   (1/1), with a third of a minute's work for Google:** asked page by page on 1/1 (Windsor.ai, `inspect_url`), four of five of our likeliest pages are "unknown to Google" ("LED ceiling lights",
+   "stud earrings", "double beds", "Xbox games"); it took the sitemap once, 26/12, 13:27, the second it was submitted, with 473 addresses, and has not come for the 911 of today. Submitting it again is his press in Search Console.
 11. **An address of PicWise's own: answered «Όχι», 31/12, 15:47, in «Manager». Closed for good: never asked, proposed or prepared again.** His words, dictated: «Όχι σε ιπποτομέα θα
    βρίσκεται στο subic club και άμα τους αρέσει», that is, the site stays a sub-domain, on subby.cloud, whether the shops like it or not; the same as on 30/10 and 11/11. So the site is
    `picwise.subby.cloud` (`PROJECT_RULES.md`, 8), in the letters of 4/1 too. `claude/own-address` never goes on the site for this purpose; the refusals of the shops are met by other means.
