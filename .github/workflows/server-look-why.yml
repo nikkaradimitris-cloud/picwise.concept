@@ -2,7 +2,7 @@
 # minutes. The site's code (old) and a branch's (new, `ref:` below) read the same searches, written in the last step. Nothing on the
 # server changes; the copy holds the shops' links: never printed, removed at the end. The repository is public: counts and titles only.
 #
-# Run: 2027-01-01 11:25 Athens: titles that list their colours, lights whose light is white, mattresses cut to a shape
+# Run: 2027-01-01 11:32 Athens: titles that list their colours and end with their own
 name: Why a search answers so (read-only)
 on:
   push:
@@ -101,8 +101,6 @@ jobs:
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
           (cd new && python3 ../deployment/server/look_listed_colours.py)
-          (cd new && python3 ../deployment/server/look_kind_titles.py mattress "any size|cut ?out|truck|lorry|caravan|camper|motorhome|boat|crib|cot|dog|pet|travel|folding|trundle|made to measure|bespoke")
-          (cd new && python3 ../deployment/server/look_kind_titles.py "*" "emerald (lab|natural|blue|pink|sapphire|ruby|diamond)")
       - name: Remove the copies
         if: always()
         run: rm -rf "$RUNNER_TEMP/look"

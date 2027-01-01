@@ -26,7 +26,7 @@ def main() -> int:
     shades = "|".join(sorted(_SHADES, key=len, reverse=True))
     one = rf"(?:[a-z]+ )?(?:{shades})"
     listed = re.compile(rf"(?<![\w-]){one}(?:\s*,\s*{one})*\s*(?:,|&|/|and)\s*{one}(?![\w-])")
-    own = re.compile(r"\s[-\u2013\u2014|]\s([^|\u2013\u2014]+)$")
+    own = re.compile(r"^.*(\s[-\u2013\u2014|]\s)(.+)$")
     white = re.compile(r"(?<!\w)(?:cool|warm|daylight|day|natural|neutral|soft|bright|pure|milky|opal)[ -]white(?!\w)")
     by_kind: dict[str, Counter[str]] = defaultdict(Counter)
     lights: dict[str, Counter[str]] = defaultdict(Counter)
@@ -35,15 +35,15 @@ def main() -> int:
         kind = "+".join(sorted(kind for kind in kinds if not kind.startswith("__")))[:40] or "none"
         last = own.search(title)
         if last is not None:
-            mine = re.split(r"\s*/\s*", last[1].strip())[0]
-            found = listed.search(title[: last.start()])
+            mine = re.split(r"\s*/\s*", last[2].strip())[0]
+            found = listed.search(title[: last.start(1)])
             if found is not None and _names_a_colour(mine):
                 names = re.findall(rf"(?<!\w)(?:{shades})(?!\w)", found[0])
                 by_kind[kind][f"{'in ' if set(re.findall(r'[a-z]+', mine)) & set(names) else 'NOT '}|{found[0]} => {mine} | {title[:80]}"] += 1
         for word in white.findall(title):
             lights[kind][word] += 1
     for kind, titles in sorted(by_kind.items(), key=lambda pair: -sum(pair[1].values())):
-        print(f"C|{kind}|{sum(titles.values())}|" + " ¦ ".join(f"{name} x{count}" for name, count in titles.most_common(14)))
+        print(f"C|{kind}|{sum(titles.values())}|" + " ¦ ".join(f"{name} x{count}" for name, count in titles.most_common(60 if kind.startswith(('sofa', 'bed', 'chair', 'garden', 'sideboard', 'table')) else 8)))
     for kind, words in sorted(lights.items(), key=lambda pair: -sum(pair[1].values()))[:40]:
         print(f"W|{kind}|{sum(words.values())}|" + "; ".join(f"{name} {count}" for name, count in words.most_common(9)))
     return 0
