@@ -4,7 +4,7 @@
 # removed from the runner before anything is read, the copies after. The repository is public: nothing here prints an address
 # or an id.
 #
-# Run: 31/12 07:32: the night of 31 December, for the light release
+# Run: 1/1/2027 10:34: the night of 1 January
 name: The January sales against Black Friday (read-only)
 on:
   push:
