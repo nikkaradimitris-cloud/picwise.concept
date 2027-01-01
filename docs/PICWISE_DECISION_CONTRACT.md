@@ -498,8 +498,10 @@ The owner dropped ratings: two real feeds, about fifteen shops, and not one rati
 sales figure between them. In their place:
 
 1. only the kind of product asked for ("laptop" shows laptops, not their accessories).
-   "smartphone" shows smartphones; "mobile phone", "phone" and «κινητό» the other
-   mobile phones, basic, flip and big-button (owner, 2026-10-16)
+   "smartphone" shows smartphones; "mobile phone" and «κινητό» the other
+   mobile phones, basic, flip and big-button (owner, 2026-10-16). "Phone" alone asks
+   which: the smartphones first, then the others (the general manager, 2027-01-03,
+   asked of the owner on 2026-12-27 and seven days without an answer)
 2. never a product the feed says is out of stock, with the feed refreshed daily. The
    feed's word is trusted; no shop page is checked (owner, 2026-10-16)
 3. the products must carry title, price, image, description, link and availability, as
@@ -690,8 +692,8 @@ shop's title or type gains only the names that can say nothing else.
    and 4 chairs" with four, whatever their colour; "bed and mattress" a bed with its mattress, and one titled "No
    Mattress" is none. "Dining set" is such a table. A garden's sets keep their own names.
 4. **A maker says which of two kinds is meant**: "samsung phone", "google pixel phone" and "sim free phone" ask for a
-   smartphone, "samsung watch" for a smartwatch. "Phone" and "mobile phone" by themselves show the basic phones, as the
-   owner ruled on 2026-10-16.
+   smartphone, "samsung watch" for a smartwatch. "Mobile phone" by itself shows the basic phones, as the owner ruled on
+   2026-10-16; "phone" by itself is a general word since 2027-01-03: the smartphones first, and the page asks which.
 5. **Other names of the same thing**: "home phone" is a cordless phone, "drawers" a chest of drawers, "computer table" a
    desk, "tv bench" a TV stand, "running machine" a treadmill, "hand weights" dumbbells, "aftershave" a perfume for men,
    "chaise longue" a chair; "coat rack", "shoe cabinet", "projector screen", "gazebo", "grow tent", "display cabinet",

@@ -900,6 +900,7 @@ class FactsUnderATitleTests(unittest.TestCase):
             ("storage_drive", 'Testmark Blue 3.5-Inch PC HDD internal hard drive 4 TB 5400 RPM 128 MB 3.5" Serial ATA', ("4TB", "SATA")),
             ("tyres", "Testmark Pilot Sport 4S ( 255/30 ZR19 (91Y) XL EV Suitable, with rim protection (MFS) )",
              ("255/30 R19", "load and speed 91Y")),
+            ("tyres", "Testmark S1 Evo Z ( 295/40 ZR19 108Y XL 4PR ND0, with rim protection (MFS) SBL DOT2022 )", ("295/40 R19", "load and speed 108Y", "made in 2022")),
             ("mattress", 'Fixturon 7" Deep Hybrid Memory Foam & Spring Mattress. White - 5ft King Size Mattress (150cm by 200cm)',
              ("150 x 200 cm", "7 inches deep", "Hybrid")),
             ("mattress", '8" Deep Cool Touch Medium Firm All-foam Mattress - King (150cm by 200cm)', ("150 x 200 cm", "8 inches deep", "Medium firm")),

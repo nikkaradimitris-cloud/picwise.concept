@@ -50,6 +50,8 @@ _BY_NAMES: tuple[tuple[str, tuple[str, ...], str], ...] = (
     # A lamp stands on something: "lamp" opened with floodlights and tracks of spotlights.
     ("lamp, lamps", ("table lamp", "floor lamp", "desk lamp", "wall light", "ceiling light"), "What kind of lamp?"),
     ("shelf, shelves", ("shelving unit", "bookcase", "wall shelf"), "What kind of shelves?"),
+    # The word alone: what most people mean by it, then the others. "Mobile phone" keeps to the basic ones (the contract, B's point 4).
+    ("phone, phones", ("smartphone", "mobile phone", "cordless phone", "office phone"), "What kind of phone?"),
     # "28mm scale" is a miniature's.
     ("scales, scale, weighing scales", ("kitchen scale", "bathroom scales", "digital scales", "luggage scale"), ""),
     ("clothes, clothing, fashion, apparel", ("jacket", "dress", "hoodie", "jeans", "t shirt", "jumper"), ""),
