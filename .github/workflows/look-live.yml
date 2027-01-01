@@ -1,7 +1,7 @@
 # What a visitor reads on the live site, asked from GitHub's runner: before and after a release. Read-only; no key, no
 # server, no shop's link. Run again: change the "Run" line and push claude/look-live.
 #
-# Run: 2026-12-31 16:06 Athens: the price check with the "was" prices section, after the release of 16:04
+# Run: 2027-01-01 02:12 Athens: after the release of c1fbbd86: the searches it changes, and the tyres
 name: The live site, as a visitor reads it (read-only)
 on:
   push:
@@ -18,4 +18,5 @@ jobs:
         with:
           persist-credentials: false
       - run: >-
-          python3 deployment/server/look_shots.py 390:/uk-price-check 1280:/uk-price-check
+          python3 deployment/server/look_live.py "michelin pilot sport 4" "super mario" "super mario 3" "stress ball" "tie neck" "golf vest" "level 2" "intel core i5"
+          "super mario 3+" "paw patrol 3+" "stress ball 3 pack" "north face jacket" "hugo boss t shirt" "dyson v15" "snap on drill" /uk/tyres/ /uk-price-check /health
