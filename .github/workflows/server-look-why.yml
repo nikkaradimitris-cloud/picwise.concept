@@ -2,7 +2,7 @@
 # minutes. The site's code (old) and a branch's (new, `ref:` below) read the same searches, written in the last step. Nothing on the
 # server changes; the copy holds the shops' links: never printed, removed at the end. The repository is public: counts and titles only.
 #
-# Run: 2027-01-01 01:25 Athens: how the shops say for what age a game is, and what a child under three is shown
+# Run: 2027-01-01 03:02 Athens: which toys are called fit for one under three, and by which words
 name: Why a search answers so (read-only)
 on:
   push:
@@ -93,18 +93,14 @@ jobs:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
-          ref: claude/age-in-a-search
+          ref: claude/light-0101
           path: new
       - name: The searches asked
         env:
           PICWISE_PREPARED_CATALOGUE_FILE: ${{ runner.temp }}/look/catalogue.json.gz
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
-          TITLES=6 NAMED=0
-          export TITLES NAMED
-          (cd old && python3 ../deployment/server/look_ages_said.py)
-          (cd old && python3 ../deployment/server/look_one_search.py "kids games" "family games" "games for kids" "toys for 1 year old" "toy for 2 year old" "gifts for 1 year old")
-          (cd new && python3 ../deployment/server/look_one_search.py "toys for 1 year old" "toy for 2 year old" "gifts for 1 year old" "video games for 8 year old" "switch games for 6 year old boy" "trampoline for 5 year old")
+          (cd new && python3 ../deployment/server/look_small_ages.py)
       - name: Remove the copies
         if: always()
         run: rm -rf "$RUNNER_TEMP/look"
