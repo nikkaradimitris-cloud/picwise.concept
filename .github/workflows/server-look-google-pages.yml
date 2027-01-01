@@ -13,7 +13,7 @@
 # The repository is public and so is this log: secrets and links never printed; counts, kinds, words of
 # titles and shops' names only.
 #
-# Run: 2027-01-01 05:12 Athens, look 217: the light release, its last head, where only older ages count against the silent
+# Run: 2027-01-01 05:34 Athens, look 218: the searches' mends for the prepared release of 2 January, with the light release
 name: The pages for Google, counted (read-only)
 on:
   push:
@@ -189,7 +189,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
-          ref: claude/light-0101
+          ref: claude/search-mends-2-jan
           path: new
       - name: Every search and page before and after
         env:
