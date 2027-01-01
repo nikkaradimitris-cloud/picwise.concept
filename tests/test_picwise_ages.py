@@ -138,6 +138,13 @@ class AChildSAnswerTests(unittest.TestCase):
             # Too few that say so: only what says it is for older children goes.
             self.assertEqual(fit_for_the_child(small[:2] + older + silent), small[:2] + silent)
         self.assertEqual(self._fit("toys for 10 year old", older), older[1:])
+        # Where nearly all that say an age say another, what says none is no likelier for this one.
+        boards = [_thing(f"Board {number}", "Ages 8+") for number in range(9)]
+        self.assertEqual(self._fit("board games for 5 year old", [*boards, *small[:1], *silent], "board games"), small[:1])
+        self.assertEqual(self._fit("board games for 5 year old", [*boards[:8], *small[:1], *silent], "board games"), [*small[:1], *silent])
+        self.assertEqual(self._fit("board games for 5 year old", [*boards, *small[:3], *silent], "board games"), [*small[:3], *silent])
+        # Of a name alone the sets say nothing of the bears.
+        self.assertEqual(self._fit("harry potter for 5 year old", [*boards, *small[:1], *silent], "harry potter"), [*small[:1], *silent])
         # One bear in six colours is one.
         colours = [_thing(f"Bear {colour}", "A bear. Ages 3+") for colour in ("Red", "Blue", "Green", "Pink", "Grey", "White")]
         self.assertEqual(self._fit("toys for 3 year old", [*colours, *silent]), [*colours, *silent])
