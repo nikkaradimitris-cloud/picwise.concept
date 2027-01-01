@@ -344,11 +344,11 @@ def _small_parts_in(title: str, *texts: str) -> bool:
 
 # What is for the grown by its own words, whatever age its shop leaves unsaid; "for Adults & Kids" is for both.
 _TITLED_FOR_THE_GROWN_RE = re.compile(
-    r"(?<!\w)(?:(?:wo)?men'?s|ladies|gents|adults?|over 18s?|18 ?\+|drinking games?|beer pong|(?:hen|stag) (?:part(?:y|ies)|nights?|do)|nsfw|cards against humanity)(?!\w)",
+    r"(?<!\w)(?:(?:wo)?men'?s|ladies|gents|adults?|over 18s?|18 ?\+(?! ?m)|drinking games?|beer pong|(?:hen|stag) (?:part(?:y|ies)|nights?|do)|nsfw|cards against humanity)(?!\w)",
     re.IGNORECASE,
 )
 _SAID_FOR_THE_GROWN_RE = re.compile(
-    r"(?<!\w)(?:adults? only|(?:over|aged) 18s?(?: only)?|drinking games?|horrible people|not (?:suitable |intended |meant )?for (?:children|kids|minors)(?! (?:under|below|younger|less|aged|of|up|from|between|\d)))(?!\w)",
+    r"(?<!\w)(?:adults? only|(?:over|aged) 18s?(?! ?(?:m|months?|mths?)\b)|drinking games?|horrible people|not (?:suitable |intended |meant )?for (?:children|kids|minors)(?! (?:under|below|younger|less|aged|of|up|from|between|\d)))(?!\w)",
     re.IGNORECASE,
 )
 

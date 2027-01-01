@@ -207,7 +207,7 @@ class AChildSAnswerTests(unittest.TestCase):
         said = [_thing(f"Thing {number}", text) for number, text in enumerate((
             "Battery operated walker 18 months+", "Age: 18 months+ Battery type: AA", "Ages 2 years+ battery included", "A sensory experience for 6 months+", "Recommended age 1 year+ Warranty 1 year",
             "Suitable from birth. Remove all packaging before giving to a child: choking hazard.", "Ages 1+. Passed the small parts test", "Suitable from 12 months+. Drop the three small balls down the ramp",
-            "Ages 1+. Designed without any loose or small parts",
+            "Ages 1+. Designed without any loose or small parts", "For toddlers and kids aged 18 months and up", "Suitable for over 18 months",
         ))]
         self.assertEqual(self._fit("toys for 2 year old", said), said)
         # Of no known kind it is the same ("paw patrol 1 year old"); a blanket has no small parts; three is old enough for what says nothing.
