@@ -2,7 +2,7 @@
 # minutes. The site's code (old) and a branch's (new, `ref:` below) read the same searches, written in the last step. Nothing on the
 # server changes; the copy holds the shops' links: never printed, removed at the end. The repository is public: counts and titles only.
 #
-# Run: 2027-01-01 11:05 Athens: the Recommended of every open page whose title does not say the page's name
+# Run: 2027-01-01 11:12 Athens: pages with no Recommended, tyres of no car, cabinets among the sideboards
 name: Why a search answers so (read-only)
 on:
   push:
@@ -100,7 +100,11 @@ jobs:
           PICWISE_PREPARED_CATALOGUE_FILE: ${{ runner.temp }}/look/catalogue.json.gz
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
-          (cd new && python3 ../deployment/server/look_recommended.py)
+          (cd new && python3 ../deployment/server/look_undecided.py black-jumpers red-t-shirts webcams jumpers)
+          (cd new && python3 ../deployment/server/look_kind_titles.py tyres "^(?!.*[0-9]{3}/[0-9]{2})")
+          (cd new && python3 ../deployment/server/look_kind_titles.py sideboard "cabinet|cupboard|unit")
+          (cd new && python3 ../deployment/server/look_kind_titles.py chair "chaise|daybed|bench|ottoman|stool|lounger")
+          (cd new && python3 ../deployment/server/look_kind_titles.py lamp "reading (corner|nook|room|area|space)")
       - name: Remove the copies
         if: always()
         run: rm -rf "$RUNNER_TEMP/look"
