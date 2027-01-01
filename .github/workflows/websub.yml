@@ -1,7 +1,7 @@
 # Tells the hub of the site's feed (/new-pages.xml) that it has changed, for Google (WebSub; `.github/scripts/websub.py`): free, no account, no
 # secret. Run by a push to its own branch: when a batch of pages has opened, and once a morning after the night's prices.
 #
-# Run: 6, 1/1/2027 07:38 Athens: after the good night of 1 January
+# Run: 7, 1/1/2027 09:38 Athens: after the light release of 1 January (nineteen guides more)
 name: Tell the feed's hub of the pages (WebSub)
 on:
   push:
