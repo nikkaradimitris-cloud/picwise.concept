@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "src"), str(ROOT), str(ROOT / "tests")]
 
 from picwise_nlu.concept_understanding import annotate_product_concepts, understand_product_query  # noqa: E402
+from picwise_providers.brand_list import BrandReader, build_brand_list  # noqa: E402
 from picwise_providers.search_selection import select_provider_products_for_query  # noqa: E402
 from picwise_providers.title_colours import without_the_colours_it_comes_in  # noqa: E402
 from picwise_surface.title_facts import LEADING, facts_of_title  # noqa: E402
@@ -335,6 +336,30 @@ class AMakersLongerNameTests(unittest.TestCase):
         for query in ("john perfume", "john testavo perfume", "testanne perfume", "calvin perfume", "jacques testart one man show"):
             self.not_matched(query, self.PERFUMES)
         self.not_matched("calvin obsession perfume", self.PERFUMES, "obsession")
+
+    def test_the_reader_takes_no_first_name_for_a_maker_beside_another_name(self) -> None:
+        # Several makers' names may begin so: the one word stands for them all.
+        many = tuple(replace(product, provider_product_id=f"{product.provider_product_id}-{turn}", title=f"{product.title} No {turn}") for product in self.PERFUMES for turn in range(4))
+        reader = BrandReader(build_brand_list(many, [annotate_product_concepts(product.raw["product_type"], product.category_text, product.title) for product in many]))
+        for query, name in (
+            ("jacques fath perfume", None), ("taylor swift perfume", None), ("jeanne fixtura perfume", "Fixtura"), ("jacques perfume", "Jacques"), ("jacques testart perfume", "Jacques Testart"),
+            ("calvin obsession perfume", "Calvin"), ("paco perfume", "Paco"),
+        ):
+            with self.subTest(query=query):
+                named = reader.read(query).named
+                self.assertEqual(named.name if named else None, name)
+
+    def test_what_stands_at_home_anyway(self) -> None:
+        lights = tuple(replace(product, brand=maker) for product, maker in zip(
+            _shop(tuple((title, "Home & Garden > Lighting > Lighting Fixtures", "Lighting") for title in ("Testa Brass Pendant Light", "Testb Glass Pendant Light", "Testc Home Office Pendant Light"))),
+            ("Living and Testome", "Testb", "Testc"),
+        ))
+        answer = select_provider_products_for_query("home lights", lights, shown=12)
+        self.assertEqual((answer.total_count, answer.unmatched_query_terms), (3, ()))
+        # A club's "home shirt" is one of two.
+        self.assertIn("home", understand_product_query("liverpool home shirt").filters)
+        shirts = _shop((("Testa Liverpool Away Shirt 2026", "Apparel & Accessories > Clothing > Shirts & Tops", "Shirts"), ("Testa Liverpool Home Shirt 2026", "Apparel & Accessories > Clothing > Shirts & Tops", "Shirts")))
+        self.assertEqual([product.title for product in select_provider_products_for_query("liverpool home shirt", shirts, shown=12).selected_products], ["Testa Liverpool Home Shirt 2026"])
 
     def test_a_word_that_describes(self) -> None:
         tops = tuple(replace(product, brand=maker) for product, maker in zip(

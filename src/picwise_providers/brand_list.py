@@ -353,6 +353,9 @@ FIRST_NAMES = frozenset(
     "stella steve steven taylor ted thierry thomas tim tom tommy tony valentino vera victoria viktor vince vincent vivienne walter wilhelm william yves zadig".split()
 )
 
+# Houses that go by the first name of who began them: "calvin obsession perfume" asks for Calvin Klein's.
+GOES_BY_A_FIRST_NAME = frozenset("calvin hugo tommy ralph issey estee".split())
+
 
 def shown_name(name: str) -> str:
     """A brand's name as the page writes it: as most of its products write it, without an
@@ -464,10 +467,21 @@ class BrandReader:
         for size in range(min(len(words), 4), 0, -1):
             for start in range(len(words) - size + 1):
                 span = words[start : start + size]
+                if size == 1 and self._somebody_s_first_name(words, start):
+                    continue
                 answer = self.alone(span, " ".join(span))
                 if answer is not None:
                     return answer, tuple(span)
         return None
+
+    def _somebody_s_first_name(self, words: Sequence[str], place: int) -> bool:
+        """Whether a word of a search is the first name of who is named beside it, and no maker's whole name: "jacques fath perfume" was answered
+        with Jacques Bogart's, "yves rocher perfume" with Yves Saint Laurent's (1 January 2027)."""
+        name = words[place]
+        if name not in FIRST_NAMES or name in GOES_BY_A_FIRST_NAME or self.brands.get(brand_key(name)) is not None:
+            return False
+        beside = [*words[max(place - 1, 0) : place], *words[place + 1 : place + 2]]
+        return any(word.isalpha() and len(word) > 2 and not _says_how(word) for word in beside)
 
     def is_a_maker(self, words: Sequence[str]) -> bool:
         """Whether the words are a brand's whole name, or the beginning of one or several ("cobra", of "Cobra Golf"); not a word that says how a

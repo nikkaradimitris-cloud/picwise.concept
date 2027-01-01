@@ -59,7 +59,7 @@ from . import narrower_none
 from .ai_shelves import checked_kinds, key_of
 from .shop_words import learned_kind
 from .shops_for import for_whom
-from .brand_list import FIRST_NAMES, OWN_SHARE, SEVERAL_KINDS, BrandAnswer, brand_key, is_placeholder, mend_letters, plain, spoken
+from .brand_list import FIRST_NAMES, GOES_BY_A_FIRST_NAME, OWN_SHARE, SEVERAL_KINDS, BrandAnswer, brand_key, is_placeholder, mend_letters, plain, spoken
 from .catalogue_balance import _narrowest_kind
 from .contracts import FeedAvailabilityContext, OfferHealth, ProviderProduct
 from .normalization import extract_merchant_name, extra_image_urls, large_image_url
@@ -261,6 +261,21 @@ _CONNECTIVE_TOKENS = frozenset(
 
 # Of a reading's own words, "without" is kept: what follows it is what the thing is not to have (`_NOT_SO`).
 _SAYS_NOTHING = _CONNECTIVE_TOKENS - {"without"}
+# Where what stands at home anyway stands: "home lights" are lights, where a "home shirt" is a club's.
+_OF_A_HOUSE = frozenset(
+    {
+        "home_appliances_laundry_climate", "kitchen_cooking_household", "furniture_living_storage_smart_home", "computers_office_peripherals",
+        "audio_video_gaming_cameras",
+    }
+)
+
+
+def _wishes(reading: ConceptReading, concept_id: str) -> tuple[str, ...]:
+    """What a search for a kind asks of it, without the words that say nothing."""
+    kind = get_product_concepts_by_id().get(concept_id)
+    at_home = kind is not None and kind.mega_category_id in _OF_A_HOUSE and concept_id not in GAMES_KINDS
+    return tuple(term for term in reading.filters if term not in _SAYS_NOTHING and not (at_home and term == "home"))
+
 
 
 _MAX_RELAXABLE_TOKENS = 8
@@ -3690,7 +3705,7 @@ def _none_of_the_narrower_kind(
     """The answer to a search for a narrower kind of which the catalogue holds no product,
     with its switch on (`narrower_none`): no product, as for a kind with none, and its
     broader kind's name as the search to try first."""
-    filters = tuple(term for term in reading.filters if term not in _SAYS_NOTHING)
+    filters = _wishes(reading, concept_id)
     feed_terms = tuple(reading.feed_terms)
     empty = _price_first_result(
         [],
@@ -3917,7 +3932,7 @@ def _select_products_for_concept(
             concept_id = reading.fallback_concept_id
             unmatched_name_words = reading.fallback_unmatched
 
-    filters = tuple(term for term in reading.filters if term not in _SAYS_NOTHING)
+    filters = _wishes(reading, concept_id)
     feed_terms = tuple(reading.feed_terms)
     effective_query = " ".join(dict.fromkeys(feed_terms + filters))
 
@@ -3977,7 +3992,7 @@ def _select_products_for_concept(
 
     units = units_of()
     haystacks = [_haystack(fields) for _product, fields in members]
-    of_no_maker = _said_of_no_maker(units, haystacks, tuple(reading.tokens))
+    of_no_maker = _said_of_no_maker(concept_id, units, haystacks, tuple(reading.tokens))
     if of_no_maker:
         units = units_of()
     if not _ASK_FOR_A_CHILDS.isdisjoint(filters):
@@ -4164,22 +4179,27 @@ _OTHER_SHOPS = frozenset(
     hobbycraft smyths littlewoods next zara jd direct
     """.split()
 )
-# Words that describe, or say where, and houses that go by the first name of who began them.
 _DESCRIBES_NO_MAKER = _DESCRIBING_WORDS | _A_NEED_SAID_SHORT
-_GOES_BY_A_FIRST_NAME = frozenset("calvin hugo tommy ralph issey estee".split())
+# The kinds whose makers are people: a toy's "Thomas" is the engine's.
+_MADE_BY_PEOPLE = frozenset(
+    {"clothing_apparel_workwear", "footwear_shoes_sneakers_boots", "jewelry_watches_bags_fashion_accessories", "beauty_grooming_personal_care"}
+)
 
 
 def _said_of_no_maker(
-    units: tuple[_FilterUnit, ...], haystacks: list[dict[tuple[str, ...], str]], tokens: tuple[str, ...]
+    concept_id: str, units: tuple[_FilterUnit, ...], haystacks: list[dict[tuple[str, ...], str]], tokens: tuple[str, ...]
 ) -> frozenset[str]:
     """The words of a search that one word of a maker's longer name does not answer for: one that describes ("basic tops" showed the two of "Basic
     Pleasure Mode", "home lights" those of "Living and Home"), and the first name of somebody else ("john galliano perfume" showed John Varvatos',
     "taylor swift perfume" Taylor of London's; 1 January 2027): who stands beside it is found nowhere, or is a maker himself ("jeanne lanvin")."""
     alone = {unit.terms[0]: unit for unit in units if len(unit.terms) == 1 and unit.terms[0].isalpha() and not unit.a_colour_among}
     told = {word for word in alone if word in _DESCRIBES_NO_MAKER}
+    kind = get_product_concepts_by_id().get(concept_id)
+    if kind is None or kind.mega_category_id not in _MADE_BY_PEOPLE:
+        return frozenset(told)
     for first, second in zip(tokens, tokens[1:]):
         for name, other in ((first, second), (second, first)):
-            if name in alone and other in alone and name in FIRST_NAMES and name not in _GOES_BY_A_FIRST_NAME and other not in _DESCRIBES_NO_MAKER:
+            if name in alone and other in alone and name in FIRST_NAMES and name not in GOES_BY_A_FIRST_NAME and other not in _DESCRIBES_NO_MAKER:
                 if not any(_carries(alone[other], haystack) for haystack in haystacks) or any(haystack.get(_BRAND_ALONE) == other for haystack in haystacks):
                     told.add(name)
     return frozenset(told)
