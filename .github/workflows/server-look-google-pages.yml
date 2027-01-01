@@ -13,7 +13,7 @@
 # The repository is public and so is this log: secrets and links never printed; counts, kinds, words of
 # titles and shops' names only.
 #
-# Run: 2027-01-01 10:03 Athens, look 225: tonight's release at its last head, `8032f257`, against what is live
+# Run: 2027-01-01 10:59 Athens, look 226: the wrenches' kinds, `8b118dbf`, for the night of 3/1, against tonight's release
 name: The pages for Google, counted (read-only)
 on:
   push:
@@ -184,12 +184,12 @@ jobs:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
-          ref: ccr-1361f1a7-dcpo60
+          ref: claude/search-mends-2-jan
           path: old
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
-          ref: claude/search-mends-2-jan
+          ref: claude/kinds-3-jan
           path: new
       - name: Every search and page before and after
         env:
