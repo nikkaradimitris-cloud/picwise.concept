@@ -154,10 +154,27 @@ class AnAnswerOfAFewThatNeverSayTheNameIsAGuessTests(_Found):
             ("Testb Testb Blue Slim Jeans", "Apparel & Accessories > Clothing > Pants", "Jeans"), ("Testb Testb Black Slim Jeans", "Apparel & Accessories > Clothing > Pants", "Jeans"),
         )))
         self.finds(shop, "diesel testa jeans")
+        # Of a product whose kind is not known, or is only wider, the maker's name says enough.
+        for title, shelf, kind, query in (
+            ("Diesel Quick Release Battery Pack", "Electronics", "Accessories", "diesel battery"), ("Diesel Testa Parkour Shoes for Running and Gym", "Apparel & Accessories > Shoes", "Shoes", "diesel testa running shoes"),
+        ):
+            one = tuple(replace(product, brand=" ".join(query.split()[:-1]).replace(" running", "")) for product in _shop(((title, shelf, kind),)))
+            self.finds(one, query, title)
 
     def test_or_be_said_the_other_way_round(self) -> None:
         self.finds(self.SHOP, "drill battery", "Battery for")
         self.finds(self.SHOP, "blade server", "Server Blade")
+
+    def test_a_price_makes_no_guess_of_it(self) -> None:
+        # Five scattered titles are a shelf of them and are shown; with a price that leaves three the three are.
+        shop = _shop(tuple((f"Testa Pet Friendly Bamboo Design Sofa Bed {name}", "Furniture > Sofas", "Sofa Beds") for name in ("Ada", "Bea", "Cleo", "Dora", "Ella")))
+        whole = select_provider_products_for_query("pet bed", shop)
+        priced = select_provider_products_for_query("pet bed", shop, max_price=40)
+        self.assertEqual((whole.matched_count, len(whole.selected_products), len(priced.selected_products)), (5, 4, 3))
+
+    def test_a_typed_word_may_stand_between(self) -> None:
+        shop = _shop((("Testa Garden Kneeler and Seat Bench Foldable", "Home & Garden > Lawn & Garden > Gardening", "Garden Kneelers"), ("Testa Hallway Bench Oak", "Furniture > Benches", "Benches")))
+        self.finds(shop, "garden kneeler bench", "Kneeler")
 
 
 class WhatStandsOutdoorsIsTheGardensTests(_Found):
@@ -175,10 +192,24 @@ class WhatStandsOutdoorsIsTheGardensTests(_Found):
         self.finds(self.SHOP, "bench", "Hallway Bench")
         self.finds(self.SHOP, "outdoor table", "Garden Table")
 
-    def test_what_is_called_outdoor_keeps_its_name(self) -> None:
-        # The garden's furniture has no sofa here: a sofa of the shops' own "Outdoor Sofas" is the answer, and a lamp is a lamp.
-        self.finds(self.SHOP, "outdoor sofa", "Outdoor Sofa")
+    def test_what_the_shops_call_outdoor_is_the_gardens_too(self) -> None:
+        for query in ("outdoor sofa", "garden sofa", "outdoor sofas"):
+            self.finds(self.SHOP, query, "Outdoor Sofa")
+        # A lamp is a lamp, a cover a cover; the living room's sofa is none that stands outdoors.
         self.finds(self.SHOP, "outdoor table lamp", "Table Lamp")
+        self.assertEqual(annotate_product_concepts("Outdoor Sofas", "Furniture > Sofas", "Testa Outdoor Sofa Aluminium 2 Seater"), {"garden_furniture"})
+        self.assertNotIn("garden_furniture", annotate_product_concepts("Furniture Covers", "", "Waterproof Outdoor Sofa Cover 3 Seater"))
+        self.assertNotIn("garden_furniture", annotate_product_concepts("Table Tennis Tables", "Sporting Goods > Indoor Games > Table Tennis", "Testa Outdoor Table Tennis Table"))
+
+    def test_its_make_and_shape_may_be_said_between(self) -> None:
+        for query, words in (("outdoor folding chair", ("folding", "chair")), ("garden round table", ("round", "table")), ("garden 3 seater bench", ("3", "seater", "bench")), ("outdoor corner bench", ("corner", "bench"))):
+            with self.subTest(query=query):
+                reading = understand_product_query(query)
+                self.assertEqual((reading.concept_id, reading.filters), ("garden_furniture", words))
+        # Another thing's name between is no shape of a bench.
+        for query in ("garden table with bench", "garden kneeler bench", "garden storage bench cushion"):
+            with self.subTest(query=query):
+                self.assertEqual(understand_product_query(query).query, query)
 
 
 class AnotherNameOnlyWhereNoneIsCalledSoTests(_Found):

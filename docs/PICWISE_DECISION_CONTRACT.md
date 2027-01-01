@@ -985,11 +985,12 @@ could not ask well, "vitamins" showed perfume, and "quilt cover" and "car cover"
     drink's, a car's ("tyres for 5 year old car"), an anniversary's, a size ("football kit age 9-10") and a number of players are no child's.
 52. **A few products that never say the name are no answer** (`_a_guess`): where a word of the search says another thing than its kind ("pet bed", "bath toys",
     "desk organiser"), the products that hold every word are shown, when they are so few that the page holds them all, only if one of them says the kind's word
-    and that word as one name: two words apart at the most, side by side the other way round, or the one "for" the other ("Battery for Makita Drill"). "Pet bed"
+    and that word as one name: two words apart at the most, turned round with one between, or the one "for" the other ("Battery for Makita Drill"). "Pet bed"
     had been answered with one sofa bed, "Pet Friendly Bamboo Design", at £830. A word that says which of a kind and is another thing's name too ("mallet
     putter", "pencil skirt", "sun hat") stops nothing: the kind is shown, and the note (`_SAID_OF_A_KIND`). A thing's other name ("office table" for a desk,
-    "needle nose" for long nose pliers) is tried only where no product is called as it was typed (`another_name_of`). Furniture asked for "outdoor" is asked
-    as the garden's too, and the fuller answer is the one shown: "outdoor bench" had opened with hallway benches.
+    "needle nose" for long nose pliers) is tried only where no product is called as it was typed (`another_name_of`). A table, a chair, a bench or a sofa that the
+    shop or the search calls "outdoor" or "garden" is garden furniture, its make and shape said anywhere ("garden cast iron bench"): "outdoor bench" had opened
+    with hallway benches, and "sofa" with one that stands in the rain.
 
 Pinned by `tests/test_picwise_everyday_words.py` (37 too), `tests/test_picwise_first_cards.py`, `tests/test_picwise_whom_it_is_for.py` and
 `tests/test_picwise_strict_kind_reading.py`; 52 by `tests/test_picwise_words_of_1_january.py`, 51 by `tests/test_picwise_ages.py`, 24 to 27, 38, 39, 41 to 43, 45, 46, 48 and 49 by `tests/test_picwise_words_of_30_december.py`, 40, 44, 47 and 50 by `tests/test_picwise_several_kinds.py`, 28 to 30 by

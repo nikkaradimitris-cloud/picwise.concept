@@ -4567,6 +4567,11 @@ _PHONE_WORDS = frozenset({"phone", "phones", "mobile", "smartphone", "smartphone
 _LIGHTS_OF_A_ROOM_RE = re.compile(
     r"(?<!\w)(?:lights?|lighting) for (?:the |my |a )?(bedroom|living room|dining room|kitchen|bathroom|hallway|garden)s?$"
 )
+_MADE_OR_SHAPED = (
+    "wooden|wood|hardwood|softwood|teak|oak|pine|acacia|eucalyptus|bamboo|metal|steel|aluminium|cast iron|wrought iron|iron|rattan|wicker|plastic|resin|stone|concrete|glass"
+    "|black|white|cream|grey|gray|green|brown|blue|small|large|long|narrow|round|square|rectangular|oval|curved|folding|foldable|stacking|stackable|rocking|reclining"
+    "|rustic|vintage|[2-8] ?seat(?:er)?|(?:two|three|four|six) seat(?:er)?"
+)
 _SAID_IN_OTHER_WORDS = tuple(
     (re.compile(rf"(?<!\w){typed}(?!\w)"), said)
     for typed, said in (
@@ -4598,7 +4603,9 @@ _SAID_IN_OTHER_WORDS = tuple(
         (r"hi(?:gh)? tops?(?: (?:trainers?|shoes?|sneakers?))?(?= |\Z)", "high top trainers"),
         (r"patio (?:lights?|lighting)", "outdoor lights"),
         (r"patio (tables?|chairs?|benches|bench|furniture)", r"garden \1"),
-        (r"garden ((?!and |with |for )\w+(?: \w+)?) (bench(?:es)?)", r"\1 garden \2"),
+        # "Garden cast iron bench", "outdoor folding chair": what it is made of or its shape, said between.
+        (rf"(garden|outdoor) ((?:(?:{_MADE_OR_SHAPED}) )+)(bench(?:es)?|chairs?|tables?|sofas?)(?= with | for |\Z)", r"\2\1 \3"),
+        (r"(garden|outdoor) ((?:corner|memorial|picnic|storage) )(bench(?:es)?)(?= with | for |\Z)", r"\2\1 \3"),
         (r"(?:3|three) piece suites?", "sofa set"),
         (r"cardis?", "cardigan"),
         # Combats are cargo trousers, a "standard lamp" stands on the floor, an "occasional table" at the side; a "wardrobe light" is a light.
@@ -4627,16 +4634,6 @@ _SAID_IN_OTHER_WORDS = tuple(
         (r"flash (memory cards?)", r"\1"),
     )
 )
-# What stands outdoors is the garden's: "outdoor bench" was answered with hallway benches. Asked first as the garden's; an "outdoor table lamp"
-# is a lamp.
-_OF_THE_GARDEN_RE = re.compile(r"(?<!\w)outdoor (tables?|chairs?|benches|bench|sofas?)\Z")
-
-
-def as_the_gardens(query: str) -> str:
-    """A search for a piece of furniture that stands outdoors, as one for the garden's; any other as it is."""
-    return _OF_THE_GARDEN_RE.sub(r"garden \1", query)
-
-
 # Another name of the same thing, tried only where no product of the kind says the one typed: a shop's "Needle Nose Pliers" and "White Office
 # Table" are what was asked for, and where none is called so the long nose ones are, and the desks. A router with "tool" after it cuts wood.
 _ANOTHER_NAME = (
