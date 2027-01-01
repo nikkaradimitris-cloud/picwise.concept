@@ -4179,7 +4179,8 @@ _OTHER_SHOPS = frozenset(
     hobbycraft smyths littlewoods next zara jd direct
     """.split()
 )
-_DESCRIBES_NO_MAKER = _DESCRIBING_WORDS | _A_NEED_SAID_SHORT
+# An occasion is what its makers make: "christmas lights" are those of a maker of Christmas things too.
+_DESCRIBES_NO_MAKER = (_DESCRIBING_WORDS | _A_NEED_SAID_SHORT) - frozenset("christmas xmas halloween easter wedding party birthday".split())
 # The kinds whose makers are people: a toy's "Thomas" is the engine's.
 _MADE_BY_PEOPLE = frozenset(
     {"clothing_apparel_workwear", "footwear_shoes_sneakers_boots", "jewelry_watches_bags_fashion_accessories", "beauty_grooming_personal_care"}

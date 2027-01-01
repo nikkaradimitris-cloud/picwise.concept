@@ -370,6 +370,12 @@ class AMakersLongerNameTests(unittest.TestCase):
         self.not_matched("beach tops", tops, "beach")
         self.not_matched("basic testure mode tops", tops)
         self.not_matched("testa tops", tops)
+        lights = tuple(replace(product, brand=maker) for product, maker in zip(
+            _shop(tuple((title, "Home & Garden > Lighting > Lighting Fixtures", "Lighting") for title in ("Festive 100 LED String Lights", "Testb Glass Pendant Light", "Testc Brass Pendant Light"))),
+            ("Christmas Testworld", "Testb", "Testc"),
+        ))
+        answer = select_provider_products_for_query("christmas lights", lights, shown=12)
+        self.assertEqual([product.title for product in answer.selected_products], ["Festive 100 LED String Lights"])
 
 
 class WhatColourItIsTests(_Found):
