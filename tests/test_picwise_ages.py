@@ -42,7 +42,7 @@ class TheAgeOfASearchTests(unittest.TestCase):
             ("toys for two year old", "toys", "2 year old"), ("toys for 1.5 year old", "toys", "18 month old"), ("toys for under 3 year olds", "toys", "under 3 year olds"),
             ("toys for 18-36 months", "toys", "18 36 months"), ("toys under 5s", "toys", "under 5s"), ("toys 3+ years", "toys", "ages 3 and up"),
             ("remote control car for 3 year old", "remote control car", "3 year old"), ("rocking horse for 1 year old", "rocking horse", "1 year old"),
-            ("clothes for 3 year old", "kids clothes", "3 year old"),
+            ("clothes for 3 year old", "kids clothes", "3 year old"), ("rugby for 5 year old", "rugby", "5 year old"),
         ):
             with self.subTest(query=query):
                 self.assertEqual(_read(query)[:2], (left, said))
@@ -125,7 +125,7 @@ class AChildSAnswerTests(unittest.TestCase):
 
     def test_what_says_that_it_suits_the_age_is_the_answer(self) -> None:
         shown = lambda *things: [{"provider_key": "feed", "provider_product_id": one.title} for one in things]  # noqa: E731
-        small, older, silent = [_thing(f"Bear {i}", "Ages 3+") for i in range(4)], [_thing("Figure", "Ages 14+"), _thing("Bricks", "Age: 9-12 years")], [_thing("Ball")]
+        small, older, silent = [_thing(f"Bear {i}", f"Bear {i}. Ages 3+") for i in range(4)], [_thing("Figure", "Ages 14+"), _thing("Bricks", "Age: 9-12 years")], [_thing("Ball")]
         with for_a_child("toys", _read("toys for 3 year old")) as asked, of_the_kind("toys"):
             self.assertEqual(fit_for_the_child(small + older + silent), small)
             self.assertTrue(asked.said_by(shown(*small)))
@@ -133,6 +133,13 @@ class AChildSAnswerTests(unittest.TestCase):
             # Too few that say so: only what says it is for older children goes.
             self.assertEqual(fit_for_the_child(small[:2] + older + silent), small[:2] + silent)
         self.assertEqual(self._fit("toys for 10 year old", older), older[1:])
+        # One bear in six colours is one.
+        colours = [_thing(f"Bear {colour}", "A bear. Ages 3+") for colour in ("Red", "Blue", "Green", "Pink", "Grey", "White")]
+        self.assertEqual(self._fit("toys for 3 year old", [*colours, *silent]), [*colours, *silent])
+        # A console's game is called "Ages" and "1-7 Years": its age is its number.
+        named, rated = [_thing("Rock of Ages 3"), _thing("Harry Potter Collection 1-7 Years")], [_thing("Farm", "PEGI 3"), _thing("War", "Rated PEGI 18.")]
+        self.assertEqual(self._fit("video games for 6 year old", [*named, *rated], "video games"), [*named, rated[0]])
+        self.assertEqual(self._fit("video games for 1 year old", [*named, *rated], "video games"), [])
         # What is for the younger alone is no answer either.
         self.assertEqual(self._fit("toys for 8 year old", [_thing("Rattle", "Ages 1-3 years"), *silent]), silent)
         for query in ("toys", "gifts for 40 year old man"):

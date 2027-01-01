@@ -24,8 +24,6 @@ from picwise_nlu.concept_understanding import kinds_worn, understand_product_que
 from picwise_nlu.product_concepts import get_product_concepts_by_id
 from picwise_providers.product_description import DESCRIPTION_KEYS, product_description_text
 
-from .general_words import general_search
-
 _YEAR = 12
 _A_CHILD_UNTIL = 13 * _YEAR - 1
 # Under three a small part may be swallowed.
@@ -72,6 +70,8 @@ _FOR_BOTH = frozenset(
     {"bicycle", "e_bike", "scooter", "e_scooter", "helmet", "bicycle_helmet", "life_jacket", "golf_club", "golf_set", "desk", "chair", "bed", "wardrobe", "bed_linen",
      "sleeping_bag", "headphones"}
 )
+# General words whose answer is the grown-ups' (`general_words`): "clothes for 3 year old" had opened with men's jackets.
+_OF_THE_GROWN_FIRST = frozenset({"clothes", "clothing", "outfit", "outfits", "fashion", "furniture", "bedroom furniture", "bedding", "jewellery"})
 # Made in a child's size beside the grown-ups': a mountain bike of 27 inches stood under "kids bike".
 _IN_A_CHILD_S_SIZE = frozenset({"bicycle", "e_bike", "scooter", "e_scooter", "helmet", "bicycle_helmet", "life_jacket"})
 _A_CHILD_S = frozenset("kids kid children childrens child boy boys girl girls toddler toddlers baby babies junior juniors youth nursery".split())
@@ -169,8 +169,7 @@ def without_an_age(query: str) -> ForAnAge:
             left = nobody_s
         else:
             whom = ""
-            # "Clothes for 3 year old" had opened with men's jackets.
-            if (concept in kinds_worn() or concept in _FOR_BOTH or general_search(left) is not None) and not _A_CHILD_S & set(left.split()):
+            if (concept in kinds_worn() or concept in _FOR_BOTH or left in _OF_THE_GROWN_FIRST) and not _A_CHILD_S & set(left.split()):
                 left = f"kids {left}"
     elif youngest >= _GROWN_FROM and a_gift:
         left = " ".join(_GROWN_UP.get(word, word) for word in left.split())
@@ -273,6 +272,21 @@ def said_ages(text: str) -> tuple[int, int | None] | None:
 @lru_cache(maxsize=16384)
 def _ages_in(title: str, *texts: str) -> tuple[int, int | None] | None:
     return said_ages(f"{title}. {product_description_text(dict(zip(DESCRIPTION_KEYS, texts)), title=title)}")
+
+
+# A console's game says its age by its number alone: "LEGO Harry Potter Collection 1-7 Years" and "Rock of Ages 3" are names.
+_ITS_NUMBER_RE = re.compile(r"(?<!\w)pegi(?: age)?(?: rating)?:? ?(3|7|12|16|18)(?!\d)", re.IGNORECASE)
+
+
+def _is_a_console_s(kind: str | None) -> bool:
+    concept = get_product_concepts_by_id().get(str(kind or ""))
+    return concept is not None and "video_game" in (concept.concept_id, *concept.broader)
+
+
+def _number_of(product: Any) -> tuple[int, int | None] | None:
+    raw = product.raw if isinstance(product.raw, dict) else {}
+    found = _ITS_NUMBER_RE.search(f"{product.title} {raw.get('description') or ''}")
+    return (int(found[1]) * _YEAR, _GROWN) if found else None
 
 
 def _ages_of(product: Any) -> tuple[int, int | None] | None:
@@ -391,7 +405,7 @@ def fit_for_the_child(products: list[Any]) -> list[Any]:
     if asked.youngest is None:
         return products
     products = [product for product in products if not asked.is_the_other_s(str(product.title or ""))]
-    said = [_ages_of(product) for product in products]
+    said = [(_number_of if _is_a_console_s(kind) else _ages_of)(product) for product in products]
     only_what_says_so = asked.youngest < _SMALL_BEFORE and (kind is None or _is_played_with(kind))
     small = (_A_BABY_S_RE if asked.youngest < _YEAR else _for_the_smallest()) if only_what_says_so else None
     suited = [
@@ -400,7 +414,8 @@ def fit_for_the_child(products: list[Any]) -> list[Any]:
         if asked.suits(ages) or (small is not None and ages is None and small.search(str(product.title or "")))
     ]
     asked.suited.update((str(product.provider_key or "").strip(), str(product.provider_product_id or "").strip()) for product in suited)
-    if only_what_says_so or len(suited) >= _ENOUGH:
+    # One thing in six colours, each a row of its own with the same words, is one.
+    if only_what_says_so or len({str((product.raw if isinstance(product.raw, dict) else {}).get("description") or product.title) for product in suited}) >= _ENOUGH:
         return suited
     return [product for product, ages in zip(products, said) if asked.may_be_for(ages)]
 
