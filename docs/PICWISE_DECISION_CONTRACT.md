@@ -971,9 +971,17 @@ could not ask well, "vitamins" showed perfume, and "quilt cover" and "car cover"
     four times as many: "super mario" had opened with one pair of shoes, listed in seventy sizes, before its twelve games. A kind of whose products
     fewer than one in ten say a word of the search is not offered ("super mario 3 hat": 456 hats, one of them Mario's); and a number that nothing
     of the name has is left out and said so: "super mario 3" shows what "super mario" does, and "could not match: 3".
+51. **For whom, by their age** (`picwise_search.ages`): "toys for 3 year old", "lego 8+", "gifts for 40 year old man" are asked as they were typed, and where
+    the titles found do not say that age, without it, with the note "could not match: 3 year old". A child's age is then asked of what each shop says of
+    its product ("Ages 3+", "not suitable for children under 36 months"), in months: where four different things or more say that they suit it, those are
+    the answer; else what is for older children, or for younger ones alone, is left out. Under three, of a toy or of what is of no known kind, only what
+    says that it is for one so small is shown: a small part may be swallowed. A console's game says its age by its PEGI number alone. A toy "for girls" is
+    none for a boy, nor the other way round; what is made in a child's size beside the grown-ups' (a bike, a scooter, a helmet, a life jacket) is a child's
+    by its own words, or it is no answer to "kids bike". A pet's age, a drink's, a car's, an anniversary, the age of a size ("football kit age 9-10") and a
+    number of players are no child's.
 
 Pinned by `tests/test_picwise_everyday_words.py` (37 too), `tests/test_picwise_first_cards.py`, `tests/test_picwise_whom_it_is_for.py` and
-`tests/test_picwise_strict_kind_reading.py`; 24 to 27, 38, 39, 41 to 43, 45, 46, 48 and 49 by `tests/test_picwise_words_of_30_december.py`, 40, 44, 47 and 50 by `tests/test_picwise_several_kinds.py`, 28 to 30 by
+`tests/test_picwise_strict_kind_reading.py`; 51 by `tests/test_picwise_ages.py`, 24 to 27, 38, 39, 41 to 43, 45, 46, 48 and 49 by `tests/test_picwise_words_of_30_december.py`, 40, 44, 47 and 50 by `tests/test_picwise_several_kinds.py`, 28 to 30 by
 `tests/test_picwise_sizes_in_a_search.py`, 31, 33 and 34 by `tests/test_picwise_what_is_said_of_it.py`, 35 by `tests/test_picwise_own_names.py`, 36 by `tests/test_picwise_shoes_by_model.py`, 32 by
 `tests/test_picwise_shop_talk.py`.
 

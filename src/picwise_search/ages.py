@@ -222,7 +222,13 @@ _FROM_RES = (
     re.compile(rf"\bfrom {_N} ?(months?|mths?)\b"),
     re.compile(rf"(?<![\w.]){_N}[ -]?{_U}[ -]olds?\b"),
 )
-_FROM_BIRTH_RE = re.compile(r"\b(?:from|since) (?:birth|newborn)\b|\b(?:birth|newborn) ?\+|(?<![\w.])0 ?(?:m|months?) ?\+")
+# A painted dragon's spikes "begin to develop right from birth": said of its story, no welcome.
+_FROM_BIRTH_RE = re.compile(
+    r"\b(?:suitable|safe|recommended|designed|ideal|perfect|used?|ages?|aged|gift)\b[^.;!?]{0,40}?\bfrom (?:birth|newborn)\b"
+    r"|\bfrom (?:birth|newborn) ?(?:\+|up\b|onwards\b|and (?:up|over|above)\b|to\b)|\b(?:birth|newborn) ?\+|(?<![\w.])0 ?(?:m|months?) ?\+"
+)
+_BIRTH_TO_RE = re.compile(r"\b(?:birth|newborn) (?:up )?to(?= \d)")
+_NOT_FROM_BIRTH_RE = re.compile(rf"{_NOT}\bfrom (?:birth|newborn)\b")
 _WORDS = {**_IN_WORDS, "fourteen": 14, "sixteen": 16, "eighteen": 18}
 _A_NUMBER_SAID_RE = re.compile(rf"\b({'|'.join(_WORDS)})(?=[ -](?:years?|yrs?|months?|mths?)\b)")
 _GROWN = 18 * _YEAR
@@ -240,7 +246,7 @@ def said_ages(text: str) -> tuple[int, int | None] | None:
     "Ages 8+. Not suitable for children under 36 months"."""
     said = " ".join(str(text or "")[:_MOST_READ].lower().replace("\u2013", "-").replace("\u2014", "-").replace("\u2019", "'").split())
     said = _A_NUMBER_SAID_RE.sub(lambda found: str(_WORDS[found[1]]), said)
-    said = said.replace("all ages", " ")
+    said = _BIRTH_TO_RE.sub("0 months to", said.replace("all ages", " "))
     youngest, oldest = [], []
     for pattern in _NOT_FOR_THE_YOUNGER_RES:
         for found in pattern.finditer(said):
@@ -261,7 +267,7 @@ def said_ages(text: str) -> tuple[int, int | None] | None:
             first = _in_months(found[1], found[2])
             if first <= _GROWN:
                 youngest.append(first)
-    if _FROM_BIRTH_RE.search(said):
+    if _FROM_BIRTH_RE.search(_NOT_FROM_BIRTH_RE.sub(" . ", said)):
         youngest.append(0)
     if not youngest:
         return None
@@ -281,6 +287,13 @@ _ITS_NUMBER_RE = re.compile(r"(?<!\w)pegi(?: age)?(?: rating)?:? ?(3|7|12|16|18)
 def _is_a_console_s(kind: str | None) -> bool:
     concept = get_product_concepts_by_id().get(str(kind or ""))
     return concept is not None and "video_game" in (concept.concept_id, *concept.broader)
+
+
+def _is_a_game_of_a_console(product: Any) -> bool:
+    """By the kinds the catalogue read of it: a search of no known kind ("harry potter for 3 year old") finds games among its toys."""
+    from picwise_providers.search_selection import _product_concepts, _product_search_fields
+
+    return any(_is_a_console_s(kind) for kind in _product_concepts(product, _product_search_fields(product)))
 
 
 def _number_of(product: Any) -> tuple[int, int | None] | None:
@@ -405,14 +418,15 @@ def fit_for_the_child(products: list[Any]) -> list[Any]:
     if asked.youngest is None:
         return products
     products = [product for product in products if not asked.is_the_other_s(str(product.title or ""))]
-    said = [(_number_of if _is_a_console_s(kind) else _ages_of)(product) for product in products]
+    of_a_console = [_is_a_console_s(kind) or (kind is None and _is_a_game_of_a_console(product)) for product in products]
+    said = [(_number_of if its else _ages_of)(product) for product, its in zip(products, of_a_console)]
     only_what_says_so = asked.youngest < _SMALL_BEFORE and (kind is None or _is_played_with(kind))
-    # "My First Gran Turismo" is a console's game still.
-    small = (_A_BABY_S_RE if asked.youngest < _YEAR else _for_the_smallest()) if only_what_says_so and not _is_a_console_s(kind) else None
+    small = (_A_BABY_S_RE if asked.youngest < _YEAR else _for_the_smallest()) if only_what_says_so else None
     suited = [
         product
-        for product, ages in zip(products, said)
-        if asked.suits(ages) or (small is not None and ages is None and small.search(str(product.title or "")))
+        for product, ages, its in zip(products, said, of_a_console)
+        # "My First Gran Turismo" is a console's game still.
+        if asked.suits(ages) or (small is not None and ages is None and not its and small.search(str(product.title or "")))
     ]
     asked.suited.update((str(product.provider_key or "").strip(), str(product.provider_product_id or "").strip()) for product in suited)
     # One thing in six colours, each a row of its own with the same words, is one.

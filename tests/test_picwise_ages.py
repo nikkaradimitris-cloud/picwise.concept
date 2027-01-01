@@ -26,8 +26,8 @@ def _read(query: str):
     return without_an_age(normalize_understanding_text(with_its_ages_in_words(query)))
 
 
-def _thing(title: str, text: str = "") -> SimpleNamespace:
-    return SimpleNamespace(title=title, raw={"description": text}, provider_key="feed", provider_product_id=title)
+def _thing(title: str, text: str = "", shelf: str = "") -> SimpleNamespace:
+    return SimpleNamespace(title=title, raw={"description": text}, provider_key="feed", provider_product_id=title, brand="", category_text=shelf)
 
 
 class TheAgeOfASearchTests(unittest.TestCase):
@@ -96,6 +96,7 @@ class TheAgeAShopSaysTests(unittest.TestCase):
             ("For children aged 5 to 7", (60, 95)), ("Suitable for children 6 years+", (72, None)), ("Recommended from 18 months+", (18, None)),
             ("Warning: not for children under 3 years", (36, None)), ("LEGO for 10+ years old", (120, None)), ("Not suitable for children under 10 months", (10, None)),
             ("Suitable for 36 months and over. Not suitable for children under three: small parts.", (36, None)), ("Suitable from birth", (0, None)),
+            ("A soft bear, safe for use from birth", (0, None)), ("From birth onwards", (0, None)), ("Ages: from birth to 3 years", (0, 47)), ("For babies, newborn up to 18 months", (0, 18)),
             ("Not suitable for under 3s", (36, None)), ("Not suitable for children aged 0-3 years", (36, None)), ("Ages 10-99", (120, None)), ("Ages 8+, 2-4 players", (96, None)),
             ("age 6-12m", (6, 12)), ("12-36 months", (12, 36)), ("18m+ toy", (18, None)), ("for 3 Year Old Girls", (36, None)),
             ("Not recommended for children under 3, may contain small parts", (36, None)), ("age rating: 10+ dimensions", (120, None)), ("Ages" + " " * 5000 + "8+", (96, None)),
@@ -107,6 +108,7 @@ class TheAgeAShopSaysTests(unittest.TestCase):
         for text in ("Over 80 years of history", "With a 5 year guarantee", "A soft bear", "Made for over 10 years in Britain", "We have been making toys for over 15 years", "3 m cable",
                      "10 x 12 cm, 3 years of fun", "In stock in 3 to 5 days", "Made in 1995. Age old story", "2-10+ players", "Fun for all ages, 2-4 players", "Control distance: 10-15 m.",
                      # What lasts so long, or is for anyone under five, does not say that it suits a baby.
+                     "Its spikes begin to develop right from birth. All dragons hatch from eggs", "Not suitable from birth", "This seat is not recommended for use from birth",
                      "Stays soft for up to 6 months", "Battery lasts for up to 2 years", "Perfect for children under 5 years", ""):
             with self.subTest(text=text):
                 self.assertIsNone(said_ages(text))
@@ -140,6 +142,10 @@ class AChildSAnswerTests(unittest.TestCase):
         named, rated = [_thing("Rock of Ages 3"), _thing("Harry Potter Collection 1-7 Years")], [_thing("Farm", "PEGI 3"), _thing("War", "Rated PEGI 18.")]
         self.assertEqual(self._fit("video games for 6 year old", [*named, *rated], "video games"), [*named, rated[0]])
         self.assertEqual(self._fit("video games for 1 year old", [*named, *rated, _thing("My First Gran Turismo")], "video games"), [])
+        # And where the search is of no known kind, by what the product is.
+        on_a_console = [_thing("Harry Potter Collection 1-7 Years - PlayStation 4", shelf="Video games"), _thing("My First Gran Turismo - PS5", "PEGI 3", "Video games")]
+        bear = _thing("Harry Potter Soft Toy", "Ages 1+")
+        self.assertEqual(self._fit("harry potter for 1 year old", [*on_a_console, bear], "harry potter"), [bear])
         # What is for the younger alone is no answer either.
         self.assertEqual(self._fit("toys for 8 year old", [_thing("Rattle", "Ages 1-3 years"), *silent]), silent)
         for query in ("toys", "gifts for 40 year old man"):
