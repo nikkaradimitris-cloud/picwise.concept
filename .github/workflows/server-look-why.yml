@@ -2,7 +2,7 @@
 # minutes. The site's code (old) and a branch's (new, `ref:` below) read the same searches, written in the last step. Nothing on the
 # server changes; the copy holds the shops' links: never printed, removed at the end. The repository is public: counts and titles only.
 #
-# Run: 2027-01-01 11:12 Athens: pages with no Recommended, tyres of no car, cabinets among the sideboards
+# Run: 2027-01-01 11:20 Athens: how the new kinds read the strays, and the Recommended of every other page
 name: Why a search answers so (read-only)
 on:
   push:
@@ -93,18 +93,15 @@ jobs:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
-          ref: claude/search-mends-2-jan
+          ref: look/kinds-3-jan
           path: new
       - name: The searches asked
         env:
           PICWISE_PREPARED_CATALOGUE_FILE: ${{ runner.temp }}/look/catalogue.json.gz
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
-          (cd new && python3 ../deployment/server/look_undecided.py black-jumpers red-t-shirts webcams jumpers)
-          (cd new && python3 ../deployment/server/look_kind_titles.py tyres "^(?!.*[0-9]{3}/[0-9]{2})")
-          (cd new && python3 ../deployment/server/look_kind_titles.py sideboard "cabinet|cupboard|unit")
-          (cd new && python3 ../deployment/server/look_kind_titles.py chair "chaise|daybed|bench|ottoman|stool|lounger")
-          (cd new && python3 ../deployment/server/look_kind_titles.py lamp "reading (corner|nook|room|area|space)")
+          (cd new && python3 ../deployment/server/look_rows.py "sofa and chaise" "tall cabinet|glazed doors" "chaise" "reading (corner|nook|room|area)" "(front|rear) wheel" "panel stand|ceiling panel" "driving force|racing (simulator|system)|formula wheel|race wheel" "garden storage .*box" "connect 4|[(]dvd[)]|interactive whiteboard")
+          (cd new && python3 ../deployment/server/look_recommended.py all)
       - name: Remove the copies
         if: always()
         run: rm -rf "$RUNNER_TEMP/look"
