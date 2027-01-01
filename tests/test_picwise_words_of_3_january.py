@@ -121,6 +121,42 @@ class OnAnotherThingsShelfTests(unittest.TestCase):
         self.assertNotIn("garden_furniture", _kinds("4ft PP Garden Storage Deck Box Large Outdoor Grey/Black", garden, "Garden Furniture"))
         self.assertIn("garden_furniture", _kinds("Testa Garden Bench with Garden Storage Box", garden, "Garden Furniture"))
 
+    def test_a_quads_tyre_is_no_cars(self) -> None:
+        shelf = "Vehicles & Parts > Vehicle Parts & Accessories > Motor Vehicle Parts > Motor Vehicle Wheel Systems > Motor Vehicle Tyres"
+        for title in ("Testa M301 Bighorn 3.0 26x9.00 D14 47M", "Testa C 9209 All Trak ( 25x10.00-12 TL 38J Rear wheel )", "Testa Mud-Terrain T/A KM 3 30x10.00 R14 81M", "Testa K3211 18x8.50 D8 29J"):
+            with self.subTest(title=title):
+                self.assertEqual(_kinds(title, shelf, "Tyres"), {"quad_tyres"})
+        for title in ("Testa Open Country M/T 31x10.50 R15 109P", "Testa MT-764 Bighorn rwl 27x8.50 R14 95Q", "Testa Van CW-25 ( 145 R12C 86/84N )", "Testa EcoContact 6 205/55 R16 91V"):
+            with self.subTest(title=title):
+                self.assertEqual(_kinds(title, shelf, "Tyres"), {"tyres"})
+        self.assertEqual(understand_product_query("quad bike tyres").concept_id, "quad_tyres")
+        self.assertEqual(understand_product_query("mud terrain tyres").concept_id, "tyres")
+
+
+class WhatIsSaidOfARoomTests(_Found):
+    def test_a_chaise_is_lain_on(self) -> None:
+        shop = _shop(tuple((title, "Furniture > Chairs", "Chairs") for title in (
+            "Testa Corduroy Chaise Lounge with Natural Wooden Frame", "Testa Grey Velvet Left Arm Chaise Longue", "Testa Velvet Accent Chair", "Testa Oak Chair", "Testb Linen Armchair",
+        )))
+        self.finds(shop, "chair", "Accent Chair", "Oak Chair", "Armchair")
+        self.finds(shop, "chaise longue", "Chaise")
+        self.finds(shop, "chaise lounge", "Chaise")
+        self.assertIn("sofa", _kinds("L-Shaped Sofa and Chaise Lounge Set with Wooden Legs - Blue", "Furniture > Chairs", "Chairs"))
+
+    def test_a_cabinet_among_the_sideboards(self) -> None:
+        shelf = "Furniture > Cabinets & Storage > Buffets & Sideboards"
+        self.assertIn("storage_cabinet", _kinds("Testa Grey and Champagne Finish 2 Door Tall Cabinet", shelf, "Sideboards"))
+        self.assertIn("display_cabinet", _kinds("Testa Stone Finish Cabinet with Glazed Doors", shelf, "Sideboards"))
+        for title in ("Testa 3 Door 3 Drawer Sideboard Black Storage Cabinet Living Room", "Testa Black Mango Wood 1 Door and 4 Drawer Cabinet"):
+            with self.subTest(title=title):
+                self.assertIn("sideboard", _kinds(title, shelf, "Sideboards"))
+
+    def test_a_corner_to_read_in_is_no_lamp_to_read_by(self) -> None:
+        shop = _shop(tuple((title, "Home & Garden > Lighting > Lamps", "Lighting") for title in (
+            "Testa Woven Rattan Pendant Light for Dining Room, Reading Corner & Bedroom", "Testa Brass Reading Lamp", "Testa LED Reading Light Black", "Testa Floor Lamp with Reading Arm",
+        )))
+        self.finds(shop, "reading lamp", "Reading Lamp", "Reading Light", "Reading Arm")
+
 
 if __name__ == "__main__":
     unittest.main()

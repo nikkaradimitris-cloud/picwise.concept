@@ -358,7 +358,7 @@ def work_out_page(
         key=lambda row: (-row.fall_pence / (row.fall_pence + 100 * row.amount), row.amount),
     )
     grouped_by, groups = groups_by_fact(said, kind)
-    loads, speeds, mark = marks_of(title for title, _price in said) if kind in {"tyres", "motorcycle_tyres"} else ((), (), "")
+    loads, speeds, mark = marks_of(title for title, _price in said) if kind in {"tyres", "motorcycle_tyres", "quad_tyres"} else ((), (), "")
     owned = _owned(shops)
     return CategoryFacts(
         slug=page.slug,

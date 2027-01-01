@@ -1993,6 +1993,11 @@ _A_STORAGE_ARCH_RE = re.compile(r"(?<!\w)(?:storage arch|(?:bike|storage) tent)(
 # A motorcycle's tyre a shop files with the cars': "M/C", "Scooter" and a cross-ply size ("100/90 D19") say so,
 # and two of the three cheapest "19 inch tyres" were such (2026-12-26).
 _A_MOTORCYCLE_S_TYRE_RE = re.compile(r"(?<!\w)(?:m/c|scooter|\d{2,3}/\d{2,3}\s?d\s?\d{2})(?!\w)", flags=re.IGNORECASE)
+# A quad's or a mower's, filed there too, by its size: two whole numbers of inches on a rim of 14 or less, "26x9.00 D14", "25x10.00-12". The
+# page "Mud terrain tyres" recommended one (1 January 2027). A 4x4's says the half of an inch: "31x10.50 R15", "27x8.50 R14".
+_A_QUAD_S_TYRE_RE = re.compile(
+    r"(?<!\w)\d{2}x\d{1,2}(?:(?:\.00?)?\s?-?\s?[dr]?\s?(?:[6-9]|1[0-4])|\.\d{1,2}\s?-?\s?[dr]?\s?(?:[6-9]|1[0-2]))(?![\w.])", flags=re.IGNORECASE
+)
 # A stool a shop files with the chairs, named so before what it has or is for, no chair in its title.
 # What stands beside a parasol, has a hole for one, or hangs from one: a table, a lounge set, a heater.
 _BESIDE_A_PARASOL_RE = re.compile(
@@ -2090,6 +2095,8 @@ def annotate_product_concepts(product_type: str, category: str, title: str) -> f
         return frozenset({UNCERTAIN_MARKER})
     if "tyres" in kinds and "motorcycle_tyres" not in kinds and _A_MOTORCYCLE_S_TYRE_RE.search(title):
         kinds = kinds - {"tyres"} | {"motorcycle_tyres"}
+    if kinds & {"tyres", "motorcycle_tyres"} and _A_QUAD_S_TYRE_RE.search(title):
+        kinds = kinds - {"tyres", "motorcycle_tyres"} | {"quad_tyres"}
     if kinds == {"chair"} and _A_STOOL_RE.match(title):
         kinds = frozenset({"stool"})
     return _with_context_markers(_as_its_title_says(kinds, as_written), category, title, product_type)
@@ -2159,6 +2166,10 @@ _TOLD_APART = _told_apart(
     ("spanner", r"(?<!\w)(?:torque (?:multiplier|handle)s?|shear wrench)(?!\w)", ""),
     ("spanner", r"(?<!\w)tap wrench(?!\w)", "tap_wrench"),
     ("ratchet", r"(?<!\w)torque wrench set(?!\w)", "torque_wrench"),
+    # A sofa with its chaise among the chairs; what stands tall, or shows through glass, among the sideboards.
+    ("chair", r"(?<!\w)sofa (?:and|&) chaise(?!\w)", "sofa"),
+    ("sideboard", r"(?<!\w)tall cabinets?(?!\w)", "storage_cabinet"),
+    ("sideboard", r"(?<!\w)cabinets? with glazed doors?(?!\w)", "display_cabinet"),
     # A light on a shelf of chairs: "600x600 Backlit Ceiling Panel 28W 3000K".
     ("chair", r"(?<!\w)ceiling panels?(?!\w)", "lamp"),
     # What holds a car's door while it is painted, filed with the guns that dry it.

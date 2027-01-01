@@ -1586,6 +1586,8 @@ _NOT_MEANT_BY: dict[str, frozenset[str]] = {
     # A hand on a handle turns a bolt by its flats: "spanner" recommended a torque wrench, among 76 of them and 67 for pipes (1 January 2027).
     "spanner": frozenset({"torque_wrench", "pipe_wrench", "strap_wrench", "oil_filter_wrench", "basin_wrench", "tap_wrench", "wheel_wrench"}),
     "ratchet": frozenset({"cordless_ratchet"}),
+    # Lain on, not sat at: "chair" recommended one.
+    "chair": frozenset({"chaise_longue"}),
 }
 # A name of the broader kind that means every one of them, typed alone: each of those is a wrench, and none is a spanner.
 _MEANS_EVERY_ONE: dict[str, frozenset[str]] = {"spanner": frozenset({"wrench", "wrenches"})}
@@ -1900,6 +1902,8 @@ _NOT_THEN: dict[str, tuple[str, frozenset[str]]] = {
     "soft": ("quilted|cool|touch|finish|covers?|knit|sprung", frozenset({"mattress"})),
     "medium": ("firm|soft", frozenset({"mattress"})),
     "black": ("friday", frozenset()),
+    # "Rattan Pendant Light for Dining Room, Reading Corner & Bedroom", 15 of the 43 of the page "Reading lamps", and its Recommended.
+    "reading": ("corners?|nooks?|rooms?|areas?|spaces?|chairs?", frozenset({"lamp"})),
     # "Boys Lie" is a women's label: its cap was the Recommended of "boys hat" (the live site, 28 December 2026).
     **{word: ("lie", frozenset()) for word in _ASK_FOR_A_CHILDS},
     **NOT_OF_IT,
@@ -1935,7 +1939,7 @@ _SCOPES = (_FILTER_FIELDS, _KIND_PHRASE_FIELDS, _TITLE_ALONE, _BRAND_ALONE, _ITS
 # The kinds whose titles say a model and a size, hardly ever their own name: a word typed before the name
 # is one of the title's ("suv tyres", "studded tyres"), never the name of a part of the kind. So with games, whose
 # titles are their names ("dark souls ps5", "call of duty xbox").
-_NAMED_BY_A_MODEL = frozenset({"tyres", "motorcycle_tyres", *GAMES_KINDS})
+_NAMED_BY_A_MODEL = frozenset({"tyres", "motorcycle_tyres", "quad_tyres", *GAMES_KINDS})
 
 
 @dataclass(frozen=True)
@@ -2119,7 +2123,7 @@ _COUNTED_PARTS = frozenset(
     game games set sets pair pairs hob hobs head heads arm arms leg legs plug plugs socket sockets tone tones
     """.split()
 )
-_TYRES = frozenset({"tyres", "motorcycle_tyres"})
+_TYRES = frozenset({"tyres", "motorcycle_tyres", "quad_tyres"})
 _MOST_IN_A_SET = 24
 # The units a buyer leaves out: "60 cooker hood", "55 tv", "16 kettlebell", "sauvage 100".
 _UNITS_LEFT_OUT = "cm|mm|inch|kg|g|ml|l|ct|w|v|gb|tb|hz|tog"
@@ -4800,7 +4804,7 @@ def _known_kind_counts(rows: list[tuple[ProviderProduct, dict[str, str]]]) -> di
 # A search's last word names what it is for only where one in so many of the products that say every word of it is that thing.
 _A_LINE = 4
 # A tyre's title says its maker, its line and its size, and nothing else: "pilot sport", "ice guard".
-_TOLD_BY_THEIR_LINE = frozenset({"tyres", "motorcycle_tyres"})
+_TOLD_BY_THEIR_LINE = frozenset({"tyres", "motorcycle_tyres", "quad_tyres"})
 
 
 # What a shop adds to a maker's name: "New Balance Golf", "The North Face".
