@@ -2,7 +2,7 @@
 # minutes. The site's code (old) and a branch's (new, `ref:` below) read the same searches, written in the last step. Nothing on the
 # server changes; the copy holds the shops' links: never printed, removed at the end. The repository is public: counts and titles only.
 #
-# Run: 2027-01-01 05:12 Athens: the searches one word makes unsure, and what other things they are answered with
+# Run: 2027-01-01 05:29 Athens: the same searches, after the words of an unsure one have to stand together
 name: Why a search answers so (read-only)
 on:
   push:
