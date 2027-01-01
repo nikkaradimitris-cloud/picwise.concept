@@ -198,6 +198,7 @@ car_phone_holder|PH||car phone holder,car phone mount,phone holder|βάση κι
 smartwatch|PH|watch|smartwatch,smartwatches,smart watch,fitness tracker,fitness trackers,~apple watch,~apple watches,fitness watch,fitness watches,~fitbit,~fitbits,smart watches|έξυπνο ρολόι,έξυπνα ρολόγια
 laptop|CO||laptop,laptops,notebook computer,notebook computers,~macbook,~macbooks,~mac book,~mac books,~chromebook,~chromebooks|λάπτοπ,φορητός υπολογιστής,φορητοί υπολογιστές,φορητό
 desktop_pc|CO||desktop pc,desktop pcs,desktop computer,desktop computers,workstation,workstations,~desktop,~pc,~computer,~computers|υπολογιστής,υπολογιστές,σταθερός υπολογιστής,κομπιούτερ,σταθμός εργασίας,σταθμοί εργασίας
+barebone_pc|CO|desktop_pc|barebone pc,barebone pcs,barebones pc,barebones pcs,barebone,barebones,barebone mini pc,barebones mini pc|υπολογιστής barebone
 monitor|CO||monitor,monitors,computer monitor,computer monitors,pc monitor,pc monitors,pc screen,pc screens,computer screen,computer screens,~screen|οθόνη υπολογιστή,οθόνες υπολογιστή,οθόνη,οθόνες,μόνιτορ
 monitor_arm|CO||monitor arm,monitor arms,monitor mount,monitor mounts,monitor stand,monitor stands,monitor riser,monitor risers,monitor bracket,monitor brackets|βραχίονας οθόνης,βάση οθόνης
 printer|CO||printer,printers,multifunction printer,multifunction printers,all in one printer|εκτυπωτής,εκτυπωτές,πολυμηχάνημα,πολυμηχανήματα

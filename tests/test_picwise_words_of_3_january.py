@@ -113,6 +113,16 @@ class OnAnotherThingsShelfTests(unittest.TestCase):
                 self.assertIn("racing_wheel", _kinds(title, shelf, "Game Controllers"))
         self.assertNotIn("racing_wheel", _kinds("Testa Wireless Game Controller Racing Green", shelf, "Game Controllers"))
 
+    def test_a_computer_without_its_memory(self) -> None:
+        shelf = "Electronics > Computers > Desktop Computers"
+        self.assertEqual(_kinds("Testa 90AR00M2 PC/workstation barebone Black N150 3.6 GHz", shelf, "PCs"), {"desktop_pc", "barebone_pc"})
+        self.assertEqual(_kinds("Testa OptiPlex 7020 Tower Desktop PC - Core i5, 16GB, 512GB SSD", shelf, "PCs"), {"desktop_pc"})
+        shop = _shop((("Testa DeskMini B760 Barebone Compact Mini PC", shelf, "PCs"), ("Testb OptiPlex 7020 Tower Desktop PC - Core i5, 16GB, 512GB SSD", shelf, "PCs"), ("Testc Neo Mini PC - Core i5, 16GB, 512GB SSD", shelf, "PCs")))
+        for query, words in (("desktop pc", ("OptiPlex", "Neo")), ("mini pc", ("Neo",)), ("barebone pc", ("Barebone",))):
+            with self.subTest(query=query):
+                answer = select_provider_products_for_query(query, shop, shown=12)
+                self.assertEqual({product.title for product in answer.selected_products}, {product.title for product in shop if any(word in product.title for word in words)})
+
     def test_what_else_a_shop_files_there(self) -> None:
         puzzles, garden = "Toys & Games > Puzzles > Jigsaw Puzzles", "Furniture > Outdoor Furniture"
         self.assertNotIn("jigsaw_puzzle", _kinds("Testa Weekend of Champions - Night Two (DVD)", puzzles, "Jigsaw Puzzles"))

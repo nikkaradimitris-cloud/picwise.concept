@@ -1587,6 +1587,7 @@ _NOT_MEANT_BY: dict[str, frozenset[str]] = {
     "spanner": frozenset({"torque_wrench", "pipe_wrench", "strap_wrench", "oil_filter_wrench", "basin_wrench", "tap_wrench", "wheel_wrench"}),
     "ratchet": frozenset({"cordless_ratchet"}),
     "mattress": frozenset({"caravan_mattress"}),
+    "desktop_pc": frozenset({"barebone_pc"}),
     # Lain on, not sat at: "chair" recommended one.
     "chair": frozenset({"chaise_longue"}),
 }

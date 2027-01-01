@@ -2183,6 +2183,8 @@ _TOLD_APART = _told_apart(
     ("jigsaw_puzzle", r"(?<!\w)(?:four in a row|connect 4)(?!\w)", "board_game"),
     ("jigsaw_puzzle", r"(?<!\w)(?:dvd|blu-?ray)(?!\w)", ""),
     ("television", r"(?<!\w)interactive whiteboard(?!\w)", ""),
+    # A computer without its memory and its disk, the three cheapest of the page "Desktop PCs".
+    ("desktop_pc", r"(?<!\w)barebones?(?!\w)", "barebone_pc"),
     # A box for a garden's tools is nothing to sit on or eat at; a bench with one under its seat is.
     ("garden_furniture", r"\A(?!.*(?<!\w)(?:bench|seat(?:er|ing)?|sofa|table|chair|stool)(?!\w)).*(?<!\w)garden storage (?:\w+ )?box(?!\w)", ""),
 )
