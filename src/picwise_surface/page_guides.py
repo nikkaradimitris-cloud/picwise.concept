@@ -1111,6 +1111,79 @@ GUIDES: dict[str, Guide] = {
         read_at="Printful and Gymshark",
         read_on=_READ_2027,
     ),
+    "trousers": Guide(
+        heading="Men\u2019s trouser sizes in inches and in centimetres",
+        says="Trousers are sold by the waist in inches, or by a letter. Measure round your waist where you wear them.",
+        head=("Size", "Waist", "In cm"),
+        rows=(
+            ("XS", "28\u201330 in", "71\u201376 cm"),
+            ("S", "30\u201332 in", "76\u201381 cm"),
+            ("M", "33\u201335 in", "84\u201389 cm"),
+            ("L", "36\u201339 in", "92\u201399 cm"),
+            ("XL", "40\u201342 in", "102\u2013107 cm"),
+        ),
+        then="The leg is measured on its inside: short is 30 in (76 cm), regular 32 in (81 cm), long 34 in (86 cm). Shops differ a little: see the "
+        "chart on the shop\u2019s page.",
+        read_at="Primark and ASOS",
+        figures=True,
+        read_on=_READ_2027,
+        not_for=("womens-trousers", "womens-joggers", "womens-shorts"),
+    ),
+    "floor-lamps": Guide(
+        heading="How tall a floor lamp should be",
+        says="Sit down where the lamp will stand. To read by, the bottom of the shade should be level with your eyes or a little above them.",
+        head=("What", "How much"),
+        rows=(
+            ("Most floor lamps, without the shade", "About 160 cm"),
+            ("Small ones, without the shade", "About 100 cm"),
+            ("What the shade adds", "About 40 cm"),
+            ("A shade in proportion", "A quarter of the height up to the bulb"),
+        ),
+        then="Under a low ceiling a very tall lamp looks out of proportion. For a living room take a bulb of 2,700K to 3,000K, a warm white.",
+        read_at="Pooky and Jim Lawrence",
+        read_on=_READ_2027,
+    ),
+    "spanners": Guide(
+        heading="Which spanner fits which bolt",
+        says="The M number of a bolt is how thick its thread is, in millimetres. A spanner is sold by the width of the head it grips, and that is more.",
+        head=("Bolt", "Spanner"),
+        rows=(
+            ("M4", "7 mm"), ("M5", "8 mm"), ("M6", "10 mm"), ("M8", "13 mm"), ("M10", "16 or 17 mm"), ("M12", "18 or 19 mm"), ("M16", "24 mm"), ("M20", "30 mm"),
+        ),
+        then="Of two sizes, the smaller fits bolts made to the newer standard (ISO), the larger those of the older one (DIN). Both are still sold.",
+        read_at="Rapid Electronics and Heamar",
+        figures=True,
+        read_on=_READ_2027,
+        not_for=("adjustable-spanners",),
+    ),
+    "angle-grinders": Guide(
+        heading="115, 125 or 230 mm: which angle grinder to buy",
+        says="The size is that of its disc. A larger one cuts deeper, and is heavier, slower and less precise.",
+        head=("Disc", "Cuts to", "What for"),
+        rows=(
+            ("115 mm", "30 mm", "Trimming, sharpening, small areas"),
+            ("125 mm", "38 mm", "Regular small jobs, cutting and sanding metal"),
+            ("230 mm", "70 mm", "Brick, masonry, dense metal"),
+        ),
+        then="Hold it with both hands, leave its guard on and wear goggles. Take a disc made for what you cut: the wrong one can shatter.",
+        read_at="Screwfix and Toolstation",
+        read_on=_READ_2027,
+    ),
+    "screwdrivers": Guide(
+        heading="Which screwdriver fits which screw",
+        says="Look into the head of the screw. Phillips and Pozidriv are both a cross and not the same: each slips in the other\u2019s screws.",
+        head=("In the screw\u2019s head", "Screwdriver"),
+        rows=(
+            ("One straight slot", "Slotted, or flat"),
+            ("A cross", "Phillips"),
+            ("A cross with fine lines between its arms", "Pozidriv (PZ)"),
+            ("A star of six points", "Torx, by its number: T20"),
+            ("A hole of six sides", "Hex"),
+        ),
+        then="For work near electricity take one marked VDE: it is tested for up to 1,000 volts. Turn the power off all the same.",
+        read_at="Screwfix and Toolstation",
+        read_on=_READ_2027,
+    ),
     "video-games": Guide(
         heading="What the PEGI number on a game means",
         says="It is the youngest age a game is meant for. A UK shop may not sell one marked 12, 16 or 18 to a child who is younger.",
@@ -1143,7 +1216,7 @@ def guide_of(slug: str) -> Guide | None:
 # Kinds whose question another kind's guide answers: a sweatshirt is of a hoodie's cloth.
 _ANSWERED_AT = {
     "sweatshirts": "hoodies", "polo-shirts": "t-shirts", "quarter-zips": "t-shirts", "track-tops": "t-shirts", "end-tables": "side-tables",
-    "nesting-tables": "side-tables", "huggie-earrings": "hoop-earrings",
+    "nesting-tables": "side-tables", "huggie-earrings": "hoop-earrings", "joggers": "trousers", "shorts": "trousers",
 }
 
 
