@@ -201,6 +201,17 @@ class WhatStandsOutdoorsIsTheGardensTests(_Found):
         self.assertNotIn("garden_furniture", annotate_product_concepts("Furniture Covers", "", "Waterproof Outdoor Sofa Cover 3 Seater"))
         self.assertNotIn("garden_furniture", annotate_product_concepts("Table Tennis Tables", "Sporting Goods > Indoor Games > Table Tennis", "Testa Outdoor Table Tennis Table"))
 
+    def test_what_a_shop_files_among_the_houses_chairs(self) -> None:
+        # Google's shelf says "Chairs", the title a garden's: of no sure kind until 1 January 2027, and in no answer.
+        for shelf, title, kind in (
+            ("Furniture > Chairs", "Pack of 2 Folding Reclining Garden Outdoor Chairs", "garden_furniture"), ("Furniture > Chairs", "Folding Garden Chair", "garden_furniture"),
+            ("Furniture > Tables > Kitchen & Dining Tables", "Testa Outdoor Dining Table", "garden_furniture"), ("Furniture > Sofas", "Rattan Garden Sofa", "garden_furniture"),
+            ("Furniture > Chairs", "4x Padded Folding Chairs For Indoor and Outdoor", "chair"), ("Furniture > Benches", "Testa Hallway Bench", "bench"),
+            ("Furniture > Tables > Accent Tables", "Testa Oak Console Table", "table"),
+        ):
+            with self.subTest(title=title):
+                self.assertIn(kind, annotate_product_concepts("", shelf, title))
+
     def test_its_make_and_shape_may_be_said_between(self) -> None:
         for query, words in (("outdoor folding chair", ("folding", "chair")), ("garden round table", ("round", "table")), ("garden 3 seater bench", ("3", "seater", "bench")), ("outdoor corner bench", ("corner", "bench"))):
             with self.subTest(query=query):
