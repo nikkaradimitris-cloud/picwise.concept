@@ -12,7 +12,7 @@ from __future__ import annotations
 
 OF_THE_HOUSE = frozenset(
     """
-    sofa sofa_bed chair office_chair nursing_chair kneeling_chair high_chair bed cot headboard mid_sleeper high_sleeper table game_table desk
+    sofa sofa_bed chair chaise_longue office_chair nursing_chair kneeling_chair high_chair bed cot headboard mid_sleeper high_sleeper table game_table desk
     bedside_table wardrobe sideboard chest_of_drawers stool step_stool footstool bench shelving wall_shelf bookcase display_cabinet
     storage_cabinet filing_cabinet bathroom_cabinet tv_stand bedroom_set blanket_box shoe_storage coat_stand coat_hook room_divider mirror
     photo_frame lamp lampshade ceiling_fan candle_holder curtain_rail garden_furniture garden_shed pergola garden_arch gazebo trellis fence

@@ -581,6 +581,8 @@ _SEARCH_SAYS = _FOR_WHOM + _rules(
     (r"(?<!\w)concrete mixer(s?)(?!\w)", r"cement mixer\1"),
     # Records; dumbbells, floors and Funko's figures say what is made of it.
     (r"\Avinyls?\Z", "vinyl records"),
+    # What holds trousers up; a wheel's brace is asked for by its whole name.
+    (r"\Abraces\Z", "clip on braces"),
     (r"(?<!\w)love ?seats?(?!\w)", "2 seater sofa"),
     (r"(?<!\w)electric fires?(?!\w)", "electric fireplace"),
     (r"(?<!\w)hall (tables?|consoles?)(?!\w)", r"hallway \1"),

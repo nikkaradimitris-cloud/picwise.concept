@@ -141,7 +141,7 @@ office_chair|FU|chair|office chair,office chairs,computer chair,computer chairs,
 kneeling_chair|FU|chair|kneeling chair,kneeling chairs,kneeling stool,kneeling stools,posture chair,posture chairs|καρέκλα γονατίσματος
 nursing_chair|FU|chair|nursing chair,nursing chairs,nursery chair,nursery chairs,glider chair,glider chairs,breastfeeding chair,breastfeeding chairs|πολυθρόνα θηλασμού
 chair|FU||chair,chairs,armchair,armchairs,recliner,recliners,accent chair,accent chairs|καρέκλα,καρέκλες
-chaise_longue|FU|chair|chaise longue,chaise longues,chaise lounge,chaise lounges,~chaise,~chaises|σεζλόνγκ εσωτερικού χώρου,ανάκλιντρο
+chaise_longue|FU|chair|chaise longue,chaise longues,chaise lounge,chaise lounges|σεζλόνγκ εσωτερικού χώρου,ανάκλιντρο
 desk|FU||desk,desks,computer desk,office desk,computer table,computer tables,study table,study tables,writing table,writing tables,~bureau,~bureaus|γραφείο υπολογιστή,γραφεία υπολογιστή,γραφείο,γραφεία
 sofa|FU||sofa,sofas,couch,settee|καναπές,καναπέδες
 sofa_bed|FU|sofa|sofa bed,sofa beds,chair bed,chair beds,chairbed,chairbeds,~futon,~futons|καναπές κρεβάτι,καναπέδες κρεβάτι
@@ -151,7 +151,7 @@ mid_sleeper|FU|bed|mid sleeper,mid sleepers,midsleeper,midsleepers,mid sleeper b
 high_sleeper|FU|bed|high sleeper,high sleepers,highsleeper,highsleepers,high sleeper bed,high sleeper beds,highsleeper bed,highsleeper beds,loft bed,loft beds|κρεβάτι σοφίτα
 mattress|FU||mattress,mattresses|στρώμα,στρώματα
 caravan_mattress|FU|mattress|caravan mattress,caravan mattresses,static caravan mattress,static caravan mattresses,campervan mattress,campervan mattresses,motorhome mattress,motorhome mattresses,boat mattress,boat mattresses,truck mattress,truck mattresses,lorry mattress,lorry mattresses|στρώμα τροχόσπιτου,στρώματα τροχόσπιτου,στρώμα φορτηγού,στρώμα σκάφους
-mattress_topper|FU||mattress topper,mattress toppers,foam topper,foam toppers,memory foam topper,memory foam toppers,bed topper,bed toppers|ανώστρωμα,ανωστρώματα
+mattress_topper|FU||mattress topper,mattress toppers,caravan mattress topper,caravan mattress toppers,foam topper,foam toppers,memory foam topper,memory foam toppers,bed topper,bed toppers|ανώστρωμα,ανωστρώματα
 wardrobe|FU||wardrobe,wardrobes,armoire,armoires,~closet,~closets,wardrobe cabinet,wardrobe cabinets,wardrobe storage cabinet,wardrobe storage cabinets|ντουλάπα,ντουλάπες
 shelving|FU||shelving unit,shelving units,shelf,shelves,shelving|ραφιέρα,ραφιέρες,ράφι,ράφια
 wall_shelf|FU|shelving|wall shelf,wall shelves,floating shelf,floating shelves,picture ledge,picture ledges,wall mounted shelf,wall mounted shelves|ράφι τοίχου,ράφια τοίχου
@@ -330,7 +330,7 @@ screwdriver|HT||screwdriver,screwdrivers|κατσαβίδι
 screwdriver_set|HT|screwdriver|screwdriver set,screwdriver sets|σετ κατσαβίδια,σετ κατσαβιδιών,κατσαβίδια
 socket_set|HT||socket set,socket sets,ratchet set,~spark plug socket,~spark plug sockets|καρυδάκια,σετ καρυδάκια,κασετίνα καρυδάκια
 spanner|HT||spanner,spanners,wrench,wrenches|γερμανοπολύγωνο,γερμανοπολύγωνα,γαλλικό κλειδί
-torque_wrench|HT|spanner|torque wrench,torque wrenches,torque spanner,torque spanners|δυναμόκλειδο,δυναμόκλειδα
+torque_wrench|HT|spanner|torque wrench,torque wrenches,torque spanner,torque spanners,wheel nut torque wrench,wheel torque wrench,lug nut torque wrench|δυναμόκλειδο,δυναμόκλειδα
 pipe_wrench|HT|spanner|pipe wrench,pipe wrenches,stillson wrench,stillson wrenches,stillson pipe wrench,stillson pipe wrenches,~stillson,~stillsons,stilson wrench,stilson pipe wrench|σωληνοκάβουρας,σωληνοκάβουρες
 strap_wrench|HT|spanner|strap wrench,strap wrenches,chain wrench,chain wrenches|ιμαντόκλειδο,αλυσόκλειδο
 oil_filter_wrench|HT|spanner|oil filter wrench,oil filter wrenches,filter wrench,filter wrenches,oil filter swivel wrench|φιλτρόκλειδο,φιλτρόκλειδα
@@ -340,7 +340,7 @@ wheel_wrench|HT|spanner|wheel wrench,wheel wrenches,lug wrench,lug wrenches,whee
 pliers|HT||pliers,~plier,~mole grips,~mole grip,~mole wrench,~vise grips,~vise grip,~locking plier,crimping tool,crimping tools,crimping pliers,~crimper,~crimpers|πένσα,πένσες,μυτοτσίμπιδο
 hammer|HT||hammer,hammers,mallet,mallets,rubber mallet,rubber mallets,sledge hammer,sledge hammers,sledgehammer,sledgehammers,claw hammer,claw hammers,club hammer,club hammers|σφυρί,σφυριά
 ratchet|HT||~ratchet,~ratchets,ratchet handle,ratchet handles,socket ratchet,socket ratchets|καστάνια,καστάνιες
-cordless_ratchet|PT|ratchet|cordless ratchet,cordless ratchets,cordless ratchet wrench,cordless ratchet wrenches,air ratchet,air ratchets,air ratchet wrench,air ratchet wrenches,power ratchet,power ratchets|καστάνια μπαταρίας,καστάνιες μπαταρίας,καστάνια αέρος,καστάνιες αέρος
+cordless_ratchet|PT|ratchet,spanner|cordless ratchet,cordless ratchets,cordless ratchet wrench,cordless ratchet wrenches,air ratchet,air ratchets,air ratchet wrench,air ratchet wrenches,power ratchet,power ratchets|καστάνια μπαταρίας,καστάνιες μπαταρίας,καστάνια αέρος,καστάνιες αέρος
 breaker_bar|HT||breaker bar,breaker bars|μανέλα καρυδάκια
 pry_bar|HT||pry bar,pry bars,pry bar set,pry bar sets,crowbar,crowbars,crow bar,crow bars,wrecking bar,wrecking bars|λοστός,λοστοί
 tap_and_die|HT||tap and die set,tap and die sets,tap die set,tap die sets,tap and die,taps and dies,thread tap,thread taps,thread tap set,thread tap sets,threading die,threading dies,die nut,die nuts,split die,split dies,tap and split die set|κολαούζα,κολαούζο,φιλιέρες
@@ -1049,7 +1049,8 @@ drill | drill driver: driver; combi drill: combi; impact drill: impact; hammer d
 rotary_hammer | sds drill: sds; demolition hammer: demolition
 sander | orbital sander: orbital; belt sander: belt
 strap_wrench | strap wrench: strap; chain wrench: chain
-caravan_mattress | truck mattress: truck; lorry mattress: truck
+caravan_mattress | caravan mattress: caravan; static caravan mattress: caravan; campervan mattress: campervan; motorhome mattress: motorhome; boat mattress: boat; truck mattress: truck; lorry mattress: lorry
+pipe_wrench | stillson; stillson wrench: stillson; stillson pipe wrench: stillson
 cordless_ratchet | cordless ratchet: cordless; cordless ratchet wrench: cordless; air ratchet: air; air ratchet wrench: air
 laser_level | cross line laser: cross; line laser level: line; rotary laser level: rotary; rotation laser level: rotation
 hand_saw | pruning saw: pruning; hacksaw; hack saw: hacksaw

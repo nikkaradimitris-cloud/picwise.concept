@@ -94,9 +94,13 @@ def first_colours(text: str) -> str:
 
 
 _A_SHADE = rf"(?:[a-z]+ )?(?:{'|'.join(sorted(_SHADES, key=len, reverse=True))})"
-# "Mocha, Grey & Beige", "beige and grey"; not "black/white", which is of two colours at once.
-_COMES_IN_RE = re.compile(rf"(?<![\w-]){_A_SHADE}(?:\s*,\s*{_A_SHADE})*\s*(?:,|&|(?<=\s)and(?=\s))\s*{_A_SHADE}(?![\w-])")
+# "Sofa \u2013 Mocha, Grey & Beige Living Room Seating": what a part of the title opens with, after the thing's name. "Navy & White Striped T-Shirt" is
+# of two colours at once, and so is "black/white".
+_COMES_IN_RE = re.compile(
+    rf"(?P<before>\s[-\u2013\u2014|]\s+)(?P<list>{_A_SHADE}(?:\s*,\s*{_A_SHADE})*\s*(?:,|&|(?<=\s)and(?=\s))\s*{_A_SHADE})(?![\w-])"
+)
 _THE_LAST_PART_RE = re.compile(r"\A(.*\S)\s+[-\u2013\u2014|]\s+(\S.*)\Z", flags=re.DOTALL)
+_SAID_OF_A_SHADE = frozenset("dark light deep pale bright soft warm off mid jet baby royal sky steel stone".split())
 
 
 @lru_cache(maxsize=16384)
@@ -109,13 +113,14 @@ def without_the_colours_it_comes_in(title: str) -> str:
     parts = _THE_LAST_PART_RE.match(title)
     if parts is None:
         return title
-    own = parts[2].split("/")[0].strip()
-    if not _names_a_colour(own):
+    own = re.findall(r"[a-z]+", parts[2].split("/")[0])
+    # A colour and nothing else: "- gold legs" says what the legs are.
+    if not own or not _SHADES.intersection(own) or not all(word in _SHADES or word in _SAID_OF_A_SHADE for word in own):
         return title
     listed = _COMES_IN_RE.search(parts[1])
-    if listed is None or _SHADES.isdisjoint(set(re.findall(r"[a-z]+", own)) & set(re.findall(r"[a-z]+", listed[0]))):
+    if listed is None or not _SHADES.intersection(own) & set(re.findall(r"[a-z]+", listed["list"])):
         return title
-    return f"{title[: listed.start()]} {title[listed.end() :]}"
+    return f"{title[: listed.start('list')]}{title[listed.end('list') :].lstrip()}"
 
 
 @lru_cache(maxsize=8192)

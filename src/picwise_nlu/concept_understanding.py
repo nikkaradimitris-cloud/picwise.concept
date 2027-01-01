@@ -1994,11 +1994,20 @@ _A_STORAGE_ARCH_RE = re.compile(r"(?<!\w)(?:storage arch|(?:bike|storage) tent)(
 # and two of the three cheapest "19 inch tyres" were such (2026-12-26).
 # And so does the wheel it is for: of 353 tyres that say it none is a car's.
 _A_MOTORCYCLE_S_TYRE_RE = re.compile(r"(?<!\w)(?:m/c|scooter|(?:front|rear) wheel|\d{2,3}/\d{2,3}\s?d\s?\d{2})(?!\w)", flags=re.IGNORECASE)
-# A quad's or a mower's, filed there too, by its size: two whole numbers of inches on a rim of 14 or less, "26x9.00 D14", "25x10.00-12". The
-# page "Mud terrain tyres" recommended one (1 January 2027). A 4x4's says the half of an inch: "31x10.50 R15", "27x8.50 R14".
-_A_QUAD_S_TYRE_RE = re.compile(
-    r"(?<!\w)\d{2}x\d{1,2}(?:(?:\.00?)?\s?-?\s?[dr]?\s?(?:[6-9]|1[0-4])|\.\d{1,2}\s?-?\s?[dr]?\s?(?:[6-9]|1[0-2]))(?![\w.])", flags=re.IGNORECASE
-)
+# A quad's or a mower's, filed there too, by its size: two whole numbers of inches on a rim of 14 or less, "26x9.00 D14", "25x10.00-12", or any on
+# one of 12 or less. The page "Mud terrain tyres" recommended one (1 January 2027). A 4x4's says the half of an inch, "31x10.50 R15", "27x8.50
+# R14"; and "7.50x16" and "205/55x16" are a width and a rim.
+_A_QUAD_S_TYRE_RE = re.compile(r"(?<![\d./])(?:\d{2})\s?x\s?\d{1,2}(?P<half>\.\d{1,2})?\s?(?:-|[dr]|\s)\s?(?P<rim>\d{1,2})(?![\w./])", flags=re.IGNORECASE)
+
+
+def _a_quads_tyre(title: str) -> bool:
+    size = _A_QUAD_S_TYRE_RE.search(title)
+    if size is None:
+        return False
+    whole = float(size.group("half") or 0) == 0
+    return 5 < int(size.group("rim")) <= (14 if whole else 12)
+
+
 # A stool a shop files with the chairs, named so before what it has or is for, no chair in its title.
 # What stands beside a parasol, has a hole for one, or hangs from one: a table, a lounge set, a heater.
 _BESIDE_A_PARASOL_RE = re.compile(
@@ -2096,7 +2105,7 @@ def annotate_product_concepts(product_type: str, category: str, title: str) -> f
         return frozenset({UNCERTAIN_MARKER})
     if "tyres" in kinds and "motorcycle_tyres" not in kinds and _A_MOTORCYCLE_S_TYRE_RE.search(title):
         kinds = kinds - {"tyres"} | {"motorcycle_tyres"}
-    if kinds & {"tyres", "motorcycle_tyres"} and _A_QUAD_S_TYRE_RE.search(title):
+    if kinds & {"tyres", "motorcycle_tyres"} and _a_quads_tyre(title):
         kinds = kinds - {"tyres", "motorcycle_tyres"} | {"quad_tyres"}
     if kinds == {"chair"} and _A_STOOL_RE.match(title):
         kinds = frozenset({"stool"})
@@ -2121,7 +2130,10 @@ def _told_apart(*rows: tuple[str, str, str]) -> tuple[tuple[str, re.Pattern[str]
 
 
 # Two things on one shelf that a title tells apart: the kind it was read as, the words, and what it is ("" where no kind here is it;
-# with "+", what it is besides).
+# `_NONE_KNOWN` where it is a thing of another name, still found by its words; with "+", what it is besides).
+_NONE_KNOWN = "-"
+# What turns by a motor or by air.
+_DRIVEN = r"cordless|brushless|air|pneumatic|\d+(?:\.\d+)?v"
 # From the quality meter's wrong cards of the week to 28 December 2026.
 _TOLD_APART = _told_apart(
     # "Bell Birthstone Pendant Charm", 24 of them among the cheapest of "necklace"; "Bow Hoop Earrings - Charms Only (No Hoops)".
@@ -2163,30 +2175,35 @@ _TOLD_APART = _told_apart(
     # its other wrenches have of their own: `product_concepts`).
     ("spanner", r"(?<!\w)high[- ]torque wrench(?!\w)", "impact_wrench"),
     ("spanner", r"(?<!\w)impact driver ?/ ?wrench(?!\w)", "impact_driver"),
-    ("spanner", r"(?<!\w)(?:cordless|air|pneumatic)(?!\w).*(?<!\w)ratchet (?:wrench|spanner)(?!\w)", "cordless_ratchet"),
-    ("spanner", r"(?<!\w)(?:torque (?:multiplier|handle)s?|shear wrench)(?!\w)", ""),
-    ("spanner", r"(?<!\w)tap wrench(?!\w)", "tap_wrench"),
+    ("spanner", rf"(?<!\w)(?:{_DRIVEN}).*(?<!\w)ratchet(?:ing)? (?:wrench|spanner)(?!\w)", "cordless_ratchet"),
     ("ratchet", r"(?<!\w)torque wrench set(?!\w)", "torque_wrench"),
+    ("ratchet", rf"(?<!\w)(?:{_DRIVEN})(?!\w)", "cordless_ratchet"),
+    ("spanner", r"(?<!\w)(?:torque (?:multiplier|handle)s?|shear wrench)(?!\w)", _NONE_KNOWN),
+    ("spanner", r"(?<!\w)filter (?:\w+ ){1,2}wrench(?!\w)", "oil_filter_wrench"),
+    ("spanner", r"(?<!\w)basin (?:\w+ )wrench(?!\w)", "basin_wrench"),
+    ("spanner", r"(?<!\w)tap wrench(?!\w)", "tap_wrench"),
     # A sofa with its chaise among the chairs; what stands tall, or shows through glass, among the sideboards.
     ("chair", r"(?<!\w)sofa (?:and|&) chaise(?!\w)", "sofa"),
-    ("sideboard", r"(?<!\w)tall cabinets?(?!\w)", "storage_cabinet"),
-    ("sideboard", r"(?<!\w)cabinets? with glazed doors?(?!\w)", "display_cabinet"),
+    ("sideboard", r"\A(?!.*(?<!\w)sideboards?(?!\w)).*(?<!\w)tall cabinets?(?!\w)", "storage_cabinet"),
+    ("sideboard", r"\A(?!.*(?<!\w)sideboards?(?!\w)).*(?<!\w)cabinets? with glazed doors?(?!\w)", "display_cabinet"),
     # Made for a caravan, a boat or a lorry's cab, or cut to a shape of one's own: 700 of the 1,863 mattresses, and the Recommended of the pages
-    # "Super king mattresses" and "Reflex foam mattresses" ("Cut Out Gradual Curve Corner - Any Size up to Super King").
-    ("mattress", r"(?<!\w)(?:caravans?|motorhomes?|camper ?vans?|boats?|trucks?|lorr(?:y|ies)|any size up to|cut ?outs?|corner cut off)(?!\w)", "caravan_mattress"),
+    # "Super king mattresses" and "Reflex foam mattresses" ("Cut Out Gradual Curve Corner - Any Size up to Super King"). Said of the mattress
+    # itself, before its name: one "ideal for bunks, caravans and guest beds" is anybody's, and a fire truck is a child's bed.
+    ("mattress", r"(?<!\w)(?:caravans?|motorhomes?|camper ?vans?|boats?|lorr(?:y|ies)|(?<!fire )trucks?)(?! beds?(?!\w))(?!\w)(?:[^\w|]+[\w\"]+){0,7}?[^\w|]+mattress(?:es)?(?!\w)"
+                 r"|(?<!\w)(?:any size up to|cut ?outs?|corner cut off)(?!\w)", "caravan_mattress"),
     # A light on a shelf of chairs: "600x600 Backlit Ceiling Panel 28W 3000K".
     ("chair", r"(?<!\w)ceiling panels?(?!\w)", "lamp"),
     # What holds a car's door while it is painted, filed with the guns that dry it.
-    ("heat_gun", r"(?<!\w)panel stands?(?!\w)", ""),
-    # A wheel for racing by its maker's name of it ("G29 Driving Force"), filed with the controllers of a few pounds.
-    ("game_controller", r"(?<!\w)(?:rac(?:e|ing) wheels?|formula wheel|driving force|racing (?:simulator|system)|wheel (?:and|&) pedals?)(?!\w)", "racing_wheel"),
+    ("heat_gun", r"(?<!\w)panel stands?(?!\w)", _NONE_KNOWN),
+    # A wheel for racing by its maker's name of it ("G29 Driving Force"), filed with the controllers of a few pounds; not what is for one.
+    ("game_controller", r"\A(?!.*(?<!\w)(?:bags?|cases?|covers?|seats?|cockpits?|stands?|mounts?|plates?|for)(?!\w))"
+                        r".*(?<!\w)(?:rac(?:e|ing) wheels?|formula wheel|driving force|racing (?:simulator|system)|wheel (?:and|&) pedals?)(?!\w)", "racing_wheel"),
     ("jigsaw_puzzle", r"(?<!\w)(?:four in a row|connect 4)(?!\w)", "board_game"),
     ("jigsaw_puzzle", r"(?<!\w)(?:dvd|blu-?ray)(?!\w)", ""),
-    ("television", r"(?<!\w)interactive whiteboard(?!\w)", ""),
     # A computer without its memory and its disk, the three cheapest of the page "Desktop PCs".
     ("desktop_pc", r"(?<!\w)barebones?(?!\w)", "barebone_pc"),
     # A box for a garden's tools is nothing to sit on or eat at; a bench with one under its seat is.
-    ("garden_furniture", r"\A(?!.*(?<!\w)(?:bench|seat(?:er|ing)?|sofa|table|chair|stool)(?!\w)).*(?<!\w)garden storage (?:\w+ )?box(?!\w)", ""),
+    ("garden_furniture", r"\A(?!.*(?<!\w)(?:bench|seat(?:er|ing)?|sofa|table|chair|stool)(?!\w)).*(?<!\w)garden storage (?:\w+ )?box(?!\w)", _NONE_KNOWN),
 )
 _A_LEGO_SET_RE = re.compile(r"\s*lego\s+(?!compatible)", flags=re.IGNORECASE)
 
@@ -2205,6 +2222,8 @@ def _as_its_title_says(kinds: frozenset[str], title: str) -> frozenset[str]:
         return (kinds - {"game_controller"}) | {"flight_stick"}
     said = next((kind for among, words, kind in _TOLD_APART if among in kinds and words.search(title)), None)
     if said is not None:
+        if said == _NONE_KNOWN:
+            return frozenset()
         told = frozenset(broader_concepts(said.rstrip("+"))) if said else frozenset({UNCERTAIN_MARKER})
         return kinds | told if said.endswith("+") else told
     if "jacket" in kinds and re.search(r"(?<!\w)crew(?:[- ]?neck)? fleece(?!\w)", title, flags=re.IGNORECASE):
@@ -4567,6 +4586,12 @@ def _names_a_kind(text: str) -> bool:
     return any(not span.weak for span in _concepts_in_text(text))
 
 
+def _last_kind_named(text: str) -> str:
+    """The kind the last name in a text is of: "torque wrench" a torque wrench, "wrench" a spanner; "" for none."""
+    spans = [span for span in _concepts_in_text(text) if not span.weak]
+    return str(max(spans, key=lambda span: (span.end, -span.start)).concept_id) if spans else ""
+
+
 def _one_for_another_named(query: str) -> str:
     """A normalised search of one thing for another in the order shops name it: a "stand for tv" is a "tv stand", a "rack for shoes" a "shoe
     rack", a "strap for apple watch" an "apple watch strap", none of them a television, a pair of shoes or a watch. What is named by
@@ -4576,6 +4601,10 @@ def _one_for_another_named(query: str) -> str:
         return query
     said, thing, whose = match.group("said"), match.group("thing"), match.group("whose").split()
     if thing in _NO_THING:
+        return query
+    named, alone = _last_kind_named(f"{said}{thing}"), _last_kind_named(thing)
+    if named and alone and named != alone:
+        # "Torque wrench for wheel nuts": its own name says which wrench it is, whatever it is for.
         return query
     one = english_other_number(whose[-1]) or ""
     if len(one) >= len(whose[-1]):

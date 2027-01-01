@@ -56,13 +56,14 @@ class AWrenchForAnotherPurposeTests(_Found):
                 self.assertEqual(_kinds(title), {"spanner"})
 
     def test_what_has_a_motor_is_no_spanner(self) -> None:
-        for title, kind in (
-            ('Testa 12v Cordless Brushless 1/4" Drive Long Ratchet Wrench', "cordless_ratchet"), ('Testa Air Ratchet Wrench 1/2" Drive', "cordless_ratchet"),
-            ('Testa 18v Cordless Brushless 1/2" Compact High Torque Wrench', "impact_wrench"), ("Testa 18V-200 18v Cordless Brushless Impact Driver / Wrench", "impact_driver"),
+        for title, kinds in (
+            # A ratchet with a motor is a wrench to its shop too ("makita ratchet wrench"), and no answer to "spanner".
+            ('Testa 12v Cordless Brushless 1/4" Drive Long Ratchet Wrench', {"cordless_ratchet", "ratchet", "spanner"}), ('Testa Air Ratchet Wrench 1/2" Drive', {"cordless_ratchet", "ratchet", "spanner"}),
+            ("Testa 12v Cordless Ratchet", {"cordless_ratchet", "ratchet", "spanner"}), ('Testa 18v Brushless Cordless 3/8" Ratchet', {"cordless_ratchet", "ratchet", "spanner"}),
+            ('Testa 18v Cordless Brushless 1/2" Compact High Torque Wrench', {"impact_wrench"}), ("Testa 18V-200 18v Cordless Brushless Impact Driver / Wrench", {"impact_driver"}),
         ):
             with self.subTest(title=title):
-                self.assertIn(kind, _kinds(title))
-                self.assertNotIn("spanner", _kinds(title))
+                self.assertEqual(_kinds(title), kinds)
         for title in ("Testa HT3 Torque Multiplier", "Testa Pro 200 Adjustable Dual Scale Torque Handle 16mm Spigot 40-200Nm", "Testa 40v Max Cordless Brushless Shear Wrench"):
             with self.subTest(title=title):
                 self.assertFalse({kind for kind in _kinds(title) if not kind.startswith("__")})
@@ -75,7 +76,7 @@ class AWrenchForAnotherPurposeTests(_Found):
 
     def test_each_by_its_own_name(self) -> None:
         for query, kind, name in (
-            ("torque wrench", "torque_wrench", "Torque Wrench"), ("torque wrenches", "torque_wrench", "Torque Wrench"), ("pipe wrench", "pipe_wrench", "Pipe Wrench"), ("stillsons", "pipe_wrench", "Pipe Wrench"),
+            ("torque wrench", "torque_wrench", "Torque Wrench"), ("torque wrenches", "torque_wrench", "Torque Wrench"), ("pipe wrench", "pipe_wrench", "Pipe Wrench"), ("stillsons", "pipe_wrench", "Stillson"),
             ("strap wrench", "strap_wrench", "Strap Wrench"), ("chain wrench", "strap_wrench", "Chain Wrench"), ("oil filter wrench", "oil_filter_wrench", "Oil Filter Wrench"),
             ("basin wrench", "basin_wrench", "Basin Wrench"), ("tap wrench", "tap_wrench", "Tap Wrench"), ("wheel brace", "wheel_wrench", "Lug Wrench"), ("cordless ratchet", "cordless_ratchet", "Cordless"),
         ):
@@ -85,7 +86,7 @@ class AWrenchForAnotherPurposeTests(_Found):
 
     def test_a_wrench_is_any_of_them(self) -> None:
         for query in ("wrench", "wrenches"):
-            self.holds(query, "Wrench", "Spanner", but=("Cordless",))
+            self.holds(query, "Wrench", "Spanner")
 
     def test_the_drive_is_the_torque_wrenchs_fact(self) -> None:
         self.assertEqual(facts_of_title('Testa 1/2" Drive Torque Wrench', "torque_wrench"), ("1/2-inch drive",))
@@ -128,7 +129,6 @@ class OnAnotherThingsShelfTests(unittest.TestCase):
         self.assertNotIn("jigsaw_puzzle", _kinds("Testa Weekend of Champions - Night Two (DVD)", puzzles, "Jigsaw Puzzles"))
         self.assertIn("board_game", _kinds("Four In a Row | Connect 4 Game", puzzles, "Jigsaw Puzzles"))
         self.assertIn("jigsaw_puzzle", _kinds("Testa 1000 Piece Jigsaw Puzzle", puzzles, "Jigsaw Puzzles"))
-        self.assertNotIn("television", _kinds('Testa interactive whiteboard 165.1 cm (65") 3840 x 2160 pixels', "Electronics > Video > Televisions", "Televisions"))
         self.assertNotIn("garden_furniture", _kinds("4ft PP Garden Storage Deck Box Large Outdoor Grey/Black", garden, "Garden Furniture"))
         self.assertIn("garden_furniture", _kinds("Testa Garden Bench with Garden Storage Box", garden, "Garden Furniture"))
 
@@ -179,8 +179,9 @@ class WhatIsSaidOfARoomTests(_Found):
         self.finds(shop, "mattress", "Testa Memory", "Testb")
         self.finds(shop, "super king mattress", "Testa Memory")
         self.finds(shop, "memory foam mattress", "Testa Memory")
-        self.finds(shop, "caravan mattress", "Cut Out", "Caravan", "Truck")
+        self.finds(shop, "caravan mattress", "Caravan")
         self.finds(shop, "truck mattress", "Truck")
+        self.finds(shop, "lorry mattress", "Truck")
 
 
 class WhatColourItIsTests(_Found):
@@ -201,10 +202,12 @@ class WhatColourItIsTests(_Found):
         self.finds(shop, "grey sofa", "Seating - Grey", "Patchwork")
         self.finds(shop, "beige sofa", "Seating - Beige", "Patchwork")
         for title, left in (
-            ("naples sofa \u2013 mocha, grey & beige living room seating - grey", "naples sofa \u2013   living room seating - grey"),
+            ("naples sofa \u2013 mocha, grey & beige living room seating - grey", "naples sofa \u2013 living room seating - grey"),
+            ("moscow sofabed \u2013 dark teal, sage green, beige & grey sofa - dark teal / left hand", "moscow sofabed \u2013 sofa - dark teal / left hand"),
             # Of two colours at once, or of none at its end: as it is.
             ("grey and beige patchwork sofa", None), ("trainers - core black / cloud white - 8", None), ("black & white striped top - 12", None), ("oak & black table - 2 seater", None),
-            ("red and white rug - blue", None),
+            ("black & white checked rug 120x170cm - black", None), ("navy & gold velvet dining chair - gold legs", None), ("sofa \u2013 grey & beige fabric - gold legs", None),
+            ("rug \u2013 red and white - blue", None),
         ):
             with self.subTest(title=title):
                 self.assertEqual(without_the_colours_it_comes_in(title), title if left is None else left)

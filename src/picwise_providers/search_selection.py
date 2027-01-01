@@ -1584,13 +1584,16 @@ _NOT_MEANT_BY: dict[str, frozenset[str]] = {
     "shelving": frozenset({"wall_shelf"}),
     "multi_tool": frozenset({"rotary_tool"}),
     # A hand on a handle turns a bolt by its flats: "spanner" recommended a torque wrench, among 76 of them and 67 for pipes (1 January 2027).
-    "spanner": frozenset({"torque_wrench", "pipe_wrench", "strap_wrench", "oil_filter_wrench", "basin_wrench", "tap_wrench", "wheel_wrench"}),
+    "spanner": frozenset({"torque_wrench", "pipe_wrench", "strap_wrench", "oil_filter_wrench", "basin_wrench", "tap_wrench", "wheel_wrench", "cordless_ratchet"}),
     "ratchet": frozenset({"cordless_ratchet"}),
     "mattress": frozenset({"caravan_mattress"}),
     "desktop_pc": frozenset({"barebone_pc"}),
     # Lain on, not sat at: "chair" recommended one.
     "chair": frozenset({"chaise_longue"}),
 }
+# Kinds apart that a plain word may still mean by a maker's name, a model or a size: "heidenau tyres" are a motorcycle's, "18x8.50-8 tyre" a mower's.
+# They answer as what is set apart does, when none of the kind itself does.
+_MAY_BE_MEANT: dict[str, tuple[str, ...]] = {"tyres": ("motorcycle_tyres", "quad_tyres")}
 # A name of the broader kind that means every one of them, typed alone: each of those is a wrench, and none is a spanner.
 _MEANS_EVERY_ONE: dict[str, frozenset[str]] = {"spanner": frozenset({"wrench", "wrenches"})}
 
@@ -1657,6 +1660,10 @@ _FILTER_WORD_ALIASES = {
     # A micro SD card is a "microSDHC" or "Micro SDXC" one in most titles.
     "microsd": ("micro", "microsdhc", "microsdxc"),
     "pouffe": ("pouf", "poufs", "pouffes"),
+    # A "Stilson Pipe Wrench", as half the shops write his name; what a lorry's cab has is a "truck mattress", a camper's a motorhome's.
+    "stillson": ("stilson",),
+    "lorry": ("truck",),
+    "campervan": ("motorhome", "camper van"),
     # A bar stool is a "barstool" in a title, a sun lounger a "sunlounger".
     "bar": ("barstool", "barstools"),
     "lounger": ("sunlounger", "sunloungers"),
@@ -1893,7 +1900,10 @@ _NOT_AFTER = {
     "firm": ("medium",),
 }
 # The white a light gives is none of its own: "LED Downlight 12W Cool White in Black" was the Recommended of "White downlights" (1 January 2027).
-_WHITE_LIGHT = ("cool", "warm", "daylight", "day", "natural", "neutral", "soft", "bright")
+# "Soft white" and "natural white" are a shade's or a base's own.
+_WHITE_LIGHT = ("cool", "warm", "daylight", "day", "neutral")
+# Of these the light is all there is to be white.
+_LIGHT_ALONE = frozenset({"strip", "strips", "tape", "rope", "string", "fairy", "bulb", "bulbs"})
 _GIVE_LIGHT = frozenset({"lamp", "ceiling_fan", "torch", "head_torch", "work_light"})
 _BED_SIZES = frozenset({"single", "double", "king", "queen", "twin"})
 # What a title says right after a word and so says another thing with it: the "emerald cut" of a
@@ -2442,6 +2452,7 @@ def _filter_units(
     kind: str = "",
     colours_in_turn: bool = False,
     part_counted: tuple[str, str] = ("", ""),
+    named_as: tuple[str, ...] = (),
 ) -> tuple[_FilterUnit, ...]:
     """The search's filters as whole words, each found in a product's text or not.
 
@@ -2749,7 +2760,8 @@ def _filter_units(
         not_a_count = r"(?!\s+of\b)" if word in {"set", "sets"} else ""
         # A "double" is no "small double".
         # Nor is the white of a light a white lamp, unless the search says which white ("warm white wall light").
-        white_light = _WHITE_LIGHT if word == "white" and kind in _GIVE_LIGHT and not set(_WHITE_LIGHT) & set(filters) else ()
+        the_lights = word == "white" and kind in _GIVE_LIGHT and not (_LIGHT_ALONE | set(_WHITE_LIGHT)) & set(filters)
+        white_light = _WHITE_LIGHT if the_lights and _LIGHT_ALONE.isdisjoint(named_as) else ()
         other_size = "".join(rf"(?<!{before}[\s-])" for before in (*_NOT_AFTER.get(word, ()), *white_light))
         # "Oak" for "wooden", "navy" for "blue".
         own = own_names(word, kind, filters, kinds_worn())
@@ -3822,6 +3834,9 @@ def _select_products_for_concept(
                 fields, reading.feed_terms, concept_id
             ):
                 rows.append((product, fields))
+        if rows:
+            # Never in place of a kind that has none itself.
+            set_apart.extend((eligible[place], eligible_fields[place]) for other in _MAY_BE_MEANT.get(concept_id, ()) for place in index.by_kind.get(other) or ())
         return rows
 
     from . import category_scope
@@ -3912,6 +3927,7 @@ def _select_products_for_concept(
             part_counted=_part_counted(reading),
             kind=concept_id,
             colours_in_turn=in_turn,
+            named_as=tuple(reading.concept_words),
         )
 
     units = units_of()
