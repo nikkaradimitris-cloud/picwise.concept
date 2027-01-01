@@ -4664,6 +4664,9 @@ _SAID_IN_OTHER_WORDS = tuple(
             r"((?:tables?|sofas?|sets?|couch|bench|furniture)) (?:for|that seats?|seats?)(?: up to)? (\d{1,2}|two|four|six|eight|ten)"
             r"(?: people| persons?| adults| seats?)?(?! ?(?:years?|yrs?|months?|days?|x|in|cm|mm|inch|cars?))", r"\1 \2 seater",
         ),
+        # A mattress is a bed's: "single bed mattress" showed what says "Starlight Beds", a double. A "cot bed" is a size, and a "sofa bed" another bed.
+        (r"(single|double|king|queen|emperor|sized?|bunk|divan|ottoman|\dft\d?) beds? (mattress(?:es)?)", r"\1 \2"),
+        (r"\Abeds? (mattress(?:es)?)", r"\1"),
         # What a walker or a golfer calls "my waterproofs"; the one word alone describes ("waterproof speaker").
         ("waterproofs", "waterproof jacket"),
         # One thing by two names: a "sleeper chair" and a "pull out sofa" are sofa beds, "bathing suit" a swimsuit, "board shorts" swim shorts,

@@ -4112,6 +4112,8 @@ _SAID_OF_A_KIND = {
         ("hat", "sun bobble"),
         ("clamp", "quick grip"),
         ("tyres", " ".join(sorted(_ASKED_OF_ANY_TYRE))),
+        # A child's bed in the shape of one.
+        ("mattress", "truck car race tractor"),
     )
 }
 _SAID_AFTER_A_KIND = {"soldering_iron": frozenset({"kit", "kits"})}

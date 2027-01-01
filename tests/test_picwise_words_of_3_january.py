@@ -295,6 +295,20 @@ class WhatIsSaidOfARoomTests(_Found):
             with self.subTest(title=title):
                 self.assertEqual(_kinds(title, "Furniture > Beds & Accessories > Mattresses", ""), {kind})
 
+    def test_a_mattress_is_a_beds(self) -> None:
+        shop = _shop(tuple((title, "Furniture > Beds & Accessories > Mattresses", "") for title in (
+            "Testa Memory Foam Mattress - 4ft6 Double", "Testb Reflex Foam Double Mattress (135cm x 190cm)", "Testc Starlight Beds Sprung Mattress - Double", "Testd Pocket Mattress - Single 3ft",
+            "Testa Cot Bed Mattress 140 x 70cm", "Testb Folding Sofa Bed Mattress",
+        )))
+        self.finds(shop, "double bed mattress", "Double")
+        self.finds(shop, "single bed mattress", "Single")
+        self.finds(shop, "cot bed mattress", "Cot")
+        self.finds(shop, "sofa bed mattress", "Sofa")
+        for typed, filters in (("bed mattress", ()), ("king size bed mattress", ("king", "size")), ("bunk bed mattress", ("bunk",)), ("4ft6 bed mattress", ("4ft6",)), ("cot bed mattress", ("bed", "cot"))):
+            with self.subTest(typed=typed):
+                self.assertEqual(tuple(sorted(understand_product_query(typed).filters)), filters)
+        self.assertEqual(understand_product_query("double bed with mattress").concept_id, "bed")
+
 
 class WhatColourItIsTests(_Found):
     def test_the_white_of_a_light(self) -> None:
