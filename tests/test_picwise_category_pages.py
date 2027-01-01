@@ -1109,6 +1109,9 @@ class TheSitesOwnTreeTests(unittest.TestCase):
         for path, there in (
             (("furniture", "beds", "grey-ottoman-beds"), "beds"), (("fashion", "sweatshirts"), "hoodies"), (("fashion", "sweatshirts", "grey-sweatshirts"), "hoodies"),
             (("fashion", "polo-shirts", "black-polo-shirts"), "t-shirts"), (("fashion", "t-shirts", "mens-t-shirts"), "t-shirts"), (("tyres", "michelin-tyres"), "tyres"),
+            # An armchair is not chosen by a dining table's height, nor a stud by a hoop's width.
+            (("furniture", "chairs", "armchairs"), None), (("furniture", "chairs", "dining-chairs", "oak-dining-chairs"), "dining-chairs"),
+            (("jewellery-and-watches", "earrings", "stud-earrings"), None), (("jewellery-and-watches", "earrings", "huggie-earrings"), "hoop-earrings"),
             # A man's chest says nothing to a woman's T-shirt.
             (("fashion", "t-shirts", "womens-t-shirts"), None), (("furniture", "sideboards"), None), (("furniture",), None), ((), None),
         ):

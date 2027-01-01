@@ -22,6 +22,8 @@ from typing import Any
 from picwise_nlu.concept_understanding import understand_product_query
 from picwise_nlu.product_nouns import product_nouns, words_of as _words
 
+from .ages import child_asked_for
+
 # At most so many searches are tried for one page, about a tenth of a second each, and so many offered.
 _TRIED = 7
 _OFFERED = 5
@@ -212,7 +214,8 @@ def largest_kind_first(
     choose from, under `ask` or "What kind of ...?"; None when none has. `meant`: the searches are what people look for
     by a word of their own, not the names the products gave (`_is_offered`). `catalogue`: which one is asked, when known."""
     # Searches that are meant are the same whatever name asked for them: "home furniture" finds what "furniture" kept.
-    key = (catalogue, "" if meant else query, tuple(searches), low, high)
+    # What has something for a child of two is kept apart from what has something for anybody.
+    key = (catalogue, "" if meant else query, tuple(searches), low, high, child_asked_for())
     offered = _KEPT.get(key) if catalogue is not None else None
     first = resolve(offered[0]) if offered else None
     if offered is None or (first is not None and not _found(first)):

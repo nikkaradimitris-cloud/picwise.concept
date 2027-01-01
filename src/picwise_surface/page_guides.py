@@ -950,7 +950,8 @@ GUIDES: dict[str, Guide] = {
             ("91", "The most it can carry: 615 kg"),
             ("V", "The fastest it is made for: 149 mph"),
         ),
-        then="The first four have to match. Tyres of one size differ in the last two: each size\u2019s own page says what its tyres carry.",
+        then="The first four have to match. Of the last two take no less than the handbook gives: tyres of one size differ there, and each "
+        "size\u2019s own page says what its tyres carry.",
         read_at="Auto Express and Kwik Fit",
         read_on=_READ_2027,
     ),
@@ -971,8 +972,8 @@ GUIDES: dict[str, Guide] = {
         figures=True,
         read_on=_READ_2027,
     ),
-    "chairs": Guide(
-        heading="What height of chair goes with a dining table",
+    "dining-chairs": Guide(
+        heading="What height of dining chair goes with your table",
         says="Measure from the floor to the underside of the table\u2019s top and take away 25 to 30 cm. That is how high the seat should be, "
         "with room left for your legs.",
         head=("What", "How much"),
@@ -1000,17 +1001,17 @@ GUIDES: dict[str, Guide] = {
         read_at="Bensons for Beds and John Lewis",
         read_on=_READ_2027,
     ),
-    "tables": Guide(
-        heading="How high each kind of table should be",
-        says="A table is the right height when it meets what stands beside it. Measure the sofa, the bed or the chairs first.",
-        head=("Table", "Its height"),
+    "side-tables": Guide(
+        heading="How high a side table should be",
+        says="It should meet what stands beside it, so that you put a cup down without reaching up or bending over. Measure from the floor.",
+        head=("Where it stands", "Its height"),
         rows=(
-            ("Dining table", "74 to 76 cm"),
-            ("Side table beside a sofa", "Level with the sofa\u2019s arm, or within 5 cm of it"),
-            ("Side table beside a bed", "About level with the top of the mattress"),
+            ("Beside a sofa or an armchair", "Level with the arm, or within 5 cm of it"),
+            ("The same, for a lamp", "Up to 5 cm over the arm"),
+            ("Beside a bed", "About level with the top of the mattress"),
         ),
-        then="Sofa arms differ by 20 cm and more, so measure yours. If no table is close enough, take the lower one.",
-        read_at="Ideal Home, OKA and Argos",
+        then="For most sofas that is 50 to 60 cm, but arms can be as high as 80: measure yours. If none is close enough, take the lower one.",
+        read_at="Ideal Home and OKA",
         read_on=_READ_2027,
     ),
     "ceiling-lights": Guide(
@@ -1023,14 +1024,15 @@ GUIDES: dict[str, Guide] = {
             ("3 to 5 m wide", "45 to 60 cm"),
             ("Larger, or open plan", "Over 60 cm, or several"),
         ),
-        then="A rule of thumb. Another: add the room\u2019s length and width in feet and read the sum as inches, so 10 ft by 12 ft asks for a light "
-        "of 22 inches, 56 cm.",
+        then="A rule of thumb. Another gives a larger light: the room\u2019s length and width in feet, added up and read as inches, so 56 cm for 10 ft "
+        "by 12 ft. Too small is the commoner mistake.",
         read_at="Universal Lighting and Homes & Gardens",
         read_on=_READ_2027,
+        not_for=("ceiling-spotlights", "outdoor-ceiling-lights"),
     ),
-    "earrings": Guide(
+    "hoop-earrings": Guide(
         heading="What size of hoop is small, and what is large",
-        says="Hoops are sold by how wide they are across, in millimetres, and the words small and large mean something else at every jeweller.",
+        says="Hoops are sold by how wide they are across, in millimetres. Small and large do not mean the same at every jeweller.",
         head=("Across", "Called", "Where it hangs"),
         rows=(
             ("8 to 14 mm", "Huggie", "Close round the lobe"),
@@ -1049,7 +1051,7 @@ GUIDES: dict[str, Guide] = {
         rows=(
             ("Hardwood, such as teak", "Can stay out, its feet off wet ground", "Wash once a year. It turns silver grey"),
             ("Softwood, such as pine", "Under shelter", "Preservative stain or paint, once a year"),
-            ("Iron and steel", "Under shelter: rusts where its coat is broken", "Paint over rust; paint again every 2 to 3 years"),
+            ("Iron and steel", "Under shelter: rusts where its coat is broken", "Treat any rust; repaint every 2 to 3 years"),
             ("Aluminium", "Covered. No rust, but a wind can carry it off", "Wash with soapy water"),
             ("Plastic", "In a shed: left out, it turns brittle", "Wash with soap and water"),
             ("Rattan and its likes", "Under shelter or a cover", "Hose down, scrub with warm soapy water"),
@@ -1073,7 +1075,8 @@ GUIDES: dict[str, Guide] = {
             ("10", "43\u201344", "42\u201343", "27.3\u201327.6 cm"),
             ("11", "44\u201345", "43\u201344", "28.3\u201328.8 cm"),
         ),
-        then="Two shops\u2019 charts put together. A maker\u2019s own may be a size out: look at the one on the shop\u2019s page.",
+        then="Two shops\u2019 charts put together. Trainers run to higher European numbers than these: their makers\u2019 own charts are on the page of "
+        "trainers.",
         read_at="Foot Locker and Primark",
         figures=True,
         read_on=_READ_2027,
@@ -1090,14 +1093,14 @@ GUIDES: dict[str, Guide] = {
             ("XXL", "111\u2013116 cm", "119.5\u2013124.5 cm"),
         ),
         then="The shop\u2019s own page has the chart of the shirt you are looking at.",
-        read_at="the two makers\u2019 own charts",
+        read_at="the two shops\u2019 own charts",
         figures=True,
         read_on=_READ_2027,
         not_for=("womens-t-shirts",),
     ),
     "hoodies": Guide(
         heading="What the gsm of a hoodie tells you",
-        says="It is how much a square metre of its cloth weighs, in grams. The heavier the cloth, the warmer it is and the longer it lasts.",
+        says="It is how much a square metre of its cloth weighs, in grams. As a rule, the heavier the cloth, the warmer the hoodie.",
         head=("Cloth", "gsm", "What for"),
         rows=(
             ("Light", "Up to 280", "Sport and mild days"),
@@ -1110,18 +1113,18 @@ GUIDES: dict[str, Guide] = {
     ),
     "video-games": Guide(
         heading="What the PEGI number on a game means",
-        says="It is the youngest age a game suits, by what is seen and heard in it. A UK shop may not sell one marked 12, 16 or 18 to a child who "
-        "is younger.",
+        says="It is the youngest age a game is meant for. A UK shop may not sell one marked 12, 16 or 18 to a child who is younger.",
         head=("Number", "What may be in it"),
         rows=(
             ("3", "For everyone: comical violence at most"),
-            ("7", "Sounds or scenes that may frighten, violence that is mild and unreal"),
+            ("7", "Sounds or scenes that may frighten, mild and unrealistic violence"),
             ("12", "Fantasy violence that looks real, mild swearing"),
             ("16", "Blood, strong language, drugs, crime"),
             ("18", "Killing and injury shown as horror, sexual violence"),
         ),
-        then="A game that asks for money as you play carries a sign of its own.",
-        read_at="Parent Zone and GOV.UK",
+        then="Since June 2026 a new game can be given its number for what it sells too: 16 at least where you pay for a prize without knowing what "
+        "it is (a loot box).",
+        read_at="Parent Zone, GOV.UK and the law firm RPC",
         read_on=_READ_2027,
     ),
 }
@@ -1138,7 +1141,10 @@ def guide_of(slug: str) -> Guide | None:
 
 
 # Kinds whose question another kind's guide answers: a sweatshirt is of a hoodie's cloth.
-_ANSWERED_AT = {"sweatshirts": "hoodies", "polo-shirts": "t-shirts", "quarter-zips": "t-shirts", "track-tops": "t-shirts"}
+_ANSWERED_AT = {
+    "sweatshirts": "hoodies", "polo-shirts": "t-shirts", "quarter-zips": "t-shirts", "track-tops": "t-shirts", "end-tables": "side-tables",
+    "nesting-tables": "side-tables", "huggie-earrings": "hoop-earrings",
+}
 
 
 def guide_led_to(path: Sequence[str]) -> str | None:

@@ -55,7 +55,7 @@ from picwise_providers.state import (
     search_kind_choices,
 )
 
-from .ages import for_an_age, is_a_grown_up_s, with_its_ages_in_words, without_an_age
+from .ages import ForAnAge, for_a_child, is_in_a_child_s_size, of_the_kind, titles_say_it, with_its_ages_in_words, without_a_child_s_words, without_an_age
 from .general_words import general_search, one_name_of_each
 from .makers_elsewhere import known_for, maker_beside
 from .plain_words import for_the_search
@@ -476,43 +476,36 @@ def resolve_live_search(
     (`several_kinds`, `general_words`)."""
 
     asked = str(query or "")
-    full = with_its_ages_in_words(makers_in_full(_IN_QUOTES_RE.sub(r"\1", asked)))
+    full = makers_in_full(_IN_QUOTES_RE.sub(r"\1", asked))
     as_words = normalize_understanding_text(full)
-    spelt = well_spelt(as_words)
     # "Which drill should i buy", "sofa next day delivery": the words of asking and of buying are none of the thing's.
-    wanted, asked_of_the_buying = without_shop_talk(spelt)
-    # "Toys for 3 year old": no title says the age, so it is left out and said back.
-    wanted, age, years, whom, played_with = without_an_age(wanted)
+    wanted, asked_of_the_buying = without_shop_talk(well_spelt(as_words))
+    # "Toys for 3 year old", "toys 3+": the age, in words, before the marks are lost.
+    with_its_age = with_its_ages_in_words(full)
+    aged = without_an_age(wanted if with_its_age == full else without_shop_talk(well_spelt(normalize_understanding_text(with_its_age)))[0])
     if wanted != as_words:
         full = wanted
-    with for_the_search(full), for_an_age(years, whom, played_with) as asked_age:
-        found = _resolve_live_search(full, shown=shown, min_price=min_price, max_price=max_price, fitting_for=fitting_for)
-    if is_a_grown_up_s(found.understood_concept_id, found.provider_feed_unmatched_query_terms):
-        found = _with_nothing_found(found)
-    if age and not (asked_age is not None and asked_age.said_by(list(found.provider_feed_selected_products))):
-        asked_of_the_buying = (*asked_of_the_buying, age)
-    if asked_of_the_buying and found.provider_feed_selected_products:
-        found = replace(
-            found, provider_feed_unmatched_query_terms=(*found.provider_feed_unmatched_query_terms, *asked_of_the_buying)
-        )
+
+    def answer(text: str, age: ForAnAge | None = None) -> LiveSearchResolution:
+        with for_the_search(text), for_a_child(text, age) as child:
+            found = _resolve_live_search(text, shown=shown, min_price=min_price, max_price=max_price, fitting_for=fitting_for)
+        if not found.provider_feed_selected_products:
+            return found
+        if child is not None and is_in_a_child_s_size(found.understood_concept_id):
+            found = replace(found, provider_feed_unmatched_query_terms=without_a_child_s_words(found.provider_feed_unmatched_query_terms))
+        said_back = (age.said,) if age is not None and not (child is not None and child.said_by(list(found.provider_feed_selected_products))) else ()
+        if asked_of_the_buying or said_back:
+            found = replace(
+                found, provider_feed_unmatched_query_terms=(*found.provider_feed_unmatched_query_terms, *asked_of_the_buying, *said_back)
+            )
+        return found
+
+    found = answer(full)
+    if aged.said and not titles_say_it((product.get("title") for product in found.provider_feed_selected_products), aged):
+        # No title says the age: it is left out, asked of what the shops' own descriptions say, and said back where they do not.
+        full, found = aged.query, answer(aged.query, aged)
     # The page quotes what was typed: "ysl perfume", never the maker's name written out.
     return found if full == asked else replace(found, raw_query=asked, display_query=asked if found.display_query == full else found.display_query)
-
-
-def _with_nothing_found(found: LiveSearchResolution) -> LiveSearchResolution:
-    """An answer whose products are none of what is meant, as the page that says so."""
-    return replace(
-        found,
-        provider_feed_selected_products=(),
-        provider_feed_more_products=(),
-        provider_feed_selected_count=0,
-        provider_feed_matched_count=0,
-        provider_feed_total_count=0,
-        provider_feed_recommended_product_id=None,
-        provider_feed_cheapest_product_ids=(),
-        provider_feed_selection_status="insufficient_relevant_products",
-        provider_feed_unmatched_query_terms=(),
-    )
 
 
 def _nearest_of_the_maker_named(query: str, resolution: LiveSearchResolution) -> tuple[str, tuple[str, ...]] | None:
@@ -558,7 +551,8 @@ def _resolve_live_search(
     raw_query = str(query or "")
 
     def resolve(text: str, reading: Callable[[str], Iterable[str] | None] | None = None) -> LiveSearchResolution:
-        return _resolve_one_search(text, shown=shown, min_price=min_price, max_price=max_price, fitting_for=reading)
+        with of_the_kind(text):
+            return _resolve_one_search(text, shown=shown, min_price=min_price, max_price=max_price, fitting_for=reading)
 
     def of_the_maker_s_own(answer: LiveSearchResolution) -> LiveSearchResolution | None:
         """The products of the maker the search names that are nearest to it, with the note of the words none of them says ("dell xps",
@@ -641,7 +635,18 @@ def _resolve_live_search(
         if general is not None and found.provider_feed_selected_products:
             # The shops have nothing of what is meant, and the word's letters found what only says it: "swimming" a pair
             # of cufflinks, "cricket" a lapel's pin.
-            found = _with_nothing_found(found)
+            found = replace(
+                found,
+                provider_feed_selected_products=(),
+                provider_feed_more_products=(),
+                provider_feed_selected_count=0,
+                provider_feed_matched_count=0,
+                provider_feed_total_count=0,
+                provider_feed_recommended_product_id=None,
+                provider_feed_cheapest_product_ids=(),
+                provider_feed_selection_status="insufficient_relevant_products",
+                provider_feed_unmatched_query_terms=(),
+            )
         return replace(found, provider_feed_ambiguous_product_families=())
     return replace(
         resolution,
