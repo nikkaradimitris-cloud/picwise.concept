@@ -49,7 +49,7 @@ for path in (HERE, ROOT, ROOT / "src"):
 from api.index import app as wsgi_app  # noqa: E402
 from picwise_nlu.concept_understanding import understand_product_query  # noqa: E402
 from picwise_providers.price_history import SAME, PriceNote, PriceRun  # noqa: E402
-from picwise_surface import category_facts, category_pages, category_view, home_store, seo  # noqa: E402
+from picwise_surface import category_facts, category_pages, category_view, home_store, page_guides, seo  # noqa: E402
 from picwise_surface.bed_sizes import said_of  # noqa: E402
 from picwise_surface.category_pages import CategoryPage, tree_from  # noqa: E402
 from picwise_surface.page_guides import GUIDES, guide_led_to, guide_of  # noqa: E402
@@ -1112,14 +1112,27 @@ class TheSitesOwnTreeTests(unittest.TestCase):
             # An armchair is not chosen by a dining table's height, nor a stud by a hoop's width.
             (("furniture", "chairs", "armchairs"), None), (("furniture", "chairs", "dining-chairs", "oak-dining-chairs"), "dining-chairs"),
             (("jewellery-and-watches", "earrings", "stud-earrings"), None), (("jewellery-and-watches", "earrings", "huggie-earrings"), "hoop-earrings"),
-            # A man's chest says nothing to a woman's T-shirt.
-            (("fashion", "t-shirts", "womens-t-shirts"), None), (("furniture", "sideboards"), None), (("furniture",), None), ((), None),
+            (("furniture", "chairs", "accent-chairs"), "armchairs"), (("furniture", "chairs"), "armchairs"), (("furniture", "chairs", "metal-chairs"), "dining-chairs"),
+            # The club for a shot says nothing of a ball; a golf shoe has a shoe's sizes.
+            (("sports", "golf", "golf-irons"), "golf-club-sets"), (("sports", "golf", "golf-balls"), None), (("sports", "golf", "golf-bags", "ping-golf-bags"), None),
+            (("sports", "golf", "golf-shoes", "mens-golf-shoes"), "shoes"), (("sports", "golf", "golf-drivers", "x"), "golf-drivers"),
+            # A man's chest says nothing to a woman's T-shirt, a dress's sizes do; a bookcase tips as a chest of drawers does.
+            (("fashion", "t-shirts", "womens-t-shirts"), "dresses"), (("furniture", "bookcases"), "chests-of-drawers"), (("furniture", "sideboards"), None),
+            (("lighting", "ceiling-lights", "outdoor-ceiling-lights"), "outdoor-lights"), (("sports", "weight-plates", "olympic-weight-plates"), "barbells"), (("furniture",), None), ((), None),
         ):
             with self.subTest(path=path):
                 self.assertEqual(guide_led_to(path), there)
         draw = lambda slug: category_view._guide_html(self.tree.pages[slug])  # noqa: E731
         self.assertIn('href="/uk/hoodies/#pw-gp-guide"', draw("grey-sweatshirts"))
-        self.assertEqual(draw("womens-t-shirts"), "")
+        self.assertEqual(draw("sideboards"), "")
+
+    def test_what_answers_another_kinds_question_is_open(self) -> None:
+        for slug, there in page_guides._ANSWERED_AT.items():
+            with self.subTest(slug=slug):
+                self.assertIn(there, GUIDES)
+                self.assertNotIn(slug, GUIDES)
+                self.assertIn(slug, self.tree.pages)
+                self.assertLessEqual(self.tree.pages[there].batch, self.tree.open)
 
     def test_a_departments_title_says_what_is_in_it(self) -> None:
         said = {page.slug: category_view.hub_title(page.name, [kind.said for kind in category_pages.open_children(page)])
