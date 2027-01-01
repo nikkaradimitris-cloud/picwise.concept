@@ -996,9 +996,17 @@ could not ask well, "vitamins" showed perfume, and "quilt cover" and "car cover"
     one and by the house's whose own title or shop's list says garden, outdoor or patio (`_the_gardens_pieces`; "Home & Garden" says neither, and a camper's or
     a child's is shown only when asked for); these keep their kind, and "folding table" still finds them. "Outdoor bench" had opened with hallway benches. The gift set of a house that sells none is its perfume, with the note (`its_perfume_for_a_gift`);
     "tea gift set" is no house's.
+53. **What a plain name does not mean, read from what the pages recommended** (1 January 2027: the Recommended of each of the 890 pages read by eye). A spanner
+    is turned by a hand on a nut's flats: the torque, pipe, strap, oil filter, basin, tap and wheel wrenches, 130 of its 346 answers, and a ratchet with a
+    motor each answer their own name (`_NOT_MEANT_BY`), and "wrench" alone means every one (`_MEANS_EVERY_ONE`). So do a chaise longue beside "chair", a
+    mattress for a caravan, a boat or a lorry, or cut to a shape of one's own, beside "mattress" (700 of 1,863), a barebone computer beside "desktop PC", and a
+    quad's tyres beside a car's (`_A_QUAD_S_TYRE_RE`, by their size). Of a colour: the white a light gives ("Downlight Cool White in Black") is none of the
+    lamp's, unless the search says which white (`_WHITE_LIGHT`); and of a title that lists the colours a thing comes in and ends with the one it is ("Mocha,
+    Grey & Beige Living Room Seating - Beige"), that one alone (`title_colours.without_the_colours_it_comes_in`). A sapphire of an emerald cut is no emerald,
+    and a light for a "reading corner" no reading lamp (`_NOT_THEN`). What a shop filed on another thing's shelf is told by its title (`_TOLD_APART`).
 
 Pinned by `tests/test_picwise_everyday_words.py` (37 too), `tests/test_picwise_first_cards.py`, `tests/test_picwise_whom_it_is_for.py` and
-`tests/test_picwise_strict_kind_reading.py`; 52 by `tests/test_picwise_words_of_1_january.py`, 51 by `tests/test_picwise_ages.py`, 24 to 27, 38, 39, 41 to 43, 45, 46, 48 and 49 by `tests/test_picwise_words_of_30_december.py`, 40, 44, 47 and 50 by `tests/test_picwise_several_kinds.py`, 28 to 30 by
+`tests/test_picwise_strict_kind_reading.py`; 53 by `tests/test_picwise_words_of_3_january.py`, 52 by `tests/test_picwise_words_of_1_january.py`, 51 by `tests/test_picwise_ages.py`, 24 to 27, 38, 39, 41 to 43, 45, 46, 48 and 49 by `tests/test_picwise_words_of_30_december.py`, 40, 44, 47 and 50 by `tests/test_picwise_several_kinds.py`, 28 to 30 by
 `tests/test_picwise_sizes_in_a_search.py`, 31, 33 and 34 by `tests/test_picwise_what_is_said_of_it.py`, 35 by `tests/test_picwise_own_names.py`, 36 by `tests/test_picwise_shoes_by_model.py`, 32 by
 `tests/test_picwise_shop_talk.py`.
 
