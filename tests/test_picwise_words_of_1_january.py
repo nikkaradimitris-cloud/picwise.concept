@@ -171,6 +171,7 @@ class AnAnswerOfAFewThatNeverSayTheNameIsAGuessTests(_Found):
         for title, shelf, kind, query in (
             ("Testa Sofa Bed Grey Pet Friendly Fabric", "Furniture > Sofas", "Sofa Beds", "pet bed"), ("Testa Sofa Bed Pet Friendly", "Furniture > Sofas", "Sofa Beds", "pet bed"),
             ("Testa Toy Boy Bath & Shower Gel 200ml", "Health & Beauty > Personal Care > Cosmetics > Bath & Body", "Shower Gel", "bath toys"),
+            ("Testa Toy Bath & Shower Gel 200ml", "Health & Beauty > Personal Care > Cosmetics > Bath & Body", "Shower Gel", "bath toys"),
             ("Testa Makeup Organiser Oak Desk Dressing Table", "Furniture > Tables", "Dressing Tables", "desk organiser"),
         ):
             self.finds(_shop(((title, shelf, kind),)), query)

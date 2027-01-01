@@ -4149,8 +4149,9 @@ _AFTER_FOR = 7
 _A_NAME_ENDS_RE = re.compile(r"\s[-\u2013\u2014+|]\s|[;:()\[\]\u2013\u2014]|(?<![\w-])(?:with|without|in|on|to|from|by)(?![\w-])", flags=re.IGNORECASE)
 # The same name said the other way round: "Battery for Makita Drill" is a drill battery.
 _IS_FOR_RE = re.compile(r"(?<![\w-])(?:for|of)(?![\w-])", flags=re.IGNORECASE)
-# Another word of the same name right after one: "Bed Pet" of "Bed Pet Friendly"; not "Battery Drill - Makita", "Server Blade 2U", "Blade with Fan".
-_THE_NAME_GOES_ON_RE = re.compile(r"(?:-|\s+(?!(?:with|without|in|on|to|from|by|for)(?![\w-])))[^\W\d_]{2}", flags=re.IGNORECASE)
+# Another word of the same name right after one: "Bed Pet" of "Bed Pet Friendly", "Toy Bath" of "Toy Bath & Shower Gel"; not "Battery Drill - Makita",
+# "Server Blade 2U", "Blade with Fan".
+_THE_NAME_GOES_ON_RE = re.compile(r"(?:-|\s+(?:(?:&|\+|and)\s+)?(?!(?:with|without|in|on|to|from|by|for)(?![\w-])))[^\W\d_]{2}", flags=re.IGNORECASE)
 
 
 def _says_the_name(name: tuple[_FilterUnit, ...], kind: frozenset[str], units: tuple[_FilterUnit, ...], text: str) -> bool:
