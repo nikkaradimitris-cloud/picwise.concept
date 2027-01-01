@@ -33,22 +33,23 @@ def main() -> int:
         asked = reading.without_an_age(query)
         for kind, products in sorted(of_kind.items()):
             with reading.for_a_child(query, asked):
-                token = reading._KIND.set(kind)
-                shown = reading.fit_for_the_child(products)
-                reading._KIND.reset(token)
+                with reading.of_the_kind(kind.replace("_", " ")):
+                    shown = reading.fit_for_the_child(products)
             print(f"K|{age} months|{kind}|{len(shown)} of {len(products)}")
             for product in shown if age != 12 else shown[:80]:
                 text = " ".join(f"{product_description_text(product.raw or {}, title=str(product.title))}".split())
                 near = [text[max(0, found.start() - 40) : found.end() + 25] for found in re.finditer(r"(?i)\b\d{1,2}\s?(?:\+|-|to|years?|yrs?|months?|mths?|m\b)|\bbirth\b|\bages?d?\b|newborn", text)][:3]
                 print(f"A|{age}|{kind}|{reading._ages_of(product)}|{str(product.title)[:90]}|" + " ¦ ".join(near))
-    for query in ("toys for 3 year old", "toys for 5 year old", "toys for 8 year old", "toys for 12 year old"):
+    for query in ("toys for 3 year old", "toys for 5 year old", "toys for 8 year old", "kids games"):
         asked = reading.without_an_age(query)
         for kind, products in sorted(of_kind.items()):
             with reading.for_a_child(query, asked) as child:
-                token = reading._KIND.set(kind)
-                shown = reading.fit_for_the_child(products)
-                reading._KIND.reset(token)
+                with reading.of_the_kind(kind.replace("_", " ")):
+                    shown = reading.fit_for_the_child(products)
                 suited = len(child.suited)
+            gone = [one for one in products if one not in shown] if query == "kids games" else []
+            for one in gone[:25]:
+                print(f"G|{kind}|{reading._ages_of(one)}|{str(one.title)[:80]}")
             print(f"C|{query}|{kind}|shown {len(shown)} of {len(products)}, say so {suited}, things {len({reading._what_it_is(one) for one in shown})}|" + " ¦ ".join(str(one.title)[:45] for one in shown[:4]))
     return 0
 
