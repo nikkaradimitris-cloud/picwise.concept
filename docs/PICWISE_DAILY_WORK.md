@@ -199,6 +199,9 @@ had not: once a month, and after any release that moves a hundred products. **An
 within half an hour of a part or of the hourly look.
 **A look's branch carries no `tests.yml`** (taken off `look-why`, `look-live`, `look-visitors` and `look-prices-between` on 1/1): each push of a script there started the big tests on
 old code, an hour of them, and a failure wrote to his email. A new look's branch, made from the site's, takes the file off first.
+A branch named `look/...` starts no tests at all: a copy of work not yet tested is pushed there (`git push -f origin HEAD:refs/heads/look/<name>`) and named in the
+look's `ref:`, so that it is looked at while the whole suite runs here; the branch itself goes up when the suite is green. Two such stand now, `look/kinds-3-jan`
+and `look/makers-3-jan`, named by the two looks' files: to be deleted when those are given others.
 
 **His word for Google, 25/12, 15:50 Athens:** «Δεν με ενδιαφέρει να μάθω τώρα βγάλε live σελίδες των
 κατηγοριών τα καταστήματα αλλάζουν κατά καιρούς η σελίδες είναι η υποδομή στο google φτιάξε με τα
