@@ -2,7 +2,7 @@
 # minutes. The site's code (old) and a branch's (new, `ref:` below) read the same searches, written in the last step. Nothing on the
 # server changes; the copy holds the shops' links: never printed, removed at the end. The repository is public: counts and titles only.
 #
-# Run: 2027-01-01 12:20 Athens: car tyres that say a wheel, and the tyres' searches with the second reading's mends
+# Run: 2027-01-01 12:34 Athens: 400 searches around the kinds of 3/1, before and after, only what differs
 name: Why a search answers so (read-only)
 on:
   push:
@@ -93,17 +93,18 @@ jobs:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
-          ref: look/kinds-3-jan
+          ref: claude/kinds-3-jan
           path: new
       - name: The searches asked
         env:
           PICWISE_PREPARED_CATALOGUE_FILE: ${{ runner.temp }}/look/catalogue.json.gz
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
-          (cd old && python3 ../deployment/server/look_kind_titles.py tyres "(front|rear) wheel")
-          names=("tyres 17" "size 18 tyres" "winter tyres 17" "michelin tyres 17" "17 inch tyres" "front tyres" "rear tyres" "rain tyres" "racing tyres" "touring tyres" "wheels and tyres" "lorry tyres" "trailer tyres" "caravan tyres" "van tyres" "golf tyres" "vw golf tyres" "ford focus tyres" "mini tyres" "bmw tyres" "front tyres 205 55 16" "goodyear front tyres" "set of 4 tyres" "cheap tyres" "part worn tyres" "lawn mower tyres" "wheelbarrow tyre" "metzeler tyres" "heidenau tyres" "pirelli diablo tyres" "michelin road 6 tyres" "battlax tyres" "anakee tyres" "harley tyres" "25x8-12 tyres" "18x8.50-8 tyre" "225 35 19 tyres" "255 40 20 tyres" "quad helmet" "lorry gloves" "braces" "trouser braces" "insulated ratchet" "electric ratchet" "torque handle" "caravan mattress topper" "mattress topper" "white wall light" "cool white downlight" "warm white downlight" "red shoes" "chaise" "3 seater chaise" "blue chaise longue" "mini pc" "msi mini pc" "nuc" "asus nuc")
-          echo "== before"; (cd old && AS_IT_WAS=1 python3 ../deployment/server/look_new_kinds.py "$PWD" "${names[@]}")
-          echo "== after"; (cd new && python3 ../deployment/server/look_new_kinds.py "$PWD" "${names[@]}")
+          mapfile -t names < deployment/server/words_3_january.txt
+          (cd old && AS_IT_WAS=1 python3 ../deployment/server/look_new_kinds.py "$PWD" "${names[@]}") > before.txt &
+          (cd new && python3 ../deployment/server/look_new_kinds.py "$PWD" "${names[@]}") > after.txt
+          wait
+          python3 deployment/server/told_apart.py before.txt after.txt
       - name: Remove the copies
         if: always()
         run: rm -rf "$RUNNER_TEMP/look"
