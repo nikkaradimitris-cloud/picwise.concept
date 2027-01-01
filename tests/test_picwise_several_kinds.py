@@ -448,6 +448,12 @@ class SeveralKindsTests(_FeedMixin, unittest.TestCase):
             with self.subTest(query=query):
                 self.assertIsNone(general_search(query))
 
+    def test_a_phone_is_first_a_smartphone_and_a_mobile_phone_the_basic_one(self) -> None:
+        for query in ("phone", "phones", "Phone"):
+            self.assertEqual(general_search(query).searches[:2], ("smartphone", "mobile phone"))
+        for query in ("mobile phone", "phone case", "doro phone"):
+            self.assertIsNone(general_search(query), query)
+
 
 if __name__ == "__main__":
     unittest.main()
