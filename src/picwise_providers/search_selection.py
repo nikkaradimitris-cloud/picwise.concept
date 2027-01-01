@@ -1583,7 +1583,12 @@ _NOT_MEANT_BY: dict[str, frozenset[str]] = {
     "desk_phone": frozenset({"speakerphone"}),
     "shelving": frozenset({"wall_shelf"}),
     "multi_tool": frozenset({"rotary_tool"}),
+    # A hand on a handle turns a bolt by its flats: "spanner" recommended a torque wrench, among 76 of them and 67 for pipes (1 January 2027).
+    "spanner": frozenset({"torque_wrench", "pipe_wrench", "strap_wrench", "oil_filter_wrench", "basin_wrench", "tap_wrench", "wheel_wrench"}),
+    "ratchet": frozenset({"cordless_ratchet"}),
 }
+# A name of the broader kind that means every one of them, typed alone: each of those is a wrench, and none is a spanner.
+_MEANS_EVERY_ONE: dict[str, frozenset[str]] = {"spanner": frozenset({"wrench", "wrenches"})}
 
 
 def _context_allows_member(
@@ -1597,7 +1602,9 @@ def _context_allows_member(
     with a camping cot. A child's golf club answers a search that says a child, and a jacket for riding a motorcycle
     one that says so. Owner rule of 2026-10-16: the kind asked for, and only that.
     """
-    if not concepts.isdisjoint(_NOT_MEANT_BY.get(concept_id, frozenset())):
+    if not concepts.isdisjoint(_NOT_MEANT_BY.get(concept_id, frozenset())) and not (
+        query_tokens and _MEANS_EVERY_ONE.get(concept_id, frozenset()).issuperset(query_tokens)
+    ):
         return False
     if PET_MARKER in concepts:
         pet_kind = bool({"pet", "dog", "cat"} & set(concept_id.split("_")))

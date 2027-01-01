@@ -325,10 +325,18 @@ welder|PT||welder,welding machine|ηλεκτροκόλληση,ηλεκτροκ�
 screwdriver|HT||screwdriver,screwdrivers|κατσαβίδι
 screwdriver_set|HT|screwdriver|screwdriver set,screwdriver sets|σετ κατσαβίδια,σετ κατσαβιδιών,κατσαβίδια
 socket_set|HT||socket set,socket sets,ratchet set,~spark plug socket,~spark plug sockets|καρυδάκια,σετ καρυδάκια,κασετίνα καρυδάκια
-spanner|HT||spanner,spanners,wrench,wrenches,torque wrench|γερμανοπολύγωνο,γερμανοπολύγωνα,γαλλικό κλειδί,δυναμόκλειδο
+spanner|HT||spanner,spanners,wrench,wrenches|γερμανοπολύγωνο,γερμανοπολύγωνα,γαλλικό κλειδί
+torque_wrench|HT|spanner|torque wrench,torque wrenches,torque spanner,torque spanners|δυναμόκλειδο,δυναμόκλειδα
+pipe_wrench|HT|spanner|pipe wrench,pipe wrenches,stillson wrench,stillson wrenches,stillson pipe wrench,stillson pipe wrenches,~stillson,~stillsons,stilson wrench,stilson pipe wrench|σωληνοκάβουρας,σωληνοκάβουρες
+strap_wrench|HT|spanner|strap wrench,strap wrenches,chain wrench,chain wrenches|ιμαντόκλειδο,αλυσόκλειδο
+oil_filter_wrench|HT|spanner|oil filter wrench,oil filter wrenches,filter wrench,filter wrenches,oil filter swivel wrench|φιλτρόκλειδο,φιλτρόκλειδα
+basin_wrench|HT|spanner|basin wrench,basin wrenches|κλειδί νιπτήρα,κλειδιά νιπτήρα
+tap_wrench|HT|spanner|tap wrench,tap wrenches|μανέλα κολαούζου
+wheel_wrench|HT|spanner|wheel wrench,wheel wrenches,lug wrench,lug wrenches,wheel brace,wheel braces,wheel nut wrench,wheel nut wrenches,wheel nut lug wrench|σταυρόκλειδο,σταυρόκλειδα
 pliers|HT||pliers,~plier,~mole grips,~mole grip,~mole wrench,~vise grips,~vise grip,~locking plier,crimping tool,crimping tools,crimping pliers,~crimper,~crimpers|πένσα,πένσες,μυτοτσίμπιδο
 hammer|HT||hammer,hammers,mallet,mallets,rubber mallet,rubber mallets,sledge hammer,sledge hammers,sledgehammer,sledgehammers,claw hammer,claw hammers,club hammer,club hammers|σφυρί,σφυριά
 ratchet|HT||~ratchet,~ratchets,ratchet handle,ratchet handles,socket ratchet,socket ratchets|καστάνια,καστάνιες
+cordless_ratchet|PT|ratchet|cordless ratchet,cordless ratchets,cordless ratchet wrench,cordless ratchet wrenches,air ratchet,air ratchets,air ratchet wrench,air ratchet wrenches,power ratchet,power ratchets|καστάνια μπαταρίας,καστάνιες μπαταρίας,καστάνια αέρος,καστάνιες αέρος
 breaker_bar|HT||breaker bar,breaker bars|μανέλα καρυδάκια
 pry_bar|HT||pry bar,pry bars,pry bar set,pry bar sets,crowbar,crowbars,crow bar,crow bars,wrecking bar,wrecking bars|λοστός,λοστοί
 tap_and_die|HT||tap and die set,tap and die sets,tap die set,tap die sets,tap and die,taps and dies,thread tap,thread taps,thread tap set,thread tap sets,threading die,threading dies,die nut,die nuts,split die,split dies,tap and split die set|κολαούζα,κολαούζο,φιλιέρες
@@ -976,7 +984,7 @@ def get_product_concepts_by_id() -> dict[str, ProductConcept]:
 # search for one is no search for every lamp. Absorbed into the kind's name they were lost, as
 # the docstring above says a preference must never be: "wall light", "pendant light" and
 # "chandelier" each answered with all 4,877 lamps, a £6 recessed light first, "armchair" with
-# every chair, "step ladder" with every ladder, "torque wrench" with every spanner (found on
+# every chair, "step ladder" with every ladder, "torque wrench" (a kind of its own since) with every spanner (found on
 # 2026-12-26 while the categories' pages were built; seen before, in `kind_choices._narrows`,
 # for the choices of a general word alone). After each name, the words a product must carry to be
 # one; none given, the name's own. A name that only says the kind in other words ("couch",
@@ -1036,7 +1044,8 @@ bicycle | city bike: city; mountain bike: mountain
 drill | drill driver: driver; combi drill: combi; impact drill: impact; hammer drill: hammer; drill and impact driver: impact driver; drill and impact driver set: impact driver; drill and impact driver kit: impact driver; combi drill and impact driver: combi impact driver; combi drill and impact driver set: combi impact driver; combi drill and impact driver kit: combi impact driver; drill impact driver: impact driver; drill impact driver set: impact driver; drill driver and impact driver: impact driver; drill driver set: driver
 rotary_hammer | sds drill: sds; demolition hammer: demolition
 sander | orbital sander: orbital; belt sander: belt
-spanner | torque wrench: torque
+strap_wrench | strap wrench: strap; chain wrench: chain
+cordless_ratchet | cordless ratchet: cordless; cordless ratchet wrench: cordless; air ratchet: air; air ratchet wrench: air
 laser_level | cross line laser: cross; line laser level: line; rotary laser level: rotary; rotation laser level: rotation
 hand_saw | pruning saw: pruning; hacksaw; hack saw: hacksaw
 steam_mop | steam mop: mop

@@ -2151,6 +2151,25 @@ _TOLD_APART = _told_apart(
     ("cookware", r"(?<!\w)utensils?(?!\w)", ""),
     # On a shelf of steam cleaners by a mistake of its reading: a tool for the skin.
     ("steam_mop", r"\A(?!.*(?:steam|mop|clean))", ""),
+    # What a shop files with its spanners and turns no nut by a hand alone, 130 of the 346 of the page "Spanners" (1 January 2027; the kinds
+    # its other wrenches have of their own: `product_concepts`).
+    ("spanner", r"(?<!\w)high[- ]torque wrench(?!\w)", "impact_wrench"),
+    ("spanner", r"(?<!\w)impact driver ?/ ?wrench(?!\w)", "impact_driver"),
+    ("spanner", r"(?<!\w)(?:cordless|air|pneumatic)(?!\w).*(?<!\w)ratchet (?:wrench|spanner)(?!\w)", "cordless_ratchet"),
+    ("spanner", r"(?<!\w)(?:torque (?:multiplier|handle)s?|shear wrench)(?!\w)", ""),
+    ("spanner", r"(?<!\w)tap wrench(?!\w)", "tap_wrench"),
+    ("ratchet", r"(?<!\w)torque wrench set(?!\w)", "torque_wrench"),
+    # A light on a shelf of chairs: "600x600 Backlit Ceiling Panel 28W 3000K".
+    ("chair", r"(?<!\w)ceiling panels?(?!\w)", "lamp"),
+    # What holds a car's door while it is painted, filed with the guns that dry it.
+    ("heat_gun", r"(?<!\w)panel stands?(?!\w)", ""),
+    # A wheel for racing by its maker's name of it ("G29 Driving Force"), filed with the controllers of a few pounds.
+    ("game_controller", r"(?<!\w)(?:rac(?:e|ing) wheels?|formula wheel|driving force|racing (?:simulator|system)|wheel (?:and|&) pedals?)(?!\w)", "racing_wheel"),
+    ("jigsaw_puzzle", r"(?<!\w)(?:four in a row|connect 4)(?!\w)", "board_game"),
+    ("jigsaw_puzzle", r"(?<!\w)(?:dvd|blu-?ray)(?!\w)", ""),
+    ("television", r"(?<!\w)interactive whiteboard(?!\w)", ""),
+    # A box for a garden's tools is nothing to sit on or eat at; a bench with one under its seat is.
+    ("garden_furniture", r"\A(?!.*(?<!\w)(?:bench|seat(?:er|ing)?|sofa|table|chair|stool)(?!\w)).*(?<!\w)garden storage (?:\w+ )?box(?!\w)", ""),
 )
 _A_LEGO_SET_RE = re.compile(r"\s*lego\s+(?!compatible)", flags=re.IGNORECASE)
 
