@@ -758,6 +758,7 @@ makeup_bag|JW|bag|makeup bag,makeup bags,make up bag,make up bags,cosmetic bag,c
 vase|FU||vase,vases,flower vase,flower vases|βάζο,βάζα
 umbrella|JW||~umbrella,~umbrellas,golf umbrella,golf umbrellas,folding umbrella,folding umbrellas,walking umbrella,walking umbrellas|ομπρέλα βροχής,ομπρέλες βροχής
 tie|CL||~tie,~ties,necktie,neckties,neck tie,neck ties,silk tie,silk ties,bow tie,bow ties|γραβάτα,γραβάτες,παπιγιόν
+trouser_braces|CL||trouser braces,~braces,~suspenders,clip on braces|τιράντες
 sink|FU||~sink,~sinks,kitchen sink,kitchen sinks,belfast sink,belfast sinks,bathroom sink,bathroom sinks,wash basin,wash basins|νεροχύτης,νεροχύτες,νιπτήρας,νιπτήρες
 generator|PT||~generator,~generators,inverter generator,inverter generators,petrol generator,petrol generators,diesel generator,diesel generators,portable generator,portable generators|γεννήτρια,γεννήτριες
 axe|HT||~axe,~axes,hand axe,hand axes,felling axe,felling axes,splitting axe,splitting axes,hatchet,hatchets,splitting maul,splitting mauls|τσεκούρι,τσεκούρια

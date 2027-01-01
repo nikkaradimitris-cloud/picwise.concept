@@ -84,6 +84,32 @@ class AWrenchForAnotherPurposeTests(_Found):
                 self.assertEqual(understand_product_query(query).concept_id, kind)
             self.finds(self.SHOP, query, name)
 
+    def test_braces_hold_trousers_up(self) -> None:
+        shop = _shop((*((title, WRENCHES, "DIY") for title in ("Testa Chrome Plated 4 Way Wheel Brace", "Testb Extending Wheel Wrench")), ("Testa Slim Fit Trousers", "Apparel & Accessories > Clothing > Pants", "Trousers")))
+        for query in ("braces", "trouser braces"):
+            with self.subTest(query=query):
+                self.assertEqual(select_provider_products_for_query(query, shop, shown=12).selected_products, ())
+        self.finds(shop, "wheel brace", "Wheel")
+        self.assertEqual(understand_product_query("knee braces").concept_id, "joint_support")
+
+    def test_what_it_is_for_changes_no_name(self) -> None:
+        for query, kind in (
+            ("torque wrench for wheel nuts", "torque_wrench"), ("impact wrench for wheel nuts", "impact_wrench"), ("wheel nut torque wrench", "torque_wrench"), ("wrench for wheel nuts", "wheel_wrench"),
+            ("stand for tv", "tv_stand"), ("dining table for garden", "garden_furniture"),
+        ):
+            with self.subTest(query=query):
+                self.assertEqual(understand_product_query(query).concept_id, kind)
+
+    def test_a_ratchet_with_a_motor_by_its_own_words(self) -> None:
+        shop = _shop(tuple((title, WRENCHES, "DIY") for title in (
+            "Testa 12v Cordless Ratchet", 'Testb 18v Brushless Cordless 3/8" Ratchet', 'Testc 18v Cordless 3/8" Drive Ratchet Wrench', 'Testa 3/8" Air Ratchet', 'Testd 1/2" Drive Ratchet Handle', "Teste 8 Piece Ratchet Spanner Set",
+        )))
+        self.finds(shop, "cordless ratchet", "Cordless")
+        self.finds(shop, "air ratchet", "Air")
+        self.finds(shop, "ratchet", "Handle")
+        self.finds(shop, "18v ratchet wrench", "18v")
+        self.finds(shop, "spanner", "Spanner")
+
     def test_a_wrench_is_any_of_them(self) -> None:
         for query in ("wrench", "wrenches"):
             self.holds(query, "Wrench", "Spanner")
@@ -94,7 +120,7 @@ class AWrenchForAnotherPurposeTests(_Found):
         self.assertNotIn("spanner", LEADING)
 
 
-class OnAnotherThingsShelfTests(unittest.TestCase):
+class OnAnotherThingsShelfTests(_Found):
     def test_a_light_among_the_chairs(self) -> None:
         for shelf in ("Furniture > Chairs", "Home & Garden > Lighting > Lighting Fixtures > Ceiling Light Fixtures"):
             with self.subTest(shelf=shelf):
@@ -142,6 +168,14 @@ class OnAnotherThingsShelfTests(unittest.TestCase):
                 self.assertEqual(_kinds(title, shelf, "Tyres"), {"tyres"})
         # A scooter's, by the wheel it is for.
         self.assertEqual(_kinds("Testa S1 ( 100/90-10 TT/TL 56J Rear wheel, Front wheel )", "Vehicles & Parts", "Tyres"), {"motorcycle_tyres"})
+        for title in ("Testa Extra Traction 7.50x16 Land Rover Tyre", "Testb Mud 235/85x16 120S 4x4 Tyre", "Testc Mud Terrain 35x12.50x17 121Q", "Testd Comfort 205/55x16 91V"):
+            with self.subTest(title=title):
+                self.assertEqual(_kinds(title, shelf, "Tyres"), {"tyres"})
+        # A size, a model or a maker of theirs still finds them, when no car's tyre has it.
+        shop = _shop(tuple((title, shelf, "Tyres") for title in ("Testa Turf ( 18x8.50-8 4PR TL )", "Testb Roadtour ( 180/55 ZR17 TL (73W) Rear wheel )", "Testc EcoContact 205/55 R16 91V", "Testd Solus 155/65 R14 75T")))
+        self.finds(shop, "tyres", "Testc", "Testd")
+        self.finds(shop, "18x8.50-8 tyre", "Testa")
+        self.finds(shop, "roadtour tyres", "Testb")
         self.assertEqual(understand_product_query("quad bike tyres").concept_id, "quad_tyres")
         self.assertEqual(understand_product_query("mud terrain tyres").concept_id, "tyres")
 
@@ -154,6 +188,10 @@ class WhatIsSaidOfARoomTests(_Found):
         self.finds(shop, "chair", "Accent Chair", "Oak Chair", "Armchair")
         self.finds(shop, "chaise longue", "Chaise")
         self.finds(shop, "chaise lounge", "Chaise")
+        for query, words in (("blue chaise longue", ("Navy",)), ("grey chaise longue", ("Charcoal", "Grey")), ("fabric chaise longue", ("Velvet", "Linen", "Boucle"))):
+            self.finds(_shop(tuple((title, "Furniture > Chairs", "Chairs") for title in (
+                "Testa Navy Velvet Chaise Longue", "Testb Charcoal Boucle Chaise Longue", "Testc Grey Linen Chaise Longue", "Testd Black Faux Leather Chaise Longue",
+            ))), query, *words)
         self.assertEqual(_kinds("L-Shaped Sofa and Chaise Lounge Set with Wooden Legs - Blue", "Furniture > Furniture Sets > Living Room Furniture Sets", ""), {"sofa"})
 
     def test_a_cabinet_among_the_sideboards(self) -> None:
@@ -182,6 +220,12 @@ class WhatIsSaidOfARoomTests(_Found):
         self.finds(shop, "caravan mattress", "Caravan")
         self.finds(shop, "truck mattress", "Truck")
         self.finds(shop, "lorry mattress", "Truck")
+        for title, kind in (
+            ("Testa Kids Fire Truck Bed Mattress Single 90 x 190cm", "mattress"), ("Testb Bunk Bed Mattress Single 3ft - Ideal for Bunks, Caravans and Guest Beds", "mattress"),
+            ("Testa Caravan Mattress Topper 4ft Memory Foam", "mattress_topper"),
+        ):
+            with self.subTest(title=title):
+                self.assertEqual(_kinds(title, "Furniture > Beds & Accessories > Mattresses", ""), {kind})
 
 
 class WhatColourItIsTests(_Found):
@@ -191,6 +235,11 @@ class WhatColourItIsTests(_Found):
         )))
         self.finds(shop, "white downlight", "Testb", "Testc")
         self.finds(shop, "black downlight", "Testa")
+        # A strip has no other white than its light's, and a shade may be a soft one.
+        strips = _shop(tuple((title, "Home & Garden > Lighting > Lighting Fixtures", "") for title in ("Testa LED Strip Light Cool White 5m 12V", "Testb LED Strip Light Warm White 5m 12V", "Testc RGB LED Strip Light 5m")))
+        self.finds(strips, "white led strip lights", "White")
+        lamps = _shop(tuple((title, "Home & Garden > Lighting > Lamps", "Lighting") for title in ("Testa Soft White Ceramic Table Lamp", "Testb Natural White Linen Table Lamp", "Testc Black Metal Table Lamp")))
+        self.finds(lamps, "white table lamp", "White")
         # Said in the search, it is the light's.
         self.finds(shop, "warm white downlight", "Testb", "Testd")
 
