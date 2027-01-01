@@ -36,6 +36,7 @@ def main() -> int:
     began, states = time.monotonic(), Counter()
     nothing: dict[tuple[str, str], list[str]] = defaultdict(list)
     others: list[str] = []
+    empty: list[str] = []
     for query in searches:
         found = resolve_live_search(query)
         state = str(found.provider_feed_selection_status)
@@ -45,6 +46,8 @@ def main() -> int:
         if not found.provider_feed_selected_products:
             if kind and of_kind[kind] >= 4:
                 nothing[(kind, " ".join(unmatched) or state)].append(query)
+            if state == "selected":
+                empty.append(f"E|{query}|{kind} {of_kind[kind] if kind else 0}|{found.provider_feed_total_count}|{','.join(str(code) for code in found.reason_codes)[:160]}")
             continue
         if any("unsure_reading_answered_by_words" in str(code) for code in found.reason_codes) and kind:
             family = {kind, *broader_concepts(kind)}
@@ -57,7 +60,7 @@ def main() -> int:
     print(f"T|{len(searches)} searches, {time.monotonic() - began:.0f} s, {dict(states)}")
     for (kind, word), asked in sorted(nothing.items(), key=lambda row: (-len(row[1]), row[0])):
         print(f"N|{kind} {of_kind[kind]}|{word}|{len(asked)}|" + ", ".join(asked[:8]))
-    for line in others:
+    for line in (*others, *empty):
         print(line)
     return 0
 
