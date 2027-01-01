@@ -2,7 +2,7 @@
 # minutes. The site's code (old) and a branch's (new, `ref:` below) read the same searches, written in the last step. Nothing on the
 # server changes; the copy holds the shops' links: never printed, removed at the end. The repository is public: counts and titles only.
 #
-# Run: 2027-01-01 13:07 Athens: makers' names of several words, 190 searches before and after, and the 11,000 again
+# Run: 2027-01-01 13:11 Athens: makers' names again, a first name beside a surname, a house's things
 name: Why a search answers so (read-only)
 on:
   push:
