@@ -166,6 +166,12 @@ class AChildSAnswerTests(unittest.TestCase):
         party = [_thing("Party Cards", "For ages 17+"), _thing("Snap", "Ages 4+"), _thing("Farm Cards")]
         self.assertEqual(self._fit("kids card games", party, "card games"), party[1:])
         self.assertEqual(self._fit("girls night card games", party, "card games"), party)
+        # Nor what is for the grown by its own words, whatever age its shop leaves unsaid.
+        party = [_thing("Cards Against Humanity 90s Pack"), _thing("Word Cards", "A party game for horrible people."), _thing("Pong Cards", "Not suitable for children."), _thing("Bean Bag Chair for Adult"),
+                 _thing("Men's Rugby Shirt"), _thing("Snap", "Not suitable for children under 3 years"), _thing("Puck Game for Adults & Kids"), _thing("Iron Man Cards"), _thing("Farm Cards", "Fun for adults and children")]
+        self.assertEqual(self._fit("card games for 6 year old", party, "card games"), party[5:])
+        self.assertEqual(self._fit("kids card games", party, "card games"), party[5:])
+        self.assertEqual(self._fit("card games", party, "card games"), party)
         # Seven toys of one shop's text are seven.
         same = [_thing(f"Rollo {name} Toy", "Officially licensed. Ages 3+.") for name in ("Garage", "Castle", "Farm", "Train")]
         self.assertEqual(self._fit("toys for 3 year old", [*same, *silent]), same)
@@ -208,6 +214,13 @@ class AChildSAnswerTests(unittest.TestCase):
         self.assertEqual(self._fit("paw patrol 1 year old", [figure, small, ring], "paw patrol"), [ring])
         self.assertEqual(self._fit("coat for 1 year old", [figure, small], "coat"), [figure])
         self.assertEqual(self._fit("toys for 3 year old", [rattle, figure, small]), [rattle, figure, small])
+        # What is not played with is a small one's by its title: "gift for 1 year old" had said that its age was not matched, the second time it was asked.
+        beds = [_thing(f"Toddler Bed {number}") for number in range(4)]
+        self.assertEqual(self._fit("bed for 2 year old", [*beds, _thing("Single Bed"), _thing("Baby Blue Bed")], "bed"), beds)
+        comforter = _thing("Ethel The Elephant - Baby Comforter")
+        with for_a_child("gift for baby", _read("gift for 1 year old")) as asked, of_the_kind("baby comforter"):
+            self.assertEqual(fit_for_the_child([comforter]), [comforter])
+            self.assertTrue(asked.said_by([{"provider_key": "feed", "provider_product_id": comforter.title}]))
 
     def test_what_says_it_is_the_other_s_is_not_shown(self) -> None:
         ball, hers, both = _thing("Ball"), _thing("Craft Set for Girls"), _thing("Car for Boys and Girls")

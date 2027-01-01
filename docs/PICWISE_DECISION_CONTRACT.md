@@ -978,11 +978,10 @@ could not ask well, "vitamins" showed perfume, and "quilt cover" and "car cover"
     is for older children, or for younger ones alone, is left out. Under three, of a toy or of what is of no known kind, only what says that it is for one so
     small is shown, and nothing that says it has small parts: one may be swallowed. On a doll "newborn" and "toddler" are the doll's. A console's game says its
     age by its rating ("PEGI 12", "18+"), never by its name ("1-7 Years"); hardly any shop says it, so "ps4 games for 8 year old" shows only those whose shop
-    does, and "mario switch game for 8 year old" the games it names. "Kids games", with no age, shows nothing its shop keeps for the grown ("17+"). A toy
-    "for girls" is none for a boy, nor the other way round; what is made in a
-    child's size beside the grown-ups' (a bike, a scooter, a helmet, a life jacket) is a child's by its own words, or it is no answer to "kids bike". An
-    animal's age ("dog coat for 2 year old"), a drink's, a car's ("tyres for 5 year old car"), an anniversary's, a size ("football kit age 9-10") and a number
-    of players are no child's.
+    does, and "mario switch game for 8 year old" the games it names. Nothing for the grown by its own words ("for adults", "men's", "17+") is a child's, nor shown to
+    "kids games", with no age. A toy "for girls" is none for a boy, nor the other way round; what is made in a child's size beside the grown-ups' (a bike, a
+    scooter, a helmet, a life jacket) is a child's by its own words, or it is no answer to "kids bike". An animal's age ("dog coat for 2 year old"), a
+    drink's, a car's ("tyres for 5 year old car"), an anniversary's, a size ("football kit age 9-10") and a number of players are no child's.
 
 Pinned by `tests/test_picwise_everyday_words.py` (37 too), `tests/test_picwise_first_cards.py`, `tests/test_picwise_whom_it_is_for.py` and
 `tests/test_picwise_strict_kind_reading.py`; 51 by `tests/test_picwise_ages.py`, 24 to 27, 38, 39, 41 to 43, 45, 46, 48 and 49 by `tests/test_picwise_words_of_30_december.py`, 40, 44, 47 and 50 by `tests/test_picwise_several_kinds.py`, 28 to 30 by

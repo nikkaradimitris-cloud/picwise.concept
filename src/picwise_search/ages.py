@@ -342,6 +342,25 @@ def _small_parts_in(title: str, *texts: str) -> bool:
     return _ages_in(title, *texts) is None and _SMALL_THINGS_RE.search(said) is not None
 
 
+# What is for the grown by its own words, whatever age its shop leaves unsaid; "for Adults & Kids" is for both.
+_TITLED_FOR_THE_GROWN_RE = re.compile(
+    r"(?<!\w)(?:(?:wo)?men'?s|ladies|gents|adults?|over 18s?|18 ?\+|drinking games?|beer pong|(?:hen|stag) (?:part(?:y|ies)|nights?|do)|nsfw|cards against humanity)(?!\w)",
+    re.IGNORECASE,
+)
+_SAID_FOR_THE_GROWN_RE = re.compile(
+    r"(?<!\w)(?:adults? only|(?:over|aged) 18s?(?: only)?|drinking games?|horrible people|not (?:suitable |intended |meant )?for (?:children|kids|minors)(?! (?:under|below|younger|less|aged|of|up|from|between|\d)))(?!\w)",
+    re.IGNORECASE,
+)
+
+
+@lru_cache(maxsize=16384)
+def _for_the_grown_in(title: str, *texts: str) -> bool:
+    if _A_CHILD_S_RE.search(title):
+        return False
+    said = product_description_text(dict(zip(DESCRIPTION_KEYS, texts)), title=title)[:_MOST_READ]
+    return _TITLED_FOR_THE_GROWN_RE.search(title) is not None or _SAID_FOR_THE_GROWN_RE.search(said) is not None
+
+
 def _is_a_console_s(kind: str | None) -> bool:
     concept = get_product_concepts_by_id().get(str(kind or ""))
     return concept is not None and "video_game" in (concept.concept_id, *concept.broader)
@@ -377,6 +396,8 @@ _A_BABY_S_RE = re.compile(
     r"|rattles?|teethers?)(?!\w)",
     re.IGNORECASE,
 )
+# Of what is not played with: "Toddler Bed", "Baby Comforter"; "Baby Blue" is a colour.
+_A_SMALL_ONE_S_RE = re.compile(r"(?<!\w)(?:toddler|infant|newborn|nursery|baby|babie)'?s?(?!\w)(?! (?:blue|pink|grey|yellow|on board)(?!\w))", re.IGNORECASE)
 # "Newborn Baby Doll with Dummy and Bottle", "Newborn Baby Girl 14 inch": on a doll these words are the doll's, unless it is "for babies".
 _A_DOLL_RE = re.compile(r"(?<!\w)(?:dolls?|reborns?|(?:newborn|baby|toddler|infant) (?:baby )?(?:girl|boy|twin)s?|with (?:a )?(?:dummy|pacifier))(?!\w)", re.IGNORECASE)
 _A_DOLL_S_WORDS_RE = re.compile(r"(?<!for )(?<!for a )(?<!for the )(?<!for your )(?<!\w)(?:newborn|toddler|infant|nursery|baby|babie)'?s?(?!\w)", re.IGNORECASE)
@@ -480,7 +501,7 @@ def fit_for_the_child(products: list[Any]) -> list[Any]:
     played_with = kind is None or _is_played_with(kind)
     if asked.youngest is None and not (asked.by_a_word and played_with):
         return products
-    products = [product for product in products if not asked.is_the_other_s(str(product.title or ""))]
+    products = [product for product in products if not asked.is_the_other_s(str(product.title or "")) and not _for_the_grown_in(*_words_of(product))]
     of_a_console = [_is_a_console_s(kind) or (kind is None and _is_a_game_of_a_console(product)) for product in products]
     said = [(_rating_in if its else _ages_in)(*_words_of(product)) for product, its in zip(products, of_a_console)]
     if asked.youngest is None:
@@ -490,7 +511,7 @@ def fit_for_the_child(products: list[Any]) -> list[Any]:
     suited = [
         product for product, ages, its in zip(products, said, of_a_console)
         # "My First Gran Turismo" is a console's game still.
-        if (asked.suits(ages) or (small and ages is None and not its and _is_titled_for_the_smallest(product, kind, asked.youngest)))
+        if (asked.suits(ages) or (asked.youngest < _SMALL_BEFORE and ages is None and not its and _is_titled_for_the_smallest(product, kind, asked.youngest)))
         and not (small and _small_parts_in(*_words_of(product)))
     ]
     asked.suited.update((str(product.provider_key or "").strip(), str(product.provider_product_id or "").strip()) for product in suited)
@@ -518,6 +539,8 @@ def _is_titled_for_the_smallest(product: Any, kind: str | None, youngest: int) -
     title = str(product.title or "")
     if kind == "doll" or _A_DOLL_RE.search(title):
         title = _A_DOLL_S_WORDS_RE.sub(" ", title)
+    if kind is not None and not _is_played_with(kind):
+        return _A_SMALL_ONE_S_RE.search(title) is not None
     return (_A_BABY_S_RE if youngest < _YEAR else _for_the_smallest()).search(title) is not None
 
 
