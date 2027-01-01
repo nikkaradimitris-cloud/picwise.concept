@@ -129,14 +129,18 @@ class TheWordsOfAnUnsureSearchStandTogetherTests(_Found):
         ("Testa Rattan Garden Table", "Furniture > Outdoor Furniture > Outdoor Tables", "Garden Furniture"), ("Testa Oak Dining Table", "Furniture > Tables", "Dining Tables"),
         ("Testa Wall Mounted Wine And Glass Rack", "Home & Garden > Kitchen & Dining > Food Storage > Wine Racks", "Wine Racks"), ("Testa Wooden Kitchen Paper Towel Holder", "Home & Garden > Kitchen & Dining", "Paper Towel Holders"),
         ("Testa Sand and Water Table Kids Outdoor Play", "Toys & Games > Outdoor Play Equipment", "Sandpits"), ("Testa Basketball Hoop and Backboard Outdoor", "Sporting Goods", "Basketball Hoops"),
+        ("Testa FX3 Electric Golf Trolley - XL Lithium Battery", "Sporting Goods > Outdoor Recreation > Golf", "Golf Trolleys"), ("Testa SureColor Large Format Printer (with stand)", "Electronics > Print, Copy, Scan & Fax > Printers", "Printers"),
+        ("Testa AX3000 Wall Plate WiFi 6 Access Point", "Electronics > Networking > Wireless Access Points", "Access Points"), ("Testa Vintage Door Knocker Clip-On Earrings", "Apparel & Accessories > Jewelry > Earrings", "Earrings"),
+        ("Testa Power Rack with Cable System", "Sporting Goods > Exercise & Fitness", "Power Racks"),
     ))
 
     def test_words_scattered_in_a_title_name_nothing(self) -> None:
-        for query in ("pet bed", "desk organiser", "football games"):
+        for query in ("pet bed", "desk organiser", "football games", "golf trolley battery", "printer stands", "power cables"):
             self.finds(self.SHOP, query)
 
     def test_nor_does_a_name_that_goes_before_another_things(self) -> None:
-        self.finds(self.SHOP, "door knockers")
+        for query in ("door knockers", "wall plates"):
+            self.finds(self.SHOP, query)
 
     def test_the_whole_name_is_found_with_a_word_or_two_between(self) -> None:
         for query, word in (("wine racks", "Wine And Glass Rack"), ("paper towel holders", "Paper Towel"), ("water tables", "Water Table"), ("basketball backboards", "Backboard")):

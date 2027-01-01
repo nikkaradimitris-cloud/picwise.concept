@@ -4086,38 +4086,54 @@ def _unexplained_words(
 
 # How many words may stand between two of a name's: "Wine and Glass Rack", "Basketball Hoop and Backboard", never "Pet Friendly Bamboo Design Sofa Bed".
 _BETWEEN_TWO_WORDS = 2
-# What follows a name with nothing between: " Golf Headcover", "-Shirt"; a dash between spaces, a comma or a bracket ends the name.
-_AFTER_A_NAME_RE = re.compile(r"[\s-]?((?:[^\W\d_]+(?:[\s'-](?=\w))?){0,3})")
+# Where a name ends in a title: the battery of "Golf Trolley - XL Lithium Battery" and the stand of "Printer (with stand)" are beside it.
+_A_NAME_ENDS_RE = re.compile(r"\s[-\u2013\u2014+]\s|[,;:()\[\]/|\u2013\u2014]|(?<![\w-])(?:with|without|for|in|on|to|from|by|of)(?![\w-])", flags=re.IGNORECASE)
 
 
-def _named_together(units: tuple[_FilterUnit, ...], fields: dict[str, str]) -> tuple[bool, bool]:
-    """Does the title, or one step of the type, say these words as one name, in the order they were typed; and is that name the thing itself,
-    with no other thing's after it?
+def _ends_of(units: tuple[_FilterUnit, ...], text: str, between: int) -> set[int]:
+    """Where a text has just said these words as one name, in the order they were typed, with so many others between two of them."""
+    ends = {match.end() for match in units[0].pattern.finditer(text)}
+    for unit in units[1:]:
+        ends = {
+            match.end()
+            for match in unit.pattern.finditer(text)
+            if any(
+                end <= match.start()
+                and not _A_NAME_ENDS_RE.search(text[end : match.start()])
+                and len(_WORD_RE.findall(text[end : match.start()])) <= between
+                for end in ends
+            )
+        }
+    return ends
+
+
+def _named_together(units: tuple[_FilterUnit, ...], product: ProviderProduct, fields: dict[str, str]) -> tuple[bool, bool]:
+    """Does the title, or a whole step of the type, say these words as one name; and is that name the thing itself, not what goes before
+    another thing's?
 
     All the words somewhere in a title name nothing: "pet bed" was answered with a sofa bed at £830 ("Pet Friendly Bamboo Design Sofa Bed"),
     "baby hat" with a lamp, "bath toys" with a perfume ("Toy Boy Gift Set ... Bath & Shower Gel") and "desk organiser" with a dressing table,
     each "the only product PicWise found" (1 January 2027). Nor is a thing what its name only goes before: "Door Knocker Earrings"."""
-    together = False
-    for text in (fields.get("title") or "", *str(fields.get("product_type") or "").split(">")):
-        ends = {match.end() for match in units[0].pattern.finditer(text)}
-        for unit in units[1:]:
-            ends = {
-                match.end()
-                for match in unit.pattern.finditer(text)
-                if any(end <= match.start() and len(_WORD_RE.findall(text[end : match.start()])) <= _BETWEEN_TWO_WORDS for end in ends)
-            }
-        together = together or bool(ends)
-        if any(not _names_another_thing(text[end:]) for end in ends):
-            return True, True
-    return together, False
+    title = fields.get("title") or ""
+    ends = _ends_of(units, title, _BETWEEN_TWO_WORDS)
+    if any(not _names_another_thing(title[end:], product, fields) for end in ends):
+        return True, True
+    said_by_its_type = any(_ends_of(units, step, 0) for step in str(fields.get("product_type") or "").split(">"))
+    return bool(ends) or said_by_its_type, said_by_its_type and not ends
 
 
-def _names_another_thing(after: str) -> bool:
-    """Is what follows a name in a title another thing's name, which the first only describes: the earrings of "Door Knocker Earrings"?"""
-    words = _AFTER_A_NAME_RE.match(after).group(1).lower().replace("-", " ").split()[:3]
-    words = words[: next((at for at, word in enumerate(words) if word in _CONNECTIVE_TOKENS), len(words))]
-    names = names_of_the_kinds()
-    return any(" ".join(words[start:end]) in names for start in range(min(2, len(words))) for end in range(start + 1, len(words) + 1))
+def _names_another_thing(after: str, product: ProviderProduct, fields: dict[str, str]) -> bool:
+    """Is what follows a name in a title another thing's name, which the first only describes: the earrings of "Door Knocker Clip-On Earrings",
+    the access point of "Wall Plate WiFi 6 Access Point"? What the product is says so; of one whose kind is not known, a name that comes at once."""
+    ended = _A_NAME_ENDS_RE.search(after)
+    words = _WORD_RE.findall(after[: ended.start()] if ended else after)[:4]
+    kinds, names = _product_concepts(product, fields), names_of_the_kinds()
+    for start in range(len(words)):
+        for end in range(start + 1, len(words) + 1):
+            kind = names.get(" ".join(words[start:end]).lower())
+            if kind is not None and (kind in kinds or (start < 2 and UNCERTAIN_MARKER in kinds)):
+                return True
+    return False
 
 
 def _unsure_reading_selection(
@@ -4144,7 +4160,7 @@ def _unsure_reading_selection(
     # No product carrying every word: the words search could only drop one, and its answer
     # would not be taken (below), so it is not run ("bth rugs" took 9 s on the server).
     # And they have to stand together, as a name does (`_named_together`).
-    said = {place: _named_together(units, eligible_fields[place]) for place in _carrying_every(units, eligible_fields)} if units else {}
+    said = {place: _named_together(units, eligible[place], eligible_fields[place]) for place in _carrying_every(units, eligible_fields)} if units else {}
     named = [place for place, (_together, itself) in said.items() if itself]
     before_others = not named
     if before_others:
