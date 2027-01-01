@@ -14,6 +14,7 @@ sys.path[:0] = [str(ROOT / "src"), str(ROOT), str(ROOT / "tests")]
 
 from picwise_nlu.concept_understanding import annotate_product_concepts, understand_product_query  # noqa: E402
 from picwise_nlu.shop_talk import without_shop_talk  # noqa: E402
+from picwise_providers.ai_shelves import kind_lists, on_list  # noqa: E402
 from picwise_providers.search_selection import select_provider_products_for_query  # noqa: E402
 from picwise_search.general_words import general_search  # noqa: E402
 from picwise_search.makers_elsewhere import known_for, maker_beside  # noqa: E402
@@ -211,6 +212,13 @@ class WhatStandsOutdoorsIsTheGardensTests(_Found):
         ):
             with self.subTest(title=title):
                 self.assertIn(kind, annotate_product_concepts("", shelf, title))
+
+    def test_and_it_is_kept_there_by_the_nights_check(self) -> None:
+        # The line the AI gave a product has to be one its kind stands on, or its kind is in doubt: three garden chairs on "Folding Chairs & Stools".
+        lines = kind_lists()["garden_furniture"]
+        for line, stands in (("Furniture > Chairs > Folding Chairs & Stools", True), ("Furniture > Outdoor Furniture > Outdoor Seating", True), ("Furniture > Sofas", True), ("Furniture > Beds & Accessories", False)):
+            with self.subTest(line=line):
+                self.assertEqual(on_list(line, lines), stands)
 
     def test_its_make_and_shape_may_be_said_between(self) -> None:
         for query, words in (("outdoor folding chair", ("folding", "chair")), ("garden round table", ("round", "table")), ("garden 3 seater bench", ("3", "seater", "bench")), ("outdoor corner bench", ("corner", "bench"))):
