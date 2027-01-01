@@ -1,7 +1,7 @@
 # What a visitor reads on the live site, asked from GitHub's runner: before and after a release. Read-only; no key, no
 # server, no shop's link. Run again: change the "Run" line and push claude/look-live.
 #
-# Run: 2027-01-01 09:42 Athens, the new guides and a child's age as a phone draws them
+# Run: 2027-01-01 09:50 Athens, a sports tyre at the price of a small one: what the site knows of it
 name: The live site, as a visitor reads it (read-only)
 on:
   push:
@@ -17,4 +17,4 @@ jobs:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
-      - run: python3 deployment/server/look_shots.py "390:/uk/tyres/" "360:/uk/beds/" "390:/uk/golf-club-sets/" "390:/search?q=toys%20for%203%20year%20old" "390:/search?q=kids%20bike"
+      - run: python3 deployment/server/look_live.py "hankook ventus s1 evo z k129" "295/40 r19" "hankook 295/40 r19 108y" /uk/19-inch-tyres/ /health
