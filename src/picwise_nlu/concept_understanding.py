@@ -2138,6 +2138,10 @@ _TOLD_APART = _told_apart(
     ("fan", r"(?<!\w)(?:diffuseair|dispenser fan)(?!\w)", ""),
     ("water_heater", r"(?<!\w)(?:hydor|aquarium)(?!\w)", ""),
     ("ip_phone", r"(?<!\w)base stations?(?!\w)", ""),
+    # What a shop of plush toys files with them: "Talia The Plush Bunny White Stainless Steel Water Bottle", 13 of the 125 soft toys (1 January 2027).
+    ("soft_toy", r"(?<!\w)hot[- ]water bottles?(?!\w)", "hot_water_bottle"),
+    ("soft_toy", r"(?<!\w)bottle bags?(?!\w)", ""),
+    ("soft_toy", r"(?<!\w)water bottles?(?!\w)", "water_bottle"),
     # A game's pieces, 84 of them the cheapest "toys" of all.
     ("toy", r"\A(?!.*(?<!\w)dolls?(?!\w)).*(?<!\w)miniatures?(?!\w)", "tabletop_miniature"),
     # What a shop files with its cameras and its jackets: "video doorbell" and "rain jacket" found none of theirs (30 December 2026).
