@@ -2,7 +2,7 @@
 # minutes. The site's code (old) and a branch's (new, `ref:` below) read the same searches, written in the last step. Nothing on the
 # server changes; the copy holds the shops' links: never printed, removed at the end. The repository is public: counts and titles only.
 #
-# Run: 2027-01-01 13:11 Athens: makers' names again, a first name beside a surname, a house's things
+# Run: 2027-01-01 13:17 Athens: the words the page says it could not match, over 11,000 searches
 name: Why a search answers so (read-only)
 on:
   push:
@@ -100,13 +100,9 @@ jobs:
           PICWISE_PREPARED_CATALOGUE_FILE: ${{ runner.temp }}/look/catalogue.json.gz
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
-          mapfile -t names < deployment/server/words_makers.txt
-          (cd old && python3 ../deployment/server/look_new_kinds.py "$PWD" "${names[@]}") > before.txt &
-          (cd new && python3 ../deployment/server/look_new_kinds.py "$PWD" "${names[@]}") > after.txt &
-          (cd new && python3 ../deployment/server/look_maker_words.py "$PWD" ../deployment/server/all_searches_0.json) > first.txt &
-          (cd new && python3 ../deployment/server/look_maker_words.py "$PWD" ../deployment/server/all_searches_1.json) > second.txt &
+          (cd new && python3 ../deployment/server/look_unmatched.py "$PWD" ../deployment/server/all_searches_0.json) > first.txt &
+          (cd new && python3 ../deployment/server/look_unmatched.py "$PWD" ../deployment/server/all_searches_1.json) > second.txt &
           wait
-          python3 deployment/server/told_apart.py before.txt after.txt
           cat first.txt second.txt
       - name: Remove the copies
         if: always()
