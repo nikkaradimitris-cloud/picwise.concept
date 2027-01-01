@@ -2,7 +2,7 @@
 # minutes. The site's code (old) and a branch's (new, `ref:` below) read the same searches, written in the last step. Nothing on the
 # server changes; the copy holds the shops' links: never printed, removed at the end. The repository is public: counts and titles only.
 #
-# Run: 2027-01-01 03:29 Athens: what a child of an age is shown of the toys, by e21599c6
+# Run: 2027-01-01 03:46 Athens: why one of two like searches says its age was not matched
 name: Why a search answers so (read-only)
 on:
   push:
@@ -100,7 +100,7 @@ jobs:
           PICWISE_PREPARED_CATALOGUE_FILE: ${{ runner.temp }}/look/catalogue.json.gz
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
-          (cd new && python3 ../deployment/server/look_small_ages.py)
+          (cd new && python3 ../deployment/server/look_gift.py)
       - name: Remove the copies
         if: always()
         run: rm -rf "$RUNNER_TEMP/look"
