@@ -1992,8 +1992,10 @@ _NAMED_ALIKE = {
 _A_STORAGE_ARCH_RE = re.compile(r"(?<!\w)(?:storage arch|(?:bike|storage) tent)(?!\w)", flags=re.IGNORECASE)
 # A motorcycle's tyre a shop files with the cars': "M/C", "Scooter" and a cross-ply size ("100/90 D19") say so,
 # and two of the three cheapest "19 inch tyres" were such (2026-12-26).
-# And so does the wheel it is for: of 353 tyres that say it none is a car's.
-_A_MOTORCYCLE_S_TYRE_RE = re.compile(r"(?<!\w)(?:m/c|scooter|(?:front|rear) wheel|\d{2,3}/\d{2,3}\s?d\s?\d{2})(?!\w)", flags=re.IGNORECASE)
+# And so does the wheel it is for, where the size is no car's, whose widths end in five ("225/35 ZR19 ... Rear wheel" is a sports car's).
+_A_MOTORCYCLE_S_TYRE_RE = re.compile(
+    r"(?<!\w)(?:m/c|scooter|\d{2,3}/\d{2,3}\s?d\s?\d{2})(?!\w)|\A(?!.*(?<!\d)\d{2}5/\d{2}).*(?<!\w)(?:front|rear) wheel(?!\w)", flags=re.IGNORECASE
+)
 # A quad's or a mower's, filed there too, by its size: two whole numbers of inches on a rim of 14 or less, "26x9.00 D14", "25x10.00-12", or any on
 # one of 12 or less. The page "Mud terrain tyres" recommended one (1 January 2027). A 4x4's says the half of an inch, "31x10.50 R15", "27x8.50
 # R14"; and "7.50x16" and "205/55x16" are a width and a rim.
@@ -2194,6 +2196,7 @@ _TOLD_APART = _told_apart(
     # itself, before its name: one "ideal for bunks, caravans and guest beds" is anybody's, and a fire truck is a child's bed.
     ("mattress", r"(?<!\w)(?:caravans?|motorhomes?|camper ?vans?|boats?|lorr(?:y|ies)|(?<!fire )trucks?)(?! beds?(?!\w))(?!\w)(?:[^\w|]+[\w\"]+){0,7}?[^\w|]+mattress(?:es)?(?!\w)(?! (?:toppers?|protectors?|covers?|pads?))"
                  r"|(?<!\w)(?:any size up to|cut ?outs?|corner cut off)(?!\w)", "caravan_mattress"),
+    ("chair", r"(?<!\w)chaises?(?= - |\s*\Z)", "chaise_longue"),
     # A light on a shelf of chairs: "600x600 Backlit Ceiling Panel 28W 3000K".
     ("chair", r"(?<!\w)ceiling panels?(?!\w)", "lamp"),
     # What holds a car's door while it is painted, filed with the guns that dry it.

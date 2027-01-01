@@ -180,6 +180,7 @@ class OnAnotherThingsShelfTests(_Found):
                 self.assertEqual(_kinds(title, shelf, "Tyres"), {"tyres"})
         # A scooter's, by the wheel it is for.
         self.assertEqual(_kinds("Testa S1 ( 100/90-10 TT/TL 56J Rear wheel, Front wheel )", "Vehicles & Parts", "Tyres"), {"motorcycle_tyres"})
+        self.assertEqual(_kinds("Testa SportContact 5 P ( 225/35 ZR19 88Y XL RO2, Rear wheel, with kerbing rib )", shelf, "Tyres"), {"tyres"})
         for title in ("Testa Extra Traction 7.50x16 Land Rover Tyre", "Testb Mud 235/85x16 120S 4x4 Tyre", "Testc Mud Terrain 35x12.50x17 121Q", "Testd Comfort 205/55x16 91V"):
             with self.subTest(title=title):
                 self.assertEqual(_kinds(title, shelf, "Tyres"), {"tyres"})
@@ -189,7 +190,7 @@ class OnAnotherThingsShelfTests(_Found):
         self.finds(shop, "18x8.50-8 tyre", "Testa")
         self.finds(shop, "roadtour tyres", "Testb")
         # Never by a word that any tyre is asked for with, nor by a rim whose inches were left out.
-        for query in ("front tyres", "rain tyres", "wheels and tyres", "touring tyres", "lorry tyres", "golf tyres"):
+        for query in ("front tyres", "rain tyres", "wheels and tyres", "touring tyres", "lorry tyres", "golf tyres", "vw golf tyres"):
             self.finds(shop, query, "Testc", "Testd")
         for query in ("tyres 16", "size 16 tyres", "r16 tyres"):
             self.finds(shop, query, "Testc")
@@ -207,6 +208,7 @@ class WhatIsSaidOfARoomTests(_Found):
         )))
         self.finds(shop, "chair", "Accent Chair", "Oak Chair", "Armchair")
         self.finds(shop, "chaise longue", "Chaise")
+        self.assertIn("chaise_longue", _kinds("Luxury Bespoke Chaise", "Furniture > Chairs > Chaises", ""))
         self.finds(shop, "chaise lounge", "Chaise")
         for query, words in (("blue chaise longue", ("Navy",)), ("grey chaise longue", ("Charcoal", "Grey")), ("fabric chaise longue", ("Velvet", "Linen", "Boucle"))):
             self.finds(_shop(tuple((title, "Furniture > Chairs", "Chairs") for title in (

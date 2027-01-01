@@ -1599,7 +1599,7 @@ _ASKED_OF_ANY_TYRE = frozenset(
     """
     front rear back wheel wheels rain wet dry snow mud ice racing race track touring tour sport sports sporty street road roads town city country trail
     off-road offroad grip long distance life budget premium quality best good cheap part worn used new fitted fitting fit local near delivered delivery
-    tread tube tubeless tubed trailer caravan van vans truck trucks lorry car cars mower lawn lawnmower lawnmowers wheelbarrow barrow tractor bike bikes bicycle scooter moped
+    tread tube tubeless tubed trailer caravan van vans truck trucks lorry car cars
     golf polo mini smart beetle land rover range defender ranger transit transporter jeep electric hybrid
     """.split()
 )
