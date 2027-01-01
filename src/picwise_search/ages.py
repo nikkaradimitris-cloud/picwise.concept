@@ -386,6 +386,9 @@ def _ages_of(product: Any) -> tuple[int, int | None] | None:
 
 # So many that say they suit it are an answer of their own: a page of them.
 _ENOUGH = 4
+# And where so many of one kind say that they are for older children, and fewer than one in five of them and of those that suit do suit: what says nothing
+# is no likelier for this one. Of 26 board games one suits a child of five, and the 109 that say nothing had opened with an escape room.
+_SAY_OLDER, _ONE_IN = 10, 5
 _THE_OTHER = {"boy": re.compile(r"(?<!\w)girls?(?!\w)", re.IGNORECASE), "girl": re.compile(r"(?<!\w)boys?(?!\w)", re.IGNORECASE)}
 _A_CHILD_S_RE = re.compile(rf"(?<!\w)(?:{'|'.join(sorted(_A_CHILD_S))}|children's|kid's|boy's|girl's)(?!\w)", re.IGNORECASE)
 # A bicycle's own: a balance bike, and wheels of 12 to 20 inches; a frame of 18 inches is a tall man's.
@@ -516,6 +519,9 @@ def fit_for_the_child(products: list[Any]) -> list[Any]:
     ]
     asked.suited.update((str(product.provider_key or "").strip(), str(product.provider_product_id or "").strip()) for product in suited)
     if small or len({_what_it_is(product) for product in suited}) >= _ENOUGH:
+        return suited
+    older = sum(ages is not None and ages[0] > asked.youngest for ages in said)
+    if kind is not None and played_with and older >= _SAY_OLDER and len(suited) * _ONE_IN < older + len(suited):
         return suited
     # Hardly any shop says a game's rating, and a page of "ps4 games for 8 year old" had opened with those of the grown: of the silent ones only what is
     # called by a name the search says ("mario switch game for 6 year old").
