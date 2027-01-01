@@ -2,7 +2,7 @@
 crossed-out price. 1000 x 480 pixels, as `build_press_chart.py`. Used only once the owner has said yes to the count (`docs/PICWISE_DAILY_WORK.md`,
 «FOR HIS NEXT MESSAGE», 9).
 
-    python3 build_was_chart.py was_prices_2027.json inter-latin-wght-normal.woff2 was-prices.png
+    python3 build_was_chart.py was_prices_2027.json inter-latin-wght-normal.woff2 was-prices.png [2, twice the size]
 
 The figures are the page's own file (`data/was_prices_2027.json` of `claude/was-prices`; `look_was_shown.py` of `claude/look-was-prices` prints it), the font the
 site's (`assets/picwise/fonts/`). Drawn again with the figures of the day it is sent.
@@ -27,7 +27,7 @@ def hundredths(counts: list[int]) -> list[int]:
     return parts
 
 
-def main(figures: str, font: str, out: str) -> None:
+def main(figures: str, font: str, out: str, times: str = "1") -> None:
     held = json.load(open(figures, encoding="utf-8"))
     counts = [held["never_dearer"], held["between"], held["charged"]]
     assert sum(counts) == held["products"], "the products do not add up"
@@ -53,12 +53,12 @@ li{{display:flex;align-items:center;font-size:18px;margin:6px 0}}
 li i{{width:18px;height:18px;flex:none}}
 li b{{font-size:21px;font-weight:750;width:76px;text-align:right;margin-right:11px;font-variant-numeric:tabular-nums}}
 footer{{position:absolute;left:40px;bottom:16px;font-size:14px;color:{SOFT}}}
-</style><h1>{held["charged"]:,} of {held["products"]:,} \u201cwas\u201d prices had been charged in the last {said} weeks</h1>
+</style><h1>{held["charged"]:,} of {held["products"]:,} \u201cwas\u201d prices had been charged in {said} weeks</h1>
 <p>Each square is one in a hundred of the products that {held["shops"]} small online shops showed as reduced on {day("now")}.</p>
 <main><div class="g">{squares}</div><ul>{key}</ul></main><footer>Prices recorded every night since {day("from")}. Source: PicWise, picwise.subby.cloud/uk-price-check</footer>"""
     with sync_playwright() as play:
         browser = play.chromium.launch()
-        sheet = browser.new_page(viewport={"width": 1000, "height": 480}, device_scale_factor=1)
+        sheet = browser.new_page(viewport={"width": 1000, "height": 480}, device_scale_factor=int(times))
         sheet.set_content(page)
         sheet.evaluate("document.fonts.ready")
         sheet.screenshot(path=out)
@@ -66,4 +66,4 @@ footer{{position:absolute;left:40px;bottom:16px;font-size:14px;color:{SOFT}}}
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:4])
+    main(*sys.argv[1:5])
