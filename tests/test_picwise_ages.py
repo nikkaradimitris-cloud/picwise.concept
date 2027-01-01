@@ -41,6 +41,8 @@ class TheAgeOfASearchTests(unittest.TestCase):
             ("gifts for 5 year old", "gifts for kids", "5 year old"), ("gift for my 1 year old", "gift for baby", "1 year old"),
             ("toys for two year old", "toys", "2 year old"), ("toys for 1.5 year old", "toys", "18 month old"), ("toys for under 3 year olds", "toys", "under 3 year olds"),
             ("toys for 18-36 months", "toys", "18 36 months"), ("toys under 5s", "toys", "under 5s"), ("toys 3+ years", "toys", "ages 3 and up"),
+            ("remote control car for 3 year old", "remote control car", "3 year old"), ("rocking horse for 1 year old", "rocking horse", "1 year old"),
+            ("clothes for 3 year old", "kids clothes", "3 year old"),
         ):
             with self.subTest(query=query):
                 self.assertEqual(_read(query)[:2], (left, said))
@@ -81,7 +83,8 @@ class TheAgeOfASearchTests(unittest.TestCase):
     def test_what_says_no_age_is_left_as_it_is(self) -> None:
         for query in ("dress age 9-10", "school shoes age 5", "3 year old", "age 5", "kettle with 10 year guarantee", "new year old fashioned glass", "ice age 5 dvd",
                       "dragon age 2 xbox", "anti aging cream", "old mill", "stage 3 formula", "toys", "12 year old whisky", "10 year old tawny port", "bed for 10 year old dog",
-                      "toys for 1 year old cat", "sofa under 5 years", "desk 2 years", "", "3+", "\U0001f381 for"):
+                      "toys for 1 year old cat", "sofa under 5 years", "desk 2 years", "1 year anniversary gift", "10 year anniversary gift for wife", "12 month gift subscription",
+                      "tyres for 5 year old car", "", "3+", "\U0001f381 for"):
             with self.subTest(query=query):
                 self.assertEqual(without_an_age(normalize_understanding_text(query)), (normalize_understanding_text(query), "", None, None, ""))
 
@@ -93,7 +96,8 @@ class TheAgeAShopSaysTests(unittest.TestCase):
             ("For children aged 5 to 7", (60, 95)), ("Suitable for children 6 years+", (72, None)), ("Recommended from 18 months+", (18, None)),
             ("Warning: not for children under 3 years", (36, None)), ("LEGO for 10+ years old", (120, None)), ("Not suitable for children under 10 months", (10, None)),
             ("Suitable for 36 months and over. Not suitable for children under three: small parts.", (36, None)), ("Suitable from birth", (0, None)),
-            ("Perfect for children under 5 years", (0, 59)), ("12-36 months", (12, 36)), ("18m+ toy", (18, None)), ("for 3 Year Old Girls", (36, None)),
+            ("Not suitable for under 3s", (36, None)), ("Not suitable for children aged 0-3 years", (36, None)), ("Ages 10-99", (120, None)), ("Ages 8+, 2-4 players", (96, None)),
+            ("age 6-12m", (6, 12)), ("12-36 months", (12, 36)), ("18m+ toy", (18, None)), ("for 3 Year Old Girls", (36, None)),
             ("Not recommended for children under 3, may contain small parts", (36, None)), ("age rating: 10+ dimensions", (120, None)), ("Ages" + " " * 5000 + "8+", (96, None)),
         ):
             with self.subTest(text=text[:60]):
@@ -101,7 +105,9 @@ class TheAgeAShopSaysTests(unittest.TestCase):
 
     def test_what_says_no_age(self) -> None:
         for text in ("Over 80 years of history", "With a 5 year guarantee", "A soft bear", "Made for over 10 years in Britain", "We have been making toys for over 15 years", "3 m cable",
-                     "10 x 12 cm, 3 years of fun", "In stock in 3 to 5 days", "Made in 1995. Age old story", "2-10+ players", ""):
+                     "10 x 12 cm, 3 years of fun", "In stock in 3 to 5 days", "Made in 1995. Age old story", "2-10+ players", "Fun for all ages, 2-4 players", "Control distance: 10-15 m.",
+                     # What lasts so long, or is for anyone under five, does not say that it suits a baby.
+                     "Stays soft for up to 6 months", "Battery lasts for up to 2 years", "Perfect for children under 5 years", ""):
             with self.subTest(text=text):
                 self.assertIsNone(said_ages(text))
 
@@ -144,6 +150,8 @@ class AChildSAnswerTests(unittest.TestCase):
         self.assertEqual(self._fit("toys for 3 month old", things), [rattle])
         self.assertEqual(self._fit("toys for under 3 year olds", things), [rattle])
         self.assertEqual(self._fit("toys for 2 year old", [figure, small]), [])
+        # A name is no age, and a warning none that it suits.
+        self.assertEqual(self._fit("toys for 6 month old", [_thing("Baby Doll Toy with Hair Beads"), _thing("Slime", "Stays soft for up to 6 months"), _thing("Beads", "Not suitable for under 3s")]), [])
         # Of no known kind it is the same ("paw patrol 1 year old"); a blanket has no small parts; three is old enough for what says nothing.
         self.assertEqual(self._fit("paw patrol 1 year old", [figure, small, ring], "paw patrol"), [ring])
         self.assertEqual(self._fit("coat for 1 year old", [figure, small], "coat"), [figure])
@@ -156,8 +164,11 @@ class AChildSAnswerTests(unittest.TestCase):
 
     def test_a_grown_up_s_bike_is_no_child_s(self) -> None:
         mountain, boys, balance, small, scooter = (
-            _thing('Mountain Bike 27.5"'), _thing("Boys Bike"), _thing("Balance Bike"), _thing('Testmark Bike 16"'), _thing("Testmark Bike", "Ages 3-7 years"),
+            _thing('Mountain Bike 27.5"'), _thing("Boys Bike"), _thing("Balance Bike"), _thing('Testmark Bike 20" Wheels Blue'), _thing("Testmark Bike", "Ages 3-7 years"),
         )
+        # A frame's inches are no wheel's.
+        grown = [_thing('Mens Mountain Bike 27.5 Wheel 18 inch Frame'), _thing('Hybrid Bike 18" Frame'), _thing("Folding Bike 16 inch"), _thing("Ladies Bike", "Ages 12+")]
+        self.assertEqual(self._fit("kids bike", [*grown, boys], "bike"), [boys])
         for query in ("kids bike", "bike for 6 year old", "balance bike"):
             with self.subTest(query=query):
                 self.assertEqual(self._fit(query, [mountain, boys, balance, small, scooter], "bike"), [boys, balance, small, scooter])
@@ -192,10 +203,10 @@ class TheSiteAnswersAChildTests(_FeedMixin, unittest.TestCase):
 
     def test_where_the_titles_say_the_age_they_are_the_answer(self) -> None:
         self._serve(self._rows(
-            *((f"Testmark Rude Card Game {one} (18+)", "Card Games", "For adults.") for one in "ABCDE"), *((f"Fixturon Card Game Snap {one}", "Card Games", "Ages 4+") for one in "ABCDE"),
+            *((f"Testmark Rude Card Game {one} (18+)", "Card Games", "For adults.") for one in "ABC"), *((f"Fixturon Card Game Snap {one}", "Card Games", "Ages 4+") for one in "ABCDE"),
             *((f"Testmark Football Kit Red Age {age}", "Football Kits", "Shirt and shorts.") for age in ("2-3", "5-6", "9-10", "11-12")),
         ))
-        self.assertEqual(self._titles("card games 18+"), [f"Testmark Rude Card Game {one} (18+)" for one in "ABCDE"])
+        self.assertEqual(self._titles("card games 18+"), [f"Testmark Rude Card Game {one} (18+)" for one in "ABC"])
         self.assertEqual(self._titles("football kit age 9-10"), ["Testmark Football Kit Red Age 9-10"])
 
     def test_a_grown_up_s_bike_is_not_shown_for_a_child(self) -> None:

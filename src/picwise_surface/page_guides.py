@@ -1096,7 +1096,7 @@ GUIDES: dict[str, Guide] = {
         read_at="the two shops\u2019 own charts",
         figures=True,
         read_on=_READ_2027,
-        not_for=("womens-t-shirts",),
+        not_for=("womens-t-shirts", "womens-polo-shirts", "womens-track-tops"),
     ),
     "hoodies": Guide(
         heading="What the gsm of a hoodie tells you",
