@@ -136,9 +136,13 @@ manager decides, unless it is money, an account or a legal text):
    comment with its Greek beside it, the day and hour (5 to 7/1, after the letters of 4/1) and what can go wrong: the Project's doc `claude/PicWise-anartisi-dedomenon.md`; the picture:
    `2027-01-reddit/was-prices-31-dec.png` on `claude/social-posts-files`. «Να σου στείλω έτοιμη μια ανάρτηση για το Reddit, με το διάγραμμα για τις παλιές τιμές των καταστημάτων; Την ανεβάζεις εσύ, με δικό
    σου λογαριασμό, δωρεάν.»
+14. **A link to PicWise on his own domain's first page** (written 1/1): `subby.cloud` answers with a page of its own, "Subby Cloud", whose HTML holds no link at all (`look_parent.py` on
+   `claude/look-live`), so nothing tells Google that the domain it may know leads to PicWise. One line there, "PicWise: compare prices in UK shops", costs nothing and waits for nobody else; the
+   page is of his other work, in another repository, so the words and the place are his. «Να βάλω στην πρώτη σελίδα του subby.cloud έναν σύνδεσμο προς το PicWise; Βοηθά τη Google να το βρει.» On his
+   «ναι»: that repository attached to the session, one plain link in the page's own HTML (not drawn by its script), its own rules read first.
 
 **The order of the questions, ONE a day since 31/12, 12:59** («Όλα τα θέματα μαζί δεν με βοηθάς έτσι κάνε μου μία ερώτηση»): 1/1 item 10 (Pinterest before the pins of 4/1); 2/1 item 13 (the sales are
-the talk of these days only); 3/1 item 7; 4/1 item 12; then 6.
+the talk of these days only); 3/1 item 7; 4/1 item 12; 5/1 item 14; then 6.
 
 **IF THE SITE IS DOWN** (his word above). Whoever sees it, the day's work, the watch, «Manager» or any
 session, mends it at once, before anything else, without asking; he reads of it in the next message, one line.
@@ -340,7 +344,7 @@ follows, what brings people, the pages Google has still to read, the letters to 
    does not open on 1/1**; its rule stands. (31/12, 09:37: since the hub was told of the feed Google had read 39 pages that day, all of them new, as many as in the whole of 30/12, and has what it read in its
    index within hours: look at the count each morning.) **Told since 31/12:** the open pages are a feed too, `/new-pages.xml`, first the ones opened last, named in `robots.txt`, and
    its hub is told that it changed (WebSub, the way Google's own page on sitemaps gives; a push of `claude/websub` with its "Run" line): with each batch that opens
-   and each morning after a good night. **Google reads some forty of our pages a day** (30/12: 40; 31/12: 40 by 09:40), about half of them from this feed, in no order: so from the
+   and each morning after a good night. **Google reads some forty of our pages a day** (30/12: 39, 02:17 to 13:47 UTC; 31/12: 53, 00:27 to 12:47; 1/1: none by 08:45, though it took the feed at 05:34 and 07:38; of the 150 chosen ones 7 read so far: `look_google_order.py` with 8 days on `claude/look-visitors`), about half of them from this feed, in no order: so from the
    third light release of 31/12 the feed holds the price check, the home page and the 150 pages it has not read that a search is most likely to find (`data/feed_first.json`). **Written
    again when most of them are read** (look each Monday and Thursday): `claude/look-visitors` with `look_google_order.py` (7 days) and `claude/look-live` with `look_heads.py`, their logs
    kept, then `python3 tools/pages_to_tell.py ORDER_LOG HEADS_LOG --until <day>`, the tests, a light release, the hub told. A batch that opens writes its day in `opened` of `data/category_pages.json` beside `open`. **On trial from the light release of
