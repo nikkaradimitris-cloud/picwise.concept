@@ -40,7 +40,7 @@ def main() -> int:
                 text = " ".join(f"{product_description_text(product.raw or {}, title=str(product.title))}".split())
                 near = [text[max(0, found.start() - 40) : found.end() + 25] for found in re.finditer(r"(?i)\b\d{1,2}\s?(?:\+|-|to|years?|yrs?|months?|mths?|m\b)|\bbirth\b|\bages?d?\b|newborn", text)][:3]
                 print(f"A|{age}|{kind}|{reading._ages_of(product)}|{str(product.title)[:90]}|" + " ¦ ".join(near))
-    for query in ("toys for 3 year old", "toys for 5 year old", "toys for 8 year old", "kids games"):
+    for query in ("toys for 3 year old", "toys for 4 year old", "toys for 5 year old", "toys for 6 year old", "toys for 8 year old"):
         asked = reading.without_an_age(query)
         for kind, products in sorted(of_kind.items()):
             with reading.for_a_child(query, asked) as child:
