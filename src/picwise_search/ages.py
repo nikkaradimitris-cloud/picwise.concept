@@ -407,7 +407,8 @@ def fit_for_the_child(products: list[Any]) -> list[Any]:
     products = [product for product in products if not asked.is_the_other_s(str(product.title or ""))]
     said = [(_number_of if _is_a_console_s(kind) else _ages_of)(product) for product in products]
     only_what_says_so = asked.youngest < _SMALL_BEFORE and (kind is None or _is_played_with(kind))
-    small = (_A_BABY_S_RE if asked.youngest < _YEAR else _for_the_smallest()) if only_what_says_so else None
+    # "My First Gran Turismo" is a console's game still.
+    small = (_A_BABY_S_RE if asked.youngest < _YEAR else _for_the_smallest()) if only_what_says_so and not _is_a_console_s(kind) else None
     suited = [
         product
         for product, ages in zip(products, said)

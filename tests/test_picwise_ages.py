@@ -139,7 +139,7 @@ class AChildSAnswerTests(unittest.TestCase):
         # A console's game is called "Ages" and "1-7 Years": its age is its number.
         named, rated = [_thing("Rock of Ages 3"), _thing("Harry Potter Collection 1-7 Years")], [_thing("Farm", "PEGI 3"), _thing("War", "Rated PEGI 18.")]
         self.assertEqual(self._fit("video games for 6 year old", [*named, *rated], "video games"), [*named, rated[0]])
-        self.assertEqual(self._fit("video games for 1 year old", [*named, *rated], "video games"), [])
+        self.assertEqual(self._fit("video games for 1 year old", [*named, *rated, _thing("My First Gran Turismo")], "video games"), [])
         # What is for the younger alone is no answer either.
         self.assertEqual(self._fit("toys for 8 year old", [_thing("Rattle", "Ages 1-3 years"), *silent]), silent)
         for query in ("toys", "gifts for 40 year old man"):
