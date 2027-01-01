@@ -3686,7 +3686,21 @@ def _called_so_by_their_shop(
 # ("folding table"), and is the answer to "outdoor table" too.
 _PIECES = {"chair": "chair", "chairs": "chair", "table": "table", "tables": "table", "sofa": "sofa", "sofas": "sofa", "bench": "bench", "benches": "bench"}
 _OUTDOORS_RE = re.compile(r"(?<!\w)(?:garden|outdoors?|patio)(?!\w)", flags=re.IGNORECASE)
+# A step of a shop's own list says so when it names nothing else: "Garden & Outdoor", "Outdoor Tables". Under "Home & Garden" stand the office's
+# chairs and the living room's sofas, under "Sports & Outdoors" the camper's.
+_A_STEP_OUTDOORS = frozenset("garden outdoor outdoors patio furniture living seating dining and table tables chair chairs sofa sofas bench benches set sets".split())
 _A_GARDEN_SET_RE = re.compile(_GARDEN_SET_NAMES, flags=re.IGNORECASE)
+_A_CHILDS_RE = re.compile(rf"(?<!\w)(?:{_A_CHILD}|child|nursery)(?!\w)", flags=re.IGNORECASE)
+
+
+def _stands_outdoors(fields: dict[str, str]) -> bool:
+    """Does a title, or a step of the shop's own list, say garden, outdoor or patio of a piece of furniture?"""
+    if _OUTDOORS_RE.search(fields.get("title") or ""):
+        return True
+    listed = str(fields.get("product_type") or "").lower()
+    return _OUTDOORS_RE.search(listed) is not None and any(
+        _OUTDOORS_RE.search(step) and _A_STEP_OUTDOORS.issuperset(_WORD_RE.findall(step)) for step in re.split(r"[>/|]", listed)
+    )
 
 
 def _the_gardens_pieces(
@@ -3696,8 +3710,9 @@ def _the_gardens_pieces(
     eligible_fields: tuple[dict[str, str], ...],
 ) -> list[tuple[ProviderProduct, dict[str, str]]]:
     """Of a search of the garden's that names a piece ("outdoor coffee table"): the garden's furniture that is one, and the house's tables whose
-    title or type says garden, outdoor or patio. Of one that names a set ("garden table and chairs"): the garden's furniture, and the sets the
-    shops file among the house's. Of any other ("garden furniture"), or where none is such a piece: the furniture as it is held."""
+    title or shop's list says they stand outdoors. Of one that names a set ("garden table and chairs"): the garden's furniture, and the sets the
+    shops file among the house's. Of any other ("garden furniture"), or where none is such a piece: the furniture as it is held. Of the house's,
+    a camper's or a child's only where the search says so."""
     named = {_PIECES[word]: None for word in reading.concept_words if word in _PIECES}
     if not named or reading.concept_words[-1] not in _PIECES:
         return held
@@ -3705,20 +3720,19 @@ def _the_gardens_pieces(
     def says(row: tuple[ProviderProduct, dict[str, str]], words: re.Pattern[str]) -> bool:
         return words.search(f"{row[1].get('title') or ''} {row[1].get('product_type') or ''}") is not None
 
-    a_set = len(named) > 1
+    a_set, for_a_child = len(named) > 1, not _ASK_FOR_A_CHILDS.isdisjoint(reading.tokens)
     called_so = _A_GARDEN_SET_RE if a_set else re.compile(rf"(?<!\w){next(iter(named))}(?:e?s)?(?!\w)", flags=re.IGNORECASE)
     already = {id(product) for product, _fields in held}
     index = _kind_index(eligible, eligible_fields)
-    places = sorted({place for kind in named for place in _kind_member_places(index, kind, (kind,))})
-    of_the_house = [
-        row
-        for row in ((eligible[place], eligible_fields[place]) for place in places)
-        if id(row[0]) not in already
-        and says(row, _OUTDOORS_RE)
-        and (not a_set or says(row, called_so))
-        and not named.keys().isdisjoint(concepts := _product_concepts(*row))
-        and not concepts & {ACCESSORY_MARKER, UNCERTAIN_MARKER}
-    ]
+    of_the_house = []
+    for place in sorted({place for kind in named for place in _kind_member_places(index, kind, (kind,))}):
+        row = (eligible[place], eligible_fields[place])
+        if id(row[0]) in already or not _stands_outdoors(row[1]) or (a_set and not says(row, called_so)) or (not for_a_child and says(row, _A_CHILDS_RE)):
+            continue
+        concepts = _product_concepts(*row)
+        its_kind = next((kind for kind in named if kind in concepts), None)
+        if its_kind is not None and not concepts & {ACCESSORY_MARKER, UNCERTAIN_MARKER} and _context_allows_member(concepts, its_kind, reading.tokens):
+            of_the_house.append(row)
     return [*(row for row in held if a_set or says(row, called_so)), *of_the_house] or held
 
 
@@ -4135,6 +4149,8 @@ _AFTER_FOR = 7
 _A_NAME_ENDS_RE = re.compile(r"\s[-\u2013\u2014+|]\s|[;:()\[\]\u2013\u2014]|(?<![\w-])(?:with|without|in|on|to|from|by)(?![\w-])", flags=re.IGNORECASE)
 # The same name said the other way round: "Battery for Makita Drill" is a drill battery.
 _IS_FOR_RE = re.compile(r"(?<![\w-])(?:for|of)(?![\w-])", flags=re.IGNORECASE)
+# Another word of the same name right after one: "Bed Pet" of "Bed Pet Friendly"; not "Battery Drill - Makita", "Server Blade 2U", "Blade with Fan".
+_THE_NAME_GOES_ON_RE = re.compile(r"(?:-|\s+(?!(?:with|without|in|on|to|from|by|for)(?![\w-])))[^\W\d_]{2}", flags=re.IGNORECASE)
 
 
 def _says_the_name(name: tuple[_FilterUnit, ...], kind: frozenset[str], units: tuple[_FilterUnit, ...], text: str) -> bool:
@@ -4156,7 +4172,7 @@ def _says_the_name(name: tuple[_FilterUnit, ...], kind: frozenset[str], units: t
         # else: a "Sofa Bed Pet Friendly" is no "pet bed". Two words that only describe may change places ("Tree Bench Circular Garden Seat").
         if not of_the_kind:
             return len(words) <= 1
-        return not words and ("and" in _WORD_RE.findall(between) or not re.match(r"[\s-]+[^\W\d_]{2}", text[after.end() :]))
+        return not words and ("and" in _WORD_RE.findall(between) or _THE_NAME_GOES_ON_RE.match(text, after.end()) is None)
 
     said = [list(unit.pattern.finditer(text)) for unit in name]
     return all(
@@ -5218,6 +5234,10 @@ def build_search_catalogue(
     )
 
 
+# Said of an answer found by another name of what was typed: its kind is the answer's, not the one the typed name was read as.
+ANSWERED_BY_ANOTHER_NAME = "answered_by_another_name"
+
+
 def select_provider_products_for_query(
     query: str,
     products: tuple[ProviderProduct, ...],
@@ -5314,14 +5334,19 @@ def select_provider_products_for_query(
             max_price=max_price,
             numbers=_numbers_of_a_line(query),
         )
+    typed, other = another_name_of(reading.query)
+    if not other:
+        return answer
+    called_so = re.compile(r"(?<!\w)" + r"[\s-]*".join(rf"{re.escape(word.removesuffix('s'))}(?:'?s)?" for word in re.split(r"[\s-]+", typed)) + r"(?!\w)", flags=re.IGNORECASE)
+
     def wanting(given: ProviderProductSelectionResult) -> int:
         """How far an answer is from what was typed: 0 for products that say every word, then a guess by words, then the words none says."""
         if not given.selected_products:
             return 99
-        return len(given.unmatched_query_terms) or ("unsure_reading_answered_by_words" in given.reason_codes)
+        a_guess = "unsure_reading_answered_by_words" in given.reason_codes and not all(called_so.search(product.title or "") for product in given.selected_products)
+        return len(given.unmatched_query_terms) or a_guess
 
-    other = another_name_of(reading.query) if wanting(answer) else ""
-    if not other:
+    if not wanting(answer):
         return answer
     # "Needle nose pliers" where no title says so: the long nose ones, as the shops call them; and the answer as typed where the other name
     # brings none nearer ("round office table", of which there is neither a round table nor a round desk).
@@ -5338,7 +5363,9 @@ def select_provider_products_for_query(
         brand=brand,
         brand_words=brand_words,
     )
-    return named_otherwise if wanting(named_otherwise) < wanting(answer) else answer
+    if wanting(named_otherwise) >= wanting(answer):
+        return answer
+    return replace(named_otherwise, reason_codes=(*named_otherwise.reason_codes, ANSWERED_BY_ANOTHER_NAME))
 
 
 # Per catalogue a search reads (its tuple of search fields), the places of each brand's

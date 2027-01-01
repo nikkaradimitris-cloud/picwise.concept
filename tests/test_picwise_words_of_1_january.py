@@ -164,6 +164,7 @@ class AnAnswerOfAFewThatNeverSayTheNameIsAGuessTests(_Found):
     def test_or_be_said_the_other_way_round(self) -> None:
         self.finds(self.SHOP, "drill battery", "Battery for")
         self.finds(self.SHOP, "blade server", "Server Blade")
+        self.finds(_shop((("Testb Spare Battery Drill - Makita 18V", "Hardware > Tools", "Power Tool Batteries"), ("Testa Cordless Drill 18V", "Hardware > Tools > Drills", "Drills"))), "drill battery", "Spare Battery")
         self.finds(_shop((("Testa Tree Bench Circular Garden Seat", "Furniture > Benches", "Benches"),)), "garden tree bench", "Tree Bench")
 
     def test_but_not_with_a_word_after_it_that_says_another_thing(self) -> None:
@@ -234,11 +235,28 @@ class WhatStandsOutdoorsIsTheGardensTests(_Found):
 
     def test_a_garden_set_is_no_single_chair(self) -> None:
         shop = _shop((
-            ("Testa Outdoor Rocking Chair Black", "Furniture > Chairs", "Chairs"), ("Testa Kids Garden Table and Chairs Set", "Furniture > Tables", "Tables"),
+            ("Testa Outdoor Rocking Chair Black", "Furniture > Chairs", "Chairs"), ("Testa Garden Table and 4 Chairs Acacia", "Furniture > Tables", "Tables"), ("Testa Kids Garden Table and Chairs Set", "Furniture > Tables", "Tables"),
             ("Testa Rattan Garden Sofa", "Furniture > Outdoor Furniture > Outdoor Seating", "Garden Furniture"),
         ))
         for query in ("garden table and chairs", "patio table and chairs", "outdoor table and chairs"):
-            self.finds(shop, query, "Table and Chairs")
+            self.finds(shop, query, "Acacia")
+        self.finds(shop, "kids garden table and chairs", "Kids")
+
+    def test_the_houses_and_the_campers_are_none_of_it(self) -> None:
+        # The shops' "Home & Garden" holds the office's chairs, and a camper's chair says "outdoor" in its title.
+        house, camp = "Home & Garden > Furniture", "Sporting Goods > Outdoor Recreation > Camping & Hiking > Camp Furniture"
+        shop = _shop((
+            ("Testb Office Chair Mesh Black", "Furniture > Office Furniture > Office Chairs", f"{house} > Office Chairs"), ("Testb Velvet Dining Chair Grey", "Furniture > Chairs", f"{house} > Dining Chairs"),
+            ("Testb Oak Dining Table", "Furniture > Tables", f"{house} > Dining Tables"), ("Testb Chesterfield Sofa", "Furniture > Sofas", f"{house} > Sofas"), ("Testb Slatted Bench", "Furniture > Benches", "Garden & Outdoor > Benches"),
+            ("Testc Folding Camping Chair Outdoor with Cup Holder", camp, "Camping Chairs"), ("Testc Outdoor Camping Table Folding", camp, "Camping Tables"), ("Testc Kids Garden Chair Frog", "Furniture > Chairs", "Kids Chairs"),
+            ("Testa Folding Garden Chair Green", "Furniture > Outdoor Furniture", "Garden Furniture"), ("Testa Rattan Garden Table Grey", "Furniture > Outdoor Furniture", "Garden Furniture"),
+            ("Testa Rattan Garden Sofa Grey", "Furniture > Outdoor Furniture", "Garden Furniture"),
+        ))
+        for query, word in (
+            ("garden chairs", "Testa Folding"), ("outdoor chairs", "Testa Folding"), ("garden table", "Testa Rattan Garden Table"), ("patio table", "Testa Rattan Garden Table"), ("garden sofa", "Testa Rattan Garden Sofa"),
+            ("outdoor bench", "Slatted"), ("kids garden chair", "Frog"),
+        ):
+            self.finds(shop, query, word)
 
     def test_its_make_and_shape_may_be_said_between(self) -> None:
         for query, words in (("outdoor folding chair", ("folding", "chair")), ("garden round table", ("round", "table")), ("garden 3 seater bench", ("3", "seater", "bench")), ("outdoor corner bench", ("corner", "bench"))):
@@ -256,6 +274,7 @@ class AnotherNameOnlyWhereNoneIsCalledSoTests(_Found):
         desks, tables = (("Testa Oak Desk", "Furniture > Office Furniture > Desks", "Desks"), ("Testb White Office Desk", "Furniture > Office Furniture > Desks", "Desks")), ("Testa Oak Dining Table", "Furniture > Tables", "Dining Tables")
         self.finds(_shop((*desks, tables)), "office table", "Desk")
         self.finds(_shop((*desks, tables, ("Testa White Office Table 120cm", "Furniture > Tables", "Office Tables"))), "office table", "Office Table")
+        self.finds(_shop((*desks, tables, ("Testa Folding Office Table and Chair Set", "Furniture > Furniture Sets", "Furniture Sets"))), "office tables", "Office Table")
 
     def test_needle_nose_and_long_nose(self) -> None:
         long_ones, others = ("Testb Long Nose Pliers 200mm", "Hardware > Tools > Pliers", "Pliers"), ("Testb Combination Pliers 180mm", "Hardware > Tools > Pliers", "Pliers")

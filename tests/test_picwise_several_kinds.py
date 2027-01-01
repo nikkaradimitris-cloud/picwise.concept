@@ -427,6 +427,15 @@ class SeveralKindsTests(_FeedMixin, unittest.TestCase):
         answer(None)
         self.assertEqual(asked, ["bed", "sofa", "lamp"])
 
+    def test_an_answer_by_another_name_carries_its_own_kinds_links(self) -> None:
+        # "Office table" showed the desks and, under them, "Browse tables: dining tables, coffee tables"; "router tool" the network's.
+        self._serve([
+            {**_row(330, "Fixturon White Office Desk 120cm", "Desks", 90), "category": "Furniture > Office Furniture > Desks"}, {**_row(331, "Fixturon Oak Dining Table", "Dining Tables", 190), "category": "Furniture > Tables"}, *_kettles(),
+        ])
+        found = resolve_live_search("office table")
+        self.assertEqual(([product.get("title") for product in found.provider_feed_selected_products], found.understood_concept_id), (["Fixturon White Office Desk 120cm"], "desk"))
+        self.assertEqual(resolve_live_search("dining table").understood_concept_id, "table")
+
     def test_another_name_of_a_general_word_finds_what_is_kept(self) -> None:
         asked: list[str] = []
 

@@ -41,6 +41,7 @@ from picwise_search_memory.index_lookup import lookup_offline_search_index
 from picwise_providers.brand_list import spoken
 from picwise_providers.product_offers import offers_covering
 from picwise_providers.search_selection import (
+    ANSWERED_BY_ANOTHER_NAME,
     is_strong_feed_opportunity_selection,
     provider_product_to_backend_dict,
 )
@@ -929,6 +930,7 @@ def _resolve_one_search(
     # tablets"; the decision contract, "The main kind only", point 7): the page names no
     # kind for them. What the search was read as is still kept for the query log.
     answered_by_words = False
+    answered_as = ""
     provider_feed_cheapest_product_ids: tuple[str, ...] = ()
     provider_feed_shop_counts: tuple[tuple[str, int], ...] = ()
     provider_feed_price_ranks: tuple[tuple[str, int], ...] = ()
@@ -1055,6 +1057,7 @@ def _resolve_one_search(
                     products_exposed = bool(
                         expose_selection and selection.status == "selected"
                     )
+                    answered_as = selection.understood_concept if products_exposed and ANSWERED_BY_ANOTHER_NAME in selection.reason_codes else ""
                     answered_by_words = bool(
                         products_exposed
                         and concept_understood
@@ -1209,7 +1212,8 @@ def _resolve_one_search(
         kind_choices_name = f"{brand_search.alone.name} product" if kind_choices else ""
     return LiveSearchResolution(
         did_you_mean=did_you_mean,
-        understood_concept_id=concept_reading.concept_id if concept_understood else None,
+        # "Office table", of which the shops have none and their desks are shown: the page's links are the desk's.
+        understood_concept_id=answered_as or (concept_reading.concept_id if concept_understood else None),
         understood_concept_name=understood_concept_name,
         understood_by_correction=bool(concept_understood and not concept_reading.exact),
         understood_specs=tuple(

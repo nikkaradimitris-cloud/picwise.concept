@@ -991,8 +991,8 @@ could not ask well, "vitamins" showed perfume, and "quilt cover" and "car cover"
     (`_SAID_OF_A_KIND`). A thing's other name ("office table" for a desk, "needle nose" for long nose pliers, "turtle neck" for a roll neck) is tried only where
     what was typed finds nothing that says it whole, and taken only where it brings something nearer (`another_name_of`). A search for an outdoor or garden
     table, chair, bench or sofa is the garden's, its make and shape said anywhere ("garden cast iron bench"), and is answered by the garden's furniture that is
-    one and by the house's whose own title or shop's list says garden, outdoor or patio (`_the_gardens_pieces`); these keep their kind, and "folding table" still
-    finds them. "Outdoor bench" had opened with hallway benches. The gift set of a house that sells none is its perfume, with the note (`its_perfume_for_a_gift`);
+    one and by the house's whose own title or shop's list says garden, outdoor or patio (`_the_gardens_pieces`; "Home & Garden" says neither, and a camper's or
+    a child's is shown only when asked for); these keep their kind, and "folding table" still finds them. "Outdoor bench" had opened with hallway benches. The gift set of a house that sells none is its perfume, with the note (`its_perfume_for_a_gift`);
     "tea gift set" is no house's.
 
 Pinned by `tests/test_picwise_everyday_words.py` (37 too), `tests/test_picwise_first_cards.py`, `tests/test_picwise_whom_it_is_for.py` and

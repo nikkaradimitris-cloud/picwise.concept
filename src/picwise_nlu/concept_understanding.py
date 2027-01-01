@@ -4569,7 +4569,7 @@ _LIGHTS_OF_A_ROOM_RE = re.compile(
 )
 _MADE_OR_SHAPED = (
     "wooden|wood|hardwood|softwood|teak|oak|pine|acacia|eucalyptus|bamboo|metal|steel|aluminium|cast iron|wrought iron|iron|rattan|wicker|plastic|resin|stone|concrete|glass"
-    "|black|white|cream|grey|gray|green|brown|blue|small|large|long|narrow|round|square|rectangular|oval|curved|folding|foldable|stacking|stackable|rocking|reclining"
+    "|black|white|cream|grey|gray|green|brown|blue|small|large|long|narrow|round|circular|square|rectangular|oval|curved|folding|foldable|stacking|stackable|rocking|reclining"
     "|rustic|vintage|[2-8] ?seat(?:er)?|(?:two|three|four|six) seat(?:er)?"
 )
 _SAID_IN_OTHER_WORDS = tuple(
@@ -4647,12 +4647,15 @@ _ANOTHER_NAME = (
 )
 
 
-def another_name_of(query: str) -> str:
-    """A search by the other name of its thing; "" where it has none."""
-    asked = other = " ".join(normalize_understanding_text(query).split())
+def another_name_of(query: str) -> tuple[str, str]:
+    """The name in a search whose thing has another one, and the search by that other ("needle nose pliers", "long nose pliers"); ("", "") where
+    there is none."""
+    asked = " ".join(normalize_understanding_text(query).split())
     for typed, said in _ANOTHER_NAME:
-        other = typed.sub(said, other)
-    return other if other != asked else ""
+        found = typed.search(asked)
+        if found is not None:
+            return found.group(0), typed.sub(said, asked)
+    return "", ""
 
 
 # What a whole search says in another word than its kind's name; in a longer one the word may say anything ("light grey").
