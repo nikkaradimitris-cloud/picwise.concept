@@ -60,8 +60,8 @@ from .ai_shelves import checked_kinds, key_of
 from .shop_words import learned_kind
 from .shops_for import for_whom
 from .brand_list import (
-    FIRST_NAMES, GOES_BY_A_FIRST_NAME, OWN_SHARE, SEVERAL_KINDS, SLIP_NAME, BrandAnswer, brand_key, is_a_surname, is_of_a_scent, is_placeholder, mend_letters, plain,
-    slips, spoken,
+    FIRST_NAMES, GOES_BY_A_FIRST_NAME, OWN_SHARE, SEVERAL_KINDS, BrandAnswer, a_slip_of_any, brand_key, is_a_surname, is_of_a_scent, is_placeholder, mend_letters,
+    plain, spoken,
 )
 from .catalogue_balance import _narrowest_kind
 from .contracts import FeedAvailabilityContext, OfferHealth, ProviderProduct
@@ -4206,8 +4206,7 @@ def _said_of_no_maker(
                 continue
             if makers is None:
                 makers = [brand.split() for brand in {haystack.get(_BRAND_ALONE, "") for haystack in haystacks}]
-            goes_on = {part for maker in makers if name in maker for part in maker if part != name}
-            if any(slips(other, part) <= (2 if len(part) > SLIP_NAME else 1) for part in goes_on):
+            if a_slip_of_any(other, {part for maker in makers if name in maker for part in maker if part != name}):
                 continue
             if [other] in makers or not any(_carries(alone[other], haystack) for haystack in haystacks):
                 told.add(name)
@@ -4273,8 +4272,8 @@ def _unexplained_words(
         word = unit.terms[-1]
         if word in needs or word not in named or word in _MEASURE_WORDS or word in _DESCRIBING_WORDS or word in _OTHER_SHOPS:
             continue
-        if word in _ROOMS and (word, concept_id) != ("garage", "door"):
-            continue
+        if word in _ROOMS and (word, concept_id) != ("garage", "door") and not (word == "home" and concept_id in kinds_worn()):
+            continue  # A club's "home shirt" is no shirt for the house.
         if word in _SAID_OF_ANY_KIND and word not in after and "bicycle" not in related | {concept_id}:
             continue
         of_a_kind = _SAID_AFTER_A_KIND if word in after else _SAID_OF_A_KIND

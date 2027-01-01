@@ -16,7 +16,10 @@ from picwise_nlu.concept_understanding import annotate_product_concepts, underst
 from picwise_providers.brand_list import BrandReader, build_brand_list  # noqa: E402
 from picwise_providers.search_selection import select_provider_products_for_query  # noqa: E402
 from picwise_providers.title_colours import without_the_colours_it_comes_in  # noqa: E402
+from picwise_search.live_search_resolver import resolve_live_search  # noqa: E402
 from picwise_surface.title_facts import LEADING, facts_of_title  # noqa: E402
+from test_picwise_design_2026_10_31 import _FeedMixin, _call, _text  # noqa: E402
+from test_picwise_several_kinds import _row  # noqa: E402
 from test_picwise_words_of_30_december import _Found, _shop  # noqa: E402
 
 WRENCHES = "Hardware > Tools > Wrenches"
@@ -360,6 +363,9 @@ class AMakersLongerNameTests(unittest.TestCase):
         self.assertIn("home", understand_product_query("liverpool home shirt").filters)
         shirts = _shop((("Testa Liverpool Away Shirt 2026", "Apparel & Accessories > Clothing > Shirts & Tops", "Shirts"), ("Testa Liverpool Home Shirt 2026", "Apparel & Accessories > Clothing > Shirts & Tops", "Shirts")))
         self.assertEqual([product.title for product in select_provider_products_for_query("liverpool home shirt", shirts, shown=12).selected_products], ["Testa Liverpool Home Shirt 2026"])
+        # With no club's shirt in stock no other shirt is one.
+        golf = _shop((("Testb Festive Print Shirt", "Apparel & Accessories > Clothing > Shirts & Tops", "Shirts"), ("Testc Golf Shirt Navy", "Apparel & Accessories > Clothing > Shirts & Tops", "Shirts")))
+        self.assertEqual(select_provider_products_for_query("liverpool home shirt", golf, shown=12).selected_products, ())
 
     def test_a_word_that_describes(self) -> None:
         tops = tuple(replace(product, brand=maker) for product, maker in zip(
@@ -418,6 +424,22 @@ class AMakersLongerNameTests(unittest.TestCase):
         # A maker that no longer name of his is a first name elsewhere: a guitar's.
         guitars = tuple(replace(product, brand="Taylor Testars", provider_product_id=str(turn)) for turn, product in enumerate(_shop(tuple((f"Testy Guitar {turn}", "Arts & Entertainment > Musical Instruments > Guitars", "Guitars") for turn in range(4)))))
         self.assertTrue(BrandReader(build_brand_list(guitars, [annotate_product_concepts(product.raw["product_type"], product.category_text, product.title) for product in guitars])).is_a_maker(["taylor"]))
+
+
+class AGuessIsNoAnswerTests(_FeedMixin, unittest.TestCase):
+    """A thing PicWise knows no kind of, whose last word alone is found: nothing, as for "dog collars" and "pencil case", whether or not the older
+    list of things knows its words (2 January 2027)."""
+
+    def test_the_words_of_a_known_thing_do_not_make_a_guess_an_answer(self) -> None:
+        self._serve([
+            {**_row(400 + i, title, "Sanding Pads", 5 + i), "category": "Hardware > Hardware Accessories"}
+            for i, title in enumerate(("Testa Hand Double Sided Sanding Pad", "Testb Hand Sanding Pad", "Testa Hand Sanding Pad Large", "Testd Sanding Pad 115mm", "Testc Brake Pad Thickness Gauge"))
+        ])
+        found = resolve_live_search("heating pads")
+        self.assertEqual((found.provider_feed_selection_status, tuple(found.provider_feed_selected_products), found.provider_feed_unmatched_query_terms), ("selected", (), ("heating",)))
+        self.assertIn("No products found", _text(_call("/search", {"q": "heating pads"})))
+        # Every word carried, they are the answer.
+        self.assertEqual(len(resolve_live_search("sanding pads").provider_feed_selected_products), 4)
 
 
 class WhatColourItIsTests(_Found):

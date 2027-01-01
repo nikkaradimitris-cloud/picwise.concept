@@ -356,7 +356,7 @@ _FIRST_NAMES = frozenset(
 FIRST_NAMES = _FIRST_NAMES | {"jeanne", "taylor"}
 
 # Houses that go by the first name of who began them: "calvin obsession perfume" asks for Calvin Klein's.
-GOES_BY_A_FIRST_NAME = frozenset("calvin hugo tommy ralph issey estee".split())
+GOES_BY_A_FIRST_NAME = frozenset("calvin hugo marc tommy ralph issey estee".split())
 
 
 def shown_name(name: str) -> str:
@@ -397,6 +397,11 @@ def _says_how(word: str) -> bool:
 def is_a_surname(word: str) -> bool:
     """May the word be somebody's name: letters alone, and no word of the language, nor one that says how a product is."""
     return word.isalpha() and len(word) > 2 and not _says_how(word) and not is_known_english_word(word)
+
+
+def a_slip_of_any(word: str, names: Iterable[str]) -> bool:
+    """Is the word one of the names typed with a slip or two: the name itself is none ("laura ashley" is a maker of lamps, not Laura Biagiotti)."""
+    return any(0 < slips(word, name) <= (2 if len(name) > SLIP_NAME else 1) for name in names) and word not in names
 
 
 def is_of_a_scent(concept_id: str) -> bool:
@@ -496,10 +501,7 @@ class BrandReader:
         if name not in FIRST_NAMES or name in GOES_BY_A_FIRST_NAME or self.brands.get(brand_key(name)) is not None:
             return False
         goes_on = {part for key in self._by_first.get(name, ()) for part in self._spoken[key].split()[1:]}
-        return any(
-            is_a_surname(word) and not any(slips(word, part) <= (2 if len(part) > SLIP_NAME else 1) for part in goes_on)
-            for word in (*words[max(place - 1, 0) : place], *words[place + 1 : place + 2])
-        )
+        return any(is_a_surname(word) and not a_slip_of_any(word, goes_on) for word in (*words[max(place - 1, 0) : place], *words[place + 1 : place + 2]))
 
     def is_a_maker(self, words: Sequence[str]) -> bool:
         """Whether the words are a brand's whole name, or the beginning of one or several ("cobra", of "Cobra Golf"); not a word that says how a

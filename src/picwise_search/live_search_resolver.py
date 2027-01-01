@@ -1022,15 +1022,20 @@ def _resolve_one_search(
                     brand=brand_search.named,
                     brand_words=brand_search.named_words,
                 )
+                # The vocabulary may know the words of a thing the search names no kind for; an answer found by the words alone with one of them
+                # left out is a guess all the same: "heating pads" showed sanding pads, "car accessories" a wallet (2 January 2027).
+                a_guess = bool(
+                    not concept_understood and brand_selection is None and selection.price_first and not selection.understood_concept and selection.unmatched_query_terms
+                )
                 expose_selection = (
-                    recognized_product_search
+                    (recognized_product_search and not a_guess)
                     or brand_selection is not None
                     or is_strong_feed_opportunity_selection(selection)
                 )
                 # An ambiguous answer is reported too, so the page can ask which product
                 # is meant ("switch": network, KVM or video switch); nothing is shown.
                 report_feed_opportunity_selection = bool(
-                    feed_opportunity_search
+                    (feed_opportunity_search or a_guess)
                     and selection.status
                     in {"selected", "insufficient_relevant_products", "ambiguous_product_family"}
                 )
