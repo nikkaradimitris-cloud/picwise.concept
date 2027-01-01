@@ -169,6 +169,14 @@ class AnAnswerOfAFewThatNeverSayTheNameIsAGuessTests(_Found):
 
         self.finds(_shop((("Testb Reclining Garden Chair Zero Gravity", "Furniture > Outdoor Furniture > Outdoor Seating > Sun Loungers", "Garden Chairs"),)), "zero gravity chair", "Zero Gravity")
 
+    def test_a_code_and_whom_it_is_for_are_no_words_of_the_name(self) -> None:
+        self.finds(_shop((("Testa Hurricane Rain V2 Men’s Over Suit – Black", "Vehicles & Parts", "Motorcycle Suits"),)), "rain suits", "Rain")
+
+    def test_a_toy_that_says_the_word_is_one(self) -> None:
+        boat = "LEGO 76208 Testmark The Goat Boat Buildable Set with Toy Ship"
+        self.assertIn("lego", annotate_product_concepts("", "", boat))
+        self.finds(_shop(((boat, "Toys & Games", "LEGO"),)), "toy boats", "Goat Boat")
+
     def test_a_name_of_the_shops_list_says_it_too(self) -> None:
         covers = "Home & Garden > Lawn & Garden > Outdoor Living > Outdoor Furniture Accessories > Outdoor Furniture Covers"
         self.finds(_shop((("Testb Garden Chair Cover Stacking", covers, "Furniture Covers"), ("Testb Garden Table Cover Round 120cm", covers, "Furniture Covers"))), "patio furniture covers", "Cover")

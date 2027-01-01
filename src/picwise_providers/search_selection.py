@@ -4178,8 +4178,11 @@ def _says_the_name(
         return True, _WORD_RE.findall(between)
 
     def as_typed(first: re.Match[str], second: re.Match[str]) -> bool:
+        # A model's code, and whom it is for, are no words of the name: "Rain V2 Men's Over Suit".
         together, between = near(first, second)
-        return together and len([word for word in between if word != "and"]) <= _BETWEEN_TWO_WORDS
+        return together and len(
+            [word for word in between if len(word) > 1 and word.isalpha() and word.lower() not in _AUDIENCE_FORMS and word != "and"]
+        ) <= _BETWEEN_TWO_WORDS
 
     def turned_round(first: re.Match[str], second: re.Match[str], first_is_the_kind: bool, second_is_the_kind: bool) -> bool:
         together, between = near(second, first)
@@ -4202,6 +4205,12 @@ def _says_the_name(
         for at in range(len(said) - 1)
         if name[at] in asked or name[at + 1] in asked
     )
+
+
+# The kinds of toy that have a name of their own.
+_TOYS = frozenset(
+    "toy soft_toy doll dolls_house building_blocks lego playset playhouse play_tent sandpit train_set rc_car ride_on_car jigsaw_puzzle board_game card_game".split()
+)
 
 
 def _a_guess(by_words: ProviderProductSelectionResult, units: tuple[_FilterUnit, ...], reading: ConceptReading, unexplained: tuple[str, ...]) -> bool:
@@ -4229,6 +4238,9 @@ def _a_guess(by_words: ProviderProductSelectionResult, units: tuple[_FilterUnit,
         title, brand = fields.get("title") or "", fields.get("brand") or ""
         kinds = {kind for kind in _product_concepts(product, fields) if not kind.startswith("__")}
         of_another_kind = bool(kinds) and kinds.isdisjoint(the_same)
+        if reading.concept_id == "toy" and not kinds.isdisjoint(_TOYS):
+            # It is a toy, and says the word: the building set "Goat Boat" among "toy boats".
+            return False
         if all(unit.pattern.search(brand) for unit in asked):
             if not of_another_kind or not set(brand.split()) <= set(reading.tokens):
                 return False

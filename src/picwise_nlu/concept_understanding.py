@@ -4642,6 +4642,7 @@ _ANOTHER_NAME = (
     (re.compile(r"(?<!\w)needle[- ]?nosed? (pliers?)(?!\w)"), r"long nose \1"),
     (re.compile(r"(?<!\w)office tables?\Z"), "office desk"),
     (re.compile(r"(?<!\w)golf tops?(?= for |\Z)"), "golf polo shirt"),
+    (re.compile(r"(?<!\w)food grinders?\Z"), "food processor"),
     (re.compile(r"\A(?:turtle ?necks?|roll necks)\Z"), "roll neck"),
     (re.compile(r"\A(?:mechanic(?: ?'?s)?|home|household|diy|basic|starter) tool (?:kits?|sets?)\Z"), "tool kit"),
 )
