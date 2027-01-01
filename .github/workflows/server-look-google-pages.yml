@@ -13,7 +13,7 @@
 # The repository is public and so is this log: secrets and links never printed; counts, kinds, words of
 # titles and shops' names only.
 #
-# Run: 2027-01-01 09:37 Athens, look 224: tonight's release, `1b43f87b`, against what is live since 09:34
+# Run: 2027-01-01 10:03 Athens, look 225: tonight's release at its last head, `8032f257`, against what is live
 name: The pages for Google, counted (read-only)
 on:
   push:
