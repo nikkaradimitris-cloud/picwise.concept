@@ -100,7 +100,7 @@ manager decides, unless it is money, an account or a legal text):
    free, from 31/12; its picture is what `tools/try_price_drops_notice.py` draws, the sentence is in
    `docs/PICWISE_PRICE_DROP_NOTICE_SPEC.md`, 4. **Ready since 31/12 on `claude/price-drops-on`** (the switch on, the sentence in the privacy and the cookie page
    with the day beside them, the tests; it prepares nothing); its picture for him: `2026-12-31-notice/price_drops_notice.png` on `claude/social-posts-files`. In the
-   message of 2/1 (the order of the lines: item 12). On his «ναι»: the site's branch merged into it, the day of the two pages put right, the tests green, up as a light release.
+   message of 3/1 (the order of the lines: below). On his «ναι»: the site's branch merged into it, the day of the two pages put right, the tests green, up as a light release.
 8. Answered on 30/12, 10:27, before it was asked: January's figures as an email to British editorial offices on 4/1, 12:00, once
    each (**twelve since 1/1**, every one of them an office whose own page says it takes press releases; the texts, one for each trade (text Ζ, of 760 words, for the one
    that asks for a whole article), and the reply if one answers: the Project's doc `claude/PicWise-gramma-ianouarios.md`). His word: «Στείλε τα e-mail που θέλεις όπου πιστεύεις ότι χρειάζεται».
@@ -130,7 +130,15 @@ manager decides, unless it is money, an account or a legal text):
 12. **His own story, to Greek business sites** (written 31/12; his name and two sentences of his own, so his): a man from Piraeus with a site for British shoppers is news there as no 101-shop price count is
    in London, and a link from a known site counts with Google in any language. The text ΣΤ stands ready in `claude/PicWise-gramma-ianouarios.md`; the outlets are not chosen (only those whose own page says
    they take press releases, one email each: the session of 1/1 or after reads them). «Να στείλω σε ελληνικά site για επιχειρήσεις την ιστορία σου, πώς έστησες από τον Πειραιά ένα site για την Αγγλία; Θα γράφει το
-   όνομά σου και δύο δικές σου προτάσεις.» **The order of the questions, ONE a day since 31/12, 12:59** («Όλα τα θέματα μαζί δεν με βοηθάς έτσι κάνε μου μία ερώτηση»): 1/1 item 10 (Pinterest before the pins of 4/1); 2/1 item 7; 3/1 item 12; then 6.
+   όνομά σου και δύο δικές σου προτάσεις.»
+13. **The count of the "was" prices as one picture, for him to post on Reddit** (written 1/1; an account of his own, so his): a community there reads nothing but such pictures
+   (r/dataisbeautiful), it is free, and it is the one place found where a site nobody knows can be seen by many on its first day. No shop is named, the figures are item 9's. The title, the first
+   comment with its Greek beside it, the day and hour (5 to 7/1, after the letters of 4/1) and what can go wrong: the Project's doc `claude/PicWise-anartisi-dedomenon.md`; the picture:
+   `2027-01-reddit/was-prices-31-dec.png` on `claude/social-posts-files`. «Να σου στείλω έτοιμη μια ανάρτηση για το Reddit, με το διάγραμμα για τις παλιές τιμές των καταστημάτων; Την ανεβάζεις εσύ, με δικό
+   σου λογαριασμό, δωρεάν.»
+
+**The order of the questions, ONE a day since 31/12, 12:59** («Όλα τα θέματα μαζί δεν με βοηθάς έτσι κάνε μου μία ερώτηση»): 1/1 item 10 (Pinterest before the pins of 4/1); 2/1 item 13 (the sales are
+the talk of these days only); 3/1 item 7; 4/1 item 12; then 6.
 
 **IF THE SITE IS DOWN** (his word above). Whoever sees it, the day's work, the watch, «Manager» or any
 session, mends it at once, before anything else, without asking; he reads of it in the next message, one line.
