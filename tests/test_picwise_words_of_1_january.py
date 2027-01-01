@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import sys
 import unittest
+from dataclasses import replace
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -146,6 +147,13 @@ class AnAnswerOfAFewThatNeverSayTheNameIsAGuessTests(_Found):
             ("water tables", "Water Table"), ("basketball backboards", "Backboard"),
         ):
             self.finds(self.SHOP, query, *words)
+
+    def test_a_makers_perfume_is_no_pair_of_jeans(self) -> None:
+        shop = tuple(replace(product, brand=" ".join(product.title.split()[:2])) for product in _shop((
+            ("Diesel Testa Diesel Jeans Eau de Toilette 75ml", "Health & Beauty > Personal Care > Cosmetics > Perfume & Cologne", "Aftershave"),
+            ("Testb Testb Blue Slim Jeans", "Apparel & Accessories > Clothing > Pants", "Jeans"), ("Testb Testb Black Slim Jeans", "Apparel & Accessories > Clothing > Pants", "Jeans"),
+        )))
+        self.finds(shop, "diesel testa jeans")
 
     def test_or_be_said_the_other_way_round(self) -> None:
         self.finds(self.SHOP, "drill battery", "Battery for")

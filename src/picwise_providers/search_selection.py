@@ -4153,7 +4153,8 @@ def _a_guess(by_words: ProviderProductSelectionResult, units: tuple[_FilterUnit,
     All the words somewhere in a title name nothing: "pet bed" was answered with a sofa bed at £830 ("Pet Friendly Bamboo Design Sofa Bed"),
     "baby hat" with a lamp, "bath toys" with a perfume ("Toy Boy Gift Set ... Bath & Shower Gel") and "desk organiser" with a dressing table,
     each "the only product PicWise found" (1 January 2027). The other words of the search, a colour or a size, may stand anywhere; a maker's words
-    open the title or are its brand; and what a thing is without ("bed no mattress") is no part of its name."""
+    open the title or are its brand, and the thing is then what was asked of it ("hugo boss jeans" was a perfume, "Hugo Jeans"); and what a thing is
+    without ("bed no mattress") is no part of its name."""
     if by_words.matched_count > len(by_words.selected_products) or "no" in reading.product_words:
         return False
     name = tuple(unit for unit in units if unit.display in unexplained or set(unit.terms) & {*reading.concept_words, *reading.feed_terms})
@@ -4163,7 +4164,10 @@ def _a_guess(by_words: ProviderProductSelectionResult, units: tuple[_FilterUnit,
     for product in by_words.selected_products:
         fields = _product_search_fields(product)
         title, brand = fields.get("title") or "", fields.get("brand") or ""
-        if all(unit.pattern.search(brand) for unit in asked) or asked[0].pattern.match(title):
+        a_maker_s = all(unit.pattern.search(brand) for unit in asked)
+        if a_maker_s and set(brand.split()) <= set(reading.tokens) and not {reading.concept_id, UNCERTAIN_MARKER} & _product_concepts(product, fields):
+            continue
+        if a_maker_s or asked[0].pattern.match(title):
             return False
         if _says_the_name(name, title) or any(_says_the_name(name, step) for step in str(fields.get("product_type") or "").split(">")):
             return False
