@@ -42,6 +42,7 @@ class TheAgeOfASearchTests(unittest.TestCase):
             ("toys for two year old", "toys", "2 year old"), ("toys for 1.5 year old", "toys", "18 month old"), ("toys for under 3 year olds", "toys", "under 3 year olds"),
             ("toys for 18-36 months", "toys", "18 36 months"), ("toys under 5s", "toys", "under 5s"), ("toys 3+ years", "toys", "ages 3 and up"),
             ("remote control car for 3 year old", "remote control car", "3 year old"), ("rocking horse for 1 year old", "rocking horse", "1 year old"),
+            ("cat costume for 3 year old", "kids cat costume", "3 year old"), ("toy dog for 3 year old", "toy dog", "3 year old"), ("science kit age 8", "science kit", "age 8"),
             ("clothes for 3 year old", "kids clothes", "3 year old"), ("rugby for 5 year old", "rugby", "5 year old"),
         ):
             with self.subTest(query=query):
@@ -84,7 +85,8 @@ class TheAgeOfASearchTests(unittest.TestCase):
         for query in ("dress age 9-10", "school shoes age 5", "3 year old", "age 5", "kettle with 10 year guarantee", "new year old fashioned glass", "ice age 5 dvd",
                       "dragon age 2 xbox", "anti aging cream", "old mill", "stage 3 formula", "toys", "12 year old whisky", "10 year old tawny port", "bed for 10 year old dog",
                       "toys for 1 year old cat", "sofa under 5 years", "desk 2 years", "1 year anniversary gift", "10 year anniversary gift for wife", "12 month gift subscription",
-                      "tyres for 5 year old car", "", "3+", "\U0001f381 for"):
+                      "tyres for 5 year old car", "dog coat for 2 year old spaniel", "dog bed for 12 year old labrador", "cat bed for 12 year old", "collar for 1 year old french bulldog",
+                      "football kit age 9-10", "school uniform age 7", "", "3+", "\U0001f381 for"):
             with self.subTest(query=query):
                 self.assertEqual(without_an_age(normalize_understanding_text(query)), (normalize_understanding_text(query), "", None, None, ""))
 
@@ -146,6 +148,14 @@ class AChildSAnswerTests(unittest.TestCase):
         on_a_console = [_thing("Harry Potter Collection 1-7 Years - PlayStation 4", shelf="Video games"), _thing("My First Gran Turismo - PS5", "PEGI 3", "Video games")]
         bear = _thing("Harry Potter Soft Toy", "Ages 1+")
         self.assertEqual(self._fit("harry potter for 1 year old", [*on_a_console, bear], "harry potter"), [bear])
+        # A rating keeps a game out however it is written; its maker's numbers say nothing.
+        grown = [_thing("War One", "Age Rating: 18+"), _thing("War Two", "Suitable for ages 18 and over."), _thing("War Three (18+)"), _thing("War Four", "PEGI Rating - 18"), _thing("War Five", "<b>PEGI Rating:</b> 18"),
+                 _thing("War Six", "PEGI (16)"), _thing("War Seven", "Rated 16")]
+        racing = [_thing("Racing", "18+ tracks and 16+ hours of play"), _thing("Farm 3", "PEGI 3")]
+        self.assertEqual(self._fit("video games for 8 year old", [*grown, *racing], "video games"), racing)
+        # Seven toys of one shop's text are seven.
+        same = [_thing(f"Rollo {name} Toy", "Officially licensed. Ages 3+.") for name in ("Garage", "Castle", "Farm", "Train")]
+        self.assertEqual(self._fit("toys for 3 year old", [*same, *silent]), same)
         # What is for the younger alone is no answer either.
         self.assertEqual(self._fit("toys for 8 year old", [_thing("Rattle", "Ages 1-3 years"), *silent]), silent)
         for query in ("toys", "gifts for 40 year old man"):
@@ -165,6 +175,13 @@ class AChildSAnswerTests(unittest.TestCase):
         self.assertEqual(self._fit("toys for 2 year old", [figure, small]), [])
         # A name is no age, and a warning none that it suits.
         self.assertEqual(self._fit("toys for 6 month old", [_thing("Baby Doll Toy with Hair Beads"), _thing("Slime", "Stays soft for up to 6 months"), _thing("Beads", "Not suitable for under 3s")]), [])
+        # On a doll "newborn" is the doll; small parts are none for one so small, whatever else is said; and nobody's age is none.
+        dolls = [_thing("Newborn Baby Doll with Dummy and Bottle"), _thing("Toddler Doll with Brush and Hair Clips"), _thing("My First Baby Doll"), _thing("Soft Baby Doll for Toddlers")]
+        self.assertEqual(self._fit("doll for 1 year old", dolls, "doll"), dolls[2:])
+        self.assertEqual(self._fit("doll for 6 month old", dolls, "doll"), [])
+        told = [_thing("Robot Kit", "With tiny screws. Warranty 24 months+."), _thing("Bricks", "Our 2 year old loves it."), _thing("Figures", "They follow a T-Rex from birth to adulthood"),
+                _thing("Beads", "Ages 1+. Contains small parts."), _thing("Bear", "Ages 1+. No small parts."), _thing("Cubes", "Battery life of 12 months+. 18 months+ warranty")]
+        self.assertEqual(self._fit("toys for 2 year old", told), [told[4]])
         # Of no known kind it is the same ("paw patrol 1 year old"); a blanket has no small parts; three is old enough for what says nothing.
         self.assertEqual(self._fit("paw patrol 1 year old", [figure, small, ring], "paw patrol"), [ring])
         self.assertEqual(self._fit("coat for 1 year old", [figure, small], "coat"), [figure])

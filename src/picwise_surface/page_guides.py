@@ -1119,7 +1119,7 @@ GUIDES: dict[str, Guide] = {
             ("XS", "28\u201330 in", "71\u201376 cm"),
             ("S", "30\u201332 in", "76\u201381 cm"),
             ("M", "33\u201335 in", "84\u201389 cm"),
-            ("L", "36\u201339 in", "92\u201399 cm"),
+            ("L", "36\u201339 in", "91\u201399 cm"),
             ("XL", "40\u201342 in", "102\u2013107 cm"),
         ),
         then="The leg is measured on its inside: short is 30 in (76 cm), regular 32 in (81 cm), long 34 in (86 cm). Shops differ a little: see the "
@@ -1131,7 +1131,7 @@ GUIDES: dict[str, Guide] = {
     ),
     "floor-lamps": Guide(
         heading="How tall a floor lamp should be",
-        says="Sit down where the lamp will stand. To read by, the bottom of the shade should be level with your eyes or a little above them.",
+        says="Sit down where the lamp will stand: the bottom of the shade should be level with your eyes, or above them.",
         head=("What", "How much"),
         rows=(
             ("Most floor lamps, without the shade", "About 160 cm"),
@@ -1165,8 +1165,9 @@ GUIDES: dict[str, Guide] = {
             ("125 mm", "38 mm", "Regular small jobs, cutting and sanding metal"),
             ("230 mm", "70 mm", "Brick, masonry, dense metal"),
         ),
-        then="Hold it with both hands, leave its guard on and wear goggles. Take a disc made for what you cut: the wrong one can shatter.",
-        read_at="Screwfix and Toolstation",
+        then="Hold it with both hands, leave its guard on and wear goggles, and a dust mask for brick or stone. Take a disc made for what you cut, of the "
+        "grinder\u2019s own size, and marked with a speed (RPM) no lower than the grinder\u2019s: the wrong one can shatter.",
+        read_at="Screwfix, Toolstation and Bosch",
         read_on=_READ_2027,
     ),
     "screwdrivers": Guide(

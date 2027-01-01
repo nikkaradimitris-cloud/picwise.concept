@@ -971,14 +971,16 @@ could not ask well, "vitamins" showed perfume, and "quilt cover" and "car cover"
     four times as many: "super mario" had opened with one pair of shoes, listed in seventy sizes, before its twelve games. A kind of whose products
     fewer than one in ten say a word of the search is not offered ("super mario 3 hat": 456 hats, one of them Mario's); and a number that nothing
     of the name has is left out and said so: "super mario 3" shows what "super mario" does, and "could not match: 3".
-51. **For whom, by their age** (`picwise_search.ages`): "toys for 3 year old", "lego 8+", "gifts for 40 year old man" are asked as they were typed, and where
-    the titles found do not say that age, without it, with the note "could not match: 3 year old". A child's age is then asked of what each shop says of
-    its product ("Ages 3+", "not suitable for children under 36 months"), in months: where four different things or more say that they suit it, those are
-    the answer; else what is for older children, or for younger ones alone, is left out. Under three, of a toy or of what is of no known kind, only what
-    says that it is for one so small is shown: a small part may be swallowed. A console's game says its age by its PEGI number alone. A toy "for girls" is
-    none for a boy, nor the other way round; what is made in a child's size beside the grown-ups' (a bike, a scooter, a helmet, a life jacket) is a child's
-    by its own words, or it is no answer to "kids bike". A pet's age, a drink's, a car's, an anniversary, the age of a size ("football kit age 9-10") and a
-    number of players are no child's.
+51. **For whom, by their age** (`picwise_search.ages`): "toys for 3 year old", "lego 8+", "gifts for 40 year old man" are asked as they were typed; where the
+    titles found do not say that age (of a child's toys and gifts, four of them at least), without it, with the note "could not match: 3 year old" unless the
+    shop of each product shown says that it suits. A child's age is asked of what each shop says of its product ("Ages 3+", "not suitable for children under
+    36 months"), in months: where four different things or more say that they suit it, those are the answer (one toy in six colours is one thing); else what
+    is for older children, or for younger ones alone, is left out. Under three, of a toy or of what is of no known kind, only what says that it is for one so
+    small is shown, and nothing that says it has small parts: one may be swallowed. On a doll "newborn" and "toddler" are the doll's. A console's game says its
+    age by its rating ("PEGI 12", "18+"), never by its name ("1-7 Years"). A toy "for girls" is none for a boy, nor the other way round; what is made in a
+    child's size beside the grown-ups' (a bike, a scooter, a helmet, a life jacket) is a child's by its own words, or it is no answer to "kids bike". An
+    animal's age ("dog coat for 2 year old"), a drink's, a car's ("tyres for 5 year old car"), an anniversary's, a size ("football kit age 9-10") and a number
+    of players are no child's.
 
 Pinned by `tests/test_picwise_everyday_words.py` (37 too), `tests/test_picwise_first_cards.py`, `tests/test_picwise_whom_it_is_for.py` and
 `tests/test_picwise_strict_kind_reading.py`; 51 by `tests/test_picwise_ages.py`, 24 to 27, 38, 39, 41 to 43, 45, 46, 48 and 49 by `tests/test_picwise_words_of_30_december.py`, 40, 44, 47 and 50 by `tests/test_picwise_several_kinds.py`, 28 to 30 by

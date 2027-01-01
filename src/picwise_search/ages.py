@@ -7,7 +7,7 @@ suitable for children under 36 months": one toy in seven). Ages are counted in m
 
 What holds of a child's answer (`fit_for_the_child`):
 - where enough say that they suit the age, those are the answer; else what says it is for older children, or for younger ones alone, is left out;
-- under three, of a toy or of what is of no known kind, only what says it is for one so small is shown: a small part may be swallowed;
+- under three, of a toy or of what is of no known kind, only what says it is for one so small is shown, and nothing with small parts: one may be swallowed;
 - no title asks for "boy" or "girl" of a toy; what says it is the other's is left out;
 - what is made in a child's size beside the grown-ups' (a bike, a helmet) is a child's by its own words, or it is no answer to "kids bike".
 """
@@ -54,12 +54,23 @@ _AND_UP_RE = re.compile(
     r"(?! ?(?:players?|people|persons?|pieces?|packs?|inch|cm|mm|in|litres?|[\d\"]))(?!\w)",
     re.IGNORECASE,
 )
-# What is itself so many years old: a drink, wherever it is named ("whisky 12 year old"); and what stands right after the age, "for 10 year old dog",
-# "5 year old car". A "remote control car for 3 year old" is a child's.
+# What is itself so many years old: a drink, wherever it is named ("whisky 12 year old"); what stands right after the age, "for 10 year old dog",
+# "5 year old car", "for 2 year old spaniel"; and whose the thing is, said before it: "dog coat for 2 year old". A "remote control car for 3 year old" is
+# a child's, and so is a "cat costume for 3 year old".
 _A_DRINK_RE = re.compile(r"(?<!\w)(?:whisk(?:y|ey|ies)|scotch|malts?|bourbon|rum|tawny|port|sherry|brandy|cognac|armagnac|wines?|cheddar|cheese|balsamic|vinegar)(?!\w)")
 _OF_ITS_OWN_AGE_RE = re.compile(
     r"\A(?:dogs?|pupp(?:y|ies)|cats?|kittens?|pets?|horses?|pony|ponies|rabbits?|hamsters?|guinea pigs?|parrots?|budgies?|cars?|vans?|houses?|homes?|trees?|bonsai"
-    r"|laptops?|computers?|phones?|iphones?|boilers?|mattress(?:es)?|sofas?)(?!\w)"
+    r"|laptops?|computers?|phones?|iphones?|boilers?|mattress(?:es)?|sofas?"
+    r"|(?:\w+ )?(?:labradors?|retrievers?|spaniels?|cockapoos?|cavapoos?|terriers?|collies?|poodles?|dachshunds?|pugs?|beagles?|bulldogs?|whippets?|greyhounds?"
+    r"|hus(?:ky|kies)|german shepherds?|rottweilers?|chihuahuas?|dalmatians?))(?!\w)"
+)
+_AN_ANIMAL_FIRST_RE = re.compile(
+    r"\A(?:dogs?|pupp(?:y|ies)|cats?|kittens?|pets?) (?!.*(?<!\w)(?:costumes?|onesies?|slippers|pyjamas|hats?|ears|masks?|backpacks?|rucksacks?|bags?|toys?|teddy"
+    r"|plush|puzzles?|books?|games?|figures?)(?!\w))"
+)
+# "Football kit age 9-10" says a size, as what is worn does.
+_A_KIT_RE = re.compile(
+    r"(?<!\w)(?:uniforms?|onesies?|(?:football|rugby|cricket|netball|hockey|pe|sports?|school|gym|swim(?:ming)?|training|home|away|third|goalkeeper) (?:kits?|strips?))(?!\w)"
 )
 _AN_ANIMAL_S = re.compile(r"(?:\A|_)(?:pet|dog|cat|horse)(?:_|\Z)")
 
@@ -144,7 +155,11 @@ def without_an_age(query: str) -> ForAnAge:
         return ForAnAge(query)
     said, ages = found[2], _months_of(found[2])
     concept = understand_product_query(left).concept_id
-    if ages is None or (concept in kinds_worn() and re.match(r"age", said)) or _AN_ANIMAL_S.search(str(concept or "")):
+    a_size = re.match(r"age", said) and (concept in kinds_worn() or _A_KIT_RE.search(left))
+    an_animal_s = _AN_ANIMAL_S.search(str(concept or "")) or (
+        _AN_ANIMAL_FIRST_RE.match(left) and not _A_CHILD_S & set(left.split()) and not _is_played_with(concept)
+    )
+    if ages is None or a_size or an_animal_s:
         return ForAnAge(query)
     youngest, oldest = ages
     a_gift = _GIFT_RE.search(left) is not None
@@ -225,9 +240,16 @@ _FROM_RES = (
 # A painted dragon's spikes "begin to develop right from birth": said of its story, no welcome.
 _FROM_BIRTH_RE = re.compile(
     r"\b(?:suitable|safe|recommended|designed|ideal|perfect|used?|ages?|aged|gift)\b[^.;!?]{0,40}?\bfrom (?:birth|newborn)\b"
-    r"|\bfrom (?:birth|newborn) ?(?:\+|up\b|onwards\b|and (?:up|over|above)\b|to\b)|\b(?:birth|newborn) ?\+|(?<![\w.])0 ?(?:m|months?) ?\+"
+    r"|\bfrom (?:birth|newborn) ?(?:\+|up\b|onwards\b|and (?:up|over|above)\b)|\b(?:birth|newborn) ?\+|(?<![\w.])0 ?(?:m|months?) ?\+"
 )
 _BIRTH_TO_RE = re.compile(r"\b(?:birth|newborn) (?:up )?to(?= \d)")
+# What lasts so long, and whose child is told of, is no age a thing is for: "warranty 24 months+", "our 2 year old loves it".
+_SO_LITTLE = r"(?:[12] ?(?:years?|yrs?)|(?:[1-9]|[12]\d|3[0-5]) ?(?:months?|mths?))"
+_LASTING = r"(?:warranty|guaranteed?|battery(?: life)?|shelf life|lasts?|experience|subscription|membership)"
+_NOBODY_S_AGE_RE = re.compile(
+    rf"\b{_LASTING}\b[^.;!?\d]{{0,20}}{_SO_LITTLE}\b ?\+?|(?<![\w.]){_SO_LITTLE} ?\+? (?:\w+ ){{0,2}}{_LASTING}\b"
+    r"|\b(?:our|my) (?:\w+ ){0,2}(?:[12][ -]?(?:years?|yrs?)|\d{1,2}[ -]?(?:months?|mths?))[ -]?olds?\b"
+)
 _NOT_FROM_BIRTH_RE = re.compile(rf"{_NOT}\bfrom (?:birth|newborn)\b")
 _WORDS = {**_IN_WORDS, "fourteen": 14, "sixteen": 16, "eighteen": 18}
 _A_NUMBER_SAID_RE = re.compile(rf"\b({'|'.join(_WORDS)})(?=[ -](?:years?|yrs?|months?|mths?)\b)")
@@ -246,7 +268,7 @@ def said_ages(text: str) -> tuple[int, int | None] | None:
     "Ages 8+. Not suitable for children under 36 months"."""
     said = " ".join(str(text or "")[:_MOST_READ].lower().replace("\u2013", "-").replace("\u2014", "-").replace("\u2019", "'").split())
     said = _A_NUMBER_SAID_RE.sub(lambda found: str(_WORDS[found[1]]), said)
-    said = _BIRTH_TO_RE.sub("0 months to", said.replace("all ages", " "))
+    said = _NOBODY_S_AGE_RE.sub(" . ", _BIRTH_TO_RE.sub("0 months to", said.replace("all ages", " ")))
     youngest, oldest = [], []
     for pattern in _NOT_FOR_THE_YOUNGER_RES:
         for found in pattern.finditer(said):
@@ -280,8 +302,34 @@ def _ages_in(title: str, *texts: str) -> tuple[int, int | None] | None:
     return said_ages(f"{title}. {product_description_text(dict(zip(DESCRIPTION_KEYS, texts)), title=title)}")
 
 
-# A console's game says its age by its number alone: "LEGO Harry Potter Collection 1-7 Years" and "Rock of Ages 3" are names.
-_ITS_NUMBER_RE = re.compile(r"(?<!\w)pegi(?: age)?(?: rating)?:? ?(3|7|12|16|18)(?!\d)", re.IGNORECASE)
+# A console's game says its age by its rating, however it is written ("PEGI 12", "PEGI Rating - 18", "Age Rating: 18+", "ages 18 and over"): a range, or a
+# small number without its mark, is a name's ("LEGO Harry Potter Collection 1-7 Years", "Rock of Ages 3").
+_ITS_RATING_RES = (
+    re.compile(r"\bpegi\b\W{0,12}(?:(?:age|rat(?:ing|ed))\b\W{0,12}){0,2}(3|4|6|7|12|16|18)(?!\d)", re.IGNORECASE),
+    re.compile(r"\b(?:ages?|aged|rat(?:ing|ed)|certificate)\b\W{0,12}(1[2-8])(?!\w)(?! ?(?:-|\u2013|to) ?\d)", re.IGNORECASE),
+    re.compile(r"(?<![\w.])(1[2-8]) ?\+(?! ?(?!years?\b)[a-z]+s\b)", re.IGNORECASE),
+)
+
+
+@lru_cache(maxsize=16384)
+def _rating_in(title: str, *texts: str) -> tuple[int, int | None] | None:
+    said = f"{title}. {product_description_text(dict(zip(DESCRIPTION_KEYS, texts)), title=title)}"[:_MOST_READ]
+    numbers = [int(number) for pattern in _ITS_RATING_RES for number in pattern.findall(said)]
+    return (max(numbers) * _YEAR, _GROWN) if numbers else None
+
+
+# Said of a toy with any: none for one under three, whatever else it says. "No small parts" is a welcome.
+_SMALL_PARTS_RE = re.compile(r"(?<!\w)(?:small|tiny) (?:\w+ )?(?:parts?|pieces?|components?|beads?|magnets?|balls?|screws?)(?!\w)|choking hazard", re.IGNORECASE)
+_NO_SMALL_PARTS_RE = re.compile(
+    r"(?<!\w)(?:no|without|free (?:of|from)|zero|(?:not|n['\u2019]t) (?:contain|have|include)(?: any)?) (?:\w+ ){0,2}?(?:(?:small|tiny) (?:\w+ )?(?:parts?|pieces?|components?)|choking hazards?)",
+    re.IGNORECASE,
+)
+
+
+@lru_cache(maxsize=16384)
+def _small_parts_in(title: str, *texts: str) -> bool:
+    said = f"{title}. {product_description_text(dict(zip(DESCRIPTION_KEYS, texts)), title=title)}"[:_MOST_READ]
+    return _SMALL_PARTS_RE.search(_NO_SMALL_PARTS_RE.sub(" ", said)) is not None
 
 
 def _is_a_console_s(kind: str | None) -> bool:
@@ -296,15 +344,13 @@ def _is_a_game_of_a_console(product: Any) -> bool:
     return any(_is_a_console_s(kind) for kind in _product_concepts(product, _product_search_fields(product)))
 
 
-def _number_of(product: Any) -> tuple[int, int | None] | None:
+def _words_of(product: Any) -> tuple[str, ...]:
     raw = product.raw if isinstance(product.raw, dict) else {}
-    found = _ITS_NUMBER_RE.search(f"{product.title} {raw.get('description') or ''}")
-    return (int(found[1]) * _YEAR, _GROWN) if found else None
+    return (str(product.title or ""), *(str(raw.get(key) or "") for key in DESCRIPTION_KEYS))
 
 
 def _ages_of(product: Any) -> tuple[int, int | None] | None:
-    raw = product.raw if isinstance(product.raw, dict) else {}
-    return _ages_in(str(product.title or ""), *(str(raw.get(key) or "") for key in DESCRIPTION_KEYS))
+    return _ages_in(*_words_of(product))
 
 
 # --- the answer of a child -----------------------------------------------------------------------------------------------------------------
@@ -321,6 +367,9 @@ _A_BABY_S_RE = re.compile(
     r"|rattles?|teethers?)(?!\w)",
     re.IGNORECASE,
 )
+# "Newborn Baby Doll with Dummy and Bottle": on a doll these words are the doll's, unless it is "for babies".
+_A_DOLL_RE = re.compile(r"(?<!\w)(?:dolls?|reborns?)(?!\w)", re.IGNORECASE)
+_A_DOLL_S_WORDS_RE = re.compile(r"(?<!for )(?<!for a )(?<!for the )(?<!for your )(?<!\w)(?:newborn|toddler|infant|nursery|baby|babie)'?s?(?!\w)", re.IGNORECASE)
 
 
 class _Asked:
@@ -419,20 +468,35 @@ def fit_for_the_child(products: list[Any]) -> list[Any]:
         return products
     products = [product for product in products if not asked.is_the_other_s(str(product.title or ""))]
     of_a_console = [_is_a_console_s(kind) or (kind is None and _is_a_game_of_a_console(product)) for product in products]
-    said = [(_number_of if its else _ages_of)(product) for product, its in zip(products, of_a_console)]
+    said = [(_rating_in if its else _ages_in)(*_words_of(product)) for product, its in zip(products, of_a_console)]
     only_what_says_so = asked.youngest < _SMALL_BEFORE and (kind is None or _is_played_with(kind))
-    small = (_A_BABY_S_RE if asked.youngest < _YEAR else _for_the_smallest()) if only_what_says_so else None
-    suited = [
-        product
-        for product, ages, its in zip(products, said, of_a_console)
-        # "My First Gran Turismo" is a console's game still.
-        if asked.suits(ages) or (small is not None and ages is None and not its and small.search(str(product.title or "")))
-    ]
+    if only_what_says_so:
+        suited = [
+            product for product, ages, its in zip(products, said, of_a_console)
+            # "My First Gran Turismo" is a console's game still.
+            if (asked.suits(ages) or (ages is None and not its and _is_titled_for_the_smallest(product, kind, asked.youngest))) and not _small_parts_in(*_words_of(product))
+        ]
+    else:
+        suited = [product for product, ages in zip(products, said) if asked.suits(ages)]
     asked.suited.update((str(product.provider_key or "").strip(), str(product.provider_product_id or "").strip()) for product in suited)
-    # One thing in six colours, each a row of its own with the same words, is one.
-    if only_what_says_so or len({str((product.raw if isinstance(product.raw, dict) else {}).get("description") or product.title) for product in suited}) >= _ENOUGH:
+    if only_what_says_so or len({_what_it_is(product) for product in suited}) >= _ENOUGH:
         return suited
     return [product for product, ages in zip(products, said) if asked.may_be_for(ages)]
+
+
+def _what_it_is(product: Any) -> tuple[str, ...]:
+    """Two products of the same: one toy in six colours, each a row of its own with the same words, is one; seven toys of one maker's text are seven."""
+    from picwise_providers.title_colours import COLOURS
+
+    title, *texts = _words_of(product)
+    return (*texts, *[word for word in re.findall(r"\w+", title.lower()) if word not in COLOURS][:3])
+
+
+def _is_titled_for_the_smallest(product: Any, kind: str | None, youngest: int) -> bool:
+    title = str(product.title or "")
+    if kind == "doll" or _A_DOLL_RE.search(title):
+        title = _A_DOLL_S_WORDS_RE.sub(" ", title)
+    return (_A_BABY_S_RE if youngest < _YEAR else _for_the_smallest()).search(title) is not None
 
 
 def _for_the_smallest() -> re.Pattern[str]:
