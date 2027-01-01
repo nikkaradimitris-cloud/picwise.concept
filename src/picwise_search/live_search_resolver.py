@@ -38,6 +38,7 @@ from picwise_search_memory.broad_query_suggestions import (
 )
 from picwise_search_memory.index_lookup import lookup_offline_search_index
 
+from picwise_providers.brand_list import spoken
 from picwise_providers.product_offers import offers_covering
 from picwise_providers.search_selection import (
     is_strong_feed_opportunity_selection,
@@ -584,7 +585,8 @@ def _resolve_live_search(
 
     def its_perfume_for_a_gift(answer: LiveSearchResolution) -> LiveSearchResolution | None:
         """"Gucci gift set", of which the shops have none: the gift sets of a house are of its perfume, so its perfumes, with the note that no
-        set was matched. None where something was found, or the words before are of no perfume's maker."""
+        set was matched; "womens gift set", the sets there are. None where something was found, or where none is a set and the words before do
+        not name the maker of every one ("tea gift set" was answered with Elizabeth Arden's Green Tea)."""
         # Asked once: the search it makes ends in "gift set" too, and says "perfume".
         empty = not answer.provider_feed_selected_products and "perfume" not in raw_query.lower() and _A_GIFT_SET_RE.search(raw_query) is not None
         maker = _A_GIFT_SET_RE.sub("", raw_query) if empty else ""
@@ -592,7 +594,10 @@ def _resolve_live_search(
             return None
         found = _resolve_live_search(f"{maker} perfume gift set", shown=shown, min_price=min_price, max_price=max_price, fitting_for=fitting_for, _nearest=_nearest)
         unmatched = {word for term in found.provider_feed_unmatched_query_terms for word in str(term).split()}
-        return replace(found, raw_query=raw_query, display_query=raw_query) if found.provider_feed_selected_products and unmatched <= {"gift", "set", "sets"} else None
+        named = set(spoken(maker).split())
+        makers = [set(spoken(product.get("brand")).split()) for product in found.provider_feed_selected_products]
+        of_the_house = unmatched <= {"gift", "set", "sets"} and all(words and (words <= named or named <= words) for words in makers)
+        return replace(found, raw_query=raw_query, display_query=raw_query) if makers and (not unmatched or of_the_house) else None
 
     general = general_search(raw_query)
     meant = general.searches if general is not None else gift_searches(raw_query)

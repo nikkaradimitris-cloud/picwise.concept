@@ -14,7 +14,6 @@ sys.path[:0] = [str(ROOT / "src"), str(ROOT), str(ROOT / "tests")]
 
 from picwise_nlu.concept_understanding import annotate_product_concepts, understand_product_query  # noqa: E402
 from picwise_nlu.shop_talk import without_shop_talk  # noqa: E402
-from picwise_providers.ai_shelves import kind_lists, on_list  # noqa: E402
 from picwise_providers.search_selection import select_provider_products_for_query  # noqa: E402
 from picwise_search.general_words import general_search  # noqa: E402
 from picwise_search.makers_elsewhere import known_for, maker_beside  # noqa: E402
@@ -165,6 +164,15 @@ class AnAnswerOfAFewThatNeverSayTheNameIsAGuessTests(_Found):
     def test_or_be_said_the_other_way_round(self) -> None:
         self.finds(self.SHOP, "drill battery", "Battery for")
         self.finds(self.SHOP, "blade server", "Server Blade")
+        self.finds(_shop((("Testa Tree Bench Circular Garden Seat", "Furniture > Benches", "Benches"),)), "garden tree bench", "Tree Bench")
+
+    def test_but_not_with_a_word_after_it_that_says_another_thing(self) -> None:
+        for title, shelf, kind, query in (
+            ("Testa Sofa Bed Grey Pet Friendly Fabric", "Furniture > Sofas", "Sofa Beds", "pet bed"), ("Testa Sofa Bed Pet Friendly", "Furniture > Sofas", "Sofa Beds", "pet bed"),
+            ("Testa Toy Boy Bath & Shower Gel 200ml", "Health & Beauty > Personal Care > Cosmetics > Bath & Body", "Shower Gel", "bath toys"),
+            ("Testa Makeup Organiser Oak Desk Dressing Table", "Furniture > Tables", "Dressing Tables", "desk organiser"),
+        ):
+            self.finds(_shop(((title, shelf, kind),)), query)
 
     def test_a_price_makes_no_guess_of_it(self) -> None:
         # Five scattered titles are a shelf of them and are shown; with a price that leaves three the three are.
@@ -196,29 +204,41 @@ class WhatStandsOutdoorsIsTheGardensTests(_Found):
     def test_what_the_shops_call_outdoor_is_the_gardens_too(self) -> None:
         for query in ("outdoor sofa", "garden sofa", "outdoor sofas"):
             self.finds(self.SHOP, query, "Outdoor Sofa")
-        # A lamp is a lamp, a cover a cover; the living room's sofa is none that stands outdoors.
+        # A lamp is a lamp; the living room's sofa is none that stands outdoors.
         self.finds(self.SHOP, "outdoor table lamp", "Table Lamp")
-        self.assertEqual(annotate_product_concepts("Outdoor Sofas", "Furniture > Sofas", "Testa Outdoor Sofa Aluminium 2 Seater"), {"garden_furniture"})
-        self.assertNotIn("garden_furniture", annotate_product_concepts("Furniture Covers", "", "Waterproof Outdoor Sofa Cover 3 Seater"))
-        self.assertNotIn("garden_furniture", annotate_product_concepts("Table Tennis Tables", "Sporting Goods > Indoor Games > Table Tennis", "Testa Outdoor Table Tennis Table"))
 
-    def test_what_a_shop_files_among_the_houses_chairs(self) -> None:
-        # Google's shelf says "Chairs", the title a garden's: of no sure kind until 1 January 2027, and in no answer.
-        for shelf, title, kind in (
-            ("Furniture > Chairs", "Pack of 2 Folding Reclining Garden Outdoor Chairs", "garden_furniture"), ("Furniture > Chairs", "Folding Garden Chair", "garden_furniture"),
-            ("Furniture > Tables > Kitchen & Dining Tables", "Testa Outdoor Dining Table", "garden_furniture"), ("Furniture > Sofas", "Rattan Garden Sofa", "garden_furniture"),
-            ("Furniture > Chairs", "4x Padded Folding Chairs For Indoor and Outdoor", "chair"), ("Furniture > Benches", "Testa Hallway Bench", "bench"),
-            ("Furniture > Tables > Accent Tables", "Testa Oak Console Table", "table"),
+    def test_what_a_shop_files_among_the_houses_is_found_both_ways(self) -> None:
+        # It keeps its kind, and a search of the garden's that names the piece finds it too: "folding table", "plastic chairs" and "teak bench"
+        # had lost what was made the garden's alone.
+        shop = _shop((
+            ("Testa Teak Outdoor Dining Table 180cm", "Furniture > Tables > Kitchen & Dining Tables", "Dining Tables"), ("Testa Oak Dining Table", "Furniture > Tables > Kitchen & Dining Tables", "Dining Tables"),
+            ("Testa Folding Outdoor Table Aluminium", "Furniture > Tables", "Tables"), ("Testa Plastic Stacking Garden Chairs Set of 4", "Furniture > Chairs", "Chairs"), ("Testa Velvet Dining Chair", "Furniture > Chairs", "Chairs"),
+            ("Testa Rattan Outdoor Sofa 2 Seater", "Furniture > Sofas", "Sofas"), ("Testa Grey Fabric Sofa", "Furniture > Sofas", "Sofas"), ("Testa Metal Garden Bench", "Furniture > Outdoor Furniture > Outdoor Seating", "Garden Furniture"),
+        ))
+        for query, word in (
+            ("outdoor dining table", "Teak"), ("outdoor folding table", "Folding"), ("garden plastic chairs", "Plastic"), ("outdoor sofa", "Rattan"), ("garden bench", "Bench"),
+            ("folding table", "Folding"), ("plastic chairs", "Plastic"), ("teak dining table", "Teak"),
         ):
-            with self.subTest(title=title):
-                self.assertIn(kind, annotate_product_concepts("", shelf, title))
+            self.finds(shop, query, word)
+        for title, shelf, kind in (("Testa Outdoor Dining Table", "Furniture > Tables > Kitchen & Dining Tables", "table"), ("Outdoor Sofa 2 Seater", "Furniture > Sofas", "sofa")):
+            self.assertIn(kind, annotate_product_concepts("", shelf, title))
 
-    def test_and_it_is_kept_there_by_the_nights_check(self) -> None:
-        # The line the AI gave a product has to be one its kind stands on, or its kind is in doubt: three garden chairs on "Folding Chairs & Stools".
-        lines = kind_lists()["garden_furniture"]
-        for line, stands in (("Furniture > Chairs > Folding Chairs & Stools", True), ("Furniture > Outdoor Furniture > Outdoor Seating", True), ("Furniture > Sofas", True), ("Furniture > Beds & Accessories", False)):
-            with self.subTest(line=line):
-                self.assertEqual(on_list(line, lines), stands)
+    def test_a_piece_the_garden_has_none_of_is_answered_by_that_piece(self) -> None:
+        shop = _shop((
+            ("Testa Metal Garden Bench", "Furniture > Outdoor Furniture > Outdoor Seating", "Garden Furniture"), ("Testa Concrete Outdoor Table", "Furniture > Outdoor Furniture > Outdoor Tables", "Garden Furniture"),
+            ("Testa Oak Coffee Table", "Furniture > Tables > Accent Tables", "Coffee Tables"),
+        ))
+        answer = select_provider_products_for_query("outdoor coffee table", shop)
+        self.assertEqual([product.title for product in answer.selected_products], ["Testa Concrete Outdoor Table"])
+        self.assertEqual(answer.unmatched_query_terms, ("coffee",))
+
+    def test_a_garden_set_is_no_single_chair(self) -> None:
+        shop = _shop((
+            ("Testa Outdoor Rocking Chair Black", "Furniture > Chairs", "Chairs"), ("Testa Kids Garden Table and Chairs Set", "Furniture > Tables", "Tables"),
+            ("Testa Rattan Garden Sofa", "Furniture > Outdoor Furniture > Outdoor Seating", "Garden Furniture"),
+        ))
+        for query in ("garden table and chairs", "patio table and chairs", "outdoor table and chairs"):
+            self.finds(shop, query, "Table and Chairs")
 
     def test_its_make_and_shape_may_be_said_between(self) -> None:
         for query, words in (("outdoor folding chair", ("folding", "chair")), ("garden round table", ("round", "table")), ("garden 3 seater bench", ("3", "seater", "bench")), ("outdoor corner bench", ("corner", "bench"))):
@@ -243,20 +263,35 @@ class AnotherNameOnlyWhereNoneIsCalledSoTests(_Found):
         self.finds(_shop((long_ones, others, ("Testa Needle Nose Pliers 150mm", "Hardware > Tools > Pliers", "Pliers"))), "needle nose pliers", "Needle Nose")
 
 
-class AWholeSearchByTheShopsWordTests(_Found):
+class AnotherNameOfAWholeSearchTests(_Found):
+    TOPS = "Apparel & Accessories > Clothing > Shirts & Tops"
+    SHOP = _shop((
+        ("Testa Cropped Roll Neck Top", TOPS, "Tops"), ("Testa Crew Neck Top", TOPS, "Tops"), ("Testa 12 Piece Tool Kit", "Hardware > Tools > Tool Sets", "Tool Kits"),
+        ("Testa Navy Golf Polo", TOPS, "Golf Polo Shirts"), ("Testb Ladies Golf Polo Shirt", TOPS, "Golf Polo Shirts"),
+    ))
+
     def test_it_is_looked_for_by_that_word(self) -> None:
         # "Turtle neck" was read as "roll neck" and then looked for by the words typed.
-        tops = "Apparel & Accessories > Clothing > Shirts & Tops"
-        shop = _shop((
-            ("Testa Cropped Roll Neck Top", tops, "Tops"), ("Testa Crew Neck Top", tops, "Tops"), ("Testa 12 Piece Tool Kit", "Hardware > Tools > Tool Sets", "Tool Kits"),
-            ("Testa Navy Golf Polo", tops, "Golf Polo Shirts"), ("Testb Ladies Golf Polo Shirt", tops, "Golf Polo Shirts"),
-        ))
         for query in ("turtle neck", "Turtleneck", "roll neck"):
-            self.finds(shop, query, "Roll Neck")
+            self.finds(self.SHOP, query, "Roll Neck")
         for query in ("mechanics tool kit", "mechanic's tool set", "home tool kit"):
-            self.finds(shop, query, "Tool Kit")
-        self.finds(shop, "golf top", "Golf Polo")
-        self.finds(shop, "ladies golf tops", "Ladies Golf Polo")
+            self.finds(self.SHOP, query, "Tool Kit")
+        self.finds(self.SHOP, "golf top", "Golf Polo")
+        self.finds(self.SHOP, "ladies golf tops", "Ladies Golf Polo")
+
+    def test_only_where_no_shop_says_the_one_typed(self) -> None:
+        shop = (*self.SHOP, *_shop((
+            ("Testc Turtle Neck Jumper Cream", "Apparel & Accessories > Clothing", "Jumpers"), ("Testc 150 Piece Mechanics Tool Kit", "Hardware > Tools > Tool Sets", "Tool Kits"), ("Testc Womens Golf Top Pink", self.TOPS, "Golf Tops"),
+        )))
+        self.finds(shop, "turtle neck", "Turtle Neck")
+        self.finds(shop, "mechanics tool kit", "Mechanics")
+        self.finds(shop, "golf top", "Golf Top")
+
+    def test_nor_where_it_brings_nothing_nearer(self) -> None:
+        shop = _shop((("Testa Boardroom Office Table 240cm Oak", "Furniture > Tables", "Office Tables"), ("Testa Office Desk White 120cm", "Furniture > Office Furniture > Desks", "Desks")))
+        answer = select_provider_products_for_query("round office table", shop)
+        self.assertEqual(([product.title for product in answer.selected_products], answer.unmatched_query_terms), (["Testa Boardroom Office Table 240cm Oak"], ("round",)))
+
 
 
 class WhatIsAskedOfTheShopTests(unittest.TestCase):

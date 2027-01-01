@@ -4604,8 +4604,6 @@ _SAID_IN_OTHER_WORDS = tuple(
         (r"patio (?:lights?|lighting)", "outdoor lights"),
         (r"patio (tables?|chairs?|benches|bench|furniture)", r"garden \1"),
         # "Garden cast iron bench", "outdoor folding chair": what it is made of or its shape, said between.
-        # The top a golfer wears is a polo shirt.
-        (r"golf tops?", "golf polo shirt"),
         (rf"(garden|outdoor) ((?:(?:{_MADE_OR_SHAPED}) )+)(bench(?:es)?|chairs?|tables?|sofas?)(?= with | for |\Z)", r"\2\1 \3"),
         (r"(garden|outdoor) ((?:corner|memorial|picnic|storage) )(bench(?:es)?)(?= with | for |\Z)", r"\2\1 \3"),
         (r"(?:3|three) piece suites?", "sofa set"),
@@ -4636,35 +4634,31 @@ _SAID_IN_OTHER_WORDS = tuple(
         (r"flash (memory cards?)", r"\1"),
     )
 )
-# Another name of the same thing, tried only where no product of the kind says the one typed: a shop's "Needle Nose Pliers" and "White Office
-# Table" are what was asked for, and where none is called so the long nose ones are, and the desks. A router with "tool" after it cuts wood.
+# Another name of the same thing, tried only where no product says the one typed (`select_provider_products_for_query`): a shop's "Needle Nose
+# Pliers", "White Office Table" and "Turtle Neck Jumper" are what was asked for, and where none is called so the long nose ones are, the desks and
+# the roll necks. A router with "tool" after it cuts wood, the top a golfer wears is a polo shirt, and whose kit it is says nothing of what is in it.
 _ANOTHER_NAME = (
     (re.compile(r"(?<!\w)router tools?\Z"), "wood router"),
     (re.compile(r"(?<!\w)needle[- ]?nosed? (pliers?)(?!\w)"), r"long nose \1"),
     (re.compile(r"(?<!\w)office tables?\Z"), "office desk"),
+    (re.compile(r"(?<!\w)golf tops?(?= for |\Z)"), "golf polo shirt"),
+    (re.compile(r"\A(?:turtle ?necks?|roll necks)\Z"), "roll neck"),
+    (re.compile(r"\A(?:mechanic(?: ?'?s)?|home|household|diy|basic|starter) tool (?:kits?|sets?)\Z"), "tool kit"),
 )
 
 
 def another_name_of(query: str) -> str:
-    """A search by the other name of its thing; the search itself where it has none."""
+    """A search by the other name of its thing; "" where it has none."""
+    asked = other = " ".join(normalize_understanding_text(query).split())
     for typed, said in _ANOTHER_NAME:
-        query = typed.sub(said, query)
-    return query
+        other = typed.sub(said, other)
+    return other if other != asked else ""
 
 
 # What a whole search says in another word than its kind's name; in a longer one the word may say anything ("light grey").
 _WHOLE_SEARCHES = {
     "light": "lamp", "lights": "lamps", "lighting": "lamps", "weights": "dumbbells", "free weights": "dumbbells", "wedge": "golf wedge", "runners": "running shoes",
-    # What a shop calls a "Roll Neck", a jumper or a top.
-    "turtle neck": "roll neck", "turtle necks": "roll neck", "turtleneck": "roll neck", "turtlenecks": "roll neck", "roll necks": "roll neck",
-    # Whose kit it is says nothing of what is in it.
-    **{f"{whose} tool {kit}": "tool kit" for whose in ("mechanic", "mechanics", "mechanic's", "home", "household", "diy", "basic", "starter") for kit in ("kit", "kits", "set", "sets")},
 }
-
-
-def as_the_shops_name_it(query: str) -> str:
-    """A whole search by the shops' own word for it ("turtle neck": "roll neck"), for the search by its words alone; any other as it is."""
-    return _WHOLE_SEARCHES.get(" ".join(normalize_understanding_text(query).split()), query)
 
 
 # "New balance trainers", "new era cap": a maker's name, where "new laptop" says nothing a shop would.

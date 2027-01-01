@@ -239,7 +239,8 @@ class SeveralKindsTests(_FeedMixin, unittest.TestCase):
                 self.assertTrue(titles and all(word in title for title in titles), titles)
                 self.assertEqual(found.display_query, query)
         self.assertIn("could not match: gift", _text(_call("/search", {"q": "fixturon gift set"})))
-        for query in ("zorvex gift set", "kettle gift set"):
+        # A perfume's own name is no house: "tea gift set" was answered with a Green Tea, "candy gift set" with a Candy.
+        for query in ("zorvex gift set", "kettle gift set", "ada gift set", "bo gift sets"):
             with self.subTest(query=query):
                 self.assertFalse(any("Eau de" in str(product.get("title")) for product in resolve_live_search(query).provider_feed_selected_products))
 

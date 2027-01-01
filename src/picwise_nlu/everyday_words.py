@@ -215,11 +215,6 @@ _A_PERFUME = _rules(
 )
 _GLASSES_RE = r"(?<!\w)(?:wine|cocktail|gin|whisk(?:e)?y|pint|hi(?:gh)? ?ball|martini|champagne|drinking|balloon|beer|shot|tall|stemmed)(?: \w+)? (?:glass(?:es)?|goblets?|tumblers?)(?!\w)"
 
-# A chair, a table, a sofa or a bench that its title puts outdoors: shops file them among the house's ("Folding Garden Chairs" in "Chairs").
-_OF_THE_GARDEN = (
-    r"\A(?!.*(?<!\w)(?:tennis|ping pong|pool|snooker|football|poker|lamps?|covers?|cushions?|indoor)(?!\w)).*(?<!\w)(?:garden|outdoor|patio) (?:\w+ ){0,2}"
-    r"(?:chairs?|tables?|sofas?|bench(?:es)?)(?!\w)"
-)
 # Google's shelf, by its last step, and what a product's name says on it.
 _ON_THE_SHELF: dict[str, tuple[tuple[re.Pattern[str], str], ...]] = {
     "charms & pendants": _CHARMS,
@@ -292,10 +287,10 @@ _ON_THE_SHELF: dict[str, tuple[tuple[re.Pattern[str], str], ...]] = {
     "storage chests": _rules((r"(?<!\w)(?:blanket|ottoman|storage) (?:box|chest)(?!\w)", "blanket_box")),
     "filing cabinets": _rules((r"(?<!\w)filing cabinet(?!\w)", "filing_cabinet")),
     "furniture": _rules((r"(?<!\w)day ?bed(?!\w)", "bed"), (r"(?<!\w)sideboard(?!\w)", "sideboard")),
-    "tables": _rules((_OF_THE_GARDEN, "garden_furniture"), (r"\A(?!.*(?<!\w)(?:tennis|ping pong|pool|snooker|football|poker|massage)(?!\w)).*(?<!\w)tables?(?!\w)", "table")),
+    "tables": _rules((r"\A(?!.*(?<!\w)(?:tennis|ping pong|pool|snooker|football|poker|massage)(?!\w)).*(?<!\w)tables?(?!\w)", "table")),
     "sofa tables": _rules((r"(?<!\w)(?:console|table)(?!\w)", "table")),
-    "accent tables": _rules((_OF_THE_GARDEN, "garden_furniture"), (r"(?<!\w)(?:console|table)(?!\w)", "table")),
-    "kitchen & dining room tables": _rules((_OF_THE_GARDEN, "garden_furniture"), (r"(?<!\w)(?:console|table)(?!\w)", "table")),
+    "accent tables": _rules((r"(?<!\w)(?:console|table)(?!\w)", "table")),
+    "kitchen & dining room tables": _rules((r"(?<!\w)(?:console|table)(?!\w)", "table")),
     "slipcovers": _rules((r"(?<!\w)covers?(?!\w)", "sofa_cover")),
     "coasters": _rules((r"(?<!\w)coasters?(?!\w)", "coaster")),
     "hats": _rules((r"(?<!\w)(?:caps?|hats?|beanies?|visor)(?!\w)", "hat")),
@@ -321,14 +316,10 @@ _ON_THE_SHELF: dict[str, tuple[tuple[re.Pattern[str], str], ...]] = {
     # Rooms and gardens.
     "office & desk chairs": _rules((r"(?<!\w)chair(?!\w)", "office_chair")),
     "armchairs, recliners & sleeper chairs": _rules((r"(?<!\w)(?:chair|armchair|recliner|rocker)(?!\w)", "chair")),
-    "chairs": _rules((r"(?<!\w)swing chairs?(?!\w)", "garden_swing"), (r"(?<!\w)bar cabinet(?!\w)", "storage_cabinet"), (_OF_THE_GARDEN, "garden_furniture")),
-    "sofas": _rules((_OF_THE_GARDEN, "garden_furniture")),
-    **{shelf: _rules((_OF_THE_GARDEN, "garden_furniture")) for shelf in (
-        "kitchen & dining tables", "kitchen & dining room chairs", "kitchen & dining chairs", "coffee tables", "end tables", "folding chairs & stools", "folding tables",
-    )},
+    "chairs": _rules((r"(?<!\w)swing chairs?(?!\w)", "garden_swing"), (r"(?<!\w)bar cabinet(?!\w)", "storage_cabinet")),
     "outdoor chairs": _rules((r"(?<!\w)swing chairs?(?!\w)", "garden_swing"), (r"(?<!\w)(?:chair|bench|seat)s?(?!\w)", "garden_furniture")),
     "rocking chairs": _rules((r"(?<!\w)(?:chair|rocker)(?!\w)", "chair")),
-    "benches": _rules((r"(?<!\w)stool(?!\w)", "stool"), (_OF_THE_GARDEN, "garden_furniture"), (r"(?<!\w)bench(?!\w)", "bench")),
+    "benches": _rules((r"(?<!\w)stool(?!\w)", "stool"), (r"(?<!\w)bench(?!\w)", "bench")),
     "table & bar stools": _rules((r"(?<!\w)(?:bar)?stool(?!\w)", "stool")),
     "foot rests": _rules((r"(?<!\w)(?:footstool|ottoman|pouffe|stool)(?!\w)", "footstool")),
     "ottomans": _rules((r"(?<!\w)(?:footstool|ottoman|pouffe|stool)(?!\w)", "footstool")),
