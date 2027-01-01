@@ -4152,9 +4152,9 @@ def _a_guess(by_words: ProviderProductSelectionResult, units: tuple[_FilterUnit,
 
     All the words somewhere in a title name nothing: "pet bed" was answered with a sofa bed at £830 ("Pet Friendly Bamboo Design Sofa Bed"),
     "baby hat" with a lamp, "bath toys" with a perfume ("Toy Boy Gift Set ... Bath & Shower Gel") and "desk organiser" with a dressing table,
-    each "the only product PicWise found" (1 January 2027). The other words of the search, a colour or a size, may stand anywhere; and a maker's
-    words open the title or are its brand."""
-    if by_words.matched_count > len(by_words.selected_products):
+    each "the only product PicWise found" (1 January 2027). The other words of the search, a colour or a size, may stand anywhere; a maker's words
+    open the title or are its brand; and what a thing is without ("bed no mattress") is no part of its name."""
+    if by_words.matched_count > len(by_words.selected_products) or "no" in reading.product_words:
         return False
     name = tuple(unit for unit in units if unit.display in unexplained or set(unit.terms) & {*reading.concept_words, *reading.feed_terms})
     asked = tuple(unit for unit in units if unit.display in unexplained)
