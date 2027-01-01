@@ -100,7 +100,7 @@ manager decides, unless it is money, an account or a legal text):
    free, from 31/12; its picture is what `tools/try_price_drops_notice.py` draws, the sentence is in
    `docs/PICWISE_PRICE_DROP_NOTICE_SPEC.md`, 4. **Ready since 31/12 on `claude/price-drops-on`** (the switch on, the sentence in the privacy and the cookie page
    with the day beside them, the tests; it prepares nothing); its picture for him: `2026-12-31-notice/price_drops_notice.png` on `claude/social-posts-files`. In the
-   message of 3/1 (the order of the lines: below). On his «ναι»: the site's branch merged into it, the day of the two pages put right, the tests green, up as a light release.
+   message of 3/1 (the order of the lines: below). On his «ναι»: the site's branch merged into it (the light release of 1/1 is in it since 09:39 that day, `17495cc8`, tests 53108122551), the day of the two pages put right, the tests green, up as a light release.
 8. Answered on 30/12, 10:27, before it was asked: January's figures as an email to British editorial offices on 4/1, 12:00, once
    each (**twelve since 1/1**, every one of them an office whose own page says it takes press releases; the texts, one for each trade (text Ζ, of 760 words, for the one
    that asks for a whole article), and the reply if one answers: the Project's doc `claude/PicWise-gramma-ianouarios.md`). His word: «Στείλε τα e-mail που θέλεις όπου πιστεύεις ότι χρειάζεται».
@@ -185,6 +185,8 @@ without end. What it finds is mended, tested and looked at again before the rele
 `claude/look-live` with `look_shots.py 390:/uk/furniture/ 1280:/ ...` (pages drawn whole by a real browser, a phone's 360 and 320 px too) or
 `look_use.py walk` and `look_use.py fingers` (searched, pressed, dragged, no shop's button); its "Run" line changed and pushed; the pictures out of the
 log with `shots_from_log.py`. After each release that changes what is seen, and once a week of pages not looked at lately.
+**A look's branch carries no `tests.yml`** (taken off `look-why`, `look-live`, `look-visitors` and `look-prices-between` on 1/1): each push of a script there started the big tests on
+old code, an hour of them, and a failure wrote to his email. A new look's branch, made from the site's, takes the file off first.
 
 **His word for Google, 25/12, 15:50 Athens:** «Δεν με ενδιαφέρει να μάθω τώρα βγάλε live σελίδες των
 κατηγοριών τα καταστήματα αλλάζουν κατά καιρούς η σελίδες είναι η υποδομή στο google φτιάξε με τα
