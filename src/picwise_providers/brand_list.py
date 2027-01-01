@@ -343,15 +343,17 @@ class BrandSearch:
 # Ltd" is "Workwear Nation"): not "Co", which "White & Co." is named by.
 _SHOWN_WITHOUT = frozenset("ltd limited plc inc llc gmbh uk".split())
 # The first names that makers' names begin with, and that say no maker alone.
-FIRST_NAMES = frozenset(
+_FIRST_NAMES = frozenset(
     "abbie adam agent alex alexander alice alfred amanda andrew anna anne annie anthony antonio ben betty billy bobbi bobby calvin carolina caroline "
     "charles charlie charlotte christian christina clive daniel danny david dean diana donna dorothy eddie edward elizabeth ella emily emma emporio eric "
     "estee frank franck fred gabriel george georgia gianni giorgio giuseppe grace guy hannah harry helena helly henry hugo issey jack jacques james jane "
-    "jean jeanne jennifer jenny jessica jimmy john johnny jonathan joseph juan judith julia julien justin karen karl kate katie kurt laura lauren leo leonard "
+    "jean jennifer jenny jessica jimmy john johnny jonathan joseph juan judith julia julien justin karen karl kate katie kurt laura lauren leo leonard "
     "liz louis lucy lulu marc maria marie mario mark martin mary matthew max michael miss molly monica naomi nicole nina oscar paloma patrick paul paula "
     "peter philip philipp pierre rachel ralph ray rebecca richard robert roberto roger ronald rosie sally sam samuel santa sarah scott sean simon sophia sophie "
-    "stella steve steven taylor ted thierry thomas tim tom tommy tony valentino vera victoria viktor vince vincent vivienne walter wilhelm william yves zadig".split()
+    "stella steve steven ted thierry thomas tim tom tommy tony valentino vera victoria viktor vince vincent vivienne walter wilhelm william yves zadig".split()
 )
+# In a search for a scent these too are somebody's (`_somebody_s_first_name`); elsewhere they may be the maker: "taylor 814ce" is a guitar's.
+FIRST_NAMES = _FIRST_NAMES | {"jeanne", "taylor"}
 
 # Houses that go by the first name of who began them: "calvin obsession perfume" asks for Calvin Klein's.
 GOES_BY_A_FIRST_NAME = frozenset("calvin hugo tommy ralph issey estee".split())
@@ -390,6 +392,17 @@ def _says_how(word: str) -> bool:
     from .search_selection import _DESCRIBING_WORDS, _MEASURE_WORDS
 
     return word in _DESCRIBING_WORDS or word in _MEASURE_WORDS
+
+
+def is_a_surname(word: str) -> bool:
+    """May the word be somebody's name: letters alone, and no word of the language, nor one that says how a product is."""
+    return word.isalpha() and len(word) > 2 and not _says_how(word) and not is_known_english_word(word)
+
+
+def is_of_a_scent(concept_id: str) -> bool:
+    """Is the kind one whose makers go by a person's first and last name, and are searched by them: scents and what is for the face and the body."""
+    kind = get_product_concepts_by_id().get(concept_id)
+    return kind is not None and kind.mega_category_id == "beauty_grooming_personal_care"
 
 
 class BrandReader:
@@ -464,24 +477,29 @@ class BrandReader:
             return None
         head = set(reading.concept_words)
         words = [word for word in reading.product_words if word not in head]
+        of_a_scent = is_of_a_scent(reading.concept_id)
         for size in range(min(len(words), 4), 0, -1):
             for start in range(len(words) - size + 1):
                 span = words[start : start + size]
-                if size == 1 and self._somebody_s_first_name(words, start):
+                if size == 1 and of_a_scent and self.somebody_s_first_name(words, start):
                     continue
                 answer = self.alone(span, " ".join(span))
                 if answer is not None:
                     return answer, tuple(span)
         return None
 
-    def _somebody_s_first_name(self, words: Sequence[str], place: int) -> bool:
+    def somebody_s_first_name(self, words: Sequence[str], place: int) -> bool:
         """Whether a word of a search is the first name of who is named beside it, and no maker's whole name: "jacques fath perfume" was answered
-        with Jacques Bogart's, "yves rocher perfume" with Yves Saint Laurent's (1 January 2027)."""
+        with Jacques Bogart's, "yves rocher perfume" with Yves Saint Laurent's (1 January 2027). Not where the other word is one of the language
+        ("john perfume gift"), or a slip of a name the maker goes on with ("christian diro")."""
         name = words[place]
         if name not in FIRST_NAMES or name in GOES_BY_A_FIRST_NAME or self.brands.get(brand_key(name)) is not None:
             return False
-        beside = [*words[max(place - 1, 0) : place], *words[place + 1 : place + 2]]
-        return any(word.isalpha() and len(word) > 2 and not _says_how(word) for word in beside)
+        goes_on = {part for key in self._by_first.get(name, ()) for part in self._spoken[key].split()[1:]}
+        return any(
+            is_a_surname(word) and not any(slips(word, part) <= (2 if len(part) > SLIP_NAME else 1) for part in goes_on)
+            for word in (*words[max(place - 1, 0) : place], *words[place + 1 : place + 2])
+        )
 
     def is_a_maker(self, words: Sequence[str]) -> bool:
         """Whether the words are a brand's whole name, or the beginning of one or several ("cobra", of "Cobra Golf"); not a word that says how a
@@ -491,7 +509,7 @@ class BrandReader:
             return False
         if self.brands.get(brand_key(text)) is not None:
             return True
-        if text in FIRST_NAMES or len(brand_key(text)) < SLIP_WORD or any(is_known_english_word(word) or _says_how(word) for word in text.split()):
+        if text in _FIRST_NAMES or len(brand_key(text)) < SLIP_WORD or any(is_known_english_word(word) or _says_how(word) for word in text.split()):
             return False
         return any(self._spoken[key].startswith(text + " ") for key in self._by_first.get(text.split()[0], ()))
 
