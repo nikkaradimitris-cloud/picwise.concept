@@ -1,63 +1,53 @@
-"""How our own pages lead to one another, asked from outside: a read-only look (31/12/2026).
+"""Every page of the site that its home page leads to, asked once from outside, a second apart (the monthly check, C.2): read only, never a shop's
+link (`/out/`), a file or a form. Prints each that does not answer 200 or answers with little or an error, and the count.
 
-    look_links.py
-
-Google comes to our pages by our links (31/12: its list of addresses, the sitemap, was read once, on 26/12). So: every page of the
-sitemap and the few beside it asked once, and of each the pages of ours it leads to, as numbers, so that the whole net can be read at
-home: which page nothing leads to, how many steps each is from the home page. No shop's button is asked. Always exits 0.
+    look_links.py [/page ...]      the pages named too
 """
 from __future__ import annotations
 
-import concurrent.futures
-import gzip
+import html
 import re
 import sys
+import time
 import urllib.parse
 import urllib.request
 
 SITE = "https://picwise.subby.cloud"
-AGENT = "Mozilla/5.0 (PicWise look; robot)"
-BESIDE = ("/", "/departments", "/about", "/offers", "/shops")
-LINK = re.compile(r'<a\b[^>]*?\bhref="([^"]+)"', re.IGNORECASE)
 
 
-def ask(path: str) -> tuple[str, str]:
-    request = urllib.request.Request(SITE + path, headers={"User-Agent": AGENT, "Accept-Encoding": "gzip"})
+def ask(path: str) -> tuple[int, str, float]:
+    began = time.monotonic()
+    request = urllib.request.Request(SITE + path, headers={"User-Agent": "Mozilla/5.0 (PicWise look; robot)"})
     try:
         with urllib.request.urlopen(request, timeout=40) as answer:
-            body = answer.read()
-            if answer.headers.get("Content-Encoding") == "gzip":
-                body = gzip.decompress(body)
-            return str(answer.status), body.decode("utf-8", "replace")
-    except urllib.error.HTTPError as error:
-        return str(error.code), ""
-    except Exception as error:  # noqa: BLE001 - what failed is the answer
-        return type(error).__name__, ""
+            return answer.status, answer.read().decode("utf-8", "replace"), time.monotonic() - began
+    except Exception as error:  # noqa: BLE001 - a look prints what happened
+        return int(getattr(error, "code", 0) or 0), type(error).__name__, time.monotonic() - began
 
 
-def main() -> int:
-    _, listed = ask("/sitemap.xml")
-    paths = [urllib.parse.urlsplit(address).path for address in re.findall(r"<loc>([^<]+)</loc>", listed)]
-    paths += [path for path in BESIDE if path not in paths]
-    number = {path: place for place, path in enumerate(paths)}
-    with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
-        answers = list(pool.map(ask, paths))
-    states: dict = {}
-    for path, (state, page) in zip(paths, answers):
-        states[state] = states.get(state, 0) + 1
-        led = []
-        for link in LINK.findall(page):
-            parts = urllib.parse.urlsplit(link.replace("&amp;", "&"))
-            if parts.netloc and parts.netloc != "picwise.subby.cloud":
-                continue
-            to = parts.path
-            if to in number and to != path and number[to] not in led:
-                led.append(number[to])
-        searches = len({link for link in LINK.findall(page) if link.startswith("/search?")})
-        print(f"L|{number[path]}|{path}|{state}|{len(page)}|{searches}|{' '.join(map(str, led))}")
-    print("pages asked", len(paths), states)
+def main(named: list[str]) -> int:
+    status, home, took = ask("/")
+    print(f"/|{status}|{len(home)} letters|{took:.2f} s")
+    paths = list(named)
+    for link in re.findall(r'href="([^"#]+)', home):
+        address = urllib.parse.urljoin(SITE + "/", html.unescape(link))
+        parts = urllib.parse.urlsplit(address)
+        if f"{parts.scheme}://{parts.netloc}" != SITE or parts.path.startswith(("/out/", "/assets/")) or re.search(r"\.(?:css|js|svg|png|ico|webmanifest|xml)$", parts.path):
+            continue
+        paths.append(parts.path + (f"?{parts.query}" if parts.query else ""))
+    paths = [path for path in dict.fromkeys(paths) if path != "/"]
+    wrong = 0
+    for path in paths:
+        time.sleep(0.6)
+        status, page, took = ask(path)
+        text = " ".join(re.sub(r"<[^>]+>", " ", re.sub(r"<(script|style|svg)\b.*?</\1>", " ", page, flags=re.S)).split())
+        bad = status != 200 or (len(text) < 120 and path not in ("/health", "/robots.txt")) or re.search(r"Traceback|Internal Server Error|went wrong", text)
+        wrong += bool(bad)
+        if bad or path in named:
+            print(f"{'WRONG ' if bad else ''}{path}|{status}|{len(text)} letters|{took:.2f} s")
+    print(f"{len(paths)} pages, {wrong} wrong")
     return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    raise SystemExit(main(sys.argv[1:]))

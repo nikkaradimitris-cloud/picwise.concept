@@ -1,7 +1,7 @@
 # What a visitor reads on the live site, asked from GitHub's runner: before and after a release. Read-only; no key, no
 # server, no shop's link. Run again: change the "Run" line and push claude/look-live.
 #
-# Run: 2027-01-01 06:14 Athens, the hour's look
+# Run: 2027-01-01 07:03 Athens, the hour's look, and every page the home page leads to
 name: The live site, as a visitor reads it (read-only)
 on:
   push:
@@ -17,4 +17,4 @@ jobs:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
-      - run: python3 deployment/server/look_live.py /health /uk/garden-furniture/ "cooling fan" "iron man figure" "hugo boss jeans" "tv remote" "jumper cables" "video camera" "garden plants" "phone"
+      - run: python3 deployment/server/look_live.py /health && python3 deployment/server/look_links.py /about /privacy /terms /cookies /contact /affiliate-disclosure /robots.txt /health /uk-price-check
