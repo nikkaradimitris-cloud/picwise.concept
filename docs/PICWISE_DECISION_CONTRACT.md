@@ -1004,6 +1004,10 @@ could not ask well, "vitamins" showed perfume, and "quilt cover" and "car cover"
     lamp's, unless the search says which white (`_WHITE_LIGHT`); and of a title that lists the colours a thing comes in and ends with the one it is ("Mocha,
     Grey & Beige Living Room Seating - Beige"), that one alone (`title_colours.without_the_colours_it_comes_in`). A sapphire of an emerald cut is no emerald,
     and a light for a "reading corner" no reading lamp (`_NOT_THEN`). What a shop filed on another thing's shelf is told by its title (`_TOLD_APART`).
+    Tyres are read as people type them: a bare rim is in inches ("tyres 17", "size 18 tyres"; `_with_its_rim_in_inches`), unless the number is a count, a
+    charge, part of a size or half of a model's name; a maker, a model or a size that only motorcycles or quads have answers with theirs ("metzeler tyres",
+    "road 6 tyres", "18x8.50-8 tyre"; `_of_another_by_name`), a word that any tyre is asked for with never ("front tyres"); and who makes no car ("yamaha
+    tyres") asks for a motorcycle's (`_with_the_motorcycle_meant`). A mattress is a bed's: "double bed mattress" asks for a double one.
 
 Pinned by `tests/test_picwise_everyday_words.py` (37 too), `tests/test_picwise_first_cards.py`, `tests/test_picwise_whom_it_is_for.py` and
 `tests/test_picwise_strict_kind_reading.py`; 53 by `tests/test_picwise_words_of_3_january.py`, 52 by `tests/test_picwise_words_of_1_january.py`, 51 by `tests/test_picwise_ages.py`, 24 to 27, 38, 39, 41 to 43, 45, 46, 48 and 49 by `tests/test_picwise_words_of_30_december.py`, 40, 44, 47 and 50 by `tests/test_picwise_several_kinds.py`, 28 to 30 by
