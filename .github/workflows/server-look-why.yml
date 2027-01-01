@@ -2,7 +2,7 @@
 # minutes. The site's code (old) and a branch's (new, `ref:` below) read the same searches, written in the last step. Nothing on the
 # server changes; the copy holds the shops' links: never printed, removed at the end. The repository is public: counts and titles only.
 #
-# Run: 2027-01-01 13:00 Athens: searches a word of which is in the maker's name alone
+# Run: 2027-01-01 13:07 Athens: makers' names of several words, 190 searches before and after, and the 11,000 again
 name: Why a search answers so (read-only)
 on:
   push:
@@ -88,21 +88,25 @@ jobs:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
-          ref: claude/search-mends-2-jan
+          ref: look/kinds-3-jan
           path: old
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
-          ref: look/kinds-3-jan
+          ref: look/makers-3-jan
           path: new
       - name: The searches asked
         env:
           PICWISE_PREPARED_CATALOGUE_FILE: ${{ runner.temp }}/look/catalogue.json.gz
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
+          mapfile -t names < deployment/server/words_makers.txt
+          (cd old && python3 ../deployment/server/look_new_kinds.py "$PWD" "${names[@]}") > before.txt &
+          (cd new && python3 ../deployment/server/look_new_kinds.py "$PWD" "${names[@]}") > after.txt &
           (cd new && python3 ../deployment/server/look_maker_words.py "$PWD" ../deployment/server/all_searches_0.json) > first.txt &
           (cd new && python3 ../deployment/server/look_maker_words.py "$PWD" ../deployment/server/all_searches_1.json) > second.txt &
           wait
+          python3 deployment/server/told_apart.py before.txt after.txt
           cat first.txt second.txt
       - name: Remove the copies
         if: always()
