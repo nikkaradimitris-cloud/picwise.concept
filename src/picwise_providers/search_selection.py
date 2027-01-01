@@ -4155,36 +4155,52 @@ _AFTER_FOR = 7
 _A_NAME_ENDS_RE = re.compile(r"\s[-\u2013\u2014+|]\s|[;:()\[\]\u2013\u2014]|(?<![\w-])(?:with|without|in|on|to|from|by)(?![\w-])", flags=re.IGNORECASE)
 # The same name said the other way round: "Battery for Makita Drill" is a drill battery.
 _IS_FOR_RE = re.compile(r"(?<![\w-])(?:for|of)(?![\w-])", flags=re.IGNORECASE)
-# Another word of the same name right after one: "Bed Pet" of "Bed Pet Friendly", "Toy Bath" of "Toy Bath & Shower Gel"; not "Battery Drill - Makita",
-# "Server Blade 2U", "Blade with Fan".
+# Another word of the same name right after one: "Bed Pet" of "Bed Pet Friendly", "Toy Bath" of "Toy Bath & Shower Gel"; not "Server Blade 2U",
+# "Server Blade - Black", "Server Blade with Fan".
 _THE_NAME_GOES_ON_RE = re.compile(r"(?:-|\s+(?:(?:&|\+|and)\s+)?(?!(?:with|without|in|on|to|from|by|for)(?![\w-])))[^\W\d_]{2}", flags=re.IGNORECASE)
 
 
-def _says_the_name(name: tuple[_FilterUnit, ...], kind: frozenset[str], units: tuple[_FilterUnit, ...], text: str) -> bool:
+def _says_the_name(
+    name: tuple[_FilterUnit, ...], kind: frozenset[str], asked: tuple[_FilterUnit, ...], units: tuple[_FilterUnit, ...], text: str, of_another_kind: bool
+) -> bool:
     """Does a text say these words as one name: in the order they were typed, side by side or the last of them "for" the first? The search's
-    other words (`units`) may stand between: "Garden Kneeler and Seat Bench" is a "garden kneeler bench"."""
+    other words (`units`) may stand between: "Garden Kneeler and Seat Bench" is a "garden kneeler bench". Each word no product of the kind
+    explained (`asked`) has to stand by its neighbours; the kind's own need not stand together ("patio furniture covers" are "Furniture Covers").
+    `of_another_kind` says that the product is known to be another thing than the one the search was read as."""
 
-    def near(before: re.Match[str], after: re.Match[str], turned: bool, of_the_kind: bool) -> bool:
+    def near(before: re.Match[str], after: re.Match[str]) -> tuple[bool, list[str]]:
+        """Are the two of one name, and the words between them, the search's own left out."""
         between = text[before.end() : after.start()]
         if before.end() > after.start() or _A_NAME_ENDS_RE.search(between):
-            return False
+            return False, []
         for unit in units:
             between = unit.pattern.sub(" ", between)
-        words = [word for word in _WORD_RE.findall(between) if word != "and"]
-        if not turned:
-            return len(words) <= _BETWEEN_TWO_WORDS
-        if _IS_FOR_RE.search(between):
+        return True, _WORD_RE.findall(between)
+
+    def as_typed(first: re.Match[str], second: re.Match[str]) -> bool:
+        together, between = near(first, second)
+        return together and len([word for word in between if word != "and"]) <= _BETWEEN_TWO_WORDS
+
+    def turned_round(first: re.Match[str], second: re.Match[str], first_is_the_kind: bool, second_is_the_kind: bool) -> bool:
+        together, between = near(second, first)
+        words = [word for word in between if word != "and"]
+        if not together:
+            return False
+        if _IS_FOR_RE.search(text[second.end() : first.start()]):
             return len(words) <= _AFTER_FOR
-        # Turned round, the kind's own word comes first where the other ends the name ("Server Blade 2U", "Garden Table and Bench") and nowhere
-        # else: a "Sofa Bed Pet Friendly" is no "pet bed". Two words that only describe may change places ("Tree Bench Circular Garden Seat").
-        if not of_the_kind:
+        # Two words that only describe may change places ("Tree Bench Circular Garden Seat"). The kind's own comes first where the other ends the
+        # name, "Server Blade 2U" for a "blade server"; a "Sofa Bed Pet Friendly" is no "pet bed", and a "Cable Jumper", known to be a jumper, no
+        # "jumper cable".
+        if not first_is_the_kind and not second_is_the_kind:
             return len(words) <= 1
-        return not words and ("and" in _WORD_RE.findall(between) or _THE_NAME_GOES_ON_RE.match(text, after.end()) is None)
+        return not words and ("and" in between or (not first_is_the_kind and not of_another_kind and _THE_NAME_GOES_ON_RE.match(text, first.end()) is None))
 
     said = [list(unit.pattern.finditer(text)) for unit in name]
+    of_the_kind = [not kind.isdisjoint(unit.terms) for unit in name]
     return all(
-        any(near(one, other, False, False) or near(other, one, True, not kind.isdisjoint((*name[at].terms, *name[at + 1].terms))) for one in said[at] for other in said[at + 1])
+        any(as_typed(one, other) or turned_round(one, other, of_the_kind[at], of_the_kind[at + 1]) for one in said[at] for other in said[at + 1])
         for at in range(len(said) - 1)
+        if name[at] in asked or name[at + 1] in asked
     )
 
 
@@ -4204,15 +4220,20 @@ def _a_guess(by_words: ProviderProductSelectionResult, units: tuple[_FilterUnit,
     asked = tuple(unit for unit in units if unit.display in unexplained)
     if len(name) < 2 or not asked:
         return False
+    the_same = {reading.concept_id, *broader_concepts(reading.concept_id or "")}
+    if the_same & {"garden_furniture", *_PIECES.values()}:
+        # A garden's chair is a chair: "Reclining Garden Chair Zero Gravity".
+        the_same |= {"garden_furniture", *_PIECES.values()}
     for product in by_words.selected_products:
         fields = _product_search_fields(product)
         title, brand = fields.get("title") or "", fields.get("brand") or ""
+        kinds = {kind for kind in _product_concepts(product, fields) if not kind.startswith("__")}
+        of_another_kind = bool(kinds) and kinds.isdisjoint(the_same)
         if all(unit.pattern.search(brand) for unit in asked):
-            kinds = {kind for kind in _product_concepts(product, fields) if not kind.startswith("__")}
-            if not kinds or kinds & {reading.concept_id, *broader_concepts(reading.concept_id or "")} or not set(brand.split()) <= set(reading.tokens):
+            if not of_another_kind or not set(brand.split()) <= set(reading.tokens):
                 return False
             continue
-        if any(_says_the_name(name, kind, units, text) for text in (title, *str(fields.get("product_type") or "").split(">"))):
+        if any(_says_the_name(name, kind, asked, units, text, of_another_kind) for text in (title, *str(fields.get("product_type") or "").split(">"))):
             return False
     return True
 

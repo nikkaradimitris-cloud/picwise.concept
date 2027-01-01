@@ -164,8 +164,14 @@ class AnAnswerOfAFewThatNeverSayTheNameIsAGuessTests(_Found):
     def test_or_be_said_the_other_way_round(self) -> None:
         self.finds(self.SHOP, "drill battery", "Battery for")
         self.finds(self.SHOP, "blade server", "Server Blade")
-        self.finds(_shop((("Testb Spare Battery Drill - Makita 18V", "Hardware > Tools", "Power Tool Batteries"), ("Testa Cordless Drill 18V", "Hardware > Tools > Drills", "Drills"))), "drill battery", "Spare Battery")
+        self.finds(_shop((("Testa Rack Mount Server Blade - Black", "Electronics > Computers > Computer Servers", "Servers"),)), "blade server", "Server Blade")
         self.finds(_shop((("Testa Tree Bench Circular Garden Seat", "Furniture > Benches", "Benches"),)), "garden tree bench", "Tree Bench")
+
+        self.finds(_shop((("Testb Reclining Garden Chair Zero Gravity", "Furniture > Outdoor Furniture > Outdoor Seating > Sun Loungers", "Garden Chairs"),)), "zero gravity chair", "Zero Gravity")
+
+    def test_a_name_of_the_shops_list_says_it_too(self) -> None:
+        covers = "Home & Garden > Lawn & Garden > Outdoor Living > Outdoor Furniture Accessories > Outdoor Furniture Covers"
+        self.finds(_shop((("Testb Garden Chair Cover Stacking", covers, "Furniture Covers"), ("Testb Garden Table Cover Round 120cm", covers, "Furniture Covers"))), "patio furniture covers", "Cover")
 
     def test_but_not_with_a_word_after_it_that_says_another_thing(self) -> None:
         for title, shelf, kind, query in (
@@ -173,6 +179,8 @@ class AnAnswerOfAFewThatNeverSayTheNameIsAGuessTests(_Found):
             ("Testa Toy Boy Bath & Shower Gel 200ml", "Health & Beauty > Personal Care > Cosmetics > Bath & Body", "Shower Gel", "bath toys"),
             ("Testa Toy Bath & Shower Gel 200ml", "Health & Beauty > Personal Care > Cosmetics > Bath & Body", "Shower Gel", "bath toys"),
             ("Testa Makeup Organiser Oak Desk Dressing Table", "Furniture > Tables", "Dressing Tables", "desk organiser"),
+            # The thing asked for is the last word: a cable jumper is a jumper.
+            ("Testa Carter Knitted Cable Jumper - Mid Marl Grey", "Apparel & Accessories > Clothing", "Jumpers", "jumper cables"),
         ):
             self.finds(_shop(((title, shelf, kind),)), query)
 
