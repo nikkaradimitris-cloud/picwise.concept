@@ -544,7 +544,7 @@ _SEARCH_SAYS = _FOR_WHOM + _rules(
      r"baskets?|candles?|lanterns?|armchairs?|tables?))\Z", r"large \1"),
     (r"(?<!\w)z[- ]?bed(s?)(?!\w)", r"folding bed\1"),
     # A baby's comforter is a small soft toy to hold; a comforter alone is an American's duvet.
-    (r"\A(?:baby|newborn|infant) comforters?(?: toys?)?\Z|\Acomforters? for (?:a |my )?(?:baby|babies|newborns?)\Z", "baby comforter soft toy"),
+    (r"\A(?:baby|newborn|infant) comforters?(?: toys?)?\Z|\Acomforters? for (?:a |my )?(?:baby|babies|newborns?)\Z", "baby comforter"),
     # "Skiing gloves" listed gloves for the gym: no shop here sells ski gloves.
     (r"(?<!\w)skiing (?=(?:gloves?|mitts|mittens|jackets?|coats?|trousers|pants|salopettes|boots?|helmets?|goggles|socks|suits?)(?!\w))", "ski "),
     # A lamp is a "light" to most: "table light" listed tables of light oak.
@@ -624,7 +624,7 @@ _SEARCH_SAYS = _FOR_WHOM + _rules(
     (r"(?<!\w)((?:small |super )?(?:single|double|king|queen)(?: size)?|kingsize|[3-6] ?ft(?: ?6(?:in)?)?|(?:end|side|gas|front)[- ]lift(?:[- ]up)?) ottomans?(?! (?:bed|beds|divan|storage bed|stool|footstool|bench|pouffe))(?!\w)",
      r"\1 ottoman bed"),
     (r"(?<!\w)ottomans? ((?:small |super )?(?:single|double|king|queen)(?: size)?|kingsize)(?! (?:bed|beds|divan))(?!\w)", r"\1 ottoman bed"),
-    (r"(?<!\w)(?<!golf )(utility|driving|hot metal|cavity back|muscle back|(?:game improvement|blades?|forged|players)(?= irons| iron\Z)) irons?(?!\w)", r"golf \1 irons"),
+    (r"(?<!\w)(?<!golf )(utility|driving|hot metal|cavity back|muscle back|(?:game improvement|blades?|players)(?= irons| iron\Z)|forged(?= irons)) irons?(?!\w)", r"golf \1 irons"),
     (r"(?<!\w)(sds(?: (?:plus|max))?) bits?(?!\w)", r"\1 drill bits"),
     (r"\Asds(?: (plus|max))?(?: (?:tools?|hammers?))?\Z", lambda found: f"sds {found.group(1) + ' ' if found.group(1) else ''}hammer drill"),
     (r"(?<!\w)((?:spiral |straight )?(?:flute|point)|hand|machine|metric|plug|bottoming|unc|unf|bsp|bsw|hss) taps?(?! (?:and|set|washers?|water))(?!\w)", r"\1 thread tap"),

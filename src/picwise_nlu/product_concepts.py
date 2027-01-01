@@ -453,7 +453,7 @@ nappies|BK||nappies,diapers|πάνες,πάνες μωρού
 baby_clothes|CL||~baby clothes,~baby clothing,~baby wear,~babywear,~baby grow,~baby grows,~babygrow,~babygrows,~baby bodysuit,~baby bodysuits,~baby vest,~baby vests,~baby sleepsuit,~baby sleepsuits,~sleepsuit,~sleepsuits,~newborn clothes,~baby outfit,~baby outfits,~baby dress,~baby dresses|βρεφικά ρούχα,μωρουδιακά
 toy|BK||toy,toys|παιχνίδι,παιχνίδια
 tabletop_miniature|BK||tabletop miniature,tabletop miniatures,dungeons and dragons miniature,dungeons and dragons miniatures,rpg miniature,rpg miniatures,wargaming miniature,wargaming miniatures,fantasy miniature,fantasy miniatures,~miniature,~miniatures|μινιατούρα επιτραπέζιου,μινιατούρες επιτραπέζιων
-soft_toy|BK|toy|soft toy,soft toys,plush toy,plush toys,plushie,plushies,teddy bear,teddy bears,~teddy,~teddies,cuddly toy,cuddly toys,stuffed toy,stuffed toys,stuffed animal,stuffed animals|λούτρινο,λούτρινα,λούτρινο παιχνίδι,λούτρινα παιχνίδια
+soft_toy|BK|toy|soft toy,soft toys,baby comforter,baby comforters,plush toy,plush toys,plushie,plushies,teddy bear,teddy bears,~teddy,~teddies,cuddly toy,cuddly toys,stuffed toy,stuffed toys,stuffed animal,stuffed animals|λούτρινο,λούτρινα,λούτρινο παιχνίδι,λούτρινα παιχνίδια
 pet_toy|BK||dog toy,dog toys,cat toy,cat toys,pet toy,pet toys,puppy toy,puppy toys,kitten toy,kitten toys|παιχνίδι σκύλου,παιχνίδια σκύλου,παιχνίδι γάτας,παιχνίδια γάτας
 punching_bag|BK||punching bag,punching bags,punch bag,punch bags,punchbag,punchbags,boxing bag,boxing bags|σάκος πυγμαχίας,σάκοι πυγμαχίας
 dog_food|BK||dog food|τροφή σκύλου,τροφή για σκύλους
@@ -1175,7 +1175,7 @@ hat | hat and scarf: scarf; hats and scarves: scarf; hat and scarf set: scarf; h
 overshirt | shacket: shacket
 playset | climbing frame: climbing; climbing frames: climbing; kids slide: slide; childrens slide: slide; toddler slide: slide; garden slide: slide; kids swing: swing; toddler swing: swing; childrens swing: swing
 console_case | switch2 case: switch 2; steam deck case: steam deck
-soft_toy | teddy bear: teddy; teddy
+soft_toy | teddy bear: teddy; teddy; baby comforter: comforter
 game_controller | dualsense: dualsense; dualsense controller: dualsense; dualshock: dualshock; dualshock controller: dualshock; joy con: joy; joycon: joy; fight stick: stick; fighting stick: stick; arcade stick: stick; split pad: split
 smart_lock | keyless door lock: keyless
 door_lock | mortice lock: mortice; rim lock: rim; euro cylinder: cylinder; cylinder lock: cylinder; night latch: nightlatch; nightlatch: nightlatch

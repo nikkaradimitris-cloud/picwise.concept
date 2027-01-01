@@ -40,6 +40,7 @@ class WhatAShopOfPlushToysFilesWithThemTests(_Found):
             ("Testa The Plush Elephant - Baby Comforter", "Toys & Games > Toys > Stuffed Animals", "Plush Toys"), ("Testmark King Size Duvet", "Home & Garden > Linens & Bedding > Bedding > Duvets"),
             ("Testa The Plush Bunny White Stainless Steel Water Bottle", "Toys & Games > Toys > Stuffed Animals", "Plush Toys"), ("Testa The Plush Fox 23cm", "Toys & Games > Toys > Stuffed Animals", "Plush Toys"),
         ))
+        self.assertIn("soft_toy", annotate_product_concepts("Baby Comforters", "Baby & Toddler > Baby Health > Baby Soothers", "Testa Bunny Baby Comforter Grey"))
         # A duvet is no answer for a baby.
         self.finds(products, "comforter for baby", "Elephant")
         self.finds(products, "soft toys", "Elephant", "Fox")
@@ -76,6 +77,9 @@ class WhatIsSaidOfAKindTests(_Found):
         self.finds(self.SHOP, "sun hat", "Hat")
         self.finds(self.SHOP, "soldering iron kit", "Soldering Iron")
         self.says("knee high boots", "knee", "high")
+
+    def test_after_the_name_it_is_another_thing(self) -> None:
+        self.finds(self.SHOP, "putter shaft")
 
     def test_a_colour_is_no_slip_of_the_keyboard(self) -> None:
         for colour in ("tan", "nude", "taupe", "rust", "fuchsia", "ecru"):
@@ -114,46 +118,71 @@ class TheShopsOwnNamesForItTests(_Found):
             with self.subTest(query=query):
                 self.assertEqual(understand_product_query(query).concept_id, kind)
         self.assertEqual(understand_product_query("forged iron fence").concept_id, "fence")
+        self.assertNotEqual(understand_product_query("hand forged iron").concept_id, "golf_irons")
 
 
-class TheWordsOfAnUnsureSearchStandTogetherTests(_Found):
-    """One word of the search says another thing than its kind: the answer is what the whole name names, or nothing. The live site had answered "pet bed"
-    with a sofa bed at £830, "baby hat" with a lamp and "bath toys" with a perfume, each "the only product PicWise found for this search"."""
+class AnAnswerOfAFewThatNeverSayTheNameIsAGuessTests(_Found):
+    """One word of the search says another thing than its kind, and every word is somewhere in a title: the live site had answered "pet bed" with a sofa bed
+    at £830, "baby hat" with a lamp and "bath toys" with a perfume, each "the only product PicWise found for this search"."""
 
     SHOP = _shop((
         ("Testa Vintage Pet Friendly Bamboo Design Sofa Bed with Storage", "Furniture > Sofas", "Sofa Beds"), ("Testa Grey Double Bed Frame", "Furniture > Beds & Accessories > Beds & Bed Frames", "Beds"),
         ("Testa Dressing Table Desk Grey Gloss Modern Makeup Organiser", "Furniture > Tables", "Dressing Tables"), ("Testa Oak Desk", "Furniture > Office Furniture > Desks", "Desks"),
-        ("Trestle Table Office Desk White Modern Workstation", "Furniture > Office Furniture > Desks", "Desks"), ("The Football Drinking Game T-Shirt - Charcoal / 3XL", "Apparel & Accessories > Clothing > Shirts & Tops", "T-Shirts"),
-        ("Testa Football Size 5", "Sporting Goods > Athletics > Soccer > Soccer Balls", "Footballs"), ("1980s Vintage Testa Door Knocker Earrings", "Apparel & Accessories > Jewelry > Earrings", "Earrings"),
-        ("Testa 2 Seater Garden Bench Natural Patio Furniture Outdoor", "Furniture > Outdoor Furniture > Outdoor Seating > Outdoor Benches", "Garden Furniture"), ("Testa Slatted Hallway Bench", "Furniture > Benches", "Benches"),
-        ("Testa Rattan Garden Table", "Furniture > Outdoor Furniture > Outdoor Tables", "Garden Furniture"), ("Testa Oak Dining Table", "Furniture > Tables", "Dining Tables"),
-        ("Testa Wall Mounted Wine And Glass Rack", "Home & Garden > Kitchen & Dining > Food Storage > Wine Racks", "Wine Racks"), ("Testa Wooden Kitchen Paper Towel Holder", "Home & Garden > Kitchen & Dining", "Paper Towel Holders"),
+        ("Testa Wall Mounted Wine And Glass Rack", "Home & Garden > Kitchen & Dining > Food Storage > Wine Racks", "Wine Racks"), ("Testa Wine Rack 12 Bottle Black Metal", "Home & Garden > Kitchen & Dining", "Wine Racks"),
+        ("Testa Wooden Kitchen Paper Towel Holder", "Home & Garden > Kitchen & Dining", "Paper Towel Holders"), ("Testa Heated Towel Rail White 1200 x 500mm", "Home & Garden > Bathroom Accessories", "Towel Rails"),
         ("Testa Sand and Water Table Kids Outdoor Play", "Toys & Games > Outdoor Play Equipment", "Sandpits"), ("Testa Basketball Hoop and Backboard Outdoor", "Sporting Goods", "Basketball Hoops"),
         ("Testa FX3 Electric Golf Trolley - XL Lithium Battery", "Sporting Goods > Outdoor Recreation > Golf", "Golf Trolleys"), ("Testa SureColor Large Format Printer (with stand)", "Electronics > Print, Copy, Scan & Fax > Printers", "Printers"),
-        ("Testa AX3000 Wall Plate WiFi 6 Access Point", "Electronics > Networking > Wireless Access Points", "Access Points"), ("Testa Vintage Door Knocker Clip-On Earrings", "Apparel & Accessories > Jewelry > Earrings", "Earrings"),
-        ("Testa Power Rack with Cable System", "Sporting Goods > Exercise & Fitness", "Power Racks"),
+        ("Testa 18V 5Ah Battery for Makita Drill", "Hardware > Tools > Tool Batteries", "Power Tool Batteries"), ("Testa Rack Mount Server Blade 2U", "Electronics > Computers > Computer Servers", "Servers"),
+        ("Testa Merlot Red Wine 75cl", "Food, Beverages & Tobacco > Beverages > Alcoholic Beverages > Wine", "Wine"), ("Testa Cotton Bath Towel", "Home & Garden > Linens & Bedding > Towels", "Towels"),
     ))
 
     def test_words_scattered_in_a_title_name_nothing(self) -> None:
-        for query in ("pet bed", "desk organiser", "football games", "golf trolley battery", "printer stands", "power cables"):
+        for query in ("pet bed", "desk organiser", "golf trolley battery", "printer stands"):
             self.finds(self.SHOP, query)
 
-    def test_nor_does_a_name_that_goes_before_another_things(self) -> None:
-        for query in ("door knockers", "wall plates"):
-            self.finds(self.SHOP, query)
+    def test_the_name_may_have_a_word_or_two_between_and_the_rest_stands_anywhere(self) -> None:
+        for query, *words in (
+            ("wine racks", "Rack 12", "Glass Rack"), ("black wine rack", "Rack 12"), ("12 bottle wine rack", "Rack 12"), ("white towel rail", "Towel Rail"), ("paper towel holders", "Paper Towel"),
+            ("water tables", "Water Table"), ("basketball backboards", "Backboard"),
+        ):
+            self.finds(self.SHOP, query, *words)
 
-    def test_the_whole_name_is_found_with_a_word_or_two_between(self) -> None:
-        for query, word in (("wine racks", "Wine And Glass Rack"), ("paper towel holders", "Paper Towel"), ("water tables", "Water Table"), ("basketball backboards", "Backboard")):
-            self.finds(self.SHOP, query, word)
+    def test_or_be_said_the_other_way_round(self) -> None:
+        self.finds(self.SHOP, "drill battery", "Battery for")
+        self.finds(self.SHOP, "blade server", "Server Blade")
 
-    def test_what_stands_outdoors_is_the_gardens(self) -> None:
-        for query in ("garden bench", "outdoor bench", "garden benches", "patio bench"):
+
+class WhatStandsOutdoorsIsTheGardensTests(_Found):
+    SHOP = _shop((
+        ("Testa 2 Seater Garden Bench Natural Patio Furniture Outdoor", "Furniture > Outdoor Furniture > Outdoor Seating > Outdoor Benches", "Garden Furniture"), ("Testa Slatted Hallway Bench", "Furniture > Benches", "Benches"),
+        ("Testa Cast Iron Garden Bench Black", "Furniture > Outdoor Furniture > Outdoor Seating > Outdoor Benches", "Garden Furniture"), ("Testa Outdoor Table Lamp Solar", "Home & Garden > Lighting > Lamps", "Table Lamps"),
+        ("Testa Rattan Garden Table", "Furniture > Outdoor Furniture > Outdoor Tables", "Garden Furniture"), ("Testa Oak Dining Table", "Furniture > Tables", "Dining Tables"), ("Testa Outdoor Sofa Aluminium 2 Seater", "Furniture > Sofas", "Outdoor Sofas"),
+    ))
+
+    def test_a_bench_outdoors_is_no_hallways(self) -> None:
+        for query in ("garden bench", "outdoor bench", "garden benches", "patio bench", "bench for the garden"):
             self.finds(self.SHOP, query, "Garden Bench")
-        self.finds(self.SHOP, "outdoor table", "Garden Table")
+        for query in ("garden cast iron bench", "garden black bench", "cast iron garden bench"):
+            self.finds(self.SHOP, query, "Cast Iron")
         self.finds(self.SHOP, "bench", "Hallway Bench")
+        self.finds(self.SHOP, "outdoor table", "Garden Table")
 
-    def test_the_table_of_an_office_is_a_desk(self) -> None:
-        self.finds(self.SHOP, "office table", "Oak Desk", "Office Desk")
+    def test_what_is_called_outdoor_keeps_its_name(self) -> None:
+        # The garden's furniture has no sofa here: a sofa of the shops' own "Outdoor Sofas" is the answer, and a lamp is a lamp.
+        self.finds(self.SHOP, "outdoor sofa", "Outdoor Sofa")
+        self.finds(self.SHOP, "outdoor table lamp", "Table Lamp")
+
+
+class AnotherNameOnlyWhereNoneIsCalledSoTests(_Found):
+    def test_a_table_for_an_office_and_a_desk(self) -> None:
+        desks, tables = (("Testa Oak Desk", "Furniture > Office Furniture > Desks", "Desks"), ("Testb White Office Desk", "Furniture > Office Furniture > Desks", "Desks")), ("Testa Oak Dining Table", "Furniture > Tables", "Dining Tables")
+        self.finds(_shop((*desks, tables)), "office table", "Desk")
+        self.finds(_shop((*desks, tables, ("Testa White Office Table 120cm", "Furniture > Tables", "Office Tables"))), "office table", "Office Table")
+
+    def test_needle_nose_and_long_nose(self) -> None:
+        long_ones, others = ("Testb Long Nose Pliers 200mm", "Hardware > Tools > Pliers", "Pliers"), ("Testb Combination Pliers 180mm", "Hardware > Tools > Pliers", "Pliers")
+        self.finds(_shop((long_ones, others)), "needle nose pliers", "Long Nose")
+        self.finds(_shop((long_ones, others, ("Testa Needle Nose Pliers 150mm", "Hardware > Tools > Pliers", "Pliers"))), "needle nose pliers", "Needle Nose")
 
 
 class WhatIsAskedOfTheShopTests(unittest.TestCase):

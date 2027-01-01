@@ -36,7 +36,8 @@ from picwise_nlu.concept_understanding import (
     read_kind_word,
     product_text_names_concept,
     kinds_named_by_word,
-    names_of_the_kinds,
+    another_name_of,
+    as_the_gardens,
     is_known_english_word,
     query_allows_context,
     read_condition_request,
@@ -3695,6 +3696,7 @@ def _select_products_for_concept(
     fitting_for: Callable[[str], Iterable[str] | None] | None = None,
     brand: BrandAnswer | None = None,
     brand_words: tuple[str, ...] = (),
+    as_typed: bool = False,
 ) -> ProviderProductSelectionResult:
     """Every instance of the concept the buyer means that carries their filters, cheapest first.
 
@@ -3711,6 +3713,33 @@ def _select_products_for_concept(
     cheapest, four at a time, as often as asked. `shown` is how many products the page
     holds, a multiple of `safe_max`.
     """
+
+    def asked_as(query: str) -> ProviderProductSelectionResult | None:
+        """The answer to the same search in these words; None where they name nothing."""
+        called = reading if query == reading.query else understand_product_query(query)
+        if not called.concept_id:
+            return None
+        return _select_products_for_concept(
+            called,
+            eligible,
+            eligible_fields,
+            safe_max=safe_max,
+            condition_request=condition_request,
+            shown=shown,
+            min_price=min_price,
+            max_price=max_price,
+            fitting_for=fitting_for,
+            brand=brand,
+            brand_words=brand_words,
+            as_typed=True,
+        )
+
+    if not as_typed and as_the_gardens(reading.query) != reading.query:
+        of_the_garden, typed = asked_as(as_the_gardens(reading.query)), asked_as(reading.query)
+        if of_the_garden is not None and of_the_garden.selected_products and not of_the_garden.unmatched_query_terms:
+            if not typed.selected_products or typed.unmatched_query_terms or typed.matched_count < of_the_garden.matched_count:
+                return of_the_garden
+        return typed
 
     # What is for riding a motorcycle or for a child, or of a narrower kind that its name does not mean (`_NOT_MEANT_BY`), which the
     # search does not ask for. It answers only when nothing else does:
@@ -3881,6 +3910,11 @@ def _select_products_for_concept(
         )
         if by_words is not None:
             return by_words
+        # "Needle nose pliers" where no title says so: the long nose ones, as the shops call them.
+        other = another_name_of(reading.query)
+        named_otherwise = None if other == reading.query else asked_as(other)
+        if named_otherwise is not None and named_otherwise.selected_products:
+            return named_otherwise
         return _unsure_reading_selection(
             reading,
             unexplained,
@@ -3957,22 +3991,22 @@ _DESCRIBING_WORDS = frozenset(
     tan nude camel taupe sage rust peach lavender fuchsia maroon mauve emerald bronze ecru terracotta
     """.split()
 )
-# What describes one kind and is another thing's name: a "mallet putter" is no hammer and a "pencil skirt" writes nothing. With 215 putters in
-# stock the covers made for "mallet putters" were the answer, and "knee high boots", "sun hat" and "soldering iron kit" found nothing (1 January
-# 2027). A wider kind's words are its narrower kinds' too.
+# What describes one kind, typed before its name, and is another thing's name too: a "mallet putter" is no hammer and a "pencil skirt" writes
+# nothing. With 215 putters in stock the covers made for "mallet putters" were the answer, and "knee high boots", "sun hat" and "soldering iron
+# kit" found nothing (1 January 2027). A wider kind's words are its narrower kinds' too. After the name they are another thing ("putter shaft").
 _SAID_OF_A_KIND = {
     kind: frozenset(words.split())
     for kind, words in (
         ("putter", "mallet blade blades centre center shaft shafted face balanced toe hang counterbalanced"),
-        ("golf_irons", "blade blades cavity back muscle forged game improvement"),
-        ("skirt", "pencil knee length skater tulip"),
+        ("golf_irons", "blade blades cavity back muscle forged game improvement players"),
+        ("skirt", "pencil skater tulip"),
         ("boots", "platform knee thigh high calf ankle"),
         ("shoes", "platform court"),
         ("hat", "sun bobble"),
         ("clamp", "quick grip"),
-        ("soldering_iron", "kit kits"),
     )
 }
+_SAID_AFTER_A_KIND = {"soldering_iron": frozenset({"kit", "kits"})}
 # Words of a size or a count: "shoes size 9", "batteries pack of 4".
 _MEASURE_WORDS = frozenset(
     "size sizes pack packs pcs piece pieces pair pairs count litre litres liter liters ml inch inches".split()
@@ -4065,7 +4099,8 @@ def _unexplained_words(
             continue
         if word in _ROOMS and (word, concept_id) != ("garage", "door"):
             continue
-        if any(set(" ".join(unit.terms).split()) <= _SAID_OF_A_KIND.get(kind, frozenset()) for kind in broader_concepts(concept_id)):
+        of_a_kind = _SAID_AFTER_A_KIND if word in after else _SAID_OF_A_KIND
+        if any(set(" ".join(unit.terms).split()) <= of_a_kind.get(kind, frozenset()) for kind in broader_concepts(concept_id)):
             continue
         if word in _WORN_FOR and concept_id in kinds_worn() and concept_id != "costume":
             continue  # "Snow boots", "work shirt"; a "swimming costume" is no fancy dress.
@@ -4084,56 +4119,55 @@ def _unexplained_words(
     return tuple(found)
 
 
-# How many words may stand between two of a name's: "Wine and Glass Rack", "Basketball Hoop and Backboard", never "Pet Friendly Bamboo Design Sofa Bed".
+# How many words may stand between two of a name's in a title: "Wine and Glass Rack", "Basketball Hoop and Backboard", never "Pet Friendly Bamboo
+# Design Sofa Bed"; and none across a dash, a bracket or a "with" ("Golf Trolley - XL Lithium Battery", "Printer (with stand)").
 _BETWEEN_TWO_WORDS = 2
-# Where a name ends in a title: the battery of "Golf Trolley - XL Lithium Battery" and the stand of "Printer (with stand)" are beside it.
-_A_NAME_ENDS_RE = re.compile(r"\s[-\u2013\u2014+]\s|[,;:()\[\]/|\u2013\u2014]|(?<![\w-])(?:with|without|for|in|on|to|from|by|of)(?![\w-])", flags=re.IGNORECASE)
+_A_NAME_ENDS_RE = re.compile(r"\s[-\u2013\u2014+|]\s|[;:()\[\]\u2013\u2014]|(?<![\w-])(?:with|without|in|on|to|from|by)(?![\w-])", flags=re.IGNORECASE)
+# The same name said the other way round: "Battery for Makita Drill" is a drill battery.
+_IS_FOR_RE = re.compile(r"(?<![\w-])(?:for|of)(?![\w-])", flags=re.IGNORECASE)
 
 
-def _ends_of(units: tuple[_FilterUnit, ...], text: str, between: int) -> set[int]:
-    """Where a text has just said these words as one name, in the order they were typed, with so many others between two of them."""
-    ends = {match.end() for match in units[0].pattern.finditer(text)}
-    for unit in units[1:]:
-        ends = {
-            match.end()
-            for match in unit.pattern.finditer(text)
-            if any(
-                end <= match.start()
-                and not _A_NAME_ENDS_RE.search(text[end : match.start()])
-                and len(_WORD_RE.findall(text[end : match.start()])) <= between
-                for end in ends
-            )
-        }
-    return ends
+def _says_the_name(name: tuple[_FilterUnit, ...], text: str) -> bool:
+    """Does a text say these words as one name: in the order they were typed, or turned round, side by side or the last of them "for" the first?"""
+
+    def near(before: re.Match[str], after: re.Match[str], turned: bool) -> bool:
+        between = text[before.end() : after.start()]
+        words = len(_WORD_RE.findall(between))
+        if before.end() > after.start() or _A_NAME_ENDS_RE.search(between):
+            return False
+        if _IS_FOR_RE.search(between):
+            return turned and words <= _BETWEEN_TWO_WORDS + 1
+        return words <= (0 if turned else _BETWEEN_TWO_WORDS)
+
+    said = [list(unit.pattern.finditer(text)) for unit in name]
+    return all(
+        any(near(one, other, False) or near(other, one, True) for one in said[at] for other in said[at + 1])
+        for at in range(len(said) - 1)
+    )
 
 
-def _named_together(units: tuple[_FilterUnit, ...], product: ProviderProduct, fields: dict[str, str]) -> tuple[bool, bool]:
-    """Does the title, or a whole step of the type, say these words as one name; and is that name the thing itself, not what goes before
-    another thing's?
+def _a_guess(by_words: ProviderProductSelectionResult, units: tuple[_FilterUnit, ...], reading: ConceptReading, unexplained: tuple[str, ...]) -> bool:
+    """Is this answer of a few products only a guess: does not one of them say the name of the search, its kind's word with the words no
+    product of the kind explained, as a name?
 
     All the words somewhere in a title name nothing: "pet bed" was answered with a sofa bed at £830 ("Pet Friendly Bamboo Design Sofa Bed"),
     "baby hat" with a lamp, "bath toys" with a perfume ("Toy Boy Gift Set ... Bath & Shower Gel") and "desk organiser" with a dressing table,
-    each "the only product PicWise found" (1 January 2027). Nor is a thing what its name only goes before: "Door Knocker Earrings"."""
-    title = fields.get("title") or ""
-    ends = _ends_of(units, title, _BETWEEN_TWO_WORDS)
-    if any(not _names_another_thing(title[end:], product, fields) for end in ends):
-        return True, True
-    said_by_its_type = any(_ends_of(units, step, 0) for step in str(fields.get("product_type") or "").split(">"))
-    return bool(ends) or said_by_its_type, said_by_its_type and not ends
-
-
-def _names_another_thing(after: str, product: ProviderProduct, fields: dict[str, str]) -> bool:
-    """Is what follows a name in a title another thing's name, which the first only describes: the earrings of "Door Knocker Clip-On Earrings",
-    the access point of "Wall Plate WiFi 6 Access Point"? What the product is says so; of one whose kind is not known, a name that comes at once."""
-    ended = _A_NAME_ENDS_RE.search(after)
-    words = _WORD_RE.findall(after[: ended.start()] if ended else after)[:4]
-    kinds, names = _product_concepts(product, fields), names_of_the_kinds()
-    for start in range(len(words)):
-        for end in range(start + 1, len(words) + 1):
-            kind = names.get(" ".join(words[start:end]).lower())
-            if kind is not None and (kind in kinds or (start < 2 and UNCERTAIN_MARKER in kinds)):
-                return True
-    return False
+    each "the only product PicWise found" (1 January 2027). The other words of the search, a colour or a size, may stand anywhere; and a maker's
+    words open the title or are its brand."""
+    if by_words.matched_count > len(by_words.selected_products):
+        return False
+    name = tuple(unit for unit in units if unit.display in unexplained or set(unit.terms) & {*reading.concept_words, *reading.feed_terms})
+    asked = tuple(unit for unit in units if unit.display in unexplained)
+    if len(name) < 2 or not asked:
+        return False
+    for product in by_words.selected_products:
+        fields = _product_search_fields(product)
+        title, brand = fields.get("title") or "", fields.get("brand") or ""
+        if all(unit.pattern.search(brand) for unit in asked) or asked[0].pattern.match(title):
+            return False
+        if _says_the_name(name, title) or any(_says_the_name(name, step) for step in str(fields.get("product_type") or "").split(">")):
+            return False
+    return True
 
 
 def _unsure_reading_selection(
@@ -4159,13 +4193,7 @@ def _unsure_reading_selection(
     units = _filter_units(filters, {}, spec_values=spec_values)
     # No product carrying every word: the words search could only drop one, and its answer
     # would not be taken (below), so it is not run ("bth rugs" took 9 s on the server).
-    # And they have to stand together, as a name does (`_named_together`).
-    said = {place: _named_together(units, eligible[place], eligible_fields[place]) for place in _carrying_every(units, eligible_fields)} if units else {}
-    named = [place for place, (_together, itself) in said.items() if itself]
-    before_others = not named
-    if before_others:
-        named = [place for place, (together, _itself) in said.items() if together]
-    if units and not named:
+    if units and not _carrying_every(units, eligible_fields):
         return ProviderProductSelectionResult(
             status="unsure_reading",
             reason_codes=("unsure_reading",),
@@ -4182,7 +4210,6 @@ def _unsure_reading_selection(
         shown=shown,
         min_price=min_price,
         max_price=max_price,
-        among=named if units else None,
     )
     # Every word, or no answer: a words answer that had to drop one of them is a guess.
     # The debugging's server measure (2026-11-07) found "fire pots" answered with pen
@@ -4192,7 +4219,7 @@ def _unsure_reading_selection(
         by_words.status == "selected"
         and by_words.selected_products
         and by_words.strong_matched_count == by_words.matched_count
-        and not (units and before_others)
+        and not _a_guess(by_words, units, reading, unexplained)
     ):
         return replace(
             by_words,
@@ -4910,9 +4937,8 @@ def _select_products_by_words(
     min_price: float | None = None,
     max_price: float | None = None,
     numbers: tuple[tuple[str, str], ...] = (),
-    among: list[int] | None = None,
 ) -> ProviderProductSelectionResult:
-    """Price first for a search whose product PicWise did not understand (part 3b), `among` the products at these places when given.
+    """Price first for a search whose product PicWise did not understand (part 3b).
 
     The answer is every product carrying the search's words, cheapest first, read as
     an understood search reads its filters (`_filter_units`). The kind is tested as
@@ -4927,16 +4953,17 @@ def _select_products_by_words(
     - a search that names several kinds is not guessed at: "machine" and "samsung"
       ask which product is meant.
     """
+    members = list(zip(eligible, eligible_fields))
     # The place in `eligible_fields` of each member, when they are not all of them.
-    member_places: list[int] | None = among
+    member_places: list[int] | None = None
     condition_unmatched: tuple[str, ...] = tuple()
     if condition_request:
-        asked_for = [place for place in (range(len(eligible)) if among is None else among) if product_non_new_condition(eligible[place])]
+        asked_for = [place for place, product in enumerate(eligible) if product_non_new_condition(product)]
         if asked_for:
             member_places = asked_for
+            members = [members[place] for place in asked_for]
         else:
             condition_unmatched = (condition_request[0],)
-    members = list(zip(eligible, eligible_fields)) if member_places is None else [(eligible[place], eligible_fields[place]) for place in member_places]
     filters = tuple(token for token in tokens if token not in _CONNECTIVE_TOKENS)
     spec_values = frozenset(spec.token for spec in reading.specs) | frozenset(
         token for token in filters if any(char.isdigit() for char in token)

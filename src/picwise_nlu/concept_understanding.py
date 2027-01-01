@@ -4597,9 +4597,8 @@ _SAID_IN_OTHER_WORDS = tuple(
         # "High tops" are trainers and no tops, the patio is the garden, a "three piece suite" a sofa set.
         (r"hi(?:gh)? tops?(?: (?:trainers?|shoes?|sneakers?))?(?= |\Z)", "high top trainers"),
         (r"patio (?:lights?|lighting)", "outdoor lights"),
-        # What stands outdoors is the garden's: "outdoor bench" was answered with hallway benches. The table of an office is a desk.
-        (r"(?:patio|outdoor) (tables?|chairs?|benches|bench|sofas?|furniture)", r"garden \1"),
-        (r"office tables?", "office desk"),
+        (r"patio (tables?|chairs?|benches|bench|furniture)", r"garden \1"),
+        (r"garden ((?!and |with |for )\w+(?: \w+)?) (bench(?:es)?)", r"\1 garden \2"),
         (r"(?:3|three) piece suites?", "sofa set"),
         (r"cardis?", "cardigan"),
         # Combats are cargo trousers, a "standard lamp" stands on the floor, an "occasional table" at the side; a "wardrobe light" is a light.
@@ -4620,16 +4619,40 @@ _SAID_IN_OTHER_WORDS = tuple(
         (r"mattress pads?", "mattress topper"),
         (r"(?:board|swimming) shorts", "swim shorts"),
         (r"work bench(es)?", r"workbench\1"),
-        # The shops' "long nose"; a router with "tool" after it cuts wood; names the shops' lists go by and no title says: "flash memory cards",
-        # "computer processors". A processor, a board or a graphics card goes into nothing but a computer.
-        (r"needle[- ]?nosed? pliers?", "long nose pliers"),
-        (r"router tools?", "wood router"),
+        # Names the shops' lists go by and no title says: "flash memory cards", "computer processors". A processor, a board or a graphics card goes
+        # into nothing but a computer.
         (r"jigsaw tools?", "jigsaw"),
         (r"(?:computer|desktop|pc) (processors?|motherboards?|graphics cards?|servers?)", r"\1"),
         (r"computer power suppl(y|ies)", r"pc power suppl\1"),
         (r"flash (memory cards?)", r"\1"),
     )
 )
+# What stands outdoors is the garden's: "outdoor bench" was answered with hallway benches. Asked first as the garden's; an "outdoor table lamp"
+# is a lamp.
+_OF_THE_GARDEN_RE = re.compile(r"(?<!\w)outdoor (tables?|chairs?|benches|bench|sofas?)\Z")
+
+
+def as_the_gardens(query: str) -> str:
+    """A search for a piece of furniture that stands outdoors, as one for the garden's; any other as it is."""
+    return _OF_THE_GARDEN_RE.sub(r"garden \1", query)
+
+
+# Another name of the same thing, tried only where no product of the kind says the one typed: a shop's "Needle Nose Pliers" and "White Office
+# Table" are what was asked for, and where none is called so the long nose ones are, and the desks. A router with "tool" after it cuts wood.
+_ANOTHER_NAME = (
+    (re.compile(r"(?<!\w)router tools?\Z"), "wood router"),
+    (re.compile(r"(?<!\w)needle[- ]?nosed? (pliers?)(?!\w)"), r"long nose \1"),
+    (re.compile(r"(?<!\w)office tables?\Z"), "office desk"),
+)
+
+
+def another_name_of(query: str) -> str:
+    """A search by the other name of its thing; the search itself where it has none."""
+    for typed, said in _ANOTHER_NAME:
+        query = typed.sub(said, query)
+    return query
+
+
 # What a whole search says in another word than its kind's name; in a longer one the word may say anything ("light grey").
 _WHOLE_SEARCHES = {
     "light": "lamp", "lights": "lamps", "lighting": "lamps", "weights": "dumbbells", "free weights": "dumbbells", "wedge": "golf wedge", "runners": "running shoes",
@@ -4650,7 +4673,7 @@ _SAID_AFTER_ITS_NAME = frozenset(
 
 
 @lru_cache(maxsize=1)
-def names_of_the_kinds() -> dict[str, str]:
+def _names_of_the_kinds() -> dict[str, str]:
     """Every English name of a kind: the kind it names."""
     return {name: kind for kind, concept in get_product_concepts_by_id().items() for name in concept.english}
 
@@ -4658,7 +4681,7 @@ def names_of_the_kinds() -> dict[str, str]:
 def _name_turned_round(query: str) -> str:
     """A search whose last two words are a kind's name turned round, as that name; any other as it is."""
     *before, thing, use = query.split() if query.count(" ") else ("", "", "")
-    names = names_of_the_kinds()
+    names = _names_of_the_kinds()
     if use in _SAID_AFTER_ITS_NAME and f"{use} {thing}" in names and f"{thing} {use}" not in names:
         return " ".join((*before, use, thing))
     return query
