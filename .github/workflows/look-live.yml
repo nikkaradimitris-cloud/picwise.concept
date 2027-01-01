@@ -1,7 +1,7 @@
 # What a visitor reads on the live site, asked from GitHub's runner: before and after a release. Read-only; no key, no
 # server, no shop's link. Run again: change the "Run" line and push claude/look-live.
 #
-# Run: 2027-01-01 03:06 Athens: the hour's look, and what a child's age answers today, before the light release
+# Run: 2027-01-01 04:05 Athens: the hour's look
 name: The live site, as a visitor reads it (read-only)
 on:
   push:
@@ -17,4 +17,4 @@ jobs:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
-      - run: python3 deployment/server/look_live.py /health "toys for 3 year old" "toys for 1 year old" "gifts for 5 year old girl" "toys 3+" "games for 6 year old" "kids bike" "kids games" "card games" "paw patrol" /uk/tyres/ /uk/beds/ /uk/dining-chairs/ /uk/spanners/ /uk/grey-sweatshirts/ /uk/womens-t-shirts/
+      - run: python3 deployment/server/look_live.py /health / "office chair" "phone" "smartphone"
