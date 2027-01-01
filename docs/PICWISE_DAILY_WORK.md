@@ -60,8 +60,9 @@ kept for the sessions, never shown to him.
   that sends on is searched for again or left.
 - **Stopped, never on beside it:** the message's old task (`trig_01ARjRGWY6fckEdz44pdPv6W`, since 31/12, 12:52) and, from 1/1
   after the first message, the two watchdogs (`trig_01Hxc2aTdaT8ppu9irdyw4iH`, `trig_01A38ixkS68iqMQjr5sg5jzf`), which keep the
-  evening of 31/12. The seven older ones, stopped by 30/12, are deleted by «Manager» on 1/1 at 12:15 if all ran well (his
-  word, 31/12, 00:21).
+  evening of 31/12. **Done on 1/1, 12:20:** the day's first
+  message went at 11:46, the two watchdogs are off (this task's own watch has its wake-ups for 16:00, 19:00, 21:00, 23:00), and the seven older
+  tasks, stopped by 30/12, are deleted (his word, 31/12, 00:21: «Αν βγει το αποτέλεσμα που θέλουμε τότε σβήστες εσύ»). One scheduled task runs.
 - **PicWise's part is `docs/MESSAGE_TODAY.md`**, written anew by the day's work by 10:55 (11:20 until 31/12), its form in
   the file itself; its receipt in `docs/DAILY_REPORT_SENT.md` as before. The day's work sends him nothing itself: no
   report, no notification. Its hours: the night and the server 08:00, the posts 09:30, the emails and this file 10:30 to
