@@ -1,5 +1,6 @@
 """What every open page was found to hold that its own title calls another thing (the server's catalogue, 1 January 2027): of 84,533 products on
-890 pages thirteen steel bottles among the soft toys, and a baby's comforter read as a duvet. Invented names in the shops' own forms of title.
+890 pages thirteen steel bottles among the soft toys, and a baby's comforter read as a duvet. And what 11,744 searches, made of the shops' own
+names, lists and everyday words, ended on nothing with, though the shops have the thing. Invented names in the shops' own forms of title.
 """
 from __future__ import annotations
 
@@ -11,7 +12,11 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "src"), str(ROOT), str(ROOT / "tests")]
 
 from picwise_nlu.concept_understanding import annotate_product_concepts, understand_product_query  # noqa: E402
-from test_picwise_words_of_30_december import _Found, _shop  # noqa: E402
+from picwise_nlu.shop_talk import without_shop_talk  # noqa: E402
+from picwise_providers.search_selection import select_provider_products_for_query  # noqa: E402
+from picwise_search.general_words import general_search  # noqa: E402
+from picwise_search.makers_elsewhere import known_for, maker_beside  # noqa: E402
+from test_picwise_words_of_30_december import GOLF, _Found, _shop  # noqa: E402
 
 
 class WhatAShopOfPlushToysFilesWithThemTests(_Found):
@@ -39,6 +44,89 @@ class WhatAShopOfPlushToysFilesWithThemTests(_Found):
         self.finds(products, "comforter for baby", "Elephant")
         self.finds(products, "soft toys", "Elephant", "Fox")
         self.finds(products, "comforter", "Duvet")
+
+
+PARTS = "Electronics > Electronics Accessories > Computer Components"
+
+
+class WhatIsSaidOfAKindTests(_Found):
+    """A word that says which of a kind, and is another thing's name too, stops no answer; the note says what was not matched."""
+
+    SHOP = _shop((
+        *((f"{maker} Golf Putter - Hand:Right", GOLF, "Golf > Putters") for maker in ("Testa Anser", "Testb Spider", "Testc Rossie")),
+        ("Testa Swirl Mallet Putter Golf Headcover - Navy", "Sporting Goods > Outdoor Recreation > Golf > Golf Bag Accessories > Golf Club Headcovers", "Golf > Headcovers"),
+        ("Testa Pleated Midi Skirt", "Apparel & Accessories > Clothing > Skirts", "Skirts"), ("Testb Denim Midi Skirt", "Apparel & Accessories > Clothing > Skirts", "Skirts"),
+        ("Testa Suede Chelsea Boots", "Apparel & Accessories > Shoes", "Boots"), ("Testb Leather Chelsea Boots", "Apparel & Accessories > Shoes", "Boots"),
+        ("Testa Straw Bucket Hat", "Apparel & Accessories > Clothing Accessories > Hats", "Hats"), ("Testa 40W Soldering Iron", "Hardware > Tools > Soldering Irons", "Soldering Irons"),
+    ))
+
+    def says(self, query: str, *unmatched: str) -> None:
+        with self.subTest(query=query):
+            self.assertEqual(select_provider_products_for_query(query, self.SHOP, shown=12).unmatched_query_terms, unmatched)
+
+    def test_a_mallet_putter_is_a_putter_and_not_its_cover(self) -> None:
+        for query in ("mallet putter", "mallet putters", "blade putter", "centre shaft putter"):
+            self.finds(self.SHOP, query, "Golf Putter")
+        self.says("mallet putter", "mallet")
+
+    def test_the_cut_of_a_skirt_a_boot_or_a_hat(self) -> None:
+        self.finds(self.SHOP, "pencil skirt", "Skirt")
+        self.finds(self.SHOP, "knee high boots", "Boots")
+        self.finds(self.SHOP, "platform boots", "Boots")
+        self.finds(self.SHOP, "sun hat", "Hat")
+        self.finds(self.SHOP, "soldering iron kit", "Soldering Iron")
+        self.says("knee high boots", "knee", "high")
+
+    def test_a_colour_is_no_slip_of_the_keyboard(self) -> None:
+        for colour in ("tan", "nude", "taupe", "rust", "fuchsia", "ecru"):
+            self.finds(self.SHOP, f"{colour} boots", "Boots")
+            self.says(f"{colour} boots", colour)
+
+
+class TheShopsOwnNamesForItTests(_Found):
+    SHOP = _shop((
+        ("Testa Core i5 Processor", f"{PARTS} > Computer Processors", "Processors"), ("Testa 850W Modular PSU", f"{PARTS} > Computer Power Supplies", "Power Supplies"),
+        ("Testa B650 Motherboard", f"{PARTS} > Motherboards", "Motherboards"), ("Testa RTX 4060 Graphics Card", f"{PARTS} > Graphics Cards", "Graphics Cards"),
+        ("Testa T150 Tower Server", "Electronics > Computers > Computer Servers", "Servers"),
+        ("Testa 128GB SDXC Memory Card", "Electronics > Electronics Accessories > Memory > Flash Memory > Flash Memory Cards", "Memory Cards"),
+        ("Testa PST 700 Jigsaw", "Hardware > Tools > Saws > Jigsaws", "Jigsaws"), ('Testa 1/4" Router Trimmer', "Hardware > Tools > Routers", "Routers"),
+        ("Testa AX1800 Wi-Fi 6 Router", "Electronics > Networking > Bridges & Routers > Wireless Routers", "Routers"),
+        ("Testa Long Nose Pliers 200mm", "Hardware > Tools > Pliers", "Pliers"), ("Testa Combination Pliers 180mm", "Hardware > Tools > Pliers", "Pliers"),
+    ))
+
+    def test_a_part_of_a_computer_by_its_lists_name(self) -> None:
+        for query, word in (
+            ("computer processors", "Processor"), ("pc processor", "Processor"), ("computer power supplies", "PSU"), ("computer power supply", "PSU"), ("pc motherboard", "Motherboard"),
+            ("computer graphics card", "Graphics Card"), ("pc graphics card", "Graphics Card"), ("computer servers", "Server"), ("flash memory cards", "Memory Card"),
+        ):
+            self.finds(self.SHOP, query, word)
+
+    def test_a_tool_by_its_other_name(self) -> None:
+        self.finds(self.SHOP, "needle nose pliers", "Long Nose")
+        self.finds(self.SHOP, "jigsaw tool", "Jigsaw")
+        self.finds(self.SHOP, "router tool", "Router Trimmer")
+        self.finds(self.SHOP, "router", "Wi-Fi")
+
+    def test_irons_as_a_golfer_tells_them(self) -> None:
+        for query, kind in (
+            ("game improvement irons", "golf_irons"), ("forged irons", "golf_irons"), ("blade irons", "golf_irons"), ("steam irons", "iron"), ("iron", "iron"),
+        ):
+            with self.subTest(query=query):
+                self.assertEqual(understand_product_query(query).concept_id, kind)
+        self.assertEqual(understand_product_query("forged iron fence").concept_id, "fence")
+
+
+class WhatIsAskedOfTheShopTests(unittest.TestCase):
+    def test_a_special_deal_is_no_thing(self) -> None:
+        for query, left in (("special prices on sofas", "on sofas"), ("tv special deals", "tv"), ("special price laptop", "laptop"), ("special occasion dresses", "special occasion dresses")):
+            with self.subTest(query=query):
+                self.assertEqual(without_shop_talk(query)[0], left)
+
+    def test_scents_for_the_home_and_makers_of_perfume(self) -> None:
+        self.assertIsNotNone(general_search("home fragrance"))
+        self.assertEqual(general_search("home fragrances"), general_search("home fragrance"))
+        self.assertEqual((known_for("miu miu"), known_for("van cleef and arpels")), ("perfume", "perfume"))
+        self.assertEqual(maker_beside("derek lam perfume"), ("derek lam", "perfume"))
 
 
 if __name__ == "__main__":

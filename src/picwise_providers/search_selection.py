@@ -3953,8 +3953,25 @@ _DESCRIBING_WORDS = frozenset(
     stretch gym yoga running training workout sport sports ladies womens mens childrens boys girls toddler christmas xmas vertical
     hybrid wedge bundle off musical magnetic bubble picnic laundry breakfast acoustic artificial school
     stovetop tabletop floating rotary foam solid retractable snap
+    tan nude camel taupe sage rust peach lavender fuchsia maroon mauve emerald bronze ecru terracotta
     """.split()
 )
+# What describes one kind and is another thing's name: a "mallet putter" is no hammer and a "pencil skirt" writes nothing. With 215 putters in
+# stock the covers made for "mallet putters" were the answer, and "knee high boots", "sun hat" and "soldering iron kit" found nothing (1 January
+# 2027). A wider kind's words are its narrower kinds' too.
+_SAID_OF_A_KIND = {
+    kind: frozenset(words.split())
+    for kind, words in (
+        ("putter", "mallet blade blades centre center shaft shafted face balanced toe hang counterbalanced"),
+        ("golf_irons", "blade blades cavity back muscle forged game improvement"),
+        ("skirt", "pencil knee length skater tulip"),
+        ("boots", "platform knee thigh high calf ankle"),
+        ("shoes", "platform court"),
+        ("hat", "sun bobble"),
+        ("clamp", "quick grip"),
+        ("soldering_iron", "kit kits"),
+    )
+}
 # Words of a size or a count: "shoes size 9", "batteries pack of 4".
 _MEASURE_WORDS = frozenset(
     "size sizes pack packs pcs piece pieces pair pairs count litre litres liter liters ml inch inches".split()
@@ -4046,6 +4063,8 @@ def _unexplained_words(
         if word in needs or word not in named or word in _MEASURE_WORDS or word in _DESCRIBING_WORDS or word in _OTHER_SHOPS:
             continue
         if word in _ROOMS and (word, concept_id) != ("garage", "door"):
+            continue
+        if any(set(" ".join(unit.terms).split()) <= _SAID_OF_A_KIND.get(kind, frozenset()) for kind in broader_concepts(concept_id)):
             continue
         if word in _WORN_FOR and concept_id in kinds_worn() and concept_id != "costume":
             continue  # "Snow boots", "work shirt"; a "swimming costume" is no fancy dress.

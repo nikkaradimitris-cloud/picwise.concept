@@ -176,7 +176,7 @@ _BY_NAMES: tuple[tuple[str, tuple[str, ...], str], ...] = (
     ("soft furnishings, home furnishings, home textiles", ("cushion", "rug", "throw", "curtains"), _LOOKING_FOR),
     ("wall decor, wall decoration, wall decorations, wall hangings", ("wall art", "mirror", "wall clock", "wall light"), ""),
     ("outdoor toys, garden toys, outdoor play", ("trampoline", "swing set", "kids slide", "climbing frame", "playhouse"), ""),
-    ("home fragrance, home scents, scents for home", ("candle", "reed diffuser", "wax melts"), ""),
+    ("home fragrance, home fragrances, home scents, scents for home", ("candle", "reed diffuser", "wax melts"), ""),
     ("office supplies", ("printer", "toner cartridge", "ink cartridge", "office chair"), _LOOKING_FOR),
     ("ball, balls, sports balls, sports ball", ("football", "golf balls", "gym ball", "tennis balls", "medicine ball", "basketball"), "What kind of ball?"),
 )

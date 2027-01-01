@@ -4618,6 +4618,14 @@ _SAID_IN_OTHER_WORDS = tuple(
         (r"mattress pads?", "mattress topper"),
         (r"(?:board|swimming) shorts", "swim shorts"),
         (r"work bench(es)?", r"workbench\1"),
+        # The shops' "long nose"; a router with "tool" after it cuts wood; names the shops' lists go by and no title says: "flash memory cards",
+        # "computer processors". A processor, a board or a graphics card goes into nothing but a computer.
+        (r"needle[- ]?nosed? pliers?", "long nose pliers"),
+        (r"router tools?", "wood router"),
+        (r"jigsaw tools?", "jigsaw"),
+        (r"(?:computer|desktop|pc) (processors?|motherboards?|graphics cards?|servers?)", r"\1"),
+        (r"computer power suppl(y|ies)", r"pc power suppl\1"),
+        (r"flash (memory cards?)", r"\1"),
     )
 )
 # What a whole search says in another word than its kind's name; in a longer one the word may say anything ("light grey").
