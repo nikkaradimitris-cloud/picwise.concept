@@ -859,6 +859,39 @@ GUIDES: dict[str, Guide] = {
         read_at="RS and Parkers",
         read_on=_READ_30,
     ),
+    "golf-club-sets": Guide(
+        heading="Which golf club is for which shot",
+        says="The number of degrees is the club\u2019s loft, how far its face leans back: the more of it, the higher the ball flies and the sooner it lands.",
+        head=("Club", "Loft", "What it is for"),
+        rows=(
+            ("Driver", "8\u00b0 to 12\u00b0", "The first shot of a long hole, off a tee"),
+            ("Fairway woods", "14\u00b0 to 23\u00b0", "Long shots from the grass"),
+            ("Hybrid", "That of the iron it replaces", "In place of a 3 or 4 iron, and easier to hit"),
+            ("Irons, 5 to 9", "27\u00b0 to 43\u00b0", "About 170 yards with the 5, 130 with the 9"),
+            ("Wedges", "46\u00b0 to 60\u00b0", "The last 100 yards, and out of bunkers"),
+            ("Putter", "Hardly any", "Along the green, into the hole"),
+        ),
+        then="The rules allow 14 clubs in the bag. To begin, one of each kind is enough.",
+        read_at="Sports Direct and Golf Care",
+        read_on=_READ_2027,
+        not_for=(
+            "golf-balls", "golf-bags", "golf-trolleys", "golf-gloves", "golf-jackets", "golf-polo-shirts", "golf-headcovers", "golf-grips", "golf-travel-covers",
+            "golf-putting-mats", "golf-training-aids",
+        ),
+    ),
+    "armchairs": Guide(
+        heading="How much room an armchair needs",
+        says="Mark its width and its depth on the floor with tape, then walk around the mark: that is the room it will take.",
+        head=("What", "How much"),
+        rows=(
+            ("Most armchairs, wide and deep", "80 to 90 cm"),
+            ("A wide one, for one and a half", "114 to 125 cm wide, about 90 cm deep"),
+            ("Room to walk around it", "70 to 75 cm"),
+        ),
+        then="Sit in it if you can. Its height is right for you when your feet reach the floor and your back and legs make an L.",
+        read_at="Swyft and HSL",
+        read_on=_READ_2027,
+    ),
     "golf-drivers": Guide(
         heading="What shaft flex suits your swing",
         says="The faster you swing, the stiffer the shaft. One too stiff for you sends the ball too low and costs you yards. A golf "
@@ -1216,8 +1249,24 @@ def guide_of(slug: str) -> Guide | None:
 
 # Kinds whose question another kind's guide answers: a sweatshirt is of a hoodie's cloth.
 _ANSWERED_AT = {
-    "sweatshirts": "hoodies", "polo-shirts": "t-shirts", "quarter-zips": "t-shirts", "track-tops": "t-shirts", "end-tables": "side-tables",
-    "nesting-tables": "side-tables", "huggie-earrings": "hoop-earrings", "joggers": "trousers", "shorts": "trousers",
+    # Furniture: what goes through a door, what can tip, what a seat or a table measures.
+    "sofa-beds": "sofas", "chairs": "armchairs", "wooden-chairs": "dining-chairs", "metal-chairs": "dining-chairs", "stools": "bar-stools", "bar-tables": "bar-stools",
+    "bookcases": "chests-of-drawers", "shelving": "chests-of-drawers", "storage-cabinets": "chests-of-drawers", "display-cabinets": "chests-of-drawers",
+    "end-tables": "side-tables", "nesting-tables": "side-tables", "round-tables": "dining-tables", "oak-tables": "dining-tables", "walnut-tables": "dining-tables",
+    "marble-tables": "dining-tables", "glass-tables": "dining-tables", "black-tables": "dining-tables", "white-tables": "dining-tables",
+    # Lights: how bright, how warm, how high, how far from the rain.
+    "desk-lamps": "table-lamps", "reading-lamps": "table-lamps", "rechargeable-lamps": "table-lamps", "uplighters": "floor-lamps", "bedroom-lights": "ceiling-lights",
+    "living-room-lights": "ceiling-lights", "dining-room-lights": "pendant-lights", "spotlights": "kitchen-lights", "ceiling-spotlights": "kitchen-lights",
+    "brass-lights": "kitchen-lights", "chrome-lights": "kitchen-lights", "crystal-lights": "kitchen-lights", "glass-lights": "kitchen-lights", "rattan-lights": "kitchen-lights",
+    "vintage-lights": "kitchen-lights", "bulkhead-lights": "outdoor-lights", "solar-lights": "outdoor-lights", "outdoor-ceiling-lights": "outdoor-lights",
+    # What is worn.
+    "sweatshirts": "hoodies", "polo-shirts": "t-shirts", "quarter-zips": "t-shirts", "track-tops": "t-shirts", "mens-jackets": "t-shirts", "joggers": "trousers",
+    "shorts": "trousers", "womens-t-shirts": "dresses", "womens-jackets": "dresses", "skirts": "dresses",
+    "blouses": "dresses", "crop-tops": "dresses", "vest-tops": "dresses", "womens-trousers": "jeans", "huggie-earrings": "hoop-earrings", "gold-earrings": "gold-rings",
+    # Sports, tools, computers.
+    "weight-plates": "barbells", "golf": "golf-club-sets", "golf-shoes": "shoes", "golf-trousers": "trousers", "golf-shorts": "trousers", "golf-hats": "hats", "golf-beanies": "hats",
+    "ratchets": "socket-sets", "torque-wrenches": "socket-sets", "impact-wrenches": "socket-sets", "impact-drivers": "drills", "desktop-pcs": "laptops", "motherboards": "ram",
+    "ip-phones": "network-switches", "wifi-access-points": "network-switches",
 }
 
 
@@ -1226,6 +1275,6 @@ def guide_led_to(path: Sequence[str]) -> str | None:
     it that has one, or that is answered at another kind's; None where that guide says nothing to it."""
     for slug in reversed(path):
         there = slug if slug in GUIDES and slug != path[-1] else _ANSWERED_AT.get(slug)
-        if there is not None:
+        if there is not None and there != path[-1]:
             return None if set(GUIDES[there].not_for) & set(path) else there
     return None
