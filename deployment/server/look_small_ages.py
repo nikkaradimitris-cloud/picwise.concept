@@ -1,4 +1,4 @@
-"""Which toys the ages' reading calls fit for one under three, and by which words of their shop (1 January 2027). Read-only; titles and the words read.
+"""What a child of an age is shown of the toys, kind by kind, and by which words of their shop (1 January 2027). Read-only; titles and the words read.
 
     PICWISE_PREPARED_CATALOGUE_FILE=... look_small_ages.py
 """
@@ -21,25 +21,35 @@ def main() -> int:
         stated = re.search(r'"code": "([0-9a-f]{64})"', handle.read(4000))
     prepared_catalogue.code_fingerprint = lambda **_kwargs: stated.group(1)
     prepared = prepared_catalogue.read_prepared_catalogue_to_measure(path)
-    from collections import Counter
-
     from picwise_providers.product_description import product_description_text
-    from picwise_search.ages import _ages_of, _is_played_with
+    from picwise_search import ages as reading
 
-    seen: Counter[str] = Counter()
-    played = 0
+    of_kind: dict[str, list] = {}
     for place, product in enumerate(prepared.products):
-        if not any(_is_played_with(kind) for kind in prepared.kinds[place]):
-            continue
-        played += 1
-        ages = _ages_of(product)
-        seen["none" if ages is None else f"{ages[0] // 12} years"] += 1
-        if ages is None or ages[0] >= 36:
-            continue
-        text = " ".join(f"{product.title}. {product_description_text(product.raw or {}, title=str(product.title))}".split())
-        near = [text[max(0, found.start() - 45) : found.end() + 30] for found in re.finditer(r"(?i)\b\d{1,2}\s?(?:\+|-|to|years?|yrs?|months?|mths?|m\b)|\bbirth\b|\bages?d?\b|newborn", text)][:5]
-        print(f"A|{ages}|{sorted(prepared.kinds[place])[:2]}|{str(product.title)[:70]}|" + " ¦ ".join(near))
-    print("B|", played, "played with;", dict(seen.most_common()))
+        for kind in prepared.kinds[place]:
+            if reading._is_played_with(kind):
+                of_kind.setdefault(kind, []).append(product)
+    for age, query in ((6, "toys for 6 month old"), (12, "toys for 1 year old"), (24, "toys for 2 year old")):
+        asked = reading.without_an_age(query)
+        for kind, products in sorted(of_kind.items()):
+            with reading.for_a_child(query, asked):
+                token = reading._KIND.set(kind)
+                shown = reading.fit_for_the_child(products)
+                reading._KIND.reset(token)
+            print(f"K|{age} months|{kind}|{len(shown)} of {len(products)}")
+            for product in shown if age != 12 else shown[:80]:
+                text = " ".join(f"{product_description_text(product.raw or {}, title=str(product.title))}".split())
+                near = [text[max(0, found.start() - 40) : found.end() + 25] for found in re.finditer(r"(?i)\b\d{1,2}\s?(?:\+|-|to|years?|yrs?|months?|mths?|m\b)|\bbirth\b|\bages?d?\b|newborn", text)][:3]
+                print(f"A|{age}|{kind}|{reading._ages_of(product)}|{str(product.title)[:90]}|" + " ¦ ".join(near))
+    for query in ("toys for 3 year old", "toys for 5 year old", "toys for 8 year old", "toys for 12 year old"):
+        asked = reading.without_an_age(query)
+        for kind, products in sorted(of_kind.items()):
+            with reading.for_a_child(query, asked) as child:
+                token = reading._KIND.set(kind)
+                shown = reading.fit_for_the_child(products)
+                reading._KIND.reset(token)
+                suited = len(child.suited)
+            print(f"C|{query}|{kind}|shown {len(shown)} of {len(products)}, say so {suited}, things {len({reading._what_it_is(one) for one in shown})}|" + " ¦ ".join(str(one.title)[:45] for one in shown[:4]))
     return 0
 
 
