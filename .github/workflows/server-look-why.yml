@@ -2,7 +2,7 @@
 # minutes. The site's code (old) and a branch's (new, `ref:` below) read the same searches, written in the last step. Nothing on the
 # server changes; the copy holds the shops' links: never printed, removed at the end. The repository is public: counts and titles only.
 #
-# Run: 2027-01-01 12:00 Athens: the searches the new kinds touch, before and after, on the night's catalogue
+# Run: 2027-01-01 12:20 Athens: car tyres that say a wheel, and the tyres' searches with the second reading's mends
 name: Why a search answers so (read-only)
 on:
   push:
@@ -93,14 +93,15 @@ jobs:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
-          ref: claude/kinds-3-jan
+          ref: look/kinds-3-jan
           path: new
       - name: The searches asked
         env:
           PICWISE_PREPARED_CATALOGUE_FILE: ${{ runner.temp }}/look/catalogue.json.gz
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
-          names=("metzeler tyres" "heidenau tyres" "pirelli diablo tyres" "michelin road 6 tyres" "kenda tyres" "maxxis bighorn tyres" "quad tyres" "25x8-12 tyres" "26x9 14 tyres" mud-terrain-tyres 14-inch-tyres maxxis-tyres spanners torque-wrenches "wrench" "cordless ratchet" "milwaukee ratchet" "ratchet wrench" "stillson wrench" "basin wrench" "oil filter wrench" "wheel brace" "braces" "tap wrench" mattresses super-king-mattresses reflex-foam-mattresses memory-foam-mattresses single-mattresses small-double-mattresses foam-mattresses "caravan mattress" "motorhome mattress" "truck mattress" "boat mattress" "crib 5 mattress" chairs lounge-chairs velvet-chairs "chaise longue" "green chaise longue" desktop-pcs mini-pcs "barebone pc" white-downlights white-wall-lights white-ceiling-lights white-pendant-lights white-spotlights white-outdoor-wall-lights white-table-lamps white-floor-lamps "warm white wall light" "white led strip lights" grey-sofas beige-sofas black-sofas green-sofas brown-sofas grey-3-seater-sofas beige-sofa-beds grey-sofa-beds beige-armchairs emerald-bracelets emerald-necklaces reading-lamps grey-sideboards "garden storage box" "interactive whiteboard" "torque multiplier" "samsung interactive whiteboard")
+          (cd old && python3 ../deployment/server/look_kind_titles.py tyres "(front|rear) wheel")
+          names=("tyres 17" "size 18 tyres" "winter tyres 17" "michelin tyres 17" "17 inch tyres" "front tyres" "rear tyres" "rain tyres" "racing tyres" "touring tyres" "wheels and tyres" "lorry tyres" "trailer tyres" "caravan tyres" "van tyres" "golf tyres" "vw golf tyres" "ford focus tyres" "mini tyres" "bmw tyres" "front tyres 205 55 16" "goodyear front tyres" "set of 4 tyres" "cheap tyres" "part worn tyres" "lawn mower tyres" "wheelbarrow tyre" "metzeler tyres" "heidenau tyres" "pirelli diablo tyres" "michelin road 6 tyres" "battlax tyres" "anakee tyres" "harley tyres" "25x8-12 tyres" "18x8.50-8 tyre" "225 35 19 tyres" "255 40 20 tyres" "quad helmet" "lorry gloves" "braces" "trouser braces" "insulated ratchet" "electric ratchet" "torque handle" "caravan mattress topper" "mattress topper" "white wall light" "cool white downlight" "warm white downlight" "red shoes" "chaise" "3 seater chaise" "blue chaise longue" "mini pc" "msi mini pc" "nuc" "asus nuc")
           echo "== before"; (cd old && AS_IT_WAS=1 python3 ../deployment/server/look_new_kinds.py "$PWD" "${names[@]}")
           echo "== after"; (cd new && python3 ../deployment/server/look_new_kinds.py "$PWD" "${names[@]}")
       - name: Remove the copies
