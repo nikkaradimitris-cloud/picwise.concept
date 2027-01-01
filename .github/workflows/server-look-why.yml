@@ -2,7 +2,7 @@
 # minutes. The site's code (old) and a branch's (new, `ref:` below) read the same searches, written in the last step. Nothing on the
 # server changes; the copy holds the shops' links: never printed, removed at the end. The repository is public: counts and titles only.
 #
-# Run: 2027-01-01 13:17 Athens: the words the page says it could not match, over 11,000 searches
+# Run: 2027-01-01 13:28 Athens: what a general noun at the end of a search is answered with
 name: Why a search answers so (read-only)
 on:
   push:
@@ -100,10 +100,8 @@ jobs:
           PICWISE_PREPARED_CATALOGUE_FILE: ${{ runner.temp }}/look/catalogue.json.gz
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
-          (cd new && python3 ../deployment/server/look_unmatched.py "$PWD" ../deployment/server/all_searches_0.json) > first.txt &
-          (cd new && python3 ../deployment/server/look_unmatched.py "$PWD" ../deployment/server/all_searches_1.json) > second.txt &
-          wait
-          cat first.txt second.txt
+          mapfile -t names < deployment/server/words_general_nouns.txt
+          (cd new && AS_IT_WAS=1 python3 ../deployment/server/look_new_kinds.py "$PWD" "${names[@]}")
       - name: Remove the copies
         if: always()
         run: rm -rf "$RUNNER_TEMP/look"
