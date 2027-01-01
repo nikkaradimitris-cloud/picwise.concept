@@ -59,7 +59,7 @@ from . import narrower_none
 from .ai_shelves import checked_kinds, key_of
 from .shop_words import learned_kind
 from .shops_for import for_whom
-from .brand_list import OWN_SHARE, SEVERAL_KINDS, BrandAnswer, brand_key, is_placeholder, mend_letters, plain, spoken
+from .brand_list import FIRST_NAMES, OWN_SHARE, SEVERAL_KINDS, BrandAnswer, brand_key, is_placeholder, mend_letters, plain, spoken
 from .catalogue_balance import _narrowest_kind
 from .contracts import FeedAvailabilityContext, OfferHealth, ProviderProduct
 from .normalization import extract_merchant_name, extra_image_urls, large_image_url
@@ -2032,6 +2032,8 @@ class _FilterUnit:
     # Another name of the kind which, when the product's own title says it, the product is in place of this one
     # (`_NAME_YIELDS_TO`): a "Downlight Lantern" is a lantern.
     yields_to: re.Pattern[str] | None = None
+    # All the words of the search, for a word that a maker's longer name does not say of what it makes (`_said_of_no_maker`).
+    no_makers: frozenset[str] = frozenset()
 
 
 # Words that say what a product has or is made of, never which kind of it it is: they
@@ -2871,7 +2873,12 @@ def _carries(unit: _FilterUnit, texts: dict[str, str]) -> bool:
             text = name.sub(" ", text)
         if unit.first_colour:
             text = first_colours(text)
-    if not unit.pattern.search(text):
+    found = unit.pattern.search(text)
+    if found and unit.no_makers:
+        maker = texts.get(_BRAND_ALONE, "")
+        if " " in maker and unit.pattern.search(maker) and len(unit.no_makers.intersection(maker.split())) < 2:
+            found = unit.pattern.search(text.replace(maker, " "))
+    if not found:
         return unit.beside is not None and bool(unit.beside.search(texts.get(_KIND_PHRASE_FIELDS, "")))
     if unit.unless is None:
         return True
@@ -3949,8 +3956,10 @@ def _select_products_for_concept(
     # What is worn is of the first colour its title names, where the search says one colour.
     in_turn = concept_id in kinds_worn() and len(COLOURS.intersection(_one_colour(filters, {})[0])) == 1
 
+    asked, of_no_maker = frozenset(reading.tokens), frozenset()
+
     def units_of(apart: frozenset[tuple[str, str]] = frozenset(), *, in_turn: bool = in_turn) -> tuple[_FilterUnit, ...]:
-        return _filter_units(
+        made = _filter_units(
             filters,
             reading.filter_sources,
             spec_values=frozenset(spec.token for spec in reading.specs),
@@ -3964,9 +3973,13 @@ def _select_products_for_concept(
             colours_in_turn=in_turn,
             named_as=tuple(reading.concept_words),
         )
+        return tuple(replace(unit, no_makers=asked) if unit.terms[0] in of_no_maker and len(unit.terms) == 1 else unit for unit in made)
 
     units = units_of()
     haystacks = [_haystack(fields) for _product, fields in members]
+    of_no_maker = _said_of_no_maker(units, haystacks, tuple(reading.tokens))
+    if of_no_maker:
+        units = units_of()
     if not _ASK_FOR_A_CHILDS.isdisjoint(filters):
         # What the night's reading marked as a child's says so, in whatever words of its own: "Boys Blue Baseball Cap" is a "kids hat".
         haystacks = [
@@ -4085,7 +4098,7 @@ _DESCRIBING_WORDS = frozenset(
     rubber marble stone granite mesh
     small medium large big little mini tiny compact slim thin thick wide narrow tall long
     short huge giant double single twin king queen super extra xl xxl xs
-    modern vintage retro classic rustic industrial contemporary luxury premium deluxe
+    basic basics modern vintage retro classic rustic industrial contemporary luxury premium deluxe
     professional heavy duty lightweight light strong powerful fast silent quiet soft hard
     warm round square rectangular oval folding foldable adjustable portable outdoor indoor
     new latest set
@@ -4129,7 +4142,7 @@ _MEASURE_WORDS = frozenset(
 _A_NEED_SAID_SHORT = frozenset(
     """
     bedroom living room lounge hall hallway landing kitchen bathroom toilet conservatory garage alcove nursery loft attic porch utility caravan
-    motorhome campervan boat space spaces flat apartment studio
+    motorhome campervan boat space spaces flat apartment studio home
     beginner beginners student students senior seniors elderly teenager teenagers teen teens adult adults girlfriend boyfriend wife husband mum
     mother dad father nan grandma grandad sister brother friend friends
     bad back neck pain hip knee knees shoulder shoulders foot feet sensitive ears skin sleeper sleepers side front
@@ -4140,7 +4153,7 @@ _A_NEED_SAID_SHORT = frozenset(
 )
 # Of these, what may stand before the name too without making another thing of it: a room ("bedroom lamp"; a "work bench" is no bench),
 # and what is worn for something ("snow boots").
-_ROOMS = frozenset("bedroom living room lounge hall hallway landing kitchen bathroom conservatory garage nursery loft attic porch utility caravan motorhome campervan flat apartment studio".split())
+_ROOMS = frozenset("bedroom living room lounge hall hallway landing kitchen bathroom conservatory garage nursery loft attic porch utility caravan motorhome campervan flat apartment studio home".split())
 _WORN_FOR = frozenset("work walking hiking cycling snow ski skiing beach holiday holidays travel fishing camping uni".split())
 # Shops a search may name after the thing, whose names say nothing else: "sofa john lewis" had answered with nothing, taken for the name of
 # another product. The page says that it could not match them.
@@ -4151,6 +4164,27 @@ _OTHER_SHOPS = frozenset(
     hobbycraft smyths littlewoods next zara jd direct
     """.split()
 )
+# Words that describe, or say where, and houses that go by the first name of who began them.
+_DESCRIBES_NO_MAKER = _DESCRIBING_WORDS | _A_NEED_SAID_SHORT
+_GOES_BY_A_FIRST_NAME = frozenset("calvin hugo tommy ralph issey estee".split())
+
+
+def _said_of_no_maker(
+    units: tuple[_FilterUnit, ...], haystacks: list[dict[tuple[str, ...], str]], tokens: tuple[str, ...]
+) -> frozenset[str]:
+    """The words of a search that one word of a maker's longer name does not answer for: one that describes ("basic tops" showed the two of "Basic
+    Pleasure Mode", "home lights" those of "Living and Home"), and the first name of somebody else ("john galliano perfume" showed John Varvatos',
+    "taylor swift perfume" Taylor of London's; 1 January 2027): who stands beside it is found nowhere, or is a maker himself ("jeanne lanvin")."""
+    alone = {unit.terms[0]: unit for unit in units if len(unit.terms) == 1 and unit.terms[0].isalpha() and not unit.a_colour_among}
+    told = {word for word in alone if word in _DESCRIBES_NO_MAKER}
+    for first, second in zip(tokens, tokens[1:]):
+        for name, other in ((first, second), (second, first)):
+            if name in alone and other in alone and name in FIRST_NAMES and name not in _GOES_BY_A_FIRST_NAME and other not in _DESCRIBES_NO_MAKER:
+                if not any(_carries(alone[other], haystack) for haystack in haystacks) or any(haystack.get(_BRAND_ALONE) == other for haystack in haystacks):
+                    told.add(name)
+    return frozenset(told)
+
+
 _BRAND_NAMES: list[object] = [None, frozenset()]
 
 

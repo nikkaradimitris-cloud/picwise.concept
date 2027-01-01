@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import sys
 import unittest
+from dataclasses import replace
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -308,6 +309,42 @@ class WhatIsSaidOfARoomTests(_Found):
             with self.subTest(typed=typed):
                 self.assertEqual(tuple(sorted(understand_product_query(typed).filters)), filters)
         self.assertEqual(understand_product_query("double bed with mattress").concept_id, "bed")
+
+
+class AMakersLongerNameTests(unittest.TestCase):
+    """One word of a maker's name of several words, which says nothing of what the search asks for."""
+
+    PERFUMES = tuple(replace(product, brand=maker) for product, maker in zip(
+        _shop(tuple((title, "Health & Beauty > Personal Care > Cosmetics > Perfume & Cologne", "Perfume") for title in (
+            "Testan Vale Vintage Eau de Toilette 125ml", "John Testavo Artisan Eau de Toilette 75ml", "Jacques Testart One Man Show 100ml", "Fixtura Eclat Eau de Parfum 50ml",
+            "Jeanne Testhes Boum Eau de Parfum 100ml", "Calvin Testlein Euphoria Eau de Parfum 50ml", "Paco Testanne 1 Million Eau de Toilette 50ml", "Taylor of Testdon Chantilly Eau de Toilette 100ml",
+        ))),
+        ("Testan Vale", "John Testavo", "Jacques Testart", "Fixtura", "Jeanne Testhes", "Calvin Testlein", "Paco Testanne", "Taylor of Testdon"),
+    ))
+
+    def not_matched(self, query: str, shop: tuple, *words: str) -> None:
+        with self.subTest(query=query):
+            self.assertEqual(select_provider_products_for_query(query, shop, shown=12).unmatched_query_terms, words)
+
+    def test_somebody_elses_first_name(self) -> None:
+        for name in ("john galliano", "jacques fath", "taylor swift", "sean john"):
+            self.not_matched(f"{name} perfume", self.PERFUMES, *name.split())
+        # Who stands beside it is a maker himself.
+        self.not_matched("jeanne fixtura perfume", self.PERFUMES, "jeanne")
+        # By one word of its own name a house is still found: alone, whole, or where it goes by a first name.
+        for query in ("john perfume", "john testavo perfume", "testanne perfume", "calvin perfume", "jacques testart one man show"):
+            self.not_matched(query, self.PERFUMES)
+        self.not_matched("calvin obsession perfume", self.PERFUMES, "obsession")
+
+    def test_a_word_that_describes(self) -> None:
+        tops = tuple(replace(product, brand=maker) for product, maker in zip(
+            _shop(tuple((title, "Apparel & Accessories > Clothing > Shirts & Tops", "Womens > Tops") for title in ("Sleeveless Top Navy 10", "Ribbed Top White 12", "Cropped Top Black 8", "Halter Top Red 10"))),
+            ("Basic Testure Mode", "Beach Testiot", "Testa", "Testb"),
+        ))
+        self.not_matched("basic tops", tops, "basic")
+        self.not_matched("beach tops", tops, "beach")
+        self.not_matched("basic testure mode tops", tops)
+        self.not_matched("testa tops", tops)
 
 
 class WhatColourItIsTests(_Found):

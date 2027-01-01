@@ -343,14 +343,14 @@ class BrandSearch:
 # Ltd" is "Workwear Nation"): not "Co", which "White & Co." is named by.
 _SHOWN_WITHOUT = frozenset("ltd limited plc inc llc gmbh uk".split())
 # The first names that makers' names begin with, and that say no maker alone.
-_FIRST_NAMES = frozenset(
+FIRST_NAMES = frozenset(
     "abbie adam agent alex alexander alice alfred amanda andrew anna anne annie anthony antonio ben betty billy bobbi bobby calvin carolina caroline "
     "charles charlie charlotte christian christina clive daniel danny david dean diana donna dorothy eddie edward elizabeth ella emily emma emporio eric "
     "estee frank franck fred gabriel george georgia gianni giorgio giuseppe grace guy hannah harry helena helly henry hugo issey jack jacques james jane "
-    "jean jennifer jenny jessica jimmy john johnny jonathan joseph juan judith julia julien justin karen karl kate katie kurt laura lauren leo leonard "
+    "jean jeanne jennifer jenny jessica jimmy john johnny jonathan joseph juan judith julia julien justin karen karl kate katie kurt laura lauren leo leonard "
     "liz louis lucy lulu marc maria marie mario mark martin mary matthew max michael miss molly monica naomi nicole nina oscar paloma patrick paul paula "
     "peter philip philipp pierre rachel ralph ray rebecca richard robert roberto roger ronald rosie sally sam samuel santa sarah scott sean simon sophia sophie "
-    "stella steve steven ted thierry thomas tim tom tommy tony valentino vera victoria viktor vince vincent vivienne walter wilhelm william yves zadig".split()
+    "stella steve steven taylor ted thierry thomas tim tom tommy tony valentino vera victoria viktor vince vincent vivienne walter wilhelm william yves zadig".split()
 )
 
 
@@ -477,7 +477,7 @@ class BrandReader:
             return False
         if self.brands.get(brand_key(text)) is not None:
             return True
-        if text in _FIRST_NAMES or len(brand_key(text)) < SLIP_WORD or any(is_known_english_word(word) or _says_how(word) for word in text.split()):
+        if text in FIRST_NAMES or len(brand_key(text)) < SLIP_WORD or any(is_known_english_word(word) or _says_how(word) for word in text.split()):
             return False
         return any(self._spoken[key].startswith(text + " ") for key in self._by_first.get(text.split()[0], ()))
 
