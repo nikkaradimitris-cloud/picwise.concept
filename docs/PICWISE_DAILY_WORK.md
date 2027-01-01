@@ -189,6 +189,13 @@ without end. What it finds is mended, tested and looked at again before the rele
 `claude/look-live` with `look_shots.py 390:/uk/furniture/ 1280:/ ...` (pages drawn whole by a real browser, a phone's 360 and 320 px too) or
 `look_use.py walk` and `look_use.py fingers` (searched, pressed, dragged, no shop's button); its "Run" line changed and pushed; the pictures out of the
 log with `shots_from_log.py`. After each release that changes what is seen, and once a week of pages not looked at lately.
+**The pages read by eye, what no count shows** (1/1, all on `claude/look-why`, a minute or two each, its last step changed and pushed): `look_recommended.py all`
+(the Recommended of each open page), `look_cheapest.py all` (the three cheapest of each plain page), `look_page_made_of.py` (which kinds a page's products are
+besides its own), `look_strays.py` (what stands with a kind and does not say its name), `look_maker_words.py` (searches a word of which stands in a maker's
+longer name alone: "taylor swift perfume" and Taylor of London), `look_new_kinds.py` beside `told_apart.py` with a file of searches
+(`words_3_january.txt`, 437 of them: what a branch answers differently, before its big look of 25 minutes). A half hour of reading found what 16,000 searches
+had not: once a month, and after any release that moves a hundred products. **An agent's call holds this session until the agent ends, 10 to 25 minutes:** never
+within half an hour of a part or of the hourly look.
 **A look's branch carries no `tests.yml`** (taken off `look-why`, `look-live`, `look-visitors` and `look-prices-between` on 1/1): each push of a script there started the big tests on
 old code, an hour of them, and a failure wrote to his email. A new look's branch, made from the site's, takes the file off first.
 
