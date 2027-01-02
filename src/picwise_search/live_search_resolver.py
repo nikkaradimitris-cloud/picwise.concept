@@ -38,7 +38,7 @@ from picwise_search_memory.broad_query_suggestions import (
 )
 from picwise_search_memory.index_lookup import lookup_offline_search_index
 
-from picwise_providers.brand_list import plain, spoken
+from picwise_providers.brand_list import spoken
 from picwise_providers.product_offers import offers_covering
 from picwise_providers.search_selection import (
     ANSWERED_BY_ANOTHER_NAME,
@@ -59,7 +59,7 @@ from picwise_providers.state import (
 
 from .ages import ForAnAge, for_a_child, is_in_a_child_s_size, of_the_kind, titles_say_it, with_its_ages_in_words, without_a_child_s_words, without_an_age
 from .general_words import general_search, one_name_of_each
-from .makers_elsewhere import house_of_scents_beside, known_for, maker_beside, other_words_of_a_scent
+from .makers_elsewhere import house_of_scents_beside, known_for, maker_beside, other_words_of_a_scent, says_of_a_scent
 from .plain_words import for_the_search
 from .index_resolver_adapter import get_cached_offline_search_index, resolve_query_with_search_index
 from .several_kinds import asked_for_a_gift, asks_between, gift_searches, largest_kind_first, searches_of_kinds
@@ -544,6 +544,8 @@ def _nearest_of_the_maker_named(query: str, resolution: LiveSearchResolution) ->
 _A_GIFT_SET_RE = re.compile(r"\s+gift\s?sets?\s*\Z", flags=re.IGNORECASE)
 # More than any house of scents has in the shops: all its titles are read for the words a search asks beside its name.
 _ALL_OF_A_HOUSE = 400
+# The kinds that are scents: "elizabeth arden fragrance free moisturiser" is none.
+_SCENTS = frozenset({"perfume", "body_mist", "eau_de_toilette", "eau_de_parfum"})
 
 
 def _resolve_live_search(
@@ -593,7 +595,8 @@ def _resolve_live_search(
         of the answer are said by the name ("victoria beckham perfume", Beckham's). With nothing found and the house in the shops, the steps after this one look
         for the nearest of its own; where they find none either, its own are asked again (`last`)."""
         house = house_of_scents_beside(raw_query)
-        if house is None:
+        reading = understand_product_query(raw_query) if house is not None else None
+        if house is None or (reading.understood and reading.concept_id not in _SCENTS):
             return None
 
         def left_out(found: LiveSearchResolution) -> set[str]:
@@ -626,11 +629,13 @@ def _resolve_live_search(
             return noted(found, name) or noted(one("aftershave" if "aftershave" in asked else "perfume"), name, *(word for word in asked if word != "aftershave"))
         if its_name != set(spoken(house.typed).split()):
             text = f"{house.shown} {house.rest}"
-            return noted(_resolve_live_search(text, shown=shown, min_price=min_price, max_price=max_price, fitting_for=fitting_for, _nearest=_nearest))
-        if not products and not last:
+            found = noted(_resolve_live_search(text, shown=shown, min_price=min_price, max_price=max_price, fitting_for=fitting_for, _nearest=_nearest))
+            if found is not None:
+                return found
+        elif not products and not last:
             return None
-        titles = [f" {plain(product.get('title'))} " for product in (*own.provider_feed_selected_products, *own.provider_feed_more_products)]
-        said = [word for word in asked if any(f" {word} " in title for title in titles)]
+        titles = [str(product.get("title") or "") for product in (*own.provider_feed_selected_products, *own.provider_feed_more_products)]
+        said = [word for word in asked if any(says_of_a_scent(title, word) for title in titles)]
         nearest = one(" ".join((house.shown, "perfume", *said))) if said else None
         if nearest is not None and says(nearest, its_name) and not left_out(nearest):
             return noted(nearest, *(word for word in asked if word not in said))

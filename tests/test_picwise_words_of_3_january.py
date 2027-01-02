@@ -16,7 +16,7 @@ from picwise_nlu.concept_understanding import annotate_product_concepts, underst
 from picwise_providers.search_selection import select_provider_products_for_query  # noqa: E402
 from picwise_providers.title_colours import without_the_colours_it_comes_in  # noqa: E402
 from picwise_search.live_search_resolver import resolve_live_search  # noqa: E402
-from picwise_search.makers_elsewhere import house_of_scents_beside  # noqa: E402
+from picwise_search.makers_elsewhere import house_of_scents_beside, other_words_of_a_scent, says_of_a_scent  # noqa: E402
 from picwise_surface.title_facts import LEADING, facts_of_title  # noqa: E402
 from test_picwise_design_2026_10_31 import _FeedMixin, _call, _text  # noqa: E402
 from test_picwise_several_kinds import _row  # noqa: E402
@@ -398,7 +398,7 @@ class SomebodysScentTests(_FeedMixin, unittest.TestCase):
         # Of a house in the shops, what none of its own says is noted, a gift set and a size among them.
         for query, left_out in (
             ("paul smith aftershave", ("aftershave",)), ("paul smith after shave 100ml", ("aftershave", "100ml")), ("paul smith body mist", ("body", "mist")),
-            ("paul smith perfume 50ml rose", ("rose",)), ("paul smith eau de parfum", ()), ("paul smith perfume sample", ("sample",)), ("paul smith perfume gift set", ("gift", "set")),
+            ("paul smith aftershave 100 ml", ("aftershave", "100ml")), ("paul smith perfume for women 30ml", ()), ("paul smith perfume 50ml rose", ("rose",)), ("paul smith eau de parfum", ()), ("paul smith perfume sample", ("sample",)), ("paul smith perfume gift set", ("gift", "set")),
         ):
             with self.subTest(query=query):
                 self.assertEqual(self.found(query), ({"Paul Smith"}, left_out))
@@ -408,6 +408,7 @@ class SomebodysScentTests(_FeedMixin, unittest.TestCase):
         self.assertEqual((len(makers), left_out), (11, ("taylor swift", "sample")))
         # One house with more than one name.
         self.assertEqual(self.found("giorgio armani diamonds perfume")[0], {"Emporio Armani"})
+        self.assertEqual(self.found("giorgio armani diamonds sparkling perfume 100ml")[0], {"Emporio Armani"})
         # A house the shops name more shortly.
         self.assertEqual(self.found("victoria beckham perfume")[0], {"Beckham"})
         self.assertEqual(self.found("pierre balmain perfume")[1], ("pierre balmain",))
@@ -430,6 +431,13 @@ class SomebodysScentTests(_FeedMixin, unittest.TestCase):
         house = house_of_scents_beside("Michael Jordan aftershave for men")
         self.assertEqual((house.typed, house.rest, house.shown), ("Michael Jordan", "aftershave for men", "Michael Jordan"))
         self.assertEqual(house_of_scents_beside("perfume by pierre balmain 50ml")[1::2], ("perfume by 50ml", "Balmain"))
+        # "Fragrance free" asks for no fragrance, and a soap by its scent is a soap.
+        for query in ("elizabeth arden fragrance free moisturiser", "molton brown fragrance-free hand wash"):
+            self.assertIsNone(house_of_scents_beside(query), query)
+        self.assertNotIn("Giorgio Armani", self.found("giorgio armani scent candle")[0])
+        self.assertEqual(other_words_of_a_scent("eau de parfum for women 100 ml and after shave"), ["women", "100ml", "aftershave"])
+        for title, word, said in (("Paul Smith Woman Eau de Parfum 30ml", "women", True), ("Kenneth Cole Black For Men", "aftershave", True), ("Paul Smith Woman", "aftershave", False), ("Cole Mankind", "men", False)):
+            self.assertEqual(says_of_a_scent(title, word), said, (title, word))
         # The longest name first, and a slip in a long word alone ("anna sue" is not Anna Sui).
         self.assertEqual(house_of_scents_beside("giorgio beverly hills perfume").shown, "Giorgio Beverly Hills")
         self.assertIsNone(house_of_scents_beside("anna sue perfume"))
