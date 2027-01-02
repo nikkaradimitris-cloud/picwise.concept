@@ -28,7 +28,8 @@ class SharePictureTests(unittest.TestCase):
         tree = json.loads((ROOT / "data" / "category_pages.json").read_text(encoding="utf-8"))
         departments = [page["department"] for page in tree["pages"] if page.get("department") and not page.get("under")]
         self.assertGreaterEqual(len(departments), 7)
-        found = {name: _picture(indexable_head_html("/uk/x/", title="x", description="x", department=name)) for name in ["", *departments]}
+        # The price check is no department's, and has its own.
+        found = {name: _picture(indexable_head_html("/uk/x/", title="x", description="x", department=name)) for name in ["", *departments, "price-check"]}
         self.assertEqual(len(set(found.values())), len(found))
         for name, path in found.items():
             with self.subTest(department=name):
