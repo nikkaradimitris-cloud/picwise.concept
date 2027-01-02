@@ -336,6 +336,9 @@ and checks older than 90 days are deleted. **100-200 GB is ample.**
 - What cannot be rebuilt does: the AI texts, the bot's history, the click and decision
   events, and the shops' scores. These are dumped every night (`pg_dump` of those tables)
   to storage off the server.
+- The memory of prices (`catalogue_memory.sqlite`) cannot be made again. Before each night is written into it, it is copied beside itself under the day of the
+  week (`catalogue_memory.sat.sqlite`; `catalogue_memory.keep_a_copy`, from 3 January 2027): seven nights to go back to after a fault of ours. To go back: with
+  no preparation running, the day's copy takes the file's place, and the next preparation goes on from there.
 - The provider's daily backup covers the rest.
 
 **The rest of the server:**

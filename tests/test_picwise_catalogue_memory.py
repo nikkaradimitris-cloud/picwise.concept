@@ -30,7 +30,7 @@ import sys
 import tempfile
 import unittest
 from contextlib import closing
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -39,7 +39,7 @@ for path in (HERE, ROOT, ROOT / "src"):
     if str(path) not in sys.path:
         sys.path.insert(0, str(path))
 
-from picwise_providers.catalogue_memory import MEMORY_FILE_ENV, remember_night  # noqa: E402
+from picwise_providers.catalogue_memory import MEMORY_FILE_ENV, keep_a_copy, remember_night  # noqa: E402
 from picwise_providers.contracts import ProviderProduct  # noqa: E402
 
 NIGHT_1 = datetime(2026, 11, 12, 4, 23, tzinfo=timezone.utc)
@@ -280,10 +280,41 @@ class PriceWithoutARecordTests(unittest.TestCase):
         self.assertEqual(self._records(), {"a": [("2026-11-13", 2000)], "b": [("2026-11-12", 2000)]})
         with closing(sqlite3.connect(str(self.path))) as db, db:
             db.execute("DELETE FROM prices WHERE key IN (SELECT key FROM products WHERE product_id = 'a')")
+            # A row nobody could read is passed over, and the night is remembered.
+            db.execute("INSERT INTO products SELECT 'x', shop, 'x', gtin, title, first_seen, last_seen, nights_seen, price_pence, currency, NULL, 'x' FROM products WHERE product_id = 'b'")
         # Seen on the 13th and the 15th: the record is of the 13th, and a second preparation of the night changes nothing.
         for hour in (9, 10):
             remember_night(self.path, [_product("a", source="shop site"), _product("b")], prepared_at=NIGHT_4.replace(hour=hour))
             self.assertEqual(self._records(), {"a": [("2026-11-13", 2000)], "b": [("2026-11-12", 2000)]})
+
+
+class CopyTests(unittest.TestCase):
+    """The memory as it stood before each night, by the day of the week: it cannot be made again."""
+
+    def test_one_a_night_and_seven_of_them(self) -> None:
+        folder = Path(tempfile.mkdtemp())
+        path = folder / "memory.sqlite"
+
+        def night(products: list[ProviderProduct], at: datetime) -> bool:
+            kept = keep_a_copy(path, prepared_at=at)
+            remember_night(path, products, prepared_at=at)
+            return kept
+
+        def known(name: str) -> int:
+            with closing(sqlite3.connect(str(folder / name))) as db:
+                return db.execute("SELECT COUNT(*) FROM products").fetchone()[0]
+
+        # 12 November 2026 was a Thursday. Nothing to copy on the first night.
+        self.assertFalse(night([_product("a")], NIGHT_1))
+        self.assertTrue(night([_product("a"), _product("b")], NIGHT_2))
+        # A second preparation of the night leaves the copy of before the first.
+        self.assertFalse(night([_product("a"), _product("b"), _product("c")], NIGHT_2.replace(hour=22)))
+        self.assertEqual((known("memory.sqlite"), known("memory.fri.sqlite")), (3, 1))
+        for day in range(1, 8):
+            self.assertTrue(night([_product("a"), _product(f"d{day}")], NIGHT_2 + timedelta(days=day)))
+        self.assertEqual(sorted(file.name for file in folder.iterdir()), sorted(["memory.sqlite", *(f"memory.{day}.sqlite" for day in ("mon", "tue", "wed", "thu", "fri", "sat", "sun"))]))
+        # The Friday of a week later took the place of the first one.
+        self.assertEqual(known("memory.fri.sqlite"), 3 + 6)
 
 
 class PreparationTests(unittest.TestCase):

@@ -39,6 +39,7 @@ fails the preparation; it is only noted.
 from __future__ import annotations
 
 import os
+import shutil
 import sqlite3
 from collections import Counter
 from contextlib import closing
@@ -220,6 +221,20 @@ def _add_seen_nights(db: sqlite3.Connection) -> None:
     )
 
 
+def keep_a_copy(path: Path, *, prepared_at: datetime) -> bool:
+    """The memory as it stands before tonight is written into it, kept beside it under the day of the week (`catalogue_memory.sat.sqlite`): seven nights to go
+    back to, for it cannot be made again. One copy a night, the first preparation's; whether one was written."""
+    path, tonight = Path(path), prepared_at.astimezone(timezone.utc)
+    copy = path.with_name(f"{path.stem}.{('mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun')[tonight.weekday()]}{path.suffix}")
+    if not path.is_file() or (copy.is_file() and datetime.fromtimestamp(copy.stat().st_mtime, timezone.utc).date() == tonight.date()):
+        return False
+    partial = copy.with_name(copy.name + ".partial")
+    shutil.copyfile(path, partial)
+    os.replace(partial, copy)
+    os.utime(copy, (tonight.timestamp(), tonight.timestamp()))
+    return True
+
+
 def _write_prices_without_a_record(db: sqlite3.Connection) -> None:
     """A history that began again at the price it stood at (one whose source changed, in `remember_night`) has no record of it: the price is written
     at the first night it was seen on since, so that the change that comes next has one to be told against. 1,831 products of 2 January 2027 had none."""
@@ -230,7 +245,7 @@ def _write_prices_without_a_record(db: sqlite3.Connection) -> None:
         """SELECT key, last_seen, COALESCE(seen_nights, 1), price_pence, currency FROM products
            WHERE price_pence IS NOT NULL AND NOT EXISTS (SELECT 1 FROM prices WHERE prices.key = products.key)"""
     ):
-        first = place.get(last_seen, len(nights)) + int(seen).bit_length() - 1
+        first = place.get(last_seen, len(nights)) + seen.bit_length() - 1 if isinstance(seen, int) and seen > 0 else len(nights)
         if first < len(nights):
             found.append((key, nights[first], pence, currency))
     db.executemany("INSERT OR IGNORE INTO prices (key, night, price_pence, currency) VALUES (?, ?, ?, ?)", found)

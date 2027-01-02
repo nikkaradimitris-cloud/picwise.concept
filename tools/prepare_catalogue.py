@@ -877,11 +877,15 @@ def _memory(path: Path | None, prepared, intake: object) -> dict[str, object] | 
     `PICWISE_CATALOGUE_MEMORY_FILE`); what it now says, or the error, which never fails
     the preparation (picwise_providers.catalogue_memory)."""
     try:
-        from picwise_providers.catalogue_memory import configured_memory_path, remember_night
+        from picwise_providers.catalogue_memory import configured_memory_path, keep_a_copy, remember_night
 
         path = path or configured_memory_path()
         if path is None:
             return None
+        try:
+            keep_a_copy(path, prepared_at=prepared.prepared_at)
+        except OSError as error:  # the night is written without it
+            print(f"prepare_catalogue: no copy of the catalogue's memory was kept ({_where(error)})")
         return remember_night(
             path, prepared.products, prepared_at=prepared.prepared_at,
             intake=intake if isinstance(intake, dict) else None,
