@@ -1,0 +1,78 @@
+"""Rugs, mirrors, curtains, blinds and cushions read for what they are, before their lines of the categories' list open (2 January 2027).
+
+Their lines had been closed since 22 November with all the decor, so nobody had looked at how they answer: "blinds" was another word for
+curtains, a title of one blind ("Blackout Roller Blind") was no kind at all, and every cushion of a shop of garden cushions stood on Google's
+shelf "Chair & Sofa Cushions" as an accessory of the chair.
+"""
+from __future__ import annotations
+
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+for folder in (ROOT, ROOT / "src"):
+    if str(folder) not in sys.path:
+        sys.path.insert(0, str(folder))
+
+from picwise_nlu.concept_understanding import annotate_product_concepts, understand_product_query  # noqa: E402
+
+_DECOR = "Home & Garden > Decor > "
+_CUSHIONS, _PILLOWS = _DECOR + "Chair & Sofa Cushions", _DECOR + "Throw Pillows"
+_BLINDS, _CURTAINS = (_DECOR + "Window Treatments > " + shelf for shelf in ("Window Blinds & Shades", "Curtains & Drapes"))
+
+
+def _kinds(category: str, title: str) -> set[str]:
+    return set(annotate_product_concepts("", category, title))
+
+
+class TitlesTests(unittest.TestCase):
+    def test_a_cushion_for_a_chair_is_a_cushion(self) -> None:
+        for title in (
+            "Garden Bench Cushion 120cm", "Waterproof Garden Chair Seat Pads with Ties Set of 4", "Rattan Garden Furniture Replacement Cushions Set",
+            "Replacement Cushion for 2 Seater Rattan Sofa", "Sun Lounger Cushion Pad Navy", "Outdoor Seat Cushion 45 x 45 cm Grey",
+        ):
+            self.assertEqual(_kinds(_CUSHIONS, title), {"cushion"}, title)
+        for title in ("Kids Floor Cushion Animal", "Velvet Cushion 45x45 Mustard", "Feather Filled Throw Pillow Cover 18x18"):
+            self.assertEqual(_kinds(_PILLOWS, title), {"cushion"}, title)
+
+    def test_what_keeps_or_holds_one_is_none(self) -> None:
+        for category, title in (
+            (_CUSHIONS, "Garden Cushion Storage Bag"), (_CUSHIONS, "Kneeling Pad Garden Foam"), (_CURTAINS, "Curtain Tie Backs Gold"), (_BLINDS, "Blind Chain Connector"),
+        ):
+            self.assertFalse(_kinds(category, title) & {"cushion", "curtains", "window_blind"}, title)
+
+    def test_a_blind_is_no_curtain(self) -> None:
+        for title in (
+            "Blackout Roller Blind 120cm Grey", "Day & Night Zebra Roller Blind 60 x 150cm", "Aluminium Venetian Window Blind 90cm Silver", "Perfect Fit Blind White", "Bamboo Roll Up Shade 90cm",
+        ):
+            self.assertEqual(_kinds(_BLINDS, title), {"window_blind"}, title)
+        for title in ("Thermal Blackout Eyelet Curtains Pair 66x54", "Velvet Eyelet Curtains 66x54 Navy", "Voile Panel White 140 x 245"):
+            self.assertEqual(_kinds(_CURTAINS, title), {"curtains"}, title)
+
+    def test_the_rest_of_the_house_is_as_it_was(self) -> None:
+        for category, title, kind in (
+            (_DECOR + "Rugs", "Persian Style Hallway Runner 60x230", "rug"), (_DECOR + "Mirrors", "Arched Leaner Full Length Mirror Black 180cm", "mirror"),
+            (_DECOR + "Mirrors", "LED Bathroom Mirror Cabinet", "bathroom_cabinet"), (_DECOR + "Mirrors", "Dressing Table with Mirror", "table"),
+        ):
+            self.assertIn(kind, _kinds(category, title), title)
+        self.assertEqual(_kinds("Hardware > Hardware Fasteners > Rivets", "Blind Rivets 4mm 100 pack") & {"window_blind", "curtains"}, set())
+
+
+class SearchesTests(unittest.TestCase):
+    def test_blinds_and_curtains_are_asked_apart(self) -> None:
+        for query, kind, asked in (
+            ("blinds", "window_blind", ()), ("kitchen blind", "window_blind", ("kitchen",)), ("roller blind", "window_blind", ("roller",)),
+            ("venetian blinds", "window_blind", ("venetian",)), ("blackout blinds", "window_blind", ("blackout",)), ("curtains", "curtains", ()),
+            ("net curtains", "curtains", ("net",)), ("voile curtains", "curtains", ("voile",)), ("shower curtain", "shower_curtain", ()), ("air curtain", "air_curtain", ()),
+        ):
+            read = understand_product_query(query)
+            self.assertEqual((read.concept_id, tuple(read.filters)), (kind, asked), query)
+
+    def test_a_rivet_and_a_mirror_for_the_blind_spot_are_no_blinds(self) -> None:
+        self.assertIsNone(understand_product_query("blind rivets").concept_id)
+        self.assertEqual(understand_product_query("blind spot mirror").concept_id, "mirror")
+
+
+if __name__ == "__main__":
+    unittest.main()
