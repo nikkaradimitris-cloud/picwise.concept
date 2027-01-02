@@ -2,7 +2,7 @@
 # the server. Read-only: nothing on the server or the site changes. Numbers and our own pages' names only: never what a visitor typed,
 # never a shop's address, no person's address (the log holds none). The repository is public and so is this log.
 #
-# Run: 2026-12-30 04:30 Athens
+# Run: 2027-01-02 12:30 Athens: what Google asked since the hub was told at 09:39, hour by hour, and what it was not given
 name: What the search engines ask (read-only)
 on:
   push:
