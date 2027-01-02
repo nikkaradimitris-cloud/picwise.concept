@@ -3,7 +3,7 @@
 # of what the server prepared from, on GitHub's runner, as far as the step where the list decides. Nothing on the server or the site changes, nothing is
 # asked of any AI. The copies hold the shops' links: never printed, removed at the end. The repository is public: lines, shops' names, counts and prices.
 #
-# Run: 2027-01-02 03:12 Athens (the lines are read in small letters)
+# Run: 2027-01-02 07:12 Athens: a night with rugs, mirrors, curtains and cushions open (look/open-decor at 9c932de4), prepared to its end, and how its searches answer
 name: What the closed categories hold (read-only)
 on:
   push:
@@ -20,7 +20,7 @@ jobs:
   lines:
     name: The closed lines counted
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@v5
         with:
@@ -96,7 +96,12 @@ jobs:
       - name: Remove the key from the runner
         if: always()
         run: rm -f ~/.ssh/deploy_key ~/.ssh/config
-      - name: The closed lines counted
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          ref: look/open-decor
+          path: open
+      - name: The night with those lines open, prepared to its end
         env:
           AWIN_FEED_FILE_AWIN: /mnt/look/awin.bin
           AWIN_FEED_MAX_BYTES: "4294967296"
@@ -108,7 +113,18 @@ jobs:
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
           set -o pipefail
-          /usr/bin/time -f "peak memory %M KB, %e s" python3 deployment/server/look_open_lines.py /mnt/look/google.bin /mnt/look/run 2>&1 | grep -E "^(T|F|L|S)\||shops with room|stopped|ended|line |peak memory|^prepare_catalogue" | cut -c1-400
+          cd open
+          /usr/bin/time -f "peak memory %M KB, %e s" python3 tools/prepare_catalogue.py --keep-going --feed-file /mnt/look/google.bin \
+            --out /mnt/look/run/catalogue.json.gz --static-dir /mnt/look/run 2>&1 | grep -E "peak memory|^prepare_catalogue|rror" | cut -c1-300
+      - name: What it holds of the four kinds, and how its searches answer
+        env:
+          PICWISE_PREPARED_CATALOGUE_FILE: /mnt/look/run/catalogue.json.gz
+          AS_IT_WAS: "1"
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python3 deployment/server/look_kinds_held.py "$PWD/open" /mnt/look/run/catalogue.json.gz rug mirror curtains cushion pillow
+          mapfile -t names < deployment/server/words_decor.txt
+          python3 deployment/server/look_new_kinds.py "$PWD/open" "${names[@]}" | cut -c1-420
       - name: Remove the copies
         if: always()
-        run: rm -rf /mnt/look
+        run: sudo rm -rf /mnt/look
