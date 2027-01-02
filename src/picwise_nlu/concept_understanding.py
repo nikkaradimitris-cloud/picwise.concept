@@ -2205,6 +2205,8 @@ _TOLD_APART = _told_apart(
     ("rug", r"(?<!\w)(?:underlays?|grippers?|picnic (?:rug|blanket|mat))(?!\w)", _NONE_KNOWN),
     # "Scatter Cushions Garden Furniture Decorative Pillows": no pillow of a bed.
     ("pillow", r"(?<!\w)cushions?(?!\w)|(?<!\w)(?:scatter|throw|decorative) pillows?(?!\w)", "cushion"),
+    # "Teddy Fleece Throw", bedding and no more.
+    ("bedding", r"\A(?!.*(?<!\w)(?:duvet|quilt|pillow|sheet|pillowcase|bedspread)s?(?!\w)).*(?<!\w)(?:throws?|(?:under)?blankets?)(?!\w)", "blanket+"),
     # "Just Want to Stay in Bed with My Dog Candle", among the beds.
     ("bed", r"(?<!\w)candles?\s*\Z", "candle"),
     # A light on a shelf of chairs: "600x600 Backlit Ceiling Panel 28W 3000K".

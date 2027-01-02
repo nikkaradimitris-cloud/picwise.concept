@@ -221,6 +221,8 @@ _BLINDS = _rules((r"(?<!\w)(?:blind|shade)s?(?!\w)(?! (?:bracket|chain|cord|cont
 _CURTAINS = _rules(
     (r"(?<!\w)(?:curtain|drape|voile)s?(?: panels?)?(?!\w)(?! (?:pole|rail|track|rod|hook|ring|clip|tie|tie ?back|hold ?back|light|weight|lining|header)s?(?!\w))", "curtains"),
 )
+_OVER_A_MATTRESS = _rules((r"(?<!\w)toppers?(?!\w)", "mattress_topper"), (r"(?<!\w)(?:protectors?|encasements?|mattress (?:covers?|pads?))(?!\w)", "mattress_protector"))
+_TOWELS = _rules((r"(?<!\w)towels?(?!\w)(?! (?:rail|ring|rack|holder|radiator|warmer|hook|stand)s?(?!\w))", "towels"))
 _ON_THE_SHELF: dict[str, tuple[tuple[re.Pattern[str], str], ...]] = {
     "charms & pendants": _CHARMS,
     "necklaces": _JEWELLERY,
@@ -440,6 +442,17 @@ _ON_THE_SHELF: dict[str, tuple[tuple[re.Pattern[str], str], ...]] = {
     "curtains & drapes": _CURTAINS,
     "window blinds & shades": _BLINDS,
     "window treatments": _BLINDS + _CURTAINS,
+    # Bedding and towels (the same day): a mattress's protector was an accessory of it.
+    "mattress protectors": _OVER_A_MATTRESS,
+    "mattress pads": _OVER_A_MATTRESS,
+    "blankets": _rules((r"(?<!\w)(?:(?:under)?blanket|throw)s?(?!\w)", "blanket")),
+    "pillows": _rules((r"(?<!\w)cushions?(?!\w)", "cushion"), (r"(?<!\w)pillows?(?!\w)(?! (?:protector|case|cover)s?(?!\w))", "pillow")),
+    "quilts & comforters": _rules((r"(?<!\w)(?:duvet|quilt|comforter)s?(?!\w)(?! covers?(?!\w))", "duvet"), (r"(?<!\w)(?:bedspread|coverlet)s?(?!\w)", "bedspread")),
+    "duvet covers": _rules((r"(?<!\w)(?:duvet|quilt) (?:covers?|sets?)(?!\w)", "bed_linen")),
+    "bed sheets": _rules((r"(?<!\w)(?:sheets?|valances?)(?!\w)", "bed_linen")),
+    "towels": _TOWELS,
+    "bath towels & washcloths": _TOWELS,
+    "beach towels": _TOWELS,
 }
 _SHELVES_OF_JEWELS = frozenset(
     {"charms & pendants", "necklaces", "earrings", "bracelets", "rings", "jewellery sets", "jewelry sets", "jewelry", "watches", "clothing accessories"}
@@ -456,6 +469,7 @@ _CLOTHES_SHELVES = frozenset(
 # What stands there and is read as an accessory of another thing is asked about again.
 _SHELVES_WITH_NO_ACCESSORIES = _CLOTHES_SHELVES | {
     "vehicle carpet & upholstery cleaners", "bed & bed frame accessories", "chair & sofa cushions", "throw pillows", "window blinds & shades", "curtains & drapes", "rugs", "mirrors",
+    "mattress protectors", "mattress pads", "blankets", "pillows", "quilts & comforters", "duvet covers", "bed sheets", "towels", "bath towels & washcloths", "beach towels",
 }
 
 

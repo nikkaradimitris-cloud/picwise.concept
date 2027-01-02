@@ -74,6 +74,24 @@ class TitlesTests(unittest.TestCase):
         self.assertEqual(_kinds("Hardware > Hardware Fasteners > Rivets", "Blind Rivets 4mm 100 pack") & {"window_blind", "curtains"}, set())
 
 
+class BeddingTests(unittest.TestCase):
+    """What lies on a bed and hangs in a bathroom, by the shelf Google keeps it on."""
+
+    def test_each_by_its_shelf_and_its_name(self) -> None:
+        bedding, towels = "Home & Garden > Linens & Bedding > Bedding > ", "Home & Garden > Linens & Bedding > Towels"
+        for category, title, kind in (
+            (bedding + "Quilts & Comforters", "Duck Feather & Down Duvet 13.5 Tog King Size", "duvet"), (bedding + "Quilts & Comforters", "Kids Coverless Quilt 4 Tog Dinosaur", "duvet"),
+            (bedding + "Quilts & Comforters", "Quilted Bedspread Floral 240x260", "bedspread"), (bedding + "Pillows", "Hollowfibre Bounce Back Pillows Pack of 4", "pillow"),
+            (bedding + "Bed Sheets", "Egyptian Cotton Fitted Sheet Double White", "bed_linen"), (bedding + "Duvet Covers", "Easy Care Duvet Cover Set King Grey", "bed_linen"),
+            (bedding + "Mattress Protectors", "Waterproof Terry Mattress Protector Single", "mattress_protector"),
+            (bedding + "Mattress Protectors", "Memory Foam Mattress Topper 5cm Double", "mattress_topper"),
+            (bedding + "Blankets", "Teddy Fleece Throw 130 x 180cm Blush", "blanket"), (bedding + "Blankets", "Dreamland Heated Underblanket King", "blanket"),
+            (towels, "Bath Towel 500gsm Charcoal", "towels"), (towels + " > Bath Towels & Washcloths", "6 Piece Towel Bale Navy", "towels"),
+        ):
+            self.assertIn(kind, _kinds(category, title), title)
+        self.assertEqual(_kinds(bedding + "Pillows", "Bolster Pillow Cover") & {"pillow", "cushion"}, set())
+
+
 class SearchesTests(unittest.TestCase):
     def test_blinds_and_curtains_are_asked_apart(self) -> None:
         for query, kind, asked in (
