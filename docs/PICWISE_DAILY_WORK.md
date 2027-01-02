@@ -108,7 +108,8 @@ manager decides, unless it is money, an account or a legal text):
    On 4/1 the day's work: from 08:30 `claude/look-january-sales` again (its "Run" line; its `FILE` line kept as `data/january_sales_2027.json`, its
    `FIGURES LETTER` and `E|` lines in the texts), the article's picture (`templates/build_press_chart.py` on `claude/social-posts-files`), each office's page
    read once more, all sent at 12:00. **The same word stands for PicWise's other emails:** the general manager sends what he holds needed, to addresses that say
-   they take such emails, one each, never twice, true figures only, the text in the Project first, nothing that binds him or costs money.
+   they take such emails, one each, never twice, true figures only, the text in the Project first, nothing that binds him or costs money. **How an email goes from here** (tried 2/1): no `https://`, no `www.` and no
+   other site's address in its text (Gmail's connector turns each into Google's own, which opens a warning page), ours as `picwise.subby.cloud/...`; a draft first, read back and compared, then sent by its number (the Project's doc `claude/PicWise-grammata-4-1-ergaleia.md`, 8).
 9. **Whether the shops' "was" prices were ever charged: answered «Ναι», 31/12, 15:59, in «Manager», to the question in its true words** («Να το βάλω στο site και να φύγει στις
    εφημερίδες στις 4/1;», without names of shops; he had asked «Γιατί να ενοχληθούν θα το μάθουνε», and was told: hardly, no name is given, not even to a journalist who asks; a shop that always
    writes "was" prices may see itself in the page; the worst is one ending its partnership). **On the site since 16:03** (`cbf367af`, a light release, run 52977687560; health 52978248892 within every
