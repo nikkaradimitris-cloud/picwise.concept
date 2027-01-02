@@ -153,8 +153,15 @@ manager decides, unless it is money, an account or a legal text):
    read otherwise, all of them of these kinds (look 238 and the small look after it). **After a «ναι»:** the branch goes up in the night as the release that prepares (its head and its tests: the handoff); the shops' checks ask the
    new products on their own sites during the day after, and they show from the next morning.
 
-**The order of the questions, ONE a day since 31/12, 12:59** («Όλα τα θέματα μαζί δεν με βοηθάς έτσι κάνε μου μία ερώτηση»): 1/1 item 10 (no answer yet: not before 8/1 again); 2/1 item 15 (above); 3/1 item 13 (the sales are
-the talk of these days only, and an account made that day is some days old when the picture goes up, 6 or 7/1); 4/1 item 7; 5/1 item 14; then 12, 6, 3.
+16. **Google given the list of our pages again, alone** (written 2/1, 12:40; the third step of item 10, which has had no answer: this one is a minute's press and stands by itself). Read that day in the site's own log
+   (`look_readers.py`, 53284621274) and in Search Console (Windsor.ai, read only): Google took `/sitemap.xml` once, 26/12, 13:27, the second it was submitted, with 473 addresses; the two days after it read 213 of our pages.
+   It reads `robots.txt` every day and has never come for the lists named there (`/sitemap-3.xml`, `/sitemap-4.xml`), only for the feed, within minutes of its hub being told, as on 2/1 at 09:48; and it has read no page of
+   ours under `/uk/` since 1/1 but one or two: 317 of the 900, the rest "unknown to Google". «Να σου στείλω ένα βήμα του ενός λεπτού, για να ξαναπάρει η Google τη λίστα με τις σελίδες μας; Έχει διαβάσει τις 317 από τις
+   900, και από την Πρωτοχρονιά σταμάτησε.» On his «ναι»: step 3 alone of the Project's doc `claude/PicWise-vimata-Pinterest-Bing.md`; the morning after, `list_sitemaps` says the day it was submitted and the health run how many pages it read.
+
+**The order of the questions, ONE a day since 31/12, 12:59** («Όλα τα θέματα μαζί δεν με βοηθάς έτσι κάνε μου μία ερώτηση»): 1/1 item 10 (no answer yet: not before 8/1 again); 2/1 item 15 (above); 3/1 item 16 (the letters
+go out the day after, and whoever writes of us sends Google here); 4/1 item 13 (the sales are the talk of these days only, and an account made that day is some days old when the picture goes up, 7/1); 5/1 item 7;
+6/1 item 14; 8/1 what is left of item 10; then 12, 6, 3. When he answers one the same day, «Manager» puts the next.
 
 **IF THE SITE IS DOWN** (his word above). Whoever sees it, the day's work, the watch, «Manager» or any
 session, mends it at once, before anything else, without asking; he reads of it in the next message, one line.
