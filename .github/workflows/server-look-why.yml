@@ -2,7 +2,7 @@
 # minutes. The site's code (old) and a branch's (new, `ref:` below) read the same searches, written in the last step. Nothing on the
 # server changes; the copy holds the shops' links: never printed, removed at the end. The repository is public: counts and titles only.
 #
-# Run: 2027-01-02 02:35 Athens: what the closed lines of the categories' list hold
+# Run: 2027-01-02 03:40 Athens: makers' names, with the people of scents known by their whole names
 name: Why a search answers so (read-only)
 on:
   push:
@@ -93,14 +93,18 @@ jobs:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
-          ref: look/light-0201
+          ref: look/makers-5-jan
           path: new
       - name: The searches asked
         env:
           PICWISE_PREPARED_CATALOGUE_FILE: ${{ runner.temp }}/look/catalogue.json.gz
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
-          python3 deployment/server/look_closed_lines.py "$RUNNER_TEMP/look/prepared.json"
+          mapfile -t names < deployment/server/words_makers.txt
+          (cd old && python3 ../deployment/server/look_new_kinds.py "$PWD" "${names[@]}") > before.txt &
+          (cd new && python3 ../deployment/server/look_new_kinds.py "$PWD" "${names[@]}") > after.txt &
+          wait
+          python3 deployment/server/told_apart.py before.txt after.txt
       - name: Remove the copies
         if: always()
         run: rm -rf "$RUNNER_TEMP/look"
