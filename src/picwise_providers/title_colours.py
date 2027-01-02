@@ -1,12 +1,13 @@
 """What colour a title says its product is.
 
-Two readings that a word alone gets wrong (2026-12-27, the searches of colours read on the server's catalogue):
+Readings that a word alone gets wrong (2026-12-27, the searches of colours read on the server's catalogue):
 
 - **A maker's name says no colour of what it makes.** "Red jacket" had answered with sixteen of Red Run's in navy, green and
   black, "green jacket" with Galvin Green's, "white jacket" with Off-White's black ones, "black drill" with Black & Decker's.
 - **What is worn is of the first colour its title names.** A trainer titled "Cream White / Core Black / Gum" is a cream one with
   black in it, "Light Brown/University Red" a brown one: half of "red shoes" were white, brown or grey. A lamp in "black/gold" is
   read by both, as before, and so is a search of two colours ("black and white trainers").
+- **A title may list the colours a thing comes in, and end with the one it is** (`without_the_colours_it_comes_in`).
 """
 from __future__ import annotations
 
@@ -90,6 +91,40 @@ def first_colours(text: str) -> str:
         part if place % 2 else _first_of(part, after_the_name=place > 0 and split[place - 1].strip() in _LINES)
         for place, part in enumerate(split)
     )
+
+
+_A_SHADE = rf"(?:[a-z]+ )?(?:{'|'.join(sorted(_SHADES, key=len, reverse=True))})"
+# "Sofa \u2013 Mocha, Grey & Beige Living Room Seating": what a part of the title opens with, after the thing's name. "Navy & White Striped T-Shirt" is
+# of two colours at once, and so is "black/white".
+_COMES_IN_RE = re.compile(
+    rf"(?P<before>\s[-\u2013\u2014|]\s+)(?P<list>{_A_SHADE}(?:\s*,\s*{_A_SHADE})*\s*(?:,|&|(?<=\s)and(?=\s))\s*{_A_SHADE})(?![\w-])"
+)
+_THE_LAST_PART_RE = re.compile(r"\A(.*\S)\s+[-\u2013\u2014|]\s+(\S.*)\Z", flags=re.DOTALL)
+_SAID_OF_A_SHADE = frozenset("dark light deep pale bright soft warm off mid jet baby royal sky steel stone".split())
+
+
+@lru_cache(maxsize=16384)
+def without_the_colours_it_comes_in(title: str) -> str:
+    """`title` (in small letters) without the list of the colours a thing comes in, when it ends with the one it is: "naples sofa \u2013 mocha, grey &
+    beige living room seating - beige" is no grey sofa. One shop writes the 110 sofas and armchairs of its own so, each colour a product:
+    "grey sofa" showed the beige one (1 January 2027). Any other title as it is."""
+    if "&" not in title and "," not in title and " and " not in title:
+        return title
+    parts = _THE_LAST_PART_RE.match(title)
+    if parts is None:
+        return title
+    own = re.findall(r"[a-z]+", parts[2].split("/")[0])
+    # A colour and nothing else: "- gold legs" says what the legs are.
+    if not own or not _SHADES.intersection(own) or not all(word in _SHADES or word in _SAID_OF_A_SHADE for word in own):
+        return title
+    listed = _COMES_IN_RE.search(parts[1])
+    if listed is None:
+        return title
+    shades = _SHADES & set(re.findall(r"[a-z]+", listed["list"]))
+    if not shades.intersection(own) or shades == {"black", "white"} and "," not in listed["list"]:
+        # Black and white is how one thing looks: "Checked Rug - Black & White - Black"; "Desk - Black, White - Black" comes in both.
+        return title
+    return f"{title[: listed.start('list')]}{title[listed.end('list') :].lstrip()}"
 
 
 @lru_cache(maxsize=8192)

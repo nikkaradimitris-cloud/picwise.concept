@@ -61,7 +61,7 @@ _READ = {
     "aftershave": ("perfume", ("men",)), "tee shirt": ("t_shirt", ()), "steel toe cap boots": ("safety_shoes", ()),
     "makeup table": ("table", ("dressing",)), "coat rack": ("coat_stand", ()), "shoe cabinet": ("shoe_storage", ()),
     "projector screen": ("projector_screen", ()), "lights": ("lamp", ()), "lights for the bedroom": ("lamp", ("bedroom",)),
-    "breakfast bar stools": ("stool", ("bar",)), "bedside drawers": ("bedside_table", ()), "chaise longue": ("chair", ("chaise",)),
+    "breakfast bar stools": ("stool", ("bar",)), "bedside drawers": ("bedside_table", ()), "chaise longue": ("chaise_longue", ()),
     "jigsaw puzzles": ("jigsaw_puzzle", ()), "jigsaw": ("jigsaw", ()), "new balance trainers": ("athletic_shoes", ("new", "balance")),
     "weights": ("dumbbells", ()), "new laptop": ("laptop", ()), "pillow case": ("pillowcase", ()),
 }

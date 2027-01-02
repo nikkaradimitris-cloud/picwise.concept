@@ -424,7 +424,7 @@ def _january_html(figures: Mapping[str, Any] | None, night: date, *, answered: b
         if rows else ""
     )
     return (
-        '<section class="pw-gp-sec" aria-labelledby="pw-pc-january"><h2 class="pw-hs-h2" id="pw-pc-january">'
+        '<section class="pw-gp-sec" id="january-sales" aria-labelledby="pw-pc-january"><h2 class="pw-hs-h2" id="pw-pc-january">'
         + ("The January sales by department</h2>" if answered else f'{_JANUARY_QUESTION if on else _JANUARY_QUESTION.replace("Are", "Were", 1)}</h2>{_january_answer_html(figures)}')
         + f"{table}{began}"
         '<p class="pw-gp-small">Products listed on all those days, each counted once whatever its sizes. Car tyres have their line but are '
@@ -452,7 +452,7 @@ def _was_html(figures: Mapping[str, Any] | None) -> str:
     bar = "".join(f'<i class="pw-pc-{way}" style="flex:{count} 1 0"></i>' for way, count, _words in parts)
     said = "".join(f'<li><i class="pw-pc-{way}"></i>{_share(count, whole)} {words}</li>' for way, count, words in parts)
     return (
-        '<section class="pw-gp-sec" aria-labelledby="pw-pc-was"><h2 class="pw-hs-h2" id="pw-pc-was">Did it really cost the \u201cwas\u201d price?</h2>'
+        '<section class="pw-gp-sec" id="was-prices" aria-labelledby="pw-pc-was"><h2 class="pw-hs-h2" id="pw-pc-was">Did it really cost the \u201cwas\u201d price?</h2>'
         f"<p>{lead}, on the nights we saw it. On {_day('now', figures)}, {int(figures['shops']):,} of the UK shops PicWise reads gave a higher price beside the one to pay for "
         f"{whole:,} products, all followed since before Black Friday. {charged:,} of them{one_in} had cost that much on any of those nights.{at_one}{by_shop} "
         f"{never:,} had not cost more on any of them than they did on {_day('now', figures)}.</p>"
@@ -490,7 +490,7 @@ def _black_friday_html(figures: Mapping[str, Any] | None, *, told_since: bool = 
         if not told_since else ""
     )
     return (
-        '<section class="pw-gp-sec" aria-labelledby="pw-pc-friday"><h2 class="pw-hs-h2" id="pw-pc-friday">Was Black Friday cheaper?</h2>'
+        '<section class="pw-gp-sec" id="black-friday" aria-labelledby="pw-pc-friday"><h2 class="pw-hs-h2" id="pw-pc-friday">Was Black Friday cheaper?</h2>'
         f"<p>{lead} We followed {whole:,} products in {figures['shops']:,} shops from {day('before')}. At their lowest price from Black Friday to "
         f"Cyber Monday, {_share(cheaper, whole)} cost less than a week earlier and {_share(dearer, whole)} cost more{of_one}. The rest did not change. "
         f"The typical cut was {figures['typical_fall']:.0f}%, and {figures['shops_cheaper']:,} of the {figures['shops']:,} shops made one.{began}</p>"
@@ -680,12 +680,13 @@ def render_price_check(check: PriceCheck) -> str:
         f"kind, none under £10, and no fall over {_TOO_GOOD:.0f}%: one that large is as likely a mistake as a sale.</li>"
         "<li>The shops are the ones PicWise reads, not every shop in the UK.</li></ul>"
         f"<p>You may quote these figures with a link to this page, as \u201cPicWise UK price check, {escape(day)}\u201d. They change every night. "
-        f'<a href="{PRICE_CHECK_FILE_PATH}" download>The figures by department for a spreadsheet (CSV)</a></p></section></div>'
+        f'<a href="{PRICE_CHECK_FILE_PATH}" download>The figures by department for a spreadsheet (CSV)</a>. '
+        'If you have a question about them, <a href="/contact">write to PicWise</a>.</p></section></div>'
     )
     head = (
         f"{LARGE_PICTURE_META}<title>{escape(title)} — PicWise</title>"
         f'<meta name="description" content="{escape(description, quote=True)}">'
-        f"{icon_links_html()}{indexable_head_html(PRICE_CHECK_PATH, title=title, description=description)}"
+        f"{icon_links_html()}{indexable_head_html(PRICE_CHECK_PATH, title=title, description=description, department="price-check")}"
         f'<script type="application/ld+json">{_said_to_google(check, title, description)}</script>'
         if declares_to_google()
         else ""

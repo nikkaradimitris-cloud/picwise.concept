@@ -32,7 +32,7 @@ _A_SALE = (
     r"|end of (?:season|line)|bank holiday|flash|closing down|clearance)"
 )
 _OF_A_SALE_RE = re.compile(
-    rf"(?<!\w)(?:(?:in (?:the )?)?{_A_SALE} (?:sales?|deals?|offers?|bargains?|discounts?|clearance)|special offers?|(?:on )?(?:clearance|offers?|sales)"
+    rf"(?<!\w)(?:(?:in (?:the )?)?{_A_SALE} (?:sales?|deals?|offers?|bargains?|discounts?|clearance)|special (?:offers?|deals?|prices?)|(?:on )?(?:clearance|offers?|sales)"
     r"|sales? now on|price drops?|(?:voucher|discount|promo) codes?|black friday|cyber monday|cyber week|boxing day)(?!\w)"
 )
 # What a shopper asks of the shop: no title says it, so the page says it could not be matched.

@@ -38,8 +38,10 @@ from picwise_search_memory.broad_query_suggestions import (
 )
 from picwise_search_memory.index_lookup import lookup_offline_search_index
 
+from picwise_providers.brand_list import spoken
 from picwise_providers.product_offers import offers_covering
 from picwise_providers.search_selection import (
+    ANSWERED_BY_ANOTHER_NAME,
     is_strong_feed_opportunity_selection,
     provider_product_to_backend_dict,
 )
@@ -539,6 +541,9 @@ def _nearest_of_the_maker_named(query: str, resolution: LiveSearchResolution) ->
     return None if by_its_name_alone and names_a_thing(" ".join(left)) else (text, left)
 
 
+_A_GIFT_SET_RE = re.compile(r"\s+gift\s?sets?\s*\Z", flags=re.IGNORECASE)
+
+
 def _resolve_live_search(
     query: str,
     *,
@@ -579,6 +584,22 @@ def _resolve_live_search(
         unmatched = tuple(dict.fromkeys((maker.lower(), *found.provider_feed_unmatched_query_terms)))
         return replace(found, raw_query=raw_query, display_query=raw_query, provider_feed_unmatched_query_terms=unmatched)
 
+    def its_perfume_for_a_gift(answer: LiveSearchResolution) -> LiveSearchResolution | None:
+        """"Gucci gift set", of which the shops have none: the gift sets of a house are of its perfume, so its perfumes, with the note that no
+        set was matched; "womens gift set", the sets there are. None where something was found, or where none is a set and the words before do
+        not name the maker of every one ("tea gift set" was answered with Elizabeth Arden's Green Tea)."""
+        # Asked once: the search it makes ends in "gift set" too, and says "perfume".
+        empty = not answer.provider_feed_selected_products and "perfume" not in raw_query.lower() and _A_GIFT_SET_RE.search(raw_query) is not None
+        maker = _A_GIFT_SET_RE.sub("", raw_query) if empty else ""
+        if not maker.strip():
+            return None
+        found = _resolve_live_search(f"{maker} perfume gift set", shown=shown, min_price=min_price, max_price=max_price, fitting_for=fitting_for, _nearest=_nearest)
+        unmatched = {word for term in found.provider_feed_unmatched_query_terms for word in str(term).split()}
+        named = set(spoken(maker).split())
+        makers = [set(spoken(product.get("brand")).split()) for product in found.provider_feed_selected_products]
+        of_the_house = unmatched <= {"gift", "set", "sets"} and all(words and (words <= named or named <= words) for words in makers)
+        return replace(found, raw_query=raw_query, display_query=raw_query) if makers and (not unmatched or of_the_house) else None
+
     general = general_search(raw_query)
     meant = general.searches if general is not None else gift_searches(raw_query)
     resolution = None if meant else resolve(raw_query, fitting_for)
@@ -589,7 +610,7 @@ def _resolve_live_search(
         if beside is not None and beside.provider_feed_selected_products:
             # "Casio", of whom the shops have nothing: the watches there are, and the note that no word of Casio was matched.
             return replace(beside, raw_query=raw_query, display_query=raw_query, provider_feed_unmatched_query_terms=(raw_query,))
-        return of_the_maker_s_own(resolution) or the_thing_of_a_maker(resolution) or resolution
+        return of_the_maker_s_own(resolution) or the_thing_of_a_maker(resolution) or its_perfume_for_a_gift(resolution) or resolution
     numbers = () if resolution is None else tuple(term for term in resolution.provider_feed_unmatched_query_terms if term.isdigit())
     if numbers and len(numbers) == len(resolution.provider_feed_unmatched_query_terms):
         # "Super mario 3": things of several kinds are called so and none has the number. The search without it, and the note that says so. The
@@ -625,7 +646,7 @@ def _resolve_live_search(
             largest = largest_kind_first(raw_query, resolve, searches=by_kind, low=min_price, high=max_price, catalogue=loaded_prepared_at())
     if largest is None and resolution is not None:
         # "Nike air max plus": the kinds were those that only the word "plus" is in, and the page had offered none of them.
-        largest = of_the_maker_s_own(resolution)
+        largest = of_the_maker_s_own(resolution) or its_perfume_for_a_gift(resolution)
     if largest is not None:
         return largest
     # Of a general word the kinds its letters matched say nothing: "pet supplies" had asked between office and power
@@ -909,6 +930,7 @@ def _resolve_one_search(
     # tablets"; the decision contract, "The main kind only", point 7): the page names no
     # kind for them. What the search was read as is still kept for the query log.
     answered_by_words = False
+    answered_as = ""
     provider_feed_cheapest_product_ids: tuple[str, ...] = ()
     provider_feed_shop_counts: tuple[tuple[str, int], ...] = ()
     provider_feed_price_ranks: tuple[tuple[str, int], ...] = ()
@@ -1035,6 +1057,7 @@ def _resolve_one_search(
                     products_exposed = bool(
                         expose_selection and selection.status == "selected"
                     )
+                    answered_as = selection.understood_concept if products_exposed and ANSWERED_BY_ANOTHER_NAME in selection.reason_codes else ""
                     answered_by_words = bool(
                         products_exposed
                         and concept_understood
@@ -1189,7 +1212,8 @@ def _resolve_one_search(
         kind_choices_name = f"{brand_search.alone.name} product" if kind_choices else ""
     return LiveSearchResolution(
         did_you_mean=did_you_mean,
-        understood_concept_id=concept_reading.concept_id if concept_understood else None,
+        # "Office table", of which the shops have none and their desks are shown: the page's links are the desk's.
+        understood_concept_id=answered_as or (concept_reading.concept_id if concept_understood else None),
         understood_concept_name=understood_concept_name,
         understood_by_correction=bool(concept_understood and not concept_reading.exact),
         understood_specs=tuple(

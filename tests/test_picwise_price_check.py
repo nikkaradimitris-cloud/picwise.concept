@@ -278,6 +278,8 @@ class PageTests(unittest.TestCase):
                      "higher price before that, and this count cannot see it.", "at 10 of the shops a few pages were opened and show it crossed out", "This count names no shop."):
             with self.subTest(said=said):
                 self.assertIn(said, words)
+        # A letter leads straight to it: the address is given out, so it stays.
+        self.assertIn('id="was-prices"', price_check._was_html(held))
         # No line for a department, where one shop may hold most of it, and no link to one.
         self.assertNotIn("<table", price_check._was_html(held))
         self.assertNotIn("<a ", price_check._was_html(held))

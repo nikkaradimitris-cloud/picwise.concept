@@ -354,7 +354,7 @@ class OneWordForTwoThingsTests(unittest.TestCase):
             ("ceiling fan", "ceiling_fan"), ("100mm fan", "fan"), ("120mm extractor fan", "extractor_fan"),
             ("outdoor camera", "security_camera"), ("garden camera", "security_camera"), ("wifi camera", "security_camera"), ("security camera", "security_camera"), ("doorbell camera", "doorbell"),
             ("dash camera", "dash_cam"), ("digital camera", "camera"), ("canon camera", "camera"), ("trail camera", "camera"),
-            ("short throw", "projector"), ("mobile workstation", "laptop"), ("workstation", "desktop_pc"), ("training bench", "weight_bench"), ("adjustable bench", "weight_bench"), ("garden bench", "bench"),
+            ("short throw", "projector"), ("mobile workstation", "laptop"), ("workstation", "desktop_pc"), ("training bench", "weight_bench"), ("adjustable bench", "weight_bench"), ("garden bench", "garden_furniture"),
             ("tennis table", "game_table"), ("ear rings", "earrings"), ("vegetable chopper", "food_processor"), ("supersoft", "golf_balls"), ("supersoft blanket", "blanket"),
             ("camera drone", "drone"), ("fan oven", "oven"), ("paintable downlight", "lamp"),
             ("dress shirt", "shirt"), ("shirt dress", "dress"), ("band t shirt", "t_shirt"), ("resistance band", "resistance_band"), ("battery light", "lamp"),

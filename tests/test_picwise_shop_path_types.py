@@ -53,7 +53,8 @@ class ShopPathTypeTests(unittest.TestCase):
             "Home Audio & Speakers",
         )
         self.assertEqual(_shop_path_type("Default Category/Monitor &amp; TV&#039;s/LED TV&#039;s"), "LED TVs")
-        self.assertEqual(_shop_path_type("Default Category/Desktop PC&#039;s/Barebone PC&#039;s"), "Desktop PCs")
+        self.assertEqual(_shop_path_type("Default Category/Desktop PC&#039;s/Barebone PC&#039;s"), "Barebone PCs")
+        self.assertEqual(_shop_path_type("Default Category/Desktop PC&#039;s/Refurbished Lines"), "Desktop PCs")
 
     def test_a_type_that_starts_at_no_root_is_as_it_was(self) -> None:
         for product_type in ("Laptops/Notebooks", "Jewellery > Rings", "Default Category", ""):

@@ -36,6 +36,7 @@ from picwise_nlu.concept_understanding import (
     read_kind_word,
     product_text_names_concept,
     kinds_named_by_word,
+    another_name_of,
     is_known_english_word,
     query_allows_context,
     read_condition_request,
@@ -84,7 +85,7 @@ from .variant_names import (
 )
 from .product_identity import same_product_key
 from .own_names import CARRIED, NO_LEATHER, NOT_OF_IT, OF_LEATHER, TONES_OF_A_COLOUR, own_names, own_names_of_two
-from .title_colours import COLOURS, first_colours, maker_with_a_colour
+from .title_colours import COLOURS, first_colours, maker_with_a_colour, without_the_colours_it_comes_in
 from .product_condition import (
     non_new_condition,
     product_text_for_condition,
@@ -1582,7 +1583,53 @@ _NOT_MEANT_BY: dict[str, frozenset[str]] = {
     "desk_phone": frozenset({"speakerphone"}),
     "shelving": frozenset({"wall_shelf"}),
     "multi_tool": frozenset({"rotary_tool"}),
+    # A hand on a handle turns a bolt by its flats: "spanner" recommended a torque wrench, among 76 of them and 67 for pipes (1 January 2027).
+    "spanner": frozenset({"torque_wrench", "pipe_wrench", "strap_wrench", "oil_filter_wrench", "basin_wrench", "tap_wrench", "wheel_wrench", "cordless_ratchet"}),
+    "ratchet": frozenset({"cordless_ratchet"}),
+    "mattress": frozenset({"caravan_mattress"}),
+    "desktop_pc": frozenset({"barebone_pc"}),
+    # Lain on, not sat at: "chair" recommended one.
+    "chair": frozenset({"chaise_longue"}),
 }
+# Kinds apart that a plain word may still mean by a maker's name, a model or a size: "heidenau tyres" are a motorcycle's, "18x8.50-8 tyre" a mower's.
+# They answer as what is set apart does, when none of the kind itself does: never by a word any tyre is asked for with ("front tyres", "tyres 17").
+_MAY_BE_MEANT: dict[str, tuple[str, ...]] = {"tyres": ("motorcycle_tyres", "quad_tyres")}
+# "18x8.50-8", "200x50", "4.00-18", and a rim no car has.
+_A_SIZE_OF_THEIRS_RE = re.compile(r"(?<![\d./])(?:\d{2,3}x\d|\d\.\d{2}(?!\d)|(?:[4-9]|1[01])inch(?!\w))")
+# A model's name in letters and figures: "S22", "TT100", "M6029".
+_A_MODEL_S_NAME_RE = re.compile(r"(?!\d+inch)(?=\w*[a-z])(?=\w*\d)\w{2,}")
+_ASKED_OF_ANY_TYRE = frozenset(
+    """
+    front rear back wheel wheels rain wet dry snow mud ice racing race track touring tour sport sports sporty street road roads town city country trail
+    day days off-road offroad grip long distance life budget premium quality best good cheap part worn used new fitted fitting fit local near delivered
+    delivery
+    tread tube tubeless tubed trailer caravan van vans truck trucks lorry car cars
+    golf polo mini smart beetle land rover range defender ranger transit transporter jeep electric hybrid
+    """.split()
+)
+# Where on its machine a tyre goes, which is no name of one.
+_WHERE_A_TYRE_GOES = frozenset("front rear back wheel wheels and or".split())
+
+
+def _of_another_by_name(
+    filters: tuple[str, ...], rows: list[tuple[ProviderProduct, dict[str, str]]]
+) -> list[tuple[ProviderProduct, dict[str, str]]]:
+    """Of what is of another kind (`_MAY_BE_MEANT`) what a search may mean by its words: any, by a size or a name no tyre at large is asked for with
+    ("battlax", "s22"); by ordinary words only what says them together, as a model's name does ("Road 6", "City Grip", "TKC 80")."""
+    if not rows or _A_SIZE_OF_THEIRS_RE.search(" ".join(filters)) or any(
+        term not in _ASKED_OF_ANY_TYRE and term not in _DESCRIBING_WORDS and (len(term) > 3 and term.isalpha() or _A_MODEL_S_NAME_RE.fullmatch(term))
+        for term in filters
+    ):
+        return rows
+    words = [word for term in filters if not term.endswith("inch") for word in term.split() if word not in _WHERE_A_TYRE_GOES]
+    if len(words) < 2 or not any(word.isalpha() for word in words):
+        return []
+    together = re.compile(rf"(?<!\w){'[ -]?'.join(map(re.escape, words))}(?!\w)")
+    return [row for row in rows if together.search(row[1].get("title", ""))]
+
+
+# A name of the broader kind that means every one of them, typed alone: each of those is a wrench, and none is a spanner.
+_MEANS_EVERY_ONE: dict[str, frozenset[str]] = {"spanner": frozenset({"wrench", "wrenches"})}
 
 
 def _context_allows_member(
@@ -1596,7 +1643,9 @@ def _context_allows_member(
     with a camping cot. A child's golf club answers a search that says a child, and a jacket for riding a motorcycle
     one that says so. Owner rule of 2026-10-16: the kind asked for, and only that.
     """
-    if not concepts.isdisjoint(_NOT_MEANT_BY.get(concept_id, frozenset())):
+    if not concepts.isdisjoint(_NOT_MEANT_BY.get(concept_id, frozenset())) and not (
+        query_tokens and _MEANS_EVERY_ONE.get(concept_id, frozenset()).issuperset(query_tokens)
+    ):
         return False
     if PET_MARKER in concepts:
         pet_kind = bool({"pet", "dog", "cat"} & set(concept_id.split("_")))
@@ -1645,6 +1694,10 @@ _FILTER_WORD_ALIASES = {
     # A micro SD card is a "microSDHC" or "Micro SDXC" one in most titles.
     "microsd": ("micro", "microsdhc", "microsdxc"),
     "pouffe": ("pouf", "poufs", "pouffes"),
+    # A "Stilson Pipe Wrench", as half the shops write his name; what a lorry's cab has is a "truck mattress", a camper's a motorhome's.
+    "stillson": ("stilson",),
+    "lorry": ("truck",),
+    "campervan": ("motorhome", "camper van"),
     # A bar stool is a "barstool" in a title, a sun lounger a "sunlounger".
     "bar": ("barstool", "barstools"),
     "lounger": ("sunlounger", "sunloungers"),
@@ -1880,18 +1933,31 @@ _NOT_AFTER = {
     "king": ("super", "european", "euro", "eu"),
     "firm": ("medium",),
 }
+# The white a light gives is none of its own: "LED Downlight 12W Cool White in Black" was the Recommended of "White downlights" (1 January 2027).
+# "Soft white" and "natural white" are a shade's or a base's own.
+_WHITE_LIGHT = ("cool", "warm", "daylight", "day", "neutral")
+# Of these the light is all there is to be white.
+_LIGHT_ALONE = frozenset({"strip", "strips", "tape", "rope", "string", "fairy", "bulb", "bulbs"})
+_GIVE_LIGHT = frozenset({"lamp", "ceiling_fan", "torch", "head_torch", "work_light"})
 _BED_SIZES = frozenset({"single", "double", "king", "queen", "twin"})
 # What a title says right after a word and so says another thing with it: the "emerald cut" of a
 # diamond is no emerald, a dress of "long sleeves" no long dress, a mattress with a "soft quilted
 # cover" no soft one. Asked together, they are read together ("long sleeve dress"). By word: what
 # follows it, and the kinds it is read so for (all, when none are named).
 _NOT_THEN: dict[str, tuple[str, frozenset[str]]] = {
-    "emerald": ("cuts?", frozenset()),
+    # And so is its name before another stone: "Emerald Lab-Grown Blue Sapphire Line Bracelet", the Recommended of "Emerald bracelets".
+    "emerald": (
+        r"cuts?|(?:(?:lab[\s-]?grown|natural)[\s-]+)?(?:(?:sky|royal|light|deep|blue|pink|yellow)[\s-]+)*(?:sapphires?|rub(?:y|ies)|topaz|tanzanites?|amethysts?"
+        r"|aquamarines?|morganites?|moissanites?)",
+        frozenset(),
+    ),
     "long": ("sleeves?|sleeved", frozenset({"dress", "skirt", "jumpsuit", "coat"})),
     "short": ("sleeves?|sleeved", frozenset({"dress", "skirt", "jumpsuit", "coat"})),
     "soft": ("quilted|cool|touch|finish|covers?|knit|sprung", frozenset({"mattress"})),
     "medium": ("firm|soft", frozenset({"mattress"})),
     "black": ("friday", frozenset()),
+    # "Rattan Pendant Light for Dining Room, Reading Corner & Bedroom", 15 of the 43 of the page "Reading lamps", and its Recommended.
+    "reading": ("corners?|nooks?|rooms?|areas?|spaces?|chairs?", frozenset({"lamp"})),
     # "Boys Lie" is a women's label: its cap was the Recommended of "boys hat" (the live site, 28 December 2026).
     **{word: ("lie", frozenset()) for word in _ASK_FOR_A_CHILDS},
     **NOT_OF_IT,
@@ -1927,7 +1993,7 @@ _SCOPES = (_FILTER_FIELDS, _KIND_PHRASE_FIELDS, _TITLE_ALONE, _BRAND_ALONE, _ITS
 # The kinds whose titles say a model and a size, hardly ever their own name: a word typed before the name
 # is one of the title's ("suv tyres", "studded tyres"), never the name of a part of the kind. So with games, whose
 # titles are their names ("dark souls ps5", "call of duty xbox").
-_NAMED_BY_A_MODEL = frozenset({"tyres", "motorcycle_tyres", *GAMES_KINDS})
+_NAMED_BY_A_MODEL = frozenset({"tyres", "motorcycle_tyres", "quad_tyres", *GAMES_KINDS})
 
 
 @dataclass(frozen=True)
@@ -2111,7 +2177,7 @@ _COUNTED_PARTS = frozenset(
     game games set sets pair pairs hob hobs head heads arm arms leg legs plug plugs socket sockets tone tones
     """.split()
 )
-_TYRES = frozenset({"tyres", "motorcycle_tyres"})
+_TYRES = frozenset({"tyres", "motorcycle_tyres", "quad_tyres"})
 _MOST_IN_A_SET = 24
 # The units a buyer leaves out: "60 cooker hood", "55 tv", "16 kettlebell", "sauvage 100".
 _UNITS_LEFT_OUT = "cm|mm|inch|kg|g|ml|l|ct|w|v|gb|tb|hz|tog"
@@ -2420,6 +2486,7 @@ def _filter_units(
     kind: str = "",
     colours_in_turn: bool = False,
     part_counted: tuple[str, str] = ("", ""),
+    named_as: tuple[str, ...] = (),
 ) -> tuple[_FilterUnit, ...]:
     """The search's filters as whole words, each found in a product's text or not.
 
@@ -2726,7 +2793,10 @@ def _filter_units(
         # once answered with a pair of folding chairs.
         not_a_count = r"(?!\s+of\b)" if word in {"set", "sets"} else ""
         # A "double" is no "small double".
-        other_size = "".join(rf"(?<!{before}[\s-])" for before in _NOT_AFTER.get(word, ()))
+        # Nor is the white of a light a white lamp, unless the search says which white ("warm white wall light").
+        the_lights = word == "white" and kind in _GIVE_LIGHT and not (_LIGHT_ALONE | set(_WHITE_LIGHT)) & set(filters)
+        white_light = _WHITE_LIGHT if the_lights and _LIGHT_ALONE.isdisjoint(named_as) else ()
+        other_size = "".join(rf"(?<!{before}[\s-])" for before in (*_NOT_AFTER.get(word, ()), *white_light))
         # "Oak" for "wooden", "navy" for "blue".
         own = own_names(word, kind, filters, kinds_worn())
         by_its_own_name = rf"|(?<!\w){not_non}(?:{own})(?!\w)" if own else ""
@@ -2789,6 +2859,10 @@ def _carries(unit: _FilterUnit, texts: dict[str, str]) -> bool:
         return False
     text = texts.get(unit.fields, "")
     if unit.a_colour_among:
+        title = texts.get(_TITLE_ALONE, "")
+        own = without_the_colours_it_comes_in(title)
+        if own != title and text.startswith(title):
+            text = own + text[len(title) :]
         maker = maker_with_a_colour(texts.get(_BRAND_ALONE, ""))
         if maker is not None:
             words, name = maker
@@ -3681,6 +3755,66 @@ def _called_so_by_their_shop(
     return [(eligible[place], eligible_fields[place]) for place in sorted(places)]
 
 
+# A piece of furniture a shop files among the house's and calls the garden's: "Teak Outdoor Dining Table" under "Dining Tables". It stays a table
+# ("folding table"), and is the answer to "outdoor table" too.
+_PIECES = {"chair": "chair", "chairs": "chair", "table": "table", "tables": "table", "sofa": "sofa", "sofas": "sofa", "bench": "bench", "benches": "bench"}
+_OUTDOORS_RE = re.compile(r"(?<!\w)(?:garden|outdoors?|patio)(?!\w)", flags=re.IGNORECASE)
+# A step of a shop's own list says so when it names a piece of furniture too ("Wooden Garden Benches", "Outdoor Coffee Tables") or nothing else
+# ("Garden & Outdoor"). Under "Home & Garden" stand the office's chairs and the living room's sofas, under "Sports & Outdoors" the camper's.
+_A_STEP_OUTDOORS_RE = re.compile(
+    r"(?=.*(?<!\w)(?:garden|outdoors?|patio)(?!\w))(?!.*(?<!\w)(?:home|house|household|indoors?)(?!\w))"
+    r"(?:.*(?<!\w)(?:tables?|chairs?|sofas?|bench(?:es)?|furniture|seats?|seating|dining)(?!\w)|(?:\W|(?<!\w)(?:garden|outdoors?|patio|living|and)(?!\w))*\Z)",
+    flags=re.IGNORECASE,
+)
+_A_GARDEN_SET_RE = re.compile(_GARDEN_SET_NAMES, flags=re.IGNORECASE)
+# A child's by its title or its shop's list; no "Kid Friendly" sofa, no "La-Z-Boy", no bench "for Adults and Kids".
+_A_CHILDS_RE = re.compile(
+    r"\A(?!.*(?<!\w)adults?(?!\w)).*(?<!\w)(?<!z-)(?<!lazy )(?:kids?|child|children|childrens|boys?|girls?|juniors?|toddlers?|infants?|nursery|dolls?)(?![\w-])(?!\s+friendly)",
+    flags=re.IGNORECASE | re.DOTALL,
+)
+
+
+def _stands_outdoors(fields: dict[str, str]) -> bool:
+    """Does a title, or a step of the shop's own list, say garden, outdoor or patio of a piece of furniture?"""
+    if _OUTDOORS_RE.search(fields.get("title") or ""):
+        return True
+    listed = str(fields.get("product_type") or "")
+    return _OUTDOORS_RE.search(listed) is not None and any(_A_STEP_OUTDOORS_RE.match(step) for step in re.split(r"[>/|]", listed))
+
+
+def _the_gardens_pieces(
+    reading: ConceptReading,
+    held: list[tuple[ProviderProduct, dict[str, str]]],
+    eligible: tuple[ProviderProduct, ...],
+    eligible_fields: tuple[dict[str, str], ...],
+) -> list[tuple[ProviderProduct, dict[str, str]]]:
+    """Of a search of the garden's that names a piece ("outdoor coffee table"): the garden's furniture that is one, and the house's tables whose
+    title or shop's list says they stand outdoors. Of one that names a set ("garden table and chairs"): the garden's furniture, and the sets the
+    shops file among the house's. Of any other ("garden furniture"), or where none is such a piece: the furniture as it is held. Of the house's,
+    a camper's or a child's only where the search says so."""
+    named = {_PIECES[word]: None for word in reading.concept_words if word in _PIECES}
+    if not named or reading.concept_words[-1] not in _PIECES:
+        return held
+
+    def says(row: tuple[ProviderProduct, dict[str, str]], words: re.Pattern[str]) -> bool:
+        return words.search(f"{row[1].get('title') or ''} {row[1].get('product_type') or ''}") is not None
+
+    a_set, for_a_child = len(named) > 1, not _ASK_FOR_A_CHILDS.isdisjoint(reading.tokens)
+    called_so = _A_GARDEN_SET_RE if a_set else re.compile(rf"(?<!\w){next(iter(named))}(?:e?s)?(?!\w)", flags=re.IGNORECASE)
+    already = {id(product) for product, _fields in held}
+    index = _kind_index(eligible, eligible_fields)
+    of_the_house = []
+    for place in sorted({place for kind in named for place in _kind_member_places(index, kind, (kind,))}):
+        row = (eligible[place], eligible_fields[place])
+        if id(row[0]) in already or not _stands_outdoors(row[1]) or (a_set and not says(row, called_so)) or (not for_a_child and says(row, _A_CHILDS_RE)):
+            continue
+        concepts = _product_concepts(*row)
+        its_kind = next((kind for kind in named if kind in concepts), None)
+        if its_kind is not None and not concepts & {ACCESSORY_MARKER, UNCERTAIN_MARKER} and _context_allows_member(concepts, its_kind, reading.tokens):
+            of_the_house.append(row)
+    return [*(row for row in held if a_set or says(row, called_so)), *of_the_house] or held
+
+
 def _select_products_for_concept(
     reading: ConceptReading,
     eligible: tuple[ProviderProduct, ...],
@@ -3715,6 +3849,8 @@ def _select_products_for_concept(
     # search does not ask for. It answers only when nothing else does:
     # no other product of the kind, of the maker it names, or with all of its words ("ridewell jacket", "leather trousers").
     set_apart: list[tuple[ProviderProduct, dict[str, str]]] = []
+    # What is of a kind apart that its words may still mean (`_MAY_BE_MEANT`).
+    of_another: list[tuple[ProviderProduct, dict[str, str]]] = []
 
     def members_for(concept_id: str) -> list[tuple[ProviderProduct, dict[str, str]]]:
         rows = []
@@ -3734,6 +3870,7 @@ def _select_products_for_concept(
                 fields, reading.feed_terms, concept_id
             ):
                 rows.append((product, fields))
+        of_another[:] = [(eligible[place], eligible_fields[place]) for other in _MAY_BE_MEANT.get(concept_id, ()) for place in index.by_kind.get(other) or ()]
         return rows
 
     from . import category_scope
@@ -3746,6 +3883,8 @@ def _select_products_for_concept(
     # of its broader kind ("backpack" is no search for bags) and none found by its words.
     closed = category_scope.kind_closed(concept_id)
     members = members_for(concept_id) or list(set_apart)
+    if concept_id == "garden_furniture":
+        members = _the_gardens_pieces(reading, members, eligible, eligible_fields)
     if not members and not closed:
         members = _called_so_by_their_shop(reading, eligible, eligible_fields)
     if (not members and reading.fallback_concept_id and not closed
@@ -3791,12 +3930,13 @@ def _select_products_for_concept(
         not_meant = _NOT_MEANT_BY.get(concept_id, frozenset())
         range_of = [*members, *(row for row in set_apart if not not_meant.isdisjoint(_product_concepts(*row)))] if not_meant else members
         own = _brand_members(brand, brand_words, range_of, eligible, eligible_fields)
-        if own is None and set_apart:
-            own = _brand_members(brand, brand_words, set_apart, eligible, eligible_fields)
+        if own is None and (set_apart or of_another):
+            own = _brand_members(brand, brand_words, [*set_apart, *of_another], eligible, eligible_fields)
         if own is not None:
             members = own
             # Of what is set apart its own alone: "hoka black trainers" was answered with another maker's riding shoes (30 December 2026).
             set_apart = _brand_members(brand, brand_words, set_apart, eligible, eligible_fields) or []
+            of_another = _brand_members(brand, brand_words, of_another, eligible, eligible_fields) or []
             named = set(brand_words)
             filters = tuple(term for term in filters if term not in named)
     brand_words = frozenset(
@@ -3822,6 +3962,7 @@ def _select_products_for_concept(
             part_counted=_part_counted(reading),
             kind=concept_id,
             colours_in_turn=in_turn,
+            named_as=tuple(reading.concept_words),
         )
 
     units = units_of()
@@ -3840,9 +3981,10 @@ def _select_products_for_concept(
             _carries(unit, haystack) for unit in units if unit.first_colour for haystack in haystacks
         ):
             in_turn, units = False, anywhere
-    if set_apart and units and not any(all(_carries(unit, haystack) for unit in units) for haystack in haystacks):
+    of_another = _of_another_by_name(filters, of_another)
+    if (set_apart or of_another) and units and not any(all(_carries(unit, haystack) for unit in units) for haystack in haystacks):
         held = {id(product) for product, _fields in members}
-        for row in set_apart:
+        for row in (*set_apart, *of_another):
             haystack = _haystack(row[1])
             if id(row[0]) not in held and all(_carries(unit, haystack) for unit in units):
                 members, haystacks = [*members, row], [*haystacks, haystack]
@@ -3953,8 +4095,31 @@ _DESCRIBING_WORDS = frozenset(
     stretch gym yoga running training workout sport sports ladies womens mens childrens boys girls toddler christmas xmas vertical
     hybrid wedge bundle off musical magnetic bubble picnic laundry breakfast acoustic artificial school
     stovetop tabletop floating rotary foam solid retractable snap
+    tan nude camel taupe sage rust peach lavender fuchsia maroon mauve emerald bronze ecru terracotta
     """.split()
 )
+# What describes one kind, typed before its name, and is another thing's name too: a "mallet putter" is no hammer and a "pencil skirt" writes
+# nothing. With 215 putters in stock the covers made for "mallet putters" were the answer, and "knee high boots", "sun hat" and "soldering iron
+# kit" found nothing (1 January 2027). A wider kind's words are its narrower kinds' too. After the name they are another thing ("putter shaft").
+_SAID_OF_A_KIND = {
+    kind: frozenset(words.split())
+    for kind, words in (
+        ("putter", "mallet blade blades centre center shaft shafted face balanced toe hang counterbalanced"),
+        ("golf_irons", "blade blades cavity back muscle forged game improvement players"),
+        ("skirt", "pencil skater tulip"),
+        ("boots", "platform knee thigh high calf ankle"),
+        ("shoes", "platform court"),
+        ("hat", "sun bobble"),
+        ("clamp", "quick grip"),
+        ("tyres", " ".join(sorted(_ASKED_OF_ANY_TYRE))),
+        # A child's bed in the shape of one.
+        ("mattress", "truck car race tractor"),
+    )
+}
+_SAID_AFTER_A_KIND = {"soldering_iron": frozenset({"kit", "kits"})}
+# Whose a thing is, or how it stands, though it stands in a kind's name too: "quad helmet", "lorry clock", "swivel lamp" ("quad tyres", "lorry
+# mattress", "swivel wrench"). A "quad bike" is no bicycle.
+_SAID_OF_ANY_KIND = frozenset("quad quads atv atvs utv lorry lorries boat boats static swivel".split())
 # Words of a size or a count: "shoes size 9", "batteries pack of 4".
 _MEASURE_WORDS = frozenset(
     "size sizes pack packs pcs piece pieces pair pairs count litre litres liter liters ml inch inches".split()
@@ -4047,6 +4212,11 @@ def _unexplained_words(
             continue
         if word in _ROOMS and (word, concept_id) != ("garage", "door"):
             continue
+        if word in _SAID_OF_ANY_KIND and word not in after and "bicycle" not in related | {concept_id}:
+            continue
+        of_a_kind = _SAID_AFTER_A_KIND if word in after else _SAID_OF_A_KIND
+        if any(set(" ".join(unit.terms).split()) <= of_a_kind.get(kind, frozenset()) for kind in broader_concepts(concept_id)):
+            continue
         if word in _WORN_FOR and concept_id in kinds_worn() and concept_id != "costume":
             continue  # "Snow boots", "work shirt"; a "swimming costume" is no fancy dress.
         if word in after and (word in _A_NEED_SAID_SHORT or word in ("pet", "dog", "cat") and "hair" in after):
@@ -4062,6 +4232,109 @@ def _unexplained_words(
         ):
             found.append(unit.display)
     return tuple(found)
+
+
+# How many words may stand between two of a name's in a title: "Wine and Glass Rack", "Basketball Hoop and Backboard", never "Pet Friendly Bamboo
+# Design Sofa Bed"; and none across a dash, a bracket or a "with" ("Golf Trolley - XL Lithium Battery", "Printer (with stand)").
+_BETWEEN_TWO_WORDS = 2
+# After a "for" more: "Battery for Makita DHP482 Cordless Drill".
+_AFTER_FOR = 7
+_A_NAME_ENDS_RE = re.compile(r"\s[-\u2013\u2014+|]\s|[;:()\[\]\u2013\u2014]|(?<![\w-])(?:with|without|in|on|to|from|by)(?![\w-])", flags=re.IGNORECASE)
+# The same name said the other way round: "Battery for Makita Drill" is a drill battery.
+_IS_FOR_RE = re.compile(r"(?<![\w-])(?:for|of)(?![\w-])", flags=re.IGNORECASE)
+# Another word of the same name right after one: "Bed Pet" of "Bed Pet Friendly", "Toy Bath" of "Toy Bath & Shower Gel"; not "Server Blade 2U",
+# "Server Blade - Black", "Server Blade with Fan".
+_THE_NAME_GOES_ON_RE = re.compile(r"(?:-|\s+(?:(?:&|\+|and)\s+)?(?!(?:with|without|in|on|to|from|by|for)(?![\w-])))[^\W\d_]{2}", flags=re.IGNORECASE)
+
+
+def _says_the_name(
+    name: tuple[_FilterUnit, ...], kind: frozenset[str], asked: tuple[_FilterUnit, ...], units: tuple[_FilterUnit, ...], text: str, of_another_kind: bool
+) -> bool:
+    """Does a text say these words as one name: in the order they were typed, side by side or the last of them "for" the first? The search's
+    other words (`units`) may stand between: "Garden Kneeler and Seat Bench" is a "garden kneeler bench". Each word no product of the kind
+    explained (`asked`) has to stand by its neighbours; the kind's own need not stand together ("patio furniture covers" are "Furniture Covers").
+    `of_another_kind` says that the product is known to be another thing than the one the search was read as."""
+
+    def near(before: re.Match[str], after: re.Match[str]) -> tuple[bool, list[str]]:
+        """Are the two of one name, and the words between them, the search's own left out."""
+        between = text[before.end() : after.start()]
+        if before.end() > after.start() or _A_NAME_ENDS_RE.search(between):
+            return False, []
+        for unit in units:
+            between = unit.pattern.sub(" ", between)
+        return True, _WORD_RE.findall(between)
+
+    def as_typed(first: re.Match[str], second: re.Match[str]) -> bool:
+        # A model's code, and whom it is for, are no words of the name: "Rain V2 Men's Over Suit".
+        together, between = near(first, second)
+        return together and len(
+            [word for word in between if len(word) > 1 and word.isalpha() and word.lower() not in _AUDIENCE_FORMS and word != "and"]
+        ) <= _BETWEEN_TWO_WORDS
+
+    def turned_round(first: re.Match[str], second: re.Match[str], first_is_the_kind: bool, second_is_the_kind: bool) -> bool:
+        together, between = near(second, first)
+        words = [word for word in between if word != "and"]
+        if not together:
+            return False
+        if _IS_FOR_RE.search(text[second.end() : first.start()]):
+            return len(words) <= _AFTER_FOR
+        # Two words that only describe may change places ("Tree Bench Circular Garden Seat"). The kind's own comes first where the other ends the
+        # name, "Server Blade 2U" for a "blade server"; a "Sofa Bed Pet Friendly" is no "pet bed", and a "Cable Jumper", known to be a jumper, no
+        # "jumper cable".
+        if not first_is_the_kind and not second_is_the_kind:
+            return len(words) <= 1
+        return not words and ("and" in between or (not first_is_the_kind and not of_another_kind and _THE_NAME_GOES_ON_RE.match(text, first.end()) is None))
+
+    said = [list(unit.pattern.finditer(text)) for unit in name]
+    of_the_kind = [not kind.isdisjoint(unit.terms) for unit in name]
+    return all(
+        any(as_typed(one, other) or turned_round(one, other, of_the_kind[at], of_the_kind[at + 1]) for one in said[at] for other in said[at + 1])
+        for at in range(len(said) - 1)
+        if name[at] in asked or name[at + 1] in asked
+    )
+
+
+# The kinds of toy that have a name of their own.
+_TOYS = frozenset(
+    "toy soft_toy doll dolls_house building_blocks lego playset playhouse play_tent sandpit train_set rc_car ride_on_car jigsaw_puzzle board_game card_game".split()
+)
+
+
+def _a_guess(by_words: ProviderProductSelectionResult, units: tuple[_FilterUnit, ...], reading: ConceptReading, unexplained: tuple[str, ...]) -> bool:
+    """Is this answer of a few products only a guess: does not one of them say the name of the search, its kind's word with the words no
+    product of the kind explained, as a name?
+
+    All the words somewhere in a title name nothing: "pet bed" was answered with a sofa bed at £830 ("Pet Friendly Bamboo Design Sofa Bed"),
+    "baby hat" with a lamp, "bath toys" with a perfume ("Toy Boy Gift Set ... Bath & Shower Gel") and "desk organiser" with a dressing table,
+    each "the only product PicWise found" (1 January 2027). The other words of the search, a colour or a size, may stand anywhere; a maker's are
+    its brand, and what it makes is then no other known thing ("hugo boss jeans" was a perfume, "Hugo Jeans"); and what a thing is without ("bed no
+    mattress") is no part of its name."""
+    if by_words.matched_count > len(by_words.selected_products) or "no" in reading.product_words:
+        return False
+    kind = frozenset({*reading.concept_words, *reading.feed_terms})
+    name = tuple(unit for unit in units if unit.display in unexplained or not kind.isdisjoint(unit.terms))
+    asked = tuple(unit for unit in units if unit.display in unexplained)
+    if len(name) < 2 or not asked:
+        return False
+    the_same = {reading.concept_id, *broader_concepts(reading.concept_id or "")}
+    if the_same & {"garden_furniture", *_PIECES.values()}:
+        # A garden's chair is a chair: "Reclining Garden Chair Zero Gravity".
+        the_same |= {"garden_furniture", *_PIECES.values()}
+    for product in by_words.selected_products:
+        fields = _product_search_fields(product)
+        title, brand = fields.get("title") or "", fields.get("brand") or ""
+        kinds = {kind for kind in _product_concepts(product, fields) if not kind.startswith("__")}
+        of_another_kind = bool(kinds) and kinds.isdisjoint(the_same)
+        if reading.concept_id == "toy" and not kinds.isdisjoint(_TOYS):
+            # It is a toy, and says the word: the building set "Goat Boat" among "toy boats".
+            return False
+        if all(unit.pattern.search(brand) for unit in asked):
+            if not of_another_kind or not set(brand.split()) <= set(reading.tokens):
+                return False
+            continue
+        if any(_says_the_name(name, kind, asked, units, text, of_another_kind) for text in (title, *str(fields.get("product_type") or "").split(">"))):
+            return False
+    return True
 
 
 def _unsure_reading_selection(
@@ -4105,6 +4378,10 @@ def _unsure_reading_selection(
         min_price=min_price,
         max_price=max_price,
     )
+    # Whether it is a guess is asked of the whole answer, before the prices the visitor asked for leave some of it out.
+    whole = by_words if min_price is None and max_price is None else _select_products_by_words(
+        reading, tuple(reading.product_words), eligible, eligible_fields, safe_max=safe_max, condition_request=condition_request, shown=shown
+    )
     # Every word, or no answer: a words answer that had to drop one of them is a guess.
     # The debugging's server measure (2026-11-07) found "fire pots" answered with pen
     # pots and "desk lam" with a horse feed, "fire" and "desk" dropped (`_price_first_result`
@@ -4113,6 +4390,7 @@ def _unsure_reading_selection(
         by_words.status == "selected"
         and by_words.selected_products
         and by_words.strong_matched_count == by_words.matched_count
+        and not _a_guess(whole, units, reading, unexplained)
     ):
         return replace(
             by_words,
@@ -4602,7 +4880,7 @@ def _known_kind_counts(rows: list[tuple[ProviderProduct, dict[str, str]]]) -> di
 # A search's last word names what it is for only where one in so many of the products that say every word of it is that thing.
 _A_LINE = 4
 # A tyre's title says its maker, its line and its size, and nothing else: "pilot sport", "ice guard".
-_TOLD_BY_THEIR_LINE = frozenset({"tyres", "motorcycle_tyres"})
+_TOLD_BY_THEIR_LINE = frozenset({"tyres", "motorcycle_tyres", "quad_tyres"})
 
 
 # What a shop adds to a maker's name: "New Balance Golf", "The North Face".
@@ -5083,6 +5361,10 @@ def build_search_catalogue(
     )
 
 
+# Said of an answer found by another name of what was typed: its kind is the answer's, not the one the typed name was read as.
+ANSWERED_BY_ANOTHER_NAME = "answered_by_another_name"
+
+
 def select_provider_products_for_query(
     query: str,
     products: tuple[ProviderProduct, ...],
@@ -5153,7 +5435,7 @@ def select_provider_products_for_query(
         eligible, eligible_fields = catalogue.new_products, catalogue.new_fields
 
     if reading.understood:
-        return _select_products_for_concept(
+        answer = _select_products_for_concept(
             reading,
             eligible,
             eligible_fields,
@@ -5166,18 +5448,51 @@ def select_provider_products_for_query(
             brand=brand,
             brand_words=brand_words,
         )
-    return _select_products_by_words(
-        reading,
-        tokens,
-        eligible,
-        eligible_fields,
-        safe_max=safe_max,
-        condition_request=condition_request,
+    else:
+        answer = _select_products_by_words(
+            reading,
+            tokens,
+            eligible,
+            eligible_fields,
+            safe_max=safe_max,
+            condition_request=condition_request,
+            shown=shown,
+            min_price=min_price,
+            max_price=max_price,
+            numbers=_numbers_of_a_line(query),
+        )
+    typed, other = another_name_of(reading.query)
+    if not other:
+        return answer
+    called_so = re.compile(r"(?<!\w)" + r"[\s-]*".join(rf"{re.escape(word.removesuffix('s'))}(?:'?s)?" for word in re.split(r"[\s-]+", typed)) + r"(?!\w)", flags=re.IGNORECASE)
+
+    def wanting(given: ProviderProductSelectionResult) -> int:
+        """How far an answer is from what was typed: 0 for products that say every word, then a guess by words, then the words none says."""
+        if not given.selected_products:
+            return 99
+        a_guess = "unsure_reading_answered_by_words" in given.reason_codes and not all(called_so.search(product.title or "") for product in given.selected_products)
+        return len(given.unmatched_query_terms) or a_guess
+
+    if not wanting(answer):
+        return answer
+    # "Needle nose pliers" where no title says so: the long nose ones, as the shops call them; and the answer as typed where the other name
+    # brings none nearer ("round office table", of which there is neither a round table nor a round desk).
+    named_otherwise = select_provider_products_for_query(
+        other,
+        products,
+        max_products=max_products,
+        feed_ctx=feed_ctx,
         shown=shown,
         min_price=min_price,
         max_price=max_price,
-        numbers=_numbers_of_a_line(query),
+        catalogue=catalogue,
+        fitting_for=fitting_for,
+        brand=brand,
+        brand_words=brand_words,
     )
+    if wanting(named_otherwise) >= wanting(answer):
+        return answer
+    return replace(named_otherwise, reason_codes=(*named_otherwise.reason_codes, ANSWERED_BY_ANOTHER_NAME))
 
 
 # Per catalogue a search reads (its tuple of search fields), the places of each brand's

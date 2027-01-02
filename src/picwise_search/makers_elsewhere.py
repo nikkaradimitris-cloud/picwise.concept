@@ -54,7 +54,7 @@ _BY_THING: tuple[tuple[str, str], ...] = (
     ("necklace", "monica vinader, missoma, swarovski, astrid and miyu, abbott lyon, mejuri"),
     ("charm bracelet", "pandora, thomas sabo"),
     ("perfume", "dior, chanel, jo malone, maison margiela, byredo, le labo, diptyque, penhaligons, maison francis kurkdjian, acqua di parma, "
-                "estee lauder, elizabeth arden, molton brown, aesop"),
+                "estee lauder, elizabeth arden, molton brown, aesop, miu miu, derek lam, van cleef and arpels, jesus del pozo, eight and bob"),
     ("bicycle", "raleigh, specialized, trek, brompton, cannondale, ribble, boardman"),
     ("exercise bike", "peloton, wattbike"),
     ("treadmill", "nordictrack, bowflex"),

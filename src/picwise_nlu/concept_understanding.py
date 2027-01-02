@@ -1992,7 +1992,24 @@ _NAMED_ALIKE = {
 _A_STORAGE_ARCH_RE = re.compile(r"(?<!\w)(?:storage arch|(?:bike|storage) tent)(?!\w)", flags=re.IGNORECASE)
 # A motorcycle's tyre a shop files with the cars': "M/C", "Scooter" and a cross-ply size ("100/90 D19") say so,
 # and two of the three cheapest "19 inch tyres" were such (2026-12-26).
-_A_MOTORCYCLE_S_TYRE_RE = re.compile(r"(?<!\w)(?:m/c|scooter|\d{2,3}/\d{2,3}\s?d\s?\d{2})(?!\w)", flags=re.IGNORECASE)
+# And so does the wheel it is for, where the size is no car's, whose widths end in five ("225/35 ZR19 ... Rear wheel" is a sports car's).
+_A_MOTORCYCLE_S_TYRE_RE = re.compile(
+    r"(?<!\w)(?:m/c|scooter|\d{2,3}/\d{2,3}\s?d\s?\d{2})(?!\w)|\A(?!.*(?<!\d)\d{2}5/\d{2}).*(?<!\w)(?:front|rear) wheel(?!\w)", flags=re.IGNORECASE
+)
+# A quad's or a mower's, filed there too, by its size: two whole numbers of inches on a rim of 14 or less, "26x9.00 D14", "25x10.00-12", or any on
+# one of 12 or less. The page "Mud terrain tyres" recommended one (1 January 2027). A 4x4's says the half of an inch, "31x10.50 R15", "27x8.50
+# R14"; and "7.50x16" and "205/55x16" are a width and a rim.
+_A_QUAD_S_TYRE_RE = re.compile(r"(?<![\d./])(?:\d{2})\s?x\s?\d{1,2}(?P<half>\.\d{1,2})?\s?(?:-|[dr]|\s)\s?(?P<rim>\d{1,2})(?![\w./])", flags=re.IGNORECASE)
+
+
+def _a_quads_tyre(title: str) -> bool:
+    size = _A_QUAD_S_TYRE_RE.search(title)
+    if size is None:
+        return False
+    whole = float(size.group("half") or 0) == 0
+    return 5 < int(size.group("rim")) <= (14 if whole else 12)
+
+
 # A stool a shop files with the chairs, named so before what it has or is for, no chair in its title.
 # What stands beside a parasol, has a hole for one, or hangs from one: a table, a lounge set, a heater.
 _BESIDE_A_PARASOL_RE = re.compile(
@@ -2090,6 +2107,8 @@ def annotate_product_concepts(product_type: str, category: str, title: str) -> f
         return frozenset({UNCERTAIN_MARKER})
     if "tyres" in kinds and "motorcycle_tyres" not in kinds and _A_MOTORCYCLE_S_TYRE_RE.search(title):
         kinds = kinds - {"tyres"} | {"motorcycle_tyres"}
+    if kinds & {"tyres", "motorcycle_tyres"} and _a_quads_tyre(title):
+        kinds = kinds - {"tyres", "motorcycle_tyres"} | {"quad_tyres"}
     if kinds == {"chair"} and _A_STOOL_RE.match(title):
         kinds = frozenset({"stool"})
     return _with_context_markers(_as_its_title_says(kinds, as_written), category, title, product_type)
@@ -2113,7 +2132,10 @@ def _told_apart(*rows: tuple[str, str, str]) -> tuple[tuple[str, re.Pattern[str]
 
 
 # Two things on one shelf that a title tells apart: the kind it was read as, the words, and what it is ("" where no kind here is it;
-# with "+", what it is besides).
+# `_NONE_KNOWN` where it is a thing of another name, still found by its words; with "+", what it is besides).
+_NONE_KNOWN = "-"
+# What turns by a motor or by air; "1000V" is what a hand is kept from.
+_DRIVEN = r"cordless|brushless|air|pneumatic|(?:3\.6|7\.2|10\.8|12|14\.4|18|20|24|36|40|54|60)v"
 # From the quality meter's wrong cards of the week to 28 December 2026.
 _TOLD_APART = _told_apart(
     # "Bell Birthstone Pendant Charm", 24 of them among the cheapest of "necklace"; "Bow Hoop Earrings - Charms Only (No Hoops)".
@@ -2138,6 +2160,10 @@ _TOLD_APART = _told_apart(
     ("fan", r"(?<!\w)(?:diffuseair|dispenser fan)(?!\w)", ""),
     ("water_heater", r"(?<!\w)(?:hydor|aquarium)(?!\w)", ""),
     ("ip_phone", r"(?<!\w)base stations?(?!\w)", ""),
+    # What a shop of plush toys files with them: "Talia The Plush Bunny White Stainless Steel Water Bottle", 13 of the 125 soft toys (1 January 2027).
+    ("soft_toy", r"(?<!\w)hot[- ]water bottles?(?!\w)", "hot_water_bottle"),
+    ("soft_toy", r"(?<!\w)bottle bags?(?!\w)", ""),
+    ("soft_toy", r"(?<!\w)water bottles?(?!\w)", "water_bottle"),
     # A game's pieces, 84 of them the cheapest "toys" of all.
     ("toy", r"\A(?!.*(?<!\w)dolls?(?!\w)).*(?<!\w)miniatures?(?!\w)", "tabletop_miniature"),
     # What a shop files with its cameras and its jackets: "video doorbell" and "rain jacket" found none of theirs (30 December 2026).
@@ -2147,6 +2173,43 @@ _TOLD_APART = _told_apart(
     ("cookware", r"(?<!\w)utensils?(?!\w)", ""),
     # On a shelf of steam cleaners by a mistake of its reading: a tool for the skin.
     ("steam_mop", r"\A(?!.*(?:steam|mop|clean))", ""),
+    # What a shop files with its spanners and turns no nut by a hand alone, 130 of the 346 of the page "Spanners" (1 January 2027; the kinds
+    # its other wrenches have of their own: `product_concepts`).
+    ("spanner", r"(?<!\w)high[- ]torque wrench(?!\w)", "impact_wrench"),
+    ("spanner", r"(?<!\w)impact driver ?/ ?wrench(?!\w)", "impact_driver"),
+    ("spanner", rf"(?<!\w)(?:{_DRIVEN}).*(?<!\w)ratchet(?:ing)? (?:wrench|spanner)(?!\w)", "cordless_ratchet"),
+    ("ratchet", r"(?<!\w)torque wrench set(?!\w)", "torque_wrench"),
+    ("ratchet", rf"(?<!\w)(?:{_DRIVEN})(?!\w)", "cordless_ratchet"),
+    ("spanner", r"(?<!\w)torque handles?(?!\w)", "torque_wrench"),
+    ("spanner", r"(?<!\w)(?:torque multipliers?|shear wrench)(?!\w)", _NONE_KNOWN),
+    ("spanner", r"(?<!\w)filter (?:\w+ ){1,2}wrench(?!\w)", "oil_filter_wrench"),
+    ("spanner", r"(?<!\w)basin (?:\w+ )wrench(?!\w)", "basin_wrench"),
+    ("spanner", r"(?<!\w)tap wrench(?!\w)", "tap_wrench"),
+    # What holds trousers up, by the cut of its back.
+    ("joint_support", r"(?<!\w)(?:[xyh][- ]back|trouser|clip[- ]on) braces(?!\w)", "trouser_braces"),
+    # A sofa with its chaise among the chairs; what stands tall, or shows through glass, among the sideboards.
+    ("chair", r"(?<!\w)sofa (?:and|&) chaise(?!\w)", "sofa"),
+    ("sideboard", r"\A(?!.*(?<!\w)sideboards?(?!\w)).*(?<!\w)tall cabinets?(?!\w)", "storage_cabinet"),
+    ("sideboard", r"\A(?!.*(?<!\w)sideboards?(?!\w)).*(?<!\w)cabinets? with glazed doors?(?!\w)", "display_cabinet"),
+    # Made for a caravan, a boat or a lorry's cab, or cut to a shape of one's own: 700 of the 1,863 mattresses, and the Recommended of the pages
+    # "Super king mattresses" and "Reflex foam mattresses" ("Cut Out Gradual Curve Corner - Any Size up to Super King"). Said of the mattress
+    # itself, before its name: one "ideal for bunks, caravans and guest beds" is anybody's, and a fire truck is a child's bed.
+    ("mattress", r"(?<!\w)(?:caravans?|motorhomes?|camper ?vans?|boats?|lorr(?:y|ies)|(?<!fire )trucks?)(?! beds?(?!\w))(?!\w)(?:[^\w|]+[\w\"]+){0,7}?[^\w|]+mattress(?:es)?(?!\w)(?! (?:toppers?|protectors?|covers?|pads?))"
+                 r"|(?<!\w)(?:any size up to|cut ?outs?|corner cut off)(?!\w)", "caravan_mattress"),
+    ("chair", r"(?<!\w)chaises?(?= - |\s*\Z)", "chaise_longue"),
+    # A light on a shelf of chairs: "600x600 Backlit Ceiling Panel 28W 3000K".
+    ("chair", r"(?<!\w)ceiling panels?(?!\w)", "lamp"),
+    # What holds a car's door while it is painted, filed with the guns that dry it.
+    ("heat_gun", r"(?<!\w)panel stands?(?!\w)", _NONE_KNOWN),
+    # A wheel for racing by its maker's name of it ("G29 Driving Force"), filed with the controllers of a few pounds; not what is for one.
+    ("game_controller", r"\A(?!.*(?<!\w)(?:bags?|cases?|covers?|seats?|cockpits?|stands?|mounts?|plates?|for)(?!\w))"
+                        r".*(?<!\w)(?:rac(?:e|ing) wheels?|formula wheel|driving force|racing (?:simulator|system)|wheel (?:and|&) pedals?)(?!\w)", "racing_wheel"),
+    ("jigsaw_puzzle", r"(?<!\w)(?:four in a row|connect 4)(?!\w)", "board_game"),
+    ("jigsaw_puzzle", r"(?<!\w)(?:dvd|blu-?ray)(?!\w)", ""),
+    # A computer without its memory and its disk, the three cheapest of the page "Desktop PCs".
+    ("desktop_pc", r"(?<!\w)barebones?(?!\w)", "barebone_pc"),
+    # A box for a garden's tools is nothing to sit on or eat at; a bench with one under its seat is.
+    ("garden_furniture", r"\A(?!.*(?<!\w)(?:bench|seat(?:er|ing)?|sofa|table|chair|stool)(?!\w)).*(?<!\w)garden storage (?:\w+ )?box(?!\w)", _NONE_KNOWN),
 )
 _A_LEGO_SET_RE = re.compile(r"\s*lego\s+(?!compatible)", flags=re.IGNORECASE)
 
@@ -2165,6 +2228,8 @@ def _as_its_title_says(kinds: frozenset[str], title: str) -> frozenset[str]:
         return (kinds - {"game_controller"}) | {"flight_stick"}
     said = next((kind for among, words, kind in _TOLD_APART if among in kinds and words.search(title)), None)
     if said is not None:
+        if said == _NONE_KNOWN:
+            return frozenset()
         told = frozenset(broader_concepts(said.rstrip("+"))) if said else frozenset({UNCERTAIN_MARKER})
         return kinds | told if said.endswith("+") else told
     if "jacket" in kinds and re.search(r"(?<!\w)crew(?:[- ]?neck)? fleece(?!\w)", title, flags=re.IGNORECASE):
@@ -4527,6 +4592,12 @@ def _names_a_kind(text: str) -> bool:
     return any(not span.weak for span in _concepts_in_text(text))
 
 
+def _last_kind_named(text: str) -> str:
+    """The kind the last name in a text is of: "torque wrench" a torque wrench, "wrench" a spanner; "" for none."""
+    spans = [span for span in _concepts_in_text(text) if not span.weak]
+    return str(max(spans, key=lambda span: (span.end, -span.start)).concept_id) if spans else ""
+
+
 def _one_for_another_named(query: str) -> str:
     """A normalised search of one thing for another in the order shops name it: a "stand for tv" is a "tv stand", a "rack for shoes" a "shoe
     rack", a "strap for apple watch" an "apple watch strap", none of them a television, a pair of shoes or a watch. What is named by
@@ -4536,6 +4607,10 @@ def _one_for_another_named(query: str) -> str:
         return query
     said, thing, whose = match.group("said"), match.group("thing"), match.group("whose").split()
     if thing in _NO_THING:
+        return query
+    named, alone = _last_kind_named(f"{said}{thing}"), _last_kind_named(thing)
+    if named and alone and named != alone:
+        # "Torque wrench for wheel nuts": its own name says which wrench it is, whatever it is for.
         return query
     one = english_other_number(whose[-1]) or ""
     if len(one) >= len(whose[-1]):
@@ -4563,6 +4638,11 @@ _PHONE_WORDS = frozenset({"phone", "phones", "mobile", "smartphone", "smartphone
 _LIGHTS_OF_A_ROOM_RE = re.compile(
     r"(?<!\w)(?:lights?|lighting) for (?:the |my |a )?(bedroom|living room|dining room|kitchen|bathroom|hallway|garden)s?$"
 )
+_MADE_OR_SHAPED = (
+    "wooden|wood|hardwood|softwood|teak|oak|pine|acacia|eucalyptus|bamboo|metal|steel|aluminium|cast iron|wrought iron|iron|rattan|wicker|plastic|resin|stone|concrete|glass"
+    "|black|white|cream|grey|gray|green|brown|blue|small|large|long|narrow|round|circular|square|rectangular|oval|curved|folding|foldable|stacking|stackable|rocking|reclining"
+    "|rustic|vintage|[2-8] ?seat(?:er)?|(?:two|three|four|six) seat(?:er)?"
+)
 _SAID_IN_OTHER_WORDS = tuple(
     (re.compile(rf"(?<!\w){typed}(?!\w)"), said)
     for typed, said in (
@@ -4584,6 +4664,9 @@ _SAID_IN_OTHER_WORDS = tuple(
             r"((?:tables?|sofas?|sets?|couch|bench|furniture)) (?:for|that seats?|seats?)(?: up to)? (\d{1,2}|two|four|six|eight|ten)"
             r"(?: people| persons?| adults| seats?)?(?! ?(?:years?|yrs?|months?|days?|x|in|cm|mm|inch|cars?))", r"\1 \2 seater",
         ),
+        # A mattress is a bed's: "single bed mattress" showed what says "Starlight Beds", a double. A "cot bed" is a size, and a "sofa bed" another bed.
+        (r"(single|double|king|queen|emperor|sized?|bunk|divan|ottoman|\dft\d?) beds? (mattress(?:es)?)", r"\1 \2"),
+        (r"\Abeds? (mattress(?:es)?)", r"\1"),
         # What a walker or a golfer calls "my waterproofs"; the one word alone describes ("waterproof speaker").
         ("waterproofs", "waterproof jacket"),
         # One thing by two names: a "sleeper chair" and a "pull out sofa" are sofa beds, "bathing suit" a swimsuit, "board shorts" swim shorts,
@@ -4594,6 +4677,9 @@ _SAID_IN_OTHER_WORDS = tuple(
         (r"hi(?:gh)? tops?(?: (?:trainers?|shoes?|sneakers?))?(?= |\Z)", "high top trainers"),
         (r"patio (?:lights?|lighting)", "outdoor lights"),
         (r"patio (tables?|chairs?|benches|bench|furniture)", r"garden \1"),
+        # "Garden cast iron bench", "outdoor folding chair": what it is made of or its shape, said between.
+        (rf"(garden|outdoor) ((?:(?:{_MADE_OR_SHAPED}) )+)(bench(?:es)?|chairs?|tables?|sofas?)(?= with | for |\Z)", r"\2\1 \3"),
+        (r"(garden|outdoor) ((?:corner|memorial|picnic|storage) )(bench(?:es)?)(?= with | for |\Z)", r"\2\1 \3"),
         (r"(?:3|three) piece suites?", "sofa set"),
         (r"cardis?", "cardigan"),
         # Combats are cargo trousers, a "standard lamp" stands on the floor, an "occasional table" at the side; a "wardrobe light" is a light.
@@ -4614,13 +4700,42 @@ _SAID_IN_OTHER_WORDS = tuple(
         (r"mattress pads?", "mattress topper"),
         (r"(?:board|swimming) shorts", "swim shorts"),
         (r"work bench(es)?", r"workbench\1"),
+        # Names the shops' lists go by and no title says: "flash memory cards", "computer processors". A processor, a board or a graphics card goes
+        # into nothing but a computer.
+        (r"jigsaw tools?", "jigsaw"),
+        (r"(?:computer|desktop|pc) (processors?|motherboards?|graphics cards?|servers?)", r"\1"),
+        (r"computer power suppl(y|ies)", r"pc power suppl\1"),
+        (r"flash (memory cards?)", r"\1"),
     )
 )
+# Another name of the same thing, tried only where no product says the one typed (`select_provider_products_for_query`): a shop's "Needle Nose
+# Pliers", "White Office Table" and "Turtle Neck Jumper" are what was asked for, and where none is called so the long nose ones are, the desks and
+# the roll necks. A router with "tool" after it cuts wood, the top a golfer wears is a polo shirt, and whose kit it is says nothing of what is in it.
+_ANOTHER_NAME = (
+    (re.compile(r"(?<!\w)router tools?\Z"), "wood router"),
+    (re.compile(r"(?<!\w)needle[- ]?nosed? (pliers?)(?!\w)"), r"long nose \1"),
+    (re.compile(r"(?<!\w)office tables?\Z"), "office desk"),
+    (re.compile(r"(?<!\w)golf tops?(?= for |\Z)"), "golf polo shirt"),
+    (re.compile(r"(?<!\w)food grinders?\Z"), "food processor"),
+    (re.compile(r"\A(?:turtle ?necks?|roll necks)\Z"), "roll neck"),
+    (re.compile(r"\A(?:mechanic(?: ?'?s)?|home|household|diy|basic|starter) tool (?:kits?|sets?)\Z"), "tool kit"),
+)
+
+
+def another_name_of(query: str) -> tuple[str, str]:
+    """The name in a search whose thing has another one, and the search by that other ("needle nose pliers", "long nose pliers"); ("", "") where
+    there is none."""
+    asked = " ".join(normalize_understanding_text(query).split())
+    for typed, said in _ANOTHER_NAME:
+        found = typed.search(asked)
+        if found is not None:
+            return found.group(0), typed.sub(said, asked)
+    return "", ""
+
+
 # What a whole search says in another word than its kind's name; in a longer one the word may say anything ("light grey").
 _WHOLE_SEARCHES = {
     "light": "lamp", "lights": "lamps", "lighting": "lamps", "weights": "dumbbells", "free weights": "dumbbells", "wedge": "golf wedge", "runners": "running shoes",
-    # What a shop calls a "Roll Neck", a jumper or a top.
-    "turtle neck": "roll neck", "turtle necks": "roll neck", "turtleneck": "roll neck", "turtlenecks": "roll neck", "roll necks": "roll neck",
 }
 
 
@@ -4697,6 +4812,64 @@ def _kind_its_maker_says(concept_id: str, tokens: tuple[str, ...]) -> str:
     return concept_id
 
 
+# "Tyres 17", "size 18 tyres", "winter tyres r16": a car's rim, its inches left out.
+_A_RIM_RE = re.compile(r"r?(1[2-9]|2[0-4])")
+# What makes of such a number a count, a plate's year, a charge, a speed: "12 volt", "22 reg", "pack of 12".
+_NO_RIM_AFTER = frozenset(
+    """
+    x inch inches in plate reg ply mph psi bar mm cm oz kg tonne tonnes ton tons volt volts v watt watts w amp amps ah pc pcs piece pieces pack packs
+    hour hours hr hrs day days week weeks month months year years percent wheeler
+    """.split()
+)
+# "4.00-18", "25x10-12", "205/55 16": the rim stands in a size already. A "4x4" is a car.
+_A_SIZE_BEGUN_RE = re.compile(r"\d[./]\d|\d\dx\d|\dx\d\d")
+_NO_RIM_BEFORE = frozenset("of x pack packs under over below above than".split())
+# What rolls on wheels of its own sizes.
+_ON_OTHER_WHEELS = _MOTORCYCLE_WORDS | frozenset(
+    """
+    bikes bicycle bicycles bmx mtb cycle cycles cycling pushchair pushchairs pram prams buggy stroller wheelchair wheelchairs mobility trolley barrow
+    wheelbarrow mower mowers lawnmower tractor tractors kart karts karting cart quad quads atv atvs utv trike
+    """.split()
+)
+# The short words a rim may follow. Any other of three letters or fewer is half of a model's name: "Nankang NS-20", "Pirelli MT-21".
+_SHORT_BEFORE_A_RIM = frozenset("kia bmw vw mg gti gtd gts tt ka rio up zs hs van suv ev car mud ice all the my new for in".split())
+
+
+# Who makes what is ridden, and no car, and what is ridden on it: "yamaha tyres" showed a car's.
+_OF_A_MOTORCYCLE = frozenset("yamaha kawasaki ducati vespa harley ktm aprilia piaggio lambretta motocross supermoto trials".split())
+
+
+def _with_the_motorcycle_meant(query: str) -> str:
+    words = query.split()
+    tyre = next((place for place, word in enumerate(words) if word in _TYRE_WORDS), None)
+    if tyre is None or _OF_A_MOTORCYCLE.isdisjoint(words) or not _ON_OTHER_WHEELS.isdisjoint(words):
+        return query
+    return " ".join([*words[:tyre], "motorcycle", *words[tyre:]])
+
+
+def _with_its_rim_in_inches(query: str) -> str:
+    """The search with the rim of the tyre it asks for in inches, as the titles say it: "tyres 17" showed every tyre (1 January 2027)."""
+    words = query.split()
+    tyre = max((place for place, word in enumerate(words) if word in _TYRE_WORDS), default=None)
+    rims = [place for place, word in enumerate(words) if _A_RIM_RE.fullmatch(word)]
+    if tyre is None or len(rims) != 1 or not _ON_OTHER_WHEELS.isdisjoint(words) or _A_SIZE_BEGUN_RE.search(query):
+        return query
+    place = start = rims[0]
+    if place and words[place - 1] in ("size", "r"):
+        start -= 1
+    before, after = words[start - 1] if start else "", words[place + 1] if place + 1 < len(words) else ""
+    # "Tyre inflator 12", "tyre valve caps": what is for a tyre has numbers of its own.
+    itself = words[tyre] in ("tyres", "tires") or tyre == len(words) - 1 or start == tyre + 1
+    named = start == place and before.isalpha() and len(before) <= 3 and before not in _SHORT_BEFORE_A_RIM
+    # A second number leaves it open which is the rim, but a count ("4 tyres 17") and a car's name ("fiat 500 tyres 16").
+    others = [int(word) for other, word in enumerate(words) if other != place and word.isdigit()]
+    if not itself or named or before in _NO_RIM_BEFORE or after in _NO_RIM_AFTER or any(
+        number > 8 and not (number > 99 and start == tyre + 1) for number in others
+    ):
+        return query
+    return " ".join([*words[:start], words[place].lstrip("r"), "inch", *words[place + 1:]])
+
+
 def _search_with_tyre_size(query: str) -> str:
     """A search with its tyre size written the one way and the tyre named: "205 55 16" asks for
     "205/55r16 tyres", "tyres 120/70 zr17" for "motorcycle tyres 120/70r17". Three numbers that say
@@ -4705,7 +4878,7 @@ def _search_with_tyre_size(query: str) -> str:
     match = _TYRE_SIZE_RE.search(query)
     size = _tyre_size_of(match) if match else ""
     if not size:
-        return query
+        return _with_its_rim_in_inches(_with_the_motorcycle_meant(query))
     before, after = query[: match.start()].strip(), query[match.end():].strip()
     words = f"{before} {after}".split()
     named = [word for word in words if word in _TYRE_WORDS]

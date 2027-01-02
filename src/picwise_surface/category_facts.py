@@ -144,6 +144,14 @@ class CategoryFacts:
     down: int = 0
     up: int = 0
     noted: int = 0
+    # Of its products, those listed a month ago too: how many, what they cost together then and now, in pence, how many of them cost the same and how
+    # many less, and the two prices of the one that moved most.
+    stood: int = 0
+    stood_then: int = 0
+    stood_now: int = 0
+    kept: int = 0
+    cheaper: int = 0
+    most: tuple[int, int] = (0, 0)
     falls: tuple[Listed, ...] = ()
     listed: tuple[Listed, ...] = ()
     # What the page's products cost by the fact its kind is chosen by ("memory": 8GB, 16GB, 32GB).
@@ -278,6 +286,12 @@ def _owned(shops: Iterable[ShopLine]) -> tuple[tuple[str, tuple[str, ...]], ...]
     return tuple(sorted(((name, tuple(names)) for name, names in held.items() if len(names) > 1), key=lambda pair: -len(pair[1])))
 
 
+def _then_and_now(note: Any, currency: str, amount: float) -> list[tuple[int, int]]:
+    """What a product cost a month ago and what it costs tonight, in pence, of its price history; nothing for one that was not listed then."""
+    then, now = getattr(note, "then_pence", None), round(100 * amount)
+    return [(then or now, now)] if then is not None and (currency or "GBP") == "GBP" and now > 0 else []
+
+
 def work_out_page(
     page: CategoryPage,
     *,
@@ -300,6 +314,7 @@ def work_out_page(
     made: list[tuple[str, str, float]] = []
     rows: list[Listed] = []
     down = up = noted = 0
+    stood: list[tuple[int, int]] = []
     changed: date | None = None
     for product in tuple(answer.provider_feed_selected_products) + tuple(answer.provider_feed_more_products or ()):
         if not _feed_product_dict_complete(product) or _provider_feed_product_blocks_ui(product):
@@ -317,6 +332,7 @@ def work_out_page(
             up += note.kind == UP
             if note.kind == DOWN:
                 fall, since = int(note.change_pence), note.since
+            stood += _then_and_now(note, currency, amount)
             if note.runs:
                 # The night its price of today began: the night it came, for a product new to the shop's list.
                 changed = max(changed or note.runs[-1].start, note.runs[-1].start)
@@ -358,7 +374,7 @@ def work_out_page(
         key=lambda row: (-row.fall_pence / (row.fall_pence + 100 * row.amount), row.amount),
     )
     grouped_by, groups = groups_by_fact(said, kind)
-    loads, speeds, mark = marks_of(title for title, _price in said) if kind in {"tyres", "motorcycle_tyres"} else ((), (), "")
+    loads, speeds, mark = marks_of(title for title, _price in said) if kind in {"tyres", "motorcycle_tyres", "quad_tyres"} else ((), (), "")
     owned = _owned(shops)
     return CategoryFacts(
         slug=page.slug,
@@ -383,6 +399,12 @@ def work_out_page(
         down=down,
         up=up,
         noted=noted,
+        stood=len(stood),
+        stood_then=sum(then for then, _now in stood),
+        stood_now=sum(now for _then, now in stood),
+        kept=sum(then == now for then, now in stood),
+        cheaper=sum(now < then for then, now in stood),
+        most=max(stood, key=lambda pair: abs(pair[1] - pair[0]), default=(0, 0)),
         falls=tuple(falls[:FALLS]),
         listed=tuple(rows[:LISTED]),
         with_notes=notes is not None,

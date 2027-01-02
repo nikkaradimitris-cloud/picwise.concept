@@ -148,7 +148,7 @@ def golf_kind(product_type: str, category: str, lead: str, names_another: Callab
 # --- Tools: a title -----------------------------------------------------------------------------------------------------
 
 # A ratchet by itself, not the wrench, the strap or the screwdriver that has one.
-_A_RATCHET = r"ratchets?(?! (?:handles?|wrench(?:es)?|spanners?|ring|combination|straps?|screwdrivers?|podger|adaptors?|socket))"
+_A_RATCHET = r"(?<!cordless )(?<!air )(?<!power )(?<!pneumatic )ratchets?(?! (?:handles?|wrench(?:es)?|spanners?|ring|combination|straps?|screwdrivers?|podger|adaptors?|socket))"
 # On these shelves of Google's a title's own word says a tool that the vocabulary names with one word more.
 _ON_ITS_SHELF = {
     "taps & dies": ((r"taps?(?= and (?:split )?dies?(?!\w))", "tap"), (r"(?<!thread )taps?(?! (?:and|wrench))", "thread tap")),

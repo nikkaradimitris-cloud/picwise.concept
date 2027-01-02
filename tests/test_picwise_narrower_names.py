@@ -103,7 +103,8 @@ class NarrowerNameTests(_AskMixin, unittest.TestCase):
         self.assertEqual(narrower_name_words("lamp", "pendant lights"), ("pendant",))
         self.assertEqual(narrower_name_words("lamp", "lamps"), ())
         self.assertEqual(narrower_name_words("spanner", "wrench"), ())
-        self.assertEqual(narrower_name_words("spanner", "torque wrench"), ("torque",))
+        # A torque wrench has been a kind of its own since 1 January 2027: its name says no less of it.
+        self.assertEqual(narrower_name_words("strap_wrench", "chain wrench"), ("chain",))
         # A letter off, as a search may type it.
         self.assertEqual(narrower_name_words("lamp", "chandelir"), ("chandelier",))
         self.assertEqual(narrower_name_words("kettle", "kettle"), ())

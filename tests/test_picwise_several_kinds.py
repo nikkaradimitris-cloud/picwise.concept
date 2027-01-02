@@ -225,6 +225,25 @@ class SeveralKindsTests(_FeedMixin, unittest.TestCase):
             with self.subTest(query=query):
                 self.assertFalse(resolve_live_search(query).provider_feed_selected_products)
 
+    def test_a_gift_set_of_a_house_that_has_none_is_its_perfume(self) -> None:
+        # "Gucci gift set" ended on "No products found" beside sixteen of its perfumes and 172 gift sets of other houses (1 January 2027).
+        self._serve([
+            *({**_row(310 + i, f"Fixturon {name} Eau de Parfum {size}ml Spray", "Perfume", 40 + i), "brand": "Fixturon"} for i, (name, size) in enumerate((("Ada", 30), ("Bo", 50), ("Cy", 75), ("Di", 100)))),
+            *({**_row(320 + i, f"Sampleworks {name} Gift Set 50ml EDT + 100ml Shower Gel", "Perfume Gift Sets", 30 + i), "brand": "Sampleworks"} for i, name in enumerate(("Ed", "Fay", "Gus"))),
+            *_kettles(),
+        ])
+        for query, word in (("fixturon gift set", "Fixturon"), ("Fixturon Gift Sets", "Fixturon"), ("sampleworks gift set", "Sampleworks")):
+            with self.subTest(query=query):
+                found = resolve_live_search(query)
+                titles = [str(product.get("title")) for product in found.provider_feed_selected_products]
+                self.assertTrue(titles and all(word in title for title in titles), titles)
+                self.assertEqual(found.display_query, query)
+        self.assertIn("could not match: gift", _text(_call("/search", {"q": "fixturon gift set"})))
+        # A perfume's own name is no house: "tea gift set" was answered with a Green Tea, "candy gift set" with a Candy.
+        for query in ("zorvex gift set", "kettle gift set", "ada gift set", "bo gift sets"):
+            with self.subTest(query=query):
+                self.assertFalse(any("Eau de" in str(product.get("title")) for product in resolve_live_search(query).provider_feed_selected_products))
+
     def test_what_a_knife_is_called_by_names_no_other_thing(self) -> None:
         # "Snap off knife" and "retractable knife" are utility knives since this branch, and "snap on drill" had lost its 146 drills to it (look 206).
         self._serve(_kettles())
@@ -408,6 +427,15 @@ class SeveralKindsTests(_FeedMixin, unittest.TestCase):
         answer(None)
         self.assertEqual(asked, ["bed", "sofa", "lamp"])
 
+    def test_an_answer_by_another_name_carries_its_own_kinds_links(self) -> None:
+        # "Office table" showed the desks and, under them, "Browse tables: dining tables, coffee tables"; "router tool" the network's.
+        self._serve([
+            {**_row(330, "Fixturon White Office Desk 120cm", "Desks", 90), "category": "Furniture > Office Furniture > Desks"}, {**_row(331, "Fixturon Oak Dining Table", "Dining Tables", 190), "category": "Furniture > Tables"}, *_kettles(),
+        ])
+        found = resolve_live_search("office table")
+        self.assertEqual(([product.get("title") for product in found.provider_feed_selected_products], found.understood_concept_id), (["Fixturon White Office Desk 120cm"], "desk"))
+        self.assertEqual(resolve_live_search("dining table").understood_concept_id, "table")
+
     def test_another_name_of_a_general_word_finds_what_is_kept(self) -> None:
         asked: list[str] = []
 
@@ -447,6 +475,12 @@ class SeveralKindsTests(_FeedMixin, unittest.TestCase):
         for query in ("garden chair", "office chair", "leather furniture", "tools 2000", "tv", "", "mens", "storage box", "adidas sportswear", "shoe storage"):
             with self.subTest(query=query):
                 self.assertIsNone(general_search(query))
+
+    def test_a_phone_is_first_a_smartphone_and_a_mobile_phone_the_basic_one(self) -> None:
+        for query in ("phone", "phones", "Phone"):
+            self.assertEqual(general_search(query).searches[:2], ("smartphone", "mobile phone"))
+        for query in ("mobile phone", "phone case", "doro phone"):
+            self.assertIsNone(general_search(query), query)
 
 
 if __name__ == "__main__":

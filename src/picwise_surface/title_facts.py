@@ -169,6 +169,8 @@ _tyre_size = _found(
     r"(?<!\d)(\d{3})\s?/\s?(\d{2})\s*(?:Z?R|-)\s*(\d{2})(C?)(?!\d)", lambda found: Fact(f"{found.group(1)}/{found.group(2)} R{found.group(3)}{found.group(4).upper()}")
 )
 _tyre_load = _found(r"R\s?\d{2}C?\s*\(?\s*(\d{2,3}(?:/\d{2,3})?\s?[HJ-NP-WYZ])(?![A-Za-z\d])", lambda found: Fact(f"load and speed {found.group(1).replace(' ', '').upper()}"))
+# The year it was made, as its "DOT" mark says it: the cheapest 19 inch tyre of 1 January 2027, a third of the price of its size, was of 2022.
+_tyre_year = _found(r"(?<![A-Za-z])DOT\W{0,2}(20[12]\d)(?!\d)", lambda found: Fact(f"made in {found.group(1)}"))
 _tyre_kind = _found(r"(?<!\w)(run[\s-]?flat|all[\s-]season|winter)(?!\w)", lambda found: Fact({"r": "Run flat", "a": "All season", "w": "Winter"}[found.group(1)[0].lower()]))
 
 
@@ -363,7 +365,7 @@ _FACTS: dict[str, tuple[Callable[[str], Fact | None], ...]] = {
     "access_point": (_wifi, _bands),
     "network_switch": (_ports, _poe),
     "motherboard": (_socket, _board, _ddr),
-    "tyres": (_tyre_size, _tyre_load, _tyre_kind),
+    "tyres": (_tyre_size, _tyre_load, _tyre_year, _tyre_kind),
     "mattress": (_bed_size, _depth, _firmness, _filling),
     "perfume": (_millilitres, _scent),
     "eau_de_parfum": (_millilitres,),
@@ -387,8 +389,10 @@ _FACTS: dict[str, tuple[Callable[[str], Fact | None], ...]] = {
     "screwdriver": (_pieces,),
     "screwdriver_set": (_pieces,),
     "spanner": (_pieces, _drives),
+    "torque_wrench": (_pieces, _drives),
     "socket_set": (_pieces, _drives),
     "ratchet": (_drives, _volts),
+    "cordless_ratchet": (_drives, _volts),
     "pliers": (_pieces,),
     "golf_driver": (_loft, _flex, _hand),
     "fairway_wood": (_numbered_club("wood"), _flex, _hand),
@@ -439,8 +443,7 @@ LEADING: dict[str, Leading] = {
     "air_compressor": Leading("tank", _tank),
     "socket_set": Leading("drive", _one_drive, " drive"),
     "ratchet": Leading("drive", _one_drive, " drive"),
-    # A torque wrench is a spanner to the site's search; most spanners say no drive, and their page has no such table.
-    "spanner": Leading("drive", _one_drive, " drive"),
+    "torque_wrench": Leading("drive", _one_drive, " drive"),
     "golf_driver": Leading("loft", _loft, " loft"),
     "fairway_wood": Leading("number", _club_number("wood")),
     "golf_hybrid": Leading("number", _club_number("hybrid")),

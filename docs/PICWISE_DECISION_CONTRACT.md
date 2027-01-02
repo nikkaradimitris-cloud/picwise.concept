@@ -498,8 +498,10 @@ The owner dropped ratings: two real feeds, about fifteen shops, and not one rati
 sales figure between them. In their place:
 
 1. only the kind of product asked for ("laptop" shows laptops, not their accessories).
-   "smartphone" shows smartphones; "mobile phone", "phone" and «κινητό» the other
-   mobile phones, basic, flip and big-button (owner, 2026-10-16)
+   "smartphone" shows smartphones; "mobile phone" and «κινητό» the other
+   mobile phones, basic, flip and big-button (owner, 2026-10-16). "Phone" alone asks
+   which: the smartphones first, then the others (the general manager, 2027-01-03,
+   asked of the owner on 2026-12-27 and seven days without an answer)
 2. never a product the feed says is out of stock, with the feed refreshed daily. The
    feed's word is trusted; no shop page is checked (owner, 2026-10-16)
 3. the products must carry title, price, image, description, link and availability, as
@@ -690,8 +692,8 @@ shop's title or type gains only the names that can say nothing else.
    and 4 chairs" with four, whatever their colour; "bed and mattress" a bed with its mattress, and one titled "No
    Mattress" is none. "Dining set" is such a table. A garden's sets keep their own names.
 4. **A maker says which of two kinds is meant**: "samsung phone", "google pixel phone" and "sim free phone" ask for a
-   smartphone, "samsung watch" for a smartwatch. "Phone" and "mobile phone" by themselves show the basic phones, as the
-   owner ruled on 2026-10-16.
+   smartphone, "samsung watch" for a smartwatch. "Mobile phone" by itself shows the basic phones, as the owner ruled on
+   2026-10-16; "phone" by itself is a general word since 2027-01-03: the smartphones first, and the page asks which.
 5. **Other names of the same thing**: "home phone" is a cordless phone, "drawers" a chest of drawers, "computer table" a
    desk, "tv bench" a TV stand, "running machine" a treadmill, "hand weights" dumbbells, "aftershave" a perfume for men,
    "chaise longue" a chair; "coat rack", "shoe cabinet", "projector screen", "gazebo", "grow tent", "display cabinet",
@@ -983,9 +985,32 @@ could not ask well, "vitamins" showed perfume, and "quilt cover" and "car cover"
     "kids games", with no age. A toy "for girls" is none for a boy, nor the other way round; what is made in a child's size beside the grown-ups' (a bike, a
     scooter, a helmet, a life jacket) is a child's by its own words, or it is no answer to "kids bike". An animal's age ("dog coat for 2 year old"), a
     drink's, a car's ("tyres for 5 year old car"), an anniversary's, a size ("football kit age 9-10") and a number of players are no child's.
+52. **A few products that never say the name are no answer** (`_a_guess`): where a word of the search says another thing than its kind ("pet bed", "bath toys",
+    "desk organiser"), the products that hold every word are shown, when they are so few that the page holds them all, only if one of them says the kind's word
+    and that word as one name: two words apart at the most, the one "for" the other ("Battery for Makita Drill"), or turned round where the other word ends the
+    name ("Server Blade 2U", never "Sofa Bed Pet Friendly"). "Pet bed" had been answered with one sofa bed, "Pet Friendly Bamboo Design", at £830. A word that
+    says which of a kind and is another thing's name too ("mallet putter", "pencil skirt", "sun hat") stops nothing: the kind is shown, and the note
+    (`_SAID_OF_A_KIND`). A thing's other name ("office table" for a desk, "needle nose" for long nose pliers, "turtle neck" for a roll neck) is tried only where
+    what was typed finds nothing that says it whole, and taken only where it brings something nearer (`another_name_of`). A search for an outdoor or garden
+    table, chair, bench or sofa is the garden's, its make and shape said anywhere ("garden cast iron bench"), and is answered by the garden's furniture that is
+    one and by the house's whose own title or shop's list says garden, outdoor or patio (`_the_gardens_pieces`; "Home & Garden" says neither, and a camper's or
+    a child's is shown only when asked for); these keep their kind, and "folding table" still finds them. "Outdoor bench" had opened with hallway benches. The gift set of a house that sells none is its perfume, with the note (`its_perfume_for_a_gift`);
+    "tea gift set" is no house's.
+53. **What a plain name does not mean, read from what the pages recommended** (1 January 2027: the Recommended of each of the 890 pages read by eye). A spanner
+    is turned by a hand on a nut's flats: the torque, pipe, strap, oil filter, basin, tap and wheel wrenches, 130 of its 346 answers, and a ratchet with a
+    motor each answer their own name (`_NOT_MEANT_BY`), and "wrench" alone means every one (`_MEANS_EVERY_ONE`). So do a chaise longue beside "chair", a
+    mattress for a caravan, a boat or a lorry, or cut to a shape of one's own, beside "mattress" (700 of 1,863), a barebone computer beside "desktop PC", and a
+    quad's tyres beside a car's (`_A_QUAD_S_TYRE_RE`, by their size). Of a colour: the white a light gives ("Downlight Cool White in Black") is none of the
+    lamp's, unless the search says which white (`_WHITE_LIGHT`); and of a title that lists the colours a thing comes in and ends with the one it is ("Mocha,
+    Grey & Beige Living Room Seating - Beige"), that one alone (`title_colours.without_the_colours_it_comes_in`). A sapphire of an emerald cut is no emerald,
+    and a light for a "reading corner" no reading lamp (`_NOT_THEN`). What a shop filed on another thing's shelf is told by its title (`_TOLD_APART`).
+    Tyres are read as people type them: a bare rim is in inches ("tyres 17", "size 18 tyres"; `_with_its_rim_in_inches`), unless the number is a count, a
+    charge, part of a size or half of a model's name; a maker, a model or a size that only motorcycles or quads have answers with theirs ("metzeler tyres",
+    "road 6 tyres", "18x8.50-8 tyre"; `_of_another_by_name`), a word that any tyre is asked for with never ("front tyres"); and who makes no car ("yamaha
+    tyres") asks for a motorcycle's (`_with_the_motorcycle_meant`). A mattress is a bed's: "double bed mattress" asks for a double one.
 
 Pinned by `tests/test_picwise_everyday_words.py` (37 too), `tests/test_picwise_first_cards.py`, `tests/test_picwise_whom_it_is_for.py` and
-`tests/test_picwise_strict_kind_reading.py`; 51 by `tests/test_picwise_ages.py`, 24 to 27, 38, 39, 41 to 43, 45, 46, 48 and 49 by `tests/test_picwise_words_of_30_december.py`, 40, 44, 47 and 50 by `tests/test_picwise_several_kinds.py`, 28 to 30 by
+`tests/test_picwise_strict_kind_reading.py`; 53 by `tests/test_picwise_words_of_3_january.py`, 52 by `tests/test_picwise_words_of_1_january.py`, 51 by `tests/test_picwise_ages.py`, 24 to 27, 38, 39, 41 to 43, 45, 46, 48 and 49 by `tests/test_picwise_words_of_30_december.py`, 40, 44, 47 and 50 by `tests/test_picwise_several_kinds.py`, 28 to 30 by
 `tests/test_picwise_sizes_in_a_search.py`, 31, 33 and 34 by `tests/test_picwise_what_is_said_of_it.py`, 35 by `tests/test_picwise_own_names.py`, 36 by `tests/test_picwise_shoes_by_model.py`, 32 by
 `tests/test_picwise_shop_talk.py`.
 

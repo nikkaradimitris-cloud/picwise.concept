@@ -140,7 +140,8 @@ kitchen_scale|KI||kitchen scale,kitchen scales|ζυγαριά κουζίνας
 office_chair|FU|chair|office chair,office chairs,computer chair,computer chairs,desk chair|καρέκλα γραφείου,καρέκλες γραφείου,καρέκλα υπολογιστή,πολυθρόνα γραφείου
 kneeling_chair|FU|chair|kneeling chair,kneeling chairs,kneeling stool,kneeling stools,posture chair,posture chairs|καρέκλα γονατίσματος
 nursing_chair|FU|chair|nursing chair,nursing chairs,nursery chair,nursery chairs,glider chair,glider chairs,breastfeeding chair,breastfeeding chairs|πολυθρόνα θηλασμού
-chair|FU||chair,chairs,armchair,armchairs,recliner,recliners,accent chair,accent chairs,chaise longue,chaise longues,chaise lounge,chaise lounges|καρέκλα,καρέκλες
+chair|FU||chair,chairs,armchair,armchairs,recliner,recliners,accent chair,accent chairs|καρέκλα,καρέκλες
+chaise_longue|FU|chair|chaise longue,chaise longues,chaise lounge,chaise lounges|σεζλόνγκ εσωτερικού χώρου,ανάκλιντρο
 desk|FU||desk,desks,computer desk,office desk,computer table,computer tables,study table,study tables,writing table,writing tables,~bureau,~bureaus|γραφείο υπολογιστή,γραφεία υπολογιστή,γραφείο,γραφεία
 sofa|FU||sofa,sofas,couch,settee|καναπές,καναπέδες
 sofa_bed|FU|sofa|sofa bed,sofa beds,chair bed,chair beds,chairbed,chairbeds,~futon,~futons|καναπές κρεβάτι,καναπέδες κρεβάτι
@@ -149,7 +150,8 @@ bed|FU||bed,beds,bed frame,bed frames,divan,divans,divan bed,divan beds,divan ba
 mid_sleeper|FU|bed|mid sleeper,mid sleepers,midsleeper,midsleepers,mid sleeper bed,mid sleeper beds,midsleeper bed,midsleeper beds|υπερυψωμένο κρεβάτι
 high_sleeper|FU|bed|high sleeper,high sleepers,highsleeper,highsleepers,high sleeper bed,high sleeper beds,highsleeper bed,highsleeper beds,loft bed,loft beds|κρεβάτι σοφίτα
 mattress|FU||mattress,mattresses|στρώμα,στρώματα
-mattress_topper|FU||mattress topper,mattress toppers,foam topper,foam toppers,memory foam topper,memory foam toppers,bed topper,bed toppers|ανώστρωμα,ανωστρώματα
+caravan_mattress|FU|mattress|caravan mattress,caravan mattresses,static caravan mattress,static caravan mattresses,campervan mattress,campervan mattresses,motorhome mattress,motorhome mattresses,boat mattress,boat mattresses,truck mattress,truck mattresses,lorry mattress,lorry mattresses|στρώμα τροχόσπιτου,στρώματα τροχόσπιτου,στρώμα φορτηγού,στρώμα σκάφους
+mattress_topper|FU||mattress topper,mattress toppers,caravan mattress topper,caravan mattress toppers,static caravan mattress topper,static caravan mattress toppers,motorhome mattress topper,motorhome mattress toppers,campervan mattress topper,campervan mattress toppers,boat mattress topper,boat mattress toppers,truck mattress topper,truck mattress toppers,lorry mattress topper,lorry mattress toppers,foam topper,foam toppers,memory foam topper,memory foam toppers,bed topper,bed toppers|ανώστρωμα,ανωστρώματα
 wardrobe|FU||wardrobe,wardrobes,armoire,armoires,~closet,~closets,wardrobe cabinet,wardrobe cabinets,wardrobe storage cabinet,wardrobe storage cabinets|ντουλάπα,ντουλάπες
 shelving|FU||shelving unit,shelving units,shelf,shelves,shelving|ραφιέρα,ραφιέρες,ράφι,ράφια
 wall_shelf|FU|shelving|wall shelf,wall shelves,floating shelf,floating shelves,picture ledge,picture ledges,wall mounted shelf,wall mounted shelves|ράφι τοίχου,ράφια τοίχου
@@ -196,6 +198,7 @@ car_phone_holder|PH||car phone holder,car phone mount,phone holder|βάση κι
 smartwatch|PH|watch|smartwatch,smartwatches,smart watch,fitness tracker,fitness trackers,~apple watch,~apple watches,fitness watch,fitness watches,~fitbit,~fitbits,smart watches|έξυπνο ρολόι,έξυπνα ρολόγια
 laptop|CO||laptop,laptops,notebook computer,notebook computers,~macbook,~macbooks,~mac book,~mac books,~chromebook,~chromebooks|λάπτοπ,φορητός υπολογιστής,φορητοί υπολογιστές,φορητό
 desktop_pc|CO||desktop pc,desktop pcs,desktop computer,desktop computers,workstation,workstations,~desktop,~pc,~computer,~computers|υπολογιστής,υπολογιστές,σταθερός υπολογιστής,κομπιούτερ,σταθμός εργασίας,σταθμοί εργασίας
+barebone_pc|CO|desktop_pc|barebone pc,barebone pcs,barebones pc,barebones pcs,barebone,barebones,barebone mini pc,barebones mini pc|υπολογιστής barebone
 monitor|CO||monitor,monitors,computer monitor,computer monitors,pc monitor,pc monitors,pc screen,pc screens,computer screen,computer screens,~screen|οθόνη υπολογιστή,οθόνες υπολογιστή,οθόνη,οθόνες,μόνιτορ
 monitor_arm|CO||monitor arm,monitor arms,monitor mount,monitor mounts,monitor stand,monitor stands,monitor riser,monitor risers,monitor bracket,monitor brackets|βραχίονας οθόνης,βάση οθόνης
 printer|CO||printer,printers,multifunction printer,multifunction printers,all in one printer|εκτυπωτής,εκτυπωτές,πολυμηχάνημα,πολυμηχανήματα
@@ -275,7 +278,8 @@ wiper_blades|CP||wiper blades,wiper blade,wipers|υαλοκαθαριστήρε�
 coolant|CP||coolant,antifreeze|αντιψυκτικό,ψυκτικό υγρό
 spark_plugs|CP||spark plug,spark plugs|μπουζί
 tyres|TY||tyre,tyres,tire,tires,car tyre,car tyres,car tire,car tires,winter tyre,winter tyres,winter tire,winter tires,snow tyre,snow tyres,summer tyre,summer tyres,summer tire,summer tires,all season tyre,all season tyres,all season tire,all season tires,all seasons tyres,all weather tyre,all weather tyres,4 season tyre,4 season tyres,4 seasons tyres,four season tyre,four season tyres,run flat tyre,run flat tyres,runflat tyre,runflat tyres,run flats,van tyre,van tyres|λάστιχα,λάστιχο,λάστιχα αυτοκινήτου,ελαστικά,ελαστικό,ελαστικά αυτοκινήτου,χειμερινά λάστιχα,λάστιχα χειμερινά,χειμερινά ελαστικά,ελαστικά χειμερινά,καλοκαιρινά λάστιχα,λάστιχα καλοκαιρινά,θερινά ελαστικά
-motorcycle_tyres|TY||motorcycle tyres,motorcycle tyre,motorcycle tires,motorcycle tire,motorbike tyres,motorbike tyre,motorbike tires,motorbike tire,scooter tyres,scooter tyre,scooter tires,scooter tire|λάστιχα μηχανής,λάστιχο μηχανής,ελαστικά μηχανής,ελαστικά μοτοσυκλέτας
+motorcycle_tyres|TY||motorcycle tyres,motorcycle tyre,motorcycle tires,motorcycle tire,motorbike tyres,motorbike tyre,motorbike tires,motorbike tire,scooter tyres,scooter tyre,scooter tires,scooter tire,moped tyres,moped tyre|λάστιχα μηχανής,λάστιχο μηχανής,ελαστικά μηχανής,ελαστικά μοτοσυκλέτας
+quad_tyres|TY||quad tyres,quad tyre,quad bike tyres,quad bike tyre,atv tyres,atv tyre,atv tires,atv tire,utv tyres,utv tyre|λάστιχα γουρούνας,ελαστικά γουρούνας
 alloy_wheels|TY||alloy wheels,alloy wheel,rims|ζάντες,ζάντα,ζάντες αλουμινίου
 dash_cam|TY||dash cam,dash cams,dashcam,car camera|κάμερα αυτοκινήτου,κάμερες αυτοκινήτου
 child_car_seat|TY||child car seat,child car seats,car seat,baby car seat,booster seat|παιδικό κάθισμα,παιδικά καθίσματα,κάθισμα αυτοκινήτου,παιδικό κάθισμα αυτοκινήτου
@@ -325,10 +329,18 @@ welder|PT||welder,welding machine|ηλεκτροκόλληση,ηλεκτροκ�
 screwdriver|HT||screwdriver,screwdrivers|κατσαβίδι
 screwdriver_set|HT|screwdriver|screwdriver set,screwdriver sets|σετ κατσαβίδια,σετ κατσαβιδιών,κατσαβίδια
 socket_set|HT||socket set,socket sets,ratchet set,~spark plug socket,~spark plug sockets|καρυδάκια,σετ καρυδάκια,κασετίνα καρυδάκια
-spanner|HT||spanner,spanners,wrench,wrenches,torque wrench|γερμανοπολύγωνο,γερμανοπολύγωνα,γαλλικό κλειδί,δυναμόκλειδο
+spanner|HT||spanner,spanners,wrench,wrenches|γερμανοπολύγωνο,γερμανοπολύγωνα,γαλλικό κλειδί
+torque_wrench|HT|spanner|torque wrench,torque wrenches,torque spanner,torque spanners,wheel nut torque wrench,wheel torque wrench,lug nut torque wrench|δυναμόκλειδο,δυναμόκλειδα
+pipe_wrench|HT|spanner|pipe wrench,pipe wrenches,stillson wrench,stillson wrenches,stillson pipe wrench,stillson pipe wrenches,~stillson,~stillsons,stilson wrench,stilson pipe wrench|σωληνοκάβουρας,σωληνοκάβουρες
+strap_wrench|HT|spanner|strap wrench,strap wrenches,chain wrench,chain wrenches|ιμαντόκλειδο,αλυσόκλειδο
+oil_filter_wrench|HT|spanner|oil filter wrench,oil filter wrenches,filter wrench,filter wrenches,oil filter swivel wrench|φιλτρόκλειδο,φιλτρόκλειδα
+basin_wrench|HT|spanner|basin wrench,basin wrenches|κλειδί νιπτήρα,κλειδιά νιπτήρα
+tap_wrench|HT|spanner|tap wrench,tap wrenches|μανέλα κολαούζου
+wheel_wrench|HT|spanner|wheel wrench,wheel wrenches,lug wrench,lug wrenches,wheel brace,wheel braces,wheel nut wrench,wheel nut wrenches,wheel nut lug wrench|σταυρόκλειδο,σταυρόκλειδα
 pliers|HT||pliers,~plier,~mole grips,~mole grip,~mole wrench,~vise grips,~vise grip,~locking plier,crimping tool,crimping tools,crimping pliers,~crimper,~crimpers|πένσα,πένσες,μυτοτσίμπιδο
 hammer|HT||hammer,hammers,mallet,mallets,rubber mallet,rubber mallets,sledge hammer,sledge hammers,sledgehammer,sledgehammers,claw hammer,claw hammers,club hammer,club hammers|σφυρί,σφυριά
 ratchet|HT||~ratchet,~ratchets,ratchet handle,ratchet handles,socket ratchet,socket ratchets|καστάνια,καστάνιες
+cordless_ratchet|PT|ratchet,spanner|cordless ratchet,cordless ratchets,cordless ratchet wrench,cordless ratchet wrenches,air ratchet,air ratchets,air ratchet wrench,air ratchet wrenches,power ratchet,power ratchets,electric ratchet,electric ratchets,electric ratchet wrench,electric ratchet wrenches,battery ratchet,battery ratchets|καστάνια μπαταρίας,καστάνιες μπαταρίας,καστάνια αέρος,καστάνιες αέρος
 breaker_bar|HT||breaker bar,breaker bars|μανέλα καρυδάκια
 pry_bar|HT||pry bar,pry bars,pry bar set,pry bar sets,crowbar,crowbars,crow bar,crow bars,wrecking bar,wrecking bars|λοστός,λοστοί
 tap_and_die|HT||tap and die set,tap and die sets,tap die set,tap die sets,tap and die,taps and dies,thread tap,thread taps,thread tap set,thread tap sets,threading die,threading dies,die nut,die nuts,split die,split dies,tap and split die set|κολαούζα,κολαούζο,φιλιέρες
@@ -453,13 +465,13 @@ nappies|BK||nappies,diapers|πάνες,πάνες μωρού
 baby_clothes|CL||~baby clothes,~baby clothing,~baby wear,~babywear,~baby grow,~baby grows,~babygrow,~babygrows,~baby bodysuit,~baby bodysuits,~baby vest,~baby vests,~baby sleepsuit,~baby sleepsuits,~sleepsuit,~sleepsuits,~newborn clothes,~baby outfit,~baby outfits,~baby dress,~baby dresses|βρεφικά ρούχα,μωρουδιακά
 toy|BK||toy,toys|παιχνίδι,παιχνίδια
 tabletop_miniature|BK||tabletop miniature,tabletop miniatures,dungeons and dragons miniature,dungeons and dragons miniatures,rpg miniature,rpg miniatures,wargaming miniature,wargaming miniatures,fantasy miniature,fantasy miniatures,~miniature,~miniatures|μινιατούρα επιτραπέζιου,μινιατούρες επιτραπέζιων
-soft_toy|BK|toy|soft toy,soft toys,plush toy,plush toys,plushie,plushies,teddy bear,teddy bears,~teddy,~teddies,cuddly toy,cuddly toys,stuffed toy,stuffed toys,stuffed animal,stuffed animals|λούτρινο,λούτρινα,λούτρινο παιχνίδι,λούτρινα παιχνίδια
+soft_toy|BK|toy|soft toy,soft toys,baby comforter,baby comforters,plush toy,plush toys,plushie,plushies,teddy bear,teddy bears,~teddy,~teddies,cuddly toy,cuddly toys,stuffed toy,stuffed toys,stuffed animal,stuffed animals|λούτρινο,λούτρινα,λούτρινο παιχνίδι,λούτρινα παιχνίδια
 pet_toy|BK||dog toy,dog toys,cat toy,cat toys,pet toy,pet toys,puppy toy,puppy toys,kitten toy,kitten toys|παιχνίδι σκύλου,παιχνίδια σκύλου,παιχνίδι γάτας,παιχνίδια γάτας
 punching_bag|BK||punching bag,punching bags,punch bag,punch bags,punchbag,punchbags,boxing bag,boxing bags|σάκος πυγμαχίας,σάκοι πυγμαχίας
 dog_food|BK||dog food|τροφή σκύλου,τροφή για σκύλους
 cat_food|BK||cat food|τροφή γάτας,τροφή για γάτες
 treadmill|BK||treadmill,treadmills,running machine,running machines|διάδρομος γυμναστικής,διάδρομος
-exercise_bike|BK||exercise bike,exercise bikes,spin bike,spin bikes,spinning bike,spinning bikes,stationary bike,stationary bikes|στατικό ποδήλατο
+exercise_bike|BK||exercise bike,exercise bikes,spin bike,spin bikes,spinning bike,spinning bikes,stationary bike,stationary bikes,static bike,static bikes|στατικό ποδήλατο
 elliptical_trainer|BK||cross trainer,cross trainers,elliptical trainer,elliptical trainers,elliptical cross trainer,elliptical cross trainers,~elliptical,~ellipticals|ελλειπτικό μηχάνημα,ελλειπτικό γυμναστικής,ελλειπτικά μηχανήματα
 dumbbells|BK||dumbbells,dumbbell,hand weight,hand weights|αλτήρες,βαράκια
 barbell|BK||barbell,barbells,barbell set,barbell sets,barbell bar,curl bar|μπάρα,μπάρες
@@ -596,7 +608,7 @@ water_filter_cartridge|KI||water filter cartridge,water filter cartridges,cerami
 food_storage|KI||food containers,lunch box,food storage containers|δοχεία φαγητού,φαγητοδοχείο,τάπερ
 electric_grill|KI||electric griddle,electric griddles,teppanyaki grill,teppanyaki grills,table top grill,table top grills,tabletop grill,tabletop grills,health grill,health grills,contact grill,contact grills,indoor grill,indoor grills|γκριλιέρα,γκριλιέρες
 grill|GA||bbq,bbqs,barbecue,barbecues,barbeque,barbeques,grill,grills,gas grill,gas grills,gas bbq,gas bbqs,charcoal grill,charcoal grills,charcoal bbq,charcoal bbqs|ψησταριά,ψησταριές,μπάρμπεκιου,ψησταριά υγραερίου
-garden_furniture|GA||garden furniture,patio furniture,outdoor furniture,garden chairs,~garden table and chair,~garden table and chairs,~garden table and chair set,~garden table and chair sets,~outdoor table and chair,~outdoor table and chairs,~patio table and chair,~patio table and chairs,garden dining set,garden dining sets,garden lounge set,garden lounge sets,garden sofa set,garden sofa sets,garden bistro set,garden bistro sets,garden table set,garden table sets,rattan garden set,rattan garden sets,rattan furniture set,rattan furniture sets,patio set,patio sets,patio dining set,patio dining sets,outdoor dining set,outdoor dining sets,outdoor sofa set,outdoor sofa sets,outdoor lounge set,outdoor lounge sets,bistro set,bistro sets,garden table,garden tables,garden sofa,garden sofas,garden corner sofa,garden corner sofas,sun lounger,sun loungers,sunlounger,sunloungers,garden lounger,garden loungers,~patio,~bistro table and chair,~bistro table and chairs,garden chaise lounge,garden chaise lounges,garden chaise longue,garden chaise longues,outdoor chaise lounge,outdoor chaise lounges,~rattan furniture|έπιπλα κήπου,καρέκλες κήπου,τραπέζι κήπου
+garden_furniture|GA||garden furniture,patio furniture,outdoor furniture,garden chairs,~garden table and chair,~garden table and chairs,~garden table and chair set,~garden table and chair sets,~outdoor table and chair,~outdoor table and chairs,~patio table and chair,~patio table and chairs,garden dining set,garden dining sets,garden lounge set,garden lounge sets,garden sofa set,garden sofa sets,garden bistro set,garden bistro sets,garden table set,garden table sets,rattan garden set,rattan garden sets,rattan furniture set,rattan furniture sets,patio set,patio sets,patio dining set,patio dining sets,outdoor dining set,outdoor dining sets,outdoor sofa set,outdoor sofa sets,outdoor lounge set,outdoor lounge sets,bistro set,bistro sets,garden table,garden tables,garden sofa,garden sofas,garden corner sofa,garden corner sofas,sun lounger,sun loungers,sunlounger,sunloungers,garden lounger,garden loungers,~patio,~bistro table and chair,~bistro table and chairs,garden chaise lounge,garden chaise lounges,garden chaise longue,garden chaise longues,outdoor chaise lounge,outdoor chaise lounges,~rattan furniture,~garden chair,~garden bench,~garden benches,~outdoor table,~outdoor tables,~outdoor chair,~outdoor chairs,~outdoor bench,~outdoor benches,~outdoor sofa,~outdoor sofas,~outdoor corner sofa,~outdoor corner sofas,~garden dining table,~garden dining tables,~outdoor dining table,~outdoor dining tables,~garden dining chair,~garden dining chairs,~outdoor dining chair,~outdoor dining chairs,~garden coffee table,~garden coffee tables,~outdoor coffee table,~outdoor coffee tables,~garden side table,~garden side tables,~outdoor side table,~outdoor side tables,~garden storage bench,~garden storage benches,~outdoor storage bench,~outdoor storage benches|έπιπλα κήπου,καρέκλες κήπου,τραπέζι κήπου
 parasol|GA||parasol,patio umbrella,sun umbrella,patio umbrellas,garden umbrella,garden umbrellas,~outdoor umbrella,~outdoor umbrellas,beach umbrella,beach umbrellas,cantilever umbrella,cantilever umbrellas,parasols|ομπρέλα βεράντας,ομπρέλα κήπου,ομπρέλα παραλίας
 parasol_base|GA||parasol base,parasol bases,umbrella base,umbrella bases,parasol stand,parasol stands,parasol weight,parasol weights|βάση ομπρέλας
 garden_swing|GA|garden_furniture|garden swing,garden swings,garden swing seat,garden swing seats,garden swing chair,garden swing chairs,swing chair,swing chairs,swing seat,swing seats,porch swing,porch swings|κούνια κήπου
@@ -746,6 +758,7 @@ makeup_bag|JW|bag|makeup bag,makeup bags,make up bag,make up bags,cosmetic bag,c
 vase|FU||vase,vases,flower vase,flower vases|βάζο,βάζα
 umbrella|JW||~umbrella,~umbrellas,golf umbrella,golf umbrellas,folding umbrella,folding umbrellas,walking umbrella,walking umbrellas|ομπρέλα βροχής,ομπρέλες βροχής
 tie|CL||~tie,~ties,necktie,neckties,neck tie,neck ties,silk tie,silk ties,bow tie,bow ties|γραβάτα,γραβάτες,παπιγιόν
+trouser_braces|CL||trouser braces,~braces,clip on braces|τιράντες
 sink|FU||~sink,~sinks,kitchen sink,kitchen sinks,belfast sink,belfast sinks,bathroom sink,bathroom sinks,wash basin,wash basins|νεροχύτης,νεροχύτες,νιπτήρας,νιπτήρες
 generator|PT||~generator,~generators,inverter generator,inverter generators,petrol generator,petrol generators,diesel generator,diesel generators,portable generator,portable generators|γεννήτρια,γεννήτριες
 axe|HT||~axe,~axes,hand axe,hand axes,felling axe,felling axes,splitting axe,splitting axes,hatchet,hatchets,splitting maul,splitting mauls|τσεκούρι,τσεκούρια
@@ -976,7 +989,7 @@ def get_product_concepts_by_id() -> dict[str, ProductConcept]:
 # search for one is no search for every lamp. Absorbed into the kind's name they were lost, as
 # the docstring above says a preference must never be: "wall light", "pendant light" and
 # "chandelier" each answered with all 4,877 lamps, a £6 recessed light first, "armchair" with
-# every chair, "step ladder" with every ladder, "torque wrench" with every spanner (found on
+# every chair, "step ladder" with every ladder, "torque wrench" (a kind of its own since) with every spanner (found on
 # 2026-12-26 while the categories' pages were built; seen before, in `kind_choices._narrows`,
 # for the choices of a general word alone). After each name, the words a product must carry to be
 # one; none given, the name's own. A name that only says the kind in other words ("couch",
@@ -1000,7 +1013,7 @@ hob | induction hob: induction
 mixer | stand mixer: stand; hand mixer: hand; electric whisk: hand
 food_processor | food chopper: chopper; mini chopper: chopper; multi chopper: chopper; electric chopper: chopper; vegetable chopper: chopper
 cookware | saucepan; stock pot: stock; casserole dish: casserole; casserole pot: casserole; casserole set: casserole; casserole; cookware set: set
-chair | armchair; recliner; accent chair: accent; chaise longue: chaise; chaise lounge: chaise
+chair | armchair; recliner; accent chair: accent
 bed | divan; divan bed: divan; divan base: divan; day bed: day; daybed
 lamp | desk lamp: desk; ceiling light: ceiling; pendant light: pendant; wall light: wall; chandelier; downlight; spotlight; floodlight; flood light: floodlight; uplighter; wall lantern: lantern; picture light: picture; step light: step; cabinet light: cabinet; cupboard light: cupboard; security light: security; night light: night; track light: track; outdoor light: outdoor; garden light: outdoor; exterior light: outdoor; bathroom light: bathroom; kitchen light: kitchen; bedroom light: bedroom; living room light: living room; dining room light: dining room; hallway light: hallway; solar light: solar; led light: led; hanging light: hanging; light pendant: pendant; ceiling pendant: pendant; ceiling lighting: ceiling; wall lighting: wall; pendant lighting: pendant; outdoor lighting: outdoor; garden lighting: outdoor; bathroom lighting: bathroom; kitchen lighting: kitchen; bedroom lighting: bedroom; living room lighting: living room; dining room lighting: dining room; hallway lighting: hallway; led lighting: led; desk light: desk; bedside light: bedside; reading light: reading; flush light: flush; island light: island; spot light: spotlight; strip light: strip; hall light: hall; landing light: landing; porch light: porch; cupboard lighting: cupboard; cabinet lighting: cabinet; track lighting: track; post light: post; post lantern: post lantern; deck light: deck; ground light: ground; spike light: spike; stake light: stake; bollard light: bollard; bulkhead light: bulkhead; night light: night; shaver light: shaver; recessed light: recessed; recessed lighting: recessed; pendant lighting: pendant; ceiling lighting: ceiling; wall lighting: wall; mirror light: mirror; mirror lamp: mirror; lantern; outdoor lantern: outdoor lantern; garden lantern: outdoor lantern; solar lantern: solar lantern; led strip: strip; led strip light: strip
 bench | dining bench: dining; storage bench: storage; shoe bench: shoe; shoe storage bench: shoe; hallway bench: hallway; entryway bench: entryway
@@ -1036,7 +1049,10 @@ bicycle | city bike: city; mountain bike: mountain
 drill | drill driver: driver; combi drill: combi; impact drill: impact; hammer drill: hammer; drill and impact driver: impact driver; drill and impact driver set: impact driver; drill and impact driver kit: impact driver; combi drill and impact driver: combi impact driver; combi drill and impact driver set: combi impact driver; combi drill and impact driver kit: combi impact driver; drill impact driver: impact driver; drill impact driver set: impact driver; drill driver and impact driver: impact driver; drill driver set: driver
 rotary_hammer | sds drill: sds; demolition hammer: demolition
 sander | orbital sander: orbital; belt sander: belt
-spanner | torque wrench: torque
+strap_wrench | strap wrench: strap; chain wrench: chain
+caravan_mattress | caravan mattress: caravan; static caravan mattress: caravan; campervan mattress: campervan; motorhome mattress: motorhome; boat mattress: boat; truck mattress: truck; lorry mattress: lorry
+pipe_wrench | stillson; stillson wrench: stillson; stillson pipe wrench: stillson
+cordless_ratchet | cordless ratchet: cordless; cordless ratchet wrench: cordless; air ratchet: air; air ratchet wrench: air
 laser_level | cross line laser: cross; line laser level: line; rotary laser level: rotary; rotation laser level: rotation
 hand_saw | pruning saw: pruning; hacksaw; hack saw: hacksaw
 steam_mop | steam mop: mop
@@ -1105,7 +1121,7 @@ car_audio | car speaker: speaker
 knife_set | chef knife: chef
 dinnerware | dinner plate: plate
 grill | gas grill: gas; gas bbq: gas; charcoal grill: charcoal; charcoal bbq: charcoal
-garden_furniture | garden chair: chair; garden table: table; garden table and chair: table-and-chairs; garden table and chair set: table-and-chairs; bistro table and chair: bistro; garden chaise lounge: chaise; garden chaise longue: chaise; outdoor chaise lounge: chaise; outdoor table and chair: table-and-chairs; patio table and chair: table-and-chairs; garden table set: table set; garden dining set: dining set; patio dining set: dining set; outdoor dining set: dining set; garden lounge set: lounge set; outdoor lounge set: lounge set; garden sofa set: sofa set; outdoor sofa set: sofa set; garden sofa: sofa; garden corner sofa: corner sofa; patio set: set; garden bistro set: bistro; bistro set: bistro; rattan garden set: rattan set; rattan furniture set: rattan set; sun lounger: lounger; sunlounger: lounger; garden lounger: lounger; rattan furniture: rattan
+garden_furniture | garden chair: chair; garden table: table; garden bench: bench; outdoor chair: chair; outdoor table: table; outdoor bench: bench; outdoor sofa: sofa; outdoor corner sofa: corner sofa; garden dining table: dining table; outdoor dining table: dining table; garden dining chair: dining chair; outdoor dining chair: dining chair; garden coffee table: coffee; outdoor coffee table: coffee; garden side table: side; outdoor side table: side; garden storage bench: storage; outdoor storage bench: storage; garden table and chair: table-and-chairs; garden table and chair set: table-and-chairs; bistro table and chair: bistro; garden chaise lounge: chaise; garden chaise longue: chaise; outdoor chaise lounge: chaise; outdoor table and chair: table-and-chairs; patio table and chair: table-and-chairs; garden table set: table set; garden dining set: dining set; patio dining set: dining set; outdoor dining set: dining set; garden lounge set: lounge set; outdoor lounge set: lounge set; garden sofa set: sofa set; outdoor sofa set: sofa set; garden sofa: sofa; garden corner sofa: corner sofa; patio set: set; garden bistro set: bistro; bistro set: bistro; rattan garden set: rattan set; rattan furniture set: rattan set; sun lounger: lounger; sunlounger: lounger; garden lounger: lounger; rattan furniture: rattan
 pool | paddling pool: paddling
 flower_pot | planter; planter box: planter; planter bed: planter; raised garden bed: raised; raised bed: raised; raised flower bed: raised
 greenhouse | polytunnel; cold frame: cold
@@ -1175,7 +1191,7 @@ hat | hat and scarf: scarf; hats and scarves: scarf; hat and scarf set: scarf; h
 overshirt | shacket: shacket
 playset | climbing frame: climbing; climbing frames: climbing; kids slide: slide; childrens slide: slide; toddler slide: slide; garden slide: slide; kids swing: swing; toddler swing: swing; childrens swing: swing
 console_case | switch2 case: switch 2; steam deck case: steam deck
-soft_toy | teddy bear: teddy; teddy
+soft_toy | teddy bear: teddy; teddy; baby comforter: comforter
 game_controller | dualsense: dualsense; dualsense controller: dualsense; dualshock: dualshock; dualshock controller: dualshock; joy con: joy; joycon: joy; fight stick: stick; fighting stick: stick; arcade stick: stick; split pad: split
 smart_lock | keyless door lock: keyless
 door_lock | mortice lock: mortice; rim lock: rim; euro cylinder: cylinder; cylinder lock: cylinder; night latch: nightlatch; nightlatch: nightlatch
