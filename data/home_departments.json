@@ -1819,6 +1819,30 @@
     "name": "Room dividers",
     "query": "room divider",
     "drawing": ""
+   },
+   {
+    "kind": "rug",
+    "name": "Rugs",
+    "query": "rug",
+    "drawing": ""
+   },
+   {
+    "kind": "mirror",
+    "name": "Mirrors",
+    "query": "mirror",
+    "drawing": ""
+   },
+   {
+    "kind": "curtains",
+    "name": "Curtains",
+    "query": "curtains",
+    "drawing": ""
+   },
+   {
+    "kind": "cushion",
+    "name": "Cushions",
+    "query": "cushion",
+    "drawing": ""
    }
   ],
   "jewellery-watches": [
