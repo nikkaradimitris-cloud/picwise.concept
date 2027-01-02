@@ -1011,7 +1011,7 @@ could not ask well, "vitamins" showed perfume, and "quilt cover" and "car cover"
     "Basic" in a maker's longer name says nothing of what it makes ("basic tops" are no "Basic Pleasure Mode"; `_SAYS_NOTHING_OF_A_MAKER`). Some fifty people
     whose scents are searched by their first and last name ("john galliano perfume", "taylor swift perfume") are known by the whole name
     (`makers_elsewhere._PEOPLE_OF_SCENTS`), so that another house whose name begins with the first is no answer: what says both words is, or the thing alone
-    with the note. "Home" alone asks for nothing of what stands at home anyway: "home lights" are lights; beside another wish it is kept ("google home smart
+    with the note; of what is no scent nothing changes ("michael jordan trainers" are Nike's Jordans). "Home" alone asks for nothing of what stands at home anyway: "home lights" are lights; beside another wish it is kept ("google home smart
     speaker"), and of what may have it printed ("home doormat"; `_wishes`).
 54. **An answer found by the words alone with one of them left out is a guess, and is not given** ("heating pads" showed sanding pads, "car accessories" a wallet),
     also where the older list of things knows the words: the page says that nothing was found (`live_search_resolver`, `a_guess`).

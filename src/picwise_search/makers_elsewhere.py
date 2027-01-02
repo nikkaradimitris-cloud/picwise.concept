@@ -102,6 +102,8 @@ _PEOPLE_OF_SCENTS = (
     "mary kay, mary quant, michael buble, michael jordan, nicole farhi, nicole miller, paloma picasso, paul mitchell, peter thomas roth, robert piguet, "
     "sarah jessica parker, sean john, stella cadente, taylor swift, ted lapidus, thomas kosmala, tom tailor, tommy bahama, victoria beckham, vince camuto, yves rocher"
 )
+# Asked of a scent alone: of anything else a word of the name may say whose it is ("michael jordan trainers" are Nike's Jordans).
+_A_SCENT = frozenset("perfume perfumes parfum fragrance fragrances scent scents aftershave aftershaves cologne colognes edp edt toilette".split())
 _SAID_WITH_IT = frozenset({"the", "and", "by", "from"})
 
 
@@ -129,12 +131,12 @@ _PEOPLE = sorted((_words_of(name) for name in _PEOPLE_OF_SCENTS.split(",")), key
 
 def person_beside(search: str) -> tuple[str, str, tuple[str, ...]]:
     """Whose scent a search asks for, of those known by a first and last name that another house's begins with (`_PEOPLE_OF_SCENTS`): the name as typed,
-    the rest of the search, and the name's words; ("", "", ()) for any other search, or one that asks for nothing beside the name."""
+    the rest of the search, and the name's words; ("", "", ()) for any other search, or one that asks for no scent."""
     typed = str(search or "").split()
     plain = [_plain(word) for word in typed]
-    for name in _PEOPLE:
+    for name in _PEOPLE if _A_SCENT.intersection(plain) else ():
         for start in range(len(plain) - len(name) + 1):
-            if tuple(plain[start : start + len(name)]) == name and any(plain[:start] + plain[start + len(name) :]):
+            if tuple(plain[start : start + len(name)]) == name:
                 return " ".join(typed[start : start + len(name)]), " ".join([*typed[:start], *typed[start + len(name) :]]), name
     return "", "", ()
 
