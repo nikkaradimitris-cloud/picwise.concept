@@ -31,7 +31,7 @@ registrar Registrar.eu; no email of the registrar comes to this account): read a
 **His word on questions, 26/12, 14:16 Athens:** «μου όμως της ερωτήσεις με τη μορφή λίστας για να μπορώ να
 τις έχω μαζεμένες και να τις απαντάω μία-μία». Whatever waits for him is put as one numbered list, all the open
 ones together, each a line or two with what is proposed; a question keeps its number until he answers it. The list
-as it stands is in the handoff («THE OPEN QUESTIONS TO HIM»): every session puts that list, never one of its own,
+as it stands is «FOR HIS NEXT MESSAGE» below (until 28/12 in the handoff, «THE OPEN QUESTIONS TO HIM»): every session puts that list, never one of its own,
 and takes a question off it, with his words, the moment he answers.
 **Since 31/12, 12:59, ONE AT A TIME** (his words in «Manager», when three were put to him together: «Όλα τα θέματα μαζί δεν
 με βοηθάς έτσι κάνε μου μία ερώτηση»): «Manager» puts one question, alone, and the next only after his answer. The list is
