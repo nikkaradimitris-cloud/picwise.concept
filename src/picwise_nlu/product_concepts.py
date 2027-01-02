@@ -628,6 +628,7 @@ composter|GA||compost bin,compost bins,composter,composters|κομποστοπο
 grow_light|GA|lamp|grow light,grow lights,led grow light,led grow lights|φωτιστικό ανάπτυξης φυτών
 hydroponic_system|GA||hydroponic system,hydroponic systems,hydroponics kit,hydroponics kits,hydroponic kit,hydroponic kits,oxypot,oxypots,flood and drain system,flood and drain systems,flood drain system,flood drain systems,autopot system,autopot systems,easyfeed system,alien rain,alien aero|υδροπονικό σύστημα,υδροπονικά συστήματα
 gazebo|GA||gazebo,gazebos,marquee,marquees,party tent,party tents|κιόσκι,κιόσκια
+golf_towel|BK|towels|golf towel,golf towels|πετσέτα γκολφ,πετσέτες γκολφ
 towels|FU||towel,towels,bath towel,beach towel|πετσέτα,πετσέτες,πετσέτα μπάνιου,πετσέτα θαλάσσης
 bedding|FU||bedding,bedding set,bedding sets,bed in a bag,bed in a bags|κλινοσκεπάσματα,είδη κρεβατιού
 bed_linen|FU|bedding|bed sheets,bed linen,duvet cover,~sheets,quilt cover,quilt covers,quilt cover set,quilt cover sets,~duvet set,~duvet sets,duvet cover set,duvet cover sets,duvet covers,bed sheet,fitted sheet,fitted sheets,flat sheet,flat sheets,fitted bed sheet,fitted bed sheets|σεντόνια,σετ σεντόνια,παπλωματοθήκη
@@ -1129,6 +1130,7 @@ flower_pot | planter; planter box: planter; planter bed: planter; raised garden 
 greenhouse | polytunnel; cold frame: cold
 towels | bath towel: bath; beach towel: beach
 bed_linen | duvet cover: duvet; bed sheet: sheet; fitted sheet: fitted; flat sheet: flat
+pillowcase | silk pillowcase: silk; satin pillowcase: satin; oxford pillowcase: oxford; housewife pillowcase: housewife
 curtains | net curtain: net; voile curtain: voile; voile panel: voile; voile
 window_blind | roller blind: roller; roman blind: roman; venetian blind: venetian; vertical blind: vertical; blackout blind: blackout; pleated blind: pleated; skylight blind: skylight; zebra blind: zebra; day and night blind: night; bamboo blind: bamboo; wooden blind: wooden; honeycomb blind: honeycomb
 wall_clock | alarm clock: alarm

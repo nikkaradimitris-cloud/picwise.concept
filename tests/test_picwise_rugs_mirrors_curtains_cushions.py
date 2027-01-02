@@ -102,6 +102,10 @@ class BeddingTests(unittest.TestCase):
         ):
             self.assertIn(kind, _kinds(category, title), title)
         self.assertEqual(_kinds(bedding + "Pillows", "Bolster Pillow Cover") & {"pillow", "cushion"}, set())
+        self.assertEqual(_kinds(bedding + "Duvet Covers", "Duchess Duvet Set - Cream / Super King"), {"bed_linen", "bedding"})
+        self.assertEqual(_kinds("Sporting Goods > Outdoor Recreation > Golf > Golf Towels", "Bushnell Tri-Fold Golf Towel - Black"), {"golf_towel", "towels"})
+        self.assertEqual(understand_product_query("golf towels").concept_id, "golf_towel")
+        self.assertEqual(tuple(understand_product_query("silk pillowcase").filters), ("silk",))
 
 
 class SearchesTests(unittest.TestCase):

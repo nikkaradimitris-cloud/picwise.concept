@@ -1592,6 +1592,8 @@ _NOT_MEANT_BY: dict[str, frozenset[str]] = {
     "chair": frozenset({"chaise_longue"}),
     # Empty, and the cheapest "cushions" of all: "cushion" recommended one (2 January 2027, looked at before they open).
     "cushion": frozenset({"cushion_cover"}),
+    # Hung from a golf bag: "towels" recommended one, among 50 of a golf shop's.
+    "towels": frozenset({"golf_towel"}),
 }
 # Kinds apart that a plain word may still mean by a maker's name, a model or a size: "heidenau tyres" are a motorcycle's, "18x8.50-8 tyre" a mower's.
 # They answer as what is set apart does, when none of the kind itself does: never by a word any tyre is asked for with ("front tyres", "tyres 17").

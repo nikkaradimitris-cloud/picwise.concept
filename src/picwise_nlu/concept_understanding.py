@@ -2208,6 +2208,9 @@ _TOLD_APART = _told_apart(
     ("cushion", r"(?<!\w)cushions? covers?(?!\w)", "cushion_cover"),
     ("pillow", r"(?<!\w)cushions?(?!\w)|(?<!\w)(?:scatter|throw|decorative) pillows?(?!\w)", "cushion"),
     ("pillow", r"(?<!\w)pillow (?:mist|spray)s?(?!\w)", ""),
+    # A cover and its pillowcases, as the shops call them: "Duchess Duvet Set - Cream / Super King".
+    ("duvet", r"(?<!\w)duvet sets?(?!\w)", "bed_linen"),
+    ("towels", r"(?<!\w)golf(?!\w)|(?<!\w)tri-?fold towel(?!\w)", "golf_towel"),
     # "Teddy Fleece Throw", bedding and no more.
     ("bedding", r"\A(?!.*(?<!\w)(?:duvet|quilt|pillow|sheet|pillowcase|bedspread)s?(?!\w)).*(?<!\w)(?:throws?|(?:under)?blankets?)(?!\w)", "blanket+"),
     # "Just Want to Stay in Bed with My Dog Candle", among the beds.
