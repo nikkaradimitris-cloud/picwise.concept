@@ -1,7 +1,7 @@
 # What a visitor reads on the live site, asked from GitHub's runner: before and after a release. Read-only; no key, no
 # server, no shop's link. Run again: change the "Run" line and push claude/look-live.
 #
-# Run: 2027-01-02 13:01 Athens, where a link of ours leads when an email tool has put Google in front of it
+# Run: 2027-01-02 13:17 Athens, the addresses of the letters as an email program opens them, without https
 name: The live site, as a visitor reads it (read-only)
 on:
   push:
@@ -19,8 +19,8 @@ jobs:
           persist-credentials: false
       - run: curl -sS -m 20 -o /tmp/h -w 'health %{http_code} in %{time_total} s\n' https://picwise.subby.cloud/health; head -c 400 /tmp/h; echo; curl -sS -m 20 -o /dev/null -w 'home %{http_code} in %{time_total} s\n' https://picwise.subby.cloud/
       - run: |
-          agent='Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36'
-          for link in 'https://www.google.com/url?q=https://picwise.subby.cloud/uk-price-check&source=gmail&ust=1798973927723000&sa=E' 'https://www.google.com/url?q=https://picwise.subby.cloud/uk-price-check&source=gmail&ust=1798559116635000&sa=E' 'https://www.google.com/url?q=https://picwise.subby.cloud/uk-price-check%23was-prices&source=gmail&ust=1798973963197000&sa=E'; do
-            curl -sS -m 30 -A "$agent" -o /tmp/g.html -w '%{http_code} -> %{redirect_url}\n' "$link"
-            python3 -c "import re,html; t=open('/tmp/g.html',encoding='utf8',errors='replace').read(); t=re.sub(r'<(script|style)\b.*?</\1>',' ',t,flags=re.S); print('   ', len(t), 'letters:', ' '.join(html.unescape(re.sub(r'<[^>]+>',' ',t)).split())[:400])"
+          for at in picwise.subby.cloud picwise.subby.cloud/uk-price-check picwise.subby.cloud/uk-price-check.csv picwise.subby.cloud/uk/tyres/; do
+            curl -sSL -m 30 -A 'Mozilla/5.0 (PicWise look; robot)' -o /tmp/o -w "$at: %{num_redirects} step to %{url_effective} %{http_code} %{content_type} %{size_download} bytes in %{time_total} s\n" "http://$at"
           done
+          curl -sS -m 30 https://picwise.subby.cloud/uk-price-check | grep -o 'id="was-prices"\|id="january-sales"\|<title>[^<]*' | sort | uniq -c
+          curl -sS -m 30 https://picwise.subby.cloud/uk-price-check.csv | head -3
