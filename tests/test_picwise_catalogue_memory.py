@@ -29,6 +29,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from contextlib import closing
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -47,10 +48,12 @@ NIGHT_3 = datetime(2026, 11, 14, 4, 20, tzinfo=timezone.utc)
 NIGHT_4 = datetime(2026, 11, 15, 4, 22, tzinfo=timezone.utc)
 
 
-def _product(pid: str, shop: str = "Fixture Shop One", price: str = "20.00", ean: str = "") -> ProviderProduct:
+def _product(pid: str, shop: str = "Fixture Shop One", price: str = "20.00", ean: str = "", source: str = "") -> ProviderProduct:
     raw = {"merchant_name": shop}
     if ean:
         raw["ean"] = ean
+    if source:
+        raw["price_source"] = source
     return ProviderProduct(
         provider_key="awin", provider_product_id=pid, title=f"Fixturon Kettle {pid}", brand="Fixturon",
         category_text="Home & Garden > Kitchen", product_url=f"https://fixture.example.invalid/out/{pid}",
@@ -239,6 +242,48 @@ class SeenNightsTests(unittest.TestCase):
         remember_night(self.path, [_product("both"), _product("gone")], prepared_at=NIGHT_3)
         # both: 12, 13 (from the count), then 14; gone: 12, not 13, then 14; new: 13 only.
         self.assertEqual(self._bits(), {"both": 0b111, "gone": 0b101, "new": 0b1})
+
+
+class PriceWithoutARecordTests(unittest.TestCase):
+    """A price whose source changes, its feed's or its shop's own page's, begins its history again; at the price it stood at no record was kept of it, and
+    the change that came next had none to be told against (2 January 2027: 1,831 products)."""
+
+    def setUp(self) -> None:
+        self.path = Path(tempfile.mkdtemp()) / "memory.sqlite"
+
+    def _records(self) -> dict[str, list[tuple[str, int]]]:
+        found: dict[str, list[tuple[str, int]]] = {}
+        with closing(sqlite3.connect(str(self.path))) as db, db:
+            for pid, night, pence in db.execute("SELECT product_id, night, prices.price_pence FROM prices JOIN products USING (key) ORDER BY product_id, night"):
+                found.setdefault(pid, []).append((night, pence))
+        return found
+
+    def test_the_price_it_stood_at_is_written_at_the_first_night_of_its_new_source(self) -> None:
+        remember_night(self.path, [_product("a"), _product("b"), _product("c")], prepared_at=NIGHT_1)
+        # a and b from their shop's own page at the same price, c at another.
+        remember_night(self.path, [_product("a", source="shop site"), _product("b", source="shop site"), _product("c", price="18.00", source="shop site")], prepared_at=NIGHT_2)
+        self.assertEqual(self._records(), {"c": [("2026-11-13", 1800)]})
+        # b is away for a night, and a's price falls.
+        remember_night(self.path, [_product("a", price="15.00", source="shop site"), _product("c", price="18.00", source="shop site")], prepared_at=NIGHT_3)
+        self.assertEqual(self._records(), {"a": [("2026-11-13", 2000), ("2026-11-14", 1500)], "b": [("2026-11-13", 2000)], "c": [("2026-11-13", 1800)]})
+        remember_night(self.path, [_product("b", price="25.00", source="shop site")], prepared_at=NIGHT_4)
+        self.assertEqual(self._records()["b"], [("2026-11-13", 2000), ("2026-11-15", 2500)])
+
+    def test_it_is_written_at_the_night_it_began_however_long_ago(self) -> None:
+        remember_night(self.path, [_product("a"), _product("b")], prepared_at=NIGHT_1)
+        remember_night(self.path, [_product("a", source="shop site"), _product("b")], prepared_at=NIGHT_2)
+        remember_night(self.path, [_product("b")], prepared_at=NIGHT_3)
+        with closing(sqlite3.connect(str(self.path))) as db, db:
+            # As the memory of 2 January 2027 held them: for long with no record.
+            db.execute("DELETE FROM prices WHERE key IN (SELECT key FROM products WHERE product_id = 'a')")
+        remember_night(self.path, [_product("a", source="shop site"), _product("b")], prepared_at=NIGHT_4)
+        self.assertEqual(self._records(), {"a": [("2026-11-13", 2000)], "b": [("2026-11-12", 2000)]})
+        with closing(sqlite3.connect(str(self.path))) as db, db:
+            db.execute("DELETE FROM prices WHERE key IN (SELECT key FROM products WHERE product_id = 'a')")
+        # Seen on the 13th and the 15th: the record is of the 13th, and a second preparation of the night changes nothing.
+        for hour in (9, 10):
+            remember_night(self.path, [_product("a", source="shop site"), _product("b")], prepared_at=NIGHT_4.replace(hour=hour))
+            self.assertEqual(self._records(), {"a": [("2026-11-13", 2000)], "b": [("2026-11-12", 2000)]})
 
 
 class PreparationTests(unittest.TestCase):

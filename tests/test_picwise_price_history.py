@@ -23,10 +23,12 @@ from __future__ import annotations
 import gzip
 import json
 import os
+import sqlite3
 import subprocess
 import sys
 import tempfile
 import unittest
+from contextlib import closing
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
@@ -266,18 +268,22 @@ class AMonthAgoTests(unittest.TestCase):
         notes = nights.notes()
         self.assertEqual([notes.note(SHOP, pid, currency="GBP").then_pence for pid in "ab"], [price_history.AS_NOW, 3000])
 
-    def test_a_price_that_changed_after_its_source_did_is_no_same_price(self) -> None:
-        """A price whose source changes (its feed's, then its shop's own page's) starts its history again, and at the same price no record of it is kept:
-        the one record of the change that came after was read as its only price ever."""
+    def test_a_price_that_changed_after_its_source_did(self) -> None:
+        """A price whose source changes (its feed's, then its shop's own page's) starts its history again. At the same price no record of it was kept until
+        3 January 2027, and the one record of the change that came after was read as its only price ever: "Same price for 30 nights" on 792 cards."""
         nights = _Nights()
         nights.run({"a": "80.00", "b": "80.00"}, 5, source="shop site")
         nights.run({"a": "80.00", "b": "80.00"}, 30)
-        notes = nights.notes()
-        self.assertEqual([(notes.note(SHOP, pid).kind, notes.note(SHOP, pid).nights) for pid in "ab"], [(SAME, 30), (SAME, 30)])
         nights.run({"a": "60.00", "b": "80.00"}, 6)
-        notes = nights.notes()
-        self.assertEqual([(notes.note(SHOP, pid).kind, notes.note(SHOP, pid).nights) for pid in "ab"], [(SAME, 6), (SAME, 30)])
-        self.assertEqual([notes.note(SHOP, pid).then_pence for pid in "ab"], [None, price_history.AS_NOW])
+        fallen, same = (nights.notes().note(SHOP, pid, currency="GBP") for pid in "ab")
+        self.assertEqual((fallen.kind, fallen.change_pence, fallen.since, fallen.then_pence), (DOWN, 2000, NIGHT_OF(nights, 5), 8000))
+        self.assertEqual((same.kind, same.nights, same.then_pence), (SAME, 30, price_history.AS_NOW))
+        with closing(sqlite3.connect(str(nights.memory))) as db, db:
+            # As the memory held it: the new price's record alone.
+            db.execute("DELETE FROM prices WHERE price_pence = 8000")
+        fallen, same = (nights.notes().note(SHOP, pid, currency="GBP") for pid in "ab")
+        self.assertEqual((fallen.kind, fallen.nights, fallen.then_pence), (SAME, 6, None))
+        self.assertEqual((same.kind, same.nights, same.then_pence), (SAME, 30, price_history.AS_NOW))
 
     def test_a_same_price_s_nights_read_as_they_did(self) -> None:
         nights = _Nights()
