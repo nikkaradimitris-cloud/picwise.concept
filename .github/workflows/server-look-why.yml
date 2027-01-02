@@ -2,7 +2,7 @@
 # minutes. The site's code (old) and a branch's (new, `ref:` below) read the same searches, written in the last step. Nothing on the
 # server changes; the copy holds the shops' links: never printed, removed at the end. The repository is public: counts and titles only.
 #
-# Run: 2027-01-02 03:45 Athens: makers' names, a whole name asked of a scent alone
+# Run: 2027-01-02 04:55 Athens: a house of scents by its whole name, however it is typed
 name: Why a search answers so (read-only)
 on:
   push:
