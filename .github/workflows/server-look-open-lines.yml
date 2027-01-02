@@ -3,7 +3,7 @@
 # of what the server prepared from, on GitHub's runner, as far as the step where the list decides. Nothing on the server or the site changes, nothing is
 # asked of any AI. The copies hold the shops' links: never printed, removed at the end. The repository is public: lines, shops' names, counts and prices.
 #
-# Run: 2027-01-02 02:45 Athens
+# Run: 2027-01-02 03:12 Athens (the lines are read in small letters)
 name: What the closed categories hold (read-only)
 on:
   push:

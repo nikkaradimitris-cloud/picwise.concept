@@ -45,7 +45,7 @@ def price_of(product) -> float:
 
 def counted(products) -> None:
     switches, table, second = category_scope.read_switches(), ai_shelves.answers(), ai_shelves.second_answers()
-    families = [tuple(part.strip() for part in name.split(">")) for name in FAMILIES]
+    families = [category_scope.levels_of(name) for name in FAMILIES]
     open_now: Counter = Counter()
     found: dict[str, dict[str, list[tuple[str, float]]]] = defaultdict(lambda: defaultdict(list))
     by_shop: dict[str, Counter] = defaultdict(Counter)
@@ -62,7 +62,7 @@ def counted(products) -> None:
             if levels[: len(family)] == family:
                 found[name][" > ".join(levels[: len(family) + 1])].append((shop, price_of(product)))
                 by_shop[shop][name] += 1
-    print(f"T|{len(products):,} products a card can show; {sum(open_now.values()):,} on an open line")
+    print(f"T|{len(products):,} products a card can show; {sum(open_now.values()):,} on an open line; the families looked at hold {sum(len(rows) for lines in found.values() for rows in lines.values()):,}; the first as read: {families[0]}")
     for name in FAMILIES:
         lines = found[name]
         every = [row for rows in lines.values() for row in rows]
