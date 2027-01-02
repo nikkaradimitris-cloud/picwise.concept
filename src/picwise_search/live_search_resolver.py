@@ -544,6 +544,7 @@ def _nearest_of_the_maker_named(query: str, resolution: LiveSearchResolution) ->
 _A_GIFT_SET_RE = re.compile(r"\s+gift\s?sets?\s*\Z", flags=re.IGNORECASE)
 # More than any house of scents has in the shops: all its titles are read for the words a search asks beside its name.
 _ALL_OF_A_HOUSE = 400
+_A_BOTTLE_S_SIZE_RE = re.compile(r"\d+(?:ml|oz)")
 # The kinds that are scents: "elizabeth arden fragrance free moisturiser" is none.
 _SCENTS = frozenset({"perfume", "body_mist", "eau_de_toilette", "eau_de_parfum"})
 
@@ -606,8 +607,8 @@ def _resolve_live_search(
         def says(found: LiveSearchResolution, words: Iterable[str]) -> bool:
             return bool(found.provider_feed_selected_products) and left_out(found).isdisjoint(words)
 
-        def one(text: str) -> LiveSearchResolution:
-            return _resolve_one_search(text, _of_the_maker=False, shown=shown, fitting_for=fitting_for, min_price=min_price, max_price=max_price)
+        def one(text: str, *, of_the_maker: bool = False) -> LiveSearchResolution:
+            return _resolve_one_search(text, _of_the_maker=of_the_maker, shown=shown, fitting_for=fitting_for, min_price=min_price, max_price=max_price)
 
         def noted(found: LiveSearchResolution, *left: str) -> LiveSearchResolution | None:
             unmatched = tuple(dict.fromkeys((*left, *found.provider_feed_unmatched_query_terms)))
@@ -630,9 +631,14 @@ def _resolve_live_search(
                 return None
             titles = [str(product.get("title") or "") for product in (*every.provider_feed_selected_products, *every.provider_feed_more_products)]
             said = [word for word in asked if any(says_of_a_scent(title, word) for title in titles)]
-            nearest = one(" ".join((name, "perfume", *said))) if said else None
-            if nearest is not None and says(nearest, spoken(name).split()) and not left_out(nearest):
-                return len(asked) - len(said), noted(nearest, *(word for word in asked if word not in said))
+            # A scent of several sizes is one card, by the title of one of them: a size is asked for whether or not a title shows it.
+            with_its_size = [word for word in asked if word in said or _A_BOTTLE_S_SIZE_RE.fullmatch(word)]
+            for words in (with_its_size, said) if with_its_size != said else (said,):
+                # By the maker's name, then by the titles: a house of one or two scents is no maker the first knows.
+                for of_the_maker in (True, False) if words else ():
+                    nearest = one(" ".join((name, "perfume", *words)), of_the_maker=of_the_maker)
+                    if nearest.provider_feed_selected_products and not left_out(nearest):
+                        return len(asked) - len(words), noted(nearest, *(word for word in asked if word not in words))
             return len(asked), noted(one(f"{name} perfume"), *asked)
 
         in_the_shops = [own for own in map(its_own, dict.fromkeys((house.shown, house.goes_by))) if own is not None]
