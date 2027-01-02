@@ -361,6 +361,121 @@ class PrepareOnlyWhenNeededTests(unittest.TestCase):
         self.assertTrue(self._prepared())
 
 
+class GoingBackTests(unittest.TestCase):
+    """A release that goes back takes minutes (3 January 2027): the catalogue in place is kept when a release prepares its own over it, and the release
+    before, put back, goes in with it. The steps are cut from deploy.sh and run in bash; `python3` reads a file whose word names the release that wrote it."""
+
+    FILES = ("prepared/catalogue.json.gz", "prepared/price_notes.json.gz", "public/prepared.json")
+
+    def setUp(self) -> None:
+        text = DEPLOY.read_text(encoding="utf-8")
+        self.step = text[text.index('echo "== the catalogue, prepared as a Vercel build prepares it'):text.index('echo "== the catalogue in place, as this release reads it"')]
+        self.functions = self.step[self.step.index("KEPT=$SHARED/prepared/kept"):self.step.index("PREPARE=yes\n")]
+        self.after = text[text.index('if [ "$PREPARE_AFTER" = yes ]; then\n  echo'):]
+        self.after = self.after[: self.after.index("\nfi\n") + 4]
+        self.unanswered = text[text.index('if [ "$healthy" != yes ]; then'):text.index('curl -fsS -m 5 "$HEALTH_URL"\necho\n')]
+        self.app = Path(tempfile.mkdtemp()) / "app"
+        for release in ("old", "new"):
+            for name in ("tools/prepare_catalogue.py", "deployment/server/picwise-prepare.service", "deployment/bot/bot.py", "src/picwise_checks/ledger.py"):
+                (self.app / "releases" / release / name).parent.mkdir(parents=True, exist_ok=True)
+                # The night's release changes the preparation too, so nothing rests on the two scripts being the same.
+                (self.app / "releases" / release / name).write_text(f"{name} of {release}\n")
+        self.shared = self.app / "shared"
+        (self.shared / "public").mkdir(parents=True)
+        (self.shared / "prepared" / "kept").mkdir(parents=True)
+        self.log = self.app / "calls.log"
+
+    def _put(self, writer: str, *, kept: bool = False) -> None:
+        for name in self.FILES:
+            (self.shared / "prepared" / "kept" / Path(name).name if kept else self.shared / name).write_text(f"{writer}\n")
+
+    def _held(self, *, kept: bool = False) -> set[str]:
+        return {(self.shared / "prepared" / "kept" / Path(name).name if kept else self.shared / name).read_text().strip() for name in self.FILES}
+
+    def _run(self, *steps: str, release: str, previous: str, more: str = "") -> subprocess.CompletedProcess:
+        script = "\n".join([
+            "set -euo pipefail",
+            f"APP='{self.app}'",
+            f'RELEASE="$APP/releases/{release}"',
+            'SHARED="$APP/shared"',
+            f"PREVIOUS='releases/{previous}'",
+            # The release whose script is run reads only what it wrote.
+            """python3() { local file="${@: -1}" by="${1%/deployment/server/prepared_state.py}"; """
+            """if [ "$(cat "$file" 2> /dev/null)" = "${by##*/}" ]; then echo "fresh now"; else echo "other_code then"; fi; }""",
+            f"systemctl() {{ echo \"systemctl $*\" >> '{self.log}'; }}",
+            f"journalctl() {{ echo \"journalctl $*\" >> '{self.log}'; }}",
+            more, *steps, 'echo "after: $PREPARE_AFTER"',
+        ])
+        return subprocess.run(["bash", "-c", script], capture_output=True, text=True, check=False)
+
+    def _calls(self) -> str:
+        return self.log.read_text() if self.log.exists() else ""
+
+    def test_the_catalogue_in_place_is_kept_when_a_release_prepares_its_own(self) -> None:
+        self._put("old")
+        done = self._run(self.step, release="new", previous="old")
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertIn("after: no", done.stdout)
+        self.assertIn("systemctl start picwise-prepare.service", self._calls())
+        self.assertEqual((self._held(), self._held(kept=True)), ({"old"}, {"old"}))
+        self.assertEqual(sorted(path.name for path in (self.shared / "prepared" / "kept").iterdir()), sorted(Path(name).name for name in self.FILES))
+
+    def test_one_file_that_is_not_there_stops_no_release(self) -> None:
+        self._put("old")
+        (self.shared / "prepared" / "price_notes.json.gz").unlink()
+        done = self._run(self.step, release="new", previous="old")
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertIn("prepared/price_notes.json.gz was not kept for going back", done.stdout)
+        self.assertIn("systemctl start picwise-prepare.service", self._calls())
+
+    def test_the_release_before_goes_back_in_with_it_and_prepares_afterwards(self) -> None:
+        self._put("new")
+        self._put("old", kept=True)
+        done = self._run(self.step, release="old", previous="new")
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertIn("back in place, and prepared again once the site answers", done.stdout)
+        self.assertNotIn("does not concern the catalogue", done.stdout)
+        self.assertIn("after: yes", done.stdout)
+        self.assertNotIn("picwise-prepare.service", self._calls())
+        # The other way round too: the newer one goes in again as soon.
+        self.assertEqual((self._held(), self._held(kept=True)), ({"old"}, {"new"}))
+        self.assertEqual([path.name for path in self.shared.rglob("*") if path.name.endswith((".partial", ".out"))], [])
+
+    def test_what_is_kept_and_cannot_be_read_changes_nothing(self) -> None:
+        for kept in ("older", ""):
+            with self.subTest(kept):
+                self._put("old")
+                if kept:
+                    self._put(kept, kept=True)
+                done = self._run(self.step, release="new", previous="old")
+                self.assertEqual(done.returncode, 0, done.stderr)
+                self.assertIn("systemctl start picwise-prepare.service", self._calls())
+                self.assertEqual(self._held(), {"old"})
+                self.log.unlink()
+
+    def test_it_is_prepared_again_once_the_site_answers_and_only_then(self) -> None:
+        for after, started in (("yes", True), ("no", False)):
+            with self.subTest(after):
+                done = self._run(self.after, release="old", previous="new", more=f"PREPARE_AFTER={after}")
+                self.assertEqual(done.returncode, 0, done.stderr)
+                self.assertEqual("systemctl start picwise-prepare.service" in self._calls(), started)
+                self.log.unlink(missing_ok=True)
+        text = DEPLOY.read_text(encoding="utf-8")
+        self.assertLess(text.index('curl -fsS -m 5 "$HEALTH_URL"\necho\n'), text.index('if [ "$PREPARE_AFTER" = yes ]; then\n  echo'))
+        self.assertLess(text.index('if [ "$PREPARE_AFTER" = yes ]; then\n  echo'), text.index("for clone in $BOTS_ON; do"))
+
+    def test_a_release_that_does_not_answer_leaves_the_one_before_with_its_catalogue(self) -> None:
+        self._put("new")
+        self._put("old", kept=True)
+        os.symlink("releases/new", self.app / "current")
+        done = self._run(self.functions, self.unanswered, release="new", previous="old", more="healthy=no")
+        self.assertEqual(done.returncode, 1)
+        self.assertIn("the new release did not answer; back to releases/old", done.stderr)
+        self.assertEqual(os.readlink(self.app / "current"), "releases/old")
+        self.assertEqual(self._held(), {"old"})
+        self.assertIn("systemctl restart picwise-web.service", self._calls())
+
+
 class BotsSwitchTests(unittest.TestCase):
     """The checks' eight bots (the checks' rules 23): which units the deployment enables, stops
     and starts for the bots switched on in data/checks_clones.json, run in bash with `systemctl`
