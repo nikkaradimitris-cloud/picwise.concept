@@ -145,11 +145,13 @@ manager decides, unless it is money, an account or a legal text):
 15. **The categories he closed on 22 and 23/11 that people look for most** (counted 2/1). Of forty everyday things asked of the live site 23 find nothing, most of them because their category is
    closed: rugs (4,759 products), cushions (1,342, 763 of them Gardenista's, which pays us), mirrors (658), curtains (333), bedding and towels (2,940), bags and backpacks (981). Rugs, cushions,
    mirrors and curtains are about 7,000 products of shops already on the site, 3,500 of them of shops with room under their limit (`look_open_lines.py`, 53227655035); each opens by its own
-   line of his list, and only what is in those lines comes in. «Να ανοίξω ξανά τα χαλιά, τα
-   μαξιλάρια, τους καθρέφτες και τις κουρτίνες; Τα ψάχνει ο κόσμος και τώρα δεν βρίσκει τίποτα.»
+   line of his list, and only what is in those lines comes in. They were closed
+   on 22/11 with all the decor, as the general manager of that day had proposed line by line, for products of small value or hard to tell apart; a rug's middle price is £109 and a mirror's
+   £210. «Να ανοίξω ξανά τα χαλιά, τους καθρέφτες, τις κουρτίνες και τα μαξιλάρια; Έκλεισαν μαζί με τα διακοσμητικά, και όποιος τα ψάχνει τώρα δεν βρίσκει σχεδόν τίποτα.» Before it is put to
+   him: a branch with the list's lines so, and a look at what comes in and how its searches answer.
 
-**The order of the questions, ONE a day since 31/12, 12:59** («Όλα τα θέματα μαζί δεν με βοηθάς έτσι κάνε μου μία ερώτηση»): 1/1 item 10 (no answer yet: not before 8/1 again); 2/1 item 14 (it
-asks nothing of him but a word, and a link from his own domain is what Google lacks); 3/1 item 7; 4/1 item 13 (the picture goes up from 5/1, after the letters); 5/1 item 15; then 12, 6, 3.
+**The order of the questions, ONE a day since 31/12, 12:59** («Όλα τα θέματα μαζί δεν με βοηθάς έτσι κάνε μου μία ερώτηση»): 1/1 item 10 (no answer yet: not before 8/1 again); 2/1 item 13 (the sales are the talk of
+these days only, and an account made today is a few days old when the picture goes up, 5 to 7/1); 3/1 item 7; 4/1 item 14; 5/1 item 15, with what would come in looked at first; then 12, 6, 3.
 
 **IF THE SITE IS DOWN** (his word above). Whoever sees it, the day's work, the watch, «Manager» or any
 session, mends it at once, before anything else, without asking; he reads of it in the next message, one line.
