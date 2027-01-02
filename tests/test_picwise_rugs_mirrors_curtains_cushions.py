@@ -82,6 +82,7 @@ class TitlesTests(unittest.TestCase):
             (_DECOR + "Mirrors", "LED Bathroom Mirror Cabinet", "bathroom_cabinet"), (_DECOR + "Mirrors", "Dressing Table with Mirror", "table"),
         ):
             self.assertIn(kind, _kinds(category, title), title)
+        self.assertNotIn("mirror", _kinds(_DECOR + "Mirrors", "5 Slot Floating Unit with Mirror"))
         self.assertEqual(_kinds("Hardware > Hardware Fasteners > Rivets", "Blind Rivets 4mm 100 pack") & {"window_blind", "curtains"}, set())
 
 
@@ -112,6 +113,11 @@ class SearchesTests(unittest.TestCase):
         ):
             read = understand_product_query(query)
             self.assertEqual((read.concept_id, tuple(read.filters)), (kind, asked), query)
+
+    def test_a_cloth_is_no_curtain(self) -> None:
+        # A necklace is made of it: "Silver, Stone and Cotton Voile SKINNY Necklace".
+        self.assertIsNone(understand_product_query("cotton voile").concept_id)
+        self.assertEqual(understand_product_query("voile panels").concept_id, "curtains")
 
     def test_a_rivet_and_a_mirror_for_the_blind_spot_are_no_blinds(self) -> None:
         self.assertIsNone(understand_product_query("blind rivets").concept_id)

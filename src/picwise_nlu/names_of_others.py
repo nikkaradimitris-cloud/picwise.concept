@@ -25,6 +25,7 @@ _BEFORE: dict[str, frozenset[str]] = {
         "toy": "moschino",
         "robe": "petite",
         "tie": "wire",
+        "voile": "cotton silk",
     }.items()
     for form in (word, f"{word}s")
 }

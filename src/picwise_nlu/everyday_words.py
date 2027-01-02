@@ -439,7 +439,7 @@ _ON_THE_SHELF: dict[str, tuple[tuple[re.Pattern[str], str], ...]] = {
     ),
     "throw pillows": _CUSHIONS + _rules((r"(?<!\w)pillows?(?!\w)(?! (?:protector|case))", "cushion")),
     "rugs": _rules((r"(?<!\w)(?:rug|carpet|runner)s?(?!\w)(?! (?:gripper|underlay|pad|tape|cleaner|beater|tile)s?(?!\w))", "rug")),
-    "mirrors": _rules((r"(?<!\w)mirrors?(?!\w)(?! (?:cabinet|wardrobe|tile|light|lamp|bulb|polish|clip|hook|bracket)s?(?!\w))", "mirror")),
+    "mirrors": _rules((r"\A(?!.*(?<!\w)(?:with|and|&)\s(?:[\w-]+\s){0,2}mirrors?(?!\w)).*(?<!\w)mirrors?(?!\w)(?! (?:cabinet|wardrobe|tile|light|lamp|bulb|polish|clip|hook|bracket)s?(?!\w))", "mirror")),
     "curtains & drapes": _CURTAINS,
     "window blinds & shades": _BLINDS,
     "window treatments": _BLINDS + _CURTAINS,
