@@ -572,21 +572,40 @@ def _item_html(row: Listed, query: str) -> str:
     )
 
 
+# How many products listed 30 nights ago it takes to say what they cost together now.
+_STOOD = 8
+
+
+def _together_words(facts: CategoryFacts) -> str:
+    """Would the same things have cost less a month ago: what the page's products that were listed then cost together, then and tonight; or, where
+    none of them cost anything else, how many have kept their price."""
+    if facts.stood < _STOOD or facts.stood_then <= 0:
+        return ""
+    if facts.kept == facts.stood:
+        return f"{facts.kept:,} of the {facts.count:,} have cost the same on all 30 nights."
+    change = 100 * (facts.stood_now / facts.stood_then - 1)
+    cost = "about the same" if abs(change) < 0.5 else f"{abs(change):.0f}% {'less' if change < 0 else 'more'}"
+    return f"Taken together, {facts.stood:,} that were listed 30 nights ago cost {cost} tonight."
+
+
 def _changes_html(page: CategoryPage, facts: CategoryFacts) -> str:
-    """Whose price moved in the last 30 nights, by the cards' own rule (`price_history`), told only
-    when some did."""
-    if facts.down + facts.up == 0 or not facts.noted:
+    """Whose price moved in the last 30 nights, by the cards' own rule (`price_history`), and what the same things cost together then and now;
+    told only when there is something of either to tell."""
+    together = _together_words(facts)
+    moved = bool(facts.noted and facts.down + facts.up)
+    if not moved and not together:
         return ""
     down = f"{facts.down:,} of the {facts.count:,} came down in price" if facts.down else ""
     up = f"{facts.up:,} went up" if facts.up and facts.down else (f"{facts.up:,} of the {facts.count:,} went up in price" if facts.up else "")
-    words = " and ".join(part for part in (down, up) if part)
+    words = " and ".join(part for part in (down, up) if part) + "." if moved else ""
     falls = "".join(_item_html(row, page.query) for row in facts.falls)
+    rule = "A change is told against a price the shop had kept for 7 nights or more." if moved else ""
     return (
         '<section class="pw-gp-sec" aria-labelledby="pw-gp-changes">'
         '<h2 class="pw-hs-h2" id="pw-gp-changes">Price changes in the last 30 nights</h2>'
-        f"<p>{escape(words)}.</p>"
+        f"<p>{escape(' '.join(part for part in (words, together) if part))}</p>"
         + (f'<ul class="pw-gp-list" aria-label="The largest falls">{falls}</ul>' if falls else "")
-        + f'<p class="pw-gp-small">Only against a price the shop had kept for 7 nights or more.{_price_check_link()}</p></section>'
+        + f'<p class="pw-gp-small">{rule}{_price_check_link()}</p></section>'
     )
 
 

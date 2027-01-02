@@ -35,7 +35,7 @@ import json
 import re
 import sys
 import unittest
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
@@ -48,7 +48,7 @@ for path in (HERE, ROOT, ROOT / "src"):
 
 from api.index import app as wsgi_app  # noqa: E402
 from picwise_nlu.concept_understanding import understand_product_query  # noqa: E402
-from picwise_providers.price_history import SAME, PriceNote, PriceRun  # noqa: E402
+from picwise_providers.price_history import DOWN, SAME, UP, WATCH, PriceNote, PriceRun  # noqa: E402
 from picwise_surface import category_facts, category_pages, category_view, home_store, page_guides, seo  # noqa: E402
 from picwise_surface.bed_sizes import said_of  # noqa: E402
 from picwise_surface.category_pages import CategoryPage, tree_from  # noqa: E402
@@ -959,6 +959,47 @@ class FactsUnderATitleTests(unittest.TestCase):
         self.assertEqual([group.name for group in groups_by_fact(clubs, "golf_driver")[1]], ["9\u00b0", "10.5\u00b0", "12\u00b0"])
         beds = [(f"Mattress ({size})", price) for size in ("90cm x 190cm", "150 x 200cm", "123 x 200cm") for price in (50, 60, 70, 80)]
         self.assertEqual([group.name for group in groups_by_fact(beds, "mattress")[1]], ["Single, 90 x 190 cm", "King, 150 x 200 cm"])
+
+
+class TheSameThingsAMonthAgoTests(unittest.TestCase):
+    """What a page's products that were listed 30 nights ago cost together, then and tonight (2 January 2027)."""
+
+    NIGHT = date(2027, 1, 2)
+
+    def note(self, kind: str, *runs: tuple[int, int, int], change: int = 0) -> PriceNote:
+        """`runs`: how many nights ago each began and ended, and its price."""
+        days = lambda ago: self.NIGHT - timedelta(days=ago)
+        return PriceNote(kind, self.NIGHT, "GBP", change_pence=change, runs=tuple(PriceRun(days(start), days(end), start - end + 1, pence, "GBP") for start, end, pence in runs))
+
+    def test_only_what_was_listed_then_and_is_known(self) -> None:
+        then_and_now = category_facts._then_and_now
+        self.assertEqual(then_and_now(self.note(DOWN, (29, 9, 5000), (8, 0, 4000), change=1000), "GBP", 40.0), [(5000, 4000)])
+        self.assertEqual(then_and_now(self.note(WATCH, (29, 4, 5000), (3, 2, 5500), (1, 0, 5200)), "GBP", 52.0), [(5000, 5200)])
+        # A price kept all along is its card's: its own history holds the nights alone.
+        self.assertEqual(then_and_now(self.note(SAME, (29, 0, 0)), "GBP", 19.99), [(1999, 1999)])
+        # One that came since, one seen on no night of then, one in another money.
+        self.assertEqual(then_and_now(self.note(SAME, (12, 0, 0)), "GBP", 19.99), [])
+        self.assertEqual(then_and_now(self.note(UP, (20, 9, 5000), (8, 0, 6000), change=1000), "GBP", 60.0), [])
+        self.assertEqual(then_and_now(self.note(SAME, (29, 0, 0)), "EUR", 19.99), [])
+
+    def says(self, **facts: int) -> str:
+        page = CategoryPage(slug="wall-lights", name="Wall lights", query="wall lights", under="lighting", by="type", batch=1, say="wall lights")
+        with mock.patch.object(category_view, "_price_check_link", return_value=""):
+            html_ = category_view._changes_html(page, category_facts.CategoryFacts(slug=page.slug, prepared_at=None, count=60, noted=60, **facts))
+        return " ".join(re.sub(r"<[^>]+>", " ", html_).split())
+
+    def test_the_page_says_it_beside_what_moved(self) -> None:
+        kept = "A change is told against a price the shop had kept for 7 nights or more."
+        title = "Price changes in the last 30 nights"
+        self.assertEqual(self.says(down=4, up=5, stood=40, stood_then=400000, stood_now=404000, kept=20),
+                         f"{title} 4 of the 60 came down in price and 5 went up. Taken together, 40 that were listed 30 nights ago cost 1% more tonight. {kept}")
+        self.assertIn("cost 12% less tonight.", self.says(down=4, stood=40, stood_then=400000, stood_now=352000, kept=20))
+        self.assertIn("cost about the same tonight.", self.says(down=1, stood=40, stood_then=400000, stood_now=398100, kept=39))
+        # None of them cost anything else: how many kept their price, and nothing of how a change is told.
+        self.assertEqual(self.says(stood=40, stood_then=400000, stood_now=400000, kept=40), f"{title} 40 of the 60 have cost the same on all 30 nights.")
+        # Too few listed then to say it.
+        self.assertEqual(self.says(down=4, up=5, stood=7, stood_then=70000, stood_now=60000), f"{title} 4 of the 60 came down in price and 5 went up. {kept}")
+        self.assertEqual(self.says(stood=7, stood_then=70000, stood_now=70000, kept=7), "")
 
 
 class SitemapTests(_TreeMixin, unittest.TestCase):
