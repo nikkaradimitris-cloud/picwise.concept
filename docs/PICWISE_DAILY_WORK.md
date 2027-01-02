@@ -142,16 +142,19 @@ manager decides, unless it is money, an account or a legal text):
    page is of his other work, in another repository, so the words and the place are his. «Να βάλω στην πρώτη σελίδα του subby.cloud έναν σύνδεσμο προς το PicWise; Βοηθά τη Google να το βρει.» On his
    «ναι»: that repository attached to the session, one plain link in the page's own HTML (not drawn by its script), its own rules read first.
 
-15. **The categories he closed on 22 and 23/11 that people look for most** (counted 2/1). Of forty everyday things asked of the live site 23 find nothing, most of them because their category is
-   closed: rugs (4,759 products), cushions (1,342, 763 of them Gardenista's, which pays us), mirrors (658), curtains (333), bedding and towels (2,940), bags and backpacks (981). Rugs, cushions,
-   mirrors and curtains are about 7,000 products of shops already on the site, 3,500 of them of shops with room under their limit (`look_open_lines.py`, 53227655035); each opens by its own
-   line of his list, and only what is in those lines comes in. They were closed
-   on 22/11 with all the decor, as the general manager of that day had proposed line by line, for products of small value or hard to tell apart; a rug's middle price is £109 and a mirror's
-   £210. «Να ανοίξω ξανά τα χαλιά, τους καθρέφτες, τις κουρτίνες και τα μαξιλάρια; Έκλεισαν μαζί με τα διακοσμητικά, και όποιος τα ψάχνει τώρα δεν βρίσκει σχεδόν τίποτα.» Before it is put to
-   him: a branch with the list's lines so, and a look at what comes in and how its searches answer.
+15. **The categories he closed on 22 and 23/11 that people look for most** (counted 2/1; **asked on 2/1, before the others, because a «ναι» that day shows them by the morning of 4/1, when the letters go out**). Of
+   forty everyday things asked of the live site 23 find nothing, most of them because their category is closed: "rug", "mirror", "curtains", "blinds", "cushions", "duvet", "bed sheets", "towels". They were closed on
+   22/11 with all the decor and the linen, as the general manager of that day had proposed line by line, for products of small value or hard to tell apart; a rug's middle price is £120, a mirror's £221, a duvet's £112.
+   «Να ανοίξω ξανά χαλιά, καθρέφτες, κουρτίνες, μαξιλάρια, παπλώματα και πετσέτες; Όποιος τα ψάχνει τώρα δεν βρίσκει τίποτα.» Only these lines of his list open, each by its own name; every other line of the decor and the
+   linen is written closed (artwork, wallpaper, vases, clocks, candles, Christmas, tablecloths).
+   **Ready on `claude/open-decor`** (on top of the night's release of 3/1). Looked at four times on a whole night prepared with the lines open (53252059733, 53255808733, 53258523543, 53263084555; 180 searches), each time what was
+   wrong mended: "rug" 645 cards, "mirror" 179, "curtains" 71, "blinds" 67, "cushion" 129, "duvet cover" 189, "bed sheets" 90, "duvet" 10, "towels" some 40; some 5,200 products, most of them one shop's, Homespace Direct (today 485
+   on the site, nearly all lamps), which would then be at its most, 5,000; 700 of the cushions Gardenista's, which pays us and shows 21 today. Read by an independent reader (592 titles, 477 searches: fifteen findings, every one a test now). Nothing else on the site moves: 4 of the 90,960 products of 2/1 and 42 of 16,432 searches are
+   read otherwise, all of them of these kinds (look 237; look 238 is the last head's). **After a «ναι»:** the branch goes up in the night as the release that prepares (its head and its tests: the handoff); the shops' checks ask the
+   new products on their own sites during the day after, and they show from the next morning.
 
-**The order of the questions, ONE a day since 31/12, 12:59** («Όλα τα θέματα μαζί δεν με βοηθάς έτσι κάνε μου μία ερώτηση»): 1/1 item 10 (no answer yet: not before 8/1 again); 2/1 item 13 (the sales are the talk of
-these days only, and an account made today is a few days old when the picture goes up, 5 to 7/1); 3/1 item 7; 4/1 item 14; 5/1 item 15, with what would come in looked at first; then 12, 6, 3.
+**The order of the questions, ONE a day since 31/12, 12:59** («Όλα τα θέματα μαζί δεν με βοηθάς έτσι κάνε μου μία ερώτηση»): 1/1 item 10 (no answer yet: not before 8/1 again); 2/1 item 15 (above); 3/1 item 13 (the sales are
+the talk of these days only, and an account made that day is some days old when the picture goes up, 6 or 7/1); 4/1 item 7; 5/1 item 14; then 12, 6, 3.
 
 **IF THE SITE IS DOWN** (his word above). Whoever sees it, the day's work, the watch, «Manager» or any
 session, mends it at once, before anything else, without asking; he reads of it in the next message, one line.
