@@ -2,7 +2,7 @@
 # minutes. The site's code (old) and a branch's (new, `ref:` below) read the same searches, written in the last step. Nothing on the
 # server changes; the copy holds the shops' links: never printed, removed at the end. The repository is public: counts and titles only.
 #
-# Run: 2027-01-02 02:26 Athens: what every open page would say its prices did in the last 30 nights
+# Run: 2027-01-02 02:35 Athens: what the closed lines of the categories' list hold
 name: Why a search answers so (read-only)
 on:
   push:
@@ -100,7 +100,7 @@ jobs:
           PICWISE_PREPARED_CATALOGUE_FILE: ${{ runner.temp }}/look/catalogue.json.gz
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
-          (cd new && PICWISE_PRICE_NOTES_FILE="$RUNNER_TEMP/look/price_notes.json.gz" python3 ../deployment/server/look_together.py)
+          python3 deployment/server/look_closed_lines.py "$RUNNER_TEMP/look/prepared.json"
       - name: Remove the copies
         if: always()
         run: rm -rf "$RUNNER_TEMP/look"
