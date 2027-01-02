@@ -199,24 +199,30 @@ echo "== the catalogue, prepared as a Vercel build prepares it, when this releas
 # Going back takes minutes (3 January 2027): a release that prepares its own catalogue keeps the one
 # in place beside it, with its price notes and its note, for the release before, the only one that
 # reads it. A release that cannot read the one in place and can read the one kept (that release put
-# back, within the site's own 30 hours) goes in with it at once, and prepares its own once the site
-# answers from it (below): until then an hour passed before a release that went wrong was replaced.
+# back, 28 hours after that catalogue was prepared at most: the site reads none older than 30, and the
+# next takes an hour) goes in with it at once, and prepares its own once the site answers from it
+# (below): until then an hour passed before a release that went wrong was replaced.
 KEPT=$SHARED/prepared/kept
-reads_it() {  # does the release in folder $1 read the prepared file $2
-  case "$(python3 "$1/deployment/server/prepared_state.py" "$2" 2> /dev/null | tail -n 1 || true)" in
+reads_it() {  # does the release in folder $1 read the prepared file $2 (within $3 hours)
+  case "$(python3 "$1/deployment/server/prepared_state.py" ${3:+--within-hours "$3"} "$2" 2> /dev/null | tail -n 1 || true)" in
     fresh*) return 0 ;;
     *) return 1 ;;
   esac
 }
 change_places() {  # the catalogue kept goes in the place of the one in use, which is kept
-  local name kept
+  local name here kept
+  # A night's preparation under way would put the other release's over it at its end.
+  systemctl stop picwise-prepare.service 2> /dev/null || true
   for name in prepared/price_notes.json.gz public/prepared.json prepared/catalogue.json.gz; do
+    here=$SHARED/$name
     kept=$KEPT/${name##*/}
     [ -f "$kept" ] || continue
-    if [ -f "$SHARED/$name" ]; then cp -p "$SHARED/$name" "$kept.out"; fi
-    # In one step: the site reads this file every few seconds.
-    cp -p "$kept" "$SHARED/$name.partial" && mv -f "$SHARED/$name.partial" "$SHARED/$name"
-    if [ -f "$kept.out" ]; then mv -f "$kept.out" "$kept"; fi
+    # By their names, nothing copied: a full disk stops none of it, each file keeps its owner, and the
+    # site, which reads this one every few seconds, finds one or the other at any moment.
+    rm -f "$kept.out"
+    if [ -f "$here" ]; then ln "$here" "$kept.out" || true; fi
+    mv -f "$kept" "$here" || true
+    if [ -f "$kept.out" ]; then mv -f "$kept.out" "$kept" || true; fi
   done
 }
 PREPARE=yes
@@ -229,7 +235,7 @@ if [ -n "$PREVIOUS" ] && [ -d "$APP/$PREVIOUS" ] \
   case "$BEFORE" in fresh*) PREPARE=no ;; esac
 fi
 if [ "$PREPARE" = yes ] && ! reads_it "$RELEASE" "$SHARED/prepared/catalogue.json.gz" \
-  && reads_it "$RELEASE" "$KEPT/catalogue.json.gz"; then
+  && reads_it "$RELEASE" "$KEPT/catalogue.json.gz" 28; then
   echo "the catalogue this release reads was kept: back in place, and prepared again once the site answers"
   change_places
   PREPARE=no
