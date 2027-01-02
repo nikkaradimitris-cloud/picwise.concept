@@ -45,7 +45,7 @@ def main() -> int:
         words = re.search(r"</h2><p>(.*?)</p>", section)
         said = html.unescape(words.group(1)) if words else ""
         moved = "came down" in said or "went up" in said
-        together = "together" if "Taken together" in said else "kept" if "Each costs the same" in said else "none"
+        together = "together" if "Taken together" in said else "kept" if "costs the same tonight" in said else "none"
         forms[("moved" if moved else "still", together)] += 1
         print(f"G|{page.slug}|{facts.count}|{facts.stood} then, {facts.kept} kept|{said}")
     print("F|", dict(forms))

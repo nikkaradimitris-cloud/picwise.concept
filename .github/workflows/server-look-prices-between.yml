@@ -5,7 +5,7 @@
 #
 # February's: FROM 2027-01-15, TO 2027-02-09, pushed on the 9th once the night is prepared. March's: the same kinds, to the night of 2/3.
 #
-# Run: 2/1 03:40 Athens: the notes with the price of 30 nights ago, and what every page would say of them
+# Run: 2/1 03:50 Athens: the same notes on the cards, and what every page would say
 name: What prices did between two nights (read-only)
 on:
   push:
@@ -117,6 +117,9 @@ jobs:
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
           python3 deployment/server/look_notes_written.py "$PWD/night" "$RUNNER_TEMP/look/memory.sqlite" "$PICWISE_PRICE_NOTES_FILE"
+          python3 deployment/server/look_notes_read.py "$PWD/site" "$RUNNER_TEMP/look/memory.sqlite" "$RUNNER_TEMP/look/a.json.gz" "$RUNNER_TEMP/look/a.txt"
+          python3 deployment/server/look_notes_read.py "$PWD/night" "$RUNNER_TEMP/look/memory.sqlite" "$RUNNER_TEMP/look/b.json.gz" "$RUNNER_TEMP/look/b.txt"
+          echo "R| notes a card would read otherwise: $(diff "$RUNNER_TEMP/look/a.txt" "$RUNNER_TEMP/look/b.txt" | grep -c '^>' || true)"
           (cd night && python3 ../deployment/server/look_together.py)
       - name: Remove the copy
         if: always()
