@@ -220,12 +220,20 @@ class TheRepositorysListTests(unittest.TestCase):
             "Home & Garden > Fireplaces",
             "Home & Garden > Flood, Fire & Gas Safety",
             "Home & Garden > Household Supplies",
-            "Home & Garden > Decor",
+            # Of the decor four kinds are open since his «ναι» (item 15, asked in January 2027): every other line of it is closed.
+            "Home & Garden > Decor > Artwork",
+            "Home & Garden > Decor > Home Decor Decals > Wall Decals",
+            "Home & Garden > Decor > Wallpaper",
+            "Home & Garden > Decor > Picture Frames",
+            "Home & Garden > Decor > Home Fragrances > Candles",
+            "Home & Garden > Decor > Vases",
+            "Home & Garden > Decor > Clocks",
+            "Home & Garden > Decor > Window Treatment Accessories > Curtain & Drape Rods",
             "Home & Garden > Lighting > Light Bulbs",
             "Home & Garden > Household Appliance Accessories",
             "Home & Garden > Plants",
         ]
-        for line in shown:
+        for line in (*shown, *(f"Home & Garden > Decor > {kind}" for kind in ("Rugs", "Mirrors", "Window Treatments > Curtains & Drapes", "Throw Pillows", "Chair & Sofa Cushions"))):
             self.assertTrue(switches.is_open(levels_of(line)), line)
         for line in closed:
             self.assertFalse(switches.is_open(levels_of(line)), line)
@@ -591,7 +599,9 @@ class LowestPriceTests(unittest.TestCase):
     def test_the_repositorys_floors_as_the_owner_approved_them(self) -> None:
         switches = _repo_list_on()
         floors = {line.google: line.min_price for line in switches.lines if line.min_price is not None}
-        self.assertEqual(len(floors), 95)
+        # The 95 of 24/11, and the six of the decor's open lines.
+        self.assertEqual(len(floors), 95 + 6)
+        self.assertEqual(floors["Home & Garden > Decor > Rugs"], 15.0)
         self.assertEqual(floors["Health & Beauty > Personal Care > Cosmetics > Perfume & Cologne"], 10.0)
         # A closed line carries its floor too, should it open («και ας είναι κλειστό»).
         self.assertEqual(floors["Health & Beauty > Personal Care > Cosmetics"], 5.0)
