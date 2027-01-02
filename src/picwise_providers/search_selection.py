@@ -3976,7 +3976,7 @@ def _select_products_for_concept(
     # What is worn is of the first colour its title names, where the search says one colour.
     in_turn = concept_id in kinds_worn() and len(COLOURS.intersection(_one_colour(filters, {})[0])) == 1
 
-    asked, of_no_maker = frozenset(reading.tokens), frozenset()
+    asked, of_no_maker, of_nobody = frozenset(reading.tokens), frozenset(), frozenset()
 
     def units_of(apart: frozenset[tuple[str, str]] = frozenset(), *, in_turn: bool = in_turn) -> tuple[_FilterUnit, ...]:
         made = _filter_units(
@@ -3993,12 +3993,16 @@ def _select_products_for_concept(
             colours_in_turn=in_turn,
             named_as=tuple(reading.concept_words),
         )
-        return tuple(replace(unit, no_makers=asked) if unit.terms[0] in of_no_maker and len(unit.terms) == 1 else unit for unit in made)
+        return tuple(
+            replace(unit, no_makers=asked) if len(unit.terms) == 1 and unit.terms[0] in of_no_maker
+            else replace(unit, pattern=_NOBODY_RE, beside=None, no_makers=asked) if len(unit.terms) == 1 and unit.terms[0] in of_nobody else unit
+            for unit in made
+        )
 
     units = units_of()
     haystacks = [_haystack(fields) for _product, fields in members]
-    of_no_maker = _said_of_no_maker(concept_id, units, haystacks, tuple(reading.tokens))
-    if of_no_maker:
+    of_no_maker, of_nobody = _said_of_no_maker(concept_id, units, haystacks, tuple(reading.tokens))
+    if of_no_maker or of_nobody:
         units = units_of()
     if not _ASK_FOR_A_CHILDS.isdisjoint(filters):
         # What the night's reading marked as a child's says so, in whatever words of its own: "Boys Blue Baseball Cap" is a "kids hat".
@@ -4187,18 +4191,21 @@ _OTHER_SHOPS = frozenset(
 # Words that say nothing of what a maker makes where they stand in its longer name: "basic tops" showed the two of "Basic Pleasure Mode". Of others
 # the maker's name speaks as the title does: "Bosch Professional", "Long Tall Sally", "Bathroom Origins".
 _SAYS_NOTHING_OF_A_MAKER = frozenset({"basic", "basics"})
+# What no title says: the first name of somebody none of whose things are here.
+_NOBODY_RE = re.compile(r"(?!)")
 
 
 def _said_of_no_maker(
     concept_id: str, units: tuple[_FilterUnit, ...], haystacks: list[dict[tuple[str, ...], str]], tokens: tuple[str, ...]
-) -> frozenset[str]:
+) -> tuple[frozenset[str], frozenset[str]]:
     """The words of a search that one word of a maker's longer name does not answer for: "basic", and in a search for a scent the first name of
-    somebody else ("john galliano perfume" showed John Varvatos', "taylor swift perfume" Taylor of London's; 1 January 2027): who stands beside it
-    is found nowhere, or is a maker himself ("jeanne lanvin"), and is no slip of a name the maker goes on with ("christian diro")."""
+    somebody else (1 January 2027), unless the word beside it is a slip of a name the maker goes on with ("christian diro"): where that word is a
+    maker himself ("jeanne lanvin" is Lanvin's Jeanne, no Jeanne Arthes); and, apart, where it is found nowhere, so that the first name is nobody's
+    here: "john galliano perfume" showed John Varvatos', "taylor swift perfume" Taylor of London's."""
     alone = {unit.terms[0]: unit for unit in units if len(unit.terms) == 1 and unit.terms[0].isalpha() and not unit.a_colour_among}
-    told = {word for word in alone if word in _SAYS_NOTHING_OF_A_MAKER}
+    told, nobodys = {word for word in alone if word in _SAYS_NOTHING_OF_A_MAKER}, set()
     if not is_of_a_scent(concept_id):
-        return frozenset(told)
+        return frozenset(told), frozenset()
     makers: list[list[str]] | None = None
     for first, second in zip(tokens, tokens[1:]):
         for name, other in ((first, second), (second, first)):
@@ -4208,9 +4215,11 @@ def _said_of_no_maker(
                 makers = [brand.split() for brand in {haystack.get(_BRAND_ALONE, "") for haystack in haystacks}]
             if a_slip_of_any(other, {part for maker in makers if name in maker for part in maker if part != name}):
                 continue
-            if [other] in makers or not any(_carries(alone[other], haystack) for haystack in haystacks):
+            if [other] in makers:
                 told.add(name)
-    return frozenset(told)
+            elif not any(_carries(alone[other], haystack) for haystack in haystacks):
+                nobodys.add(name)
+    return frozenset(told), frozenset(nobodys)
 
 
 _BRAND_NAMES: list[object] = [None, frozenset()]

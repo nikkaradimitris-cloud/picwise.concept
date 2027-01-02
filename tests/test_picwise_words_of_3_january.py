@@ -333,6 +333,10 @@ class AMakersLongerNameTests(unittest.TestCase):
     def test_somebody_elses_first_name(self) -> None:
         for name in ("john galliano", "jacques fath", "taylor swift", "sean john"):
             self.not_matched(f"{name} perfume", self.PERFUMES, *name.split())
+        # Nor by another's title that names one of the makers ("Inspired by Tom Ford's" under "tom tailor perfume").
+        named = (*self.PERFUMES, replace(self.PERFUMES[3], provider_product_id="inspired", title="Smoke, Inspired by John Testavo's Artisan 10ml"))
+        self.not_matched("john galliano perfume", named, "john", "galliano")
+        self.assertGreaterEqual(select_provider_products_for_query("john galliano perfume", named, shown=12).total_count, len(self.PERFUMES))
         # Who stands beside it is a maker himself.
         self.not_matched("jeanne fixtura perfume", self.PERFUMES, "jeanne")
         # By one word of its own name a house is still found: alone, whole, or where it goes by a first name.
