@@ -620,26 +620,29 @@ def _resolve_live_search(
         whole = one(raw_query)
         if says(whole, house.words):
             return whole
-        its_name, asked = set(spoken(house.shown).split()), other_words_of_a_scent(house.rest)
-        # Whether the shops have anything of it at all, at any price.
-        own = _resolve_one_search(f"{house.shown} perfume", _of_the_maker=False, shown=_ALL_OF_A_HOUSE)
-        if not says(own, its_name):
-            name = house.typed.lower()
-            found = _resolve_live_search(house.rest, shown=shown, min_price=min_price, max_price=max_price, fitting_for=fitting_for, _nearest=False)
-            return noted(found, name) or noted(one("aftershave" if "aftershave" in asked else "perfume"), name, *(word for word in asked if word != "aftershave"))
-        if its_name != set(spoken(house.typed).split()):
-            text = f"{house.shown} {house.rest}"
-            found = noted(_resolve_live_search(text, shown=shown, min_price=min_price, max_price=max_price, fitting_for=fitting_for, _nearest=_nearest))
-            if found is not None:
-                return found
-        elif not products and not last:
-            return None
-        titles = [str(product.get("title") or "") for product in (*own.provider_feed_selected_products, *own.provider_feed_more_products)]
-        said = [word for word in asked if any(says_of_a_scent(title, word) for title in titles)]
-        nearest = one(" ".join((house.shown, "perfume", *said))) if said else None
-        if nearest is not None and says(nearest, its_name) and not left_out(nearest):
-            return noted(nearest, *(word for word in asked if word not in said))
-        return noted(one(f"{house.shown} perfume"), *asked)
+        asked = other_words_of_a_scent(house.rest)
+
+        def its_own(name: str) -> tuple[int, LiveSearchResolution | None] | None:
+            """The scents of the house by one of its names, those that say the most of the other words, with the note of the words left out, after how many
+            those are; with no scents where none is at the price asked. None where the shops have nothing of it at any price."""
+            every = _resolve_one_search(f"{name} perfume", _of_the_maker=False, shown=_ALL_OF_A_HOUSE)
+            if not says(every, spoken(name).split()):
+                return None
+            titles = [str(product.get("title") or "") for product in (*every.provider_feed_selected_products, *every.provider_feed_more_products)]
+            said = [word for word in asked if any(says_of_a_scent(title, word) for title in titles)]
+            nearest = one(" ".join((name, "perfume", *said))) if said else None
+            if nearest is not None and says(nearest, spoken(name).split()) and not left_out(nearest):
+                return len(asked) - len(said), noted(nearest, *(word for word in asked if word not in said))
+            return len(asked), noted(one(f"{name} perfume"), *asked)
+
+        in_the_shops = [own for own in map(its_own, dict.fromkeys((house.shown, house.goes_by))) if own is not None]
+        if in_the_shops:
+            as_typed = set(spoken(house.shown).split()) == set(spoken(house.typed).split())
+            at_the_price = [own for own in in_the_shops if own[1] is not None]
+            return None if not at_the_price or (as_typed and not products and not last) else min(at_the_price, key=lambda own: own[0])[1]
+        name = house.typed.lower()
+        found = _resolve_live_search(house.rest, shown=shown, min_price=min_price, max_price=max_price, fitting_for=fitting_for, _nearest=False)
+        return noted(found, name) or noted(one("aftershave" if "aftershave" in asked else "perfume"), name, *(word for word in asked if word != "aftershave"))
 
     def its_perfume_for_a_gift(answer: LiveSearchResolution) -> LiveSearchResolution | None:
         """"Gucci gift set", of which the shops have none: the gift sets of a house are of its perfume, so its perfumes, with the note that no

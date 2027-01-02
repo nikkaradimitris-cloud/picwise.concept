@@ -143,7 +143,7 @@ _OF_ANY_SCENT = frozenset(
 
 
 # How a scent's title says whom it is for.
-_FOR_WOMEN, _FOR_MEN = frozenset("woman women womens her hers femme donna lady ladies".split()), frozenset("man men mens him his homme uomo gentleman".split())
+_FOR_WOMEN, _FOR_MEN = frozenset("woman women womens her hers she femme donna lady ladies".split()), frozenset("man men mens him his he homme uomo gentleman".split())
 _SAID_AS = {**dict.fromkeys(_FOR_WOMEN, _FOR_WOMEN), **dict.fromkeys((*_FOR_MEN, "aftershave", "aftershaves"), _FOR_MEN | {"aftershave"})}
 
 
@@ -166,7 +166,8 @@ class HouseOfScents(NamedTuple):
     rest: str
     words: frozenset[str]
     shown: str
-    # The name's words and those of the house's other lines: makers said by them are its own.
+    # The name of all the house's lines, and the words they are signed with: makers said by them are its own.
+    goes_by: str
     kin: frozenset[str]
 
 
@@ -198,7 +199,7 @@ def house_of_scents_beside(search: str) -> HouseOfScents | None:
                 # "Paco Rabanne-perfume": the thing is in the name's own word.
                 words = frozenset((*name, *(part for part, _at in held)))
                 goes_by, lines = _LINES_OF.get(name[-1], (shown, frozenset()))
-                named = HouseOfScents(" ".join(typed[start:end]).strip(" ,.;:!?\"()"), rest, words, goes_by, words | lines)
+                named = HouseOfScents(" ".join(typed[start:end]).strip(" ,.;:!?\"()"), rest, words, shown, goes_by, words | lines)
                 return named if _A_SCENT_RE.search(plain(rest)) else None
     return None
 

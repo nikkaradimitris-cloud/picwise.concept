@@ -413,7 +413,8 @@ class SomebodysScentTests(_FeedMixin, unittest.TestCase):
         self.assertEqual(self.found("victoria beckham perfume")[0], {"Beckham"})
         self.assertEqual(self.found("pierre balmain perfume")[1], ("pierre balmain",))
         # Nothing of it at this price is not that the shops have none of it.
-        self.assertNotIn("jeanne lanvin", self.found("jeanne lanvin perfume", max_price=5)[1])
+        for limits in ({"max_price": 5}, {"min_price": 30, "max_price": 40}):
+            self.assertNotIn("jeanne lanvin", self.found("jeanne lanvin rumeur perfume", **limits)[1], limits)
 
     def test_every_other_search_is_read_as_before(self) -> None:
         # A house by a part of its name, by its first word with a scent we do not have, or with a slip (an independent reader's, 2 January 2027).
@@ -430,7 +431,8 @@ class SomebodysScentTests(_FeedMixin, unittest.TestCase):
             self.assertIsNone(house_of_scents_beside(query), query)
         house = house_of_scents_beside("Michael Jordan aftershave for men")
         self.assertEqual((house.typed, house.rest, house.shown), ("Michael Jordan", "aftershave for men", "Michael Jordan"))
-        self.assertEqual(house_of_scents_beside("perfume by pierre balmain 50ml")[1::2], ("perfume by 50ml", "Balmain"))
+        house = house_of_scents_beside("perfume by pierre balmain 50ml")
+        self.assertEqual((house.typed, house.rest, house.shown), ("pierre balmain", "perfume by 50ml", "Balmain"))
         # "Fragrance free" asks for no fragrance, and a soap by its scent is a soap.
         for query in ("elizabeth arden fragrance free moisturiser", "molton brown fragrance-free hand wash"):
             self.assertIsNone(house_of_scents_beside(query), query)
