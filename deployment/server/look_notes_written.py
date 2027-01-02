@@ -8,6 +8,7 @@ import gzip
 import json
 import os
 import re
+import sqlite3
 import sys
 import time
 from collections import Counter
@@ -24,5 +25,16 @@ when = datetime.fromisoformat(re.search(r'"prepared_at": "([^"]+)"', head).group
 began = time.perf_counter()
 print("W|", price_history.write_price_notes(Path(memory), Path(out), prepared_at=when), f"{time.perf_counter() - began:.1f} s, {Path(out).stat().st_size // 1024} KB")
 notes = json.load(gzip.open(out, "rt", encoding="utf-8"))["notes"]
-forms = Counter("same, and then" if isinstance(value, int) and value > 1000 else "same" if isinstance(value, int) else f"{value[0]}{'' if len(value) in (3, 6) else ' without then'}" for value in notes.values())
+forms = Counter("same, and then" if isinstance(value, int) and value > 100 else "same" if isinstance(value, int) else f"{value[0]}{'' if len(value) in (3, 6) else ' without then'}" for value in notes.values())
 print("W|", dict(forms))
+with sqlite3.connect(f"file:{memory}?mode=ro", uri=True) as db:
+    night = db.execute("SELECT MAX(night) FROM nights").fetchone()[0]
+    for what, where in (
+        ("seen tonight", "1"),
+        ("with no record of a price", "NOT EXISTS (SELECT 1 FROM prices WHERE key = products.key)"),
+        ("changed, with one record", "price_changed_on IS NOT NULL AND (SELECT COUNT(*) FROM prices WHERE key = products.key) = 1"),
+        ("changed, with no record", "price_changed_on IS NOT NULL AND NOT EXISTS (SELECT 1 FROM prices WHERE key = products.key)"),
+        ("changed in the last 30 nights, with one record", f"price_changed_on > date('{night}', '-30 days') AND (SELECT COUNT(*) FROM prices WHERE key = products.key) = 1"),
+        ("their own site's price", "EXISTS (SELECT 1 FROM price_sources WHERE key = products.key)"),
+    ):
+        print("M|", what, db.execute(f"SELECT COUNT(*), COUNT(DISTINCT shop) FROM products WHERE last_seen = ? AND {where}", (night,)).fetchone())
