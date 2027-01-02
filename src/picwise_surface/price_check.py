@@ -680,7 +680,8 @@ def render_price_check(check: PriceCheck) -> str:
         f"kind, none under £10, and no fall over {_TOO_GOOD:.0f}%: one that large is as likely a mistake as a sale.</li>"
         "<li>The shops are the ones PicWise reads, not every shop in the UK.</li></ul>"
         f"<p>You may quote these figures with a link to this page, as \u201cPicWise UK price check, {escape(day)}\u201d. They change every night. "
-        f'<a href="{PRICE_CHECK_FILE_PATH}" download>The figures by department for a spreadsheet (CSV)</a></p></section></div>'
+        f'<a href="{PRICE_CHECK_FILE_PATH}" download>The figures by department for a spreadsheet (CSV)</a>. '
+        'If you have a question about them, <a href="/contact">write to PicWise</a>.</p></section></div>'
     )
     head = (
         f"{LARGE_PICTURE_META}<title>{escape(title)} — PicWise</title>"
