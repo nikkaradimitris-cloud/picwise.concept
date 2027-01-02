@@ -5,7 +5,7 @@
 #
 # February's: FROM 2027-01-15, TO 2027-02-09, pushed on the 9th once the night is prepared. March's: the same kinds, to the night of 2/3.
 #
-# Run: 1/1 09:40: a trial, did perfume, jewellery, toys and games cost more before Christmas than in the middle of November?
+# Run: 2/1 02:25 Athens: what car tyres cost night by night since 12 November, by season and size
 name: What prices did between two nights (read-only)
 on:
   push:
@@ -13,6 +13,7 @@ on:
     paths:
       - '.github/workflows/server-look-prices-between.yml'
       - 'deployment/server/look_prices_between.py'
+      - 'deployment/server/look_tyre_prices.py'
 permissions:
   contents: read
 concurrency:
@@ -100,6 +101,10 @@ jobs:
           TO: "2026-12-18"
           KINDS: "perfume; necklace,earrings,ring,bracelet; watch; toy; video_game; flowers"
         run: python3 deployment/server/look_prices_between.py "$PWD/site" "$RUNNER_TEMP/look/memory.sqlite" "$FROM" "$TO" "$KINDS"
+      - name: The tyres, night by night
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python3 deployment/server/look_tyre_prices.py "$PWD/site" "$RUNNER_TEMP/look/memory.sqlite"
       - name: Remove the copy
         if: always()
         run: rm -rf "$RUNNER_TEMP/look"
