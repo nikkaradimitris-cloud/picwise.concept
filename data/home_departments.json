@@ -1849,6 +1849,36 @@
     "name": "Cushions",
     "query": "cushion",
     "drawing": ""
+   },
+   {
+    "kind": "duvet",
+    "name": "Duvets",
+    "query": "duvet",
+    "drawing": ""
+   },
+   {
+    "kind": "bed_linen",
+    "name": "Duvet covers",
+    "query": "duvet cover",
+    "drawing": ""
+   },
+   {
+    "kind": "pillow",
+    "name": "Pillows",
+    "query": "pillow",
+    "drawing": ""
+   },
+   {
+    "kind": "blanket",
+    "name": "Blankets & throws",
+    "query": "blanket",
+    "drawing": ""
+   },
+   {
+    "kind": "towels",
+    "name": "Towels",
+    "query": "towels",
+    "drawing": ""
    }
   ],
   "jewellery-watches": [
