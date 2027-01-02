@@ -92,6 +92,16 @@ _WORN = frozenset(
     "jacket coat dress skirt jumper hoodie sweatshirt cardigan shirt top blouse polo jeans trousers chinos joggers shorts tracksuit suit blazer trainers shoes "
     "boots bag handbag backpack belt watch sunglasses cap hat scarf gloves socks underwear boxers perfume aftershave".split()
 )
+# People whose scents and cosmetics are searched by their first and last name, and whose first name begins another house's: "john galliano perfume" was
+# answered with John Varvatos', "taylor swift perfume" with Taylor of London's, "yves rocher perfume" with Yves Saint Laurent's (1 January 2027). Names, not
+# a rule: a rule that took the word beside a first name for a surname lost "yves laurent", "tom ombre leather" and "charlotte tillberry" (2 January).
+_PEOPLE_OF_SCENTS = (
+    "anna sui, anne klein, antonio puig, christina aguilera, david yurman, donna hay, elizabeth taylor, georgina goodman, hannah montana, "
+    "jacques fath, jean patou, jeanne lanvin, jennifer aniston, jennifer lopez, jessica mcclintock, jessica simpson, john galliano, john richmond, judith leiber, "
+    "julien macdonald, karen millen, kate moss, kate spade, katy perry, kim kardashian, kylie jenner, kylie minogue, laura ashley, laura mercier, mariah carey, "
+    "mary kay, mary quant, michael buble, michael jordan, nicole farhi, nicole miller, paloma picasso, paul mitchell, peter thomas roth, robert piguet, "
+    "sarah jessica parker, sean john, stella cadente, taylor swift, ted lapidus, thomas kosmala, tom tailor, tommy bahama, victoria beckham, vince camuto, yves rocher"
+)
 _SAID_WITH_IT = frozenset({"the", "and", "by", "from"})
 
 
@@ -112,6 +122,21 @@ _NAMES = sorted(
     }.items(),
     key=lambda pair: (-len(pair[0]), pair[0]),
 )
+
+
+_PEOPLE = sorted((_words_of(name) for name in _PEOPLE_OF_SCENTS.split(",")), key=lambda name: (-len(name), name))
+
+
+def person_beside(search: str) -> tuple[str, str, tuple[str, ...]]:
+    """Whose scent a search asks for, of those known by a first and last name that another house's begins with (`_PEOPLE_OF_SCENTS`): the name as typed,
+    the rest of the search, and the name's words; ("", "", ()) for any other search, or one that asks for nothing beside the name."""
+    typed = str(search or "").split()
+    plain = [_plain(word) for word in typed]
+    for name in _PEOPLE:
+        for start in range(len(plain) - len(name) + 1):
+            if tuple(plain[start : start + len(name)]) == name and any(plain[:start] + plain[start + len(name) :]):
+                return " ".join(typed[start : start + len(name)]), " ".join([*typed[:start], *typed[start + len(name) :]]), name
+    return "", "", ()
 
 
 def _is_worn(words: list[str]) -> bool:

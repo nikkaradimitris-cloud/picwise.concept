@@ -59,7 +59,7 @@ from picwise_providers.state import (
 
 from .ages import ForAnAge, for_a_child, is_in_a_child_s_size, of_the_kind, titles_say_it, with_its_ages_in_words, without_a_child_s_words, without_an_age
 from .general_words import general_search, one_name_of_each
-from .makers_elsewhere import known_for, maker_beside
+from .makers_elsewhere import known_for, maker_beside, person_beside
 from .plain_words import for_the_search
 from .index_resolver_adapter import get_cached_offline_search_index, resolve_query_with_search_index
 from .several_kinds import asked_for_a_gift, asks_between, gift_searches, largest_kind_first, searches_of_kinds
@@ -584,6 +584,23 @@ def _resolve_live_search(
         unmatched = tuple(dict.fromkeys((maker.lower(), *found.provider_feed_unmatched_query_terms)))
         return replace(found, raw_query=raw_query, display_query=raw_query, provider_feed_unmatched_query_terms=unmatched)
 
+    def not_another_s_of_that_first_name(answer: LiveSearchResolution) -> LiveSearchResolution | None:
+        """"John Galliano perfume", answered with John Varvatos' because the one word is found in that maker's name and "galliano" nowhere: what does say
+        both words ("jeanne lanvin perfume", Lanvin's Jeanne), or the thing alone with the note that the name was not matched. None for any other search,
+        and where the whole name was matched."""
+        person, rest, name = person_beside(raw_query)
+        left_out = {word for term in answer.provider_feed_unmatched_query_terms for word in str(term).split()}
+        if not person or not answer.provider_feed_selected_products or not left_out.intersection(name):
+            return None
+        both = _resolve_one_search(raw_query, _of_the_maker=False, shown=shown, min_price=min_price, max_price=max_price, fitting_for=fitting_for)
+        if both.provider_feed_selected_products and not both.provider_feed_unmatched_query_terms and not both.provider_feed_partially_matched_terms:
+            return both
+        found = _resolve_live_search(rest, shown=shown, min_price=min_price, max_price=max_price, fitting_for=fitting_for, _nearest=False)
+        if not found.provider_feed_selected_products:
+            return None
+        unmatched = tuple(dict.fromkeys((person.lower(), *found.provider_feed_unmatched_query_terms)))
+        return replace(found, raw_query=raw_query, display_query=raw_query, provider_feed_unmatched_query_terms=unmatched)
+
     def its_perfume_for_a_gift(answer: LiveSearchResolution) -> LiveSearchResolution | None:
         """"Gucci gift set", of which the shops have none: the gift sets of a house are of its perfume, so its perfumes, with the note that no
         set was matched; "womens gift set", the sets there are. None where something was found, or where none is a set and the words before do
@@ -610,7 +627,10 @@ def _resolve_live_search(
         if beside is not None and beside.provider_feed_selected_products:
             # "Casio", of whom the shops have nothing: the watches there are, and the note that no word of Casio was matched.
             return replace(beside, raw_query=raw_query, display_query=raw_query, provider_feed_unmatched_query_terms=(raw_query,))
-        return of_the_maker_s_own(resolution) or the_thing_of_a_maker(resolution) or its_perfume_for_a_gift(resolution) or resolution
+        return (
+            not_another_s_of_that_first_name(resolution) or of_the_maker_s_own(resolution) or the_thing_of_a_maker(resolution)
+            or its_perfume_for_a_gift(resolution) or resolution
+        )
     numbers = () if resolution is None else tuple(term for term in resolution.provider_feed_unmatched_query_terms if term.isdigit())
     if numbers and len(numbers) == len(resolution.provider_feed_unmatched_query_terms):
         # "Super mario 3": things of several kinds are called so and none has the number. The search without it, and the note that says so. The
@@ -687,6 +707,7 @@ def _resolve_one_search(
     max_price: float | None = None,
     fitting_for: Callable[[str], Iterable[str] | None] | None = None,
     _brand_read: bool = False,
+    _of_the_maker: bool = True,
 ) -> LiveSearchResolution:
     """Resolve one search as it is written. `shown` is how many products of a price-first answer the
     page holds: 4, then 8, 12 and so on as "More" is pressed. 0 means the first page.
@@ -1019,8 +1040,8 @@ def _resolve_one_search(
                     fitting_for=fitting_for,
                     # A brand named with the kind: its products only (owner, 2026-11-20:
                     # «Μόνο της Canon»).
-                    brand=brand_search.named,
-                    brand_words=brand_search.named_words,
+                    brand=brand_search.named if _of_the_maker else None,
+                    brand_words=brand_search.named_words if _of_the_maker else (),
                 )
                 # The vocabulary may know the words of a thing the search names no kind for; an answer found by the words alone with one of them
                 # left out is a guess all the same: "heating pads" showed sanding pads, "car accessories" a wallet (2 January 2027).

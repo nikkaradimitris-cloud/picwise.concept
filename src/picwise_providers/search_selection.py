@@ -59,10 +59,7 @@ from . import narrower_none
 from .ai_shelves import checked_kinds, key_of
 from .shop_words import learned_kind
 from .shops_for import for_whom
-from .brand_list import (
-    FIRST_NAMES, GOES_BY_A_FIRST_NAME, OWN_SHARE, SEVERAL_KINDS, BrandAnswer, a_slip_of_any, brand_key, is_a_surname, is_of_a_scent, is_placeholder, mend_letters,
-    plain, spoken,
-)
+from .brand_list import OWN_SHARE, SEVERAL_KINDS, BrandAnswer, brand_key, is_placeholder, mend_letters, plain, spoken
 from .catalogue_balance import _narrowest_kind
 from .contracts import FeedAvailabilityContext, OfferHealth, ProviderProduct
 from .normalization import extract_merchant_name, extra_image_urls, large_image_url
@@ -273,11 +270,17 @@ _OF_A_HOUSE = frozenset(
 )
 
 
+# What may have the word itself printed on it: a "home doormat" says Home.
+_HOME_IS_PRINTED_ON = frozenset(
+    {"bath_mat", "blanket", "candle", "candle_holder", "cushion", "digital_signage", "doormat", "mouse_mat", "mug", "photo_frame", "pillow", "pillowcase", "tea_towel", "towels", "vase", "wall_art", "wall_clock"}
+)
+
+
 def _wishes(reading: ConceptReading, concept_id: str) -> tuple[str, ...]:
     """What a search for a kind asks of it, without the words that say nothing. "Home" alone says nothing of what stands at home anyway; beside
-    another wish it is kept, for it may be of a name ("google home smart speaker", "home sweet home doormat")."""
+    another wish it is kept, for it may be of a name ("google home smart speaker", "home sweet home doormat"), and of what may have it printed."""
     wishes = tuple(term for term in reading.filters if term not in _SAYS_NOTHING)
-    if wishes != ("home",) or concept_id in GAMES_KINDS:
+    if wishes != ("home",) or concept_id in GAMES_KINDS or concept_id in _HOME_IS_PRINTED_ON:
         return wishes
     kind = get_product_concepts_by_id().get(concept_id)
     return () if kind is not None and kind.mega_category_id in _OF_A_HOUSE else wishes
@@ -2052,7 +2055,7 @@ class _FilterUnit:
     # Another name of the kind which, when the product's own title says it, the product is in place of this one
     # (`_NAME_YIELDS_TO`): a "Downlight Lantern" is a lantern.
     yields_to: re.Pattern[str] | None = None
-    # All the words of the search, for a word that a maker's longer name does not say of what it makes (`_said_of_no_maker`).
+    # All the words of the search, for a word that a maker's longer name does not say of what it makes (`_SAYS_NOTHING_OF_A_MAKER`).
     no_makers: frozenset[str] = frozenset()
 
 
@@ -3976,7 +3979,7 @@ def _select_products_for_concept(
     # What is worn is of the first colour its title names, where the search says one colour.
     in_turn = concept_id in kinds_worn() and len(COLOURS.intersection(_one_colour(filters, {})[0])) == 1
 
-    asked, of_no_maker, of_nobody = frozenset(reading.tokens), frozenset(), frozenset()
+    asked = frozenset(reading.tokens)
 
     def units_of(apart: frozenset[tuple[str, str]] = frozenset(), *, in_turn: bool = in_turn) -> tuple[_FilterUnit, ...]:
         made = _filter_units(
@@ -3993,17 +3996,10 @@ def _select_products_for_concept(
             colours_in_turn=in_turn,
             named_as=tuple(reading.concept_words),
         )
-        return tuple(
-            replace(unit, no_makers=asked) if len(unit.terms) == 1 and unit.terms[0] in of_no_maker
-            else replace(unit, pattern=_NOBODY_RE, beside=None, no_makers=asked) if len(unit.terms) == 1 and unit.terms[0] in of_nobody else unit
-            for unit in made
-        )
+        return tuple(replace(unit, no_makers=asked) if unit.terms[0] in _SAYS_NOTHING_OF_A_MAKER and len(unit.terms) == 1 else unit for unit in made)
 
     units = units_of()
     haystacks = [_haystack(fields) for _product, fields in members]
-    of_no_maker, of_nobody = _said_of_no_maker(concept_id, units, haystacks, tuple(reading.tokens))
-    if of_no_maker or of_nobody:
-        units = units_of()
     if not _ASK_FOR_A_CHILDS.isdisjoint(filters):
         # What the night's reading marked as a child's says so, in whatever words of its own: "Boys Blue Baseball Cap" is a "kids hat".
         haystacks = [
@@ -4191,35 +4187,6 @@ _OTHER_SHOPS = frozenset(
 # Words that say nothing of what a maker makes where they stand in its longer name: "basic tops" showed the two of "Basic Pleasure Mode". Of others
 # the maker's name speaks as the title does: "Bosch Professional", "Long Tall Sally", "Bathroom Origins".
 _SAYS_NOTHING_OF_A_MAKER = frozenset({"basic", "basics"})
-# What no title says: the first name of somebody none of whose things are here.
-_NOBODY_RE = re.compile(r"(?!)")
-
-
-def _said_of_no_maker(
-    concept_id: str, units: tuple[_FilterUnit, ...], haystacks: list[dict[tuple[str, ...], str]], tokens: tuple[str, ...]
-) -> tuple[frozenset[str], frozenset[str]]:
-    """The words of a search that one word of a maker's longer name does not answer for: "basic", and in a search for a scent the first name of
-    somebody else (1 January 2027), unless the word beside it is a slip of a name the maker goes on with ("christian diro"): where that word is a
-    maker himself ("jeanne lanvin" is Lanvin's Jeanne, no Jeanne Arthes); and, apart, where it is found nowhere, so that the first name is nobody's
-    here: "john galliano perfume" showed John Varvatos', "taylor swift perfume" Taylor of London's."""
-    alone = {unit.terms[0]: unit for unit in units if len(unit.terms) == 1 and unit.terms[0].isalpha() and not unit.a_colour_among}
-    told, nobodys = {word for word in alone if word in _SAYS_NOTHING_OF_A_MAKER}, set()
-    if not is_of_a_scent(concept_id):
-        return frozenset(told), frozenset()
-    makers: list[list[str]] | None = None
-    for first, second in zip(tokens, tokens[1:]):
-        for name, other in ((first, second), (second, first)):
-            if name not in alone or other not in alone or name not in FIRST_NAMES or name in GOES_BY_A_FIRST_NAME or not is_a_surname(other):
-                continue
-            if makers is None:
-                makers = [brand.split() for brand in {haystack.get(_BRAND_ALONE, "") for haystack in haystacks}]
-            if a_slip_of_any(other, {part for maker in makers if name in maker for part in maker if part != name}):
-                continue
-            if [other] in makers:
-                told.add(name)
-            elif not any(_carries(alone[other], haystack) for haystack in haystacks):
-                nobodys.add(name)
-    return frozenset(told), frozenset(nobodys)
 
 
 _BRAND_NAMES: list[object] = [None, frozenset()]

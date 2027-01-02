@@ -1008,14 +1008,16 @@ could not ask well, "vitamins" showed perfume, and "quilt cover" and "car cover"
     charge, part of a size or half of a model's name; a maker, a model or a size that only motorcycles or quads have answers with theirs ("metzeler tyres",
     "road 6 tyres", "18x8.50-8 tyre"; `_of_another_by_name`), a word that any tyre is asked for with never ("front tyres"); and who makes no car ("yamaha
     tyres") asks for a motorcycle's (`_with_the_motorcycle_meant`). A mattress is a bed's: "double bed mattress" asks for a double one.
-    One word of a maker's longer name is not the maker where it says something else: "basic" ("basic tops" are no "Basic Pleasure Mode"), and, in a search for
-    a scent, the first name of who is named beside it ("taylor swift perfume" is no "Taylor of London"; `_said_of_no_maker`,
-    `BrandReader.somebody_s_first_name`), unless the house goes by it ("calvin") or the other word is a slip of its own ("christian diro"). Alone it is ("dolce
-    perfume"), and so in every other kind ("emma original mattress"). "Home" alone asks for nothing of what stands at home anyway: "home lights" are
-    lights; beside another wish it is kept ("google home smart speaker"; `_wishes`).
+    "Basic" in a maker's longer name says nothing of what it makes ("basic tops" are no "Basic Pleasure Mode"; `_SAYS_NOTHING_OF_A_MAKER`). Some fifty people
+    whose scents are searched by their first and last name ("john galliano perfume", "taylor swift perfume") are known by the whole name
+    (`makers_elsewhere._PEOPLE_OF_SCENTS`), so that another house whose name begins with the first is no answer: what says both words is, or the thing alone
+    with the note. "Home" alone asks for nothing of what stands at home anyway: "home lights" are lights; beside another wish it is kept ("google home smart
+    speaker"), and of what may have it printed ("home doormat"; `_wishes`).
+54. **An answer found by the words alone with one of them left out is a guess, and is not given** ("heating pads" showed sanding pads, "car accessories" a wallet),
+    also where the older list of things knows the words: the page says that nothing was found (`live_search_resolver`, `a_guess`).
 
 Pinned by `tests/test_picwise_everyday_words.py` (37 too), `tests/test_picwise_first_cards.py`, `tests/test_picwise_whom_it_is_for.py` and
-`tests/test_picwise_strict_kind_reading.py`; 53 by `tests/test_picwise_words_of_3_january.py`, 52 by `tests/test_picwise_words_of_1_january.py`, 51 by `tests/test_picwise_ages.py`, 24 to 27, 38, 39, 41 to 43, 45, 46, 48 and 49 by `tests/test_picwise_words_of_30_december.py`, 40, 44, 47 and 50 by `tests/test_picwise_several_kinds.py`, 28 to 30 by
+`tests/test_picwise_strict_kind_reading.py`; 53 and 54 by `tests/test_picwise_words_of_3_january.py`, 52 by `tests/test_picwise_words_of_1_january.py`, 51 by `tests/test_picwise_ages.py`, 24 to 27, 38, 39, 41 to 43, 45, 46, 48 and 49 by `tests/test_picwise_words_of_30_december.py`, 40, 44, 47 and 50 by `tests/test_picwise_several_kinds.py`, 28 to 30 by
 `tests/test_picwise_sizes_in_a_search.py`, 31, 33 and 34 by `tests/test_picwise_what_is_said_of_it.py`, 35 by `tests/test_picwise_own_names.py`, 36 by `tests/test_picwise_shoes_by_model.py`, 32 by
 `tests/test_picwise_shop_talk.py`.
 

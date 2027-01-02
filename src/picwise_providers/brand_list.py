@@ -352,11 +352,6 @@ _FIRST_NAMES = frozenset(
     "peter philip philipp pierre rachel ralph ray rebecca richard robert roberto roger ronald rosie sally sam samuel santa sarah scott sean simon sophia sophie "
     "stella steve steven ted thierry thomas tim tom tommy tony valentino vera victoria viktor vince vincent vivienne walter wilhelm william yves zadig".split()
 )
-# In a search for a scent these too are somebody's (`_somebody_s_first_name`); elsewhere they may be the maker: "taylor 814ce" is a guitar's.
-FIRST_NAMES = _FIRST_NAMES | {"jeanne", "taylor"}
-
-# Houses that go by the first name of who began them: "calvin obsession perfume" asks for Calvin Klein's.
-GOES_BY_A_FIRST_NAME = frozenset("calvin hugo marc tommy ralph issey estee".split())
 
 
 def shown_name(name: str) -> str:
@@ -392,22 +387,6 @@ def _says_how(word: str) -> bool:
     from .search_selection import _DESCRIBING_WORDS, _MEASURE_WORDS
 
     return word in _DESCRIBING_WORDS or word in _MEASURE_WORDS
-
-
-def is_a_surname(word: str) -> bool:
-    """May the word be somebody's name: letters alone, and no word of the language, nor one that says how a product is."""
-    return word.isalpha() and len(word) > 2 and not _says_how(word) and not is_known_english_word(word)
-
-
-def a_slip_of_any(word: str, names: Iterable[str]) -> bool:
-    """Is the word one of the names typed with a slip or two: the name itself is none ("laura ashley" is a maker of lamps, not Laura Biagiotti)."""
-    return any(0 < slips(word, name) <= (2 if len(name) > SLIP_NAME else 1) for name in names) and word not in names
-
-
-def is_of_a_scent(concept_id: str) -> bool:
-    """Is the kind one whose makers go by a person's first and last name, and are searched by them: scents and what is for the face and the body."""
-    kind = get_product_concepts_by_id().get(concept_id)
-    return kind is not None and kind.mega_category_id == "beauty_grooming_personal_care"
 
 
 class BrandReader:
@@ -482,26 +461,13 @@ class BrandReader:
             return None
         head = set(reading.concept_words)
         words = [word for word in reading.product_words if word not in head]
-        of_a_scent = is_of_a_scent(reading.concept_id)
         for size in range(min(len(words), 4), 0, -1):
             for start in range(len(words) - size + 1):
                 span = words[start : start + size]
-                if size == 1 and of_a_scent and self.somebody_s_first_name(words, start):
-                    continue
                 answer = self.alone(span, " ".join(span))
                 if answer is not None:
                     return answer, tuple(span)
         return None
-
-    def somebody_s_first_name(self, words: Sequence[str], place: int) -> bool:
-        """Whether a word of a search is the first name of who is named beside it, and no maker's whole name: "jacques fath perfume" was answered
-        with Jacques Bogart's, "yves rocher perfume" with Yves Saint Laurent's (1 January 2027). Not where the other word is one of the language
-        ("john perfume gift"), or a slip of a name the maker goes on with ("christian diro")."""
-        name = words[place]
-        if name not in FIRST_NAMES or name in GOES_BY_A_FIRST_NAME or self.brands.get(brand_key(name)) is not None:
-            return False
-        goes_on = {part for key in self._by_first.get(name, ()) for part in self._spoken[key].split()[1:]}
-        return any(is_a_surname(word) and not a_slip_of_any(word, goes_on) for word in (*words[max(place - 1, 0) : place], *words[place + 1 : place + 2]))
 
     def is_a_maker(self, words: Sequence[str]) -> bool:
         """Whether the words are a brand's whole name, or the beginning of one or several ("cobra", of "Cobra Golf"); not a word that says how a
