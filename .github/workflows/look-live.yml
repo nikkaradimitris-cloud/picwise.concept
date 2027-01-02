@@ -1,7 +1,7 @@
 # What a visitor reads on the live site, asked from GitHub's runner: before and after a release. Read-only; no key, no
 # server, no shop's link. Run again: change the "Run" line and push claude/look-live.
 #
-# Run: 2027-01-01 10:50 Athens, the owner's own domain: does its home page answer, and does it lead to PicWise
+# Run: 2027-01-02 02:13 Athens, the release of the night of 2 January, as a visitor reads it
 name: The live site, as a visitor reads it (read-only)
 on:
   push:
@@ -17,4 +17,4 @@ jobs:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
-      - run: python3 deployment/server/look_parent.py subby.cloud www.subby.cloud picwise.subby.cloud
+      - run: python3 deployment/server/look_live.py "mallet putter" "pencil skirt" "knee high boots" "sun hat" "computer processors" "pc graphics card" "needle nose pliers" "garden bench" "outdoor chairs" "garden chairs" "office table" "pet bed" "bath toys" "toy boats" "rain suits" "desk organiser" "hugo boss jeans" "baby comforter" "soft toys" "golf top" "turtle neck" "mechanics tool kit" "gucci gift set" "tea gift set" "laptop" "winter tyres" /uk/soft-toys/ /uk/garden-chairs/ /uk-price-check
