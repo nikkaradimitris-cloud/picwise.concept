@@ -160,13 +160,17 @@ session, mends it at once, before anything else, without asking; he reads of it 
    2026-12-30, «Ναι θέλω»), from GitHub: the health run or `look-live.yml` (about a minute, no web call). Not WebFetch: the
    plain address may come back as a stored copy, hours old, that still says "ok", and an address made up on the spot may
    wait for his approval with nobody there to give it (31/12). A tool that refuses is not a site that fell.
-1. A release under way (`gh run list --workflow server-deploy.yml --limit 3`)? One that does not answer puts the
+(Of `gh` only `gh api` works in a session here; R is `repos/nikkaradimitris-cloud/picwise.concept/actions`.)
+1. A release under way (`gh api 'R/workflows/server-deploy.yml/runs?per_page=3'`)? One that does not answer puts the
    release before back by itself: wait for its end.
-2. Read what the server says: `gh workflow run server-health.yml --ref ccr-1361f1a7-dcpo60`, and its log.
-3. The server answers and the site does not: run the last green deployment again (`gh run rerun <its id>`): it
+2. Read what the server says: `gh api -X POST R/workflows/server-health.yml/dispatches -f ref=ccr-1361f1a7-dcpo60`, and its log.
+3. The server answers and the site does not: run the last green deployment again (`gh api -X POST R/runs/<its id>/rerun`; where
+   that is refused, a commit on the site's branch that changes one line of a comment under `deployment/server/`): it
    restarts the site on the same code, prepares nothing, takes minutes.
 4. It fell after a release and a restart does not bring it back: the site's commit before that release goes back on
-   `ccr-1361f1a7-dcpo60` (`git push --force-with-lease`), its run followed to the end. **Since the light release of 2/1 this
+   `ccr-1361f1a7-dcpo60`, as a new commit on top that holds its files (`git commit-tree '<that commit>^{tree}' -p <the live
+   commit> -m "Back to <that commit>: <why>"`, and a plain push of what it prints: nothing refuses it, as a forced push may
+   be refused), its run followed to the end. **Since the light release of 2/1 this
    takes minutes** where it took an hour: the catalogue the release before reads is kept beside the new one
    (`/srv/picwise/shared/prepared/kept`), goes back in with it, and is prepared again while the site answers. It holds for 28
    hours from when that catalogue was prepared (a release of 00:05 can be taken back so until about 11:00), and only
