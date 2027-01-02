@@ -83,6 +83,18 @@ def at_width(url: str, width: int) -> str:
     return _given_at(url, width) or url
 
 
+def small_photo(url: str, shown: int) -> str:
+    """The `src` of a photo shown `shown` pixels wide, and the two widths a screen may need: twice as many for most, three
+    and a half times for the sharpest phones. One size for all weighed twice what a computer shows (the Recommended of
+    /uk/furniture/, 2 January 2027: 124 of its 270 KB). A server that gives one size keeps it."""
+    src = f'src="{escape(at_width(url, shown * 10 // 3), quote=True)}"'
+    sizes = [(width, _given_at(str(url or "").strip(), width)) for width in (shown * 2, shown * 10 // 3)]
+    if not all(given for _width, given in sizes):
+        return src
+    srcset = ", ".join(f"{given} {width}w" for width, given in sizes)
+    return f'{src} srcset="{escape(srcset, quote=True)}" sizes="{shown}px"'
+
+
 @dataclass(frozen=True)
 class CardPhoto:
     """`src` and `srcset`, what the card shows; `large`, what a tap opens ("" when it is what the card shows); `copy`,

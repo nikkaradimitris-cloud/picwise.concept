@@ -16,7 +16,7 @@ for path in (ROOT, ROOT / "src", ROOT / "tests"):
         sys.path.insert(0, str(path))
 
 from picwise_surface.browser_lists import HEAD_SCRIPT  # noqa: E402
-from picwise_surface.photo_sizes import LARGE_WIDTH, at_width, card_photo, photo_attributes  # noqa: E402
+from picwise_surface.photo_sizes import LARGE_WIDTH, at_width, card_photo, photo_attributes, small_photo  # noqa: E402
 from picwise_surface.reference import _render_choice_card  # noqa: E402
 
 SHOPIFY = "https://cdn.shopify.com/s/files/1/0000/0001/files/Fixture_Sofa.jpg?v=1700000001"
@@ -43,6 +43,21 @@ class AtWidthTests(unittest.TestCase):
         for url in (AWIN, ANOTHER, "https://cdn11.bigcommerce.com/s-0a0a/product_images/x/12.jpg", "https://cdn.shopify.com/s/files/a b.jpg", "http://cdn.shopify.com/s/files/a.jpg", "", "not a link", "https://[broken/cdn/shop/a.jpg"):
             with self.subTest(url=url):
                 self.assertEqual(at_width(url, 480), url)
+
+
+class SmallPhotoTests(unittest.TestCase):
+    def test_a_recommended_s_photo_has_two_widths_and_says_how_wide_it_is_shown(self) -> None:
+        said = unescape(small_photo(SHOPIFY, 120))
+        self.assertEqual(said, f'src="{SHOPIFY}&width=400" srcset="{SHOPIFY}&width=240 240w, {SHOPIFY}&width=400 400w" sizes="120px"')
+
+    def test_a_server_that_gives_one_size_keeps_it(self) -> None:
+        for url in (AWIN, ANOTHER):
+            with self.subTest(url=url):
+                self.assertEqual(unescape(small_photo(url, 120)), f'src="{url}"')
+
+    def test_an_address_cannot_leave_its_attribute(self) -> None:
+        self.assertNotIn('" onload', small_photo('https://shop.invalid/a.jpg?" onload="x', 120))
+        self.assertEqual(small_photo("", 120), 'src=""')
 
 
 class CardPhotoTests(unittest.TestCase):

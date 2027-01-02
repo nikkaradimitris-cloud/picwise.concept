@@ -168,12 +168,11 @@ def render_department_page(slug: str, *, facts: DepartmentsFacts | None | Any = 
     kinds = _shown_kinds(slug, facts)
     tiles = "".join(
         f'<a class="pw-hs-tile" href="{hs._search_href(kind.query)}">'
-        f'<span class="pw-hs-tile-pic pw-hs-sand">{hs._background("soft")}{hs._drawing(kind.drawing, 144)}</span>'
+        f'<span class="pw-hs-tile-pic pw-hs-sand">{hs.tile_picture(kind.drawing, index)}</span>'
         f'<span class="pw-hs-tile-name">{escape(kind.name)}</span>'
         + (f'<span class="pw-hs-tile-meta">{escape(_kind_meta(fact))}</span>' if _kind_meta(fact) else "")
         + "</a>"
-        for kind, fact in kinds
-        if kind.drawing
+        for index, (kind, fact) in enumerate((kind, fact) for kind, fact in kinds if kind.drawing)
     )
     picks = tuple(fact.pick for _kind, fact in kinds if fact is not None and fact.pick is not None)[:BAND_MOST]
     band = hs._band_html(HomeFacts(prepared_at=facts.prepared_at, picks=picks), hs.PARTS_BUILT if parts is None else parts) if facts else ""

@@ -47,7 +47,7 @@ from .category_pages import department_href_of, page_href_of
 from .fonts import FONT_PRELOAD_HTML
 from .legal import SHORT_AFFILIATE_NOTICE, footer_meta
 from .page_styles import _PAGE_STYLES
-from .photo_sizes import at_width
+from .photo_sizes import small_photo
 from .price_notes import year_words
 from .reference import (
     _HOME_TITLE,
@@ -640,12 +640,26 @@ def _drawing(name: str, size: int, *, lazy: bool = True) -> str:
     )
 
 
-def _background(name: str, *, lazy: bool = True) -> str:
-    loading = ' loading="lazy"' if lazy else ""
+def _background(name: str, *, lazy: bool = True, first: bool = False) -> str:
+    """The ground a drawing stands on. `first`: the largest thing a phone sees first, asked for before the page's others."""
+    loading = ' loading="lazy"' if lazy and not first else ""
+    priority = ' fetchpriority="high"' if first else ""
     return (
         f'<img class="pw-hs-ov" src="{BACKGROUND_PATH}ov_{name}.svg" alt="" width="400" height="400"'
-        f'{loading} decoding="async">'
+        f'{loading}{priority} decoding="async">'
     )
+
+
+# A department's tiles stand two and two on a phone and four in a row on a computer: the first four are on its first
+# screen, and a photo that waits for the page to be scrolled made Google's Lighthouse count a quarter of a second more
+# (2 January 2027: the largest thing of /uk/furniture/ "was lazily loaded").
+TILES_AT_ONCE = 4
+
+
+def tile_picture(drawing: str, index: int) -> str:
+    """A department's tile, its ground and its drawing; `index` counts from 0."""
+    later = index >= TILES_AT_ONCE
+    return f'{_background("soft", lazy=later, first=index == 0)}{_drawing(drawing, 144, lazy=later)}'
 
 
 def _link(href: str, label: str, *, cls: str = "pw-hs-link") -> str:
@@ -914,7 +928,7 @@ def _banners_html(lists: HomeLists, parts: frozenset[str], *, offers_shown: bool
         seen.append(only)
         drawn.append(
             f'<a class="pw-hs-banner pw-hs-banner-{banner.theme}{only}" href="{escape(href, quote=True)}">'
-            f'<span class="pw-hs-banner-glow" aria-hidden="true">{_background("streak", lazy=not first)}</span>'
+            f'<span class="pw-hs-banner-glow" aria-hidden="true">{_background("streak", lazy=not first, first=first)}</span>'
             '<span class="pw-hs-banner-text">'
             f'<span class="pw-hs-banner-eyebrow">{escape(banner.eyebrow)}</span>'
             f'<span class="pw-hs-banner-title">{escape(title)}</span>'
@@ -1080,7 +1094,7 @@ def _band_html(
     band_only = f" {PHONE_ONLY}" if sum(pick.query not in phone_only for pick in picks) < MIN_PICKS else ""
     cards = "".join(
         f'<a class="pw-hs-pick{f" {PHONE_ONLY}" if pick.query in phone_only else ""}" href="{_search_href(pick.query)}">'
-        f'<span class="pw-hs-pick-pic"><img class="pw-hs-pick-img" src="{escape(at_width(pick.image, 400), quote=True)}" '
+        f'<span class="pw-hs-pick-pic"><img class="pw-hs-pick-img" {small_photo(pick.image, 120)} '
         f'alt="" width="144" height="144" loading="lazy" decoding="async"></span>'
         f'<span class="pw-hs-pick-kind">{escape(pick.kind)}</span>'
         f'<span class="pw-hs-pick-title">{escape(pick.title)}</span>'
