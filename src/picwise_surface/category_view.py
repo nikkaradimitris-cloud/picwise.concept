@@ -873,11 +873,11 @@ def render_department_hub(page: CategoryPage) -> str:
     pictured = pictured[: len(pictured) - len(pictured) % TILES_IN_A_ROW]
     tiles = "".join(
         f'<a class="pw-hs-tile" href="{page_path(kind)}">'
-        f'<span class="pw-hs-tile-pic pw-hs-sand">{hs._background("soft")}{hs._drawing(by_query[kind.query].drawing, 144)}</span>'
+        f'<span class="pw-hs-tile-pic pw-hs-sand">{hs.tile_picture(by_query[kind.query].drawing, index)}</span>'
         f'<span class="pw-hs-tile-name">{escape(kind.name)}</span>'
         + (f'<span class="pw-hs-tile-meta">{escape(_part_meta(kind))}</span>' if _part_meta(kind) else "")
         + "</a>"
-        for kind in pictured
+        for index, kind in enumerate(pictured)
     )
     facts = current_kind_facts()
     picks = tuple(
