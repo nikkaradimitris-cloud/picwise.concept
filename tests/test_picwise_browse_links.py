@@ -93,7 +93,7 @@ class BrowseLinksTests(_FeedMixin, unittest.TestCase):
         self.assertNotIn("none in stock", page)
         self.assertEqual(_links(page), department)
         # A kind whose department has no page, one the categories' list closes whole, and a search that is no kind's: every department.
-        for query, said in (("kettle", "PicWise has none in stock from its UK shops today."), ("curtains", "This kind of product is not on PicWise."),
+        for query, said in (("kettle", "PicWise has none in stock from its UK shops today."), ("backpack", "This kind of product is not on PicWise."),
                             ("zzz unknown thing", "Try the name or the kind of the product")):
             page = unescape(_call("/search", {"q": query}))
             self.assertIn(said, page)

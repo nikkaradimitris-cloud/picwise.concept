@@ -628,6 +628,7 @@ composter|GA||compost bin,compost bins,composter,composters|κομποστοπο
 grow_light|GA|lamp|grow light,grow lights,led grow light,led grow lights|φωτιστικό ανάπτυξης φυτών
 hydroponic_system|GA||hydroponic system,hydroponic systems,hydroponics kit,hydroponics kits,hydroponic kit,hydroponic kits,oxypot,oxypots,flood and drain system,flood and drain systems,flood drain system,flood drain systems,autopot system,autopot systems,easyfeed system,alien rain,alien aero|υδροπονικό σύστημα,υδροπονικά συστήματα
 gazebo|GA||gazebo,gazebos,marquee,marquees,party tent,party tents|κιόσκι,κιόσκια
+golf_towel|BK|towels|golf towel,golf towels|πετσέτα γκολφ,πετσέτες γκολφ
 towels|FU||towel,towels,bath towel,beach towel|πετσέτα,πετσέτες,πετσέτα μπάνιου,πετσέτα θαλάσσης
 bedding|FU||bedding,bedding set,bedding sets,bed in a bag,bed in a bags|κλινοσκεπάσματα,είδη κρεβατιού
 bed_linen|FU|bedding|bed sheets,bed linen,duvet cover,~sheets,quilt cover,quilt covers,quilt cover set,quilt cover sets,~duvet set,~duvet sets,duvet cover set,duvet cover sets,duvet covers,bed sheet,fitted sheet,fitted sheets,flat sheet,flat sheets,fitted bed sheet,fitted bed sheets|σεντόνια,σετ σεντόνια,παπλωματοθήκη
@@ -636,9 +637,11 @@ bedroom_set|FU||bedroom set,bedroom sets,bedroom furniture set,bedroom furniture
 pillow|FU|bedding|pillow,pillows|μαξιλάρι,μαξιλάρια
 duvet|FU|bedding|duvet,duvets,quilt,comforter|πάπλωμα,παπλώματα,κουβέρτα
 bedspread|FU|bedding|bedspread,bedspreads,coverlet,coverlets|κουβερλί
-curtains|FU||curtains,curtain,blinds|κουρτίνες,κουρτίνα,στόρια
+curtains|FU||curtains,curtain,net curtain,net curtains,voile curtain,voile curtains,voile panel,voile panels,~voile,~voiles,~drapes|κουρτίνες,κουρτίνα
+window_blind|FU||blinds,window blind,window blinds,roller blind,roller blinds,roman blind,roman blinds,venetian blind,venetian blinds,vertical blind,vertical blinds,blackout blind,blackout blinds,pleated blind,pleated blinds,skylight blind,skylight blinds,zebra blind,zebra blinds,day and night blind,day and night blinds,bamboo blind,bamboo blinds,wooden blind,wooden blinds,honeycomb blind,honeycomb blinds,~blind|στόρια,στόρι,ρόλερ,ρολοκουρτίνα,ρολοκουρτίνες
 rug|FU||rug,rugs,carpet|χαλί,χαλιά
 bath_mat|FU||bath mat,bath mats,bathmat,bathmats,bath rug,bath rugs,shower mat,shower mats|πατάκι μπάνιου,πατάκια μπάνιου
+vehicle_mirror|CP||wing mirror,wing mirrors,rear view mirror,rear view mirrors,rearview mirror,rearview mirrors,towing mirror,towing mirrors,car mirror,car mirrors,blind spot mirror,blind spot mirrors,motorcycle mirror,motorcycle mirrors|καθρέφτης αυτοκινήτου,καθρέφτες αυτοκινήτου
 mirror|FU||mirror,mirrors,wall mirror|καθρέφτης,καθρέφτες
 photo_frame|FU||photo frame,photo frames,picture frame,picture frames,~frames|κορνίζα,κορνίζες
 candle|FU||~candle,~candles,scented candle,scented candles,tea light,tea lights,tealight,tealights|κερί,κεριά,αρωματικό κερί
@@ -775,7 +778,8 @@ lampshade|FU||~lampshade,~lampshades,~lamp shade,~lamp shades,~light shade,~ligh
 dolls_house|BK|toy|dolls house,dolls houses,doll house,doll houses,dollhouse,dollhouses|κουκλόσπιτο,κουκλόσπιτα
 rc_car|BK|toy|remote control car,remote control cars,remote controlled car,remote controlled cars,rc car,rc cars,radio controlled car,radio controlled cars|τηλεκατευθυνόμενο αυτοκίνητο
 blanket|FU|bedding|~blanket,~blankets,fleece blanket,fleece blankets,throw blanket,throw blankets,electric blanket,electric blankets,heated blanket,heated blankets,weighted blanket,weighted blankets,heated throw,heated throws,~throw,~throws,~sofa throw,~sofa throws,~bed throw,~bed throws|ριχτάρι,ριχτάρια,ηλεκτρική κουβέρτα,ηλεκτρικές κουβέρτες
-cushion|FU||~cushion,~cushions,scatter cushion,scatter cushions,cushion cover,cushion covers,throw pillow,throw pillows,~sofa cushion,~sofa cushions,~seat cushion,~seat cushions,~garden cushion,~garden cushions|μαξιλάρα,μαξιλάρες,διακοσμητικό μαξιλάρι,διακοσμητικά μαξιλάρια
+cushion_cover|FU|cushion|cushion cover,cushion covers,scatter cushion cover,scatter cushion covers,throw pillow cover,throw pillow covers|θήκη μαξιλαριού διακοσμητική,θήκες για διακοσμητικά μαξιλάρια
+cushion|FU||~cushion,~cushions,scatter cushion,scatter cushions,throw pillow,throw pillows,~sofa cushion,~sofa cushions,~seat cushion,~seat cushions,~garden cushion,~garden cushions|μαξιλάρα,μαξιλάρες,διακοσμητικό μαξιλάρι,διακοσμητικά μαξιλάρια
 flower_bulbs|GA||flower bulb,flower bulbs,tulip bulb,tulip bulbs,daffodil bulb,daffodil bulbs,spring bulb,spring bulbs,plant bulb,plant bulbs|βολβοί λουλουδιών
 guitar|AV||~guitar,~guitars,acoustic guitar,acoustic guitars,electric guitar,electric guitars,bass guitar,bass guitars,classical guitar,classical guitars,ukulele,ukuleles|κιθάρα,κιθάρες
 darts|BK||~darts,~dart,~dart set,~dart sets,~darts set,~darts sets,dart flight,dart flights|βελάκια
@@ -1083,8 +1087,8 @@ sandals | slider; flip flop: flip
 ring | gold ring: gold; silver ring: silver; engagement ring: engagement; eternity band: eternity; wedding band: wedding
 necklace | pendant; gold chain; silver chain; neck chain: chain; mens chain: chain; curb chain: curb; belcher chain: belcher; figaro chain: figaro; snake chain: snake; cuban chain: cuban; tennis chain: tennis; choker
 bracelet | bangle; anklet; ankle bracelet: anklet
-blanket | fleece blanket: fleece; electric blanket: electric; heated blanket: heated; weighted blanket: weighted; heated throw: heated
-cushion | scatter cushion: scatter; cushion cover: cover; seat cushion: seat; garden cushion: garden
+blanket | fleece blanket: fleece; electric blanket: electric; heated blanket: heated; weighted blanket: weighted; heated throw: heated; throw; sofa throw: throw; bed throw: throw
+cushion | scatter cushion: scatter; seat cushion: seat; garden cushion: garden
 guitar | acoustic guitar: acoustic; electric guitar: electric; bass guitar: bass; classical guitar: classical; ukulele
 hob | hot plate: hot; hotplate: hot
 mug | travel mug: travel
@@ -1127,7 +1131,9 @@ flower_pot | planter; planter box: planter; planter bed: planter; raised garden 
 greenhouse | polytunnel; cold frame: cold
 towels | bath towel: bath; beach towel: beach
 bed_linen | duvet cover: duvet; bed sheet: sheet; fitted sheet: fitted; flat sheet: flat
-curtains | blind
+pillowcase | silk pillowcase: silk; satin pillowcase: satin; oxford pillowcase: oxford; housewife pillowcase: housewife
+curtains | net curtain: net; voile curtain: voile; voile panel: voile; voile
+window_blind | roller blind: roller; roman blind: roman; venetian blind: venetian; vertical blind: vertical; blackout blind: blackout; pleated blind: pleated; skylight blind: skylight; zebra blind: zebra; day and night blind: night; bamboo blind: bamboo; wooden blind: wooden; honeycomb blind: honeycomb
 wall_clock | alarm clock: alarm
 game_table | football table: football; table football: football; foosball table: foosball; pool table: pool; snooker table: snooker; air hockey table: hockey; table tennis table: tennis; ping pong table: pong; poker table: poker
 makeup | foundation; mascara; lipstick

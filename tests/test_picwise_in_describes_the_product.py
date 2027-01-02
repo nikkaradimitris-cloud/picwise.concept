@@ -57,7 +57,7 @@ class InTests(unittest.TestCase):
         self.assertEqual(_kinds(shelf, "I'm In My Element Cu N Ts Rude T-Shirt - Sport Grey / XL"), {"t_shirt"})
 
     def test_a_name_holding_in_stays_whole(self) -> None:
-        self.assertEqual(_kinds("", "Bed in a Bag Duvet Set King"), {"bedding", "duvet"})
+        self.assertEqual(_kinds("", "Bed in a Bag Duvet Set King"), {"bedding", "bed_linen"})
         self.assertEqual(_kinds("Home & Garden", "Bed in a Bag Set"), {"bedding"})
         self.assertEqual(understand_product_query("bed in a bag").concept_id, "bedding")
         self.assertEqual(understand_product_query("bed").concept_id, "bed")

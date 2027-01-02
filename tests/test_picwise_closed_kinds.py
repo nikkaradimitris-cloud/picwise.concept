@@ -208,12 +208,13 @@ class TheRepositorysListTests(unittest.TestCase):
     def test_which_kinds_it_closes_whole(self) -> None:
         closed = category_scope.closed_kinds()
         # The kinds the look of 4/12 found leaking, closed whole.
-        for kind in ("sauna", "toner", "backpack", "label_printer", "rug", "docking_station", "tap", "socks",
+        for kind in ("sauna", "toner", "backpack", "label_printer", "photo_frame", "docking_station", "tap", "socks",
                      "phone_charger", "power_bank", "screen_protector", "shampoo", "suitcase", "cable"):
             with self.subTest(kind=kind):
                 self.assertIn(kind, closed)
         # The kinds the owner keeps.
-        for kind in ("laptop", "tv", "bag", "printer", "perfume", "kettle", "sofa", "smartphone", "boots", "drill"):
+        for kind in ("laptop", "tv", "bag", "printer", "perfume", "kettle", "sofa", "smartphone", "boots", "drill",
+                     "rug", "mirror", "curtains", "cushion"):
             with self.subTest(kind=kind):
                 self.assertNotIn(kind, closed)
 
