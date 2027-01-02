@@ -1,7 +1,7 @@
 # What a visitor reads on the live site, asked from GitHub's runner: before and after a release. Read-only; no key, no
 # server, no shop's link. Run again: change the "Run" line and push claude/look-live.
 #
-# Run: 2027-01-02 08:12 Athens, how full each category is under the cap
+# Run: 2027-01-02 08:16 Athens, a candle among the beds, and what the decor's words answer today
 name: The live site, as a visitor reads it (read-only)
 on:
   push:
@@ -18,4 +18,4 @@ jobs:
         with:
           persist-credentials: false
       - run: curl -sS -m 20 -o /tmp/h -w 'health %{http_code} in %{time_total} s\n' https://picwise.subby.cloud/health; head -c 400 /tmp/h; echo; curl -sS -m 20 -o /dev/null -w 'home %{http_code} in %{time_total} s\n' https://picwise.subby.cloud/
-      - run: python3 deployment/server/look_note_cap.py
+      - run: python3 deployment/server/look_live.py "bedroom furniture" "bed" "dog bed" "candle" "rug" "mirror" "curtains" "cushions" "blinds" "garden cushions" "duvet" "towels" "backpack" "suitcase"
