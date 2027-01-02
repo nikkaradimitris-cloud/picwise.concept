@@ -28,12 +28,12 @@ import threading
 import time
 from collections import Counter
 from dataclasses import dataclass, replace
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from typing import Any, Callable, Iterable
 
 from picwise_providers.brand_list import brand_key, is_placeholder, mend_letters, shown_name
 from picwise_providers.decision_labels import parse_price_amount
-from picwise_providers.price_history import DOWN, UP, notes_for_catalogue
+from picwise_providers.price_history import DOWN, SAME, UP, WINDOW_NIGHTS, notes_for_catalogue
 from picwise_providers.state import loaded_prepared_at
 from picwise_search import resolve_live_search
 from picwise_search.plain_words import for_a_page
@@ -144,6 +144,12 @@ class CategoryFacts:
     down: int = 0
     up: int = 0
     noted: int = 0
+    # Of its products, those whose price is known on the first of the last 30 nights too: how many, what they cost together then and now, in pence,
+    # and how many of them have cost the same on all of them.
+    stood: int = 0
+    stood_then: int = 0
+    stood_now: int = 0
+    kept: int = 0
     falls: tuple[Listed, ...] = ()
     listed: tuple[Listed, ...] = ()
     # What the page's products cost by the fact its kind is chosen by ("memory": 8GB, 16GB, 32GB).
@@ -278,6 +284,17 @@ def _owned(shops: Iterable[ShopLine]) -> tuple[tuple[str, tuple[str, ...]], ...]
     return tuple(sorted(((name, tuple(names)) for name, names in held.items() if len(names) > 1), key=lambda pair: -len(pair[1])))
 
 
+def _then_and_now(note: Any, currency: str, amount: float) -> list[tuple[int, int]]:
+    """What a product cost on the first of the last 30 nights and what it costs tonight, in pence, of its price history; nothing for one that was
+    not listed then, or whose price of then its history does not keep (a change under the cards' £1 or 1%)."""
+    if not note.runs or (currency or "GBP") != "GBP" or note.runs[0].start > note.night - timedelta(days=WINDOW_NIGHTS - 1):
+        return []
+    if note.kind == SAME:
+        # The same price all along: its card's own.
+        return [(round(100 * amount),) * 2]
+    return [(note.runs[0].pence, note.runs[-1].pence)] if note.runs[0].pence > 0 else []
+
+
 def work_out_page(
     page: CategoryPage,
     *,
@@ -299,7 +316,8 @@ def work_out_page(
     said: list[tuple[str, float]] = []
     made: list[tuple[str, str, float]] = []
     rows: list[Listed] = []
-    down = up = noted = 0
+    down = up = noted = kept = 0
+    stood: list[tuple[int, int]] = []
     changed: date | None = None
     for product in tuple(answer.provider_feed_selected_products) + tuple(answer.provider_feed_more_products or ()):
         if not _feed_product_dict_complete(product) or _provider_feed_product_blocks_ui(product):
@@ -317,6 +335,9 @@ def work_out_page(
             up += note.kind == UP
             if note.kind == DOWN:
                 fall, since = int(note.change_pence), note.since
+            both = _then_and_now(note, currency, amount)
+            stood += both
+            kept += bool(both) and note.kind == SAME
             if note.runs:
                 # The night its price of today began: the night it came, for a product new to the shop's list.
                 changed = max(changed or note.runs[-1].start, note.runs[-1].start)
@@ -383,6 +404,10 @@ def work_out_page(
         down=down,
         up=up,
         noted=noted,
+        stood=len(stood),
+        stood_then=sum(then for then, _now in stood),
+        stood_now=sum(now for _then, now in stood),
+        kept=kept,
         falls=tuple(falls[:FALLS]),
         listed=tuple(rows[:LISTED]),
         with_notes=notes is not None,
