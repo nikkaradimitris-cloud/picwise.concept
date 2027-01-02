@@ -572,20 +572,24 @@ def _item_html(row: Listed, query: str) -> str:
     )
 
 
-# How many products listed 30 nights ago it takes to say what they cost together now.
-_STOOD = 8
+# How many products whose price of 30 nights ago is known it takes to say what they cost together now: so many, and, where the page holds many
+# more, so many again or a quarter of them, for ten of 469 say nothing of the rest.
+_KNOWN_THEN, _KNOWN_THEN_OF_MANY, _KNOWN_PART = 8, 30, 0.25
 
 
 def _together_words(facts: CategoryFacts) -> str:
-    """Would the same things have cost less a month ago: what the page's products that were listed then cost together, then and tonight; or, where
-    none of them cost anything else, how many have kept their price."""
-    if facts.stood < _STOOD or facts.stood_then <= 0:
+    """Would the same things have cost less a month ago: what the page's products cost together then and tonight, those whose price of then is
+    known; or that not one of them costs anything else."""
+    if facts.stood < _KNOWN_THEN or facts.stood_then <= 0 or facts.stood < min(_KNOWN_THEN_OF_MANY, _KNOWN_PART * facts.count):
         return ""
+    of_them = f"all {facts.stood:,}" if facts.stood >= facts.count else f"{facts.stood:,} of the {facts.count:,}"
     if facts.kept == facts.stood:
-        return f"{facts.kept:,} of the {facts.count:,} have cost the same on all 30 nights."
-    change = 100 * (facts.stood_now / facts.stood_then - 1)
-    cost = "about the same" if abs(change) < 0.5 else f"{abs(change):.0f}% {'less' if change < 0 else 'more'}"
-    return f"Taken together, {facts.stood:,} that were listed 30 nights ago cost {cost} tonight."
+        now = "Each costs the same tonight."
+    else:
+        change = 100 * (facts.stood_now / facts.stood_then - 1)
+        cost = "about the same" if abs(change) < 0.5 else f"{abs(change):.0f}% {'less' if change < 0 else 'more'}"
+        now = f"Taken together, they cost {cost} tonight."
+    return f"PicWise knows what {of_them} cost 30 nights ago. {now}"
 
 
 def _changes_html(page: CategoryPage, facts: CategoryFacts) -> str:
