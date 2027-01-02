@@ -26,6 +26,7 @@ _BEFORE: dict[str, frozenset[str]] = {
         "robe": "petite",
         "tie": "wire",
         "voile": "cotton silk",
+        "blind": "colour color double",
     }.items()
     for form in (word, f"{word}s")
 }
@@ -47,7 +48,8 @@ _AFTER: dict[str, frozenset[str]] = {
 
 
 # Two words that are one name: the makers of the holders for a game's controller, a stone's shape, and the neck of a blouse or a dress.
-_WHOLE = frozenset({("cable", "guys"), ("cable", "guy"), ("cushion", "cut"), ("tie", "neck"), ("blind", "rivet"), ("blind", "rivets"), ("blind", "spot"), ("blind", "date")})
+_WHOLE = frozenset({("cable", "guys"), ("cable", "guy"), ("cushion", "cut"), ("tie", "neck"), ("blind", "rivet"), ("blind", "rivets"), ("blind", "spot"), ("blind", "date"), ("blind", "box"), ("blind", "boxes"), ("blind", "nut"), ("blind", "nuts"),
+                    *(("voile", thing) for thing in ("fabric", "kaftan", "dress", "shirt", "scarf", "top", "blouse"))})
 
 
 def names_another_thing(words: tuple[str, ...], start: int, end: int) -> bool:

@@ -108,6 +108,44 @@ class BeddingTests(unittest.TestCase):
         self.assertEqual(tuple(understand_product_query("silk pillowcase").filters), ("silk",))
 
 
+class SecondReadingTests(unittest.TestCase):
+    """What an independent reader found on 2 January 2027, 592 titles and 477 searches read beside the code before."""
+
+    def test_each_thing_beside_its_look_alike(self) -> None:
+        bedding, towels, garden = "Home & Garden > Linens & Bedding > Bedding > ", "Home & Garden > Linens & Bedding > Towels", "Home & Garden"
+        rugs, mirrors, outdoors = _DECOR + "Rugs", _DECOR + "Mirrors", "Sporting Goods > Outdoor Recreation"
+        for category, title, kind, is_it in (
+            (bedding + "Mattress Protectors", "CoolMax Replacement Mattress Topper Cover - 2ft6 Shorty Small Single", "mattress_topper", False),
+            (bedding + "Mattress Protectors", "Waterproof Pillow Protectors Zipped Pair", "mattress_protector", False),
+            (outdoors, "Titleist Trifold Cart Towel - Black", "golf_towel", True), (outdoors, "Callaway Tour Towel - Black", "golf_towel", True),
+            (mirrors, "Arch Top Mirror Black Metal 180x80cm", "mirror", True), (mirrors, "Ring Mirror Gold Round 50cm Wall Hung", "mirror", True),
+            ("Home & Garden > Lighting", "Lindby Hollywood LED vanity mirror, E14, white, 10 bulbs", "light_bulb", False),
+            (bedding + "Quilts & Comforters", "Silentnight 10.5 Tog Duvet Set Single with Pillow", "duvet", True),
+            (bedding + "Blankets", "Weighted Blanket Cover Minky Dot 120x180", "blanket", False), (bedding + "Blankets", "Blanket Ladder Oak Wood 150cm", "blanket", False),
+            (bedding + "Blankets", "Picnic Blanket Waterproof Backing 200x200", "blanket", False),
+            (_CURTAINS, "Blackout Lining for Curtains 66x54 Cream", "curtains", False), (_CURTAINS, "Shower Curtain Mould Proof White 180x200", "curtains", False),
+            (_CURTAINS, "Velvet Door Curtain with Blackout Lining 66x84 Navy", "curtains", True), (_CURTAINS, "Magnetic Fly Screen Door Curtain 90x210", "curtains", False),
+            (rugs, "Anti Slip Mat for Rugs and Carpets 160x230", "rug", False), (rugs, "Persian Rug with Non Slip Gripper Backing 120x170", "rug", True),
+            (rugs, "Rhinegold Torrent Turnout Rug 200g 5'9", "rug", False),
+            (bedding + "Pillows", "V Shaped Pillow Back Support Cushion", "pillow", True), (bedding + "Pillows", "Travel Neck Pillow U-Shaped Cushion Memory Foam", "pillow", True),
+            (towels, "Linen Tea Towels Set of 4 Grey", "towels", False), (towels, "Towel Clips for Sun Loungers 4 Pack", "towels", False),
+            (_BLINDS, "Smart Roller Blind Motor WiFi Tubular 25mm", "window_blind", False), (_BLINDS, "Vertical Blind Replacement Slats 89mm Cream Pack of 10", "window_blind", False),
+            (_BLINDS, "Sun Shade Sail 3 x 3m Triangle Cream", "window_blind", False), (mirrors, "Mirror Cleaner Glass Spray 750ml", "mirror", False),
+            (garden, "Folding Chair Padded Seat Cushion Black 4 Pack", "cushion", False), (garden, "Water-Resistant Outdoor Steamer Chair Cushion Folding Garden Sun Lounger Cushions", "cushion", True), (garden, "Car Seat Cushion Memory Foam", "cushion", False),
+        ):
+            self.assertEqual(kind in _kinds(category, title), is_it, f"{title}: {_kinds(category, title)}")
+
+    def test_each_search_asks_for_its_own(self) -> None:
+        for query, kind, asked in (
+            ("throws for sofas", "blanket", ("throw",)), ("throws", "blanket", ("throw",)), ("duvet set king size", "bed_linen", None), ("king size duvet set", "bed_linen", None),
+            ("decorative pillows", "cushion", ()), ("voile fabric", None, None), ("colour blind", None, None),
+        ):
+            read = understand_product_query(query)
+            self.assertEqual(read.concept_id, kind, query)
+            if asked is not None:
+                self.assertEqual(tuple(read.filters), asked, query)
+
+
 class SearchesTests(unittest.TestCase):
     def test_blinds_and_curtains_are_asked_apart(self) -> None:
         for query, kind, asked in (
@@ -125,7 +163,8 @@ class SearchesTests(unittest.TestCase):
 
     def test_a_rivet_and_a_mirror_for_the_blind_spot_are_no_blinds(self) -> None:
         self.assertIsNone(understand_product_query("blind rivets").concept_id)
-        self.assertEqual(understand_product_query("blind spot mirror").concept_id, "mirror")
+        for query in ("blind spot mirror", "wing mirror", "rear view mirror", "towing mirrors", "car mirror"):
+            self.assertEqual(understand_product_query(query).concept_id, "vehicle_mirror", query)
 
 
 if __name__ == "__main__":

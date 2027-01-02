@@ -217,12 +217,12 @@ _GLASSES_RE = r"(?<!\w)(?:wine|cocktail|gin|whisk(?:e)?y|pint|hi(?:gh)? ?ball|ma
 
 # Google's shelf, by its last step, and what a product's name says on it.
 _CUSHIONS = _rules((r"(?<!\w)(?:cushions?|pillow) covers?(?!\w)", "cushion_cover"), (r"(?<!\w)(?:cushions?|(?:seat|chair|bench|lounger|back(?:rest)?) ?pads?)(?!\w)(?! (?:storage|bag|box|spray|cleaner)s?(?!\w))", "cushion"))
-_BLINDS = _rules((r"(?<!\w)(?:blind|shade)s?(?!\w)(?! (?:bracket|chain|cord|control|hook|fitting|part)s?(?!\w))", "window_blind"))
+_BLINDS = _rules((r"\A(?!.*(?<!\w)(?<!with )(?:motor|slats?|spares?|replacement|weights?|headrail|side channels?|kit|cleaner|duster|sail|car|windscreen|lamp)(?!\w)).*(?<!\w)(?:blind|shade)s?(?!\w)(?! (?:bracket|chain|cord|control|hook|fitting|part)s?(?!\w))", "window_blind"))
 _CURTAINS = _rules(
-    (r"(?<!\w)(?:curtain|drape|voile)s?(?: panels?)?(?!\w)(?! (?:pole|rail|track|rod|hook|ring|clip|tie|tie ?back|hold ?back|light|weight|lining|header)s?(?!\w))", "curtains"),
+    (r"(?<!\w)(?<!shower )(?:curtain|drape|voile)s?(?: panels?)?(?!\w)(?! (?:pole|rail|track|rod|hook|ring|clip|tie|tie ?back|hold ?back|light|weight|lining|header)s?(?!\w))", "curtains"),
 )
-_OVER_A_MATTRESS = _rules((r"(?<!\w)toppers?(?!\w)", "mattress_topper"), (r"(?<!\w)(?:protectors?|encasements?|mattress (?:covers?|pads?))(?!\w)", "mattress_protector"))
-_TOWELS = _rules((r"(?<!\w)towels?(?!\w)(?! (?:rail|ring|rack|holder|radiator|warmer|hook|stand)s?(?!\w))", "towels"))
+_OVER_A_MATTRESS = _rules((r"(?<!\w)toppers?(?!\w)(?! (?:cover|protector|strap)s?(?!\w))", "mattress_topper"), (r"(?<!\w)(?:(?<!pillow )(?<!duvet )(?<!sofa )protectors?|encasements?|mattress (?:covers?|pads?))(?!\w)", "mattress_protector"))
+_TOWELS = _rules((r"(?<!\w)(?<!tea )(?<!paper )towels?(?!\w)(?! (?:bar|ladder|clip|peg|basket|bag|robe|rail|ring|rack|holder|radiator|warmer|hook|stand)s?(?!\w))", "towels"))
 _ON_THE_SHELF: dict[str, tuple[tuple[re.Pattern[str], str], ...]] = {
     "charms & pendants": _CHARMS,
     "necklaces": _JEWELLERY,
@@ -434,19 +434,19 @@ _ON_THE_SHELF: dict[str, tuple[tuple[re.Pattern[str], str], ...]] = {
     # A shop that says no more of its shelf than "Home & Garden": the cushions of what stands outdoors by their own name, and no bench sold with them.
     "home & garden": _rules(
         (r"\A(?!.*(?<!\w)(?:with|includ\w*|incl|plus|and)\s(?:[\w-]+\s){0,3}cushions?(?!\w)).*(?<!\w)cushions? covers?(?!\w)", "cushion_cover"),
-        (r"\A(?!.*(?<!\w)(?:with|includ\w*|incl|plus|and)\s(?:[\w-]+\s){0,3}(?:cushions?|seat pads?)(?!\w)).*(?<!\w)(?:scatter|chair|bench|lounger|sofa|seat|garden|outdoor|furniture) (?:cushions?|seat pads?)(?!\w)"
+        (r"\A(?!.*(?<!\w)(?:with|includ\w*|incl|plus|and)\s(?:[\w-]+\s){0,3}(?:cushions?|seat pads?)(?!\w))(?!(?:(?!cushion|seat pad).)*(?<!\w)(?:folding|recliner|storage|car|toilet|wheelchair)(?!\w)).*(?<!\w)(?:scatter|chair|bench|lounger|sofa|seat|garden|outdoor|furniture) (?:cushions?|seat pads?)(?!\w)"
          r"(?! (?:storage|bag|box|spray|cleaner|cover)s?(?!\w))", "cushion"),
     ),
     "throw pillows": _CUSHIONS + _rules((r"(?<!\w)pillows?(?!\w)(?! (?:protector|case))", "cushion")),
-    "rugs": _rules((r"(?<!\w)(?:rug|carpet|runner)s?(?!\w)(?! (?:gripper|underlay|pad|tape|cleaner|beater|tile)s?(?!\w))", "rug")),
-    "mirrors": _rules((r"\A(?!.*(?<!\w)(?:with|and|&)\s(?:[\w-]+\s){0,2}mirrors?(?!\w)).*(?<!\w)mirrors?(?!\w)(?! (?:cabinet|wardrobe|tile|light|lamp|bulb|polish|clip|hook|bracket)s?(?!\w))", "mirror")),
+    "rugs": _rules((r"\A(?!.*(?<!\w)(?:for|under) (?:[\w-]+ )?(?:rug|carpet)s?(?!\w)).*(?<!\w)(?:rug|carpet|runner)s?(?!\w)(?! (?:gripper|underlay|pad|tape|cleaner|beater|tile)s?(?!\w))", "rug")),
+    "mirrors": _rules((r"\A(?!.*(?<!\w)(?:with|and|&)\s(?:[\w-]+\s){0,2}mirrors?(?!\w)).*(?<!\w)mirrors?(?!\w)(?! (?:cabinet|wardrobe|tile|light|lamp|bulb|polish|clip|hook|bracket|ball|cleaner|frame|candle)s?(?!\w))", "mirror")),
     "curtains & drapes": _CURTAINS,
     "window blinds & shades": _BLINDS,
     "window treatments": _BLINDS + _CURTAINS,
     # Bedding and towels (the same day): a mattress's protector was an accessory of it.
     "mattress protectors": _OVER_A_MATTRESS,
     "mattress pads": _OVER_A_MATTRESS,
-    "blankets": _rules((r"(?<!\w)(?:(?:under)?blanket|throw)s?(?!\w)", "blanket")),
+    "blankets": _rules((r"(?<!\w)(?<!picnic )(?<!fire )(?<!dog )(?:(?:under)?blanket|throw)s?(?!\w)(?! (?:cover|ladder|storage|box|rack|controller|yarn|pillow)s?(?!\w))", "blanket")),
     "pillows": _rules((r"(?<!\w)cushions?(?!\w)", "cushion"), (r"(?<!\w)pillows?(?!\w)(?! (?:protector|case|cover)s?(?!\w))", "pillow")),
     "quilts & comforters": _rules((r"(?<!\w)(?:duvet|quilt|comforter)s?(?!\w)(?! covers?(?!\w))", "duvet"), (r"(?<!\w)(?:bedspread|coverlet)s?(?!\w)", "bedspread")),
     "duvet covers": _rules((r"(?<!\w)(?:duvet|quilt) (?:covers?|sets?)(?!\w)", "bed_linen")),

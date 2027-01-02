@@ -2198,19 +2198,20 @@ _TOLD_APART = _told_apart(
                  r"|(?<!\w)(?:any size up to|cut ?outs?|corner cut off)(?!\w)", "caravan_mattress"),
     ("chair", r"(?<!\w)chaises?(?= - |\s*\Z)", "chaise_longue"),
     # Of the decor (2 January 2027, looked at before its lines open). A bulb with a silvered head, sold by its cap: the three cheapest "mirrors".
-    ("mirror", r"(?<!\w)(?:half|ring|top|crown|head)[- ]mirror(?!\w)|(?<!\w)(?:e27|e14|b22|gu10)(?!\w)", "light_bulb"),
+    ("mirror", r"\A(?=.*(?<!\w)(?:e27|e14|b22|gu10|bulb|globe|filament|\d+(?:\.\d+)? ?w)(?!\w))(?!.*(?<!\w)(?:vanity|hollywood|wall|bathroom|table|make-?up|cosmetic|illuminated|arch(?:ed)?|\d+ bulbs)(?!\w)).*(?<!\w)(?:(?:half|ring|top|crown|head)[- ]mirror|e27|e14|b22|gu10)(?!\w)", "light_bulb"),
     ("mirror", r"(?<!\w)jewell?e?ry (?:cabinet|armoire|organi[sz]er|storage|box)(?!\w)", "jewellery_box"),
     # What hangs beside a curtain or behind it, the four cheapest "curtains"; what lies under a rug, and a rug for the grass.
-    ("curtains", r"\A(?!.*(?<!\w)curtains(?!\w)).*(?<!\w)(?:tie[- ]?backs?|hold[- ]?backs?|swags?|pelmets?|linings?)(?!\w)", _NONE_KNOWN),
-    ("rug", r"(?<!\w)(?:underlays?|grippers?|picnic (?:rug|blanket|mat))(?!\w)", ""),
+    ("curtains", r"\A(?!.*(?<!\w)(?:curtains|curtain(?: [\w\"-]+){0,4} with)(?!\w)).*(?<!\w)(?:tie[- ]?backs?|hold[- ]?backs?|swags?|pelmets?|linings?)(?!\w)|(?<!\w)(?:tie[- ]?backs?|hold[- ]?backs?|linings?) for (?:[\w-]+ ){0,3}curtains?(?!\w)|(?<!\w)(?:fly|insect|mosquito|foil|tinsel)(?!\w)", _NONE_KNOWN),
+    ("rug", r"\A(?!.*(?<!\w)with (?:[\w-]+ ){0,3}(?:underlay|gripper)(?!\w)).*(?<!\w)(?:underlays?|grippers?)(?!\w)|(?<!\w)picnic (?:rug|blanket|mat)(?!\w)|(?<!\w)(?:for|under) (?:[\w-]+ )?rugs?(?!\w)|(?<!\w)(?:turn-?out|horse|pony|stable|fly|cooler) rugs?(?!\w)", ""),
     # "Scatter Cushions Garden Furniture Decorative Pillows": no pillow of a bed.
     ("pillow", r"(?<!\w)cushions? covers?(?!\w)", "cushion_cover"),
     ("cushion", r"(?<!\w)cushions? covers?(?!\w)", "cushion_cover"),
-    ("pillow", r"(?<!\w)cushions?(?!\w)|(?<!\w)(?:scatter|throw|decorative) pillows?(?!\w)", "cushion"),
+    ("pillow", r"\A(?!.*(?<!\w)(?:memory foam|neck|knee|body|maternity|pregnancy|orthopa?edic|v[- ]shaped?|travel|wedge)(?!\w)).*(?<!\w)cushions?(?!\w)|(?<!\w)(?:scatter|throw|decorative) pillows?(?!\w)", "cushion"),
     ("pillow", r"(?<!\w)pillow (?:mist|spray)s?(?!\w)", ""),
     # A cover and its pillowcases, as the shops call them: "Duchess Duvet Set - Cream / Super King".
-    ("duvet", r"(?<!\w)duvet sets?(?!\w)", "bed_linen"),
-    ("towels", r"(?<!\w)golf(?!\w)|(?<!\w)tri-?fold towel(?!\w)", "golf_towel"),
+    ("duvet", r"\A(?!.*\d ?tog(?!\w)).*(?<!\w)duvet sets?(?!\w)", "bed_linen"),
+    ("bed_linen", r"\A(?!.*(?<!\w)covers?(?!\w))(?=.*\d ?tog(?!\w)).*(?<!\w)duvet sets?(?!\w)", "duvet"),
+    ("towels", r"(?<!\w)golf(?!\w)|(?<!\w)(?:tri-?fold|cart|tour|caddy|players) (?:\w+ )?towel(?!\w)", "golf_towel"),
     # "Teddy Fleece Throw", bedding and no more.
     ("bedding", r"\A(?!.*(?<!\w)(?:duvet|quilt|pillow|sheet|pillowcase|bedspread)s?(?!\w)).*(?<!\w)(?:throws?|(?:under)?blankets?)(?!\w)", "blanket+"),
     # "Just Want to Stay in Bed with My Dog Candle", among the beds.
