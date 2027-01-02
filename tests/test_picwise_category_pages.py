@@ -978,10 +978,10 @@ class TheSameThingsAMonthAgoTests(unittest.TestCase):
         facts = {"stood": 40, "stood_then": sum(then for then, _now in answers), "stood_now": sum(now for _then, now in answers), "kept": 10, "up": 1}
         self.assertIn("Taken together, they cost 10% less tonight.", self.says(**facts))
 
-    def says(self, **facts: int) -> str:
+    def says(self, count: int = 60, **facts: int) -> str:
         page = CategoryPage(slug="wall-lights", name="Wall lights", query="wall lights", under="lighting", by="type", batch=1, say="wall lights")
         with mock.patch.object(category_view, "_price_check_link", return_value=""):
-            html_ = category_view._changes_html(page, category_facts.CategoryFacts(slug=page.slug, prepared_at=None, count=60, noted=60, **facts))
+            html_ = category_view._changes_html(page, category_facts.CategoryFacts(slug=page.slug, prepared_at=None, count=count, noted=count, **facts))
         return " ".join(re.sub(r"<[^>]+>", " ", html_).split())
 
     def test_the_page_says_it_beside_what_moved(self) -> None:
@@ -994,12 +994,15 @@ class TheSameThingsAMonthAgoTests(unittest.TestCase):
         self.assertIn("Taken together, they cost 12% less tonight.", self.says(down=4, stood=40, stood_then=400000, stood_now=352000, kept=20))
         self.assertIn("they cost about the same tonight.", self.says(down=1, stood=40, stood_then=400000, stood_now=398100, kept=39))
         # Not one costs anything else: nothing is said of how a change is told.
-        self.assertEqual(self.says(stood=40, stood_then=400000, stood_now=400000, kept=40), f"{title} PicWise knows what 40 of the 60 cost 30 nights ago. Each costs the same tonight.")
+        self.assertEqual(self.says(stood=40, stood_then=400000, stood_now=400000, kept=40), f"{title} PicWise knows what 40 of the 60 cost 30 nights ago. Each of those costs the same tonight.")
         self.assertIn("PicWise knows what all 60 cost 30 nights ago. Each costs", self.says(stood=60, stood_then=400000, stood_now=400000, kept=60))
         # Too few known then to say it: of a few products, and of many.
         self.assertEqual(self.says(down=4, up=5, stood=7, stood_then=70000, stood_now=60000), f"{title} 4 of the 60 came down in price and 5 went up. {rule}")
         self.assertEqual(self.says(stood=12, stood_then=70000, stood_now=70000, kept=12), "")
         self.assertIn("knows what 15 of the 60", self.says(stood=15, stood_then=70000, stood_now=70000, kept=15))
+        # A few of thousands are no answer (31 of 1,393 earrings had cost 26% more); hundreds of them are.
+        self.assertEqual(self.says(count=1393, stood=31, stood_then=70000, stood_now=88200, kept=20), "")
+        self.assertIn("what 1,972 of the 8,490 cost", self.says(count=8490, stood=1972, stood_then=700000, stood_now=710000, kept=1500))
 
 
 class SitemapTests(_TreeMixin, unittest.TestCase):

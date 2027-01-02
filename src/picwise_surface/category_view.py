@@ -572,9 +572,9 @@ def _item_html(row: Listed, query: str) -> str:
     )
 
 
-# How many products whose price of 30 nights ago is known it takes to say what they cost together now: so many, and, where the page holds many
-# more, so many again or a quarter of them, for ten of 469 say nothing of the rest.
-_KNOWN_THEN, _KNOWN_THEN_OF_MANY, _KNOWN_PART = 8, 30, 0.25
+# How many products whose price of 30 nights ago is known it takes to say what they cost together now: so many, and a quarter of what the page
+# holds, or as many as a hundred of a page with thousands (31 of 1,393 earrings had cost 26% more, by one shop's few).
+_KNOWN_THEN, _KNOWN_THEN_OF_MANY, _KNOWN_PART = 8, 100, 0.25
 
 
 def _together_words(facts: CategoryFacts) -> str:
@@ -582,9 +582,11 @@ def _together_words(facts: CategoryFacts) -> str:
     known; or that not one of them costs anything else."""
     if facts.stood < _KNOWN_THEN or facts.stood_then <= 0 or facts.stood < min(_KNOWN_THEN_OF_MANY, _KNOWN_PART * facts.count):
         return ""
-    of_them = f"all {facts.stood:,}" if facts.stood >= facts.count else f"{facts.stood:,} of the {facts.count:,}"
+    every = facts.stood >= facts.count
+    of_them = f"all {facts.stood:,}" if every else f"{facts.stood:,} of the {facts.count:,}"
     if facts.kept == facts.stood:
-        now = "Each costs the same tonight."
+        # "1 of the 83 went up in price" may stand before it, one whose price of then is not known.
+        now = "Each costs the same tonight." if every else "Each of those costs the same tonight."
     else:
         change = 100 * (facts.stood_now / facts.stood_then - 1)
         cost = "about the same" if abs(change) < 0.5 else f"{abs(change):.0f}% {'less' if change < 0 else 'more'}"
