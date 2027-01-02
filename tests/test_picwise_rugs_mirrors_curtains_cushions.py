@@ -118,6 +118,8 @@ class SecondReadingTests(unittest.TestCase):
             (bedding + "Mattress Protectors", "CoolMax Replacement Mattress Topper Cover - 2ft6 Shorty Small Single", "mattress_topper", False),
             (bedding + "Mattress Protectors", "Waterproof Pillow Protectors Zipped Pair", "mattress_protector", False),
             (outdoors, "Titleist Trifold Cart Towel - Black", "golf_towel", True), (outdoors, "Callaway Tour Towel - Black", "golf_towel", True),
+            (outdoors, "Mizuno RB Tri Fold Towel - Black", "golf_towel", True), (towels + " > Bath Towels & Flannels", "Santa Cruz 6pc Towel Bale - Multi", "towels", True),
+            (bedding + "Quilts & Duvets", "4.5 Tog Hollowfibre Duvet - Single", "duvet", True),
             (mirrors, "Arch Top Mirror Black Metal 180x80cm", "mirror", True), (mirrors, "Ring Mirror Gold Round 50cm Wall Hung", "mirror", True),
             ("Home & Garden > Lighting", "Lindby Hollywood LED vanity mirror, E14, white, 10 bulbs", "light_bulb", False),
             (bedding + "Quilts & Comforters", "Silentnight 10.5 Tog Duvet Set Single with Pillow", "duvet", True),
