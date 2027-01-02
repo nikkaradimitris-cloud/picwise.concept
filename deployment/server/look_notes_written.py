@@ -38,3 +38,22 @@ with sqlite3.connect(f"file:{memory}?mode=ro", uri=True) as db:
         ("their own site's price", "EXISTS (SELECT 1 FROM price_sources WHERE key = products.key)"),
     ):
         print("M|", what, db.execute(f"SELECT COUNT(*), COUNT(DISTINCT shop) FROM products WHERE last_seen = ? AND {where}", (night,)).fetchone())
+
+# The records the next night would write for the prices that have none, on a copy, and whether tonight's notes stay as they are.
+from contextlib import closing  # noqa: E402
+import shutil  # noqa: E402
+
+from picwise_providers import catalogue_memory  # noqa: E402
+
+copy = f"{memory}.copy"
+shutil.copyfile(memory, copy)
+with closing(sqlite3.connect(copy)) as db, db:
+    before = db.execute("SELECT COUNT(*) FROM prices").fetchone()[0]
+    began = time.perf_counter()
+    catalogue_memory._write_prices_without_a_record(db)
+    took = time.perf_counter() - began
+    after = db.execute("SELECT COUNT(*) FROM prices").fetchone()[0]
+    print("M|", f"records {before:,} then {after:,}, in {took:.1f} s; still without one:", db.execute("SELECT COUNT(*) FROM products WHERE price_pence IS NOT NULL AND NOT EXISTS (SELECT 1 FROM prices WHERE key = products.key)").fetchone()[0])
+price_history.write_price_notes(Path(copy), Path(f"{out}.copy"), prepared_at=when)
+again = json.load(gzip.open(f"{out}.copy", "rt", encoding="utf-8"))["notes"]
+print("M|", "notes that differ with them:", sum(again.get(key) != value for key, value in notes.items()) + len(again.keys() - notes.keys()))

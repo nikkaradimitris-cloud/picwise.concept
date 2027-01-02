@@ -5,7 +5,7 @@
 #
 # February's: FROM 2027-01-15, TO 2027-02-09, pushed on the 9th once the night is prepared. March's: the same kinds, to the night of 2/3.
 #
-# Run: 2/1 04:35 Athens: a month ago as a week, and the prices that changed after their source did
+# Run: 2/1 04:40 Athens: the records of the prices that have none, on a copy
 name: What prices did between two nights (read-only)
 on:
   push:
