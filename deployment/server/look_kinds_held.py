@@ -28,3 +28,15 @@ for kind in kinds:
     step = max(1, len(found) // 14)
     for product in found[::step][:14]:
         print(f"P|{kind}|{product.price_text}|{str(product.title)[:100]}|{str(product.category_text or '')[:70]}")
+
+# What came in by the same lines and is read as none of these kinds: by its shelf and its reading, then some titles of each.
+asked = frozenset(kinds)
+beside: dict[tuple[str, str], list[str]] = {}
+for product, of_it in zip(held.products, held.kinds):
+    shelf = str(product.category_text or "")
+    if " decor" in f" {shelf.lower()}" and not asked & of_it:
+        beside.setdefault((shelf.split(" || ")[0][-60:], "+".join(sorted(of_it)) or "-"), []).append(str(product.title))
+print(f"N|{sum(map(len, beside.values())):,} products of a shelf of decor read as none of {', '.join(kinds)}")
+for (shelf, read), titles in sorted(beside.items(), key=lambda row: -len(row[1]))[:45]:
+    step = max(1, len(titles) // 4)
+    print(f"N|{len(titles)}|{shelf}|{read}|" + " ¦ ".join(title[:80] for title in titles[::step][:4]))
