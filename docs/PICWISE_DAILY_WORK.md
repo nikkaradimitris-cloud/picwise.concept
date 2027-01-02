@@ -78,8 +78,8 @@ manager decides, unless it is money, an account or a legal text):
 
 1. Answered, and on the site since 30/12 (02:10 and 02:45 Athens): the Recommended without a barcode, his word of 29/12,
    «Να επιτρέψεις τα προϊόντα χωρίς barcode» (rule 7 of the contract). Not asked again.
-2. The search "phone": to show smartphones first, as most people mean, in place of the home's phones (asked 27/12;
-   nothing changed until he answers; from 3/1, seven days, the general manager decides).
+2. The search "phone": asked 27/12, no answer in seven days, so the general manager decided (1/1): "phone" alone asks which, the smartphones first, then the
+   basic, the cordless and the office ones. It goes up in the night of 3/1. Not asked again.
 3. A nightly copy of the price history outside OVHcloud, in a private repository of his GitHub: a new repository and a
    new secret, his to allow (proposed 27/12, measured 28/12, below; asked again from 3/1).
 4. Awin's token (made by him on 18/11, 90 days) ends about 16/02/2027; without it the offers and the joined shops' list
@@ -103,7 +103,7 @@ manager decides, unless it is money, an account or a legal text):
    with the day beside them, the tests; it prepares nothing); its picture for him: `2026-12-31-notice/price_drops_notice.png` on `claude/social-posts-files`. In the
    message of 3/1 (the order of the lines: below). On his «ναι»: the site's branch merged into it (the light release of 1/1 is in it since 09:39 that day, `17495cc8`, tests 53108122551), the day of the two pages put right, the tests green, up as a light release.
 8. Answered on 30/12, 10:27, before it was asked: January's figures as an email to British editorial offices on 4/1, 12:00, once
-   each (**twelve since 1/1**, every one of them an office whose own page says it takes press releases; the texts, one for each trade (text Ζ, of 760 words, for the one
+   each (**fifteen since 2/1**, every one of them an office whose own page says it takes press releases; the texts, one for each trade (text Ζ, of 760 words, for the one
    that asks for a whole article), and the reply if one answers: the Project's doc `claude/PicWise-gramma-ianouarios.md`). His word: «Στείλε τα e-mail που θέλεις όπου πιστεύεις ότι χρειάζεται».
    On 4/1 the day's work: from 08:30 `claude/look-january-sales` again (its "Run" line; its `FILE` line kept as `data/january_sales_2027.json`, its
    `FIGURES LETTER` and `E|` lines in the texts), the article's picture (`templates/build_press_chart.py` on `claude/social-posts-files`), each office's page
@@ -142,8 +142,14 @@ manager decides, unless it is money, an account or a legal text):
    page is of his other work, in another repository, so the words and the place are his. «Να βάλω στην πρώτη σελίδα του subby.cloud έναν σύνδεσμο προς το PicWise; Βοηθά τη Google να το βρει.» On his
    «ναι»: that repository attached to the session, one plain link in the page's own HTML (not drawn by its script), its own rules read first.
 
-**The order of the questions, ONE a day since 31/12, 12:59** («Όλα τα θέματα μαζί δεν με βοηθάς έτσι κάνε μου μία ερώτηση»): 1/1 item 10 (Pinterest before the pins of 4/1); 2/1 item 13 (the sales are
-the talk of these days only); 3/1 item 7; 4/1 item 12; 5/1 item 14; then 6.
+15. **The categories he closed on 22 and 23/11 that people look for most** (counted 2/1). Of forty everyday things asked of the live site 23 find nothing, most of them because their category is
+   closed: rugs (4,759 products), cushions (1,342, 763 of them Gardenista's, which pays us), mirrors (658), curtains (333), bedding and towels (2,940), bags and backpacks (981). Rugs, cushions,
+   mirrors and curtains are about 7,000 products of shops already on the site, 3,500 of them of shops with room under their limit (`look_open_lines.py`, 53227655035); each opens by its own
+   line of his list, and only what is in those lines comes in. «Να ανοίξω ξανά τα χαλιά, τα
+   μαξιλάρια, τους καθρέφτες και τις κουρτίνες; Τα ψάχνει ο κόσμος και τώρα δεν βρίσκει τίποτα.»
+
+**The order of the questions, ONE a day since 31/12, 12:59** («Όλα τα θέματα μαζί δεν με βοηθάς έτσι κάνε μου μία ερώτηση»): 1/1 item 10 (no answer yet: not before 8/1 again); 2/1 item 14 (it
+asks nothing of him but a word, and a link from his own domain is what Google lacks); 3/1 item 7; 4/1 item 13 (the picture goes up from 5/1, after the letters); 5/1 item 15; then 12, 6, 3.
 
 **IF THE SITE IS DOWN** (his word above). Whoever sees it, the day's work, the watch, «Manager» or any
 session, mends it at once, before anything else, without asking; he reads of it in the next message, one line.
@@ -385,7 +391,7 @@ follows, what brings people, the pages Google has still to read, the letters to 
    to, no price), his «ναι» to the pictures and one more step in his account. **Not before January's twelve photo pins say whether anyone sees them** (4 to 16/1, read in Metricool on
    17/1): 50 views each or more, it is built; else the time goes to Google's pages.
 
-10. **A count a month that only we can make, for the press** (written 1/1): the letters of January (30/12 to 4/1) go to twelve offices, and a second letter to an office needs something
+10. **A count a month that only we can make, for the press** (written 1/1): the letters of January (30/12 to 4/1) go to fifteen offices, and a second letter to an office needs something
    new to say. The nights keep every price since 12/11, so each count is a question asked of them, ten days before the day it is about, and sent four working days before it:
    **February:** do perfume and jewellery cost more before Valentine's Day (14/2) than on 15/1? Counted on the nights of 9/2, sent on 10/2, 12:00. **March:** Mother's Day is 7/3: the same of
    jewellery and perfume, sent on 3/3 if they stand apart from February's (flowers: two products of one shop here, no count). **April:** in which month garden furniture cost least, January to
