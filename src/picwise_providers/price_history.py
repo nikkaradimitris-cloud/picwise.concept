@@ -46,7 +46,8 @@ from .catalogue_memory import SEEN_NIGHTS_KEPT, history_key
 PRICE_NOTES_NAME = "price_notes.json.gz"
 PRICE_NOTES_ENV = "PICWISE_PRICE_NOTES_FILE"
 _FORMAT = "picwise-price-notes"
-_VERSION = 1
+# 2 since 3 January 2027: the price of 30 nights ago is kept too, and a code of before would read it as nights ("1,030 nights").
+_VERSION = 2
 
 # The rule (owner, 2026-11-13).
 MIN_HOLD_NIGHTS = 7

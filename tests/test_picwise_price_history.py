@@ -270,10 +270,22 @@ class FileTests(unittest.TestCase):
         )
         with gzip.open(nights.out, "rt", encoding="utf-8") as handle:
             payload = json.load(handle)
-        self.assertEqual(payload["min_hold_nights"], 7)
+        self.assertEqual((payload["version"], payload["min_hold_nights"]), (2, 7))
         self.assertEqual(payload["notes"][f"{SHOP}\x1fb"], 9)
         self.assertNotIn("http", json.dumps(payload))
         self.assertFalse(nights.out.with_name(nights.out.name + ".partial").exists())
+
+    def test_a_file_of_another_version_is_not_read(self) -> None:
+        """A release that goes back meets the file of the one it takes the place of: no note, rather than one misread."""
+        nights = _Nights()
+        nights.run({"a": "100.00"}, 40)
+        self.assertEqual(nights.notes().note(SHOP, "a").nights, 30)
+        for version in (1, 3, None):
+            with gzip.open(nights.out, "rt", encoding="utf-8") as handle:
+                payload = {**json.load(handle), "version": version}
+            with gzip.open(nights.out, "wt", encoding="utf-8") as handle:
+                json.dump(payload, handle)
+            self.assertIsNone(read_price_notes(nights.out), version)
 
     def test_a_night_without_the_memory_of_tonight_writes_no_note(self) -> None:
         nights = _Nights()
