@@ -50,6 +50,21 @@ class TitlesTests(unittest.TestCase):
         for title in ("Thermal Blackout Eyelet Curtains Pair 66x54", "Velvet Eyelet Curtains 66x54 Navy", "Voile Panel White 140 x 245"):
             self.assertEqual(_kinds(_CURTAINS, title), {"curtains"}, title)
 
+    def test_what_the_shops_file_with_them_and_is_another_thing(self) -> None:
+        # The cheapest cards of "mirror", "curtains", "rug" and "pillow" on the night's catalogue with their lines open.
+        lighting, rugs = "Home & Garden > Lighting", _DECOR + "Rugs"
+        for category, title, kinds in (
+            (lighting, "Müller-Licht Müller Light LED globe E27 9 W 927 half mirror", {"light_bulb"}), (lighting, "Paulmann LED E27 6.5 W G125 ring mirror black", {"light_bulb"}),
+            ("Mirrors", "HOMCOM Free Standing Mirror Jewelry Cabinet with LED Lights, Jewellery Organiser", {"jewellery_box"}),
+            ("Curtains", "Elba Tie Back Damson", set()), ("Curtains", '3 Pass Black Out Lining 46 x 69" White', set()),
+            ("Curtains", "Blackout Curtains with Tie Backs 66x72", {"curtains"}),
+            (rugs, "Fleece Antislip Underlay Utility Rug - 60 x 120 cm", set()), (rugs, "Random Recycled All Wool Picnic Rug - 150x183cm", set()),
+            ("Home & Garden", "Water Resistant Outdoor Scatter Cushions Garden Furniture Decorative Pillows - Black / Pack of 1", {"cushion"}),
+            (_PILLOWS, "The Pillow Drop Aspen Needlepoint Cushion", {"cushion"}), ("Home & Garden > Linens & Bedding > Bedding > Pillows", "Duck Feather Pillow Pair", {"pillow", "bedding"}),
+            ("", "Mischief Candles Just Want to Stay in Bed with My Dog Candle", {"candle"}),
+        ):
+            self.assertEqual(_kinds(category, title), kinds, title)
+
     def test_the_rest_of_the_house_is_as_it_was(self) -> None:
         for category, title, kind in (
             (_DECOR + "Rugs", "Persian Style Hallway Runner 60x230", "rug"), (_DECOR + "Mirrors", "Arched Leaner Full Length Mirror Black 180cm", "mirror"),

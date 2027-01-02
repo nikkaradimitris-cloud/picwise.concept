@@ -429,6 +429,11 @@ _ON_THE_SHELF: dict[str, tuple[tuple[re.Pattern[str], str], ...]] = {
     # Rugs, mirrors, curtains, blinds and cushions (2 January 2027): a shop of garden cushions says "Garden Bench Cushion" and "Chair Seat Pads", and its
     # shelf, "Chair & Sofa Cushions", made each of them an accessory of the chair.
     "chair & sofa cushions": _CUSHIONS,
+    # A shop that says no more of its shelf than "Home & Garden": the cushions of what stands outdoors by their own name, and no bench sold with them.
+    "home & garden": _rules(
+        (r"\A(?!.*(?<!\w)(?:with|includ\w*|incl|plus|and)\s(?:[\w-]+\s){0,3}(?:cushions?|seat pads?)(?!\w)).*(?<!\w)(?:scatter|chair|bench|lounger|sofa|seat|garden|outdoor|furniture) (?:cushions?|seat pads?)(?!\w)"
+         r"(?! (?:storage|bag|box|spray|cleaner|cover)s?(?!\w))", "cushion"),
+    ),
     "throw pillows": _rules((r"(?<!\w)(?:throw |scatter |bolster )?pillows?(?!\w)(?! (?:protector|case))", "cushion")) + _CUSHIONS,
     "rugs": _rules((r"(?<!\w)(?:rug|carpet|runner)s?(?!\w)(?! (?:gripper|underlay|pad|tape|cleaner|beater|tile)s?(?!\w))", "rug")),
     "mirrors": _rules((r"(?<!\w)mirrors?(?!\w)(?! (?:cabinet|wardrobe|tile|light|lamp|bulb|polish|clip|hook|bracket)s?(?!\w))", "mirror")),

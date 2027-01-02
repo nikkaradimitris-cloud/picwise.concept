@@ -2197,6 +2197,16 @@ _TOLD_APART = _told_apart(
     ("mattress", r"(?<!\w)(?:caravans?|motorhomes?|camper ?vans?|boats?|lorr(?:y|ies)|(?<!fire )trucks?)(?! beds?(?!\w))(?!\w)(?:[^\w|]+[\w\"]+){0,7}?[^\w|]+mattress(?:es)?(?!\w)(?! (?:toppers?|protectors?|covers?|pads?))"
                  r"|(?<!\w)(?:any size up to|cut ?outs?|corner cut off)(?!\w)", "caravan_mattress"),
     ("chair", r"(?<!\w)chaises?(?= - |\s*\Z)", "chaise_longue"),
+    # Of the decor (2 January 2027, looked at before its lines open). A bulb with a silvered head, sold by its cap: the three cheapest "mirrors".
+    ("mirror", r"(?<!\w)(?:half|ring|top|crown|head)[- ]mirror(?!\w)|(?<!\w)(?:e27|e14|b22|gu10)(?!\w)", "light_bulb"),
+    ("mirror", r"(?<!\w)jewell?e?ry (?:cabinet|armoire|organi[sz]er|storage|box)(?!\w)", "jewellery_box"),
+    # What hangs beside a curtain or behind it, the four cheapest "curtains"; what lies under a rug, and a rug for the grass.
+    ("curtains", r"\A(?!.*(?<!\w)curtains(?!\w)).*(?<!\w)(?:tie[- ]?backs?|hold[- ]?backs?|swags?|pelmets?|linings?)(?!\w)", _NONE_KNOWN),
+    ("rug", r"(?<!\w)(?:underlays?|grippers?|picnic (?:rug|blanket|mat))(?!\w)", _NONE_KNOWN),
+    # "Scatter Cushions Garden Furniture Decorative Pillows": no pillow of a bed.
+    ("pillow", r"(?<!\w)cushions?(?!\w)|(?<!\w)(?:scatter|throw|decorative) pillows?(?!\w)", "cushion"),
+    # "Just Want to Stay in Bed with My Dog Candle", among the beds.
+    ("bed", r"(?<!\w)candles?\s*\Z", "candle"),
     # A light on a shelf of chairs: "600x600 Backlit Ceiling Panel 28W 3000K".
     ("chair", r"(?<!\w)ceiling panels?(?!\w)", "lamp"),
     # What holds a car's door while it is painted, filed with the guns that dry it.
