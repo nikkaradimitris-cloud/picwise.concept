@@ -48,7 +48,7 @@ log = subprocess.run(["journalctl", "-u", "picwise-web.service", "-o", "cat", "-
                      capture_output=True, text=True, timeout=200, check=False).stdout.splitlines()
 asked, different, by_day, uk_last, statuses = Counter(), defaultdict(set), Counter(), {}, Counter()
 from_none, none_day, none_agent, landing, sizes = Counter(), Counter(), Counter(), Counter(), defaultdict(list)
-not_given, hours = Counter(), Counter()
+not_given, hours, lists = Counter(), Counter(), Counter()
 for line in log:
     found = LINE.search(line)
     if not found:
@@ -61,6 +61,8 @@ for line in log:
         different[(who, place)].add(target)
         if who in ("google", "bing"):
             hours[(who, day, found["hour"], place)] += 1
+            if re.fullmatch(r"/[a-z0-9-]+\.(?:xml|txt|csv)", urllib.parse.urlsplit(target).path):
+                lists[(who, urllib.parse.urlsplit(target).path, day, found["hour"], status)] += 1
             if status not in ("200", "304") and not place.startswith("search"):
                 not_given[(who, day, status, urllib.parse.urlsplit(target).path[:120])] += 1
         by_day[(who, day, "/uk/" if place.startswith("/uk/") else "search" if place.startswith("search") else "the rest")] += 1
@@ -89,6 +91,9 @@ for (who, day, place), count in sorted(by_day.items(), key=lambda row: (row[0][0
         print(f"DAY {who} {day} {place} {count}")
 for (who, day, status, path), count in sorted(not_given.items(), key=lambda row: (row[0][0], row[0][1][3:], row[0][1])):
     print(f"NOT GIVEN {who} {day} {status} {path} {count}")
+for (who, path, day, hour, status), count in sorted(lists.items(), key=lambda row: (row[0][0], row[0][1], row[0][2][3:], row[0][2], row[0][3])):
+    if path != "/robots.txt" or who == "google":
+        print(f"LIST {who} {path} {day} {hour} UTC {status} {count}")
 last = sorted({(day[3:], day[:2]) for _who, day, _hour, _place in hours})[-2:]
 for (who, day, hour, place), count in sorted(hours.items(), key=lambda row: (row[0][0], row[0][1][3:], row[0][1], row[0][2])):
     if (day[3:], day[:2]) in last:
