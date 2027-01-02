@@ -166,9 +166,9 @@ session, mends it at once, before anything else, without asking; he reads of it 
 4. It fell after a release and a restart does not bring it back: the site's commit before that release goes back on
    `ccr-1361f1a7-dcpo60` (`git push --force-with-lease`), its run followed to the end. **Since the light release of 2/1 this
    takes minutes** where it took an hour: the catalogue the release before reads is kept beside the new one
-   (`/srv/picwise/shared/prepared/kept`), goes back in with it, and is prepared again while the site answers. It holds for 30
-   hours from when that catalogue was prepared (a release of 00:05 can be taken back so until about 13:00), and only
-   to a commit that has this in its `deploy.sh`. Past that, as before: an hour, the site on the newer release meanwhile.
+   (`/srv/picwise/shared/prepared/kept`), goes back in with it, and is prepared again while the site answers. It holds for 28
+   hours from when that catalogue was prepared (a release of 00:05 can be taken back so until about 11:00), and only
+   to a commit that has this in its `deploy.sh` (the workflow sends the script of the commit pushed). Past that, as before: an hour, the site on the newer release meanwhile.
 5. The server does not answer at all (the health run cannot connect): the account's email and OVHcloud's status page.
    A payment or a suspension, as on 25/12: only he can pay, so a notification at once, one line, what to press. A
    failure of theirs: look every 15 minutes; when it lasts past six hours, the domain goes to the backup on Vercel, if
