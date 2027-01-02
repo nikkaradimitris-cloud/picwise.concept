@@ -1,7 +1,7 @@
 # What a visitor reads on the live site, asked from GitHub's runner: before and after a release. Read-only; no key, no
 # server, no shop's link. Run again: change the "Run" line and push claude/look-live.
 #
-# Run: 2027-01-02 08:16 Athens, a candle among the beds, and what the decor's words answer today
+# Run: 2027-01-02 09:37 Athens, the light release 426e446f: the price check's page and its sections
 name: The live site, as a visitor reads it (read-only)
 on:
   push:
@@ -18,4 +18,13 @@ jobs:
         with:
           persist-credentials: false
       - run: curl -sS -m 20 -o /tmp/h -w 'health %{http_code} in %{time_total} s\n' https://picwise.subby.cloud/health; head -c 400 /tmp/h; echo; curl -sS -m 20 -o /dev/null -w 'home %{http_code} in %{time_total} s\n' https://picwise.subby.cloud/
-      - run: python3 deployment/server/look_live.py "bedroom furniture" "bed" "dog bed" "candle" "rug" "mirror" "curtains" "cushions" "blinds" "garden cushions" "duvet" "towels" "backpack" "suitcase"
+      - run: |
+          page=$(curl -sS -m 30 https://picwise.subby.cloud/uk-price-check)
+          for what in 'id="was-prices"' 'id="january-sales"' 'id="black-friday"' 'share/price-check.png' 'href="/contact">write to PicWise' '2 January' '1,323' '24,782'; do printf '%s: %s
+' "$what" "$(printf '%s' "$page" | grep -o -F "$what" | wc -l)"; done
+          curl -sS -m 30 -o /dev/null -w 'picture %{http_code} %{content_type} %{size_download}
+' https://picwise.subby.cloud/assets/picwise/share/price-check.png
+          curl -sS -m 30 -o /dev/null -w 'contact %{http_code}
+' https://picwise.subby.cloud/contact
+      - run: python3 deployment/server/look_live.py "kettle" "white wall lights" "sofa" /uk-price-check /uk/mirror-lights/
+      - run: python3 deployment/server/look_shots.py '390:/uk-price-check#was-prices' '1280:/uk-price-check#january-sales'
