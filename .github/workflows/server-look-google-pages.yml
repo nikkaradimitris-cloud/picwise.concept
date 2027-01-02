@@ -13,7 +13,7 @@
 # The repository is public and so is this log: secrets and links never printed; counts, kinds, words of
 # titles and shops' names only.
 #
-# Run: 2027-01-02 07:12 Athens, look 236: the makers' names (1a3a4932) against the release of 3 January (e373669b), on the catalogue of 2 January
+# Run: 2027-01-02 08:15 Athens, look 237: blinds, cushions and bedding read for what they are (look/open-decor, 1d7a5079) against the release of 3 January, on the catalogue of 2 January
 name: The pages for Google, counted (read-only)
 on:
   push:
@@ -189,7 +189,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
-          ref: look/makers-5-jan
+          ref: look/open-decor
           path: new
       - name: Every search and page before and after
         env:
