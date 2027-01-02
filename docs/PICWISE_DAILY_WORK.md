@@ -153,7 +153,7 @@ manager decides, unless it is money, an account or a legal text):
    read otherwise, all of them of these kinds (look 238 and the small look after it). **After a «ναι»:** the branch goes up in the night as the release that prepares (its head and its tests: the handoff); the shops' checks ask the
    new products on their own sites during the day after, and they show from the next morning.
 
-16. **Google asked for eleven of our pages, as on 27/12** (written 2/1, 12:40, as "the list given again"; put right at 12:50: the site's own log says that the list is not what brings it). Minute by minute (`look_google_order.py`,
+16. **Google asked for eleven of our pages, as on 27/12** (written 2/1, 12:40, as "the list given again"; put right at 12:43: the site's own log says that the list is not what brings it). Minute by minute (`look_google_order.py`,
    53114033816; `look_readers.py`, 53284621274): it took `/sitemap.xml` on 26/12, 13:27 UTC, the second it was submitted, and read no page of ours for the 27 hours after. On 27/12 eleven pages were asked for in Search Console
    (through his Chrome, on his word of 26/12, «Άνοιξε το εσύ με το chrome»; done by 16:35 UTC): it read all eleven by 00:27, and then what they lead to, 198 different pages in a day. The eleven of 28/12 it read within four hours, and a dozen
    more. Since 31/12, 12:47 UTC, two. So the press that works is that one: 22 pages asked for, 22 read. **Which now:** ten pages lead to 408 of the 588 it has not read (`look_net.py` on `claude/look-live`, 53285810509), and it holds them as they
