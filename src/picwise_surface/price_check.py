@@ -686,7 +686,7 @@ def render_price_check(check: PriceCheck) -> str:
     head = (
         f"{LARGE_PICTURE_META}<title>{escape(title)} — PicWise</title>"
         f'<meta name="description" content="{escape(description, quote=True)}">'
-        f"{icon_links_html()}{indexable_head_html(PRICE_CHECK_PATH, title=title, description=description)}"
+        f"{icon_links_html()}{indexable_head_html(PRICE_CHECK_PATH, title=title, description=description, department="price-check")}"
         f'<script type="application/ld+json">{_said_to_google(check, title, description)}</script>'
         if declares_to_google()
         else ""

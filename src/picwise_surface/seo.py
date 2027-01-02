@@ -188,10 +188,16 @@ _SHARE_WORDS = {
 }
 
 
+# A page with a picture of its own that is no department's, and what the picture says.
+_SHARE_OWN = {"price-check": "PicWise UK price check: what things cost at UK shops, night by night"}
+
+
 def _share_picture_html(department: str) -> str:
     named = _SHARE_WORDS.get(department, "")
-    address = canonical_url(f"{_SHARE_PATH}{department if named else 'site'}.png")
-    words = f"PicWise: {named}, in stock at UK shops, cheapest first" if named else "PicWise: four choices from UK shops, one of them Recommended"
+    words = _SHARE_OWN.get(department) or (
+        f"PicWise: {named}, in stock at UK shops, cheapest first" if named else "PicWise: four choices from UK shops, one of them Recommended"
+    )
+    address = canonical_url(f"{_SHARE_PATH}{department if named or department in _SHARE_OWN else 'site'}.png")
     return (
         f'<meta property="og:image" content="{escape(address, quote=True)}">'
         '<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">'
