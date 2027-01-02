@@ -1,7 +1,7 @@
 # What a visitor reads on the live site, asked from GitHub's runner: before and after a release. Read-only; no key, no
 # server, no shop's link. Run again: change the "Run" line and push claude/look-live.
 #
-# Run: 2027-01-02 02:30 Athens, things the shops hardly have, as a visitor reads them
+# Run: 2027-01-02 06:12 Athens, whether the site answers, while the night is prepared
 name: The live site, as a visitor reads it (read-only)
 on:
   push:
@@ -17,4 +17,4 @@ jobs:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
-      - run: python3 deployment/server/look_live.py "mirror" "wall mirror" "bathroom mirror" "rug" "wall art" "curtains" "cushions" "phone case" "backpack" "handbag" "suitcase" "kettle" "toaster" "duvet" "bed sheets" "towels" "headphones" "tv" "iphone" "washing machine" "fridge" "air fryer" "microwave" "coffee machine" "vacuum cleaner" "hair dryer" "toothbrush" "dog bed" "bike" "treadmill" "tent" "nappies" "pram" "car seat" "books" "guitar" "camera" "drill" "paint" "wallpaper"
+      - run: curl -sS -m 20 -o /tmp/h -w 'health %{http_code} in %{time_total} s\n' https://picwise.subby.cloud/health; head -c 400 /tmp/h; echo; curl -sS -m 20 -o /dev/null -w 'home %{http_code} in %{time_total} s\n' https://picwise.subby.cloud/
