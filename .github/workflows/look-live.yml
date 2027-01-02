@@ -1,7 +1,7 @@
 # What a visitor reads on the live site, asked from GitHub's runner: before and after a release. Read-only; no key, no
 # server, no shop's link. Run again: change the "Run" line and push claude/look-live.
 #
-# Run: 2027-01-02 08:09 Athens, how full each category is under the cap
+# Run: 2027-01-02 08:12 Athens, how full each category is under the cap
 name: The live site, as a visitor reads it (read-only)
 on:
   push:

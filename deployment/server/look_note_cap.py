@@ -5,11 +5,15 @@ import urllib.request
 with urllib.request.urlopen(urllib.request.Request("https://picwise.subby.cloud/prepared.json", headers={"User-Agent": "picwise-look"}), timeout=60) as answer:
     note = json.load(answer)
 print("N|" + ", ".join(note))
-cap = note.get("cap") or {}
-print("N|cap: " + ", ".join(f"{name} {value if not isinstance(value, (dict, list)) else type(value).__name__ + ' ' + str(len(value))}" for name, value in cap.items()))
-for name, value in cap.items():
-    if isinstance(value, dict):
-        print(f"C|{name}|" + json.dumps(value, ensure_ascii=False)[:1800])
-    elif isinstance(value, list):
-        for row in value[:30]:
-            print(f"C|{name}|" + json.dumps(row, ensure_ascii=False)[:300])
+
+
+def told(name: str, value: object, depth: int = 0) -> None:
+    if isinstance(value, dict) and depth < 2 and any(isinstance(held, (dict, list)) for held in value.values()):
+        for part, held in value.items():
+            told(f"{name}.{part}", held, depth + 1)
+    else:
+        print(f"C|{name}|" + json.dumps(value, ensure_ascii=False)[:900])
+
+
+for name in ("balance", "google_pool"):
+    told(name, note.get(name))
