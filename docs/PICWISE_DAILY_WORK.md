@@ -149,8 +149,8 @@ manager decides, unless it is money, an account or a legal text):
    linen is written closed (artwork, wallpaper, vases, clocks, candles, Christmas, tablecloths).
    **Ready on `claude/open-decor`** (on top of the night's release of 3/1). Looked at four times on a whole night prepared with the lines open (53252059733, 53255808733, 53258523543, 53263084555; 180 searches), each time what was
    wrong mended: "rug" 645 cards, "mirror" 179, "curtains" 71, "blinds" 67, "cushion" 129, "duvet cover" 189, "bed sheets" 90, "duvet" 10, "towels" some 40; some 5,200 products, most of them one shop's, Homespace Direct (today 485
-   on the site, nearly all lamps), which would then be at its most, 5,000; 700 of the cushions Gardenista's, which pays us and shows 21 today. Read by an independent reader (592 titles, 477 searches: fifteen findings, every one a test now). Nothing else on the site moves: 4 of the 90,960 products of 2/1 and 42 of 16,432 searches are
-   read otherwise, all of them of these kinds (look 237; look 238 is the last head's). **After a «ναι»:** the branch goes up in the night as the release that prepares (its head and its tests: the handoff); the shops' checks ask the
+   on the site, nearly all lamps), which would then be at its most, 5,000; 700 of the cushions Gardenista's, which pays us and shows 21 today. Read by an independent reader (592 titles, 477 searches: fifteen findings, every one a test now). Nothing else on the site moves: 2 of the 90,960 products of 2/1 and 16 of 16,432 searches are
+   read otherwise, all of them of these kinds (look 238 and the small look after it). **After a «ναι»:** the branch goes up in the night as the release that prepares (its head and its tests: the handoff); the shops' checks ask the
    new products on their own sites during the day after, and they show from the next morning.
 
 **The order of the questions, ONE a day since 31/12, 12:59** («Όλα τα θέματα μαζί δεν με βοηθάς έτσι κάνε μου μία ερώτηση»): 1/1 item 10 (no answer yet: not before 8/1 again); 2/1 item 15 (above); 3/1 item 13 (the sales are
