@@ -572,21 +572,60 @@ def _item_html(row: Listed, query: str) -> str:
     )
 
 
+# How many products whose price of a month ago is known it takes to say what they cost together now: so many, and a quarter of what the page holds, or a
+# hundred that are a tenth of it (31 of 1,393 earrings had cost 26% more, by one shop's few).
+_KNOWN_THEN, _KNOWN_THEN_OF_MANY, _KNOWN_PART, _KNOWN_PART_OF_MANY = 8, 100, 0.25, 0.1
+
+
+def _change(then: int, now: int) -> float:
+    return 100 * (now / then - 1) if then > 0 else 0.0
+
+
+def _together_words(facts: CategoryFacts) -> str:
+    """Would the same things have cost less a month ago: what the page's products cost together then and tonight, those whose price of then is known.
+    Where not one of them costs anything else, that; where one alone makes most of the difference (a lamp from £1,499 to £149 beside 39 that never
+    moved), how many cost the same, less and more."""
+    least = max(_KNOWN_THEN, min(_KNOWN_THEN_OF_MANY, _KNOWN_PART * facts.count), _KNOWN_PART_OF_MANY * facts.count)
+    if facts.stood < least or facts.stood_then <= 0:
+        return ""
+    every = facts.stood >= facts.count
+    known = f"PicWise knows what {f'all {facts.stood:,}' if every else f'{facts.stood:,} of the {facts.count:,}'} cost a month ago."
+    if facts.kept == facts.stood:
+        # Some may have moved since and come back ("3 of the 40 came down in price"), or be among those whose price of then is not known.
+        return f"{known} {'Each' if every else 'Each of those'} is at that price tonight."
+    change = _change(facts.stood_then, facts.stood_now)
+    without_the_most = _change(facts.stood_then - facts.most[0], facts.stood_now - facts.most[1])
+    if abs(change - without_the_most) > max(1, abs(change) / 2):
+        counts = [(facts.kept, "the same"), (facts.cheaper, "less"), (facts.stood - facts.kept - facts.cheaper, "more")]
+        (first, how), *rest = [(count, words) for count, words in counts if count]
+        told = [f"{first:,} of them cost{'s' if first == 1 else ''} {how}", *(f"{count:,} {words}" for count, words in rest)]
+        return f"{known} Tonight {', '.join(told[:-1])}{' and ' if rest else ''}{told[-1]}."
+    cost = "about the same tonight" if abs(change) < 0.5 else f"{abs(change):.0f}% {'less' if change < 0 else 'more'} tonight than they did then"
+    return f"{known} Taken together, they cost {cost}."
+
+
 def _changes_html(page: CategoryPage, facts: CategoryFacts) -> str:
-    """Whose price moved in the last 30 nights, by the cards' own rule (`price_history`), told only
-    when some did."""
-    if facts.down + facts.up == 0 or not facts.noted:
+    """Whose price moved in the last 30 nights, by the cards' own rule (`price_history`), and what the same things cost together then and now;
+    told only when there is something of either to tell."""
+    together = _together_words(facts)
+    moved = bool(facts.noted and facts.down + facts.up)
+    if not moved and not together:
         return ""
     down = f"{facts.down:,} of the {facts.count:,} came down in price" if facts.down else ""
     up = f"{facts.up:,} went up" if facts.up and facts.down else (f"{facts.up:,} of the {facts.count:,} went up in price" if facts.up else "")
-    words = " and ".join(part for part in (down, up) if part)
+    words = " and ".join(part for part in (down, up) if part) + "." if moved else ""
     falls = "".join(_item_html(row, page.query) for row in facts.falls)
+    rules = [
+        "A change is told against a price the shop had kept for 7 nights or more." if moved else "",
+        "A month ago is the week that ended 30 nights ago, at each product's middle price of that week." if together else "",
+    ]
+    rule = " ".join(filter(None, rules))
     return (
         '<section class="pw-gp-sec" aria-labelledby="pw-gp-changes">'
         '<h2 class="pw-hs-h2" id="pw-gp-changes">Price changes in the last 30 nights</h2>'
-        f"<p>{escape(words)}.</p>"
+        f"<p>{escape(' '.join(part for part in (words, together) if part))}</p>"
         + (f'<ul class="pw-gp-list" aria-label="The largest falls">{falls}</ul>' if falls else "")
-        + f'<p class="pw-gp-small">Only against a price the shop had kept for 7 nights or more.{_price_check_link()}</p></section>'
+        + f'<p class="pw-gp-small">{rule}{_price_check_link()}</p></section>'
     )
 
 

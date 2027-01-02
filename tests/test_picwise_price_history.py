@@ -23,10 +23,12 @@ from __future__ import annotations
 import gzip
 import json
 import os
+import sqlite3
 import subprocess
 import sys
 import tempfile
 import unittest
+from contextlib import closing
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
@@ -55,12 +57,12 @@ SHOP = "Fixture Shop One"
 FIRST = datetime(2026, 11, 6, 4, 23, tzinfo=timezone.utc)
 
 
-def _product(pid: str, price: str, currency: str = "GBP") -> ProviderProduct:
+def _product(pid: str, price: str, currency: str = "GBP", source: str = "") -> ProviderProduct:
     return ProviderProduct(
         provider_key="awin", provider_product_id=pid, title=f"Fixturon Sofa {pid}", brand="Fixturon",
         category_text="Furniture > Sofas", product_url=f"https://fixture.example.invalid/out/{pid}",
         image_url=f"https://fixture.example.invalid/img/{pid}.jpg", price_text=price,
-        availability_text="in stock", currency=currency, raw={"merchant_name": SHOP},
+        availability_text="in stock", currency=currency, raw={"merchant_name": SHOP, **({"price_source": source} if source else {})},
     )
 
 
@@ -74,10 +76,10 @@ class _Nights:
         self.out = folder / price_history.PRICE_NOTES_NAME
         self.night = FIRST - timedelta(days=1)
 
-    def run(self, prices: dict[str, str | None], nights: int = 1, currency: str = "GBP") -> None:
+    def run(self, prices: dict[str, str | None], nights: int = 1, currency: str = "GBP", source: str = "") -> None:
         for _ in range(nights):
             self.night += timedelta(days=1)
-            listed = [_product(pid, price, currency) for pid, price in prices.items() if price is not None]
+            listed = [_product(pid, price, currency, source) for pid, price in prices.items() if price is not None]
             remember_night(self.memory, listed, prepared_at=self.night)
 
     def notes(self):
@@ -86,6 +88,10 @@ class _Nights:
 
     def note(self, pid: str):
         return self.notes().note(SHOP, pid, currency="GBP")
+
+
+def NIGHT_OF(nights: "_Nights", ago: int) -> date:
+    return nights.night.date() - timedelta(days=ago)
 
 
 class RuleTests(unittest.TestCase):
@@ -210,6 +216,85 @@ class RuleTests(unittest.TestCase):
         self.assertEqual(sum(run.nights for run in note.runs), 30)
 
 
+class AMonthAgoTests(unittest.TestCase):
+    """What each product cost in the week that ended 30 nights ago, kept with its note, for what a page's products cost together then and now
+    (2 January 2027)."""
+
+    def then(self, *steps: tuple[str | None, int]) -> int | None:
+        nights = _Nights()
+        for price, count in steps:
+            nights.run({"a": price, "z": "1.00"}, count)
+        return nights.notes().note(SHOP, "a", currency="GBP").then_pence
+
+    def test_the_middle_price_of_that_week_whatever_the_change_since(self) -> None:
+        as_now = price_history.AS_NOW
+        self.assertEqual(self.then(("20.00", 37)), as_now)
+        self.assertEqual(self.then(("20.00", 7), ("10.00", 30)), 2000)
+        # Four of its nights at tonight's price, and four before them at another.
+        self.assertEqual(self.then(("20.00", 3), ("10.00", 34)), as_now)
+        self.assertEqual(self.then(("20.00", 4), ("10.00", 33)), 2000)
+        # A change under £1 is told no arrow, and counts here.
+        self.assertEqual(self.then(("5.99", 20), ("5.00", 30)), 599)
+        self.assertEqual(self.then(("30.00", 22), ("25.00", 20)), 3000)
+        # A price raised for some nights since and brought back.
+        self.assertEqual(self.then(("20.00", 15), ("25.00", 9), ("20.00", 21)), as_now)
+        # One that moves every other night: the middle one.
+        moving = [(f"{20 + step % 7}.00", 2) for step in range(20)]
+        self.assertEqual(self.then(*moving), sorted(2000 + 100 * ((39 - ago) // 2 % 7) for ago in range(30, 37))[3])
+
+    def test_a_price_of_two_nights_then_is_not_what_it_cost(self) -> None:
+        """Dearer by half on the 31st and the 30th night before tonight alone: no page may say that it costs a third less now."""
+        self.assertEqual(self.then(("20.00", 8), ("30.00", 2), ("20.00", 30)), price_history.AS_NOW)
+
+    def test_none_where_it_was_listed_on_too_few_of_those_nights(self) -> None:
+        self.assertEqual(self.then(("20.00", 34)), price_history.AS_NOW)
+        self.assertIsNone(self.then(("20.00", 33)))
+        self.assertIsNone(self.then((None, 7), ("20.00", 30)))
+        self.assertIsNone(self.then(("20.00", 2), (None, 4), ("20.00", 31)))
+        self.assertEqual(self.then(("20.00", 10), (None, 3), ("20.00", 31)), price_history.AS_NOW)
+        # In another currency then.
+        nights = _Nights()
+        nights.run({"a": "20.00"}, 10, currency="EUR")
+        nights.run({"a": "20.00"}, 30)
+        self.assertIsNone(nights.notes().note(SHOP, "a", currency="GBP").then_pence)
+
+    def test_a_night_no_catalogue_was_prepared_on_takes_no_place(self) -> None:
+        nights = _Nights()
+        nights.run({"a": "20.00", "b": "30.00"}, 5)
+        nights.night += timedelta(days=2)
+        nights.run({"a": "20.00", "b": "30.00"}, 2)
+        nights.run({"a": "20.00", "b": "25.00"}, 30)
+        # The week that ended 30 nights ago: five nights, two of them the last before the change.
+        notes = nights.notes()
+        self.assertEqual([notes.note(SHOP, pid, currency="GBP").then_pence for pid in "ab"], [price_history.AS_NOW, 3000])
+
+    def test_a_price_that_changed_after_its_source_did(self) -> None:
+        """A price whose source changes (its feed's, then its shop's own page's) starts its history again. At the same price no record of it was kept until
+        3 January 2027, and the one record of the change that came after was read as its only price ever: "Same price for 30 nights" on 792 cards."""
+        nights = _Nights()
+        nights.run({"a": "80.00", "b": "80.00"}, 5, source="shop site")
+        nights.run({"a": "80.00", "b": "80.00"}, 30)
+        nights.run({"a": "60.00", "b": "80.00"}, 6)
+        fallen, same = (nights.notes().note(SHOP, pid, currency="GBP") for pid in "ab")
+        self.assertEqual((fallen.kind, fallen.change_pence, fallen.since, fallen.then_pence), (DOWN, 2000, NIGHT_OF(nights, 5), 8000))
+        self.assertEqual((same.kind, same.nights, same.then_pence), (SAME, 30, price_history.AS_NOW))
+        with closing(sqlite3.connect(str(nights.memory))) as db, db:
+            # As the memory held it: the new price's record alone.
+            db.execute("DELETE FROM prices WHERE price_pence = 8000")
+        fallen, same = (nights.notes().note(SHOP, pid, currency="GBP") for pid in "ab")
+        self.assertEqual((fallen.kind, fallen.nights, fallen.then_pence), (SAME, 6, None))
+        self.assertEqual((same.kind, same.nights, same.then_pence), (SAME, 30, price_history.AS_NOW))
+
+    def test_a_same_price_s_nights_read_as_they_did(self) -> None:
+        nights = _Nights()
+        nights.run({"a": "20.00", "b": "5.99"}, 25)
+        nights.run({"a": "20.00", "b": "5.50"}, 12)
+        notes = nights.notes()
+        for pid, count in (("a", 30), ("b", 12)):
+            note = notes.note(SHOP, pid, currency="GBP")
+            self.assertEqual((note.kind, note.nights, [(run.nights, run.start, run.end) for run in note.runs]), ("same", count, [(count, NIGHT_OF(nights, count - 1), NIGHT_OF(nights, 0))]))
+
+
 class FileTests(unittest.TestCase):
     def setUp(self) -> None:
         price_history._reset_price_notes_for_tests()
@@ -227,10 +312,22 @@ class FileTests(unittest.TestCase):
         )
         with gzip.open(nights.out, "rt", encoding="utf-8") as handle:
             payload = json.load(handle)
-        self.assertEqual(payload["min_hold_nights"], 7)
+        self.assertEqual((payload["version"], payload["min_hold_nights"]), (2, 7))
         self.assertEqual(payload["notes"][f"{SHOP}\x1fb"], 9)
         self.assertNotIn("http", json.dumps(payload))
         self.assertFalse(nights.out.with_name(nights.out.name + ".partial").exists())
+
+    def test_a_file_of_another_version_is_not_read(self) -> None:
+        """A release that goes back meets the file of the one it takes the place of: no note, rather than one misread."""
+        nights = _Nights()
+        nights.run({"a": "100.00"}, 40)
+        self.assertEqual(nights.notes().note(SHOP, "a").nights, 30)
+        for version in (1, 3, None):
+            with gzip.open(nights.out, "rt", encoding="utf-8") as handle:
+                payload = {**json.load(handle), "version": version}
+            with gzip.open(nights.out, "wt", encoding="utf-8") as handle:
+                json.dump(payload, handle)
+            self.assertIsNone(read_price_notes(nights.out), version)
 
     def test_a_night_without_the_memory_of_tonight_writes_no_note(self) -> None:
         nights = _Nights()

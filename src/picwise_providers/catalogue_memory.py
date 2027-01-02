@@ -220,6 +220,42 @@ def _add_seen_nights(db: sqlite3.Connection) -> None:
     )
 
 
+def keep_a_copy(path: Path, *, prepared_at: datetime) -> bool:
+    """The memory as it stands before tonight is written into it, kept beside it under the day of the week (`catalogue_memory.sat.sqlite`): seven nights to go
+    back to, for it cannot be made again. One copy a night, the first preparation's; whether one was written. Copied by SQLite itself: a memory that a night
+    stopped while writing left half written, its journal beside it, is put right first, where a copy of the file alone could not be read."""
+    path, tonight = Path(path), prepared_at.astimezone(timezone.utc)
+    copy = path.with_name(f"{path.stem}.{('mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun')[tonight.weekday()]}{path.suffix}")
+    if not path.is_file() or (copy.is_file() and datetime.fromtimestamp(copy.stat().st_mtime, timezone.utc).date() == tonight.date()):
+        return False
+    partial = copy.with_name(copy.name + ".partial")
+    try:
+        partial.unlink(missing_ok=True)
+        with closing(sqlite3.connect(str(path), timeout=60)) as db, closing(sqlite3.connect(str(partial))) as out:
+            db.backup(out)
+        os.utime(partial, (tonight.timestamp(), tonight.timestamp()))
+        os.replace(partial, copy)
+    finally:  # what a full disk cut short takes no room from the night
+        partial.unlink(missing_ok=True)
+    return True
+
+
+def _write_prices_without_a_record(db: sqlite3.Connection) -> None:
+    """A history that began again at the price it stood at (one whose source changed, in `remember_night`) has no record of it: the price is written
+    at the first night it was seen on since, so that the change that comes next has one to be told against. 1,831 products of 2 January 2027 had none."""
+    nights = [row[0] for row in db.execute("SELECT night FROM nights ORDER BY night DESC")]
+    place = {night: at for at, night in enumerate(nights)}
+    found = []
+    for key, last_seen, seen, pence, currency in db.execute(
+        """SELECT key, last_seen, COALESCE(seen_nights, 1), price_pence, currency FROM products
+           WHERE price_pence IS NOT NULL AND NOT EXISTS (SELECT 1 FROM prices WHERE prices.key = products.key)"""
+    ):
+        first = place.get(last_seen, len(nights)) + seen.bit_length() - 1 if isinstance(seen, int) and seen > 0 else len(nights)
+        if first < len(nights):
+            found.append((key, nights[first], pence, currency))
+    db.executemany("INSERT OR IGNORE INTO prices (key, night, price_pence, currency) VALUES (?, ?, ?, ?)", found)
+
+
 def remember_night(
     path: Path,
     products: Sequence[ProviderProduct],
@@ -248,6 +284,7 @@ def remember_night(
             misread = _misread(products)
             db.executemany("UPDATE prices SET price_pence = ? WHERE key = ? AND price_pence = ?", misread)
             db.executemany("UPDATE products SET price_pence = ? WHERE key = ? AND price_pence = ?", misread)
+            _write_prices_without_a_record(db)
             before = db.execute("SELECT MAX(night) FROM nights WHERE night < ?", (night,)).fetchone()[0]
             db.execute("CREATE TEMP TABLE tonight (key TEXT PRIMARY KEY, shop TEXT, product_id TEXT, gtin TEXT, title TEXT, price_pence INTEGER, currency TEXT, on_sale INTEGER)")
             db.executemany("INSERT INTO tonight VALUES (?, ?, ?, ?, ?, ?, ?, ?)", tonight.values())

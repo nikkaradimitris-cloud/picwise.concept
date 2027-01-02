@@ -38,7 +38,7 @@ echo "== user and folders"
 id picwise > /dev/null 2>&1 || useradd --system --user-group --home-dir "$APP" --no-create-home \
   --shell /usr/sbin/nologin picwise
 install -d -o root -g root -m 755 "$APP" "$APP/releases" "$APP/venvs"
-install -d -o picwise -g picwise -m 750 "$SHARED" "$SHARED/prepared" "$SHARED/public" "$SHARED/cache" \
+install -d -o picwise -g picwise -m 750 "$SHARED" "$SHARED/prepared" "$SHARED/prepared/kept" "$SHARED/public" "$SHARED/cache" \
   "$SHARED/shops" "$SHARED/offers" "$SHARED/photos" "$SHARED/searches" "$SHARED/checks" "$SHARED/packages"
 install -d -o root -g picwise -m 750 /etc/picwise
 # The AI layer's service, under a user of its own that never reads the site's files or
@@ -196,7 +196,37 @@ echo "== the catalogue, prepared as a Vercel build prepares it, when this releas
 # would not read the file in place (other code wrote it), the preparation's own script or
 # service changed, or the file was prepared a day ago or more. Otherwise the site restarts
 # on the file in place, and the night prepares it as every night.
+# Going back takes minutes (3 January 2027): a release that prepares its own catalogue keeps the one
+# in place beside it, with its price notes and its note, for the release before, the only one that
+# reads it. A release that cannot read the one in place and can read the one kept (that release put
+# back, 28 hours after that catalogue was prepared at most: the site reads none older than 30, and the
+# next takes an hour) goes in with it at once, and prepares its own once the site answers from it
+# (below): until then an hour passed before a release that went wrong was replaced.
+KEPT=$SHARED/prepared/kept
+reads_it() {  # does the release in folder $1 read the prepared file $2 (within $3 hours)
+  case "$(python3 "$1/deployment/server/prepared_state.py" ${3:+--within-hours "$3"} "$2" 2> /dev/null | tail -n 1 || true)" in
+    fresh*) return 0 ;;
+    *) return 1 ;;
+  esac
+}
+change_places() {  # the catalogue kept goes in the place of the one in use, which is kept
+  local name here kept
+  # A night's preparation under way would put the other release's over it at its end.
+  systemctl stop picwise-prepare.service 2> /dev/null || true
+  for name in prepared/price_notes.json.gz public/prepared.json prepared/catalogue.json.gz; do
+    here=$SHARED/$name
+    kept=$KEPT/${name##*/}
+    [ -f "$kept" ] || continue
+    # By their names, nothing copied: a full disk stops none of it, each file keeps its owner, and the
+    # site, which reads this one every few seconds, finds one or the other at any moment.
+    rm -f "$kept.out"
+    if [ -f "$here" ]; then ln "$here" "$kept.out" || true; fi
+    mv -f "$kept" "$here" || true
+    if [ -f "$kept.out" ]; then mv -f "$kept.out" "$kept" || true; fi
+  done
+}
 PREPARE=yes
+PREPARE_AFTER=no
 if [ -n "$PREVIOUS" ] && [ -d "$APP/$PREVIOUS" ] \
   && cmp -s "$APP/$PREVIOUS/tools/prepare_catalogue.py" "$RELEASE/tools/prepare_catalogue.py" \
   && cmp -s "$APP/$PREVIOUS/deployment/server/picwise-prepare.service" "$RELEASE/deployment/server/picwise-prepare.service"; then
@@ -204,7 +234,20 @@ if [ -n "$PREVIOUS" ] && [ -d "$APP/$PREVIOUS" ] \
     "$SHARED/prepared/catalogue.json.gz" 2>&1 | tail -n 1 || true)
   case "$BEFORE" in fresh*) PREPARE=no ;; esac
 fi
+if [ "$PREPARE" = yes ] && ! reads_it "$RELEASE" "$SHARED/prepared/catalogue.json.gz" \
+  && reads_it "$RELEASE" "$KEPT/catalogue.json.gz" 28; then
+  echo "the catalogue this release reads was kept: back in place, and prepared again once the site answers"
+  change_places
+  PREPARE=no
+  PREPARE_AFTER=yes
+fi
 if [ "$PREPARE" = yes ]; then
+  if [ -n "$PREVIOUS" ] && reads_it "$APP/$PREVIOUS" "$SHARED/prepared/catalogue.json.gz"; then
+    for name in prepared/price_notes.json.gz public/prepared.json prepared/catalogue.json.gz; do
+      { cp -p "$SHARED/$name" "$KEPT/${name##*/}.partial" && mv -f "$KEPT/${name##*/}.partial" "$KEPT/${name##*/}"; } \
+        || echo "$name was not kept for going back"
+    done
+  fi
   # The checks' round (all day) stops while the catalogue is prepared, for the server's
   # memory; its answers are kept, and it goes on after the site restarts (below).
   systemctl stop picwise-checks.service 2> /dev/null || true
@@ -216,7 +259,8 @@ if [ "$PREPARE" = yes ]; then
   journalctl -u picwise-prepare.service -n 20 -o cat --no-pager --since "-105min" \
     | grep -E 'prepare_catalogue|Consumed' | tail -n 3 || true
 else
-  echo "not prepared again: the change does not concern the catalogue; this release reads the one in place ($BEFORE)"
+  [ "$PREPARE_AFTER" = yes ] \
+    || echo "not prepared again: the change does not concern the catalogue; this release reads the one in place ($BEFORE)"
   # A round running goes on with the code it started with; when the bot's code changed it
   # is stopped here and started again below on this release's, going on from the answers
   # it kept (24/11: the mend of a round ended by an error would otherwise wait a day).
@@ -327,6 +371,11 @@ if [ "$healthy" != yes ]; then
   if [ -n "$PREVIOUS" ] && [ -d "$APP/$PREVIOUS" ]; then
     ln -sfn "$PREVIOUS" "$APP/current.new"
     mv -T "$APP/current.new" "$APP/current"
+    # With the catalogue it reads, where this release had prepared its own over it.
+    if ! reads_it "$APP/$PREVIOUS" "$SHARED/prepared/catalogue.json.gz" \
+      && reads_it "$APP/$PREVIOUS" "$KEPT/catalogue.json.gz"; then
+      change_places
+    fi
     systemctl restart picwise-web.service
     echo "the new release did not answer; back to $PREVIOUS" >&2
   fi
@@ -334,6 +383,15 @@ if [ "$healthy" != yes ]; then
 fi
 curl -fsS -m 5 "$HEALTH_URL"
 echo
+if [ "$PREPARE_AFTER" = yes ]; then
+  echo "== the catalogue, prepared again by this release while the site answers"
+  # As above: the checks' round stops for the server's memory, and is started again below.
+  systemctl stop picwise-checks.service 2> /dev/null || true
+  systemctl stop 'picwise-checks@*.service' 2> /dev/null || true
+  systemctl start picwise-prepare.service || echo "preparing failed; the site keeps the file put back until it is 30 hours old"
+  journalctl -u picwise-prepare.service -n 20 -o cat --no-pager --since "-105min" \
+    | grep -E 'prepare_catalogue|Consumed' | tail -n 3 || true
+fi
 systemctl enable --now picwise-watch.timer || echo "the site's watch did not start; the site is as it was"
 # The checks' round goes on (it asks nothing between 03:05 and 05:30 UTC, nor on a night
 # recorded already); started in the background, a round already running is left as it is. Each
