@@ -101,7 +101,7 @@ manager decides, unless it is money, an account or a legal text):
    free, from 31/12; its picture is what `tools/try_price_drops_notice.py` draws, the sentence is in
    `docs/PICWISE_PRICE_DROP_NOTICE_SPEC.md`, 4. **Ready since 31/12 on `claude/price-drops-on`** (the switch on, the sentence in the privacy and the cookie page
    with the day beside them, the tests; it prepares nothing); its picture for him: `2026-12-31-notice/price_drops_notice.png` on `claude/social-posts-files`. In the
-   message of 3/1 (the order of the lines: below). On his «ναι»: the site's branch merged into it (the light release of 1/1 is in it since 09:39 that day, `17495cc8`, tests 53108122551), the day of the two pages put right, the tests green, up as a light release.
+   message of 3/1 (the order of the lines: below). On his «ναι»: the site's branch merged into it (the night's release of 3/1 is in it since 2/1, `dbf4b054`, tests 53282301953, both jobs green; if the opened categories went up instead, they are merged in), the day of the two pages put right, the tests green, up as a light release.
 8. Answered on 30/12, 10:27, before it was asked: January's figures as an email to British editorial offices on 4/1, 12:00, once
    each (**fifteen since 2/1**, every one of them an office whose own page says it takes press releases; the texts, one for each trade (text Ζ, of 760 words, for the one
    that asks for a whole article), and the reply if one answers: the Project's doc `claude/PicWise-gramma-ianouarios.md`). His word: «Στείλε τα e-mail που θέλεις όπου πιστεύεις ότι χρειάζεται».
