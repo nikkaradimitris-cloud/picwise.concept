@@ -132,6 +132,19 @@ _NAMES = sorted(
 )
 
 
+# A house that signs its scents with more than one name: "giorgio armani diamonds" are Emporio Armani's.
+_LINES_OF = {"armani": frozenset({"giorgio", "emporio", "armani", "exchange"})}
+# Of a search for a scent, what says no more than that.
+_OF_ANY_SCENT = frozenset(
+    "perfume perfumes parfum fragrance fragrances scent scents cologne colognes eau de for by from the a an and of with in to on new best cheap cheapest buy".split()
+)
+
+
+def other_words_of_a_scent(rest: str) -> list[str]:
+    """What a search for a house's scent asks beside that, word by word: "aftershave 100ml", "body mist"; never "eau de parfum"."""
+    return list(dict.fromkeys(word for word in re.sub(r"\bafter shave", "aftershave", plain(rest)).split() if word not in _OF_ANY_SCENT))
+
+
 class HouseOfScents(NamedTuple):
     """Whose scent a search asks for by the whole name: as it was typed, the rest of the search, the name's words (the house's and the typed ones), and the name
     as the house writes it."""
@@ -140,6 +153,8 @@ class HouseOfScents(NamedTuple):
     rest: str
     words: frozenset[str]
     shown: str
+    # The name's words and those of the house's other lines: makers said by them are its own.
+    kin: frozenset[str]
 
 
 @lru_cache(maxsize=1)
@@ -168,7 +183,9 @@ def house_of_scents_beside(search: str) -> HouseOfScents | None:
                 start, end = held[0][1], held[-1][1] + 1
                 rest = " ".join([*typed[:start], *typed[end:]])
                 # "Paco Rabanne-perfume": the thing is in the name's own word.
-                return HouseOfScents(" ".join(typed[start:end]).strip(" ,.;:!?\"()"), rest, frozenset((*name, *(part for part, _at in held))), shown) if _A_SCENT_RE.search(plain(rest)) else None
+                words = frozenset((*name, *(part for part, _at in held)))
+                named = HouseOfScents(" ".join(typed[start:end]).strip(" ,.;:!?\"()"), rest, words, shown, words | _LINES_OF.get(name[-1], frozenset()))
+                return named if _A_SCENT_RE.search(plain(rest)) else None
     return None
 
 

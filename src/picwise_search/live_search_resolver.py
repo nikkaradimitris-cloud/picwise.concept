@@ -38,7 +38,7 @@ from picwise_search_memory.broad_query_suggestions import (
 )
 from picwise_search_memory.index_lookup import lookup_offline_search_index
 
-from picwise_providers.brand_list import spoken
+from picwise_providers.brand_list import plain, spoken
 from picwise_providers.product_offers import offers_covering
 from picwise_providers.search_selection import (
     ANSWERED_BY_ANOTHER_NAME,
@@ -59,7 +59,7 @@ from picwise_providers.state import (
 
 from .ages import ForAnAge, for_a_child, is_in_a_child_s_size, of_the_kind, titles_say_it, with_its_ages_in_words, without_a_child_s_words, without_an_age
 from .general_words import general_search, one_name_of_each
-from .makers_elsewhere import house_of_scents_beside, known_for, maker_beside
+from .makers_elsewhere import house_of_scents_beside, known_for, maker_beside, other_words_of_a_scent
 from .plain_words import for_the_search
 from .index_resolver_adapter import get_cached_offline_search_index, resolve_query_with_search_index
 from .several_kinds import asked_for_a_gift, asks_between, gift_searches, largest_kind_first, searches_of_kinds
@@ -542,6 +542,8 @@ def _nearest_of_the_maker_named(query: str, resolution: LiveSearchResolution) ->
 
 
 _A_GIFT_SET_RE = re.compile(r"\s+gift\s?sets?\s*\Z", flags=re.IGNORECASE)
+# More than any house of scents has in the shops: all its titles are read for the words a search asks beside its name.
+_ALL_OF_A_HOUSE = 400
 
 
 def _resolve_live_search(
@@ -584,11 +586,12 @@ def _resolve_live_search(
         unmatched = tuple(dict.fromkeys((maker.lower(), *found.provider_feed_unmatched_query_terms)))
         return replace(found, raw_query=raw_query, display_query=raw_query, provider_feed_unmatched_query_terms=unmatched)
 
-    def of_the_house_of_scents_named(answer: LiveSearchResolution) -> LiveSearchResolution | None:
+    def of_the_house_of_scents_named(answer: LiveSearchResolution, *, last: bool = False) -> LiveSearchResolution | None:
         """"John Galliano perfume", answered with John Varvatos' because one word of the name is in his and the other was left out, or with nothing: what says
         the whole name ("jeanne lanvin perfume", Lanvin's Jeanne), else the house's own by the name it goes by, else the scents there are, with the note that the
-        name was not matched. None for any other search, where the whole name was matched, and where the makers of the answer are said by the name ("victoria
-        beckham perfume", Beckham's)."""
+        name was not matched; of every other word none of them says, a note too. None for any other search, where the whole name was matched, and where the makers
+        of the answer are said by the name ("victoria beckham perfume", Beckham's). With nothing found and the house in the shops, the steps after this one look
+        for the nearest of its own; where they find none either, its own are asked again (`last`)."""
         house = house_of_scents_beside(raw_query)
         if house is None:
             return None
@@ -600,28 +603,38 @@ def _resolve_live_search(
         def says(found: LiveSearchResolution, words: Iterable[str]) -> bool:
             return bool(found.provider_feed_selected_products) and left_out(found).isdisjoint(words)
 
+        def one(text: str) -> LiveSearchResolution:
+            return _resolve_one_search(text, _of_the_maker=False, shown=shown, fitting_for=fitting_for, min_price=min_price, max_price=max_price)
+
+        def noted(found: LiveSearchResolution, *left: str) -> LiveSearchResolution | None:
+            unmatched = tuple(dict.fromkeys((*left, *found.provider_feed_unmatched_query_terms)))
+            return replace(found, raw_query=raw_query, display_query=raw_query, provider_feed_unmatched_query_terms=unmatched) if found.provider_feed_selected_products else None
+
         products = answer.provider_feed_selected_products
         makers = [set(spoken(product.get("brand")).split()) for product in products]
-        if products and (says(answer, house.words) or all(words and words <= house.words for words in makers)):
+        if products and (says(answer, house.words) or all(words and words <= house.kin for words in makers)):
             return None
-        limits = {"min_price": min_price, "max_price": max_price}
-        whole = _resolve_one_search(raw_query, _of_the_maker=False, shown=shown, fitting_for=fitting_for, **limits)
+        whole = one(raw_query)
         if says(whole, house.words):
             return whole
+        its_name, asked = set(spoken(house.shown).split()), other_words_of_a_scent(house.rest)
         # Whether the shops have anything of it at all, at any price.
-        its_name = set(spoken(house.shown).split())
-        own = f"{house.shown} perfume"
-        if says(_resolve_one_search(own, _of_the_maker=False, shown=shown), its_name):
-            if its_name == set(spoken(house.typed).split()) and not products:
-                return None  # the steps after this one find the nearest of its own
-            text, name = (own if its_name == set(spoken(house.typed).split()) else f"{house.shown} {house.rest}"), ()
-        else:
-            text, name = house.rest, (house.typed.lower(),)
-        found = _resolve_live_search(text, shown=shown, fitting_for=fitting_for, _nearest=not name and _nearest, **limits)
-        if not found.provider_feed_selected_products:
+        own = _resolve_one_search(f"{house.shown} perfume", _of_the_maker=False, shown=_ALL_OF_A_HOUSE)
+        if not says(own, its_name):
+            name = house.typed.lower()
+            found = _resolve_live_search(house.rest, shown=shown, min_price=min_price, max_price=max_price, fitting_for=fitting_for, _nearest=False)
+            return noted(found, name) or noted(one("aftershave" if "aftershave" in asked else "perfume"), name, *(word for word in asked if word != "aftershave"))
+        if its_name != set(spoken(house.typed).split()):
+            text = f"{house.shown} {house.rest}"
+            return noted(_resolve_live_search(text, shown=shown, min_price=min_price, max_price=max_price, fitting_for=fitting_for, _nearest=_nearest))
+        if not products and not last:
             return None
-        unmatched = tuple(dict.fromkeys((*name, *found.provider_feed_unmatched_query_terms)))
-        return replace(found, raw_query=raw_query, display_query=raw_query, provider_feed_unmatched_query_terms=unmatched)
+        titles = [f" {plain(product.get('title'))} " for product in (*own.provider_feed_selected_products, *own.provider_feed_more_products)]
+        said = [word for word in asked if any(f" {word} " in title for title in titles)]
+        nearest = one(" ".join((house.shown, "perfume", *said))) if said else None
+        if nearest is not None and says(nearest, its_name) and not left_out(nearest):
+            return noted(nearest, *(word for word in asked if word not in said))
+        return noted(one(f"{house.shown} perfume"), *asked)
 
     def its_perfume_for_a_gift(answer: LiveSearchResolution) -> LiveSearchResolution | None:
         """"Gucci gift set", of which the shops have none: the gift sets of a house are of its perfume, so its perfumes, with the note that no
@@ -651,7 +664,7 @@ def _resolve_live_search(
             return replace(beside, raw_query=raw_query, display_query=raw_query, provider_feed_unmatched_query_terms=(raw_query,))
         return (
             of_the_house_of_scents_named(resolution) or of_the_maker_s_own(resolution) or the_thing_of_a_maker(resolution)
-            or its_perfume_for_a_gift(resolution) or resolution
+            or its_perfume_for_a_gift(resolution) or (not resolution.provider_feed_selected_products and of_the_house_of_scents_named(resolution, last=True)) or resolution
         )
     numbers = () if resolution is None else tuple(term for term in resolution.provider_feed_unmatched_query_terms if term.isdigit())
     if numbers and len(numbers) == len(resolution.provider_feed_unmatched_query_terms):

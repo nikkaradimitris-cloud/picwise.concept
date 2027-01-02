@@ -363,9 +363,11 @@ class SomebodysScentTests(_FeedMixin, unittest.TestCase):
             {**_row(600 + 10 * place + turn, f"{maker} {name} No {turn} Eau de Parfum {size}ml", "Perfume", 20 + 7 * place + turn), "brand": maker, "category": scent}
             for place, (maker, name) in enumerate((
                 ("John Testavo", "Artisan"), ("Taylor of Testdon", "Chantilly"), ("Yves Testaint Laurent", "Libre"), ("Jeanne Testhes", "Boum"), ("Lanvin", "Jeanne"),
-                ("Testa", "Eclat"), ("Beckham", "Instinct"),
+                ("Testa", "Eclat"), ("Beckham", "Instinct"), ("Jean Paul Testier", "Le Beau"), ("Paul Smith", "Woman"), ("Emporio Armani", "Diamonds"),
+                ("Giorgio Armani", "Si"),
             ))
-            for turn, size in enumerate((30, 50, 100))
+            # Of two houses two bottles, and none of 100 ml: the nearest of a maker knows only those with three products.
+            for turn, size in enumerate((30, 50, 100) if maker not in {"Paul Smith", "Giorgio Armani"} else (30, 50))
         ])
 
     def found(self, query: str, **limits: float) -> tuple[set[str], tuple[str, ...]]:
@@ -382,7 +384,8 @@ class SomebodysScentTests(_FeedMixin, unittest.TestCase):
         ):
             with self.subTest(query=query):
                 makers, left_out = self.found(query)
-                self.assertEqual((len(makers), left_out[:1]), (7, (name,)))
+                # Every house there is, or, of an aftershave, every one but Paul Smith's "Woman".
+                self.assertEqual((len(makers), left_out[:1]), (10 if "after" in query else 11, (name,)))
 
     def test_its_own_whatever_else_is_asked(self) -> None:
         # Both words are said of Lanvin's Jeanne, and the house is Lanvin.
@@ -392,6 +395,19 @@ class SomebodysScentTests(_FeedMixin, unittest.TestCase):
                 makers, left_out = self.found(query)
                 self.assertEqual(makers, {"Lanvin"})
                 self.assertFalse({"jeanne", "lanvin"}.intersection(left_out))
+        # Of a house in the shops, what none of its own says is noted, a gift set and a size among them.
+        for query, left_out in (
+            ("paul smith aftershave", ("aftershave",)), ("paul smith after shave 100ml", ("aftershave", "100ml")), ("paul smith body mist", ("body", "mist")),
+            ("paul smith perfume 50ml rose", ("rose",)), ("paul smith eau de parfum", ()), ("paul smith perfume sample", ("sample",)), ("paul smith perfume gift set", ("gift", "set")),
+        ):
+            with self.subTest(query=query):
+                self.assertEqual(self.found(query), ({"Paul Smith"}, left_out))
+        self.assertEqual(resolve_live_search("paul smith perfume 50ml rose", shown=40).provider_feed_selected_count, 1)
+        # Of one the shops have nothing of, and nothing of what is asked beside it: the scents there are.
+        makers, left_out = self.found("taylor swift perfume sample")
+        self.assertEqual((len(makers), left_out), (11, ("taylor swift", "sample")))
+        # One house with more than one name.
+        self.assertEqual(self.found("giorgio armani diamonds perfume")[0], {"Emporio Armani"})
         # A house the shops name more shortly.
         self.assertEqual(self.found("victoria beckham perfume")[0], {"Beckham"})
         self.assertEqual(self.found("pierre balmain perfume")[1], ("pierre balmain",))
