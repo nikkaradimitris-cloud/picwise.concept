@@ -13,7 +13,7 @@
 # The repository is public and so is this log: secrets and links never printed; counts, kinds, words of
 # titles and shops' names only.
 #
-# Run: 2027-01-02 08:15 Athens, look 237: blinds, cushions and bedding read for what they are (look/open-decor, 1d7a5079) against the release of 3 January, on the catalogue of 2 January
+# Run: 2027-01-02 09:43 Athens, look 238: the same at c7c62a3a, with what an independent reader found mended, against the release of 3 January (6b82b4df)
 name: The pages for Google, counted (read-only)
 on:
   push:
