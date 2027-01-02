@@ -5,7 +5,7 @@
 #
 # February's: FROM 2027-01-15, TO 2027-02-09, pushed on the 9th once the night is prepared. March's: the same kinds, to the night of 2/3.
 #
-# Run: 2/1 02:25 Athens: what car tyres cost night by night since 12 November, by season and size
+# Run: 2/1 03:40 Athens: the notes with the price of 30 nights ago, and what every page would say of them
 name: What prices did between two nights (read-only)
 on:
   push:
@@ -105,6 +105,19 @@ jobs:
         env:
           PYTHONDONTWRITEBYTECODE: "1"
         run: python3 deployment/server/look_tyre_prices.py "$PWD/site" "$RUNNER_TEMP/look/memory.sqlite"
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          ref: look/night-3-jan
+          path: night
+      - name: The notes of a branch, and what its pages would say
+        env:
+          PICWISE_PREPARED_CATALOGUE_FILE: ${{ runner.temp }}/look/catalogue.json.gz
+          PICWISE_PRICE_NOTES_FILE: ${{ runner.temp }}/look/notes.json.gz
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python3 deployment/server/look_notes_written.py "$PWD/night" "$RUNNER_TEMP/look/memory.sqlite" "$PICWISE_PRICE_NOTES_FILE"
+          (cd night && python3 ../deployment/server/look_together.py)
       - name: Remove the copy
         if: always()
         run: rm -rf "$RUNNER_TEMP/look"
