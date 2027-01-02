@@ -88,6 +88,10 @@ class _Nights:
         return self.notes().note(SHOP, pid, currency="GBP")
 
 
+def NIGHT_OF(nights: "_Nights", ago: int) -> date:
+    return nights.night.date() - timedelta(days=ago)
+
+
 class RuleTests(unittest.TestCase):
     def test_a_drop_after_three_weeks_shows_from_its_first_night(self) -> None:
         nights = _Nights()
@@ -208,6 +212,45 @@ class RuleTests(unittest.TestCase):
         note = nights.note("a")
         self.assertEqual(note.runs[0].start, nights.night.date() - timedelta(days=29))
         self.assertEqual(sum(run.nights for run in note.runs), 30)
+
+
+class ThirtyNightsAgoTests(unittest.TestCase):
+    """What each product cost 30 nights ago, kept with its note, for what a page's products cost together then and now (2 January 2027)."""
+
+    def then(self, *steps: tuple[str | None, int]) -> int | None:
+        nights = _Nights()
+        for price, count in steps:
+            nights.run({"a": price, "z": "1.00"}, count)
+        return nights.notes().note(SHOP, "a", currency="GBP").then_pence
+
+    def test_the_price_of_that_night_whatever_the_change_since(self) -> None:
+        as_now = price_history.AS_NOW
+        # The night 30 before tonight: of 31 nights the first.
+        self.assertEqual(self.then(("20.00", 31)), as_now)
+        self.assertIsNone(self.then(("20.00", 30)))
+        self.assertEqual(self.then(("20.00", 1), ("10.00", 30)), 2000)
+        self.assertEqual(self.then(("20.00", 1), ("10.00", 31)), as_now)
+        # A change under £1 is told no arrow, and counts here.
+        self.assertEqual(self.then(("5.99", 20), ("5.00", 12)), 599)
+        self.assertEqual(self.then(("30.00", 15), ("25.00", 20)), 3000)
+        # A price raised for some nights and brought back is the one of then.
+        self.assertEqual(self.then(("20.00", 10), ("25.00", 9), ("20.00", 12)), as_now)
+        # Moved at the last, with none kept a week to compare with.
+        self.assertEqual(self.then(("20.00", 4), ("21.00", 3), ("22.00", 3), ("20.00", 4), ("23.00", 5), ("24.00", 5), ("25.00", 6), ("26.00", 2)), 2000)
+
+    def test_none_where_it_was_not_listed_that_night(self) -> None:
+        self.assertIsNone(self.then((None, 5), ("20.00", 30)))
+        self.assertIsNone(self.then(("20.00", 10), (None, 1), ("20.00", 30)))
+        self.assertEqual(self.then(("20.00", 11), (None, 1), ("20.00", 29)), price_history.AS_NOW)
+
+    def test_a_same_price_s_nights_read_as_they_did(self) -> None:
+        nights = _Nights()
+        nights.run({"a": "20.00", "b": "5.99"}, 25)
+        nights.run({"a": "20.00", "b": "5.50"}, 12)
+        notes = nights.notes()
+        for pid, count in (("a", 30), ("b", 12)):
+            note = notes.note(SHOP, pid, currency="GBP")
+            self.assertEqual((note.kind, note.nights, [(run.nights, run.start, run.end) for run in note.runs]), ("same", count, [(count, NIGHT_OF(nights, count - 1), NIGHT_OF(nights, 0))]))
 
 
 class FileTests(unittest.TestCase):

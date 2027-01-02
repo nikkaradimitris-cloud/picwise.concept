@@ -28,12 +28,12 @@ import threading
 import time
 from collections import Counter
 from dataclasses import dataclass, replace
-from datetime import date, datetime, timedelta
+from datetime import date, datetime
 from typing import Any, Callable, Iterable
 
 from picwise_providers.brand_list import brand_key, is_placeholder, mend_letters, shown_name
 from picwise_providers.decision_labels import parse_price_amount
-from picwise_providers.price_history import DOWN, SAME, UP, WINDOW_NIGHTS, notes_for_catalogue
+from picwise_providers.price_history import DOWN, UP, notes_for_catalogue
 from picwise_providers.state import loaded_prepared_at
 from picwise_search import resolve_live_search
 from picwise_search.plain_words import for_a_page
@@ -144,8 +144,7 @@ class CategoryFacts:
     down: int = 0
     up: int = 0
     noted: int = 0
-    # Of its products, those whose price is known on the first of the last 30 nights too: how many, what they cost together then and now, in pence,
-    # and how many of them have cost the same on all of them.
+    # Of its products, those listed 30 nights ago too: how many, what they cost together then and now, in pence, and how many of them cost the same.
     stood: int = 0
     stood_then: int = 0
     stood_now: int = 0
@@ -285,14 +284,9 @@ def _owned(shops: Iterable[ShopLine]) -> tuple[tuple[str, tuple[str, ...]], ...]
 
 
 def _then_and_now(note: Any, currency: str, amount: float) -> list[tuple[int, int]]:
-    """What a product cost on the first of the last 30 nights and what it costs tonight, in pence, of its price history; nothing for one that was
-    not listed then, or whose price of then its history does not keep (a change under the cards' £1 or 1%)."""
-    if not note.runs or (currency or "GBP") != "GBP" or note.runs[0].start > note.night - timedelta(days=WINDOW_NIGHTS - 1):
-        return []
-    if note.kind == SAME:
-        # The same price all along: its card's own.
-        return [(round(100 * amount),) * 2]
-    return [(note.runs[0].pence, note.runs[-1].pence)] if note.runs[0].pence > 0 else []
+    """What a product cost 30 nights ago and what it costs tonight, in pence, of its price history; nothing for one that was not listed then."""
+    then, now = getattr(note, "then_pence", None), round(100 * amount)
+    return [(then or now, now)] if then is not None and (currency or "GBP") == "GBP" and now > 0 else []
 
 
 def work_out_page(
@@ -337,7 +331,7 @@ def work_out_page(
                 fall, since = int(note.change_pence), note.since
             both = _then_and_now(note, currency, amount)
             stood += both
-            kept += bool(both) and note.kind == SAME
+            kept += sum(then == now for then, now in both)
             if note.runs:
                 # The night its price of today began: the night it came, for a product new to the shop's list.
                 changed = max(changed or note.runs[-1].start, note.runs[-1].start)

@@ -36,7 +36,7 @@ import os
 import sqlite3
 import threading
 from contextlib import closing
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Mapping
@@ -64,6 +64,8 @@ DOWN, UP, SAME = "down", "up", "same"
 # The price moved within the window, but no price was kept long enough to compare with:
 # the card shows the nights, with no arrow (owner, 2026-11-15).
 WATCH = "watch"
+# Of a price 30 nights ago: tonight's.
+AS_NOW = 0
 _CODES = {"d": DOWN, "u": UP, "w": WATCH}
 
 
@@ -91,6 +93,9 @@ class PriceNote:
     since: date | None = None
     nights: int = 0
     runs: tuple[PriceRun, ...] = ()
+    # What it cost `WINDOW_NIGHTS` nights ago, the night before those of `runs`, whatever the change since; `AS_NOW` for the price of tonight, None
+    # where it was not listed that night (`price_then`).
+    then_pence: int | None = None
 
 
 # ---------------------------------------------------------------------------------------
@@ -135,9 +140,24 @@ def _run(values: list[Any]) -> PriceRun:
     return PriceRun(date.fromisoformat(start), date.fromisoformat(end), nights, pence, currency)
 
 
+def price_then(runs: list[PriceRun], night: date) -> int | None:
+    """What a product seen tonight cost `WINDOW_NIGHTS` nights ago, of its runs, newest first: in pence, or `AS_NOW`; None where it was not listed that
+    night. Every change counts here, under £1 too: what many things cost together is told of it (`category_facts`), and no arrow is drawn."""
+    then = night - timedelta(days=WINDOW_NIGHTS)
+    for run in runs:
+        if run.start <= then <= run.end:
+            return None if run.currency != runs[0].currency else AS_NOW if run.pence == runs[0].pence else run.pence
+    return None
+
+
 def note_from_runs(runs: list[PriceRun], night: date) -> PriceNote | None:
     """The note of a product seen tonight (`night`), from its runs, newest first; None
     when there is nothing true and worth telling yet."""
+    note = _note_of(runs, night)
+    return None if note is None else replace(note, then_pence=price_then(runs, night))
+
+
+def _note_of(runs: list[PriceRun], night: date) -> PriceNote | None:
     if not runs or runs[0].end != night:
         return None
     current = runs[0]
@@ -226,6 +246,9 @@ def write_price_notes(memory_path: Path, out_path: Path, *, prepared_at: datetim
             )
         ]
         if nights and nights[0] == night:
+            # The place of 30 nights ago among the prepared nights, where one was prepared.
+            long_ago = (tonight - timedelta(days=WINDOW_NIGHTS)).isoformat()
+            then = nights.index(long_ago) if long_ago in nights else None
             products = db.execute(
                 "SELECT key, seen_nights, price_pence, currency FROM products WHERE last_seen = ? ORDER BY key",
                 (night,),
@@ -258,8 +281,8 @@ def write_price_notes(memory_path: Path, out_path: Path, *, prepared_at: datetim
                     # One price ever: how many nights in a row, to tonight, it was seen.
                     in_a_row = min((~bits & (bits + 1)).bit_length() - 1, len(nights))
                     note = (
-                        PriceNote(kind=SAME, night=tonight, currency=str(currency or ""),
-                                  nights=min(in_a_row, WINDOW_NIGHTS))
+                        PriceNote(kind=SAME, night=tonight, currency=str(currency or ""), nights=min(in_a_row, WINDOW_NIGHTS),
+                                  then_pence=AS_NOW if then is not None and (bits >> then) & 1 else None)
                         if in_a_row >= MIN_SHOWN_NIGHTS
                         else None
                     )
@@ -288,17 +311,24 @@ def write_price_notes(memory_path: Path, out_path: Path, *, prepared_at: datetim
     return {"file": out_path.name, "night": night, "notes": len(notes), **counts}
 
 
+# A same price's nights are never so many: added to them, it cost the same 30 nights ago too.
+_AND_THEN = 1000
+
+
 def _encode(note: PriceNote) -> Any:
-    """A same-price note is its nights alone (most notes, kept small in each worker); a
-    change is [d|u, change, days since, currency, [[days ago from, to, pence], ...]]."""
+    """A same-price note is its nights alone (most notes, kept small in each worker), `_AND_THEN` more where it cost the same 30 nights ago too, or
+    [s, nights, pence of then]; a change is [d|u|w, change, days since, currency, [[days ago from, to, pence], ...]], and the pence of then last
+    where it is known."""
+    then = note.then_pence
     if note.kind == SAME:
-        return int(note.nights)
+        return int(note.nights) if then is None else int(note.nights) + _AND_THEN if then == AS_NOW else ["s", int(note.nights), int(then)]
     return [
         {DOWN: "d", UP: "u", WATCH: "w"}[note.kind],
         note.change_pence,
         (note.night - note.since).days if note.since else 0,
         note.currency,
         [[(note.night - run.start).days, (note.night - run.end).days, run.pence] for run in note.runs],
+        *([] if then is None else [int(then)]),
     ]
 
 
@@ -323,14 +353,19 @@ class PriceNotes:
         value = self._notes.get(history_key(shop, product_id))
         if value is None:
             return None
+        then: int | None = None
+        if isinstance(value, list) and len(value) == 3 and value[0] == "s":
+            value, then = int(value[1]), int(value[2])
         if isinstance(value, int):
+            if value > _AND_THEN:
+                value, then = value - _AND_THEN, AS_NOW
             run_start = self.night - timedelta(days=value - 1)
             return PriceNote(
                 kind=SAME, night=self.night, currency=currency, nights=value,
-                runs=(PriceRun(run_start, self.night, value, 0, currency),),
+                runs=(PriceRun(run_start, self.night, value, 0, currency),), then_pence=then,
             )
         try:
-            code, change, since_days, note_currency, runs = value
+            code, change, since_days, note_currency, runs, *kept = value
             # A note with no arrow tells its nights: from its oldest night to tonight.
             span = int(max(int(run[0]) for run in runs)) + 1 if code == "w" and runs else 0
             return PriceNote(
@@ -350,6 +385,7 @@ class PriceNotes:
                     )
                     for start, end, pence in runs
                 ),
+                then_pence=int(kept[0]) if kept else None,
             )
         except (KeyError, TypeError, ValueError):
             return None
