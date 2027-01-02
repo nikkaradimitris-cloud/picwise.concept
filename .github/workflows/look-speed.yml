@@ -1,7 +1,7 @@
 # How fast and how usable the live pages are on a phone, by Google's own Lighthouse, asked from GitHub's runner. Read-only:
 # pages of the site only, nothing pressed, no key. Run again: change the "Run" line and push claude/look-speed.
 #
-# Run: 2026-12-31 12:00 Athens: the live pages' speed on a phone, five days and eight releases later
+# Run: 2027-01-02 11:15 Athens: the live pages' speed on a phone, after the price check's new sections and before the letters of 4/1
 name: The live pages' speed on a phone (read-only)
 on:
   push:
