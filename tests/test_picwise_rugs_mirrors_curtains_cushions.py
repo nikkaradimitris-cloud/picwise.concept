@@ -15,7 +15,7 @@ for folder in (ROOT, ROOT / "src"):
     if str(folder) not in sys.path:
         sys.path.insert(0, str(folder))
 
-from picwise_nlu.concept_understanding import annotate_product_concepts, understand_product_query  # noqa: E402
+from picwise_nlu.concept_understanding import UNCERTAIN_MARKER, annotate_product_concepts, understand_product_query  # noqa: E402
 
 _DECOR = "Home & Garden > Decor > "
 _CUSHIONS, _PILLOWS = _DECOR + "Chair & Sofa Cushions", _DECOR + "Throw Pillows"
@@ -33,8 +33,18 @@ class TitlesTests(unittest.TestCase):
             "Replacement Cushion for 2 Seater Rattan Sofa", "Sun Lounger Cushion Pad Navy", "Outdoor Seat Cushion 45 x 45 cm Grey",
         ):
             self.assertEqual(_kinds(_CUSHIONS, title), {"cushion"}, title)
-        for title in ("Kids Floor Cushion Animal", "Velvet Cushion 45x45 Mustard", "Feather Filled Throw Pillow Cover 18x18"):
+        for title in ("Kids Floor Cushion Animal", "Velvet Cushion 45x45 Mustard", "Feather Filled Throw Pillow 18x18"):
             self.assertEqual(_kinds(_PILLOWS, title), {"cushion"}, title)
+
+    def test_a_cover_is_no_cushion_that_one_looks_for(self) -> None:
+        for category, title in (
+            (_PILLOWS, "Orleans Red & Grey Cushion Cover 43x43cm"), ("Home & Garden", "Water-Resistant Decorative Scatter Cushion Covers Outdoor Printed"), (_PILLOWS, "Leopard Throw Pillow Cover 18x18"),
+            ("Home & Garden", "Garden Decorative Cushion Covers Water Resistant Cushions Cover Printed Pillows"),
+        ):
+            self.assertEqual(_kinds(category, title), {"cushion", "cushion_cover"}, title)
+        self.assertEqual(_kinds(_PILLOWS, "Waterproof Garden Cushion with Removable Cover"), {"cushion"})
+        self.assertEqual(understand_product_query("cushion covers").concept_id, "cushion_cover")
+        self.assertEqual(understand_product_query("cushions").concept_id, "cushion")
 
     def test_what_keeps_or_holds_one_is_none(self) -> None:
         for category, title in (
@@ -58,7 +68,8 @@ class TitlesTests(unittest.TestCase):
             ("Mirrors", "HOMCOM Free Standing Mirror Jewelry Cabinet with LED Lights, Jewellery Organiser", {"jewellery_box"}),
             ("Curtains", "Elba Tie Back Damson", set()), ("Curtains", '3 Pass Black Out Lining 46 x 69" White', set()),
             ("Curtains", "Blackout Curtains with Tie Backs 66x72", {"curtains"}),
-            (rugs, "Fleece Antislip Underlay Utility Rug - 60 x 120 cm", set()), (rugs, "Random Recycled All Wool Picnic Rug - 150x183cm", set()),
+            (rugs, "Fleece Antislip Underlay Utility Rug - 60 x 120 cm", {UNCERTAIN_MARKER}), (rugs, "Random Recycled All Wool Picnic Rug - 150x183cm", {UNCERTAIN_MARKER}),
+            ("Home & Garden > Linens & Bedding > Bedding > Pillows", "Pillow Mist, Lavender", {UNCERTAIN_MARKER}),
             ("Home & Garden", "Water Resistant Outdoor Scatter Cushions Garden Furniture Decorative Pillows - Black / Pack of 1", {"cushion"}),
             (_PILLOWS, "The Pillow Drop Aspen Needlepoint Cushion", {"cushion"}), ("Home & Garden > Linens & Bedding > Bedding > Pillows", "Duck Feather Pillow Pair", {"pillow", "bedding"}),
             ("", "Mischief Candles Just Want to Stay in Bed with My Dog Candle", {"candle"}),

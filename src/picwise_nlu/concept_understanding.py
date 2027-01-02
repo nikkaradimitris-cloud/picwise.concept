@@ -2202,9 +2202,12 @@ _TOLD_APART = _told_apart(
     ("mirror", r"(?<!\w)jewell?e?ry (?:cabinet|armoire|organi[sz]er|storage|box)(?!\w)", "jewellery_box"),
     # What hangs beside a curtain or behind it, the four cheapest "curtains"; what lies under a rug, and a rug for the grass.
     ("curtains", r"\A(?!.*(?<!\w)curtains(?!\w)).*(?<!\w)(?:tie[- ]?backs?|hold[- ]?backs?|swags?|pelmets?|linings?)(?!\w)", _NONE_KNOWN),
-    ("rug", r"(?<!\w)(?:underlays?|grippers?|picnic (?:rug|blanket|mat))(?!\w)", _NONE_KNOWN),
+    ("rug", r"(?<!\w)(?:underlays?|grippers?|picnic (?:rug|blanket|mat))(?!\w)", ""),
     # "Scatter Cushions Garden Furniture Decorative Pillows": no pillow of a bed.
+    ("pillow", r"(?<!\w)cushions? covers?(?!\w)", "cushion_cover"),
+    ("cushion", r"(?<!\w)cushions? covers?(?!\w)", "cushion_cover"),
     ("pillow", r"(?<!\w)cushions?(?!\w)|(?<!\w)(?:scatter|throw|decorative) pillows?(?!\w)", "cushion"),
+    ("pillow", r"(?<!\w)pillow (?:mist|spray)s?(?!\w)", ""),
     # "Teddy Fleece Throw", bedding and no more.
     ("bedding", r"\A(?!.*(?<!\w)(?:duvet|quilt|pillow|sheet|pillowcase|bedspread)s?(?!\w)).*(?<!\w)(?:throws?|(?:under)?blankets?)(?!\w)", "blanket+"),
     # "Just Want to Stay in Bed with My Dog Candle", among the beds.

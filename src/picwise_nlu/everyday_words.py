@@ -216,7 +216,7 @@ _A_PERFUME = _rules(
 _GLASSES_RE = r"(?<!\w)(?:wine|cocktail|gin|whisk(?:e)?y|pint|hi(?:gh)? ?ball|martini|champagne|drinking|balloon|beer|shot|tall|stemmed)(?: \w+)? (?:glass(?:es)?|goblets?|tumblers?)(?!\w)"
 
 # Google's shelf, by its last step, and what a product's name says on it.
-_CUSHIONS = _rules((r"(?<!\w)(?:cushions?|(?:seat|chair|bench|lounger|back(?:rest)?) ?pads?)(?!\w)(?! (?:storage|bag|box|spray|cleaner)s?(?!\w))", "cushion"))
+_CUSHIONS = _rules((r"(?<!\w)(?:cushions?|pillow) covers?(?!\w)", "cushion_cover"), (r"(?<!\w)(?:cushions?|(?:seat|chair|bench|lounger|back(?:rest)?) ?pads?)(?!\w)(?! (?:storage|bag|box|spray|cleaner)s?(?!\w))", "cushion"))
 _BLINDS = _rules((r"(?<!\w)(?:blind|shade)s?(?!\w)(?! (?:bracket|chain|cord|control|hook|fitting|part)s?(?!\w))", "window_blind"))
 _CURTAINS = _rules(
     (r"(?<!\w)(?:curtain|drape|voile)s?(?: panels?)?(?!\w)(?! (?:pole|rail|track|rod|hook|ring|clip|tie|tie ?back|hold ?back|light|weight|lining|header)s?(?!\w))", "curtains"),
@@ -433,10 +433,11 @@ _ON_THE_SHELF: dict[str, tuple[tuple[re.Pattern[str], str], ...]] = {
     "chair & sofa cushions": _CUSHIONS,
     # A shop that says no more of its shelf than "Home & Garden": the cushions of what stands outdoors by their own name, and no bench sold with them.
     "home & garden": _rules(
+        (r"\A(?!.*(?<!\w)(?:with|includ\w*|incl|plus|and)\s(?:[\w-]+\s){0,3}cushions?(?!\w)).*(?<!\w)cushions? covers?(?!\w)", "cushion_cover"),
         (r"\A(?!.*(?<!\w)(?:with|includ\w*|incl|plus|and)\s(?:[\w-]+\s){0,3}(?:cushions?|seat pads?)(?!\w)).*(?<!\w)(?:scatter|chair|bench|lounger|sofa|seat|garden|outdoor|furniture) (?:cushions?|seat pads?)(?!\w)"
          r"(?! (?:storage|bag|box|spray|cleaner|cover)s?(?!\w))", "cushion"),
     ),
-    "throw pillows": _rules((r"(?<!\w)(?:throw |scatter |bolster )?pillows?(?!\w)(?! (?:protector|case))", "cushion")) + _CUSHIONS,
+    "throw pillows": _CUSHIONS + _rules((r"(?<!\w)pillows?(?!\w)(?! (?:protector|case))", "cushion")),
     "rugs": _rules((r"(?<!\w)(?:rug|carpet|runner)s?(?!\w)(?! (?:gripper|underlay|pad|tape|cleaner|beater|tile)s?(?!\w))", "rug")),
     "mirrors": _rules((r"(?<!\w)mirrors?(?!\w)(?! (?:cabinet|wardrobe|tile|light|lamp|bulb|polish|clip|hook|bracket)s?(?!\w))", "mirror")),
     "curtains & drapes": _CURTAINS,

@@ -776,7 +776,8 @@ lampshade|FU||~lampshade,~lampshades,~lamp shade,~lamp shades,~light shade,~ligh
 dolls_house|BK|toy|dolls house,dolls houses,doll house,doll houses,dollhouse,dollhouses|κουκλόσπιτο,κουκλόσπιτα
 rc_car|BK|toy|remote control car,remote control cars,remote controlled car,remote controlled cars,rc car,rc cars,radio controlled car,radio controlled cars|τηλεκατευθυνόμενο αυτοκίνητο
 blanket|FU|bedding|~blanket,~blankets,fleece blanket,fleece blankets,throw blanket,throw blankets,electric blanket,electric blankets,heated blanket,heated blankets,weighted blanket,weighted blankets,heated throw,heated throws,~throw,~throws,~sofa throw,~sofa throws,~bed throw,~bed throws|ριχτάρι,ριχτάρια,ηλεκτρική κουβέρτα,ηλεκτρικές κουβέρτες
-cushion|FU||~cushion,~cushions,scatter cushion,scatter cushions,cushion cover,cushion covers,throw pillow,throw pillows,~sofa cushion,~sofa cushions,~seat cushion,~seat cushions,~garden cushion,~garden cushions|μαξιλάρα,μαξιλάρες,διακοσμητικό μαξιλάρι,διακοσμητικά μαξιλάρια
+cushion_cover|FU|cushion|cushion cover,cushion covers,scatter cushion cover,scatter cushion covers,throw pillow cover,throw pillow covers|θήκη μαξιλαριού διακοσμητική,θήκες για διακοσμητικά μαξιλάρια
+cushion|FU||~cushion,~cushions,scatter cushion,scatter cushions,throw pillow,throw pillows,~sofa cushion,~sofa cushions,~seat cushion,~seat cushions,~garden cushion,~garden cushions|μαξιλάρα,μαξιλάρες,διακοσμητικό μαξιλάρι,διακοσμητικά μαξιλάρια
 flower_bulbs|GA||flower bulb,flower bulbs,tulip bulb,tulip bulbs,daffodil bulb,daffodil bulbs,spring bulb,spring bulbs,plant bulb,plant bulbs|βολβοί λουλουδιών
 guitar|AV||~guitar,~guitars,acoustic guitar,acoustic guitars,electric guitar,electric guitars,bass guitar,bass guitars,classical guitar,classical guitars,ukulele,ukuleles|κιθάρα,κιθάρες
 darts|BK||~darts,~dart,~dart set,~dart sets,~darts set,~darts sets,dart flight,dart flights|βελάκια
@@ -1085,7 +1086,7 @@ ring | gold ring: gold; silver ring: silver; engagement ring: engagement; eterni
 necklace | pendant; gold chain; silver chain; neck chain: chain; mens chain: chain; curb chain: curb; belcher chain: belcher; figaro chain: figaro; snake chain: snake; cuban chain: cuban; tennis chain: tennis; choker
 bracelet | bangle; anklet; ankle bracelet: anklet
 blanket | fleece blanket: fleece; electric blanket: electric; heated blanket: heated; weighted blanket: weighted; heated throw: heated
-cushion | scatter cushion: scatter; cushion cover: cover; seat cushion: seat; garden cushion: garden
+cushion | scatter cushion: scatter; seat cushion: seat; garden cushion: garden
 guitar | acoustic guitar: acoustic; electric guitar: electric; bass guitar: bass; classical guitar: classical; ukulele
 hob | hot plate: hot; hotplate: hot
 mug | travel mug: travel

@@ -366,7 +366,7 @@ class ASearchTests(unittest.TestCase):
         for query in ("case", "cover", "iphone 16 pro max case", "samsung a15 cover", "clear magsafe case"):
             with self.subTest(query=query):
                 self.assertEqual(understand_product_query(query).concept_id, "phone_case")
-        for query, kind in (("pencil case", None), ("guitar case", None), ("car cover", None), ("cushion covers", "cushion")):
+        for query, kind in (("pencil case", None), ("guitar case", None), ("car cover", None), ("cushion covers", "cushion_cover")):
             with self.subTest(query=query):
                 self.assertEqual(understand_product_query(query).concept_id, kind)
 
