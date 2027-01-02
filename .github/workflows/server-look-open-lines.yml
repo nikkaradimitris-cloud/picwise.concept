@@ -3,7 +3,7 @@
 # of what the server prepared from, on GitHub's runner, as far as the step where the list decides. Nothing on the server or the site changes, nothing is
 # asked of any AI. The copies hold the shops' links: never printed, removed at the end. The repository is public: lines, shops' names, counts and prices.
 #
-# Run: 2027-01-02 07:46 Athens: the same with blinds a kind of their own and the wrong cards of the first look told apart (look/open-decor), and what is read as none of the four
+# Run: 2027-01-02 08:14 Athens: with bedding and towels open too (look/open-decor), and their searches
 name: What the closed categories hold (read-only)
 on:
   push:
@@ -122,7 +122,7 @@ jobs:
           AS_IT_WAS: "1"
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
-          python3 deployment/server/look_kinds_held.py "$PWD/open" /mnt/look/run/catalogue.json.gz rug mirror curtains window_blind cushion pillow
+          python3 deployment/server/look_kinds_held.py "$PWD/open" /mnt/look/run/catalogue.json.gz rug mirror curtains window_blind cushion duvet bed_linen pillow blanket mattress_protector towels
           mapfile -t names < deployment/server/words_decor.txt
           python3 deployment/server/look_new_kinds.py "$PWD/open" "${names[@]}" | cut -c1-420
       - name: Remove the copies
