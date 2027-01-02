@@ -523,6 +523,8 @@ def _marks_html(page: CategoryPage, facts: CategoryFacts) -> str:
 
 
 def _shops_html(page: CategoryPage, facts: CategoryFacts) -> str:
+    """Each shop of the page, how many it has and from what price, under the question it answers: the first search for which Google showed a page
+    of ours on its first page twice was "where to buy winter tires" (places 9 and 8, 31 December and 1 January), over "Shops with winter tyres"."""
     if len(facts.shops) < 2:
         return ""
     named, rest = facts.shops[:SHOPS_NAMED], len(facts.shops) - SHOPS_NAMED
@@ -538,7 +540,7 @@ def _shops_html(page: CategoryPage, facts: CategoryFacts) -> str:
     )
     return (
         '<section class="pw-gp-sec" aria-labelledby="pw-gp-shops">'
-        f'<h2 class="pw-hs-h2" id="pw-gp-shops">{escape(f"Shops with {page.said}")}</h2>'
+        f'<h2 class="pw-hs-h2" id="pw-gp-shops">{escape(f"Where to buy {page.said}")}</h2>'
         '<table class="pw-gp-table"><thead><tr><th scope="col">Shop</th><th scope="col">Products</th>'
         f'<th scope="col">From</th></tr></thead><tbody>{rows}</tbody></table>{more}{one}</section>'
     )
