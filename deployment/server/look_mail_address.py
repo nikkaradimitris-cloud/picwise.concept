@@ -23,10 +23,10 @@ print("the domain's mail goes to:", ", ".join(hosts))
 for host in hosts[:2]:
     try:
         with smtplib.SMTP(host, 25, timeout=25) as talk:
-            talk.ehlo("picwise.subby.cloud")
+            print(host, "| greeting", talk.ehlo()[0], end="")
             if talk.has_extn("starttls"):
-                talk.starttls()
-                talk.ehlo("picwise.subby.cloud")
+                print(" | tls", talk.starttls()[0], "| greeting", talk.ehlo()[0], end="")
+            print()
             for name in NAMES:
                 talk.mail(f"contact.picwise@{DOMAIN}")
                 code, words = talk.rcpt(f"{name}@{DOMAIN}")

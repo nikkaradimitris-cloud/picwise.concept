@@ -2,7 +2,7 @@
 # the server. Read-only: nothing on the server or the site changes. Numbers and our own pages' names only: never what a visitor typed,
 # never a shop's address, no person's address (the log holds none). The repository is public and so is this log.
 #
-# Run: 2027-01-02 13:10 Athens: whether mail to the contact address on the site is taken by the service that forwards it (no email is sent)
+# Run: 2027-01-02 13:13 Athens: the same again, the greeting by the server's own name
 name: What the search engines ask (read-only)
 on:
   push:
