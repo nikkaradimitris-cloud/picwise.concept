@@ -1,12 +1,12 @@
 # How fast and how usable the live pages are on a phone, by Google's own Lighthouse, asked from GitHub's runner. Read-only:
 # pages of the site only, nothing pressed, no key. Run again: change the "Run" line and push claude/look-speed.
 #
-# Run: 2027-01-02 11:15 Athens: the live pages' speed on a phone, after the price check's new sections and before the letters of 4/1
+# Run: 2027-01-02 11:30 Athens: what keeps a phone busy while the home page opens, six times
 name: The live pages' speed on a phone (read-only)
 on:
   push:
     branches: [claude/look-speed]
-    paths: ['.github/workflows/look-speed.yml', 'deployment/server/look_speed.py', 'deployment/server/look_photo_weight.py']
+    paths: ['.github/workflows/look-speed.yml', 'deployment/server/look_speed.py', 'deployment/server/look_photo_weight.py', 'deployment/server/look_main_thread.py']
 permissions:
   contents: read
 jobs:
@@ -17,5 +17,4 @@ jobs:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
-      - run: >-
-          python3 deployment/server/look_speed.py / /uk/sofas/ /uk/laptops/ /uk/perfume/ /uk/furniture/ /uk/black-pendant-lights/ /uk/winter-tyres/ /uk-price-check "/search?q=grey corner sofa"
+      - run: cd deployment/server && python3 look_main_thread.py 6 / && python3 look_main_thread.py 3 /uk/furniture/
