@@ -436,10 +436,33 @@ class GoingBackTests(unittest.TestCase):
         self.assertIn("back in place, and prepared again once the site answers", done.stdout)
         self.assertNotIn("does not concern the catalogue", done.stdout)
         self.assertIn("after: yes", done.stdout)
-        self.assertNotIn("picwise-prepare.service", self._calls())
+        # A night's preparation under way by the newer release is stopped: at its end it would put its own over this one.
+        self.assertIn("systemctl stop picwise-prepare.service", self._calls())
+        self.assertNotIn("systemctl start picwise-prepare.service", self._calls())
         # The other way round too: the newer one goes in again as soon.
         self.assertEqual((self._held(), self._held(kept=True)), ({"old"}, {"new"}))
         self.assertEqual([path.name for path in self.shared.rglob("*") if path.name.endswith((".partial", ".out"))], [])
+
+    def test_they_change_places_with_nothing_copied(self) -> None:
+        """On a full disk too: the file kept is put in place by its name, and what cannot be kept stops nothing."""
+        self._put("new")
+        self._put("old", kept=True)
+        for broken in ("cp() { return 1; }", "cp() { return 1; }; ln() { return 1; }"):
+            with self.subTest(broken):
+                done = self._run(self.step, release="old", previous="new", more=broken)
+                self.assertEqual(done.returncode, 0, done.stderr)
+                self.assertEqual(self._held(), {"old"})
+                self._put("new")
+                self._put("old", kept=True)
+
+    def test_one_about_to_grow_too_old_is_not_put_back(self) -> None:
+        """The site reads none older than 30 hours, and the next takes an hour."""
+        self.assertIn('reads_it "$RELEASE" "$KEPT/catalogue.json.gz" 28; then', self.step)
+        done = self._run(self.functions, 'reads_it "$RELEASE" a 28 || true; reads_it "$RELEASE" b || true', release="old", previous="new",
+                         more=f"PREPARE_AFTER=no; python3() {{ echo \"python3 $*\" >> '{self.log}'; }}")
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertIn("prepared_state.py --within-hours 28 a\n", self._calls())
+        self.assertIn("prepared_state.py b\n", self._calls())
 
     def test_what_is_kept_and_cannot_be_read_changes_nothing(self) -> None:
         for kept in ("older", ""):
