@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 import sqlite3
 import subprocess
 import sys
@@ -32,6 +33,7 @@ import unittest
 from contextlib import closing
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from unittest import mock
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -315,6 +317,33 @@ class CopyTests(unittest.TestCase):
         self.assertEqual(sorted(file.name for file in folder.iterdir()), sorted(["memory.sqlite", *(f"memory.{day}.sqlite" for day in ("mon", "tue", "wed", "thu", "fri", "sat", "sun"))]))
         # The Friday of a week later took the place of the first one.
         self.assertEqual(known("memory.fri.sqlite"), 3 + 6)
+
+    def test_a_memory_left_half_written_is_put_right_before_it_is_copied(self) -> None:
+        folder, stopped = Path(tempfile.mkdtemp()), Path(tempfile.mkdtemp())
+        remember_night(folder / "memory.sqlite", [_product(f"p{number}") for number in range(2000)], prepared_at=NIGHT_1)
+        with closing(sqlite3.connect(str(folder / "memory.sqlite"), isolation_level=None)) as db:
+            # The two files as a night killed while it wrote leaves them: many rows' pages already changed, the journal beside them.
+            db.execute("PRAGMA cache_size = 5")
+            db.execute("BEGIN")
+            db.execute("UPDATE products SET title = hex(randomblob(150)), price_pence = 1")
+            for file in folder.iterdir():
+                shutil.copyfile(file, stopped / file.name)
+            db.execute("ROLLBACK")
+        self.assertEqual(sorted(file.name for file in stopped.iterdir()), ["memory.sqlite", "memory.sqlite-journal"])
+        self.assertTrue(keep_a_copy(stopped / "memory.sqlite", prepared_at=NIGHT_2))
+        self.assertEqual(sorted(file.name for file in stopped.iterdir()), ["memory.fri.sqlite", "memory.sqlite"])
+        for name in ("memory.fri.sqlite", "memory.sqlite"):
+            with closing(sqlite3.connect(str(stopped / name))) as db:
+                self.assertEqual(db.execute("PRAGMA integrity_check").fetchall(), [("ok",)])
+                self.assertEqual(db.execute("SELECT COUNT(*), MIN(price_pence), MAX(LENGTH(title)) FROM products").fetchone(), (2000, 2000, len(_product("p1999").title)))
+
+    def test_a_copy_cut_short_leaves_nothing_behind(self) -> None:
+        folder = Path(tempfile.mkdtemp())
+        remember_night(folder / "memory.sqlite", [_product("a")], prepared_at=NIGHT_1)
+        with mock.patch("picwise_providers.catalogue_memory.os.replace", side_effect=OSError(28, "No space left on device")):
+            with self.assertRaises(OSError):
+                keep_a_copy(folder / "memory.sqlite", prepared_at=NIGHT_2)
+        self.assertEqual([file.name for file in folder.iterdir()], ["memory.sqlite"])
 
 
 class PreparationTests(unittest.TestCase):

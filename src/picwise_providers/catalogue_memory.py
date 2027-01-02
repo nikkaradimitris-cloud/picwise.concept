@@ -39,7 +39,6 @@ fails the preparation; it is only noted.
 from __future__ import annotations
 
 import os
-import shutil
 import sqlite3
 from collections import Counter
 from contextlib import closing
@@ -223,15 +222,21 @@ def _add_seen_nights(db: sqlite3.Connection) -> None:
 
 def keep_a_copy(path: Path, *, prepared_at: datetime) -> bool:
     """The memory as it stands before tonight is written into it, kept beside it under the day of the week (`catalogue_memory.sat.sqlite`): seven nights to go
-    back to, for it cannot be made again. One copy a night, the first preparation's; whether one was written."""
+    back to, for it cannot be made again. One copy a night, the first preparation's; whether one was written. Copied by SQLite itself: a memory that a night
+    stopped while writing left half written, its journal beside it, is put right first, where a copy of the file alone could not be read."""
     path, tonight = Path(path), prepared_at.astimezone(timezone.utc)
     copy = path.with_name(f"{path.stem}.{('mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun')[tonight.weekday()]}{path.suffix}")
     if not path.is_file() or (copy.is_file() and datetime.fromtimestamp(copy.stat().st_mtime, timezone.utc).date() == tonight.date()):
         return False
     partial = copy.with_name(copy.name + ".partial")
-    shutil.copyfile(path, partial)
-    os.replace(partial, copy)
-    os.utime(copy, (tonight.timestamp(), tonight.timestamp()))
+    try:
+        partial.unlink(missing_ok=True)
+        with closing(sqlite3.connect(str(path), timeout=60)) as db, closing(sqlite3.connect(str(partial))) as out:
+            db.backup(out)
+        os.utime(partial, (tonight.timestamp(), tonight.timestamp()))
+        os.replace(partial, copy)
+    finally:  # what a full disk cut short takes no room from the night
+        partial.unlink(missing_ok=True)
     return True
 
 

@@ -884,7 +884,7 @@ def _memory(path: Path | None, prepared, intake: object) -> dict[str, object] | 
             return None
         try:
             keep_a_copy(path, prepared_at=prepared.prepared_at)
-        except OSError as error:  # the night is written without it
+        except Exception as error:  # the night is written without it
             print(f"prepare_catalogue: no copy of the catalogue's memory was kept ({_where(error)})")
         return remember_night(
             path, prepared.products, prepared_at=prepared.prepared_at,
