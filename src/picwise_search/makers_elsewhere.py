@@ -12,10 +12,19 @@ A name made of everyday words is another matter: "north face jacket", "river isl
 found" where "canada goose jacket" showed the jackets, because "face", "island" and "boss" are words a jacket cannot explain (a "life jacket" is
 no jacket, and must not be answered with one). They are the maker's (`maker_beside`): the thing is answered, and the note says whose name
 was not matched. Again only when the search has found nothing.
+
+A scent's house is known by its whole name (2 January 2027; `house_of_scents_beside`): "john galliano perfume" was answered with John Varvatos', "taylor swift
+perfume" with Taylor of London's and "yves rocher perfume" with Yves Saint Laurent's, because one word of the name is in theirs and the other was left out.
+Asked also when the search has found something.
 """
 from __future__ import annotations
 
 import re
+from functools import lru_cache
+from typing import NamedTuple
+
+from picwise_providers.brand_list import plain, slips
+from picwise_providers.sellers_labels import houses_of_scents
 
 _BY_THING: tuple[tuple[str, str], ...] = (
     ("watch", "casio, g shock, gshock, tissot, rolex, tag heuer, swatch, timex, rotary, sekonda, lorus, longines, breitling, tudor, daniel wellington, cluse, "
@@ -92,18 +101,15 @@ _WORN = frozenset(
     "jacket coat dress skirt jumper hoodie sweatshirt cardigan shirt top blouse polo jeans trousers chinos joggers shorts tracksuit suit blazer trainers shoes "
     "boots bag handbag backpack belt watch sunglasses cap hat scarf gloves socks underwear boxers perfume aftershave".split()
 )
-# People whose scents and cosmetics are searched by their first and last name, and whose first name begins another house's: "john galliano perfume" was
-# answered with John Varvatos', "taylor swift perfume" with Taylor of London's, "yves rocher perfume" with Yves Saint Laurent's (1 January 2027). Names, not
-# a rule: a rule that took the word beside a first name for a surname lost "yves laurent", "tom ombre leather" and "charlotte tillberry" (2 January).
-_PEOPLE_OF_SCENTS = (
-    "anna sui, anne klein, antonio puig, christina aguilera, david yurman, donna hay, elizabeth taylor, georgina goodman, hannah montana, "
-    "jacques fath, jean patou, jeanne lanvin, jennifer aniston, jennifer lopez, jessica mcclintock, jessica simpson, john galliano, john richmond, judith leiber, "
-    "julien macdonald, karen millen, kate moss, kate spade, katy perry, kim kardashian, kylie jenner, kylie minogue, laura ashley, laura mercier, mariah carey, "
-    "mary kay, mary quant, michael buble, michael jordan, nicole farhi, nicole miller, paloma picasso, paul mitchell, peter thomas roth, robert piguet, "
-    "sarah jessica parker, sean john, stella cadente, taylor swift, ted lapidus, thomas kosmala, tom tailor, tommy bahama, victoria beckham, vince camuto, yves rocher"
+# People and houses whose scents are searched by their whole name, beside those of `sellers_labels` (none of whom every shop has). Names, not a rule: a rule
+# that took the word beside a first name for a surname lost "yves laurent", "tom ombre leather" and "charlotte tillberry" (2 January 2027).
+_MORE_HOUSES_OF_SCENTS = (
+    "anne klein, david yurman, donna hay, georgina goodman, hannah montana, jennifer aniston, jessica mcclintock, jessica simpson, judith leiber, "
+    "julien macdonald, karen millen, kylie jenner, mary kay, mary quant, michael buble, michael jordan, nicole farhi, nicole miller, paul mitchell, "
+    "peter thomas roth, stella cadente, thomas kosmala, tommy bahama, victoria beckham"
 )
 # Asked of a scent alone: of anything else a word of the name may say whose it is ("michael jordan trainers" are Nike's Jordans).
-_A_SCENT = frozenset("perfume perfumes parfum fragrance fragrances scent scents aftershave aftershaves cologne colognes edp edt toilette".split())
+_A_SCENT_RE = re.compile(r"\b(?:perfumes?|parfum|fragrances?|scents?|after ?shaves?|colognes?|edp|edt|toilette|body (?:mist|spray)s?)\b")
 _SAID_WITH_IT = frozenset({"the", "and", "by", "from"})
 
 
@@ -126,19 +132,44 @@ _NAMES = sorted(
 )
 
 
-_PEOPLE = sorted((_words_of(name) for name in _PEOPLE_OF_SCENTS.split(",")), key=lambda name: (-len(name), name))
+class HouseOfScents(NamedTuple):
+    """Whose scent a search asks for by the whole name: as it was typed, the rest of the search, the name's words (the house's and the typed ones), and the name
+    as the house writes it."""
+
+    typed: str
+    rest: str
+    words: frozenset[str]
+    shown: str
 
 
-def person_beside(search: str) -> tuple[str, str, tuple[str, ...]]:
-    """Whose scent a search asks for, of those known by a first and last name that another house's begins with (`_PEOPLE_OF_SCENTS`): the name as typed,
-    the rest of the search, and the name's words; ("", "", ()) for any other search, or one that asks for no scent."""
-    typed = str(search or "").split()
-    plain = [_plain(word) for word in typed]
-    for name in _PEOPLE if _A_SCENT.intersection(plain) else ():
-        for start in range(len(plain) - len(name) + 1):
-            if tuple(plain[start : start + len(name)]) == name:
-                return " ".join(typed[start : start + len(name)]), " ".join([*typed[:start], *typed[start + len(name) :]]), name
-    return "", "", ()
+@lru_cache(maxsize=1)
+def _houses_by_length() -> tuple[tuple[tuple[str, ...], str], ...]:
+    """The names of two words or more, the longest first: of one word no part can be left out."""
+    named = {**houses_of_scents(), **{plain(name): name.strip().title() for name in _MORE_HOUSES_OF_SCENTS.split(",")}}
+    return tuple(sorted(((tuple(name.split()), shown) for name, shown in named.items() if " " in name), key=lambda pair: (-len(pair[0]), pair[0])))
+
+
+def _is_said(typed: str, word: str, last: bool) -> bool:
+    """A word of a name as people type it: itself, a last name's "'s", or a long one with one slip ("galiano")."""
+    return typed == word or (last and typed == f"{word}s") or (len(word) >= 6 and typed[:1] == word[0] and slips(typed, word) == 1)
+
+
+def house_of_scents_beside(search: str) -> HouseOfScents | None:
+    """The house or the person whose scent a search asks for, by the whole name ("john galliano perfume"); None for any other search."""
+    if not _A_SCENT_RE.search(plain(search)):
+        return None
+    typed = str(search).split()
+    # "Yves-Rocher" is two words, "&" none.
+    parts = [(part, at) for at, word in enumerate(typed) for part in plain(word).split()]
+    for name, shown in _houses_by_length():
+        for first in range(len(parts) - len(name) + 1):
+            held = parts[first : first + len(name)]
+            if all(_is_said(part, word, place == len(name) - 1) for place, ((part, _at), word) in enumerate(zip(held, name))):
+                start, end = held[0][1], held[-1][1] + 1
+                rest = " ".join([*typed[:start], *typed[end:]])
+                # "Paco Rabanne-perfume": the thing is in the name's own word.
+                return HouseOfScents(" ".join(typed[start:end]).strip(" ,.;:!?\"()"), rest, frozenset((*name, *(part for part, _at in held))), shown) if _A_SCENT_RE.search(plain(rest)) else None
+    return None
 
 
 def _is_worn(words: list[str]) -> bool:

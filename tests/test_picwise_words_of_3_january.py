@@ -16,7 +16,7 @@ from picwise_nlu.concept_understanding import annotate_product_concepts, underst
 from picwise_providers.search_selection import select_provider_products_for_query  # noqa: E402
 from picwise_providers.title_colours import without_the_colours_it_comes_in  # noqa: E402
 from picwise_search.live_search_resolver import resolve_live_search  # noqa: E402
-from picwise_search.makers_elsewhere import person_beside  # noqa: E402
+from picwise_search.makers_elsewhere import house_of_scents_beside  # noqa: E402
 from picwise_surface.title_facts import LEADING, facts_of_title  # noqa: E402
 from test_picwise_design_2026_10_31 import _FeedMixin, _call, _text  # noqa: E402
 from test_picwise_several_kinds import _row  # noqa: E402
@@ -355,27 +355,48 @@ class AMakersLongerNameTests(unittest.TestCase):
 
 
 class SomebodysScentTests(_FeedMixin, unittest.TestCase):
-    """People whose scents are searched by their first and last name, answered until now with another house whose name begins with the first."""
+    """A scent's house is known by its whole name: "john galliano perfume" was answered with another house whose name begins with the first word."""
 
     def setUp(self) -> None:
         scent = "Health & Beauty > Personal Care > Cosmetics > Perfume & Cologne"
         self._serve([
             {**_row(600 + 10 * place + turn, f"{maker} {name} No {turn} Eau de Parfum {size}ml", "Perfume", 20 + 7 * place + turn), "brand": maker, "category": scent}
-            for place, (maker, name) in enumerate((("John Testavo", "Artisan"), ("Taylor of Testdon", "Chantilly"), ("Yves Testaint Laurent", "Libre"), ("Jeanne Testhes", "Boum"), ("Lanvin", "Jeanne"), ("Testa", "Eclat")))
+            for place, (maker, name) in enumerate((
+                ("John Testavo", "Artisan"), ("Taylor of Testdon", "Chantilly"), ("Yves Testaint Laurent", "Libre"), ("Jeanne Testhes", "Boum"), ("Lanvin", "Jeanne"),
+                ("Testa", "Eclat"), ("Beckham", "Instinct"),
+            ))
             for turn, size in enumerate((30, 50, 100))
         ])
 
-    def found(self, query: str) -> tuple[set[str], tuple[str, ...]]:
-        answer = resolve_live_search(query, shown=40)
+    def found(self, query: str, **limits: float) -> tuple[set[str], tuple[str, ...]]:
+        answer = resolve_live_search(query, shown=40, **limits)
+        self.assertEqual(answer.raw_query, query)
         return {str(product["brand"]) for product in (*answer.provider_feed_selected_products, *answer.provider_feed_more_products)}, answer.provider_feed_unmatched_query_terms
 
     def test_the_whole_name_is_whose_it_is(self) -> None:
-        for name in ("john galliano", "taylor swift", "yves rocher", "sean john"):
-            with self.subTest(name=name):
-                makers, left_out = self.found(f"{name} perfume")
-                self.assertEqual((len(makers), left_out), (6, (name,)))
-        # Both words are said of Lanvin's Jeanne.
+        # Two of them the site's list of houses knows, one the list of people, and one begins with no house's first word.
+        for query, name in (
+            ("john galliano perfume", "john galliano"), ("taylor swift perfume", "taylor swift"), ("sean john perfume", "sean john"), ("anne klein perfume", "anne klein"),
+            ("john galiano perfume", "john galiano"), ("John Galliano\u2019s perfume", "john galliano\u2019s"), ("yves-rocher perfume", "yves-rocher"),
+            ("yves rocher after shave", "yves rocher"), ("taylor swift, perfume", "taylor swift"), ("jean louis scherrer perfume", "jean louis scherrer"),
+        ):
+            with self.subTest(query=query):
+                makers, left_out = self.found(query)
+                self.assertEqual((len(makers), left_out[:1]), (7, (name,)))
+
+    def test_its_own_whatever_else_is_asked(self) -> None:
+        # Both words are said of Lanvin's Jeanne, and the house is Lanvin.
         self.assertEqual(self.found("jeanne lanvin perfume"), ({"Lanvin"}, ()))
+        for query in ("jeanne lanvin perfume for women", "jeanne lanvin perfume 75ml", "jeanne lanvin rumeur perfume"):
+            with self.subTest(query=query):
+                makers, left_out = self.found(query)
+                self.assertEqual(makers, {"Lanvin"})
+                self.assertFalse({"jeanne", "lanvin"}.intersection(left_out))
+        # A house the shops name more shortly.
+        self.assertEqual(self.found("victoria beckham perfume")[0], {"Beckham"})
+        self.assertEqual(self.found("pierre balmain perfume")[1], ("pierre balmain",))
+        # Nothing of it at this price is not that the shops have none of it.
+        self.assertNotIn("jeanne lanvin", self.found("jeanne lanvin perfume", max_price=5)[1])
 
     def test_every_other_search_is_read_as_before(self) -> None:
         # A house by a part of its name, by its first word with a scent we do not have, or with a slip (an independent reader's, 2 January 2027).
@@ -385,9 +406,17 @@ class SomebodysScentTests(_FeedMixin, unittest.TestCase):
         for query, left_out in (("john fever perfume", ("fever",)), ("taylor of testdom perfume", ())):
             with self.subTest(query=query):
                 self.assertEqual(self.found(query)[1], left_out)
-        # Of what is no scent the name says nothing new: Michael Jordan's trainers are Nike's Jordans.
-        self.assertEqual(person_beside("michael jordan trainers"), ("", "", ()))
-        self.assertEqual(person_beside("Michael Jordan aftershave for men"), ("Michael Jordan", "aftershave for men", ("michael", "jordan")))
+
+    def test_the_name_in_a_search(self) -> None:
+        # Of what is no scent it says nothing new: Michael Jordan's trainers are Nike's Jordans.
+        for query in ("michael jordan trainers", "kate spade bag", "perfume", "taylor perfume", "john galliano", ""):
+            self.assertIsNone(house_of_scents_beside(query), query)
+        house = house_of_scents_beside("Michael Jordan aftershave for men")
+        self.assertEqual((house.typed, house.rest, house.shown), ("Michael Jordan", "aftershave for men", "Michael Jordan"))
+        self.assertEqual(house_of_scents_beside("perfume by pierre balmain 50ml")[1::2], ("perfume by 50ml", "Balmain"))
+        # The longest name first, and a slip in a long word alone ("anna sue" is not Anna Sui).
+        self.assertEqual(house_of_scents_beside("giorgio beverly hills perfume").shown, "Giorgio Beverly Hills")
+        self.assertIsNone(house_of_scents_beside("anna sue perfume"))
 
 
 class AGuessIsNoAnswerTests(_FeedMixin, unittest.TestCase):

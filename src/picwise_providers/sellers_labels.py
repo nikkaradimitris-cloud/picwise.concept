@@ -55,6 +55,11 @@ def _houses() -> dict[str, dict[str, str]]:
     return by_first
 
 
+def houses_of_scents() -> dict[str, str]:
+    """The houses of scents: `plain` name to the name as the house writes it."""
+    return {name: shown for named in _houses().values() for name, shown in named.items()}
+
+
 @lru_cache(maxsize=1)
 def _label_keys() -> frozenset[str]:
     # Here, not above: the list of brands reads the rows this module mends.

@@ -271,9 +271,7 @@ _OF_A_HOUSE = frozenset(
 
 
 # What may have the word itself printed on it: a "home doormat" says Home.
-_HOME_IS_PRINTED_ON = frozenset(
-    {"bath_mat", "blanket", "candle", "candle_holder", "cushion", "digital_signage", "doormat", "mouse_mat", "mug", "photo_frame", "pillow", "pillowcase", "tea_towel", "towels", "vase", "wall_art", "wall_clock"}
-)
+_HOME_IS_PRINTED_ON = frozenset({"candle", "cushion", "doormat", "mug", "photo_frame", "tea_towel", "wall_art"})
 
 
 def _wishes(reading: ConceptReading, concept_id: str) -> tuple[str, ...]:

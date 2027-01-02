@@ -1008,11 +1008,12 @@ could not ask well, "vitamins" showed perfume, and "quilt cover" and "car cover"
     charge, part of a size or half of a model's name; a maker, a model or a size that only motorcycles or quads have answers with theirs ("metzeler tyres",
     "road 6 tyres", "18x8.50-8 tyre"; `_of_another_by_name`), a word that any tyre is asked for with never ("front tyres"); and who makes no car ("yamaha
     tyres") asks for a motorcycle's (`_with_the_motorcycle_meant`). A mattress is a bed's: "double bed mattress" asks for a double one.
-    "Basic" in a maker's longer name says nothing of what it makes ("basic tops" are no "Basic Pleasure Mode"; `_SAYS_NOTHING_OF_A_MAKER`). Some fifty people
-    whose scents are searched by their first and last name ("john galliano perfume", "taylor swift perfume") are known by the whole name
-    (`makers_elsewhere._PEOPLE_OF_SCENTS`), so that another house whose name begins with the first is no answer: what says both words is, or the thing alone
-    with the note; of what is no scent nothing changes ("michael jordan trainers" are Nike's Jordans). "Home" alone asks for nothing of what stands at home anyway: "home lights" are lights; beside another wish it is kept ("google home smart
-    speaker"), and of what may have it printed ("home doormat"; `_wishes`).
+    "Basic" in a maker's longer name says nothing of what it makes ("basic tops" are no "Basic Pleasure Mode"; `_SAYS_NOTHING_OF_A_MAKER`). In a search for a
+    scent a house or a person of two names is known by the whole name ("john galliano perfume", "taylor swift perfume", "yves-rocher perfume"; the houses of
+    `sellers_labels` and some more, `makers_elsewhere.house_of_scents_beside`), so that another house whose name has one of the words is no answer: the house's own
+    is, with the note of what else was asked, or, where the shops have none of it, the scents there are with the note that the name was not matched. Of what is no
+    scent nothing changes ("michael jordan trainers" are Nike's Jordans). "Home" alone asks for nothing of what stands at home anyway: "home lights" are lights;
+    beside another wish it is kept ("google home smart speaker"), and of what may have it printed ("home doormat"; `_wishes`).
 54. **An answer found by the words alone with one of them left out is a guess, and is not given** ("heating pads" showed sanding pads, "car accessories" a wallet),
     also where the older list of things knows the words: the page says that nothing was found (`live_search_resolver`, `a_guess`).
 
