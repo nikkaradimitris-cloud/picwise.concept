@@ -216,6 +216,11 @@ _A_PERFUME = _rules(
 _GLASSES_RE = r"(?<!\w)(?:wine|cocktail|gin|whisk(?:e)?y|pint|hi(?:gh)? ?ball|martini|champagne|drinking|balloon|beer|shot|tall|stemmed)(?: \w+)? (?:glass(?:es)?|goblets?|tumblers?)(?!\w)"
 
 # Google's shelf, by its last step, and what a product's name says on it.
+_CUSHIONS = _rules((r"(?<!\w)(?:cushions?|(?:seat|chair|bench|lounger|back(?:rest)?) ?pads?)(?!\w)(?! (?:storage|bag|box|spray|cleaner)s?(?!\w))", "cushion"))
+_BLINDS = _rules((r"(?<!\w)(?:blind|shade)s?(?!\w)(?! (?:bracket|chain|cord|control|hook|fitting|part)s?(?!\w))", "window_blind"))
+_CURTAINS = _rules(
+    (r"(?<!\w)(?:curtain|drape|voile)s?(?: panels?)?(?!\w)(?! (?:pole|rail|track|rod|hook|ring|clip|tie|tie ?back|hold ?back|light|weight|lining|header)s?(?!\w))", "curtains"),
+)
 _ON_THE_SHELF: dict[str, tuple[tuple[re.Pattern[str], str], ...]] = {
     "charms & pendants": _CHARMS,
     "necklaces": _JEWELLERY,
@@ -421,6 +426,15 @@ _ON_THE_SHELF: dict[str, tuple[tuple[re.Pattern[str], str], ...]] = {
                     (r"(?<!\w)(?:pump|plimsoll|loafer|shoe|clog|slide|mule)s?(?!\w)", "shoes")),
     "suits": _rules((r"(?<!\w)(?:suit|tuxedo)(?!\w)", "suit")) + _CLOTHES,
     "tuxedos": _rules((r"(?<!\w)tuxedo(?!\w)", "suit")),
+    # Rugs, mirrors, curtains, blinds and cushions (2 January 2027): a shop of garden cushions says "Garden Bench Cushion" and "Chair Seat Pads", and its
+    # shelf, "Chair & Sofa Cushions", made each of them an accessory of the chair.
+    "chair & sofa cushions": _CUSHIONS,
+    "throw pillows": _rules((r"(?<!\w)(?:throw |scatter |bolster )?pillows?(?!\w)(?! (?:protector|case))", "cushion")) + _CUSHIONS,
+    "rugs": _rules((r"(?<!\w)(?:rug|carpet|runner)s?(?!\w)(?! (?:gripper|underlay|pad|tape|cleaner|beater|tile)s?(?!\w))", "rug")),
+    "mirrors": _rules((r"(?<!\w)mirrors?(?!\w)(?! (?:cabinet|wardrobe|tile|light|lamp|bulb|polish|clip|hook|bracket)s?(?!\w))", "mirror")),
+    "curtains & drapes": _CURTAINS,
+    "window blinds & shades": _BLINDS,
+    "window treatments": _BLINDS + _CURTAINS,
 }
 _SHELVES_OF_JEWELS = frozenset(
     {"charms & pendants", "necklaces", "earrings", "bracelets", "rings", "jewellery sets", "jewelry sets", "jewelry", "watches", "clothing accessories"}
@@ -435,7 +449,9 @@ _CLOTHES_SHELVES = frozenset(
 
 
 # What stands there and is read as an accessory of another thing is asked about again.
-_SHELVES_WITH_NO_ACCESSORIES = _CLOTHES_SHELVES | {"vehicle carpet & upholstery cleaners", "bed & bed frame accessories"}
+_SHELVES_WITH_NO_ACCESSORIES = _CLOTHES_SHELVES | {
+    "vehicle carpet & upholstery cleaners", "bed & bed frame accessories", "chair & sofa cushions", "throw pillows", "window blinds & shades", "curtains & drapes", "rugs", "mirrors",
+}
 
 
 def _shelf_of(category: str) -> str:

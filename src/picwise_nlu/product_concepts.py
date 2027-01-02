@@ -636,7 +636,8 @@ bedroom_set|FU||bedroom set,bedroom sets,bedroom furniture set,bedroom furniture
 pillow|FU|bedding|pillow,pillows|μαξιλάρι,μαξιλάρια
 duvet|FU|bedding|duvet,duvets,quilt,comforter|πάπλωμα,παπλώματα,κουβέρτα
 bedspread|FU|bedding|bedspread,bedspreads,coverlet,coverlets|κουβερλί
-curtains|FU||curtains,curtain,blinds|κουρτίνες,κουρτίνα,στόρια
+curtains|FU||curtains,curtain,net curtain,net curtains,voile curtain,voile curtains,~voile,~voiles,~drapes|κουρτίνες,κουρτίνα
+window_blind|FU||blinds,window blind,window blinds,roller blind,roller blinds,roman blind,roman blinds,venetian blind,venetian blinds,vertical blind,vertical blinds,blackout blind,blackout blinds,pleated blind,pleated blinds,skylight blind,skylight blinds,zebra blind,zebra blinds,day and night blind,day and night blinds,bamboo blind,bamboo blinds,wooden blind,wooden blinds,honeycomb blind,honeycomb blinds,~blind|στόρια,στόρι,ρόλερ,ρολοκουρτίνα,ρολοκουρτίνες
 rug|FU||rug,rugs,carpet|χαλί,χαλιά
 bath_mat|FU||bath mat,bath mats,bathmat,bathmats,bath rug,bath rugs,shower mat,shower mats|πατάκι μπάνιου,πατάκια μπάνιου
 mirror|FU||mirror,mirrors,wall mirror|καθρέφτης,καθρέφτες
@@ -1127,7 +1128,8 @@ flower_pot | planter; planter box: planter; planter bed: planter; raised garden 
 greenhouse | polytunnel; cold frame: cold
 towels | bath towel: bath; beach towel: beach
 bed_linen | duvet cover: duvet; bed sheet: sheet; fitted sheet: fitted; flat sheet: flat
-curtains | blind
+curtains | net curtain: net; voile curtain: voile; voile
+window_blind | roller blind: roller; roman blind: roman; venetian blind: venetian; vertical blind: vertical; blackout blind: blackout; pleated blind: pleated; skylight blind: skylight; zebra blind: zebra; day and night blind: night; bamboo blind: bamboo; wooden blind: wooden; honeycomb blind: honeycomb
 wall_clock | alarm clock: alarm
 game_table | football table: football; table football: football; foosball table: foosball; pool table: pool; snooker table: snooker; air hockey table: hockey; table tennis table: tennis; ping pong table: pong; poker table: poker
 makeup | foundation; mascara; lipstick

@@ -2162,7 +2162,7 @@ def _never_counted(word: str) -> bool:
 
 
 # What hangs is so wide and so long, and no other way round.
-_HUNG = frozenset({"curtains"})
+_HUNG = frozenset({"curtains", "window_blind"})
 _BED_KINDS = frozenset({"bed", "mattress", "mattress_topper"})
 # What the shops sell in sets, where a number of the search says how many: "4 grey dining chairs", "6 wine glasses".
 _SOLD_IN_SETS = frozenset({

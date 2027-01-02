@@ -1839,6 +1839,12 @@
     "drawing": ""
    },
    {
+    "kind": "window_blind",
+    "name": "Blinds",
+    "query": "blinds",
+    "drawing": ""
+   },
+   {
     "kind": "cushion",
     "name": "Cushions",
     "query": "cushion",

@@ -157,6 +157,7 @@ _FIT: dict[str, tuple[tuple[str, ...], str]] = {
     "pillow": (tuple(), "sleeping preference"),
     "duvet": (("size",), "bed size and warmth preference"),
     "curtains": (("size",), "window size and taste"),
+    "window_blind": (("size",), "window size and taste"),
     "rug": (("size",), "room size and taste"),
     "mirror": (("size",), "size and taste"),
     "photo_frame": (("size",), "size and taste"),

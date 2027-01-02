@@ -46,7 +46,7 @@ _AFTER: dict[str, frozenset[str]] = {
 
 
 # Two words that are one name: the makers of the holders for a game's controller, a stone's shape, and the neck of a blouse or a dress.
-_WHOLE = frozenset({("cable", "guys"), ("cable", "guy"), ("cushion", "cut"), ("tie", "neck")})
+_WHOLE = frozenset({("cable", "guys"), ("cable", "guy"), ("cushion", "cut"), ("tie", "neck"), ("blind", "rivet"), ("blind", "rivets"), ("blind", "spot"), ("blind", "date")})
 
 
 def names_another_thing(words: tuple[str, ...], start: int, end: int) -> bool:
