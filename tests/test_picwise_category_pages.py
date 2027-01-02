@@ -439,7 +439,7 @@ class PageTests(_TreeMixin, unittest.TestCase):
         page = _call("/uk/wall-lights/")[2]
         self.assertIn("12 wall lights listed in stock by one UK shop, Fixture Home Store, from £21.00 to £32.00.", _text(page))
         self.assertIn("<title>Wall lights, cheapest first: 12 from £21.00 — PicWise</title>", page)
-        self.assertNotIn("Shops with wall lights", _text(page))
+        self.assertNotIn("Where to buy wall lights", _text(page))
 
     def test_the_trades_table_of_loads(self) -> None:
         self.assertEqual([load_of(index) for index in (61, 62, 75, 91, 94, 100, 113, 126, 127)],
@@ -560,7 +560,7 @@ class PageTests(_TreeMixin, unittest.TestCase):
             self.assertTrue(href.startswith(("/", "#")), href)
         text = _text(page).lower()
         self.assertNotRegex(text, r"compar|\bbest\b|\bcheapest in\b")
-        for words in ("How much do wall lights cost?", "Shops with wall lights", "How PicWise puts this page together",
+        for words in ("How much do wall lights cost?", "Where to buy wall lights", "How PicWise puts this page together",
                       "No shop can pay for a place here.", "PicWise earns a commission from some shops"):
             self.assertIn(words, _text(page))
 
