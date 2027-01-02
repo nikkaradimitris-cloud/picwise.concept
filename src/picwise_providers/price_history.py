@@ -46,7 +46,7 @@ from .catalogue_memory import SEEN_NIGHTS_KEPT, history_key
 PRICE_NOTES_NAME = "price_notes.json.gz"
 PRICE_NOTES_ENV = "PICWISE_PRICE_NOTES_FILE"
 _FORMAT = "picwise-price-notes"
-# 2 since 3 January 2027: the price of 30 nights ago is kept too, and a code of before would read it as nights ("1,030 nights").
+# 2 since 3 January 2027: the price of a month ago is kept too, and a code of before would read it as nights ("130 nights").
 _VERSION = 2
 
 # The rule (owner, 2026-11-13).
@@ -65,7 +65,10 @@ DOWN, UP, SAME = "down", "up", "same"
 # The price moved within the window, but no price was kept long enough to compare with:
 # the card shows the nights, with no arrow (owner, 2026-11-15).
 WATCH = "watch"
-# Of a price 30 nights ago: tonight's.
+# What a product cost a month ago is its middle price on the nights of the week that ended `WINDOW_NIGHTS` nights ago, of those it was listed on, this many
+# or more: a price of a night or two is not what it cost.
+THEN_NIGHTS, THEN_LISTED = 7, 4
+# Of a price a month ago: tonight's.
 AS_NOW = 0
 _CODES = {"d": DOWN, "u": UP, "w": WATCH}
 
@@ -94,8 +97,8 @@ class PriceNote:
     since: date | None = None
     nights: int = 0
     runs: tuple[PriceRun, ...] = ()
-    # What it cost `WINDOW_NIGHTS` nights ago, the night before those of `runs`, whatever the change since; `AS_NOW` for the price of tonight, None
-    # where it was not listed that night (`price_then`).
+    # What it cost a month ago, before the nights of `runs`, whatever the change since; `AS_NOW` for the price of tonight, None where it was not listed
+    # then (`price_then`).
     then_pence: int | None = None
 
 
@@ -141,24 +144,26 @@ def _run(values: list[Any]) -> PriceRun:
     return PriceRun(date.fromisoformat(start), date.fromisoformat(end), nights, pence, currency)
 
 
-def price_then(runs: list[PriceRun], night: date) -> int | None:
-    """What a product seen tonight cost `WINDOW_NIGHTS` nights ago, of its runs, newest first: in pence, or `AS_NOW`; None where it was not listed that
-    night. Every change counts here, under £1 too: what many things cost together is told of it (`category_facts`), and no arrow is drawn."""
-    then = night - timedelta(days=WINDOW_NIGHTS)
-    for run in runs:
-        if run.start <= then <= run.end:
-            return None if run.currency != runs[0].currency else AS_NOW if run.pence == runs[0].pence else run.pence
-    return None
+def week_of_then(nights: list[str], night: date) -> tuple[date, ...]:
+    """Of the prepared `nights`, those of the week that ended `WINDOW_NIGHTS` nights before `night`."""
+    last = night - timedelta(days=WINDOW_NIGHTS)
+    return tuple(day for day in map(date.fromisoformat, nights) if last - timedelta(days=THEN_NIGHTS) < day <= last)
+
+
+def price_then(runs: list[PriceRun], week: tuple[date, ...]) -> int | None:
+    """What a product seen tonight cost on the nights of `week`, of its runs, newest first: the middle of its prices, in pence, or `AS_NOW`; None where
+    it was listed on too few of them. Every change counts here, under £1 too: what many things cost together is told of it (`category_facts`), and no
+    arrow is drawn."""
+    prices = sorted(run.pence for run in runs if run.currency == runs[0].currency for day in week if run.start <= day <= run.end)
+    if len(prices) < THEN_LISTED:
+        return None
+    then = prices[(len(prices) - 1) // 2]
+    return AS_NOW if then == runs[0].pence else then
 
 
 def note_from_runs(runs: list[PriceRun], night: date) -> PriceNote | None:
     """The note of a product seen tonight (`night`), from its runs, newest first; None
     when there is nothing true and worth telling yet."""
-    note = _note_of(runs, night)
-    return None if note is None else replace(note, then_pence=price_then(runs, night))
-
-
-def _note_of(runs: list[PriceRun], night: date) -> PriceNote | None:
     if not runs or runs[0].end != night:
         return None
     current = runs[0]
@@ -247,19 +252,21 @@ def write_price_notes(memory_path: Path, out_path: Path, *, prepared_at: datetim
             )
         ]
         if nights and nights[0] == night:
-            # The place of 30 nights ago among the prepared nights, where one was prepared.
-            long_ago = (tonight - timedelta(days=WINDOW_NIGHTS)).isoformat()
-            then = nights.index(long_ago) if long_ago in nights else None
+            week = week_of_then(nights, tonight)
+            bits_of_then = sum(1 << nights.index(day.isoformat()) for day in week)
             products = db.execute(
                 "SELECT key, seen_nights, price_pence, currency FROM products WHERE last_seen = ? ORDER BY key",
                 (night,),
             ).fetchall()
+            # Of whose price changed there may be one record alone, the new price's: a history that began again at the same price (one whose source
+            # changed, `catalogue_memory`) has none of its own. "Same price for 30 nights" was told of such (found on 2 January 2027).
             changed = {
                 row[0]
                 for row in db.execute(
-                    """SELECT prices.key FROM prices JOIN products USING (key)
+                    """SELECT key FROM products WHERE last_seen = ? AND price_changed_on IS NOT NULL
+                       UNION SELECT prices.key FROM prices JOIN products USING (key)
                        WHERE products.last_seen = ? GROUP BY prices.key HAVING COUNT(*) > 1""",
-                    (night,),
+                    (night, night),
                 )
             }
             records: dict[str, list[tuple[str, int | None, str]]] = {}
@@ -277,13 +284,15 @@ def write_price_notes(memory_path: Path, out_path: Path, *, prepared_at: datetim
                     continue
                 bits = int(seen_nights or 1)
                 if key in records:
-                    note = note_from_runs(runs_from_memory(nights, bits, records[key]), tonight)
+                    runs = runs_from_memory(nights, bits, records[key])
+                    note = note_from_runs(runs, tonight)
+                    note = None if note is None else replace(note, then_pence=price_then(runs, week))
                 else:
                     # One price ever: how many nights in a row, to tonight, it was seen.
                     in_a_row = min((~bits & (bits + 1)).bit_length() - 1, len(nights))
                     note = (
                         PriceNote(kind=SAME, night=tonight, currency=str(currency or ""), nights=min(in_a_row, WINDOW_NIGHTS),
-                                  then_pence=AS_NOW if then is not None and (bits >> then) & 1 else None)
+                                  then_pence=AS_NOW if (bits & bits_of_then).bit_count() >= THEN_LISTED else None)
                         if in_a_row >= MIN_SHOWN_NIGHTS
                         else None
                     )
@@ -312,12 +321,12 @@ def write_price_notes(memory_path: Path, out_path: Path, *, prepared_at: datetim
     return {"file": out_path.name, "night": night, "notes": len(notes), **counts}
 
 
-# A same price's nights are never so many: added to them, it cost the same 30 nights ago too.
-_AND_THEN = 1000
+# A same price's nights are never so many: added to them, it cost the same a month ago too. Small, for a worker holds each small number once.
+_AND_THEN = 100
 
 
 def _encode(note: PriceNote) -> Any:
-    """A same-price note is its nights alone (most notes, kept small in each worker), `_AND_THEN` more where it cost the same 30 nights ago too, or
+    """A same-price note is its nights alone (most notes, kept small in each worker), `_AND_THEN` more where it cost the same a month ago too, or
     [s, nights, pence of then]; a change is [d|u|w, change, days since, currency, [[days ago from, to, pence], ...]], and the pence of then last
     where it is known."""
     then = note.then_pence

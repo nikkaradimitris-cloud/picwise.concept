@@ -963,7 +963,7 @@ class FactsUnderATitleTests(unittest.TestCase):
 
 
 class TheSameThingsAMonthAgoTests(unittest.TestCase):
-    """What a page's products that were listed 30 nights ago cost together, then and tonight (2 January 2027)."""
+    """What a page's products that were listed a month ago cost together, then and tonight (2 January 2027)."""
 
     def test_only_what_was_listed_then(self) -> None:
         def both(then: int | None, amount: float, currency: str = "GBP") -> list[tuple[int, int]]:
@@ -972,37 +972,60 @@ class TheSameThingsAMonthAgoTests(unittest.TestCase):
         self.assertEqual((both(5000, 40.0), both(599, 5.0), both(AS_NOW, 19.99)), ([(5000, 4000)], [(599, 500)], [(1999, 1999)]))
         self.assertEqual((both(None, 19.99), both(AS_NOW, 19.99, "EUR")), ([], []))
 
-    def test_cheap_things_are_counted_as_dear_ones(self) -> None:
-        """A note told no arrow (under £1) is in the count: 29 of 40 mugs down from £5.99 to £5.00 and one up from £10 to £15 cost 9% less, not 5% more."""
-        answers = [*((599, 500),) * 29, *((500, 500),) * 10, (1000, 1500)]
-        facts = {"stood": 40, "stood_then": sum(then for then, _now in answers), "stood_now": sum(now for _then, now in answers), "kept": 10, "up": 1}
-        self.assertIn("Taken together, they cost 10% less tonight.", self.says(**facts))
-
-    def says(self, count: int = 60, **facts: int) -> str:
+    def says(self, *pairs: tuple[int, int, int], count: int = 60, down: int = 0, up: int = 0) -> str:
+        """The section's words, of products that cost `then` and `now` pence, so many of each (`pairs`)."""
+        stood = [(then, now) for then, now, many in pairs for _ in range(many)]
+        facts = category_facts.CategoryFacts(
+            slug="wall-lights", prepared_at=None, count=count, noted=count, down=down, up=up, stood=len(stood),
+            stood_then=sum(then for then, _now in stood), stood_now=sum(now for _then, now in stood),
+            kept=sum(then == now for then, now in stood), cheaper=sum(now < then for then, now in stood),
+            most=max(stood, key=lambda pair: abs(pair[1] - pair[0]), default=(0, 0)),
+        )
         page = CategoryPage(slug="wall-lights", name="Wall lights", query="wall lights", under="lighting", by="type", batch=1, say="wall lights")
         with mock.patch.object(category_view, "_price_check_link", return_value=""):
-            html_ = category_view._changes_html(page, category_facts.CategoryFacts(slug=page.slug, prepared_at=None, count=count, noted=count, **facts))
+            html_ = category_view._changes_html(page, facts)
         return " ".join(re.sub(r"<[^>]+>", " ", html_).split())
 
+    title = "Price changes in the last 30 nights"
+    rule = "A change is told against a price the shop had kept for 7 nights or more."
+    week = "A month ago is the week that ended 30 nights ago, at each product's middle price of that week."
+
     def test_the_page_says_it_beside_what_moved(self) -> None:
-        rule = "A change is told against a price the shop had kept for 7 nights or more."
-        title = "Price changes in the last 30 nights"
         self.assertEqual(
-            self.says(down=4, up=5, stood=40, stood_then=400000, stood_now=404000, kept=20),
-            f"{title} 4 of the 60 came down in price and 5 went up. PicWise knows what 40 of the 60 cost 30 nights ago. Taken together, they cost 1% more tonight. {rule}",
+            self.says((10000, 9000, 20), (10000, 10000, 20), down=4, up=5),
+            f"{self.title} 4 of the 60 came down in price and 5 went up. PicWise knows what 40 of the 60 cost a month ago. "
+            f"Taken together, they cost 5% less tonight than they did then. {self.rule} {self.week}",
         )
-        self.assertIn("Taken together, they cost 12% less tonight.", self.says(down=4, stood=40, stood_then=400000, stood_now=352000, kept=20))
-        self.assertIn("they cost about the same tonight.", self.says(down=1, stood=40, stood_then=400000, stood_now=398100, kept=39))
-        # Not one costs anything else: nothing is said of how a change is told.
-        self.assertEqual(self.says(stood=40, stood_then=400000, stood_now=400000, kept=40), f"{title} PicWise knows what 40 of the 60 cost 30 nights ago. Each of those costs the same tonight.")
-        self.assertIn("PicWise knows what all 60 cost 30 nights ago. Each costs", self.says(stood=60, stood_then=400000, stood_now=400000, kept=60))
-        # Too few known then to say it: of a few products, and of many.
-        self.assertEqual(self.says(down=4, up=5, stood=7, stood_then=70000, stood_now=60000), f"{title} 4 of the 60 came down in price and 5 went up. {rule}")
-        self.assertEqual(self.says(stood=12, stood_then=70000, stood_now=70000, kept=12), "")
-        self.assertIn("knows what 15 of the 60", self.says(stood=15, stood_then=70000, stood_now=70000, kept=15))
-        # A few of thousands are no answer (31 of 1,393 earrings had cost 26% more); hundreds of them are.
-        self.assertEqual(self.says(count=1393, stood=31, stood_then=70000, stood_now=88200, kept=20), "")
-        self.assertIn("what 1,972 of the 8,490 cost", self.says(count=8490, stood=1972, stood_then=700000, stood_now=710000, kept=1500))
+        self.assertIn("Taken together, they cost 2% more tonight than they did then.", self.says((10000, 10400, 20), (10000, 10000, 20), up=4))
+        self.assertIn("Taken together, they cost about the same tonight.", self.says((10000, 9900, 10), (10000, 10000, 30), down=1))
+        # Cheap things are counted as dear ones, whose change under £1 is told no arrow.
+        self.assertIn("they cost 17% less tonight than they did then.", self.says((599, 500, 40)))
+
+    def test_what_costs_the_same(self) -> None:
+        # Nothing is said of how a change is told where none is.
+        self.assertEqual(self.says((10000, 10000, 40)), f"{self.title} PicWise knows what 40 of the 60 cost a month ago. Each of those is at that price tonight. {self.week}")
+        self.assertIn("what all 60 cost a month ago. Each is at that price tonight.", self.says((10000, 10000, 60)))
+        # Three went up since and came back: the two sentences agree.
+        self.assertIn("3 of the 40 came down in price. PicWise knows what all 40 cost a month ago. Each is at that price tonight.", self.says((8000, 8000, 40), count=40, down=3))
+
+    def test_one_product_sets_no_figure(self) -> None:
+        """A lamp from £1,499 to £149 beside 39 that never moved had read "50% less"."""
+        said = self.says((149900, 14900, 1), (3500, 3500, 39), down=1)
+        self.assertIn("cost a month ago. Tonight 39 of them cost the same and 1 less.", said)
+        self.assertNotIn("%", said)
+        self.assertIn("Tonight 13 of them cost the same, 1 less and 1 more.", self.says((2000, 2000, 13), (2000, 1000, 1), (2000, 9000, 1)))
+        self.assertIn("Tonight 1 of them costs the same and 8 less.", self.says((2000, 2000, 1), (2000, 1900, 7), (90000, 10000, 1), count=20))
+        # Two of them that moved as much are not one.
+        self.assertIn("they cost 45% less tonight", self.says((149900, 14900, 2), (8000, 8000, 38)))
+
+    def test_too_few_known_then_to_say_it(self) -> None:
+        self.assertEqual(self.says((10000, 9000, 7), down=4, up=5), f"{self.title} 4 of the 60 came down in price and 5 went up. {self.rule}")
+        self.assertEqual(self.says((10000, 10000, 12)), "")
+        self.assertIn("knows what 15 of the 60", self.says((10000, 10000, 15)))
+        # A few of hundreds are no answer (31 of 1,393 earrings had cost 26% more); a hundred that are a tenth of them are.
+        self.assertEqual(self.says((2000, 2520, 31), count=1393), "")
+        self.assertEqual(self.says((2000, 2000, 110), count=8490), "")
+        self.assertIn("what 139 of the 1,131 cost", self.says((2000, 2000, 139), count=1131))
 
 
 class SitemapTests(_TreeMixin, unittest.TestCase):

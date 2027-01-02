@@ -144,11 +144,14 @@ class CategoryFacts:
     down: int = 0
     up: int = 0
     noted: int = 0
-    # Of its products, those listed 30 nights ago too: how many, what they cost together then and now, in pence, and how many of them cost the same.
+    # Of its products, those listed a month ago too: how many, what they cost together then and now, in pence, how many of them cost the same and how
+    # many less, and the two prices of the one that moved most.
     stood: int = 0
     stood_then: int = 0
     stood_now: int = 0
     kept: int = 0
+    cheaper: int = 0
+    most: tuple[int, int] = (0, 0)
     falls: tuple[Listed, ...] = ()
     listed: tuple[Listed, ...] = ()
     # What the page's products cost by the fact its kind is chosen by ("memory": 8GB, 16GB, 32GB).
@@ -284,7 +287,7 @@ def _owned(shops: Iterable[ShopLine]) -> tuple[tuple[str, tuple[str, ...]], ...]
 
 
 def _then_and_now(note: Any, currency: str, amount: float) -> list[tuple[int, int]]:
-    """What a product cost 30 nights ago and what it costs tonight, in pence, of its price history; nothing for one that was not listed then."""
+    """What a product cost a month ago and what it costs tonight, in pence, of its price history; nothing for one that was not listed then."""
     then, now = getattr(note, "then_pence", None), round(100 * amount)
     return [(then or now, now)] if then is not None and (currency or "GBP") == "GBP" and now > 0 else []
 
@@ -310,7 +313,7 @@ def work_out_page(
     said: list[tuple[str, float]] = []
     made: list[tuple[str, str, float]] = []
     rows: list[Listed] = []
-    down = up = noted = kept = 0
+    down = up = noted = 0
     stood: list[tuple[int, int]] = []
     changed: date | None = None
     for product in tuple(answer.provider_feed_selected_products) + tuple(answer.provider_feed_more_products or ()):
@@ -329,9 +332,7 @@ def work_out_page(
             up += note.kind == UP
             if note.kind == DOWN:
                 fall, since = int(note.change_pence), note.since
-            both = _then_and_now(note, currency, amount)
-            stood += both
-            kept += sum(then == now for then, now in both)
+            stood += _then_and_now(note, currency, amount)
             if note.runs:
                 # The night its price of today began: the night it came, for a product new to the shop's list.
                 changed = max(changed or note.runs[-1].start, note.runs[-1].start)
@@ -401,7 +402,9 @@ def work_out_page(
         stood=len(stood),
         stood_then=sum(then for then, _now in stood),
         stood_now=sum(now for _then, now in stood),
-        kept=kept,
+        kept=sum(then == now for then, now in stood),
+        cheaper=sum(now < then for then, now in stood),
+        most=max(stood, key=lambda pair: abs(pair[1] - pair[0]), default=(0, 0)),
         falls=tuple(falls[:FALLS]),
         listed=tuple(rows[:LISTED]),
         with_notes=notes is not None,
