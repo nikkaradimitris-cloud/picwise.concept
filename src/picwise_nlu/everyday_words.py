@@ -580,6 +580,8 @@ _SEARCH_SAYS = _FOR_WHOM + _rules(
     (r"\Abig ((?:\w+ )*(?:sofas?|rugs?|mirrors?|lamps?|lights?|clocks?|pots?|planters?|vases?|cushions?|umbrellas?|parasols?|chandeliers?|bowls?|"
      r"baskets?|candles?|lanterns?|armchairs?|tables?))\Z", r"large \1"),
     (r"(?<!\w)z[- ]?bed(s?)(?!\w)", r"folding bed\1"),
+    # A cover with its pillowcases: "duvet set king size" had listed the duvets.
+    (r"(?<!\w)duvet (sets?)(?!\w)(?!.*\d ?tog(?!\w))", r"duvet cover \1"),
     # A baby's comforter is a small soft toy to hold; a comforter alone is an American's duvet.
     (r"\A(?:baby|newborn|infant) comforters?(?: toys?)?\Z|\Acomforters? for (?:a |my )?(?:baby|babies|newborns?)\Z", "baby comforter"),
     # "Skiing gloves" listed gloves for the gym: no shop here sells ski gloves.

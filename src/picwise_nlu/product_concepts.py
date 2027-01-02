@@ -631,7 +631,7 @@ gazebo|GA||gazebo,gazebos,marquee,marquees,party tent,party tents|κιόσκι,�
 golf_towel|BK|towels|golf towel,golf towels|πετσέτα γκολφ,πετσέτες γκολφ
 towels|FU||towel,towels,bath towel,beach towel|πετσέτα,πετσέτες,πετσέτα μπάνιου,πετσέτα θαλάσσης
 bedding|FU||bedding,bedding set,bedding sets,bed in a bag,bed in a bags|κλινοσκεπάσματα,είδη κρεβατιού
-bed_linen|FU|bedding|bed sheets,bed linen,duvet cover,~sheets,quilt cover,quilt covers,quilt cover set,quilt cover sets,duvet set,duvet sets,duvet cover set,duvet cover sets,duvet covers,bed sheet,fitted sheet,fitted sheets,flat sheet,flat sheets,fitted bed sheet,fitted bed sheets|σεντόνια,σετ σεντόνια,παπλωματοθήκη
+bed_linen|FU|bedding|bed sheets,bed linen,duvet cover,~sheets,quilt cover,quilt covers,quilt cover set,quilt cover sets,~duvet set,~duvet sets,duvet cover set,duvet cover sets,duvet covers,bed sheet,fitted sheet,fitted sheets,flat sheet,flat sheets,fitted bed sheet,fitted bed sheets|σεντόνια,σετ σεντόνια,παπλωματοθήκη
 pillowcase|FU|bed_linen|~pillowcase,~pillowcases,~pillow case,~pillow cases,pillowcase pair,pillowcase pairs,pair of pillowcases,housewife pillowcase,housewife pillowcases,oxford pillowcase,oxford pillowcases,silk pillowcase,silk pillowcases,satin pillowcase,satin pillowcases|μαξιλαροθήκη,μαξιλαροθήκες
 bedroom_set|FU||bedroom set,bedroom sets,bedroom furniture set,bedroom furniture sets|σετ κρεβατοκάμαρας
 pillow|FU|bedding|pillow,pillows|μαξιλάρι,μαξιλάρια
